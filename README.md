@@ -178,6 +178,7 @@ Dùng ChatGPT hay công cụ web khác thì log thủ công:
 bash scripts/_pyrun.sh scripts/log_manual.py --tool chatgpt --prompt "What you asked"
 ```
 
+
 ## Đóng góp
 
 Repo này là open source. Đọc [CONTRIBUTING.md](CONTRIBUTING.md) trước khi mở PR.
