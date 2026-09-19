@@ -14,8 +14,23 @@ VN_TZ = timezone(timedelta(hours=7))
 
 
 def git(cmd):
+    # Codex on Windows executes hooks as a sandbox account, while the repo is
+    # owned by the signed-in user. Trust only this working directory for the
+    # child Git process so metadata lookups do not fail with dubious ownership.
+    git_env = os.environ.copy()
+    git_env.update({
+        "GIT_CONFIG_COUNT": "1",
+        "GIT_CONFIG_KEY_0": "safe.directory",
+        "GIT_CONFIG_VALUE_0": Path.cwd().resolve().as_posix(),
+    })
     try:
-        return subprocess.check_output(cmd, shell=True, text=True, stderr=subprocess.DEVNULL).strip()
+        return subprocess.check_output(
+            cmd,
+            shell=True,
+            text=True,
+            stderr=subprocess.DEVNULL,
+            env=git_env,
+        ).strip()
     except Exception:
         return ""
 
@@ -180,8 +195,9 @@ def main():
     with open(log_file, "a", encoding="utf-8") as f:
         f.write(json.dumps(entry, ensure_ascii=False) + "\n")
 
-    # Output valid JSON (required by some tools like Gemini)
-    print(json.dumps({"status": "logged"}))
+    # Codex UserPromptSubmit and Stop hooks accept the common continuation
+    # response. Other supported clients can also safely ignore this object.
+    print(json.dumps({"continue": True}))
 
 
 if __name__ == "__main__":
