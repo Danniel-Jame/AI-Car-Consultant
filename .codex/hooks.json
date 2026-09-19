@@ -1,5 +1,4 @@
 {
-  "version": "1.0",
   "hooks": {
     "UserPromptSubmit": [
       {
@@ -8,24 +7,24 @@
             "name": "log-prompt",
             "type": "command",
             "command": "bash scripts/_pyrun.sh scripts/log_hook.py --tool=codex",
-            "commandWindows": "scripts\\_pyrun.cmd scripts\\log_hook.py --tool=codex",
+            "commandWindows": ".venv\\Scripts\\python.exe scripts\\log_hook.py --tool=codex",
             "timeout": 10
           }
         ]
       }
     ],
-    "Stop": [
+    "SessionEnd": [
+  {
+    "hooks": [
       {
-        "hooks": [
-          {
-            "name": "log-stop",
-            "type": "command",
-            "command": "bash scripts/_pyrun.sh scripts/log_hook.py --tool=codex",
-            "commandWindows": "scripts\\_pyrun.cmd scripts\\log_hook.py --tool=codex",
-            "timeout": 10
-          }
-        ]
+        "name": "log-session-end",
+        "type": "command",
+        "command": "bash scripts/_pyrun.sh scripts/log_hook.py --tool=codex",
+        "commandWindows": ".venv\\Scripts\\python.exe scripts\\log_hook.py --tool=codex",
+        "timeout": 3
       }
     ]
+  }
+]
   }
 }
