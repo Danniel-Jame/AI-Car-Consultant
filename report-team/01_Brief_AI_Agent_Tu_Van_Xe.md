@@ -70,23 +70,23 @@ Người đang cân nhắc mua xe, đặc biệt là người mua lần đầu h
 
 ### Các giả thuyết sản phẩm
 
-| ID | Giả thuyết | Cách kiểm chứng trong MVP |
-|---|---|---|
-| H1 | Người dùng gặp khó khăn khi chuyển nhu cầu thực tế thành tiêu chí chọn xe | Phỏng vấn và usability test; đo số người cần trợ giúp khi tạo shortlist |
-| H2 | Đề xuất có lý do và nguồn dữ liệu giúp người dùng tự tin hơn | So sánh mức độ tự tin trước/sau phiên tư vấn |
-| H3 | Hỏi từng câu theo ngữ cảnh tạo ít ma sát hơn form dài | Đo tỷ lệ hoàn thành hồ sơ và số lượt bỏ dở |
-| H4 | Handoff có tóm tắt giúp tư vấn viên giảm thời gian hỏi lại | Quan sát pilot và lấy đánh giá của tư vấn viên |
+| ID  | Giả thuyết                                                                | Cách kiểm chứng trong MVP                                               |
+| --- | ------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| H1  | Người dùng gặp khó khăn khi chuyển nhu cầu thực tế thành tiêu chí chọn xe | Phỏng vấn và usability test; đo số người cần trợ giúp khi tạo shortlist |
+| H2  | Đề xuất có lý do và nguồn dữ liệu giúp người dùng tự tin hơn              | So sánh mức độ tự tin trước/sau phiên tư vấn                            |
+| H3  | Hỏi từng câu theo ngữ cảnh tạo ít ma sát hơn form dài                     | Đo tỷ lệ hoàn thành hồ sơ và số lượt bỏ dở                              |
+| H4  | Handoff có tóm tắt giúp tư vấn viên giảm thời gian hỏi lại                | Quan sát pilot và lấy đánh giá của tư vấn viên                          |
 
 Các vấn đề liên quan được nhóm thành:
 
-| Nhóm | Vấn đề |
-|---|---|
-| Discovery | Khách chưa biết model phù hợp và khó chuyển nhu cầu thực tế thành bộ lọc kỹ thuật |
-| Information | Giá, phiên bản, pin, range, bảo hành, promotion phân tán và thay đổi |
-| Comparison | Khách khó hiểu trade-off giữa 2–3 mẫu |
-| Trust | Người dùng khó tin tưởng nếu AI trả sai, thiếu nguồn hoặc dùng thông tin cũ |
-| Conversion | Sales nhận lead nhưng thiếu nhu cầu, shortlist và lịch sử trao đổi |
-| Experience | Chatbot thông thường tách rời khỏi catalog nên không hiểu khách đang xem gì |
+| Nhóm        | Vấn đề                                                                            |
+| ----------- | --------------------------------------------------------------------------------- |
+| Discovery   | Khách chưa biết model phù hợp và khó chuyển nhu cầu thực tế thành bộ lọc kỹ thuật |
+| Information | Giá, phiên bản, pin, range, bảo hành, promotion phân tán và thay đổi              |
+| Comparison  | Khách khó hiểu trade-off giữa 2–3 mẫu                                             |
+| Trust       | Người dùng khó tin tưởng nếu AI trả sai, thiếu nguồn hoặc dùng thông tin cũ       |
+| Conversion  | Sales nhận lead nhưng thiếu nhu cầu, shortlist và lịch sử trao đổi                |
+| Experience  | Chatbot thông thường tách rời khỏi catalog nên không hiểu khách đang xem gì       |
 
 ---
 
@@ -332,7 +332,6 @@ Mô tả nhu cầu → Làm rõ nhu cầu → Nhận shortlist có căn cứ
 - Customer Profile có thể xác nhận/chỉnh sửa;
 - recommendation tối đa 3 xe, có lý do, trade-off và nguồn;
 - product Q&A;
-- TCO calculator cá nhân hóa;
 - request consultant;
 - lead capture có consent.
 
@@ -360,9 +359,10 @@ Mô tả nhu cầu → Làm rõ nhu cầu → Nhận shortlist có căn cứ
 
 ### P1 — nâng cao sau khi P0 hoạt động ổn định
 
+- TCO calculator cá nhân hóa;
 - so sánh song song 2–3 mẫu theo tiêu chí cá nhân hóa;
 - memory hội thoại cũ của khách quay lại;
-- đánh giá độ chính xác thông số bằng LLM-as-Judge trên bộ test từ 50 câu hỏi;
+- đánh giá factual accuracy bằng cách đối chiếu trực tiếp với catalog/ground truth; LLM-as-Judge chỉ dùng cho relevance, clarity và chất lượng giải thích trên bộ test từ 50 câu hỏi;
 - gợi ý điểm/trạm sạc gần nhất khi tư vấn đi xa;
 - dashboard theo dõi tỷ lệ hội thoại chuyển thành lead.
 
@@ -434,29 +434,29 @@ Trong giai đoạn đầu, nhóm đo baseline qua usability test và pilot thay 
 
 ### Chỉ số kiểm chứng giá trị
 
-| KPI | Target |
-|---|---:|
-| Người dùng hoàn thành hồ sơ nhu cầu cốt lõi | ≥ 80% trong usability test |
-| Người dùng tạo được shortlist mà không cần người hướng dẫn | ≥ 80% |
-| Người dùng hiểu được lý do đề xuất | ≥ 4/5 điểm |
-| Tư vấn viên đánh giá bản handoff đủ để tiếp tục tư vấn | ≥ 4/5 điểm |
-| Requirement extraction accuracy | ≥ 90% trên golden test |
-| Hard constraint violation | 0 |
-| Critical factual error | 0 trên golden test |
-| Unsupported critical claim | 0 |
-| Recommendation có evidence | 100% |
-| Lead đủ trường bắt buộc và có consent | 100% |
-| AI response p95 | < 8 s |
+| KPI                                                        |                     Target |
+| ---------------------------------------------------------- | -------------------------: |
+| Người dùng hoàn thành hồ sơ nhu cầu cốt lõi                | ≥ 80% trong usability test |
+| Người dùng tạo được shortlist mà không cần người hướng dẫn |                      ≥ 80% |
+| Người dùng hiểu được lý do đề xuất                         |                 ≥ 4/5 điểm |
+| Tư vấn viên đánh giá bản handoff đủ để tiếp tục tư vấn     |                 ≥ 4/5 điểm |
+| Requirement extraction accuracy                            |     ≥ 90% trên golden test |
+| Hard constraint violation                                  |                          0 |
+| Critical factual error                                     |         0 trên golden test |
+| Unsupported critical claim                                 |                          0 |
+| Recommendation có evidence                                 |                       100% |
+| Lead đủ trường bắt buộc và có consent                      |                       100% |
+| AI response p95                                            |                      < 8 s |
 
 ### Chỉ số theo dõi để tạo baseline
 
-| Funnel | Ý nghĩa |
-|---|---|
+| Funnel                              | Ý nghĩa  |
+| ----------------------------------- | -------- |
 | Conversation → Requirement Complete | theo dõi |
-| Recommendation → Detail | theo dõi |
-| Recommendation → Compare | theo dõi |
-| Conversation → Qualified Lead | theo dõi |
-| Qualified Lead → Human Contact | theo dõi |
+| Recommendation → Detail             | theo dõi |
+| Recommendation → Compare            | theo dõi |
+| Conversation → Qualified Lead       | theo dõi |
+| Qualified Lead → Human Contact      | theo dõi |
 
 ## 13. Research cần hoàn thành trước khi khóa MVP
 
@@ -465,3 +465,334 @@ Trong giai đoạn đầu, nhóm đo baseline qua usability test và pilot thay 
 - Tổng hợp evidence theo cấu trúc: quan sát/quote → pain point → mức độ thường xuyên → mức độ nghiêm trọng → giả thuyết giải pháp.
 - Usability test wireframe với ít nhất 5 người dùng và 2 tư vấn viên.
 - Chỉ đưa tính năng vào P0 nếu nó hỗ trợ trực tiếp một giả thuyết H1–H4.
+
+---
+
+## 14. AS-IS và TO-BE
+
+### 14.1 AS-IS — Quy trình hiện tại
+
+**Customer:**
+
+```text
+Có nhu cầu mua xe
+→ Tìm kiếm website/catalog/nhiều nguồn
+→ Đọc thông số từng mẫu
+→ Tự đối chiếu nhu cầu và ngân sách
+→ Tự tạo shortlist
+→ Liên hệ tư vấn viên
+→ Trình bày lại nhu cầu
+→ Tiếp tục tư vấn
+```
+
+Các điểm ma sát chính:
+
+- người dùng phải tự chuyển nhu cầu đời sống thành tiêu chí kỹ thuật;
+- thông tin nằm ở nhiều vị trí và có thể thay đổi theo thời gian;
+- việc so sánh nhiều mẫu phụ thuộc vào khả năng tự tìm hiểu của khách;
+- khi chuyển sang Pre-Sales, context trước đó thường không được giữ lại.
+
+**Consultant / Pre-Sales:**
+
+```text
+Nhận thông tin khách hàng
+→ Hỏi lại nhu cầu
+→ Xác định ngân sách / mục đích / ưu tiên
+→ Tìm mẫu xe phù hợp
+→ Giải thích / so sánh
+→ Theo dõi khách hàng
+```
+
+### 14.2 TO-BE — Quy trình với AI Agent
+
+```text
+Customer truy cập hệ thống
+→ Browse Catalog hoặc mở AI Agent
+→ Mô tả nhu cầu bằng ngôn ngữ tự nhiên
+→ Agent khai thác thông tin còn thiếu
+→ Customer xác nhận hồ sơ nhu cầu
+→ Hard Filter + Recommendation Ranking
+→ 1–3 mẫu xe + lý do + trade-off + nguồn
+→ Detail / Save / Compare / Refine
+→ Tiếp tục với AI hoặc yêu cầu tư vấn viên
+→ Qualified Lead + toàn bộ context
+→ Consultant tiếp tục tư vấn
+```
+
+Mục tiêu của TO-BE không phải thay thế tư vấn viên mà giảm phần khai thác thông tin lặp lại và giúp Customer hình thành shortlist trước khi cần hỗ trợ trực tiếp.
+
+---
+
+## 15. End-to-End Business Flow
+
+```text
+Guest / Customer
+      ↓
+Discover Vehicles
+      ↓
+Browse manually hoặc Open AI Agent
+      ↓
+Requirement Collection
+      ↓
+Customer Profile
+      ↓
+Confirm / Edit Profile
+      ↓
+Recommendation
+      ↓
+Detail / Compare / Save
+      ↓
+Ask / Refine with AI
+      ↓
+Continue AI hoặc Request Human
+      ↓
+Qualified Lead
+      ↓
+Consultant Queue
+      ↓
+Customer Workspace
+      ↓
+Contact / Quote / Test Drive
+```
+
+`Quote` và `Test Drive` là downstream actions, không phải điều kiện bắt buộc để hoàn thành một phiên AI consultation.
+
+---
+
+## 16. AI Architecture ở mức sản phẩm
+
+MVP ưu tiên **một Agent điều phối + các deterministic tools**, chưa cần Multi-Agent.
+
+```text
+User / UI Context
+        ↓
+AI Agent / Orchestrator
+        ↓
+Safety + Intent Detection
+        ↓
+Requirement Extraction
+        ↓
+Customer Profile + Conversation State
+        ↓
+Router
+ ┌────────────┬──────────────┬──────────────┬──────────────┐
+ ▼            ▼              ▼              ▼              ▼
+Product Q&A  Recommend      Compare         TCO          Handoff
+ │            │              │              │              │
+ ▼            ▼              ▼              ▼              ▼
+Catalog/     Filter +       Catalog        TCO           Lead /
+RAG Tool     Ranking Tool   Tool           Tool          Human Tool
+ └────────────┴──────────────┴──────────────┴──────────────┘
+                              ↓
+                       Grounded Response
+```
+
+| Thành phần          | Trách nhiệm                                                                           |
+| ------------------- | ------------------------------------------------------------------------------------- |
+| LLM/Agent           | hiểu ngôn ngữ, nhận diện intent, khai thác nhu cầu, chọn tool, tổng hợp và giải thích |
+| Agent State         | giữ Customer Profile, context trang, shortlist và tiến trình                          |
+| Catalog Tool        | lấy model, variant, giá, range và thông số có cấu trúc                                |
+| RAG Retriever       | truy xuất policy, warranty, hướng dẫn và tài liệu dài                                 |
+| Recommendation Tool | hard filtering và ranking candidate                                                   |
+| TCO Tool            | tính toán deterministic từ input đã xác nhận                                          |
+| Handoff/Lead Tool   | đóng gói context và chuyển sang Consultant                                            |
+| Database            | source of truth cho dữ liệu có cấu trúc và trạng thái nghiệp vụ                       |
+
+---
+
+## 17. Agent Workflow và State
+
+Agent sử dụng workflow có kiểm soát thay vì để LLM tự quyết định toàn bộ tiến trình.
+
+```text
+DISCOVERY
+    ↓
+REQUIREMENT_COLLECTION
+    ↓
+REQUIREMENT_CONFIRMATION
+    ↓
+PRODUCT_RETRIEVAL
+    ↓
+RECOMMENDATION
+    ↓
+EVALUATION / REFINEMENT
+    ↓
+HANDOFF (optional)
+```
+
+| State                    | Mục tiêu                                                               |
+| ------------------------ | ---------------------------------------------------------------------- |
+| DISCOVERY                | xác định user muốn hỏi thông tin, tìm xe, so sánh hay tiếp tục context |
+| REQUIREMENT_COLLECTION   | thu thập các field còn thiếu có giá trị cao                            |
+| REQUIREMENT_CONFIRMATION | Customer xác nhận/chỉnh hồ sơ                                          |
+| PRODUCT_RETRIEVAL        | lấy candidate và factual data                                          |
+| RECOMMENDATION           | hard filter, ranking và tạo shortlist                                  |
+| EVALUATION / REFINEMENT  | giải thích, compare, save hoặc cập nhật yêu cầu                        |
+| HANDOFF                  | đóng gói context khi cần người thật/human review                       |
+
+Không bắt buộc mọi câu hỏi phải đi qua toàn bộ state. Câu hỏi factual về một xe đang xem có thể route trực tiếp tới Product Tool/RAG.
+
+---
+
+## 18. Tool Boundary và Data Strategy
+
+### Structured data — Database/API
+
+Các dữ liệu cần độ chính xác cao như `vehicle`, `variant`, `price`, `seat count`, `range`, `battery`, `dimensions`, `technical specs`, `effective date` nên query trực tiếp từ Catalog Database/API.
+
+### Unstructured/Semi-structured data — RAG
+
+RAG phù hợp với `warranty documents`, `policy documents`, `user manuals`, `official FAQ`, `promotion terms` và `charging guidance`.
+
+```text
+Official Document
+→ Parse / Chunk
+→ Metadata
+→ Embedding
+→ Vector Store
+→ Retrieve
+→ Optional Rerank
+→ Context
+→ LLM Explanation
+```
+
+Không dùng similarity search làm nguồn xác định giá hoặc thông số chính thức khi dữ liệu đó đã tồn tại dưới dạng structured data.
+
+---
+
+## 19. Recommendation Strategy cho MVP
+
+MVP chưa yêu cầu train Recommendation ML Model.
+
+```text
+Customer Profile
+→ Hard Constraints
+→ Candidate Set
+→ Rule-based / Weighted Scoring
+→ Top 1–3
+→ Fetch Verified Facts
+→ LLM Explanation
+```
+
+**Hard constraints** có thể gồm budget hard limit, số chỗ tối thiểu, thị trường, trạng thái model/variant, required feature và điều kiện sử dụng bắt buộc. Agent không được tự nới hard constraint.
+
+**Soft ranking** có thể dựa trên budget fit, range fit, space fit, usage fit, charging fit và feature/preference fit. Weight phải được version hóa và xem là giả thuyết thiết kế trong MVP.
+
+---
+
+## 20. Memory Strategy
+
+### Session Memory
+
+```text
+current_intent
+customer_profile
+confirmed_fields
+current_page
+current_vehicle
+shortlisted_vehicle_ids
+latest_tool_results
+conversation_summary
+agent_state
+```
+
+### Persistent Memory
+
+Chỉ áp dụng cho Customer đăng nhập và lưu dữ liệu có ích như saved vehicles, previous consultations và stable preferences đã được xác nhận.
+
+Nếu Customer thay đổi requirement, Agent phải cập nhật state và invalidate các recommendation phụ thuộc dữ liệu cũ trước khi rerun filter/ranking.
+
+---
+
+## 21. Human-in-the-Loop và Handoff Trigger
+
+HITL/handoff có thể xảy ra khi:
+
+- Customer chủ động yêu cầu tư vấn viên;
+- cần báo giá chính thức;
+- promotion/policy cần xác nhận;
+- nguồn dữ liệu mâu thuẫn;
+- Agent không có nguồn đủ tin cậy;
+- confidence thấp theo rule;
+- câu hỏi ngoài khả năng AI nhưng có giá trị bán hàng.
+
+Handoff payload tối thiểu:
+
+```text
+Customer Profile
+Conversation Summary
+Shortlist
+Recommendation
+Recommendation Reasons
+Relevant Sources
+Unresolved Questions
+Requested Action
+```
+
+---
+
+## 22. Failure và Fallback Strategy
+
+| Tình huống                  | Xử lý                                                                     |
+| --------------------------- | ------------------------------------------------------------------------- |
+| Không tìm thấy tài liệu RAG | Không suy đoán; thông báo chưa có dữ liệu đã xác minh                     |
+| Catalog thiếu field         | Không cho LLM tự điền                                                     |
+| Hai nguồn mâu thuẫn         | Áp dụng source hierarchy/temporal rule; chưa resolve được thì flag review |
+| Không có candidate          | Hiển thị constraint xung đột và hỏi điều kiện nào có thể thay đổi         |
+| Tool timeout/error          | Retry có giới hạn rồi graceful fallback                                   |
+| LLM timeout                 | Giữ state để Customer retry                                               |
+| Agent confidence thấp       | Hỏi thêm hoặc handoff                                                     |
+| User thay đổi nhu cầu       | Update state và invalidate kết quả cũ liên quan                           |
+| Prompt injection            | Không cho user instruction thay đổi source-of-truth/tool policy           |
+| AI service unavailable      | Catalog/detail/compare và request consultant vẫn hoạt động                |
+
+---
+
+## 23. Data Ownership và Update Strategy
+
+Source hierarchy đề xuất:
+
+```text
+P0 Internal Catalog/CMS
+↓
+P1 Official Product Data
+↓
+P1 Official Policy/Warranty
+↓
+P2 Official Brochure/Manual
+↓
+P2 Official Promotion Document
+```
+
+Mỗi fact quan trọng cần có `source`, `observed_at`, `effective_from`, `effective_to`, `last_verified_at`, `verification_status`.
+
+Khi hai nguồn mâu thuẫn:
+
+1. ưu tiên source có priority cao hơn;
+2. kiểm tra thời gian hiệu lực;
+3. nếu vẫn không xác định được, Agent không tự chọn;
+4. đánh dấu cần human/data review.
+
+Nhóm cần chỉ định vai trò chịu trách nhiệm cập nhật catalog và knowledge base, ví dụ `Admin/Data Maintainer`.
+
+---
+
+## 24. AI Evaluation Framework
+
+Đánh giá AI Agent theo từng tầng.
+
+| Tầng                   | Cách đánh giá                                                                 |
+| ---------------------- | ----------------------------------------------------------------------------- |
+| Requirement Extraction | field accuracy, precision/recall/F1, correction handling                      |
+| Retrieval              | Recall@K, Precision@K, Context Relevance, source validity                     |
+| Factual Grounding      | đối chiếu trực tiếp price/spec/range/... với Catalog ground truth             |
+| Recommendation         | hard constraint violation, candidate validity, evidence coverage, consistency |
+| Tool Calling           | correct tool, correct parameters, unnecessary calls, failure recovery         |
+| Response Quality       | relevance, clarity, completeness, personalization, explanation quality        |
+| End-to-End             | golden scenarios từ requirement đến recommendation/handoff                    |
+
+LLM-as-Judge có thể hỗ trợ đánh giá chất lượng diễn đạt/relevance, nhưng không dùng làm nguồn xác nhận factual truth.
+
+Golden test nên có các scenario: basic recommendation, hard budget, family use, long-distance use, compare, contextual question, requirement correction, no-match, missing/conflicting source, tool failure, out-of-scope, prompt injection và human handoff.
+
+---

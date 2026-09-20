@@ -7,24 +7,11 @@
             "name": "log-prompt",
             "type": "command",
             "command": "bash scripts/_pyrun.sh scripts/log_hook.py --tool=codex",
-            "commandWindows": ".venv\\Scripts\\python.exe scripts\\log_hook.py --tool=codex",
-            "timeout": 10
+            "commandWindows": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\\log_codex_windows.ps1",
+            "timeout": 3
           }
         ]
       }
-    ],
-    "SessionEnd": [
-  {
-    "hooks": [
-      {
-        "name": "log-session-end",
-        "type": "command",
-        "command": "bash scripts/_pyrun.sh scripts/log_hook.py --tool=codex",
-        "commandWindows": ".venv\\Scripts\\python.exe scripts\\log_hook.py --tool=codex",
-        "timeout": 3
-      }
     ]
-  }
-]
   }
 }

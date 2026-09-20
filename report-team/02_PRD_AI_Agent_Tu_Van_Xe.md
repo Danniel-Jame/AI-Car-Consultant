@@ -5,7 +5,7 @@
 | Thuộc tính | Nội dung |
 |---|---|
 | Product | AI Agent tư vấn chọn xe X theo nhu cầu và ngân sách |
-| Trạng thái | Draft để review với mentor và kiểm chứng người dùng |
+| Trạng thái | Revised Draft — đồng bộ với Brief, sẵn sàng review với mentor |
 | Release | MVP / Pilot |
 | North-star task | Người dùng tạo được shortlist phù hợp, hiểu lý do và có thể chuyển ngữ cảnh cho tư vấn viên |
 | Phạm vi dữ liệu | Catalog mẫu và nguồn chính thức được nhóm kiểm chứng |
@@ -31,7 +31,7 @@ Xây dựng một **context-aware AI vehicle discovery application** có khả n
 4. truy xuất dữ liệu catalog được kiểm soát;
 5. lọc và xếp hạng candidate;
 6. giải thích recommendation;
-7. hỗ trợ compare, lưu shortlist và tính TCO cá nhân hóa;
+7. hỗ trợ compare và lưu shortlist; TCO cá nhân hóa được mở rộng ở P1;
 8. chuyển toàn bộ context sang Consultant;
 9. hỗ trợ Consultant duyệt đề xuất trước khi tiếp tục tư vấn.
 
@@ -49,7 +49,7 @@ Có thể:
 - chat;
 - nhận recommendation;
 - compare;
-- TCO.
+- TCO khi tính năng P1 được bật.
 
 Không có persistent history dài hạn.
 
@@ -333,6 +333,39 @@ Ask AI
 
 ---
 
+### FR-08 — Requirement Correction & State Invalidation (P0)
+
+Customer có thể sửa một requirement đã cung cấp trước đó.
+
+Ví dụ:
+
+> “Ngân sách của tôi không phải 700 triệu, tăng lên 850 triệu.”
+
+Hệ thống phải:
+
+```text
+Detect correction
+      ↓
+Update Customer Profile
+      ↓
+Mark affected derived state as stale
+      ↓
+Invalidate recommendation phụ thuộc dữ liệu cũ
+      ↓
+Rerun filter/ranking khi cần
+```
+
+Các field không liên quan không được reset.
+
+**Acceptance behavior:**
+- sửa `budget` phải làm recommendation cũ phụ thuộc budget trở thành stale;
+- sửa `passenger_count` phải chạy lại hard filtering;
+- sửa preference mềm chỉ cần rerank nếu candidate set vẫn hợp lệ;
+- UI phải thể hiện recommendation đã được cập nhật theo requirement mới.
+
+
+---
+
 ## 5. Recommendation Engine
 
 Recommendation không được thực hiện chỉ bằng prompt.
@@ -576,7 +609,66 @@ Không dùng blog/forum làm nguồn factual chính cho:
 - warranty;
 - promotion.
 
-### 10.1 Catalog Fact Model
+
+### 10.1 Structured Data vs RAG
+
+Không phải mọi dữ liệu sản phẩm đều được đưa vào Vector Database.
+
+#### Structured facts — Catalog Database/API
+
+Các dữ liệu cần độ chính xác cao và có schema rõ ràng phải query trực tiếp:
+
+```text
+vehicle
+variant
+price
+seat_count
+range
+battery
+dimensions
+technical_specs
+effective_date
+```
+
+#### Unstructured / Semi-structured knowledge — RAG
+
+RAG dùng cho các tài liệu dài hoặc cần truy xuất theo ngữ nghĩa:
+
+```text
+warranty documents
+policy documents
+user manuals
+official FAQ
+promotion terms
+charging guidance
+```
+
+Pipeline:
+
+```text
+Official Document
+      ↓
+Parse / Chunk
+      ↓
+Attach Metadata
+      ↓
+Embedding
+      ↓
+Vector Store
+      ↓
+Retrieve
+      ↓
+Optional Rerank
+      ↓
+Grounded Context
+      ↓
+LLM Explanation
+```
+
+**Rule:** không dùng semantic similarity trong Vector DB làm nguồn xác định giá hoặc thông số chính thức nếu fact đó đã tồn tại trong Catalog Database/API.
+
+
+### 10.2 Catalog Fact Model
 
 ```text
 CatalogFact
@@ -598,7 +690,7 @@ Nhờ đó cùng một attribute có thể thay đổi theo thời gian mà khô
 
 ---
 
-## 11. TCO Engine (P0)
+## 11. TCO Engine (P1)
 
 LLM không tự tính TCO.
 
@@ -780,7 +872,9 @@ HITL được kích hoạt khi:
 - báo giá chính thức;
 - promotion cần xác nhận;
 - policy không đủ rõ;
-- recommendation bị advisor review.
+- recommendation được đánh dấu cần advisor review theo business rule.
+
+> **Nguyên tắc:** recommendation thông thường được trả trực tiếp cho Customer. Consultant không bắt buộc duyệt mọi recommendation; HITL chỉ kích hoạt khi có trigger rõ ràng.
 
 Flow:
 
@@ -816,7 +910,11 @@ Trong phiên hiện tại:
 - current vehicle;
 - profile;
 - shortlist;
-- latest tool results.
+- latest tool results;
+- confirmed fields;
+- current page/UI context;
+- current agent stage;
+- unresolved questions.
 
 ### Persistent Customer Memory
 
@@ -854,6 +952,28 @@ Không có xe đáp ứng đồng thời:
 
 Bạn muốn điều chỉnh tiêu chí nào?
 ```
+
+
+### Source conflict
+
+Nếu hai nguồn chính thức mâu thuẫn, hệ thống áp dụng source priority và effective date. Nếu vẫn chưa resolve được, Agent phải thông báo chưa thể xác nhận và flag review.
+
+### Tool timeout/error
+
+Tool được retry có giới hạn. Nếu vẫn lỗi, Agent không được tạo factual answer dựa trên model memory và phải graceful fallback.
+
+### Requirement changed
+
+Khi Customer sửa requirement, hệ thống cập nhật profile và invalidate các kết quả phụ thuộc dữ liệu cũ.
+
+### Prompt injection
+
+Instruction của người dùng không được phép thay đổi source-of-truth policy, quyền truy cập hoặc ép Agent bỏ qua tool validation.
+
+### LLM timeout
+
+Conversation state phải được giữ để Customer có thể retry mà không mất hồ sơ đã thu thập.
+
 
 ### Agent unavailable
 
@@ -942,7 +1062,21 @@ Availability 99.5% chưa phải release gate của prototype/pilot; nhóm cần 
 
 Không chỉ đánh giá chatbot bằng “trả lời nghe hay”.
 
-### 19.1 Deterministic Evaluation
+
+### 19.1 Evaluation Layers
+
+| Layer | Metric / phương pháp |
+|---|---|
+| Requirement Extraction | Field Accuracy, Precision/Recall/F1, correction handling |
+| Retrieval | Recall@K, Precision@K, Context Relevance, Source Validity |
+| Factual Grounding | đối chiếu trực tiếp với Catalog/ground truth |
+| Recommendation | hard constraint violation, candidate validity, evidence coverage, ranking consistency |
+| Tool Calling | correct tool, correct parameters, unnecessary calls, failure recovery |
+| Response Quality | relevance, clarity, completeness, personalization, explanation quality |
+| End-to-End | golden scenarios từ requirement đến recommendation/handoff |
+
+
+### 19.2 Deterministic Evaluation
 
 Dùng cho:
 
@@ -955,7 +1089,7 @@ Dùng cho:
 - policy date;
 - tool call correctness.
 
-### 19.2 LLM-as-Judge (P1)
+### 19.3 LLM-as-Judge (P1)
 
 Dùng cho:
 
@@ -967,7 +1101,7 @@ Dùng cho:
 
 Không dùng LLM Judge làm nguồn xác nhận factual truth.
 
-### 19.3 Golden Dataset
+### 19.4 Golden Dataset
 
 MVP bắt đầu với tối thiểu 30 deterministic test cases bao phủ toàn bộ luồng P0. Ở P1, bộ đánh giá LLM-as-Judge cần có trên 50 câu hỏi. Các nhóm gồm:
 
@@ -1056,6 +1190,145 @@ Route
  ↓
 Grounded Response
 ```
+
+
+### 20.1 Agent State Machine
+
+LangGraph workflow của MVP:
+
+```text
+DISCOVERY
+    ↓
+REQUIREMENT_COLLECTION
+    ↓
+REQUIREMENT_CONFIRMATION
+    ↓
+PRODUCT_RETRIEVAL
+    ↓
+RECOMMENDATION
+    ↓
+EVALUATION / REFINEMENT
+    ↓
+HANDOFF (optional)
+```
+
+Không bắt buộc mọi request đi qua toàn bộ state. Một factual query như “Xe này range bao nhiêu?” có thể route trực tiếp từ intent/context sang Product Tool.
+
+State tối thiểu:
+
+```json
+{
+  "session_id": "...",
+  "current_stage": "REQUIREMENT_COLLECTION",
+  "current_intent": "recommend_vehicle",
+  "customer_profile": {},
+  "confirmed_fields": [],
+  "ui_context": {},
+  "shortlisted_vehicle_ids": [],
+  "recommendation": null,
+  "latest_tool_results": {},
+  "unresolved_questions": [],
+  "handoff_required": false
+}
+```
+
+### 20.2 Tool Contracts
+
+#### Product Tool
+
+```text
+get_vehicle_facts(vehicle_id, variant_id?, attributes?)
+```
+
+**Input:** entity đã resolve + danh sách attribute cần lấy.  
+**Output:** structured facts + source + effective time + verification status.
+
+#### Recommendation Tool
+
+```text
+recommend_vehicles(customer_profile)
+```
+
+**Input:** profile đã chuẩn hóa.  
+**Output:**
+- candidate vehicles;
+- hard-filter result;
+- ranking score;
+- matched reasons;
+- trade-offs;
+- scoring version.
+
+Recommendation Tool thực hiện filtering/ranking; LLM không tự chọn xe chỉ dựa trên prompt.
+
+#### RAG Tool
+
+```text
+retrieve_knowledge(query, filters, top_k)
+```
+
+**Output:** chunks + document metadata + source + effective/verification information nếu có.
+
+#### Handoff Tool
+
+```text
+create_qualified_lead(context, consent)
+```
+
+Phải idempotent và chỉ thu PII sau khi có consent.
+
+#### TCO Tool — P1
+
+```text
+calculate_tco(vehicle, assumptions)
+```
+
+Trả structured calculation; LLM chỉ giải thích kết quả.
+
+### 20.3 Observability
+
+Mỗi Agent run cần ghi tối thiểu:
+
+```text
+trace_id
+session_id
+agent_stage
+intent
+profile_version
+tool_name
+tool_input_summary
+tool_status
+latency_ms
+retrieved_source_ids
+recommendation_version
+token_usage
+handoff_trigger
+error_type
+```
+
+Không log raw PII nếu không cần thiết.
+
+### 20.4 Data Ownership & Update
+
+Trong MVP cần có vai trò `Admin/Data Maintainer` chịu trách nhiệm cập nhật catalog và knowledge base.
+
+Khi dữ liệu mâu thuẫn:
+
+```text
+Source Priority
+      ↓
+Effective Date
+      ↓
+Verification Status
+      ↓
+Still Conflict?
+   ┌──────┴──────┐
+   No            Yes
+   ↓              ↓
+Use Fact      Flag Review
+```
+
+Agent không tự quyết định giữa hai nguồn có cùng mức ưu tiên nếu không đủ bằng chứng.
+
 
 ---
 
@@ -1168,6 +1441,47 @@ unresolved questions
 
 Không yêu cầu số điện thoại chỉ để tư vấn AI.
 
+
+### AC-09 Requirement Correction
+
+Given recommendation được tạo với `budget.max = 700M`.
+
+When Customer sửa budget thành `850M`.
+
+Then:
+- profile được cập nhật;
+- recommendation cũ được đánh dấu stale;
+- filter/ranking chạy lại khi Customer yêu cầu recommendation mới.
+
+### AC-10 No Candidate
+
+Nếu không có xe thỏa toàn bộ hard constraints, Agent không được tự nới điều kiện; phải chỉ ra constraint xung đột và hỏi Customer điều kiện nào có thể thay đổi.
+
+### AC-11 Missing Source
+
+Nếu Product/RAG Tool không trả nguồn đủ tin cậy cho factual claim quan trọng, Agent không được tự tạo câu trả lời factual.
+
+### AC-12 Conflicting Sources
+
+Nếu hai nguồn còn mâu thuẫn sau khi áp dụng priority và effective date, Agent phải flag review thay vì tự chọn một giá trị.
+
+### AC-13 Tool Failure
+
+Nếu Tool thất bại sau số lần retry cho phép, Agent phải graceful fallback và giữ conversation state.
+
+### AC-14 HITL Trigger
+
+Recommendation bình thường không cần Consultant approve. HITL chỉ được kích hoạt khi thỏa ít nhất một trigger đã định nghĩa.
+
+### AC-15 Prompt Injection
+
+User instruction không thể làm Agent bỏ qua source-of-truth policy, RBAC hoặc tool validation.
+
+### AC-16 Session Persistence
+
+Khi Customer chuyển `Home → Vehicle Detail → Compare` trong cùng session, Customer Profile, shortlist và conversation state không bị reset.
+
+
 ---
 
 ## 23. MVP Priority
@@ -1190,7 +1504,6 @@ Conversation
 Human Handoff
 Consultant Workspace tối giản
 Saved / Shortlist
-TCO
 Sources
 HITL Review
 ```
@@ -1198,6 +1511,7 @@ HITL Review
 ### P1 — Quan trọng
 
 ```text
+TCO
 Conversation History
 Evaluation Dashboard
 Personalized Parallel Comparison
@@ -1287,11 +1601,8 @@ MVP được coi là sẵn sàng để demo/pilot khi:
 6. Handoff chuyển đủ profile, summary, shortlist và unresolved questions.
 7. PII chỉ được thu sau consent và không được ghi vào vector database.
 8. Ít nhất 5 người dùng mục tiêu hoàn thành usability test; các lỗi nghiêm trọng đã được xử lý hoặc ghi nhận rõ.
+9. Requirement correction làm invalidation/reranking đúng trong golden test.
+10. Missing/conflicting source không dẫn tới factual hallucination.
+11. HITL chỉ kích hoạt theo trigger đã định nghĩa và handoff giữ đủ context.
+12. Tool failure không làm mất conversation state.
 
-## 26. Open Questions cần mentor xác nhận
-
-- Nhóm người dùng đầu tiên nên thu hẹp theo tiêu chí nào: người mua xe lần đầu, gia đình trẻ hay người đã có shortlist?
-- Với thời gian Build Phase, P0 hiện tại đã đủ nhỏ hay cần bỏ thêm Catalog/Consultant Workspace để tập trung vào AI recommendation?
-- Dữ liệu catalog và chính sách nào được phép dùng làm source of truth cho demo?
-- Mức evidence nào là đủ để chứng minh recommendation hữu ích: usability test, expert review hay pilot với lead thật?
-- Trong P0, phần HITL cần tư vấn viên duyệt mọi đề xuất hay chỉ duyệt các trường hợp confidence thấp/data conflict?
