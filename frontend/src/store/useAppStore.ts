@@ -52,12 +52,16 @@ export interface AppState {
   catalog: Vehicle[];
   shortlistedVehicleIds: string[];
   recommendations: RecommendationResult | null;
+  
+  // UI State
+  isAiDrawerOpen: boolean;
 
   // Actions
   addMessage: (message: Message) => void;
   updateProfile: (profile: Partial<CustomerProfile>) => void;
   updateUiContext: (context: Partial<UiContext>) => void;
   setStage: (stage: AppState['currentStage']) => void;
+  toggleAiDrawer: (open?: boolean) => void;
 }
 
 // Store definition
@@ -80,9 +84,11 @@ export const useAppStore = create<AppState>((set) => ({
   catalog: [],
   shortlistedVehicleIds: [],
   recommendations: null,
+  isAiDrawerOpen: false,
 
   addMessage: (message) => set((state) => ({ messages: [...state.messages, message] })),
   updateProfile: (profile) => set((state) => ({ customerProfile: { ...state.customerProfile, ...profile } })),
   updateUiContext: (context) => set((state) => ({ uiContext: { ...state.uiContext, ...context } })),
-  setStage: (stage) => set({ currentStage: stage })
+  setStage: (stage) => set({ currentStage: stage }),
+  toggleAiDrawer: (open) => set((state) => ({ isAiDrawerOpen: open !== undefined ? open : !state.isAiDrawerOpen }))
 }));
