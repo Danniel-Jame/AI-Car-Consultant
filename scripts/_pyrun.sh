@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 #!/bin/bash
 # Cross-platform Python launcher for AI log hooks.
 # Prefer the project's virtualenv on Windows/Git Bash.
@@ -41,27 +40,3 @@ shopt -u nullglob 2>/dev/null || true
 
 # Hooks must not block push
 exit 0
-=======
-#!/bin/sh
-set -u
-
-PROJECT_PY="/c/Users/THANHCONG_Computers/P-088/.venv/Scripts/python.exe"
-
-if [ -x "$PROJECT_PY" ]; then
-    exec "$PROJECT_PY" "$@"
-fi
-
-if command -v python3 >/dev/null 2>&1; then
-    exec python3 "$@"
-fi
-
-if command -v python >/dev/null 2>&1; then
-    exec python "$@"
-fi
-
-if command -v py >/dev/null 2>&1; then
-    exec py -3 "$@"
-fi
-
-exit 0
->>>>>>> d2a1727 (AI log test)
