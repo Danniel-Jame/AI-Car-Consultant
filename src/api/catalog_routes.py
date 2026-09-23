@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session
 
 from src.database import get_db
 from src.models.catalog_schemas import (
+    CompareRequest,
     CompareResponse,
     ExperienceResponse,
     FilterOptions,
@@ -15,6 +16,7 @@ from src.models.catalog_schemas import (
 from src.services.catalog import CatalogNotFoundError, CatalogService, CatalogValidationError
 
 router = APIRouter(prefix="/catalog", tags=["catalog"])
+public_router = APIRouter(tags=["catalog"])
 
 
 def get_catalog_service(db: Session = Depends(get_db)) -> CatalogService:
@@ -22,6 +24,7 @@ def get_catalog_service(db: Session = Depends(get_db)) -> CatalogService:
 
 
 @router.get("/vehicles", response_model=VehicleListResponse)
+@public_router.get("/vehicles", response_model=VehicleListResponse)
 def list_vehicles(
     service: Annotated[CatalogService, Depends(get_catalog_service)],
     page: Annotated[int, Query(ge=1)] = 1,
@@ -30,7 +33,7 @@ def list_vehicles(
     active: bool = True,
     min_seats: Annotated[int | None, Query(ge=1)] = None,
     max_price: Annotated[int | None, Query(gt=0)] = None,
-    min_range_km: Annotated[int | None, Query(gt=0)] = None,
+    min_range_km: Annotated[float | None, Query(gt=0)] = None,
     feature: str | None = None,
     sort: str = "name_asc",
 ) -> VehicleListResponse:
@@ -57,6 +60,18 @@ def filters(service: Annotated[CatalogService, Depends(get_catalog_service)]) ->
 
 @router.get("/vehicles/{identifier}", response_model=VehicleDetail)
 def vehicle_detail(identifier: str, service: Annotated[CatalogService, Depends(get_catalog_service)]) -> VehicleDetail:
+    return _vehicle_detail(service, identifier)
+
+
+@public_router.get("/vehicles/{vehicle_id}", response_model=VehicleDetail)
+def vehicle_detail_p0(
+    vehicle_id: str,
+    service: Annotated[CatalogService, Depends(get_catalog_service)],
+) -> VehicleDetail:
+    return _vehicle_detail(service, vehicle_id)
+
+
+def _vehicle_detail(service: CatalogService, identifier: str) -> VehicleDetail:
     try:
         return service.get_vehicle(identifier)
     except CatalogNotFoundError as exc:
@@ -77,6 +92,18 @@ def compare(
     variant_ids: Annotated[list[str], Query()],
 ) -> CompareResponse:
     identifiers = [item for value in variant_ids for item in value.split(",") if item]
+    return _compare(service, identifiers)
+
+
+@public_router.post("/compare", response_model=CompareResponse)
+def compare_p0(
+    request: CompareRequest,
+    service: Annotated[CatalogService, Depends(get_catalog_service)],
+) -> CompareResponse:
+    return _compare(service, request.variant_ids)
+
+
+def _compare(service: CatalogService, identifiers: list[str]) -> CompareResponse:
     try:
         return service.compare(identifiers)
     except CatalogNotFoundError as exc:

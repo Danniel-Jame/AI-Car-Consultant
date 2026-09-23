@@ -31,7 +31,7 @@ def db_session():
 
 @pytest.fixture
 def seeded_catalog(db_session: Session):
-    document = read_catalog_document(Path("data/catalog/vehicles.json"))
+    document = read_catalog_document(Path("data/catalog/catalog_seed.json"))
     load_catalog_document(db_session, document)
     return db_session
 

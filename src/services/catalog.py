@@ -77,7 +77,7 @@ class CatalogService:
         active: bool,
         min_seats: int | None,
         max_price: int | None,
-        min_range_km: int | None,
+        min_range_km: float | None,
         feature: str | None,
         sort: str,
     ) -> VehicleListResponse:

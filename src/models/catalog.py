@@ -52,7 +52,7 @@ class VehicleVariant(TimestampMixin, Base):
     name: Mapped[str] = mapped_column(String(120))
     price_vnd: Mapped[int] = mapped_column(BigInteger, index=True)
     seat_count: Mapped[int] = mapped_column(Integer, index=True)
-    range_km: Mapped[int | None] = mapped_column(Integer, index=True)
+    range_km: Mapped[float | None] = mapped_column(Float, index=True)
     battery_kwh: Mapped[float | None] = mapped_column(Numeric(8, 2))
     active: Mapped[bool] = mapped_column(Boolean, default=True, index=True)
 

@@ -1,7 +1,10 @@
 import json
+from datetime import UTC, date, datetime, time
 from pathlib import Path
+from typing import Any
 
 from pydantic import ValidationError
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from src.models.catalog import (
@@ -17,11 +20,158 @@ from src.models.catalog import (
 from src.models.catalog_schemas import CatalogDocument
 
 
+def _as_datetime(value: str | None, fallback: str) -> str:
+    raw = value or fallback
+    try:
+        return datetime.fromisoformat(raw.replace("Z", "+00:00")).isoformat()
+    except ValueError:
+        return datetime.combine(date.fromisoformat(raw), time.min, tzinfo=UTC).isoformat()
+
+
+def _official_seed_to_catalog(raw: dict[str, Any]) -> dict[str, Any]:
+    """Adapt the handed-off Catalog seed to the existing loader contract."""
+    verified_at = raw["verified_at"]
+    market = raw.get("market", "VN")
+
+    sources = [
+        {
+            "id": source["source_id"],
+            "name": source["source_type"].replace("_", " ").title(),
+            "priority": 10,
+            "published_at": _as_datetime(source.get("verified_at"), verified_at),
+        }
+        for source in raw["sources"]
+    ]
+
+    vehicles = []
+    for source_vehicle in raw["vehicles"]:
+        vehicle_id = source_vehicle["vehicle_id"]
+        description_parts = [source_vehicle.get("vehicle_type"), source_vehicle.get("fuel_type")]
+        if source_vehicle.get("generation"):
+            description_parts.append(source_vehicle["generation"])
+
+        variants = []
+        for source_variant in source_vehicle.get("variants", []):
+            variant_id = source_variant["variant_id"]
+            price = source_variant["price"]
+            range_data = source_variant.get("range")
+            battery = source_variant.get("battery")
+            price_verified_at = _as_datetime(price.get("last_verified_at"), verified_at)
+            facts = [
+                {
+                    "id": f"fact-{variant_id}-price-current",
+                    "attribute": "price_vnd",
+                    "value_numeric": price["current_vnd"],
+                    "unit": "VND",
+                    "source_id": price["source_id"],
+                    "effective_from": price_verified_at,
+                    "last_verified_at": price_verified_at,
+                },
+                {
+                    "id": f"fact-{variant_id}-price-list",
+                    "attribute": "list_price_vnd",
+                    "value_numeric": price["list_vnd"],
+                    "unit": "VND",
+                    "source_id": price["source_id"],
+                    "effective_from": price_verified_at,
+                    "last_verified_at": price_verified_at,
+                },
+                {
+                    "id": f"fact-{variant_id}-price-kind",
+                    "attribute": "price_kind",
+                    "value_text": price["price_kind"],
+                    "source_id": price["source_id"],
+                    "effective_from": price_verified_at,
+                    "last_verified_at": price_verified_at,
+                },
+            ]
+            if range_data:
+                fact_verified_at = _as_datetime(range_data.get("last_verified_at"), verified_at)
+                facts.extend(
+                    [
+                        {
+                            "id": f"fact-{variant_id}-range",
+                            "attribute": "range_km",
+                            "value_numeric": range_data["value_km"],
+                            "unit": "km",
+                            "source_id": range_data["source_id"],
+                            "effective_from": fact_verified_at,
+                            "last_verified_at": fact_verified_at,
+                        },
+                        {
+                            "id": f"fact-{variant_id}-range-standard",
+                            "attribute": "range_standard",
+                            "value_text": range_data["standard"],
+                            "source_id": range_data["source_id"],
+                            "effective_from": fact_verified_at,
+                            "last_verified_at": fact_verified_at,
+                        },
+                    ]
+                )
+            if battery:
+                fact_verified_at = _as_datetime(battery.get("last_verified_at"), verified_at)
+                facts.append(
+                    {
+                        "id": f"fact-{variant_id}-battery",
+                        "attribute": "battery_kwh",
+                        "value_numeric": battery["usable_kwh"],
+                        "unit": "kWh",
+                        "source_id": battery["source_id"],
+                        "effective_from": fact_verified_at,
+                        "last_verified_at": fact_verified_at,
+                    }
+                )
+
+            variants.append(
+                {
+                    "id": variant_id,
+                    "slug": variant_id,
+                    "name": source_variant["name"],
+                    "price_vnd": price["current_vnd"],
+                    "seat_count": source_vehicle["seat_count"],
+                    "range_km": range_data["value_km"] if range_data else None,
+                    "battery_kwh": battery["usable_kwh"] if battery else None,
+                    "active": source_variant.get("active", True),
+                    "features": [
+                        {
+                            "code": code,
+                            "name": code.replace("_", " ").title(),
+                            "category": "catalog",
+                            "value": "included",
+                        }
+                        for code in source_variant.get("features", [])
+                    ],
+                    "facts": facts,
+                    "assets": [],
+                }
+            )
+
+        vehicles.append(
+            {
+                "id": vehicle_id,
+                "slug": vehicle_id,
+                "name": source_vehicle["model"],
+                "brand": source_vehicle["make"],
+                "market": market,
+                "description": " · ".join(item for item in description_parts if item),
+                "active": any(variant["active"] for variant in variants),
+                "variants": variants,
+            }
+        )
+
+    return {"sources": sources, "vehicles": vehicles}
+
+
 def read_catalog_document(path: Path) -> CatalogDocument:
     try:
         raw = json.loads(path.read_text(encoding="utf-8"))
     except json.JSONDecodeError as exc:
         raise ValueError(f"invalid JSON in {path}: {exc}") from exc
+    if raw.get("schema_version") and raw.get("vehicles") and "vehicle_id" in raw["vehicles"][0]:
+        try:
+            raw = _official_seed_to_catalog(raw)
+        except (KeyError, TypeError, ValueError) as exc:
+            raise ValueError(f"invalid official catalog seed {path}: {exc}") from exc
     try:
         return CatalogDocument.model_validate(raw)
     except ValidationError as exc:
@@ -33,9 +183,36 @@ def _assign(instance, values: dict) -> None:
         setattr(instance, key, value)
 
 
+def _remove_stale_catalog_records(session: Session, document: CatalogDocument) -> None:
+    """Treat a catalog document as a complete snapshot without relying on legacy IDs."""
+    vehicle_ids = {vehicle.id for vehicle in document.vehicles}
+    variant_ids = {variant.id for vehicle in document.vehicles for variant in vehicle.variants}
+    feature_ids = {
+        f"feature-{feature.code}"
+        for vehicle in document.vehicles
+        for variant in vehicle.variants
+        for feature in variant.features
+    }
+    source_ids = {source.id for source in document.sources}
+
+    for variant in session.scalars(select(VehicleVariant).where(VehicleVariant.id.not_in(variant_ids))).all():
+        session.delete(variant)
+    for vehicle in session.scalars(select(Vehicle).where(Vehicle.id.not_in(vehicle_ids))).all():
+        session.delete(vehicle)
+    session.flush()
+
+    for feature in session.scalars(select(Feature).where(Feature.id.not_in(feature_ids))).all():
+        session.delete(feature)
+    for source in session.scalars(select(Source).where(Source.id.not_in(source_ids))).all():
+        session.delete(source)
+    session.flush()
+
+
 def load_catalog_document(session: Session, document: CatalogDocument, *, dry_run: bool = False) -> dict[str, int]:
     counts = {"sources": 0, "vehicles": 0, "variants": 0, "features": 0, "facts": 0, "assets": 0, "hotspots": 0}
     try:
+        _remove_stale_catalog_records(session, document)
+
         for item in document.sources:
             source = session.get(Source, item.id) or Source(id=item.id)
             _assign(source, item.model_dump(exclude={"id"}))

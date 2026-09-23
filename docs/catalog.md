@@ -27,7 +27,7 @@ erDiagram
         string vehicle_id FK
         bigint price_vnd
         int seat_count
-        int range_km
+        float range_km
         decimal battery_kwh
         boolean active
     }
@@ -60,13 +60,14 @@ Then run:
 
 ```bash
 alembic upgrade head
-python -m scripts.load_catalog --file data/catalog/vehicles.json --dry-run
-python -m scripts.load_catalog --file data/catalog/vehicles.json
+python -m scripts.load_catalog --file data/catalog/catalog_seed.json --dry-run
+python -m scripts.load_catalog --file data/catalog/catalog_seed.json
 ```
 
-The loader validates the whole document before writing, uses stable IDs for upserts, commits atomically, and
-can be run repeatedly without duplicate rows. The bundled values are demo data and must not be presented as
-official manufacturer data until their source is replaced and verified.
+The loader validates the whole document before writing, synchronizes it as a complete snapshot, uses stable IDs
+for upserts, commits atomically, and can be run repeatedly without duplicate rows. `catalog_seed.json` is the
+canonical handoff format; the loader adapts it to the existing persistence model while retaining canonical
+vehicle and variant IDs.
 
 ## API
 
@@ -80,3 +81,9 @@ All routes use the `/api/v1/catalog` prefix:
 - `GET /filters` — valid filter metadata for the frontend.
 
 Swagger documentation is available at `/docs` while the FastAPI application is running.
+
+The P0 public contract reuses the same Catalog service:
+
+- `GET /api/v1/vehicles`
+- `GET /api/v1/vehicles/{vehicle_id}`
+- `POST /api/v1/compare` with JSON body `{"variant_ids": ["variant-id-1", "variant-id-2"]}`

@@ -1,7 +1,8 @@
 from datetime import datetime
 from decimal import Decimal
+from typing import Annotated
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
 
 class ORMModel(BaseModel):
@@ -65,7 +66,7 @@ class VariantSummary(ORMModel):
     name: str
     price_vnd: int
     seat_count: int
-    range_km: int | None
+    range_km: float | None
     battery_kwh: Decimal | None
     active: bool
 
@@ -119,6 +120,13 @@ class CompareCriterion(BaseModel):
 class CompareResponse(BaseModel):
     variants: list[VariantSummary]
     criteria: list[CompareCriterion]
+
+
+class CompareRequest(BaseModel):
+    variant_ids: list[Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]] = Field(
+        min_length=2,
+        max_length=3,
+    )
 
 
 class ExperienceResponse(BaseModel):
@@ -195,7 +203,7 @@ class VariantInput(BaseModel):
     name: str
     price_vnd: int = Field(gt=0)
     seat_count: int = Field(gt=0)
-    range_km: int | None = Field(default=None, gt=0)
+    range_km: float | None = Field(default=None, gt=0)
     battery_kwh: Decimal | None = Field(default=None, gt=0)
     active: bool = True
     features: list[FeatureInput] = Field(default_factory=list)
