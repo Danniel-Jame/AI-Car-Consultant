@@ -30,6 +30,10 @@ Thumbs.db
 
 # Data (never commit large data)
 data/
+!data/
+data/*
+!data/catalog/
+!data/catalog/*.json
 *.db
 *.sqlite3
 

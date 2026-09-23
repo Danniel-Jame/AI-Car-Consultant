@@ -1,0 +1,82 @@
+# Vehicle Catalog
+
+The catalog is the source of truth for vehicle prices, core specifications, features, and interactive
+experience metadata. LLM responses must use this data instead of model memory for factual claims.
+
+## Schema
+
+```mermaid
+erDiagram
+    VEHICLE ||--o{ VEHICLE_VARIANT : has
+    VEHICLE_VARIANT ||--o{ VARIANT_FEATURE : includes
+    FEATURE ||--o{ VARIANT_FEATURE : classifies
+    VEHICLE_VARIANT ||--o{ CATALOG_FACT : records
+    SOURCE ||--o{ CATALOG_FACT : verifies
+    VEHICLE_VARIANT ||--o{ VEHICLE_ASSET : presents
+    VEHICLE_ASSET ||--o{ HOTSPOT : contains
+
+    VEHICLE {
+        string id PK
+        string slug UK
+        string name
+        string market
+        boolean active
+    }
+    VEHICLE_VARIANT {
+        string id PK
+        string vehicle_id FK
+        bigint price_vnd
+        int seat_count
+        int range_km
+        decimal battery_kwh
+        boolean active
+    }
+    CATALOG_FACT {
+        string id PK
+        string vehicle_variant_id FK
+        string attribute
+        string value_text
+        decimal value_numeric
+        string unit
+        datetime effective_from
+        datetime effective_to
+        datetime last_verified_at
+        string verification_status
+    }
+```
+
+Frequently filtered values live on `vehicle_variants`; `catalog_facts` provides provenance and history for
+facts that can change over time. Assets and hotspots support a 2D fallback and future GLB/AR experiences.
+
+## Setup
+
+Use SQLite locally:
+
+```env
+DATABASE_URL=sqlite:///./data/app.db
+```
+
+Then run:
+
+```bash
+alembic upgrade head
+python -m scripts.load_catalog --file data/catalog/vehicles.json --dry-run
+python -m scripts.load_catalog --file data/catalog/vehicles.json
+```
+
+The loader validates the whole document before writing, uses stable IDs for upserts, commits atomically, and
+can be run repeatedly without duplicate rows. The bundled values are demo data and must not be presented as
+official manufacturer data until their source is replaced and verified.
+
+## API
+
+All routes use the `/api/v1/catalog` prefix:
+
+- `GET /vehicles` — paginated catalog with price, seat, range, feature, market, and sort filters.
+- `GET /vehicles/{id-or-slug}` — vehicle and its active variants.
+- `GET /variants/{id-or-slug}` — variant facts, sources, features, assets, and hotspots.
+- `GET /compare?variant_ids=a,b` — deterministic comparison of two or three variants.
+- `GET /variants/{id-or-slug}/experience` — 3D assets and hotspots, with a 2D fallback mode.
+- `GET /filters` — valid filter metadata for the frontend.
+
+Swagger documentation is available at `/docs` while the FastAPI application is running.
