@@ -40,7 +40,7 @@ async def test_compare_accepts_comma_separated_ids(client, seeded_catalog):
     assert response.status_code == 200
     data = response.json()
     assert [item["id"] for item in data["variants"]] == ["variant-x8-eco", "variant-x6-plus"]
-    assert len(data["criteria"]) == 4
+    assert len(data["criteria"]) == 5
 
 
 @pytest.mark.asyncio

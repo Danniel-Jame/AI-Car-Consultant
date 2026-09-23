@@ -113,7 +113,7 @@ class CompareCriterion(BaseModel):
     code: str
     label: str
     unit: str | None
-    values: dict[str, str | int | float | None]
+    values: dict[str, str | int | float | list[str] | None]
     differs: bool
 
 

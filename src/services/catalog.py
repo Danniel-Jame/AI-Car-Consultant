@@ -137,7 +137,7 @@ class CatalogService:
 
         by_identifier = {variant.id: variant for variant in variants} | {variant.slug: variant for variant in variants}
         ordered = [by_identifier[identifier] for identifier in identifiers]
-        specs: list[tuple[str, str, str | None, list[int | float | str | None]]] = [
+        specs: list[tuple[str, str, str | None, list[int | float | str | list[str] | None]]] = [
             ("price_vnd", "Giá niêm yết", "VND", [item.price_vnd for item in ordered]),
             ("seat_count", "Số chỗ", "seat", [item.seat_count for item in ordered]),
             ("range_km", "Quãng đường", "km", [item.range_km for item in ordered]),
@@ -150,16 +150,23 @@ class CatalogService:
                     for item in ordered
                 ],
             ),
+            (
+                "features",
+                "Tính năng",
+                None,
+                [sorted(item.feature.code for item in variant.features) for variant in ordered],
+            ),
         ]
         criteria = []
         for code, label, unit, values in specs:
+            comparable_values = [tuple(value) if isinstance(value, list) else value for value in values]
             criteria.append(
                 CompareCriterion(
                     code=code,
                     label=label,
                     unit=unit,
                     values={variant.id: value for variant, value in zip(ordered, values, strict=True)},
-                    differs=len(set(values)) > 1,
+                    differs=len(set(comparable_values)) > 1,
                 )
             )
         return CompareResponse(variants=[self._variant_summary(variant) for variant in ordered], criteria=criteria)
