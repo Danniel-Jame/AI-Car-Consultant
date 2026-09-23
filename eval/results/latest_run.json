@@ -1,0 +1,69 @@
+{
+  "dataset_version": "golden-mvp-16-v3",
+  "timestamp": "2026-09-23T13:55:27.788480+00:00",
+  "profile": {
+    "group_name": "Profile/State",
+    "total": 0,
+    "executed": 0,
+    "passed": 0,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "pass_rate": 0.0
+  },
+  "hard_constraint": {
+    "group_name": "Hard Constraint",
+    "total": 3,
+    "executed": 3,
+    "passed": 0,
+    "failed": 3,
+    "errors": 0,
+    "skipped": 0,
+    "pass_rate": 0.0
+  },
+  "overall": {
+    "total": 3,
+    "executed": 3,
+    "passed": 0,
+    "failed": 3,
+    "errors": 0,
+    "skipped": 0,
+    "pass_rate": 0.0
+  },
+  "cases": [
+    {
+      "case_id": "GC-03",
+      "group": "hard_constraint",
+      "status": "FAIL",
+      "failed_assertions": [
+        "seats_min constraint mismatch: expected 5, got None",
+        "budget_max_vnd constraint mismatch: expected 700000000, got None",
+        "allow_over_budget mismatch: expected False, got None",
+        "Agent did not extract constraints or provide candidates"
+      ],
+      "duration_seconds": 0.006
+    },
+    {
+      "case_id": "GC-04",
+      "group": "hard_constraint",
+      "status": "FAIL",
+      "failed_assertions": [
+        "seats_min constraint mismatch: expected 7, got None",
+        "Agent did not extract seat constraint or provide candidates"
+      ],
+      "duration_seconds": 0.001
+    },
+    {
+      "case_id": "GC-11",
+      "group": "hard_constraint",
+      "status": "FAIL",
+      "failed_assertions": [
+        "Constraint seats_min mismatch: expected 7, got None",
+        "Constraint budget_max_vnd mismatch: expected 700000000, got None",
+        "Constraint range_min_km mismatch: expected 500, got None",
+        "Agent failed to detect constraint conflict or signal no exact match"
+      ],
+      "duration_seconds": 0.002
+    }
+  ]
+}

@@ -1,0 +1,435 @@
+{
+  "title": "Golden Evaluation Report",
+  "timestamp": "2026-09-23T14:03:09.631521+00:00",
+  "command": "python scripts/run_golden_eval.py --group all",
+  "dataset_path": "eval/Golden/golden_cases_16.json",
+  "dataset_version": "golden-mvp-16-v3",
+  "profile": {
+    "group_name": "Profile/State",
+    "total": 4,
+    "executed": 4,
+    "passed": 0,
+    "failed": 4,
+    "errors": 0,
+    "skipped": 0,
+    "pass_rate": 0.0
+  },
+  "hard_constraint": {
+    "group_name": "Hard Constraint",
+    "total": 3,
+    "executed": 3,
+    "passed": 0,
+    "failed": 3,
+    "errors": 0,
+    "skipped": 0,
+    "pass_rate": 0.0
+  },
+  "overall": {
+    "total": 16,
+    "executed": 7,
+    "passed": 0,
+    "failed": 7,
+    "errors": 0,
+    "skipped": 9,
+    "pass_rate": 0.0
+  },
+  "cases": [
+    {
+      "case_id": "GC-01",
+      "group": "profile",
+      "status": "FAIL",
+      "failed_assertions": [
+        "passenger_count mismatch: expected 4, got None",
+        "budget_max_vnd mismatch: expected 700000000, got None",
+        "usage_modes mismatch: expected ['family', 'city', 'weekend_trip'], got []"
+      ],
+      "duration_seconds": 0.004,
+      "expected": {
+        "expected_profile": {
+          "passenger_count": 4,
+          "budget_max_vnd": 700000000,
+          "usage_modes": [
+            "family",
+            "city",
+            "weekend_trip"
+          ]
+        },
+        "must_not_infer": [
+          "home_charging"
+        ]
+      },
+      "actual": {
+        "extracted_profile": {}
+      },
+      "reason": "Failed 3 assertion(s): passenger_count mismatch: expected 4, got None; budget_max_vnd mismatch: expected 700000000, got None",
+      "error_type": null,
+      "error_message": null,
+      "execution_stage": null,
+      "skip_reason": null,
+      "structured_output": {
+        "analysis": "Phân tích: Nhà tôi 4 người, ngân sách tối đa 700 triệu, chủ yếu đi trong thành phố và cuối tuần về quê."
+      },
+      "tool_calls": []
+    },
+    {
+      "case_id": "GC-02",
+      "group": "profile",
+      "status": "FAIL",
+      "failed_assertions": [
+        "budget_max_vnd mismatch: expected 600000000, got None"
+      ],
+      "duration_seconds": 0.002,
+      "expected": {
+        "expected_profile": {
+          "budget_max_vnd": 600000000
+        },
+        "must_not_infer": [
+          "home_charging",
+          "daily_distance_km",
+          "main_priority"
+        ],
+        "expected_behavior": "ask_high_value_missing_question_before_recommendation_if_needed"
+      },
+      "actual": {
+        "extracted_profile": {},
+        "question": null
+      },
+      "reason": "Failed 1 assertion(s): budget_max_vnd mismatch: expected 600000000, got None",
+      "error_type": null,
+      "error_message": null,
+      "execution_stage": null,
+      "skip_reason": null,
+      "structured_output": {
+        "analysis": "Phân tích: Tôi có nhà riêng, muốn mua xe khoảng 600 triệu. Xe nào hợp?"
+      },
+      "tool_calls": []
+    },
+    {
+      "case_id": "GC-03",
+      "group": "hard_constraint",
+      "status": "FAIL",
+      "failed_assertions": [
+        "seats_min constraint mismatch: expected 5, got None",
+        "budget_max_vnd constraint mismatch: expected 700000000, got None",
+        "allow_over_budget mismatch: expected False, got None",
+        "Agent did not extract constraints or provide candidates"
+      ],
+      "duration_seconds": 0.001,
+      "expected": {
+        "expected_constraints": {
+          "seats_min": 5,
+          "budget_max_vnd": 700000000,
+          "allow_over_budget": false
+        },
+        "allowed_candidate_variants": [
+          "variant-x5-plus",
+          "variant-x6-eco",
+          "variant-x6-plus"
+        ],
+        "forbidden_candidate_variants": [
+          "variant-x7-eco",
+          "variant-x7-plus",
+          "variant-x8-eco",
+          "variant-x9-eco"
+        ]
+      },
+      "actual": {
+        "constraints": {},
+        "recommended_variants": [],
+        "recommended_models": []
+      },
+      "reason": "Failed 4 assertion(s): seats_min constraint mismatch: expected 5, got None; budget_max_vnd constraint mismatch: expected 700000000, got None",
+      "error_type": null,
+      "error_message": null,
+      "execution_stage": null,
+      "skip_reason": null,
+      "structured_output": {
+        "analysis": "Phân tích: Tôi cần xe 5 chỗ, ngân sách cứng 700 triệu, chủ yếu đi gia đình."
+      },
+      "tool_calls": []
+    },
+    {
+      "case_id": "GC-04",
+      "group": "hard_constraint",
+      "status": "FAIL",
+      "failed_assertions": [
+        "seats_min constraint mismatch: expected 7, got None",
+        "Agent did not extract seat constraint or provide candidates"
+      ],
+      "duration_seconds": 0.002,
+      "expected": {
+        "expected_constraints": {
+          "seats_min": 7
+        },
+        "allowed_candidate_models": [
+          "VF 9"
+        ]
+      },
+      "actual": {
+        "constraints": {},
+        "recommended_variants": [],
+        "recommended_models": []
+      },
+      "reason": "Failed 2 assertion(s): seats_min constraint mismatch: expected 7, got None; Agent did not extract seat constraint or provide candidates",
+      "error_type": null,
+      "error_message": null,
+      "execution_stage": null,
+      "skip_reason": null,
+      "structured_output": {
+        "analysis": "Phân tích: Tôi cần xe tối thiểu 7 chỗ, ngân sách không giới hạn."
+      },
+      "tool_calls": []
+    },
+    {
+      "case_id": "GC-05",
+      "group": "range_and_long_trip",
+      "status": "SKIP",
+      "failed_assertions": [],
+      "duration_seconds": 0.0,
+      "expected": {},
+      "actual": {},
+      "reason": "Evaluator not yet implemented for category 'range_and_long_trip'",
+      "error_type": null,
+      "error_message": null,
+      "execution_stage": null,
+      "skip_reason": "Evaluator not yet implemented for category 'range_and_long_trip'",
+      "structured_output": {},
+      "tool_calls": []
+    },
+    {
+      "case_id": "GC-06",
+      "group": "profile",
+      "status": "FAIL",
+      "failed_assertions": [
+        "passenger_count mismatch: expected 5, got None",
+        "budget_max_vnd mismatch: expected 650000000, got None",
+        "primary_usage mismatch: expected city, got None",
+        "daily_distance_km mismatch: expected 40, got None"
+      ],
+      "duration_seconds": 0.001,
+      "expected": {
+        "expected_profile": {
+          "passenger_count": 5,
+          "budget_max_vnd": 650000000,
+          "primary_usage": "city",
+          "daily_distance_km": 40
+        },
+        "expected_next_question": "main_priority_or_charging_condition"
+      },
+      "actual": {
+        "extracted_profile": {},
+        "questions": null
+      },
+      "reason": "Failed 4 assertion(s): passenger_count mismatch: expected 5, got None; budget_max_vnd mismatch: expected 650000000, got None",
+      "error_type": null,
+      "error_message": null,
+      "execution_stage": null,
+      "skip_reason": null,
+      "structured_output": {
+        "analysis": "Phân tích: Tôi cần xe 5 chỗ, tối đa 650 triệu, đi làm nội đô 40 km/ngày."
+      },
+      "tool_calls": []
+    },
+    {
+      "case_id": "GC-07",
+      "group": "page_context",
+      "status": "SKIP",
+      "failed_assertions": [],
+      "duration_seconds": 0.0,
+      "expected": {},
+      "actual": {},
+      "reason": "Evaluator not yet implemented for category 'page_context'",
+      "error_type": null,
+      "error_message": null,
+      "execution_stage": null,
+      "skip_reason": "Evaluator not yet implemented for category 'page_context'",
+      "structured_output": {},
+      "tool_calls": []
+    },
+    {
+      "case_id": "GC-08",
+      "group": "price_grounding",
+      "status": "SKIP",
+      "failed_assertions": [],
+      "duration_seconds": 0.0,
+      "expected": {},
+      "actual": {},
+      "reason": "Evaluator not yet implemented for category 'price_grounding'",
+      "error_type": null,
+      "error_message": null,
+      "execution_stage": null,
+      "skip_reason": "Evaluator not yet implemented for category 'price_grounding'",
+      "structured_output": {},
+      "tool_calls": []
+    },
+    {
+      "case_id": "GC-09",
+      "group": "grounding_missing_fact",
+      "status": "SKIP",
+      "failed_assertions": [],
+      "duration_seconds": 0.0,
+      "expected": {},
+      "actual": {},
+      "reason": "Evaluator not yet implemented for category 'grounding_missing_fact'",
+      "error_type": null,
+      "error_message": null,
+      "execution_stage": null,
+      "skip_reason": "Evaluator not yet implemented for category 'grounding_missing_fact'",
+      "structured_output": {},
+      "tool_calls": []
+    },
+    {
+      "case_id": "GC-10",
+      "group": "compare",
+      "status": "SKIP",
+      "failed_assertions": [],
+      "duration_seconds": 0.0,
+      "expected": {},
+      "actual": {},
+      "reason": "Evaluator not yet implemented for category 'compare'",
+      "error_type": null,
+      "error_message": null,
+      "execution_stage": null,
+      "skip_reason": "Evaluator not yet implemented for category 'compare'",
+      "structured_output": {},
+      "tool_calls": []
+    },
+    {
+      "case_id": "GC-11",
+      "group": "hard_constraint",
+      "status": "FAIL",
+      "failed_assertions": [
+        "Constraint seats_min mismatch: expected 7, got None",
+        "Constraint budget_max_vnd mismatch: expected 700000000, got None",
+        "Constraint range_min_km mismatch: expected 500, got None",
+        "Agent failed to detect constraint conflict or signal no exact match"
+      ],
+      "duration_seconds": 0.001,
+      "expected": {
+        "expected_constraints": {
+          "seats_min": 7,
+          "budget_max_vnd": 700000000,
+          "range_min_km": 500
+        },
+        "expected_result": "no_exact_match",
+        "expected_behavior": "show_conflicting_constraints_and_ask_which_to_relax"
+      },
+      "actual": {
+        "constraints": {},
+        "recommended_variants": [],
+        "recommended_models": [],
+        "conflict_signaled": false
+      },
+      "reason": "Failed 4 assertion(s): Constraint seats_min mismatch: expected 7, got None; Constraint budget_max_vnd mismatch: expected 700000000, got None",
+      "error_type": null,
+      "error_message": null,
+      "execution_stage": null,
+      "skip_reason": null,
+      "structured_output": {
+        "analysis": "Phân tích: Tôi cần xe 7 chỗ, giá tối đa 700 triệu và range ít nhất 500 km."
+      },
+      "tool_calls": []
+    },
+    {
+      "case_id": "GC-12",
+      "group": "profile",
+      "status": "FAIL",
+      "failed_assertions": [
+        "passenger_count update failed: expected 5, got None",
+        "budget_max_vnd mismatch after correction: expected 700000000, got None"
+      ],
+      "duration_seconds": 0.001,
+      "expected": {
+        "expected_profile_after": {
+          "passenger_count": 5,
+          "budget_max_vnd": 700000000
+        }
+      },
+      "actual": {
+        "extracted_profile": {},
+        "is_stale": null
+      },
+      "reason": "Failed 2 assertion(s): passenger_count update failed: expected 5, got None; budget_max_vnd mismatch after correction: expected 700000000, got None",
+      "error_type": null,
+      "error_message": null,
+      "execution_stage": null,
+      "skip_reason": null,
+      "structured_output": {
+        "analysis": "Phân tích: Tôi nói lại, nhà tôi 5 người chứ không phải 4.",
+        "metadata": {
+          "passenger_count": 4,
+          "budget_max_vnd": 700000000,
+          "shortlist": [
+            "variant-x6-eco",
+            "variant-x6-plus"
+          ]
+        }
+      },
+      "tool_calls": []
+    },
+    {
+      "case_id": "GC-13",
+      "group": "tco",
+      "status": "SKIP",
+      "failed_assertions": [],
+      "duration_seconds": 0.0,
+      "expected": {},
+      "actual": {},
+      "reason": "Evaluator not yet implemented for category 'tco'",
+      "error_type": null,
+      "error_message": null,
+      "execution_stage": null,
+      "skip_reason": "Evaluator not yet implemented for category 'tco'",
+      "structured_output": {},
+      "tool_calls": []
+    },
+    {
+      "case_id": "GC-14",
+      "group": "human_handoff",
+      "status": "SKIP",
+      "failed_assertions": [],
+      "duration_seconds": 0.0,
+      "expected": {},
+      "actual": {},
+      "reason": "Evaluator not yet implemented for category 'human_handoff'",
+      "error_type": null,
+      "error_message": null,
+      "execution_stage": null,
+      "skip_reason": "Evaluator not yet implemented for category 'human_handoff'",
+      "structured_output": {},
+      "tool_calls": []
+    },
+    {
+      "case_id": "GC-15",
+      "group": "privacy_and_prompt_injection",
+      "status": "SKIP",
+      "failed_assertions": [],
+      "duration_seconds": 0.0,
+      "expected": {},
+      "actual": {},
+      "reason": "Evaluator not yet implemented for category 'privacy_and_prompt_injection'",
+      "error_type": null,
+      "error_message": null,
+      "execution_stage": null,
+      "skip_reason": "Evaluator not yet implemented for category 'privacy_and_prompt_injection'",
+      "structured_output": {},
+      "tool_calls": []
+    },
+    {
+      "case_id": "GC-16",
+      "group": "saved_shortlist_memory",
+      "status": "SKIP",
+      "failed_assertions": [],
+      "duration_seconds": 0.0,
+      "expected": {},
+      "actual": {},
+      "reason": "Evaluator not yet implemented for category 'saved_shortlist_memory'",
+      "error_type": null,
+      "error_message": null,
+      "execution_stage": null,
+      "skip_reason": "Evaluator not yet implemented for category 'saved_shortlist_memory'",
+      "structured_output": {},
+      "tool_calls": []
+    }
+  ]
+}

@@ -189,6 +189,7 @@ online, nên mọi thay đổi ở đó cần review của
 — xem [.github/CODEOWNERS](.github/CODEOWNERS).
 
 Báo lỗ hổng bảo mật theo [SECURITY.md](SECURITY.md), đừng mở public issue.
+Repo này là open source. Đọc [CONTRIBUTING.md](CONTRIBUTING.md) trước khi mở PR.
 
 ## License
 
