@@ -1,0 +1,225 @@
+{
+  "sources": [
+    {
+      "id": "source-demo-catalog",
+      "name": "Xe X Demo Catalog",
+      "url": null,
+      "priority": 100,
+      "published_at": "2026-09-20T00:00:00Z"
+    }
+  ],
+  "vehicles": [
+    {
+      "id": "vehicle-x3",
+      "slug": "x3",
+      "name": "X3",
+      "brand": "Xe X",
+      "market": "VN",
+      "description": "Mẫu xe điện nhỏ gọn dành cho nhu cầu di chuyển đô thị.",
+      "variants": [
+        {
+          "id": "variant-x3-standard",
+          "slug": "x3-standard",
+          "name": "Standard",
+          "price_vnd": 539000000,
+          "seat_count": 5,
+          "range_km": 320,
+          "battery_kwh": 42,
+          "features": [
+            {"code": "urban-friendly", "name": "Phù hợp đô thị", "category": "usage"}
+          ],
+          "facts": [
+            {
+              "id": "fact-x3-warranty",
+              "attribute": "warranty",
+              "value_text": "10 năm / 200.000 km",
+              "source_id": "source-demo-catalog",
+              "effective_from": "2026-09-20T00:00:00Z",
+              "last_verified_at": "2026-09-20T00:00:00Z"
+            }
+          ],
+          "assets": [
+            {
+              "id": "asset-x3-main",
+              "asset_type": "image",
+              "url": "/assets/vehicles/x3/main.webp",
+              "format": "webp",
+              "is_primary": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "vehicle-x5",
+      "slug": "x5",
+      "name": "X5",
+      "brand": "Xe X",
+      "market": "VN",
+      "description": "Mẫu crossover điện cân bằng giữa đô thị và các chuyến đi dài.",
+      "variants": [
+        {
+          "id": "variant-x5-luxury",
+          "slug": "x5-luxury",
+          "name": "Luxury",
+          "price_vnd": 659000000,
+          "seat_count": 5,
+          "range_km": 460,
+          "battery_kwh": 70,
+          "features": [
+            {"code": "camera-360", "name": "Camera 360°", "category": "safety"},
+            {"code": "fast-charging", "name": "Sạc nhanh DC", "category": "charging", "value": "32 phút"}
+          ],
+          "facts": [
+            {
+              "id": "fact-x5-fast-charge",
+              "attribute": "fast_charge_minutes",
+              "value_numeric": 32,
+              "unit": "minute",
+              "source_id": "source-demo-catalog",
+              "effective_from": "2026-09-20T00:00:00Z",
+              "last_verified_at": "2026-09-20T00:00:00Z"
+            }
+          ],
+          "assets": [
+            {
+              "id": "asset-x5-main",
+              "asset_type": "image",
+              "url": "/assets/vehicles/x5/main.webp",
+              "format": "webp",
+              "is_primary": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "vehicle-x8",
+      "slug": "x8-plus",
+      "name": "X8 Plus",
+      "brand": "Xe X",
+      "market": "VN",
+      "description": "SUV điện bảy chỗ dành cho gia đình và hành trình dài.",
+      "variants": [
+        {
+          "id": "variant-x8-premium",
+          "slug": "x8-premium",
+          "name": "Premium",
+          "price_vnd": 789000000,
+          "seat_count": 7,
+          "range_km": 530,
+          "battery_kwh": 87,
+          "features": [
+            {"code": "camera-360", "name": "Camera 360°", "category": "safety"},
+            {"code": "family", "name": "Không gian gia đình", "category": "usage"},
+            {"code": "fast-charging", "name": "Sạc nhanh DC", "category": "charging", "value": "28 phút"}
+          ],
+          "facts": [
+            {
+              "id": "fact-x8-fast-charge",
+              "attribute": "fast_charge_minutes",
+              "value_numeric": 28,
+              "unit": "minute",
+              "source_id": "source-demo-catalog",
+              "effective_from": "2026-09-20T00:00:00Z",
+              "last_verified_at": "2026-09-20T00:00:00Z"
+            },
+            {
+              "id": "fact-x8-cargo",
+              "attribute": "cargo_volume_liter",
+              "value_text": "650–1.850",
+              "unit": "liter",
+              "source_id": "source-demo-catalog",
+              "effective_from": "2026-09-20T00:00:00Z",
+              "last_verified_at": "2026-09-20T00:00:00Z"
+            }
+          ],
+          "assets": [
+            {
+              "id": "asset-x8-main",
+              "asset_type": "image",
+              "url": "/assets/vehicles/x8/main.webp",
+              "format": "webp",
+              "is_primary": true
+            },
+            {
+              "id": "asset-x8-3d",
+              "asset_type": "model_3d",
+              "url": "/assets/vehicles/x8/x8-premium.glb",
+              "format": "glb",
+              "version": "1",
+              "hotspots": [
+                {
+                  "id": "hotspot-x8-charge-port",
+                  "code": "charging-port",
+                  "label": "Cổng sạc",
+                  "component": "charging_port",
+                  "description": "Khu vực kết nối sạc nhanh DC.",
+                  "position_x": 1.1,
+                  "position_y": 0.8,
+                  "position_z": -1.4,
+                  "fact_attributes": ["fast_charge_minutes"],
+                  "suggested_questions": ["Xe này sạc nhanh mất bao lâu?"]
+                },
+                {
+                  "id": "hotspot-x8-cargo",
+                  "code": "cargo-space",
+                  "label": "Khoang hành lý",
+                  "component": "cargo_space",
+                  "description": "Không gian chứa đồ phía sau cho nhu cầu gia đình.",
+                  "position_x": 0,
+                  "position_y": 1,
+                  "position_z": -2,
+                  "fact_attributes": ["cargo_volume_liter"],
+                  "suggested_questions": ["Khoang hành lý có phù hợp gia đình bốn người không?"]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "vehicle-x9",
+      "slug": "x9",
+      "name": "X9",
+      "brand": "Xe X",
+      "market": "VN",
+      "description": "SUV điện cao cấp bảy chỗ.",
+      "variants": [
+        {
+          "id": "variant-x9-flagship",
+          "slug": "x9-flagship",
+          "name": "Flagship",
+          "price_vnd": 1249000000,
+          "seat_count": 7,
+          "range_km": 580,
+          "battery_kwh": 106,
+          "features": [
+            {"code": "camera-360", "name": "Camera 360°", "category": "safety"},
+            {"code": "premium", "name": "Trang bị cao cấp", "category": "comfort"}
+          ],
+          "facts": [
+            {
+              "id": "fact-x9-warranty",
+              "attribute": "warranty",
+              "value_text": "10 năm / 200.000 km",
+              "source_id": "source-demo-catalog",
+              "effective_from": "2026-09-20T00:00:00Z",
+              "last_verified_at": "2026-09-20T00:00:00Z"
+            }
+          ],
+          "assets": [
+            {
+              "id": "asset-x9-main",
+              "asset_type": "image",
+              "url": "/assets/vehicles/x9/main.webp",
+              "format": "webp",
+              "is_primary": true
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

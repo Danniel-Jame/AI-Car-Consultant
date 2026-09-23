@@ -1,4 +1,4 @@
-.PHONY: run test lint format typecheck check clean
+.PHONY: run test lint format typecheck check migrate load-data clean
 
 run:
 	uvicorn src.main:app --reload --host 0.0.0.0 --port 8000
@@ -16,6 +16,12 @@ typecheck:
 	mypy src/
 
 check: lint format test
+
+migrate:
+	alembic upgrade head
+
+load-data:
+	python -m scripts.load_catalog --file data/catalog/vehicles.json
 
 clean:
 	find . -type d -name __pycache__ -exec rm -rf {} +

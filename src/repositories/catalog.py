@@ -1,0 +1,97 @@
+from sqlalchemy import Select, func, or_, select
+from sqlalchemy.orm import Session, selectinload
+
+from src.models.catalog import CatalogFact, Feature, VariantFeature, Vehicle, VehicleAsset, VehicleVariant
+
+
+class CatalogRepository:
+    def __init__(self, session: Session):
+        self.session = session
+
+    def _vehicle_filter_query(
+        self,
+        *,
+        market: str | None,
+        active: bool,
+        min_seats: int | None,
+        max_price: int | None,
+        min_range_km: int | None,
+        feature: str | None,
+    ) -> Select:
+        variant_conditions = [VehicleVariant.active.is_(active)]
+        if min_seats is not None:
+            variant_conditions.append(VehicleVariant.seat_count >= min_seats)
+        if max_price is not None:
+            variant_conditions.append(VehicleVariant.price_vnd <= max_price)
+        if min_range_km is not None:
+            variant_conditions.append(VehicleVariant.range_km >= min_range_km)
+
+        query = select(Vehicle).join(Vehicle.variants).where(*variant_conditions)
+        query = query.where(Vehicle.active.is_(active))
+        if market:
+            query = query.where(Vehicle.market == market)
+        if feature:
+            query = (
+                query.join(VariantFeature, VariantFeature.variant_id == VehicleVariant.id)
+                .join(Feature, Feature.id == VariantFeature.feature_id)
+                .where(Feature.code == feature)
+            )
+        return query.distinct()
+
+    def list_vehicles(self, *, page: int, page_size: int, sort: str, **filters) -> tuple[list[Vehicle], int]:
+        base = self._vehicle_filter_query(**filters)
+        total = self.session.scalar(select(func.count()).select_from(base.subquery())) or 0
+
+        order = Vehicle.name.asc()
+        if sort in {"price_asc", "price_desc", "range_desc"}:
+            aggregate = {
+                "price_asc": func.min(VehicleVariant.price_vnd).asc(),
+                "price_desc": func.max(VehicleVariant.price_vnd).desc(),
+                "range_desc": func.max(VehicleVariant.range_km).desc(),
+            }[sort]
+            base = base.group_by(Vehicle.id).order_by(aggregate)
+        else:
+            base = base.order_by(order)
+
+        query = base.options(selectinload(Vehicle.variants)).offset((page - 1) * page_size).limit(page_size)
+        return list(self.session.scalars(query).unique()), total
+
+    def get_vehicle(self, identifier: str) -> Vehicle | None:
+        query = (
+            select(Vehicle)
+            .where(or_(Vehicle.id == identifier, Vehicle.slug == identifier))
+            .options(selectinload(Vehicle.variants))
+        )
+        return self.session.scalar(query)
+
+    def get_variant(self, identifier: str) -> VehicleVariant | None:
+        query = select(VehicleVariant).where(or_(VehicleVariant.id == identifier, VehicleVariant.slug == identifier))
+        # Explicit option construction keeps type checkers and SQLAlchemy happy.
+        query = query.options(
+            selectinload(VehicleVariant.features).selectinload(VariantFeature.feature),
+            selectinload(VehicleVariant.facts).selectinload(CatalogFact.source),
+            selectinload(VehicleVariant.assets).selectinload(VehicleAsset.hotspots),
+        )
+        return self.session.scalar(query)
+
+    def get_variants(self, identifiers: list[str]) -> list[VehicleVariant]:
+        variants = [self.get_variant(identifier) for identifier in identifiers]
+        return [variant for variant in variants if variant is not None]
+
+    def filter_options(self) -> tuple[int | None, int | None, list[int], list[str], list[Feature]]:
+        min_price, max_price = self.session.execute(
+            select(func.min(VehicleVariant.price_vnd), func.max(VehicleVariant.price_vnd)).where(
+                VehicleVariant.active.is_(True)
+            )
+        ).one()
+        seats = list(
+            self.session.scalars(
+                select(VehicleVariant.seat_count)
+                .where(VehicleVariant.active.is_(True))
+                .distinct()
+                .order_by(VehicleVariant.seat_count)
+            )
+        )
+        markets = list(self.session.scalars(select(Vehicle.market).distinct().order_by(Vehicle.market)))
+        features = list(self.session.scalars(select(Feature).order_by(Feature.category, Feature.name)))
+        return min_price, max_price, seats, markets, features
