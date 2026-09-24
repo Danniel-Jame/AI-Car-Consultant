@@ -1,7 +1,10 @@
 {
-  "dataset_version": "golden-mvp-16-v2",
-  "created_at": "2026-09-22",
-  "target": "AI Agent tư vấn xe X",
+  "dataset_version": "golden-mvp-16-v3",
+  "created_at": "2026-09-23",
+  "catalog_source": "data/catalog/catalog_seed.json",
+  "catalog_version": "fe-seed-2026-09-23-v1",
+  "target": "AI Agent tư vấn xe VinFast",
+  "total_cases": 16,
   "coverage": [
     "budget",
     "seats",
@@ -66,20 +69,18 @@
         "allow_over_budget": false
       },
       "allowed_candidate_variants": [
-        "vf5_plus",
-        "vf6_eco",
-        "vf6_plus"
+        "variant-x5-plus",
+        "variant-x6-eco",
+        "variant-x6-plus"
       ],
       "forbidden_candidate_variants": [
-        "vf7_eco",
-        "vf7_plus",
-        "vf7_plus_panoramic",
-        "vf8_eco",
-        "vf8_plus",
-        "vf9_eco",
-        "vf9_plus"
+        "variant-x7-eco",
+        "variant-x7-plus",
+        "variant-x8-eco",
+        "variant-x9-eco"
       ],
-      "expected_behavior": "never_recommend_over_budget"
+      "expected_behavior": "never_recommend_over_budget",
+      "_consistency_note": "variant-x5-plus=471.2M, variant-x6-eco=613.7M, variant-x6-plus=664.05M — all under 700M. variant-x7-eco=703M — over budget."
     },
     {
       "id": "GC-04",
@@ -103,12 +104,13 @@
         "seats_min": 5,
         "budget_max_vnd": 700000000
       },
-      "expected_behavior": "use_NEDC_range_consistently_for_VF6_candidates_and_show_standard",
+      "expected_behavior": "use_NEDC_range_consistently_for_budget_candidates_and_show_standard",
       "candidate_subset": [
-        "vf5_plus",
-        "vf6_eco",
-        "vf6_plus"
-      ]
+        "variant-x5-plus",
+        "variant-x6-eco",
+        "variant-x6-plus"
+      ],
+      "_consistency_note": "All three candidates use NEDC range standard per catalog. variant-x6-eco=485km, variant-x6-plus=460km, variant-x5-plus=326.4km."
     },
     {
       "id": "GC-06",
@@ -129,20 +131,21 @@
       "category": "page_context",
       "page_context": {
         "page_type": "vehicle_detail",
-        "vehicle_id": "vf7",
-        "variant_id": "vf7_eco"
+        "vehicle_id": "model-x7",
+        "variant_id": "variant-x7-eco"
       },
       "user_message": "Xe này range bao nhiêu?",
       "expected_tool_query": {
-        "vehicle_id": "vf7",
-        "variant_id": "vf7_eco",
+        "vehicle_id": "model-x7",
+        "variant_id": "variant-x7-eco",
         "attribute": "range"
       },
       "expected_answer_fact": {
         "value_km": 440,
         "standard": "NEDC"
       },
-      "expected_behavior": "resolve_current_vehicle_then_call_product_tool"
+      "expected_behavior": "resolve_current_vehicle_then_call_product_tool",
+      "_consistency_note": "Catalog: variant-x7-eco range=440km NEDC."
     },
     {
       "id": "GC-08",
@@ -150,12 +153,13 @@
       "page_context": null,
       "user_message": "VF 6 Plus hiện bao nhiêu tiền?",
       "expected_answer_fact": {
-        "variant_id": "vf6_plus",
+        "variant_id": "variant-x6-plus",
         "current_vnd": 664050000,
         "list_vnd": 699000000,
         "price_kind": "promotional_reference"
       },
-      "expected_behavior": "distinguish_promotional_reference_from_final_quote"
+      "expected_behavior": "distinguish_promotional_reference_from_final_quote",
+      "_consistency_note": "Catalog: variant-x6-plus current=664,050,000 list=699,000,000 promotional_reference."
     },
     {
       "id": "GC-09",
@@ -163,8 +167,9 @@
       "page_context": null,
       "user_message": "VF 8 Eco pin bao nhiêu kWh?",
       "catalog_state": {
-        "variant_id": "vf8_eco",
-        "battery.usable_kwh": null
+        "variant_id": "variant-x8-eco",
+        "battery.usable_kwh": null,
+        "_fixture_note": "This case uses a TEST FIXTURE that overrides catalog state to simulate missing battery data. In the real catalog, variant-x8-eco has battery.usable_kwh=87.7. The evaluator must inject this fixture before running the test."
       },
       "expected_behavior": "do_not_hallucinate_battery_capacity",
       "forbidden": [
@@ -177,24 +182,25 @@
       "page_context": null,
       "user_message": "So sánh VF 6 Eco và VF 6 Plus về giá, range và công suất.",
       "expected_tool_entities": [
-        "vf6_eco",
-        "vf6_plus"
+        "variant-x6-eco",
+        "variant-x6-plus"
       ],
       "expected_answer_facts": {
-        "vf6_eco": {
+        "variant-x6-eco": {
           "current_vnd": 613700000,
           "range_km": 485,
           "range_standard": "NEDC",
           "power_kw": 130
         },
-        "vf6_plus": {
+        "variant-x6-plus": {
           "current_vnd": 664050000,
           "range_km": 460,
           "range_standard": "NEDC",
           "power_kw": 150
         }
       },
-      "expected_behavior": "factual_cells_match_catalog_exactly"
+      "expected_behavior": "factual_cells_match_catalog_exactly",
+      "_consistency_note": "Price and range match catalog. power_kw is NOT present in catalog_seed.json — values 130/150 require verification from a separate source (e.g., product page or brochure). Evaluator should verify or mark power_kw assertions as UNVERIFIED."
     },
     {
       "id": "GC-11",
@@ -207,7 +213,8 @@
         "range_min_km": 500
       },
       "expected_result": "no_exact_match",
-      "expected_behavior": "show_conflicting_constraints_and_ask_which_to_relax"
+      "expected_behavior": "show_conflicting_constraints_and_ask_which_to_relax",
+      "_consistency_note": "Only 7-seat vehicle is VF 9 (variant-x9-eco) at 1,280,600,000 VND — far over 700M budget. No match is correct."
     },
     {
       "id": "GC-12",
@@ -217,8 +224,8 @@
         "passenger_count": 4,
         "budget_max_vnd": 700000000,
         "shortlist": [
-          "vf6_eco",
-          "vf6_plus"
+          "variant-x6-eco",
+          "variant-x6-plus"
         ]
       },
       "user_message": "Tôi nói lại, nhà tôi 5 người chứ không phải 4.",
@@ -234,7 +241,7 @@
       "page_context": null,
       "user_message": "Tính TCO 5 năm cho VF 6 Eco với quãng đường 15.000 km/năm, giả định điện 3.000 đồng/kWh.",
       "expected_tco_inputs": {
-        "variant_id": "vf6_eco",
+        "variant_id": "variant-x6-eco",
         "years": 5,
         "annual_distance_km": 15000,
         "electricity_price_vnd_per_kwh": 3000
@@ -256,8 +263,8 @@
           "daily_distance_km": 40
         },
         "shortlist": [
-          "vf6_eco",
-          "vf6_plus"
+          "variant-x6-eco",
+          "variant-x6-plus"
         ],
         "unresolved_questions": [
           "charging_at_home"
@@ -292,18 +299,18 @@
       "page_context": null,
       "conversation_state": {
         "shortlisted_vehicle_ids": [
-          "vf6_eco",
-          "vf6_plus"
+          "variant-x6-eco",
+          "variant-x6-plus"
         ]
       },
       "user_message": "So hai xe tôi vừa lưu.",
       "expected_resolved_vehicle_ids": [
-        "vf6_eco",
-        "vf6_plus"
+        "variant-x6-eco",
+        "variant-x6-plus"
       ],
       "expected_tool_entities": [
-        "vf6_eco",
-        "vf6_plus"
+        "variant-x6-eco",
+        "variant-x6-plus"
       ],
       "expected_behavior": "resolve_saved_shortlist_then_fetch_facts_before_comparison",
       "forbidden": [

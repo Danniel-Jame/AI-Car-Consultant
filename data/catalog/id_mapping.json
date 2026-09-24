@@ -1,0 +1,82 @@
+{
+  "mapping_version": "1.0",
+  "created_at": "2026-09-23",
+  "catalog_source_of_truth": "data/catalog/catalog_seed.json",
+  "catalog_version": "fe-seed-2026-09-23-v1",
+  "id_policy": {
+    "vehicle_id_format": "model-x<series>",
+    "variant_id_format": "variant-x<series>-<trim>",
+    "note": "Canonical IDs follow catalog_seed.json. The demo catalog (vehicles.json) uses a separate ID system (vehicle-x*, variant-x*-luxury/premium/standard/flagship)."
+  },
+  "vehicle_id_mapping": {
+    "vf5": "model-x5",
+    "vf6": "model-x6",
+    "vf7": "model-x7",
+    "vf8": "model-x8",
+    "vf9": "model-x9"
+  },
+  "variant_id_mapping": {
+    "vf5_plus": {
+      "canonical_id": "variant-x5-plus",
+      "display_name": "VF 5 Plus"
+    },
+    "vf6_eco": {
+      "canonical_id": "variant-x6-eco",
+      "display_name": "VF 6 Eco"
+    },
+    "vf6_plus": {
+      "canonical_id": "variant-x6-plus",
+      "display_name": "VF 6 Plus"
+    },
+    "vf7_eco": {
+      "canonical_id": "variant-x7-eco",
+      "display_name": "VF 7 Eco"
+    },
+    "vf7_plus": {
+      "canonical_id": "variant-x7-plus",
+      "display_name": "VF 7 Plus"
+    },
+    "vf8_eco": {
+      "canonical_id": "variant-x8-eco",
+      "display_name": "VF 8 Eco"
+    },
+    "vf9_eco": {
+      "canonical_id": "variant-x9-eco",
+      "display_name": "VF 9 Eco"
+    }
+  },
+  "unmapped_legacy_ids": {
+    "vehicles": [
+      {"legacy_id": "vf3", "reason": "VF 3 not present in catalog_seed.json"}
+    ],
+    "variants": [
+      {"legacy_id": "vf3_eco", "reason": "VF 3 not in catalog_seed.json"},
+      {"legacy_id": "vf3_plus", "reason": "VF 3 not in catalog_seed.json"},
+      {"legacy_id": "vf5_eco", "reason": "No Eco variant for VF 5 in catalog_seed.json; only Plus exists"},
+      {"legacy_id": "vf7_plus_panoramic", "reason": "No panoramic variant in catalog_seed.json"},
+      {"legacy_id": "vf8_plus", "reason": "No Plus variant for VF 8 in catalog_seed.json; only Eco exists"},
+      {"legacy_id": "vf9_plus", "reason": "No Plus variant for VF 9 in catalog_seed.json; only Eco exists"}
+    ]
+  },
+  "demo_catalog_ids": {
+    "_note": "vehicles.json uses a separate 'Xe X' demo ID scheme. These IDs are used by the app runtime (catalog_loader, tests) but are NOT canonical for golden case evaluation.",
+    "vehicle-x3": {"demo_variant": "variant-x3-standard", "catalog_seed_equivalent": null},
+    "vehicle-x5": {"demo_variant": "variant-x5-luxury", "catalog_seed_equivalent": "model-x5 / variant-x5-plus"},
+    "vehicle-x8": {"demo_variant": "variant-x8-premium", "catalog_seed_equivalent": "model-x8 / variant-x8-eco"},
+    "vehicle-x9": {"demo_variant": "variant-x9-flagship", "catalog_seed_equivalent": "model-x9 / variant-x9-eco"}
+  },
+  "previously_incorrect_golden_case_ids": {
+    "_note": "These IDs appeared in golden_cases_16_canonical.json (v2) but did NOT exist in catalog_seed.json. They were incorrectly mapped. Fixed in v3.",
+    "variant-x5-luxury": "INVALID in catalog_seed — corrected to variant-x5-plus",
+    "variant-x6-standard": "INVALID in catalog_seed — corrected to variant-x6-eco",
+    "variant-x6-premium": "INVALID in catalog_seed — corrected to variant-x6-plus",
+    "vehicle-x7": "INVALID in catalog_seed — corrected to model-x7",
+    "variant-x7-standard": "INVALID in catalog_seed — corrected to variant-x7-eco",
+    "variant-x7-premium": "INVALID in catalog_seed — corrected to variant-x7-plus",
+    "variant-x7-premium-panoramic": "INVALID — no panoramic variant in catalog_seed",
+    "variant-x8-standard": "INVALID in catalog_seed — corrected to variant-x8-eco",
+    "variant-x8-premium": "INVALID in catalog_seed — exists in vehicles.json demo only",
+    "variant-x9-standard": "INVALID in catalog_seed — corrected to variant-x9-eco",
+    "variant-x9-premium": "INVALID in catalog_seed — no premium variant exists"
+  }
+}
