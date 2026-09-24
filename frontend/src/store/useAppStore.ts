@@ -64,12 +64,38 @@ export interface AppState {
   toggleAiDrawer: (open?: boolean) => void;
 }
 
+// Keys for localStorage persistence
+const PROFILE_KEY = 'vinfast_profile';
+const MESSAGES_KEY = 'vinfast_messages';
+const SHORTLIST_KEY = 'vinfast_shortlist';
+const STAGE_KEY = 'vinfast_stage';
+
+// Load persisted state from localStorage
+function loadPersistedState() {
+  try {
+    const profile = localStorage.getItem(PROFILE_KEY);
+    const messages = localStorage.getItem(MESSAGES_KEY);
+    const shortlist = localStorage.getItem(SHORTLIST_KEY);
+    const stage = localStorage.getItem(STAGE_KEY);
+    return {
+      customerProfile: profile ? JSON.parse(profile) : null,
+      messages: messages ? JSON.parse(messages) : null,
+      shortlistedVehicleIds: shortlist ? JSON.parse(shortlist) : null,
+      currentStage: stage ? JSON.parse(stage) : null,
+    };
+  } catch {
+    return {};
+  }
+}
+
+const persisted = loadPersistedState();
+
 // Store definition
-export const useAppStore = create<AppState>((set) => ({
+export const useAppStore = create<AppState>((set, get) => ({
   sessionId: null,
-  currentStage: 'explore',
-  messages: [],
-  customerProfile: {
+  currentStage: (persisted.currentStage as AppState['currentStage']) ?? 'explore',
+  messages: persisted.messages ?? [],
+  customerProfile: persisted.customerProfile ?? {
     budgetMaxVND: null,
     passengerCount: null,
     usageModes: [],
@@ -82,13 +108,24 @@ export const useAppStore = create<AppState>((set) => ({
     variantId: null
   },
   catalog: [],
-  shortlistedVehicleIds: [],
+  shortlistedVehicleIds: persisted.shortlistedVehicleIds ?? [],
   recommendations: null,
   isAiDrawerOpen: false,
 
-  addMessage: (message) => set((state) => ({ messages: [...state.messages, message] })),
-  updateProfile: (profile) => set((state) => ({ customerProfile: { ...state.customerProfile, ...profile } })),
+  addMessage: (message) => {
+    const messages = [...get().messages, message];
+    set({ messages });
+    localStorage.setItem(MESSAGES_KEY, JSON.stringify(messages));
+  },
+  updateProfile: (profile) => {
+    const customerProfile = { ...get().customerProfile, ...profile };
+    set({ customerProfile });
+    localStorage.setItem(PROFILE_KEY, JSON.stringify(customerProfile));
+  },
   updateUiContext: (context) => set((state) => ({ uiContext: { ...state.uiContext, ...context } })),
-  setStage: (stage) => set({ currentStage: stage }),
+  setStage: (stage) => {
+    set({ currentStage: stage });
+    localStorage.setItem(STAGE_KEY, JSON.stringify(stage));
+  },
   toggleAiDrawer: (open) => set((state) => ({ isAiDrawerOpen: open !== undefined ? open : !state.isAiDrawerOpen }))
 }));

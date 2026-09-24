@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useAppStore } from '../store/useAppStore';
-import { mockSendChatMessage } from '../api/chatApi';
+import { sendChatMessage } from '../api/chatApi';
 
 export const AICopilot: React.FC = () => {
   const { isAiDrawerOpen, toggleAiDrawer, messages, addMessage, uiContext, customerProfile, updateProfile } = useAppStore();
@@ -13,14 +13,19 @@ export const AICopilot: React.FC = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages, isTyping]);
 
+  // Determine context string
+  let contextLabel = "Danh mục xe";
+  if (uiContext.page === 'detail') contextLabel = "Chi tiết xe " + (uiContext.vehicleId || '');
+  else if (uiContext.page === 'profile') contextLabel = "Xác nhận hồ sơ";
+
   if (!isAiDrawerOpen) return null;
 
   const handleSend = async () => {
     if (!inputText.trim()) return;
-    
+
     const userMsgText = inputText.trim();
     setInputText('');
-    
+
     // Add User Message
     addMessage({
       id: Date.now().toString(),
@@ -31,22 +36,37 @@ export const AICopilot: React.FC = () => {
 
     setIsTyping(true);
 
-    // Call Mock API
-    const response = await mockSendChatMessage(userMsgText, customerProfile);
-    
-    if (response.extractedProfile) {
-      updateProfile(response.extractedProfile);
+    try {
+      // Call real API
+      const response = await sendChatMessage(userMsgText, customerProfile, {
+        uiContext: uiContext as unknown as Record<string, unknown>,
+      });
+
+      // Always update profile when API returns extracted data
+      if (response.extracted_profile) {
+        updateProfile(response.extracted_profile);
+      }
+
+      // Add AI Message
+      addMessage({
+        id: (Date.now() + 1).toString(),
+        role: 'assistant',
+        content: response.response,
+        timestamp: new Date().toISOString()
+      });
+
+    } catch (error) {
+      console.error('Chat error:', error);
+      // Add error message
+      addMessage({
+        id: (Date.now() + 1).toString(),
+        role: 'assistant',
+        content: 'Xin lỗi, đã có lỗi xảy ra. Vui lòng thử lại.',
+        timestamp: new Date().toISOString()
+      });
+    } finally {
+      setIsTyping(false);
     }
-
-    // Add AI Message
-    addMessage({
-      id: (Date.now() + 1).toString(),
-      role: 'assistant',
-      content: response.reply,
-      timestamp: new Date().toISOString()
-    });
-
-    setIsTyping(false);
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
@@ -54,11 +74,6 @@ export const AICopilot: React.FC = () => {
       handleSend();
     }
   };
-
-  // Determine context string
-  let contextLabel = "Danh mục xe";
-  if (uiContext.page === 'detail') contextLabel = "Chi tiết xe " + (uiContext.vehicleId || '');
-  else if (uiContext.page === 'profile') contextLabel = "Xác nhận hồ sơ";
 
   return (
     <div className="modal-backdrop" style={{ placeItems: 'stretch end', background: 'rgba(5,18,39,.18)', position: 'fixed', inset: 0, zIndex: 1000 }}>

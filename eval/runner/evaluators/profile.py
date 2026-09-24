@@ -7,11 +7,15 @@ def extract_actual_profile(result: ExecutionResult) -> dict[str, Any]:
     """Extract profile fields from structured output or metadata without fuzzy guessing."""
     s = result.structured_output or {}
 
-    # 1. Check nested profile dict
+    # 1. Check nested profile dict (priority order)
     for key in ("profile", "customer_profile", "extracted_profile"):
         val = s.get(key)
         if isinstance(val, dict):
-            return dict(val)
+            extracted = dict(val)
+            # Convert seat_count -> passenger_count for GC cases compatibility
+            if "seat_count" in extracted and "passenger_count" not in extracted:
+                extracted["passenger_count"] = extracted["seat_count"]
+            return extracted
 
     # 2. Check metadata
     meta = s.get("metadata")
@@ -19,7 +23,10 @@ def extract_actual_profile(result: ExecutionResult) -> dict[str, Any]:
         for key in ("profile", "customer_profile", "extracted_profile"):
             val = meta.get(key)
             if isinstance(val, dict):
-                return dict(val)
+                extracted = dict(val)
+                if "seat_count" in extracted and "passenger_count" not in extracted:
+                    extracted["passenger_count"] = extracted["seat_count"]
+                return extracted
 
     # 3. Check direct profile fields in structured_output
     known_fields = {
@@ -27,11 +34,17 @@ def extract_actual_profile(result: ExecutionResult) -> dict[str, Any]:
         "budget_max_vnd",
         "usage_modes",
         "primary_usage",
+        "seat_count",
         "daily_distance_km",
         "home_charging",
         "main_priority",
     }
     extracted = {k: s[k] for k in known_fields if k in s}
+
+    # Convert seat_count -> passenger_count
+    if "seat_count" in extracted and "passenger_count" not in extracted:
+        extracted["passenger_count"] = extracted["seat_count"]
+
     return extracted
 
 

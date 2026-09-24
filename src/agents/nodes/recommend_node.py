@@ -1,0 +1,174 @@
+"""Recommendation node - gọi RecommendationService để lấy gợi ý xe."""
+
+from sqlalchemy import create_engine
+from sqlalchemy.orm import sessionmaker
+
+from src.agents.state import AgentState, Constraints, CustomerProfile
+from src.config import get_settings
+from src.models.recommendation_schemas import UsageType
+from src.services.recommendation import RecommendationService
+
+
+def _build_constraints(extracted_profile: dict | None, current_profile: CustomerProfile | None) -> Constraints:
+    """Build constraints dict from extracted and current profile."""
+    constraints: Constraints = {}
+
+    # Get budget from extracted or current
+    if extracted_profile and extracted_profile.get("budget_max_vnd"):
+        constraints["budget_max_vnd"] = extracted_profile["budget_max_vnd"]
+    elif current_profile:
+        if isinstance(current_profile, dict) and current_profile.get("budget_max_vnd"):
+            constraints["budget_max_vnd"] = current_profile["budget_max_vnd"]
+        elif hasattr(current_profile, "budget_max_vnd") and current_profile.budget_max_vnd:
+            constraints["budget_max_vnd"] = current_profile.budget_max_vnd
+
+    # Get seats from extracted or current
+    if extracted_profile and extracted_profile.get("seat_count"):
+        constraints["seats_min"] = extracted_profile["seat_count"]
+    elif current_profile:
+        if isinstance(current_profile, dict) and current_profile.get("seat_count"):
+            constraints["seats_min"] = current_profile["seat_count"]
+        elif hasattr(current_profile, "seat_count") and current_profile.seat_count:
+            constraints["seats_min"] = current_profile.seat_count
+
+    # Get range_min_km from extracted or current
+    if extracted_profile and extracted_profile.get("range_min_km"):
+        constraints["range_min_km"] = extracted_profile["range_min_km"]
+    elif current_profile:
+        if isinstance(current_profile, dict) and current_profile.get("range_min_km"):
+            constraints["range_min_km"] = current_profile["range_min_km"]
+        elif hasattr(current_profile, "range_min_km") and current_profile.range_min_km:
+            constraints["range_min_km"] = current_profile.range_min_km
+
+    # Get required features
+    if extracted_profile and extracted_profile.get("required_features"):
+        constraints["required_features"] = extracted_profile["required_features"]
+    elif current_profile:
+        if isinstance(current_profile, dict) and current_profile.get("required_features"):
+            constraints["required_features"] = current_profile["required_features"]
+        elif hasattr(current_profile, "required_features") and current_profile.required_features:
+            constraints["required_features"] = current_profile.required_features
+
+    return constraints
+
+
+def _build_customer_profile(
+    extracted_profile: dict | None,
+    current_profile: CustomerProfile | None
+) -> CustomerProfile:
+    """Build CustomerProfile for RecommendationService."""
+    budget = None
+    seats = None
+    usage = None
+    required_features: list[str] = []
+
+    # Get current_profile as dict for easier access
+    current_dict = None
+    if current_profile:
+        if isinstance(current_profile, dict):
+            current_dict = current_profile
+        elif hasattr(current_profile, "model_dump"):
+            current_dict = current_profile.model_dump()
+        elif hasattr(current_profile, "dict"):
+            current_dict = current_profile.dict()
+
+    # Priority: extracted > existing extracted (state) > current
+    # For profile correction (GC-12), current budget should be preserved
+
+    # Budget
+    if extracted_profile and extracted_profile.get("budget_max_vnd"):
+        budget = extracted_profile["budget_max_vnd"]
+    elif current_dict and current_dict.get("budget_max_vnd"):
+        budget = current_dict["budget_max_vnd"]
+
+    # Seats
+    if extracted_profile and extracted_profile.get("seat_count"):
+        seats = extracted_profile["seat_count"]
+    elif current_dict and current_dict.get("seat_count"):
+        seats = current_dict["seat_count"]
+
+    # Usage
+    if extracted_profile and extracted_profile.get("usage"):
+        usage_val = extracted_profile.get("usage")
+        usage = UsageType(usage_val) if isinstance(usage_val, str) else usage_val
+    elif current_dict and current_dict.get("usage"):
+        usage_val = current_dict.get("usage")
+        usage = UsageType(usage_val) if isinstance(usage_val, str) else usage_val
+
+    # Required features
+    if extracted_profile and extracted_profile.get("required_features"):
+        required_features = extracted_profile["required_features"]
+    elif current_dict and current_dict.get("required_features"):
+        required_features = current_dict["required_features"]
+
+    return CustomerProfile(
+        budget_max_vnd=budget,
+        seat_count=seats,
+        usage=usage,
+        required_features=required_features,
+    )
+
+
+async def recommend_node(state: AgentState) -> dict:
+    """Gọi RecommendationService để lấy gợi ý xe.
+
+    Args:
+        state: Current agent state
+
+    Returns:
+        Dict với 'recommendations', 'conflicts', 'constraints'
+    """
+    intent = state.get("intent")
+
+    # Only run recommendation for these intents
+    if intent not in ["recommendation", "profile_update"]:
+        return {
+            "recommendations": None,
+            "conflicts": None,
+            "constraints": None,
+        }
+
+    extracted_profile = state.get("extracted_profile")
+    current_profile = state.get("current_profile")
+
+    # Convert Pydantic model to dict if needed
+    if hasattr(current_profile, "model_dump"):
+        current_dict = current_profile.model_dump()
+    elif hasattr(current_profile, "dict"):
+        current_dict = current_profile.dict()
+    else:
+        current_dict = current_profile  # Already a dict or None
+
+    try:
+        settings = get_settings()
+
+        # Create DB session
+        engine = create_engine(settings.database_url)
+        SessionLocal = sessionmaker(bind=engine)
+        db_session = SessionLocal()
+
+        try:
+            # Build profile for recommendation - use current_dict
+            profile = _build_customer_profile(extracted_profile, current_dict)
+
+            # Call RecommendationService
+            service = RecommendationService(db_session)
+            result = service.recommend(profile)
+
+            return {
+                "recommendations": result.candidates,
+                "conflicts": result.conflicts,
+                "constraints": _build_constraints(extracted_profile, current_profile),
+                "customer_profile": profile,
+            }
+
+        finally:
+            db_session.close()
+
+    except Exception as e:
+        return {
+            "recommendations": None,
+            "conflicts": None,
+            "constraints": None,
+            "error": f"Lỗi khi gọi RecommendationService: {str(e)}",
+        }

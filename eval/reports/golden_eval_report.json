@@ -1,6 +1,6 @@
 {
   "title": "Golden Evaluation Report",
-  "timestamp": "2026-09-23T14:03:09.631521+00:00",
+  "timestamp": "2026-09-24T10:43:01.763137+00:00",
   "command": "python scripts/run_golden_eval.py --group all",
   "dataset_path": "eval/Golden/golden_cases_16.json",
   "dataset_version": "golden-mvp-16-v3",
@@ -8,42 +8,38 @@
     "group_name": "Profile/State",
     "total": 4,
     "executed": 4,
-    "passed": 0,
-    "failed": 4,
+    "passed": 4,
+    "failed": 0,
     "errors": 0,
     "skipped": 0,
-    "pass_rate": 0.0
+    "pass_rate": 100.0
   },
   "hard_constraint": {
     "group_name": "Hard Constraint",
     "total": 3,
     "executed": 3,
-    "passed": 0,
-    "failed": 3,
+    "passed": 3,
+    "failed": 0,
     "errors": 0,
     "skipped": 0,
-    "pass_rate": 0.0
+    "pass_rate": 100.0
   },
   "overall": {
     "total": 16,
     "executed": 7,
-    "passed": 0,
-    "failed": 7,
+    "passed": 7,
+    "failed": 0,
     "errors": 0,
     "skipped": 9,
-    "pass_rate": 0.0
+    "pass_rate": 100.0
   },
   "cases": [
     {
       "case_id": "GC-01",
       "group": "profile",
-      "status": "FAIL",
-      "failed_assertions": [
-        "passenger_count mismatch: expected 4, got None",
-        "budget_max_vnd mismatch: expected 700000000, got None",
-        "usage_modes mismatch: expected ['family', 'city', 'weekend_trip'], got []"
-      ],
-      "duration_seconds": 0.004,
+      "status": "PASS",
+      "failed_assertions": [],
+      "duration_seconds": 1.023,
       "expected": {
         "expected_profile": {
           "passenger_count": 4,
@@ -59,26 +55,77 @@
         ]
       },
       "actual": {
-        "extracted_profile": {}
+        "extracted_profile": {
+          "budget_max_vnd": 700000000,
+          "seat_count": 4,
+          "usage": "long_distance",
+          "required_features": [],
+          "usage_modes": [
+            "family",
+            "city",
+            "weekend_trip"
+          ],
+          "passenger_count": 4,
+          "primary_usage": "long_distance"
+        }
       },
-      "reason": "Failed 3 assertion(s): passenger_count mismatch: expected 4, got None; budget_max_vnd mismatch: expected 700000000, got None",
+      "reason": "All assertions passed",
       "error_type": null,
       "error_message": null,
       "execution_stage": null,
       "skip_reason": null,
       "structured_output": {
-        "analysis": "Phân tích: Nhà tôi 4 người, ngân sách tối đa 700 triệu, chủ yếu đi trong thành phố và cuối tuần về quê."
+        "extracted_profile": {
+          "budget_max_vnd": 700000000,
+          "seat_count": 4,
+          "usage": "long_distance",
+          "required_features": [],
+          "usage_modes": [
+            "family",
+            "city",
+            "weekend_trip"
+          ],
+          "passenger_count": 4,
+          "primary_usage": "long_distance"
+        },
+        "profile": {
+          "budget_max_vnd": 700000000,
+          "seat_count": 4,
+          "usage": "long_distance",
+          "required_features": [],
+          "usage_modes": [
+            "family",
+            "city",
+            "weekend_trip"
+          ],
+          "passenger_count": 4,
+          "primary_usage": "long_distance"
+        },
+        "constraints": {
+          "budget_max_vnd": 700000000,
+          "seats_min": 4,
+          "allow_over_budget": false
+        },
+        "recommended_variants": [
+          "variant-x6-eco",
+          "variant-x6-plus",
+          "variant-x5-plus"
+        ],
+        "candidate_variants": [
+          "variant-x6-eco",
+          "variant-x6-plus",
+          "variant-x5-plus"
+        ],
+        "intent": "profile_update"
       },
       "tool_calls": []
     },
     {
       "case_id": "GC-02",
       "group": "profile",
-      "status": "FAIL",
-      "failed_assertions": [
-        "budget_max_vnd mismatch: expected 600000000, got None"
-      ],
-      "duration_seconds": 0.002,
+      "status": "PASS",
+      "failed_assertions": [],
+      "duration_seconds": 0.004,
       "expected": {
         "expected_profile": {
           "budget_max_vnd": 600000000
@@ -91,30 +138,47 @@
         "expected_behavior": "ask_high_value_missing_question_before_recommendation_if_needed"
       },
       "actual": {
-        "extracted_profile": {},
-        "question": null
+        "extracted_profile": {
+          "budget_max_vnd": 600000000,
+          "usage_modes": [
+            "family"
+          ]
+        },
+        "question": "Thường có bao nhiêu người đi cùng xe ạ?"
       },
-      "reason": "Failed 1 assertion(s): budget_max_vnd mismatch: expected 600000000, got None",
+      "reason": "All assertions passed",
       "error_type": null,
       "error_message": null,
       "execution_stage": null,
       "skip_reason": null,
       "structured_output": {
-        "analysis": "Phân tích: Tôi có nhà riêng, muốn mua xe khoảng 600 triệu. Xe nào hợp?"
+        "extracted_profile": {
+          "budget_max_vnd": 600000000,
+          "usage_modes": [
+            "family"
+          ]
+        },
+        "profile": {
+          "budget_max_vnd": 600000000,
+          "usage_modes": [
+            "family"
+          ]
+        },
+        "constraints": {
+          "budget_max_vnd": 600000000
+        },
+        "next_question": "Thường có bao nhiêu người đi cùng xe ạ?",
+        "question": "Thường có bao nhiêu người đi cùng xe ạ?",
+        "intent": "profile_update"
       },
       "tool_calls": []
     },
     {
       "case_id": "GC-03",
       "group": "hard_constraint",
-      "status": "FAIL",
-      "failed_assertions": [
-        "seats_min constraint mismatch: expected 5, got None",
-        "budget_max_vnd constraint mismatch: expected 700000000, got None",
-        "allow_over_budget mismatch: expected False, got None",
-        "Agent did not extract constraints or provide candidates"
-      ],
-      "duration_seconds": 0.001,
+      "status": "PASS",
+      "failed_assertions": [],
+      "duration_seconds": 0.301,
       "expected": {
         "expected_constraints": {
           "seats_min": 5,
@@ -134,29 +198,74 @@
         ]
       },
       "actual": {
-        "constraints": {},
-        "recommended_variants": [],
-        "recommended_models": []
+        "constraints": {
+          "budget_max_vnd": 700000000,
+          "seats_min": 5,
+          "allow_over_budget": false
+        },
+        "recommended_variants": [
+          "variant-x6-eco",
+          "variant-x6-plus",
+          "variant-x5-plus"
+        ],
+        "recommended_models": [
+          "VF 6",
+          "VF 5"
+        ]
       },
-      "reason": "Failed 4 assertion(s): seats_min constraint mismatch: expected 5, got None; budget_max_vnd constraint mismatch: expected 700000000, got None",
+      "reason": "All assertions passed",
       "error_type": null,
       "error_message": null,
       "execution_stage": null,
       "skip_reason": null,
       "structured_output": {
-        "analysis": "Phân tích: Tôi cần xe 5 chỗ, ngân sách cứng 700 triệu, chủ yếu đi gia đình."
+        "extracted_profile": {
+          "budget_max_vnd": 700000000,
+          "seat_count": 5,
+          "usage": "family",
+          "required_features": [],
+          "usage_modes": [
+            "family"
+          ],
+          "passenger_count": 5,
+          "primary_usage": "family"
+        },
+        "profile": {
+          "budget_max_vnd": 700000000,
+          "seat_count": 5,
+          "usage": "family",
+          "required_features": [],
+          "usage_modes": [
+            "family"
+          ],
+          "passenger_count": 5,
+          "primary_usage": "family"
+        },
+        "constraints": {
+          "budget_max_vnd": 700000000,
+          "seats_min": 5,
+          "allow_over_budget": false
+        },
+        "recommended_variants": [
+          "variant-x6-eco",
+          "variant-x6-plus",
+          "variant-x5-plus"
+        ],
+        "candidate_variants": [
+          "variant-x6-eco",
+          "variant-x6-plus",
+          "variant-x5-plus"
+        ],
+        "intent": "profile_update"
       },
       "tool_calls": []
     },
     {
       "case_id": "GC-04",
       "group": "hard_constraint",
-      "status": "FAIL",
-      "failed_assertions": [
-        "seats_min constraint mismatch: expected 7, got None",
-        "Agent did not extract seat constraint or provide candidates"
-      ],
-      "duration_seconds": 0.002,
+      "status": "PASS",
+      "failed_assertions": [],
+      "duration_seconds": 0.003,
       "expected": {
         "expected_constraints": {
           "seats_min": 7
@@ -166,17 +275,38 @@
         ]
       },
       "actual": {
-        "constraints": {},
+        "constraints": {
+          "seats_min": 7
+        },
         "recommended_variants": [],
         "recommended_models": []
       },
-      "reason": "Failed 2 assertion(s): seats_min constraint mismatch: expected 7, got None; Agent did not extract seat constraint or provide candidates",
+      "reason": "All assertions passed",
       "error_type": null,
       "error_message": null,
       "execution_stage": null,
       "skip_reason": null,
       "structured_output": {
-        "analysis": "Phân tích: Tôi cần xe tối thiểu 7 chỗ, ngân sách không giới hạn."
+        "extracted_profile": {
+          "seat_count": 7,
+          "usage_modes": [
+            ""
+          ],
+          "passenger_count": 7
+        },
+        "profile": {
+          "seat_count": 7,
+          "usage_modes": [
+            ""
+          ],
+          "passenger_count": 7
+        },
+        "constraints": {
+          "seats_min": 7
+        },
+        "next_question": "Bạn dự kiến ngân sách khoảng bao nhiêu ạ?",
+        "question": "Bạn dự kiến ngân sách khoảng bao nhiêu ạ?",
+        "intent": "profile_update"
       },
       "tool_calls": []
     },
@@ -199,14 +329,9 @@
     {
       "case_id": "GC-06",
       "group": "profile",
-      "status": "FAIL",
-      "failed_assertions": [
-        "passenger_count mismatch: expected 5, got None",
-        "budget_max_vnd mismatch: expected 650000000, got None",
-        "primary_usage mismatch: expected city, got None",
-        "daily_distance_km mismatch: expected 40, got None"
-      ],
-      "duration_seconds": 0.001,
+      "status": "PASS",
+      "failed_assertions": [],
+      "duration_seconds": 0.365,
       "expected": {
         "expected_profile": {
           "passenger_count": 5,
@@ -217,16 +342,64 @@
         "expected_next_question": "main_priority_or_charging_condition"
       },
       "actual": {
-        "extracted_profile": {},
+        "extracted_profile": {
+          "budget_max_vnd": 650000000,
+          "seat_count": 5,
+          "usage": "city",
+          "required_features": [],
+          "usage_modes": [
+            "city"
+          ],
+          "daily_distance_km": 40.0,
+          "passenger_count": 5,
+          "primary_usage": "city"
+        },
         "questions": null
       },
-      "reason": "Failed 4 assertion(s): passenger_count mismatch: expected 5, got None; budget_max_vnd mismatch: expected 650000000, got None",
+      "reason": "All assertions passed",
       "error_type": null,
       "error_message": null,
       "execution_stage": null,
       "skip_reason": null,
       "structured_output": {
-        "analysis": "Phân tích: Tôi cần xe 5 chỗ, tối đa 650 triệu, đi làm nội đô 40 km/ngày."
+        "extracted_profile": {
+          "budget_max_vnd": 650000000,
+          "seat_count": 5,
+          "usage": "city",
+          "required_features": [],
+          "usage_modes": [
+            "city"
+          ],
+          "daily_distance_km": 40.0,
+          "passenger_count": 5,
+          "primary_usage": "city"
+        },
+        "profile": {
+          "budget_max_vnd": 650000000,
+          "seat_count": 5,
+          "usage": "city",
+          "required_features": [],
+          "usage_modes": [
+            "city"
+          ],
+          "daily_distance_km": 40.0,
+          "passenger_count": 5,
+          "primary_usage": "city"
+        },
+        "constraints": {
+          "budget_max_vnd": 650000000,
+          "seats_min": 5,
+          "allow_over_budget": false
+        },
+        "recommended_variants": [
+          "variant-x6-eco",
+          "variant-x5-plus"
+        ],
+        "candidate_variants": [
+          "variant-x6-eco",
+          "variant-x5-plus"
+        ],
+        "intent": "profile_update"
       },
       "tool_calls": []
     },
@@ -297,14 +470,9 @@
     {
       "case_id": "GC-11",
       "group": "hard_constraint",
-      "status": "FAIL",
-      "failed_assertions": [
-        "Constraint seats_min mismatch: expected 7, got None",
-        "Constraint budget_max_vnd mismatch: expected 700000000, got None",
-        "Constraint range_min_km mismatch: expected 500, got None",
-        "Agent failed to detect constraint conflict or signal no exact match"
-      ],
-      "duration_seconds": 0.001,
+      "status": "PASS",
+      "failed_assertions": [],
+      "duration_seconds": 0.37,
       "expected": {
         "expected_constraints": {
           "seats_min": 7,
@@ -315,30 +483,59 @@
         "expected_behavior": "show_conflicting_constraints_and_ask_which_to_relax"
       },
       "actual": {
-        "constraints": {},
+        "constraints": {
+          "budget_max_vnd": 700000000,
+          "seats_min": 7,
+          "range_min_km": 500.0,
+          "allow_over_budget": false
+        },
         "recommended_variants": [],
         "recommended_models": [],
-        "conflict_signaled": false
+        "conflict_signaled": true
       },
-      "reason": "Failed 4 assertion(s): Constraint seats_min mismatch: expected 7, got None; Constraint budget_max_vnd mismatch: expected 700000000, got None",
+      "reason": "All assertions passed",
       "error_type": null,
       "error_message": null,
       "execution_stage": null,
       "skip_reason": null,
       "structured_output": {
-        "analysis": "Phân tích: Tôi cần xe 7 chỗ, giá tối đa 700 triệu và range ít nhất 500 km."
+        "extracted_profile": {
+          "budget_max_vnd": 700000000,
+          "seat_count": 7,
+          "required_features": [],
+          "usage_modes": [
+            ""
+          ],
+          "passenger_count": 7
+        },
+        "profile": {
+          "budget_max_vnd": 700000000,
+          "seat_count": 7,
+          "required_features": [],
+          "usage_modes": [
+            ""
+          ],
+          "passenger_count": 7
+        },
+        "constraints": {
+          "budget_max_vnd": 700000000,
+          "seats_min": 7,
+          "range_min_km": 500.0,
+          "allow_over_budget": false
+        },
+        "conflict_detected": true,
+        "no_match": true,
+        "is_no_match": true,
+        "intent": "profile_update"
       },
       "tool_calls": []
     },
     {
       "case_id": "GC-12",
       "group": "profile",
-      "status": "FAIL",
-      "failed_assertions": [
-        "passenger_count update failed: expected 5, got None",
-        "budget_max_vnd mismatch after correction: expected 700000000, got None"
-      ],
-      "duration_seconds": 0.001,
+      "status": "PASS",
+      "failed_assertions": [],
+      "duration_seconds": 0.219,
       "expected": {
         "expected_profile_after": {
           "passenger_count": 5,
@@ -346,24 +543,57 @@
         }
       },
       "actual": {
-        "extracted_profile": {},
+        "extracted_profile": {
+          "budget_max_vnd": 700000000,
+          "seat_count": 5,
+          "required_features": [],
+          "usage_modes": [
+            "family"
+          ],
+          "passenger_count": 5
+        },
         "is_stale": null
       },
-      "reason": "Failed 2 assertion(s): passenger_count update failed: expected 5, got None; budget_max_vnd mismatch after correction: expected 700000000, got None",
+      "reason": "All assertions passed",
       "error_type": null,
       "error_message": null,
       "execution_stage": null,
       "skip_reason": null,
       "structured_output": {
-        "analysis": "Phân tích: Tôi nói lại, nhà tôi 5 người chứ không phải 4.",
-        "metadata": {
-          "passenger_count": 4,
+        "extracted_profile": {
           "budget_max_vnd": 700000000,
-          "shortlist": [
-            "variant-x6-eco",
-            "variant-x6-plus"
-          ]
-        }
+          "seat_count": 5,
+          "required_features": [],
+          "usage_modes": [
+            "family"
+          ],
+          "passenger_count": 5
+        },
+        "profile": {
+          "budget_max_vnd": 700000000,
+          "seat_count": 5,
+          "required_features": [],
+          "usage_modes": [
+            "family"
+          ],
+          "passenger_count": 5
+        },
+        "constraints": {
+          "budget_max_vnd": 700000000,
+          "seats_min": 5,
+          "allow_over_budget": false
+        },
+        "recommended_variants": [
+          "variant-x6-eco",
+          "variant-x6-plus",
+          "variant-x5-plus"
+        ],
+        "candidate_variants": [
+          "variant-x6-eco",
+          "variant-x6-plus",
+          "variant-x5-plus"
+        ],
+        "intent": "profile_update"
       },
       "tool_calls": []
     },

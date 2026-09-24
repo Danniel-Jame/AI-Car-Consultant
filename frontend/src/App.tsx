@@ -2,10 +2,11 @@ import { BrowserRouter as Router, Routes, Route, Link } from 'react-router-dom';
 import './index.css';
 import { AICopilot } from './components/AICopilot';
 import { ProfileConfirmation } from './pages/ProfileConfirmation';
+import { Catalog } from './pages/Catalog';
 import { useAppStore } from './store/useAppStore';
 
 
-// Placeholder Pages
+// Home Page
 const Home = () => {
   const toggleAiDrawer = useAppStore(state => state.toggleAiDrawer);
   return (
@@ -24,20 +25,7 @@ const Home = () => {
   );
 };
 
-const Catalog = () => {
-  const toggleAiDrawer = useAppStore(state => state.toggleAiDrawer);
-  return (
-    <div className="p-8 max-w-5xl mx-auto">
-      <div className="breadcrumbs">Trang chủ › Danh mục xe</div>
-      <h1 className="text-2xl font-bold">Danh sách xe</h1>
-      <p className="mt-2 mb-6">Khám phá và lọc xe theo nhu cầu của bạn.</p>
-      <button onClick={() => toggleAiDrawer(true)} className="btn blue mb-6">✦ Nhờ AI lọc giúp</button>
-      <br />
-      <Link to="/" className="text-blue-500 underline mt-4 block">← Về trang chủ</Link>
-    </div>
-  );
-};
-
+// Consultant Dashboard Page
 const ConsultantDashboard = () => (
   <div className="p-8 max-w-5xl mx-auto">
     <h1 className="text-2xl font-bold">Consultant Workspace</h1>
@@ -46,6 +34,7 @@ const ConsultantDashboard = () => (
   </div>
 );
 
+// App Layout
 const AppLayout = ({ children }: { children: React.ReactNode }) => {
   return (
     <div className="app">
@@ -74,6 +63,7 @@ const AppLayout = ({ children }: { children: React.ReactNode }) => {
   );
 };
 
+// Main App Router
 function App() {
   return (
     <Router>

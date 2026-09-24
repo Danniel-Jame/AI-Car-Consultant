@@ -7,9 +7,11 @@ from pydantic import BaseModel, Field, StringConstraints, model_validator
 
 class UsageType(StrEnum):
     FAMILY = "family"
+    CITY = "city"
     URBAN = "urban"
     LONG_DISTANCE = "long_distance"
     MIXED = "mixed"
+    WEEKEND_TRIP = "weekend_trip"
 
 
 FeatureCode = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)]
