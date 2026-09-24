@@ -23,7 +23,7 @@
 | **Thời gian phản hồi P50** | **1.95 s** | $\le 3.0\text{ s}$ | :white_check_mark: TỐT | Tốc độ tương tác mượt mà trong thực tế |
 | **Thời gian phản hồi P90** | **3.22 s** | $\le 4.5\text{ s}$ | :white_check_mark: TỐT | Tải đa lượt kèm truy vấn catalogue |
 | **Thời gian phản hồi P95** | **3.44 s** | $\le 5.0\text{ s}$ | :white_check_mark: TỐT | Các luồng đối chiếu thông số nhiều biến thể |
-| **Thời gian phản hồi Min** | **0.003 s (3 ms)** | — | :zap: SIÊU TỐC | Các phản hồi hỏi lại làm rõ (Clarification Rule) |
+| **Thời gian phản hồi Min** | **0.003 s (3 ms)** | — | RẤT NHANH | Các phản hồi hỏi lại làm rõ (Clarification Rule) |
 | **Thời gian phản hồi TB (Mean)**| **1.38 s** | $\le 2.5\text{ s}$ | :white_check_mark: TỐT | Trung bình toàn hệ thống |
 
 ---
