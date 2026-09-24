@@ -15,7 +15,7 @@ class CatalogRepository:
         active: bool,
         min_seats: int | None,
         max_price: int | None,
-        min_range_km: int | None,
+        min_range_km: float | None,
         feature: str | None,
     ) -> Select:
         variant_conditions = [VehicleVariant.active.is_(active)]
@@ -77,6 +77,19 @@ class CatalogRepository:
     def get_variants(self, identifiers: list[str]) -> list[VehicleVariant]:
         variants = [self.get_variant(identifier) for identifier in identifiers]
         return [variant for variant in variants if variant is not None]
+
+    def list_active_variants(self) -> list[VehicleVariant]:
+        query = (
+            select(VehicleVariant)
+            .join(VehicleVariant.vehicle)
+            .where(VehicleVariant.active.is_(True), Vehicle.active.is_(True))
+            .options(
+                selectinload(VehicleVariant.vehicle),
+                selectinload(VehicleVariant.features).selectinload(VariantFeature.feature),
+            )
+            .order_by(VehicleVariant.id)
+        )
+        return list(self.session.scalars(query).unique())
 
     def filter_options(self) -> tuple[int | None, int | None, list[int], list[str], list[Feature]]:
         min_price, max_price = self.session.execute(

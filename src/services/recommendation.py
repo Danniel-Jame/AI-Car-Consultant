@@ -1,0 +1,232 @@
+from decimal import Decimal
+
+from sqlalchemy.orm import Session
+
+from src.models.catalog import VehicleVariant
+from src.models.recommendation_schemas import (
+    CustomerProfile,
+    RecommendationCandidate,
+    RecommendationConflict,
+    RecommendationResponse,
+    UsageType,
+)
+from src.repositories.catalog import CatalogRepository
+
+
+class RecommendationService:
+    """Deterministic Catalog-backed filtering, scoring, and explanation."""
+
+    RANGE_WEIGHT = 30.0
+    BUDGET_WEIGHT = 20.0
+    SEAT_WEIGHT = 10.0
+    FEATURE_WEIGHT = 10.0
+    USAGE_WEIGHT = 30.0
+
+    def __init__(self, session: Session):
+        self.repository = CatalogRepository(session)
+
+    @staticmethod
+    def _feature_codes(variant: VehicleVariant) -> set[str]:
+        return {item.feature.code for item in variant.features}
+
+    def hard_filter(self, variants: list[VehicleVariant], profile: CustomerProfile) -> list[VehicleVariant]:
+        required_features = set(profile.required_features)
+        return [
+            variant
+            for variant in variants
+            if (profile.budget_max_vnd is None or variant.price_vnd <= profile.budget_max_vnd)
+            and (profile.seat_count is None or variant.seat_count >= profile.seat_count)
+            and required_features.issubset(self._feature_codes(variant))
+        ]
+
+    @staticmethod
+    def _ratio(value: float | int | Decimal | None, maximum: float | int | Decimal) -> float:
+        if value is None or not maximum:
+            return 0.0
+        return min(float(value) / float(maximum), 1.0)
+
+    @staticmethod
+    def _budget_headroom(variant: VehicleVariant, profile: CustomerProfile) -> float:
+        if profile.budget_max_vnd is None:
+            return 0.0
+        return max(0.0, 1.0 - (variant.price_vnd / profile.budget_max_vnd))
+
+    def score_candidate(
+        self,
+        variant: VehicleVariant,
+        profile: CustomerProfile,
+        *,
+        max_range: float,
+        max_seats: int,
+    ) -> float:
+        range_ratio = self._ratio(variant.range_km, max_range)
+        budget_headroom = self._budget_headroom(variant, profile)
+        score = self.RANGE_WEIGHT * range_ratio
+
+        if profile.budget_max_vnd is not None:
+            score += self.BUDGET_WEIGHT * budget_headroom
+        if profile.seat_count is not None:
+            score += self.SEAT_WEIGHT
+        if profile.required_features:
+            score += self.FEATURE_WEIGHT
+
+        if profile.usage == UsageType.FAMILY:
+            score += self.USAGE_WEIGHT * (0.67 * self._ratio(variant.seat_count, max_seats) + 0.33 * range_ratio)
+        elif profile.usage == UsageType.URBAN:
+            score += self.USAGE_WEIGHT * budget_headroom
+        elif profile.usage == UsageType.LONG_DISTANCE:
+            score += self.USAGE_WEIGHT * range_ratio
+        elif profile.usage == UsageType.MIXED:
+            score += self.USAGE_WEIGHT * (0.5 * range_ratio + 0.5 * budget_headroom)
+
+        return round(score, 4)
+
+    def build_explanation(
+        self,
+        variant: VehicleVariant,
+        profile: CustomerProfile,
+        *,
+        highest_range: float,
+        highest_seat_count: int,
+    ) -> tuple[list[str], list[str]]:
+        reasons: list[str] = []
+        trade_offs: list[str] = []
+
+        if profile.budget_max_vnd is not None:
+            reasons.append(f"Within the {profile.budget_max_vnd:,} VND budget at {variant.price_vnd:,} VND")
+            if variant.price_vnd >= profile.budget_max_vnd * 0.9:
+                trade_offs.append("Price is close to the maximum budget")
+        if profile.seat_count is not None:
+            reasons.append(f"Provides {variant.seat_count} seats, meeting the {profile.seat_count}-seat requirement")
+        for feature in profile.required_features:
+            reasons.append(f"Includes required feature {feature}")
+
+        if profile.usage == UsageType.FAMILY:
+            reasons.append(f"Provides {variant.seat_count} seats for family use")
+        elif profile.usage == UsageType.URBAN and profile.budget_max_vnd is not None:
+            headroom = profile.budget_max_vnd - variant.price_vnd
+            reasons.append(f"Leaves {headroom:,} VND below the maximum budget for urban use")
+        elif profile.usage in {UsageType.LONG_DISTANCE, UsageType.MIXED} and variant.range_km is not None:
+            reasons.append(f"Catalog driving range is {variant.range_km:g} km for {profile.usage.value} use")
+
+        if not reasons:
+            reasons.append("Active variant from the current Catalog")
+
+        if variant.range_km is None:
+            trade_offs.append("Driving range is not available in the Catalog")
+        elif variant.range_km < highest_range:
+            trade_offs.append("Driving range is lower than the highest eligible alternative")
+        if profile.usage == UsageType.FAMILY and variant.seat_count < highest_seat_count:
+            trade_offs.append("Seat capacity is lower than the largest eligible alternative")
+
+        return reasons, trade_offs
+
+    def _build_conflicts(
+        self,
+        variants: list[VehicleVariant],
+        profile: CustomerProfile,
+    ) -> list[RecommendationConflict]:
+        if not variants:
+            return [RecommendationConflict(constraint="catalog", message="The Catalog has no active variants.")]
+
+        conflicts: list[RecommendationConflict] = []
+        if profile.budget_max_vnd is not None and not any(
+            variant.price_vnd <= profile.budget_max_vnd for variant in variants
+        ):
+            conflicts.append(
+                RecommendationConflict(
+                    constraint="budget_max_vnd",
+                    message="No active variant satisfies the requested budget.",
+                )
+            )
+        if profile.seat_count is not None and not any(
+            variant.seat_count >= profile.seat_count for variant in variants
+        ):
+            conflicts.append(
+                RecommendationConflict(
+                    constraint="seat_count",
+                    message="No active variant satisfies the requested seat count.",
+                )
+            )
+
+        if profile.required_features:
+            available_features = set().union(*(self._feature_codes(variant) for variant in variants))
+            missing_features = sorted(set(profile.required_features) - available_features)
+            if missing_features:
+                conflicts.append(
+                    RecommendationConflict(
+                        constraint="required_features",
+                        message=f"Required features are unavailable: {', '.join(missing_features)}.",
+                    )
+                )
+            elif not any(
+                set(profile.required_features).issubset(self._feature_codes(variant)) for variant in variants
+            ):
+                conflicts.append(
+                    RecommendationConflict(
+                        constraint="required_features",
+                        message="No active variant includes all required features together.",
+                    )
+                )
+
+        if not conflicts:
+            conflicts.append(
+                RecommendationConflict(
+                    constraint="constraint_combination",
+                    message="No active variant satisfies all hard constraints together.",
+                )
+            )
+        return conflicts
+
+    def rank_candidates(
+        self,
+        variants: list[VehicleVariant],
+        profile: CustomerProfile,
+        *,
+        catalog_variants: list[VehicleVariant],
+    ) -> list[RecommendationCandidate]:
+        max_range = max((variant.range_km or 0.0 for variant in catalog_variants), default=0.0)
+        max_seats = max((variant.seat_count for variant in catalog_variants), default=1)
+        highest_range = max((variant.range_km or 0.0 for variant in variants), default=0.0)
+        highest_seat_count = max((variant.seat_count for variant in variants), default=0)
+
+        ranked: list[RecommendationCandidate] = []
+        for variant in variants:
+            reasons, trade_offs = self.build_explanation(
+                variant,
+                profile,
+                highest_range=highest_range,
+                highest_seat_count=highest_seat_count,
+            )
+            ranked.append(
+                RecommendationCandidate(
+                    vehicle_id=variant.vehicle_id,
+                    variant_id=variant.id,
+                    score=self.score_candidate(
+                        variant,
+                        profile,
+                        max_range=max_range,
+                        max_seats=max_seats,
+                    ),
+                    price_vnd=variant.price_vnd,
+                    seat_count=variant.seat_count,
+                    range_km=variant.range_km,
+                    battery_kwh=variant.battery_kwh,
+                    features=sorted(self._feature_codes(variant)),
+                    match_reasons=reasons,
+                    trade_offs=trade_offs,
+                )
+            )
+
+        ranked.sort(key=lambda item: (-item.score, item.price_vnd, item.variant_id))
+        return ranked[:3]
+
+    def recommend(self, profile: CustomerProfile) -> RecommendationResponse:
+        catalog_variants = self.repository.list_active_variants()
+        eligible = self.hard_filter(catalog_variants, profile)
+        if not eligible:
+            return RecommendationResponse(candidates=[], conflicts=self._build_conflicts(catalog_variants, profile))
+        return RecommendationResponse(
+            candidates=self.rank_candidates(eligible, profile, catalog_variants=catalog_variants),
+            conflicts=[],
+        )

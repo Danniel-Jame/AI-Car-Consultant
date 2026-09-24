@@ -21,7 +21,7 @@ migrate:
 	alembic upgrade head
 
 load-data:
-	python -m scripts.load_catalog --file data/catalog/vehicles.json
+	python -m scripts.load_catalog --file data/catalog/catalog_seed.json
 
 clean:
 	find . -type d -name __pycache__ -exec rm -rf {} +
