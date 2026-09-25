@@ -1,0 +1,20 @@
+from datetime import datetime
+
+from sqlalchemy import JSON, DateTime, String, func
+from sqlalchemy.orm import Mapped, mapped_column
+
+from src.database import Base
+
+
+class SessionStateRecord(Base):
+    __tablename__ = "sessions"
+
+    session_id: Mapped[str] = mapped_column(String(100), primary_key=True)
+    customer_profile: Mapped[dict | None] = mapped_column(JSON, nullable=True)
+    selected_variant_ids: Mapped[list[str]] = mapped_column(JSON, default=list)
+    recommended_variant_ids: Mapped[list[str]] = mapped_column(JSON, default=list)
+    compare_variant_ids: Mapped[list[str]] = mapped_column(JSON, default=list)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
+    )

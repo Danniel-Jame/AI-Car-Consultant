@@ -1,0 +1,151 @@
+{
+  "info": {
+    "_postman_id": "c4c155c0-7641-46d2-b5ed-6def8dc4a088",
+    "name": "P-088 Backend API",
+    "description": "Local development collection for the catalog, recommendation, comparison, persistent session, and lead handoff APIs.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {"key": "base_url", "value": "http://localhost:8000"},
+    {"key": "session_id", "value": "session-postman-demo"},
+    {"key": "vehicle_id", "value": "model-x8"},
+    {"key": "variant_id_1", "value": "variant-x8-eco"},
+    {"key": "variant_id_2", "value": "variant-x6-plus"},
+    {"key": "lead_id", "value": "lead-replace-after-create"}
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "Health check",
+          "request": {"method": "GET", "url": "{{base_url}}/health"}
+        }
+      ]
+    },
+    {
+      "name": "Catalog",
+      "item": [
+        {
+          "name": "List vehicles",
+          "request": {"method": "GET", "url": "{{base_url}}/api/v1/vehicles"}
+        },
+        {
+          "name": "Get vehicle",
+          "request": {"method": "GET", "url": "{{base_url}}/api/v1/vehicles/{{vehicle_id}}"}
+        },
+        {
+          "name": "Get catalog filters",
+          "request": {"method": "GET", "url": "{{base_url}}/api/v1/catalog/filters"}
+        }
+      ]
+    },
+    {
+      "name": "Recommendation",
+      "item": [
+        {
+          "name": "Recommend vehicles",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"budget_max_vnd\": 900000000,\n  \"seat_count\": 5,\n  \"required_features\": [\"camera_360\"],\n  \"usage\": \"family\"\n}"
+            },
+            "url": "{{base_url}}/api/v1/recommendations"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Compare",
+      "item": [
+        {
+          "name": "Compare variants",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"variant_ids\": [\"{{variant_id_1}}\", \"{{variant_id_2}}\"]\n}"
+            },
+            "url": "{{base_url}}/api/v1/compare"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Session",
+      "item": [
+        {
+          "name": "Create or update session",
+          "request": {
+            "method": "PUT",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customer_profile\": {\n    \"budget_max_vnd\": 900000000,\n    \"usage\": \"urban\"\n  },\n  \"selected_variant_ids\": [\"{{variant_id_1}}\"],\n  \"recommended_variant_ids\": [\"{{variant_id_1}}\", \"{{variant_id_2}}\"],\n  \"compare_variant_ids\": [\"{{variant_id_1}}\", \"{{variant_id_2}}\"]\n}"
+            },
+            "url": "{{base_url}}/api/v1/sessions/{{session_id}}"
+          }
+        },
+        {
+          "name": "Get session",
+          "request": {"method": "GET", "url": "{{base_url}}/api/v1/sessions/{{session_id}}"}
+        }
+      ]
+    },
+    {
+      "name": "Lead",
+      "item": [
+        {
+          "name": "Create lead",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  pm.collectionVariables.set('lead_id', pm.response.json().lead_id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Postman Demo Customer\",\n  \"phone\": \"0900000199\",\n  \"session_id\": \"{{session_id}}\",\n  \"interested_vehicle_ids\": [\"{{vehicle_id}}\"]\n}"
+            },
+            "url": "{{base_url}}/api/v1/leads"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Consultant",
+      "item": [
+        {
+          "name": "List leads",
+          "request": {"method": "GET", "url": "{{base_url}}/api/v1/consultant/leads"}
+        },
+        {
+          "name": "List new leads",
+          "request": {"method": "GET", "url": "{{base_url}}/api/v1/consultant/leads?status=new"}
+        },
+        {
+          "name": "Update lead status",
+          "request": {
+            "method": "PATCH",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {"mode": "raw", "raw": "{\n  \"status\": \"contacted\"\n}"},
+            "url": "{{base_url}}/api/v1/consultant/leads/{{lead_id}}"
+          }
+        }
+      ]
+    }
+  ]
+}
