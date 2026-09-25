@@ -4,12 +4,13 @@ import pytest
 from sqlalchemy import select
 
 from src.models.lead import Lead
+from tests.vinfast_catalog import VF5_ID, VF6_ID, VF8_ECO_ID, VF8_ID
 
 
 async def _create_session(client, session_id: str) -> None:
     response = await client.put(
         f"/api/v1/sessions/{session_id}",
-        json={"selected_variant_ids": ["variant-x8-eco"]},
+        json={"selected_variant_ids": [VF8_ECO_ID]},
     )
     assert response.status_code == 200
 
@@ -22,7 +23,7 @@ async def test_create_list_and_update_lead_persists(client, seeded_catalog, db_s
         "name": "Nguyen Van Demo",
         "phone": "0900000101",
         "session_id": session_id,
-        "interested_vehicle_ids": ["model-x8", "model-x5"],
+        "interested_vehicle_ids": [VF8_ID, VF5_ID],
     }
 
     created = await client.post("/api/v1/leads", json=payload)
@@ -39,18 +40,14 @@ async def test_create_list_and_update_lead_persists(client, seeded_catalog, db_s
     assert listed.status_code == 200
     assert lead["lead_id"] in {item["lead_id"] for item in listed.json()}
 
-    contacted = await client.patch(
-        f"/api/v1/consultant/leads/{lead['lead_id']}", json={"status": "contacted"}
-    )
+    contacted = await client.patch(f"/api/v1/consultant/leads/{lead['lead_id']}", json={"status": "contacted"})
     assert contacted.status_code == 200
     assert contacted.json()["status"] == "contacted"
     assert contacted.json()["updated_at"] > lead["updated_at"]
     db_session.expire_all()
     assert db_session.get(Lead, lead["lead_id"]).status == "contacted"
 
-    scheduled = await client.patch(
-        f"/api/v1/consultant/leads/{lead['lead_id']}", json={"status": "scheduled"}
-    )
+    scheduled = await client.patch(f"/api/v1/consultant/leads/{lead['lead_id']}", json={"status": "scheduled"})
     assert scheduled.status_code == 200
     assert scheduled.json()["status"] == "scheduled"
     db_session.expire_all()
@@ -67,7 +64,7 @@ async def test_lead_status_filter_returns_matching_leads(client, seeded_catalog)
             "name": "Tran Thi Demo",
             "phone": "0900000102",
             "session_id": session_id,
-            "interested_vehicle_ids": ["model-x6"],
+            "interested_vehicle_ids": [VF6_ID],
         },
     )
     lead_id = created.json()["lead_id"]
@@ -87,7 +84,7 @@ async def test_create_lead_rejects_unknown_session(client, seeded_catalog):
             "name": "Unknown Session",
             "phone": "0900000103",
             "session_id": "session-missing",
-            "interested_vehicle_ids": ["model-x5"],
+            "interested_vehicle_ids": [VF5_ID],
         },
     )
 
@@ -124,9 +121,7 @@ async def test_update_lead_rejects_invalid_status(client, status):
 
 @pytest.mark.asyncio
 async def test_update_unknown_lead_returns_404(client):
-    response = await client.patch(
-        "/api/v1/consultant/leads/lead-not-found", json={"status": "contacted"}
-    )
+    response = await client.patch("/api/v1/consultant/leads/lead-not-found", json={"status": "contacted"})
 
     assert response.status_code == 404
 
@@ -143,7 +138,7 @@ async def test_create_lead_validates_required_fields_and_vehicle_id_uniqueness(c
             "name": "Demo",
             "phone": "1",
             "session_id": session_id,
-            "interested_vehicle_ids": ["model-x5", "model-x5"],
+            "interested_vehicle_ids": [VF5_ID, VF5_ID],
         },
     ]
 

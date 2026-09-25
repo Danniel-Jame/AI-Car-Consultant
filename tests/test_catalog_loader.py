@@ -6,6 +6,15 @@ from sqlalchemy import func, select
 from src.models.catalog import Vehicle, VehicleVariant
 from src.models.catalog_schemas import CatalogDocument
 from src.services.catalog_loader import load_catalog_document, read_catalog_document
+from tests.vinfast_catalog import (
+    VF5_NAME,
+    VF6_NAME,
+    VF7_NAME,
+    VF8_ID,
+    VF8_NAME,
+    VF9_NAME,
+    VINFAST_BRAND,
+)
 
 
 def test_loader_is_idempotent(db_session):
@@ -17,6 +26,10 @@ def test_loader_is_idempotent(db_session):
     assert first == second
     assert db_session.scalar(select(func.count()).select_from(Vehicle)) == 5
     assert db_session.scalar(select(func.count()).select_from(VehicleVariant)) == 7
+    assert set(db_session.scalars(select(Vehicle.brand))) == {VINFAST_BRAND}
+    vf8 = db_session.get(Vehicle, VF8_ID)
+    assert vf8 is not None
+    assert (vf8.brand, vf8.name) == (VINFAST_BRAND, VF8_NAME)
 
 
 def test_loader_dry_run_does_not_write(db_session):
@@ -28,16 +41,32 @@ def test_loader_dry_run_does_not_write(db_session):
 
 
 def test_loader_treats_document_as_complete_snapshot(db_session):
-    demo = read_catalog_document(Path("data/catalog/vehicles.json"))
     official = read_catalog_document(Path("data/catalog/catalog_seed.json"))
-    load_catalog_document(db_session, demo)
+    previous_vinfast_snapshot = official.model_copy(deep=True)
+    retired_vf3 = previous_vinfast_snapshot.vehicles[0]
+    retired_vf3.id = "model-vf3-retired"
+    retired_vf3.slug = "vinfast-vf3-retired"
+    retired_vf3.name = "VF 3"
+    retired_vf3.variants[0].id = "variant-vf3-retired"
+    retired_vf3.variants[0].slug = "vinfast-vf3-retired"
+    retired_vf3.variants[0].name = "VF 3"
+    for fact in retired_vf3.variants[0].facts:
+        fact.id = fact.id.replace("variant-x5-plus", "variant-vf3-retired")
+    load_catalog_document(db_session, previous_vinfast_snapshot)
 
     load_catalog_document(db_session, official)
 
-    assert db_session.get(Vehicle, "vehicle-x8") is None
-    assert db_session.get(VehicleVariant, "variant-x8-premium") is None
+    assert db_session.get(Vehicle, "model-vf3-retired") is None
+    assert db_session.get(VehicleVariant, "variant-vf3-retired") is None
     assert db_session.scalar(select(func.count()).select_from(Vehicle)) == 5
     assert db_session.scalar(select(func.count()).select_from(VehicleVariant)) == 7
+    assert {vehicle.name for vehicle in db_session.scalars(select(Vehicle))} == {
+        VF5_NAME,
+        VF6_NAME,
+        VF7_NAME,
+        VF8_NAME,
+        VF9_NAME,
+    }
 
 
 def test_catalog_document_rejects_unknown_source():

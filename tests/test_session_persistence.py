@@ -2,15 +2,16 @@ from sqlalchemy.orm import sessionmaker
 
 from src.models.session_schemas import SessionStateInput
 from src.services.session import SessionService
+from tests.vinfast_catalog import VF7_PLUS_ID, VF8_ECO_ID
 
 
 def test_session_survives_service_and_database_session_recreation(db_session):
     session_id = "session-persistence-test"
     payload = SessionStateInput(
         customer_profile={"budget_max_vnd": 900_000_000, "usage": "urban"},
-        selected_variant_ids=["variant-x8-eco"],
-        recommended_variant_ids=["variant-x8-eco", "variant-x7-plus"],
-        compare_variant_ids=["variant-x8-eco", "variant-x7-plus"],
+        selected_variant_ids=[VF8_ECO_ID],
+        recommended_variant_ids=[VF8_ECO_ID, VF7_PLUS_ID],
+        compare_variant_ids=[VF8_ECO_ID, VF7_PLUS_ID],
     )
     SessionService(db_session).save(session_id, payload)
 
