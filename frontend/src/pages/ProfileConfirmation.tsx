@@ -18,9 +18,7 @@ const USAGE_LABELS: Record<string, string> = {
 };
 
 export const ProfileConfirmation: React.FC = () => {
-  const { customerProfile, toggleAiDrawer, updateProfile } = useAppStore();
-  const [isEditing, setIsEditing] = useState(false);
-  const [editField, setEditField] = useState<string | null>(null);
+  const { customerProfile, toggleAiDrawer } = useAppStore();
   const [showHandoff, setShowHandoff] = useState(false);
 
   const formatCurrency = (val: number | null) => {
@@ -127,7 +125,7 @@ export const ProfileConfirmation: React.FC = () => {
             </div>
 
             <div className="fields-list">
-              {fields.map((field, idx) => (
+              {fields.map((field) => (
                 <div key={field.key} className="field-row">
                   <div className="field-icon">{field.icon}</div>
                   <div className="field-content">
@@ -140,7 +138,7 @@ export const ProfileConfirmation: React.FC = () => {
                   {field.editable && (
                     <button 
                       className="edit-btn"
-                      onClick={() => setEditField(field.key)}
+                      onClick={() => toggleAiDrawer(true)}
                     >
                       Sửa
                     </button>

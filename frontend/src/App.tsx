@@ -133,11 +133,9 @@ const Home = () => {
 // App Layout with Top Bar
 const AppLayout = ({ children }: { children: React.ReactNode }) => {
   const [showHandoff, setShowHandoff] = useState(false);
-  const [handoffSuccess, setHandoffSuccess] = useState(false);
   
   const handleHandoffSuccess = () => {
     setShowHandoff(false);
-    setHandoffSuccess(true);
   };
 
   return (

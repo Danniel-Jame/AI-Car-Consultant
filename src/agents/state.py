@@ -48,6 +48,7 @@ class AgentState(TypedDict, total=False):
 
     # === Input fields ===
     query: str  # Câu chat hiện tại của user
+    history: list[dict] | None  # Lịch sử hội thoại trước đó
     current_profile: CustomerProfile | None  # Profile từ UI
 
     # === Processing fields ===

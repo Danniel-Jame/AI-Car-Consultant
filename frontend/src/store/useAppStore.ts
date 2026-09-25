@@ -66,6 +66,7 @@ export interface AppState {
   removeFromShortlist: (vehicleId: string) => void;
   clearShortlist: () => void;
   setSessionId: (sessionId: string | null) => void;
+  resetAll: () => void;
 }
 
 // Keys for localStorage persistence
@@ -167,5 +168,27 @@ export const useAppStore = create<AppState>((set, get) => ({
   setSessionId: (sessionId) => {
     set({ sessionId });
     localStorage.setItem(SESSION_KEY, JSON.stringify(sessionId));
+  },
+
+  resetAll: () => {
+    localStorage.removeItem(PROFILE_KEY);
+    localStorage.removeItem(MESSAGES_KEY);
+    localStorage.removeItem(SHORTLIST_KEY);
+    localStorage.removeItem(STAGE_KEY);
+    localStorage.removeItem(SESSION_KEY);
+    set({
+      sessionId: 'session_' + Date.now(),
+      currentStage: 'explore',
+      messages: [],
+      customerProfile: {
+        budgetMaxVND: null,
+        passengerCount: null,
+        usageModes: [],
+        dailyDistanceKm: null,
+        priorities: []
+      },
+      shortlistedVehicleIds: [],
+      recommendations: null,
+    });
   },
 }));

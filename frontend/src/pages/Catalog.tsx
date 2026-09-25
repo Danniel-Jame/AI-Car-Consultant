@@ -12,7 +12,7 @@ import type { CatalogFilters } from '../services/catalogApi';
 import './Catalog.css';
 
 export const Catalog: React.FC = () => {
-  const { toggleAiDrawer, updateUiContext, shortlistedVehicleIds, setStage } = useAppStore();
+  const { toggleAiDrawer, updateUiContext, setStage } = useAppStore();
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -305,7 +305,7 @@ const VehicleCard: React.FC<VehicleCardProps> = ({
       updateUiContext({
         page: 'detail',
         vehicleId: vehicle.id,
-        variantId: primaryVariant?.id || null
+        variantId: primaryVariant?.variant_id || null
       });
     }
   };

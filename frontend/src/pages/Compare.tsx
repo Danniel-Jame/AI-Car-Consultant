@@ -62,7 +62,7 @@ export const Compare: React.FC = () => {
   // Handle variant selection
   const handleVariantChange = (vehicleIndex: number, variantId: string) => {
     const vehicle = vehicles[vehicleIndex].vehicle;
-    const variant = vehicle.variants.find(v => v.id === variantId);
+    const variant = vehicle.variants.find(v => v.variant_id === variantId);
     if (variant) {
       const newVehicles = [...vehicles];
       newVehicles[vehicleIndex] = { ...newVehicles[vehicleIndex], selectedVariant: variant };
@@ -181,11 +181,11 @@ export const Compare: React.FC = () => {
                 <div className="variant-selector">
                   <label>Phiên bản:</label>
                   <select
-                    value={item.selectedVariant.id}
+                    value={item.selectedVariant.variant_id}
                     onChange={(e) => handleVariantChange(idx, e.target.value)}
                   >
                     {item.vehicle.variants.map(v => (
-                      <option key={v.id} value={v.id}>{v.name}</option>
+                      <option key={v.variant_id} value={v.variant_id}>{v.name}</option>
                     ))}
                   </select>
                 </div>
@@ -287,14 +287,13 @@ export const Compare: React.FC = () => {
 
             {activeSpecTab === 'features' && (
               <>
-                {vehicles.map(v => v.selectedVariant.features).flat()
-                  .filter((f, i, arr) => arr.findIndex(x => x.code === f.code) === i)
+                {Array.from(new Set(vehicles.flatMap(v => v.selectedVariant.features)))
                   .map(feature => (
-                    <tr key={feature.code}>
-                      <th>{feature.name}</th>
+                    <tr key={feature}>
+                      <th>{feature}</th>
                       {vehicles.map(v => (
                         <td key={v.vehicle.id}>
-                          {v.selectedVariant.features.some(f => f.code === feature.code) 
+                          {v.selectedVariant.features.includes(feature) 
                             ? <span className="feature-check">✓</span> 
                             : <span className="feature-none">—</span>
                           }
@@ -312,7 +311,7 @@ export const Compare: React.FC = () => {
                   <th>Camera 360°</th>
                   {vehicles.map(v => (
                     <td key={v.vehicle.id}>
-                      {v.selectedVariant.features.some(f => f.code === 'camera-360') 
+                      {v.selectedVariant.features.includes('camera-360') 
                         ? <span className="feature-check">✓</span> 
                         : <span className="feature-none">—</span>
                       }
@@ -322,12 +321,12 @@ export const Compare: React.FC = () => {
                 </tr>
                 <tr>
                   <th>Cảnh báo lệch làn</th>
-                  <td colspan={vehicles.length}>✓ Trang bị tiêu chuẩn</td>
+                  <td colSpan={vehicles.length}>✓ Trang bị tiêu chuẩn</td>
                   {vehicles.length < 3 && <td></td>}
                 </tr>
                 <tr>
                   <th>Hỗ trợ đỗ xe tự động</th>
-                  <td colspan={vehicles.length}>✓ Trang bị tiêu chuẩn</td>
+                  <td colSpan={vehicles.length}>✓ Trang bị tiêu chuẩn</td>
                   {vehicles.length < 3 && <td></td>}
                 </tr>
               </>

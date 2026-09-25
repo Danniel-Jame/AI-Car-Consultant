@@ -26,6 +26,7 @@ async def chat(request: ChatRequest) -> ChatResponse:
         # Build initial state
         state = {
             "query": request.message,
+            "history": request.history,
             "guardrail_blocked": None,
             "response": "",
         }

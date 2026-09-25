@@ -49,6 +49,7 @@ export const AICopilot: React.FC = () => {
     customerProfile, 
     updateProfile,
     updateUiContext,
+    resetAll,
   } = useAppStore();
   
   const [inputText, setInputText] = useState('');
@@ -96,6 +97,13 @@ export const AICopilot: React.FC = () => {
     toggleAiDrawer(false);
   };
 
+  const handleReset = () => {
+    resetAll();
+    setShowQuickActions(true);
+    setRecommendations([]);
+    setInputText('');
+  };
+
   // Send message
   const handleSend = async (text?: string) => {
     const userMsgText = text || inputText.trim();
@@ -115,9 +123,15 @@ export const AICopilot: React.FC = () => {
     setIsTyping(true);
 
     try {
+      const chatHistory = useAppStore.getState().messages.slice(-8).map(m => ({
+        role: m.role,
+        content: m.content,
+      }));
+
       const response = await sendChatMessage(userMsgText, customerProfile, {
         uiContext: useAppStore.getState().uiContext as unknown as Record<string, unknown>,
         sessionId: useAppStore.getState().sessionId || undefined,
+        history: chatHistory,
       });
 
       // Update profile if extracted
@@ -176,11 +190,21 @@ export const AICopilot: React.FC = () => {
               <span className="copilot-context">{getContextLabel()}</span>
             </div>
           </div>
-          <button className="copilot-close" onClick={() => toggleAiDrawer(false)}>
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-              <path d="M12 4L4 12M4 4L12 12" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
-            </svg>
-          </button>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <button 
+              className="copilot-close" 
+              title="Làm mới / Bắt đầu cuộc trò chuyện mới"
+              onClick={handleReset}
+              style={{ fontSize: '13px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+            >
+              🔄
+            </button>
+            <button className="copilot-close" title="Đóng" onClick={() => toggleAiDrawer(false)}>
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                <path d="M12 4L4 12M4 4L12 12" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
+              </svg>
+            </button>
+          </div>
         </header>
 
         {/* Profile Summary (if any) */}
@@ -205,9 +229,25 @@ export const AICopilot: React.FC = () => {
                 </span>
               ))}
             </div>
-            <Link to="/profile" className="profile-edit-link" onClick={() => toggleAiDrawer(false)}>
-              Chỉnh sửa hồ sơ
-            </Link>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+              <Link to="/profile" className="profile-edit-link" onClick={() => toggleAiDrawer(false)}>
+                Chỉnh sửa hồ sơ
+              </Link>
+              <button 
+                onClick={handleReset}
+                style={{ 
+                  background: 'none', 
+                  border: 'none', 
+                  color: '#94a3b8', 
+                  fontSize: '11px', 
+                  cursor: 'pointer',
+                  padding: '2px 4px',
+                  textDecoration: 'underline'
+                }}
+              >
+                Xóa hồ sơ
+              </button>
+            </div>
           </div>
         )}
 
@@ -245,8 +285,8 @@ export const AICopilot: React.FC = () => {
 
           {/* Chat History */}
           {messages.map((msg) => (
-            <div key={msg.id} className={`message ${msg.role}`}>
-              {msg.role === 'ai' && (
+            <div key={msg.id} className={`message ${msg.role === 'assistant' ? 'ai' : 'user'}`}>
+              {msg.role === 'assistant' && (
                 <div className="message-avatar">
                   <span>✦</span>
                 </div>

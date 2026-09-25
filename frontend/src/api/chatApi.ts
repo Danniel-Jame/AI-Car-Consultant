@@ -44,18 +44,30 @@ export async function sendChatMessage(
   options?: {
     uiContext?: Record<string, unknown>;
     sessionId?: string;
+    history?: Array<{ role: string; content: string }>;
   }
 ): Promise<ChatApiResponse> {
-  const payload = {
+  const payload: Record<string, unknown> = {
     message,
-    current_profile: profileToApiFormat(currentProfile),
-    ui_context: options?.uiContext,
-    session_id: options?.sessionId,
   };
+
+  if (options?.history && options.history.length > 0) {
+    payload.history = options.history;
+  }
+  if (options?.uiContext !== undefined) {
+    payload.ui_context = options.uiContext;
+  }
+  if (options?.sessionId) {
+    payload.session_id = options.sessionId;
+  }
+  const profile = profileToApiFormat(currentProfile);
+  if (profile !== null) {
+    payload.current_profile = profile;
+  }
 
   try {
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 30000); // 30s timeout
+    const timeoutId = setTimeout(() => controller.abort(), 60000); // 60s timeout
 
     const response = await fetch(`${API_BASE}/chat`, {
       method: 'POST',
@@ -69,7 +81,8 @@ export async function sendChatMessage(
     clearTimeout(timeoutId);
 
     if (!response.ok) {
-      throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+      const errorText = await response.text();
+      throw new Error(`HTTP ${response.status}: ${errorText || response.statusText}`);
     }
 
     const data = await response.json();
@@ -105,8 +118,11 @@ function profileToApiFormat(profile: CustomerProfile): Record<string, unknown> |
     result.seat_count = profile.passengerCount;
   }
   if (profile.usageModes.length > 0) {
-    result.usage = profile.usageModes[0];
-    result.usage_modes = profile.usageModes;
+    const validModes = profile.usageModes.filter((m) => m && m.length > 0);
+    if (validModes.length > 0) {
+      result.usage = validModes[0];
+      result.usage_modes = validModes;
+    }
   }
   if (profile.dailyDistanceKm !== null) {
     result.daily_distance_km = profile.dailyDistanceKm;
