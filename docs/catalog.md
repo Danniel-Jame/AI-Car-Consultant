@@ -50,22 +50,19 @@ facts that can change over time. Assets and hotspots support a 2D fallback and f
 
 ## Setup
 
-Docker Compose uses PostgreSQL:
+Use SQLite locally:
 
 ```env
-DATABASE_URL=postgresql+psycopg2://p088:<password>@postgres:5432/p088
+DATABASE_URL=sqlite:///./data/app.db
 ```
 
 Then run:
 
 ```bash
-docker compose up --build -d
-docker compose exec backend python -m scripts.load_catalog --file data/catalog/catalog_seed.json --dry-run
-docker compose exec backend python -m scripts.load_catalog --file data/catalog/catalog_seed.json
+alembic upgrade head
+python -m scripts.load_catalog --file data/catalog/catalog_seed.json --dry-run
+python -m scripts.load_catalog --file data/catalog/catalog_seed.json
 ```
-
-Isolated unit tests continue to use SQLite in memory; the production/default
-Docker path does not depend on `data/app.db`.
 
 The loader validates the whole document before writing, synchronizes it as a complete snapshot, uses stable IDs
 for upserts, commits atomically, and can be run repeatedly without duplicate rows. `catalog_seed.json` is the

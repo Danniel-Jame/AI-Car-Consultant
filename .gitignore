@@ -34,7 +34,6 @@ data/
 data/*
 !data/catalog/
 !data/catalog/*.json
-!data/leads_seed.json
 *.db
 *.sqlite3
 

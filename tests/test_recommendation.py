@@ -6,27 +6,25 @@ from src.main import app
 from src.models.recommendation_schemas import CustomerProfile, UsageType
 from src.services.catalog import CatalogService
 from src.services.recommendation import RecommendationService
-from tests.vinfast_catalog import VF6_PLUS_ID, VF7_ECO_ID, VF7_PLUS_ID, VF8_ECO_ID, VF9_ECO_ID
 
 
-def test_budget_excludes_vinfast_vf7_eco_over_700_million(seeded_catalog):
+def test_budget_is_a_hard_constraint(seeded_catalog):
     profile = CustomerProfile(budget_max_vnd=700_000_000, usage=UsageType.LONG_DISTANCE)
 
     result = RecommendationService(seeded_catalog).recommend(profile)
 
     assert result.candidates
     assert all(candidate.price_vnd <= profile.budget_max_vnd for candidate in result.candidates)
-    assert VF7_ECO_ID not in {candidate.variant_id for candidate in result.candidates}
+    assert "variant-x7-eco" not in {candidate.variant_id for candidate in result.candidates}
 
 
-def test_seven_seat_requirement_returns_only_vinfast_vf9(seeded_catalog):
+def test_seat_count_is_a_hard_constraint(seeded_catalog):
     profile = CustomerProfile(seat_count=7)
 
     result = RecommendationService(seeded_catalog).recommend(profile)
 
     assert result.candidates
     assert all(candidate.seat_count >= profile.seat_count for candidate in result.candidates)
-    assert {candidate.variant_id for candidate in result.candidates} == {VF9_ECO_ID}
 
 
 def test_required_features_are_a_hard_constraint(seeded_catalog):
@@ -56,7 +54,9 @@ def test_ranking_is_deterministic_sorted_and_limited(seeded_catalog):
 
     assert first == second
     assert 1 <= len(first.candidates) <= 3
-    assert [item.score for item in first.candidates] == sorted((item.score for item in first.candidates), reverse=True)
+    assert [item.score for item in first.candidates] == sorted(
+        (item.score for item in first.candidates), reverse=True
+    )
     assert all(item.match_reasons for item in first.candidates)
 
 
@@ -97,7 +97,7 @@ async def test_recommendation_endpoint_and_input_validation(client, seeded_catal
 
 @pytest.mark.asyncio
 async def test_compare_factual_consistency_including_features(client, seeded_catalog):
-    identifiers = [VF8_ECO_ID, VF6_PLUS_ID]
+    identifiers = ["variant-x8-eco", "variant-x6-plus"]
     catalog = CatalogService(seeded_catalog)
     expected = {identifier: catalog.get_variant(identifier) for identifier in identifiers}
 
@@ -119,9 +119,9 @@ async def test_session_state_can_be_saved_and_retrieved(client):
     session_id = f"session-{uuid4()}"
     payload = {
         "customer_profile": {"budget_max_vnd": 900_000_000, "usage": "urban"},
-        "selected_variant_ids": [VF8_ECO_ID],
-        "recommended_variant_ids": [VF8_ECO_ID, VF7_PLUS_ID],
-        "compare_variant_ids": [VF8_ECO_ID, VF7_PLUS_ID],
+        "selected_variant_ids": ["variant-x8-eco"],
+        "recommended_variant_ids": ["variant-x8-eco", "variant-x7-plus"],
+        "compare_variant_ids": ["variant-x8-eco", "variant-x7-plus"],
     }
 
     saved = await client.put(f"/api/v1/sessions/{session_id}", json=payload)

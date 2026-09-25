@@ -6,35 +6,6 @@ code, test cho đến deploy và nộp bài Demo Day.
 
 Technical Guidebook: <https://phoenix.note.transformerlabs.ai/technical-book>
 
-## P-088 Docker quick start
-
-P-088 runs as a FastAPI modular monolith backed by PostgreSQL. Redis is
-provisioned as optional cache infrastructure; the current business services do
-not use it as a source of truth. The LangGraph agent remains an in-process
-backend module because it does not yet have an independent runtime.
-
-```bash
-cp .env.example .env
-docker compose up --build -d
-docker compose exec backend python -m scripts.load_catalog --file data/catalog/catalog_seed.json
-```
-
-Open the API at <http://localhost:8000> and Swagger at
-<http://localhost:8000/docs>. Useful operations:
-
-```bash
-docker compose run --rm migrate
-docker compose exec backend python -m scripts.load_leads --file data/leads_seed.json
-docker compose exec backend python -m pytest tests -q
-docker compose logs -f backend
-docker compose down
-```
-
-`docker compose down` preserves the `postgres_data` volume. Do not use
-`docker compose down -v` in the normal workflow because it deletes the local
-database. See [deployment architecture](docs/deployment_architecture.md) for
-the local topology and future AWS mapping.
-
 ## Template có sẵn những gì
 
 - **Cấu trúc thư mục tách lớp** — `agents/`, `api/`, `services/`, `models/` đã

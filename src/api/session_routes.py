@@ -1,17 +1,15 @@
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Path
-from sqlalchemy.orm import Session
 
-from src.database import get_db
 from src.models.session_schemas import SessionState, SessionStateInput
-from src.services.session import SessionNotFoundError, SessionService
+from src.services.session import SessionNotFoundError, SessionService, session_service
 
 router = APIRouter(prefix="/sessions", tags=["sessions"])
 
 
-def get_session_service(db: Session = Depends(get_db)) -> SessionService:
-    return SessionService(db)
+def get_session_service() -> SessionService:
+    return session_service
 
 
 @router.put("/{session_id}", response_model=SessionState)
