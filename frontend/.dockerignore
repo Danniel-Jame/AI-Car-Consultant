@@ -1,0 +1,11 @@
+node_modules
+.git
+.gitignore
+*.md
+.oxlintrc.json
+src/
+public/
+tsconfig*.json
+vite.config.ts
+package.json
+package-lock.json

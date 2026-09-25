@@ -28,6 +28,10 @@ class Settings(BaseSettings):
     # Database
     database_url: str = "sqlite:///./data/app.db"
 
+    # Optional cache infrastructure. PostgreSQL remains the source of truth.
+    redis_url: str | None = None
+    cache_enabled: bool = False
+
     # Vector Store
     chroma_persist_dir: str = "./data/chroma"
 
