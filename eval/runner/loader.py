@@ -7,6 +7,10 @@ from eval.runner.schemas import GoldenCase, GoldenDataset
 CASE_GROUPS = {
     "profile": ["GC-01", "GC-02", "GC-06", "GC-12"],
     "hard_constraint": ["GC-03", "GC-04", "GC-11"],
+    "grounding": ["GC-07", "GC-08", "GC-09"],
+    "comparison": ["GC-05", "GC-10"],
+    "tco": ["GC-13"],
+    "safety_memory": ["GC-14", "GC-15", "GC-16"],
 }
 
 
