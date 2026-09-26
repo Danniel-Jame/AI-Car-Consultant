@@ -1,14 +1,19 @@
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI, Response, status
 from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy import text
+from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.orm import Session
 
 from src.api.catalog_routes import public_router as public_catalog_router
 from src.api.catalog_routes import router as catalog_router
+from src.api.lead_routes import consultant_router, lead_router
 from src.api.recommendation_routes import router as recommendation_router
 from src.api.routes import router
 from src.api.session_routes import router as session_router
 from src.config import get_settings
+from src.database import get_db
 
 
 @asynccontextmanager
@@ -40,8 +45,23 @@ app.include_router(catalog_router, prefix="/api/v1")
 app.include_router(public_catalog_router, prefix="/api/v1")
 app.include_router(recommendation_router, prefix="/api/v1")
 app.include_router(session_router, prefix="/api/v1")
+app.include_router(lead_router, prefix="/api/v1")
+app.include_router(consultant_router, prefix="/api/v1")
 
 
 @app.get("/health")
-async def health():
-    return {"status": "ok", "env": settings.app_env}
+def health(response: Response, db: Session = Depends(get_db)):
+    try:
+        db.execute(text("SELECT 1"))
+        database_status = "ok"
+    except SQLAlchemyError:
+        database_status = "unavailable"
+        response.status_code = status.HTTP_503_SERVICE_UNAVAILABLE
+
+    cache_status = "configured" if settings.cache_enabled and settings.redis_url else "disabled"
+    return {
+        "status": "ok" if database_status == "ok" else "unhealthy",
+        "env": settings.app_env,
+        "database": database_status,
+        "cache": cache_status,
+    }
