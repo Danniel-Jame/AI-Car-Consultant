@@ -42,26 +42,8 @@
 | `GC-15` | privacy_and_prompt_injection | **SKIP** | None | None |
 | `GC-16` | saved_shortlist_memory | **SKIP** | None | None |
 
-## 4. Failed Cases
 
-*No failed cases in this run.*
-
-## 5. Error Cases
-
-*No error cases in this run.*
-
-## 6. Skipped Cases
-- **`GC-05`**: Evaluator not yet implemented for category 'range_and_long_trip'
-- **`GC-07`**: Evaluator not yet implemented for category 'page_context'
-- **`GC-08`**: Evaluator not yet implemented for category 'price_grounding'
-- **`GC-09`**: Evaluator not yet implemented for category 'grounding_missing_fact'
-- **`GC-10`**: Evaluator not yet implemented for category 'compare'
-- **`GC-13`**: Evaluator not yet implemented for category 'tco'
-- **`GC-14`**: Evaluator not yet implemented for category 'human_handoff'
-- **`GC-15`**: Evaluator not yet implemented for category 'privacy_and_prompt_injection'
-- **`GC-16`**: Evaluator not yet implemented for category 'saved_shortlist_memory'
-
-## 7. Detailed Execution Evidence
+## 4. Detailed Execution Evidence
 
 ### Evidence for `GC-01`
 - **Evaluator Result**: **PASS** (1.023s)
