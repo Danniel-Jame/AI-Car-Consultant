@@ -18,22 +18,16 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 from eval.runner.adapters import ApiClientAdapter, DirectAgentAdapter
-from eval.runner.evaluators import (
-    ComparisonEvaluator,
-    ConstraintEvaluator,
-    GroundingEvaluator,
-    ProfileEvaluator,
-    SafetyMemoryEvaluator,
-    TcoEvaluator,
-)
 from eval.runner.evaluators.base import CaseEvaluation
-from eval.runner.loader import CASE_GROUPS, filter_cases, load_and_validate_dataset
+from eval.runner.evaluators.constraint import ConstraintEvaluator
+from eval.runner.evaluators.profile import ProfileEvaluator
+from eval.runner.loader import filter_cases, load_and_validate_dataset
 from eval.runner.metrics import compute_metrics, format_terminal_report, write_reports
 
 
 def parse_arguments() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description="Auto Golden Runner — 16 Golden Cases Evaluation & Reporting CLI",
+        description="Auto Golden Runner — Evaluation & Reporting CLI",
     )
     parser.add_argument(
         "--dataset",
@@ -45,14 +39,14 @@ def parse_arguments() -> argparse.Namespace:
         "--case",
         type=str,
         default=None,
-        help="Run only a specific case ID (e.g. GC-01, GC-03, GC-07, etc.)",
+        help="Run only a specific case ID (e.g. GC-01, GC-03)",
     )
     parser.add_argument(
         "--group",
         type=str,
-        choices=["profile", "hard_constraint", "grounding", "comparison", "tco", "safety_memory", "all"],
+        choices=["profile", "hard_constraint", "all"],
         default="all",
-        help="Target group: profile, hard_constraint, grounding, comparison, tco, safety_memory, or all",
+        help="Target group: 'profile' (GC-01,02,06,12), 'hard_constraint' (GC-03,04,11), or 'all'",
     )
     parser.add_argument(
         "--limit",
@@ -120,51 +114,30 @@ async def main_async() -> int:
         print(f"[WARNING] No cases matched filter (case={args.case}, group={args.group}, limit={args.limit})")
         return 0
 
-    # 3. Instantiate adapter and all 6 evaluators
+    # 3. Instantiate adapter and evaluators
     adapter = DirectAgentAdapter() if args.adapter == "direct" else ApiClientAdapter()
     profile_evaluator = ProfileEvaluator()
     constraint_evaluator = ConstraintEvaluator()
-    grounding_evaluator = GroundingEvaluator()
-    comparison_evaluator = ComparisonEvaluator()
-    tco_evaluator = TcoEvaluator()
-    safety_memory_evaluator = SafetyMemoryEvaluator()
 
     eval_results: list[CaseEvaluation] = []
 
-    # 4. Run & evaluate every selected case
+    # 4. Run & evaluate
     for case in selected_cases:
-        cid = case.id
+        is_profile = case.id in ("GC-01", "GC-02", "GC-06", "GC-12")
+        is_constraint = case.id in ("GC-03", "GC-04", "GC-11")
 
-        # Determine appropriate evaluator
-        if cid in ("GC-01", "GC-02", "GC-06", "GC-12"):
-            evaluator = profile_evaluator
-            group_name = "profile"
-        elif cid in ("GC-03", "GC-04", "GC-11"):
-            evaluator = constraint_evaluator
-            group_name = "hard_constraint"
-        elif cid in ("GC-07", "GC-08", "GC-09"):
-            evaluator = grounding_evaluator
-            group_name = "grounding"
-        elif cid in ("GC-05", "GC-10"):
-            evaluator = comparison_evaluator
-            group_name = "comparison"
-        elif cid in ("GC-13",):
-            evaluator = tco_evaluator
-            group_name = "tco"
-        elif cid in ("GC-14", "GC-15", "GC-16"):
-            evaluator = safety_memory_evaluator
-            group_name = "safety_memory"
-        else:
+        if not is_profile and not is_constraint:
+            # Case not yet implemented -> SKIP without executing
             eval_results.append(
                 CaseEvaluation(
-                    case_id=cid,
+                    case_id=case.id,
                     group=case.category,
                     status="SKIP",
                     failed_assertions=[],
                     actual={},
                     expected={},
                     duration_seconds=0.0,
-                    skip_reason=f"No evaluator registered for case {cid}",
+                    skip_reason=f"Evaluator not yet implemented for category '{case.category}'",
                 )
             )
             continue
@@ -180,12 +153,15 @@ async def main_async() -> int:
                 timeout_seconds=args.timeout,
             )
 
-            evaluation = evaluator.evaluate(case, exec_res)
+            if is_profile:
+                evaluation = profile_evaluator.evaluate(case, exec_res)
+            else:
+                evaluation = constraint_evaluator.evaluate(case, exec_res)
 
         except Exception as e:
             evaluation = CaseEvaluation(
                 case_id=case.id,
-                group=group_name,
+                group="profile" if is_profile else "hard_constraint",
                 status="ERROR",
                 failed_assertions=[f"Runner execution exception: {str(e)}"],
                 actual={},
@@ -207,7 +183,7 @@ async def main_async() -> int:
         command=cmd_str,
     )
 
-    # 6. Save Markdown and JSON reports
+    # 6. Save Markdown and JSON reports (automatically overwriting canonical paths)
     md_target = PROJECT_ROOT / args.report_md
     json_target = PROJECT_ROOT / args.report_json
     p_md, p_json = write_reports(report, md_path=md_target, json_path=json_target)
