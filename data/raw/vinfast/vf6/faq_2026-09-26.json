@@ -1,0 +1,13 @@
+{
+  "source_id": "src_vf6_faq",
+  "url": "https://vinfastauto.com/vn_vi/cau-hoi-thuong-gap/cau-hoi-xe-o-to/san-pham/vf-6",
+  "retrieved_at": "2026-09-26",
+  "capture_type": "reviewed_page_excerpt",
+  "sections": [
+    {"locator": "Xe VinFast VF 6 có kích thước tổng thể ra sao?", "facts": {"length_mm": 4241, "width_mm": 1834, "height_mm": 1580, "wheelbase_mm": 2730}},
+    {"locator": "Khả năng Vận hành của VinFast VF 6 như thế nào?", "facts_by_variant": {"vf6_eco": {"max_power_kw": 130, "max_torque_nm": 250}, "vf6_plus": {"max_power_kw": 150, "max_torque_nm": 310}}},
+    {"locator": "Quãng đường di chuyển 1 lần sạc của VinFast VF6 là bao nhiêu?", "facts_by_variant": {"vf6_eco": {"range_km": 485}, "vf6_plus": {"range_km": 460}}, "measurement_standard": "NEDC"},
+    {"locator": "Công suất sạc Pin tối đa trên VinFast VF6 là bao nhiêu?", "facts": {"ac_max_kw": 7.2, "dc_max_kw": 100}},
+    {"locator": "Thời gian nạp pin nhanh nhất (phút) từ 10% đến 70% của VF 6 là bao nhiêu?", "facts": {"fast_charge_10_70_min": 25}}
+  ]
+}

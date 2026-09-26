@@ -1,0 +1,101 @@
+{
+  "schema_version": "2.0",
+  "generated_at": "2026-09-26T15:30:00+07:00",
+  "market": "VN",
+  "variants": [
+    {
+      "variant_id": "vf3_eco",
+      "vehicle_id": "vf3",
+      "display_name": "VF 3 Eco",
+      "active": true,
+      "source_ids": ["src_vf3_product"]
+    },
+    {
+      "variant_id": "vf3_plus",
+      "vehicle_id": "vf3",
+      "display_name": "VF 3 Plus",
+      "active": true,
+      "source_ids": ["src_vf3_product"]
+    },
+    {
+      "variant_id": "vf5_plus",
+      "vehicle_id": "vf5",
+      "display_name": "VF 5 Plus",
+      "active": true,
+      "source_ids": ["src_vf5_product"],
+      "notes": ["VF 5 currently only offered in Plus trim"]
+    },
+    {
+      "variant_id": "vf6_eco",
+      "vehicle_id": "vf6",
+      "display_name": "VF 6 Eco",
+      "active": true,
+      "source_ids": ["src_vf6_product", "src_vf6_faq"]
+    },
+    {
+      "variant_id": "vf6_plus",
+      "vehicle_id": "vf6",
+      "display_name": "VF 6 Plus",
+      "active": true,
+      "source_ids": ["src_vf6_product", "src_vf6_faq"]
+    },
+    {
+      "variant_id": "vf7_eco",
+      "vehicle_id": "vf7",
+      "display_name": "VF 7 Eco",
+      "active": true,
+      "source_ids": ["src_vf7_product"]
+    },
+    {
+      "variant_id": "vf7_plus",
+      "vehicle_id": "vf7",
+      "display_name": "VF 7 Plus",
+      "active": true,
+      "source_ids": ["src_vf7_product"]
+    },
+    {
+      "variant_id": "vf7_plus_panoramic",
+      "vehicle_id": "vf7",
+      "display_name": "VF 7 Plus Trần kính toàn cảnh",
+      "active": true,
+      "source_ids": ["src_vf7_product"]
+    },
+    {
+      "variant_id": "vf8_eco",
+      "vehicle_id": "vf8",
+      "display_name": "VF 8 Eco",
+      "active": true,
+      "source_ids": ["src_vf8_product", "src_vf8_brochure_2025"],
+      "notes": ["Legacy generation"]
+    },
+    {
+      "variant_id": "vf8_plus",
+      "vehicle_id": "vf8",
+      "display_name": "VF 8 Plus",
+      "active": true,
+      "source_ids": ["src_vf8_product", "src_vf8_brochure_2025"],
+      "notes": ["Legacy generation"]
+    },
+    {
+      "variant_id": "vf8_all_new_base",
+      "vehicle_id": "vf8_all_new",
+      "display_name": "VF 8 Thế Hệ Mới",
+      "active": true,
+      "source_ids": ["src_vf8_allnew_2026"]
+    },
+    {
+      "variant_id": "vf9_eco",
+      "vehicle_id": "vf9",
+      "display_name": "VF 9 Eco",
+      "active": true,
+      "source_ids": ["src_vf9_product", "src_vf9_brochure_2025"]
+    },
+    {
+      "variant_id": "vf9_plus",
+      "vehicle_id": "vf9",
+      "display_name": "VF 9 Plus",
+      "active": true,
+      "source_ids": ["src_vf9_product", "src_vf9_brochure_2025"]
+    }
+  ]
+}

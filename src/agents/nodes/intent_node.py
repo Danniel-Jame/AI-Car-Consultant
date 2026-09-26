@@ -1,14 +1,13 @@
 """Intent classification node - phân loại ý định của user."""
 
 import json
-from typing import Literal
+import re
 
 from langchain_core.messages import HumanMessage, SystemMessage
 from langchain_openai import ChatOpenAI
 
 from src.agents.state import AgentState
 from src.config import get_settings
-
 
 INTENT_SYSTEM_PROMPT = """Bạn là AI tư vấn xe VinFast. Phân loại ý định của user vào MỘT trong các loại sau:
 
@@ -54,7 +53,7 @@ async def intent_node(state: AgentState) -> dict:
 
     # Check for profile update signals FIRST (rule-based, no LLM needed)
     rule_intent = _rule_based_intent(query)
-    if rule_intent in ("profile_update", "recommendation"):
+    if rule_intent in ("profile_update", "recommendation", "compare", "factual_qa"):
         return {
             "intent": rule_intent,
             "metadata": {"source": "rule_based_intent", "confidence": 1.0}
@@ -108,6 +107,16 @@ async def intent_node(state: AgentState) -> dict:
 def _rule_based_intent(query: str) -> str:
     """Rule-based intent classification (works with/without diacritics)."""
     query_lower = query.lower()
+
+    # Resolve explicit catalog questions before broad budget/usage signals.
+    if any(p in query_lower for p in ("so sánh", "so sanh", " vs ", "compare")):
+        return "compare"
+    if "bảo hành" in query_lower or "bao hanh" in query_lower:
+        return "factual_qa"
+    if re.search(r"\bvf\s*\d+\b", query_lower) and any(
+        p in query_lower for p in ("giá", "gia", "pin", "kwh", "mã lực", "công suất", "mô men", "quãng đường", "tầm hoạt động", "sạc", "chiều dài", "chiều rộng", "chiều cao")
+    ):
+        return "factual_qa"
 
     # Check for profile update signals
     budget_patterns = ["triệu", "tỷ", "budget", "ngân sách", "giá", "trieu", "ty", "ngan sach", "gia"]

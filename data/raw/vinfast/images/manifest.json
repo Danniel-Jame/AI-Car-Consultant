@@ -1,0 +1,76 @@
+{
+  "retrieved_at": "2026-09-26T10:01:13.554649+00:00",
+  "images": [
+    {
+      "vehicle_id": "vf9",
+      "source_page": "https://vinfastauto.com/vn_vi",
+      "url": "https://static-cms-prod.vinfastauto.com/statics/img/homepage-v2/car/VF9.webp",
+      "path": "data\\raw\\vinfast\\images\\vf9\\88427a7acb8da361.webp",
+      "mime_type": "image/webp",
+      "sha256": "88427a7acb8da3617001b3fbad68ae0a9f069d93aa586beea9e76979d5018189",
+      "bytes": 199740,
+      "license_status": "review_required"
+    },
+    {
+      "vehicle_id": "vf3",
+      "source_page": "https://vinfastauto.com/vn_vi",
+      "url": "https://static-cms-prod.vinfastauto.com/statics/img/homepage-v2/car/VF3.webp",
+      "path": "data\\raw\\vinfast\\images\\vf3\\c8b0ec55ec1d20da.webp",
+      "mime_type": "image/webp",
+      "sha256": "c8b0ec55ec1d20da0e4e0179c716b9551c7dd84b92f3b58083ae0fb3c43c492b",
+      "bytes": 248676,
+      "license_status": "review_required"
+    },
+    {
+      "vehicle_id": "vf5",
+      "source_page": "https://vinfastauto.com/vn_vi",
+      "url": "https://static-cms-prod.vinfastauto.com/statics/img/homepage-v2/car/VF5.webp",
+      "path": "data\\raw\\vinfast\\images\\vf5\\aac90732d0d95b76.webp",
+      "mime_type": "image/webp",
+      "sha256": "aac90732d0d95b764155e4cba2e5a7e0a1734cbfe0413e8920bb3a51c8dcfc23",
+      "bytes": 190124,
+      "license_status": "review_required"
+    },
+    {
+      "vehicle_id": "vf6",
+      "source_page": "https://vinfastauto.com/vn_vi",
+      "url": "https://static-cms-prod.vinfastauto.com/statics/img/homepage-v2/car/VF6.webp",
+      "path": "data\\raw\\vinfast\\images\\vf6\\17d0eb2cc6311ef6.webp",
+      "mime_type": "image/webp",
+      "sha256": "17d0eb2cc6311ef6d364107896bf7970eb2aedbbbed4de0a71321aaa5e97f2d7",
+      "bytes": 194630,
+      "license_status": "review_required"
+    },
+    {
+      "vehicle_id": "vf7",
+      "source_page": "https://vinfastauto.com/vn_vi",
+      "url": "https://static-cms-prod.vinfastauto.com/statics/img/homepage-v2/car/VF7.webp",
+      "path": "data\\raw\\vinfast\\images\\vf7\\44faea61d7618bf2.webp",
+      "mime_type": "image/webp",
+      "sha256": "44faea61d7618bf2a86b03988cafeb897069fb489d06c96faad436bb4fa0c2fe",
+      "bytes": 194826,
+      "license_status": "review_required"
+    },
+    {
+      "vehicle_id": "vf8",
+      "source_page": "https://vinfastauto.com/vn_vi",
+      "url": "https://static-cms-prod.vinfastauto.com/statics/img/homepage-v2/car/VF8.webp",
+      "path": "data\\raw\\vinfast\\images\\vf8\\c36f28e351eee3ec.webp",
+      "mime_type": "image/webp",
+      "sha256": "c36f28e351eee3ec60e9d098dbb7147d5a2a5ea1dbe6828b8d708a8ac6a56932",
+      "bytes": 212018,
+      "license_status": "review_required"
+    },
+    {
+      "vehicle_id": "vf8_all_new",
+      "source_page": "https://vinfastauto.com/vn_vi",
+      "url": "https://static-cms-prod.vinfastauto.com/vf8-all-new.png",
+      "path": "data\\raw\\vinfast\\images\\vf8_all_new\\7b1623105e1fea94.webp",
+      "mime_type": "image/webp",
+      "sha256": "7b1623105e1fea949c7eeb342e463d2d4cdb258d84f818ba8c065e18dbfc287d",
+      "bytes": 196142,
+      "license_status": "review_required"
+    }
+  ],
+  "errors": []
+}

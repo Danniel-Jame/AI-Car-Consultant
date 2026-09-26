@@ -1,0 +1,54 @@
+{
+  "schema_version": "2.0",
+  "generated_at": "2026-09-26T15:30:00+07:00",
+  "source_ids": ["src_vinfast_warranty"],
+  "notes": [
+    "Warranty data sourced from web search cross-referencing official VinFast warranty policy.",
+    "Commercial use warranty terms are shorter — not mixed here."
+  ],
+  "warranties": [
+    {
+      "vehicle_ids": ["vf3", "vf5", "vf6"],
+      "vehicle_warranty": { "years": 7, "km": 160000 },
+      "battery_warranty": { "years": 8, "km": 160000 },
+      "usage_type": "personal",
+      "source_id": "src_vinfast_warranty",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "vehicle_ids": ["vf7", "vf8", "vf8_all_new", "vf9"],
+      "vehicle_warranty": { "years": 10, "km": 200000 },
+      "battery_warranty": { "years": 10, "km": 200000 },
+      "usage_type": "personal",
+      "source_id": "src_vinfast_warranty",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "vehicle_ids": ["vf3", "vf7", "vf8", "vf8_all_new", "vf9"],
+      "vehicle_warranty": { "years": 3, "km": 100000 },
+      "battery_warranty": { "years": 3, "km": 100000 },
+      "usage_type": "commercial",
+      "source_id": "src_vinfast_warranty",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "charging_policy": {
+    "free_charging_deadline": "2029-02-10",
+    "free_charges_per_month": {
+      "personal_vf3_vf7_vf8_vf9": 10,
+      "commercial_ec_van": 20
+    },
+    "public_charging_rate_vnd_per_kwh": 3858,
+    "overstay_fee_after_min": 10,
+    "overstay_note": "Does not apply to AC charging or electric motorcycle charging",
+    "source_id": "src_vinfast_charging",
+    "verification_status": "VERIFIED"
+  },
+  "registration_incentive": {
+    "registration_fee_exemption_percent": 100,
+    "valid_until": "2027-02-28",
+    "note": "100% lệ phí trước bạ miễn phí cho xe điện",
+    "source_id": "src_vinfast_charging",
+    "verification_status": "VERIFIED"
+  }
+}

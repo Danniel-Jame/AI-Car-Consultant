@@ -1,14 +1,13 @@
 """Response node - tạo câu trả lời thân thiện bằng tiếng Việt."""
 
 import json
-from typing import Any
 
 from langchain_core.messages import HumanMessage, SystemMessage
 from langchain_openai import ChatOpenAI
 
 from src.agents.state import AgentState
 from src.config import get_settings
-
+from src.services.grounded_answers import answer as grounded_answer
 
 RESPOND_SYSTEM_PROMPT = """Bạn là AI tư vấn xe VinFast. Tạo câu trả lời thân thiện bằng tiếng Việt.
 
@@ -87,7 +86,6 @@ def _build_conflicts_context(conflicts: list[dict]) -> str:
 
     lines = ["⚠️ Một số ràng buộc không thỏa mãn:"]
     for conflict in conflicts:
-        constraint = conflict.get("constraint", "unknown")
         message = conflict.get("message", "")
         lines.append(f"- {message}")
 
@@ -124,7 +122,6 @@ async def respond_node(state: AgentState) -> dict:
     clarification_question = state.get("clarification_question")
     recommendations = state.get("recommendations")
     conflicts = state.get("conflicts")
-    extracted_profile = state.get("extracted_profile")
     error = state.get("error")
     guardrail_blocked = state.get("guardrail_blocked", False)
 
@@ -152,9 +149,7 @@ async def respond_node(state: AgentState) -> dict:
 
     # Handle comparison requests
     if intent == "compare":
-        return {
-            "response": "Bạn muốn so sánh những dòng xe nào? Hãy cho tôi biết tên các dòng xe bạn muốn so sánh nhé!"
-        }
+        return {"response": grounded_answer(state.get("query", ""), compare=True)}
 
     # Handle consultant handoff
     if intent == "consultant_handoff":
@@ -175,31 +170,7 @@ async def respond_node(state: AgentState) -> dict:
 async def _handle_factual_qa(state: AgentState) -> dict:
     """Handle factual question answering."""
     query = state.get("query", "")
-
-    try:
-        settings = get_settings()
-        llm = ChatOpenAI(
-            model=settings.model_name,
-            api_key=settings.openai_api_key,
-            temperature=0.3,
-        )
-
-        response = await llm.ainvoke([
-            SystemMessage(content="""Bạn là AI tư vấn xe VinFast. Trả lời câu hỏi thông số kỹ thuật dựa trên thông tin chính thức.
-
-            Nếu bạn không biết thông tin cụ thể, hãy nói rõ và gợi ý user kiểm tra website chính thức VinFast.
-            Trả lời ngắn gọn, thân thiện, bằng tiếng Việt."""),
-            HumanMessage(content=f"Câu hỏi: {query}")
-        ])
-
-        return {
-            "response": response.content.strip()
-        }
-
-    except Exception as e:
-        return {
-            "response": "Xin lỗi, tôi không thể trả lời câu hỏi này lúc này. Bạn có thể kiểm tra website VinFast để biết thêm chi tiết."
-        }
+    return {"response": grounded_answer(query)}
 
 
 async def _handle_recommendation(state: AgentState) -> dict:

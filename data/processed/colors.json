@@ -1,0 +1,152 @@
+{
+  "schema_version": "2.0",
+  "generated_at": "2026-09-26T15:30:00+07:00",
+  "notes": [
+    "Color names sourced from web search results referencing official VinFast sources.",
+    "HEX values are NOT provided — they would require manual extraction from official configurator.",
+    "approximate_color is always true since no official HEX data is confirmed."
+  ],
+  "colors": [
+    {
+      "color_id": "vf6_crimson_red",
+      "vehicle_id": "vf6",
+      "display_name": "Đỏ (Crimson Red)",
+      "display_name_en": "Crimson Red",
+      "type": "exterior",
+      "available_variants": ["vf6_eco", "vf6_plus"],
+      "approx_hex": null,
+      "approximate_color": true,
+      "source_ids": ["src_vf6_product"]
+    },
+    {
+      "color_id": "vf6_brahminy_white",
+      "vehicle_id": "vf6",
+      "display_name": "Trắng (Brahminy White)",
+      "display_name_en": "Brahminy White",
+      "type": "exterior",
+      "available_variants": ["vf6_eco", "vf6_plus"],
+      "approx_hex": null,
+      "approximate_color": true,
+      "source_ids": ["src_vf6_product"]
+    },
+    {
+      "color_id": "vf6_neptune_grey",
+      "vehicle_id": "vf6",
+      "display_name": "Xám (Neptune Grey)",
+      "display_name_en": "Neptune Grey",
+      "type": "exterior",
+      "available_variants": ["vf6_eco", "vf6_plus"],
+      "approx_hex": null,
+      "approximate_color": true,
+      "source_ids": ["src_vf6_product"]
+    },
+    {
+      "color_id": "vf6_vinfast_blue",
+      "vehicle_id": "vf6",
+      "display_name": "Xanh (VinFast Blue)",
+      "display_name_en": "VinFast Blue",
+      "type": "exterior",
+      "available_variants": ["vf6_eco", "vf6_plus"],
+      "approx_hex": null,
+      "approximate_color": true,
+      "source_ids": ["src_vf6_product"]
+    },
+    {
+      "color_id": "vf6_deep_ocean",
+      "vehicle_id": "vf6",
+      "display_name": "Xanh Rêu (Deep Ocean)",
+      "display_name_en": "Deep Ocean",
+      "type": "exterior",
+      "available_variants": ["vf6_eco", "vf6_plus"],
+      "approx_hex": null,
+      "approximate_color": true,
+      "source_ids": ["src_vf6_product"]
+    },
+    {
+      "color_id": "vf6_interior_black",
+      "vehicle_id": "vf6",
+      "display_name": "Đen (Granite Black)",
+      "display_name_en": "Granite Black",
+      "type": "interior",
+      "available_variants": ["vf6_eco", "vf6_plus"],
+      "approx_hex": null,
+      "approximate_color": true,
+      "source_ids": ["src_vf6_product"]
+    },
+    {
+      "color_id": "vf6_interior_brown",
+      "vehicle_id": "vf6",
+      "display_name": "Nâu (Mocca Brown)",
+      "display_name_en": "Mocca Brown",
+      "type": "interior",
+      "available_variants": ["vf6_eco", "vf6_plus"],
+      "approx_hex": null,
+      "approximate_color": true,
+      "source_ids": ["src_vf6_product"]
+    },
+    {
+      "color_id": "vf8an_infinity_blanc",
+      "vehicle_id": "vf8_all_new",
+      "display_name": "Trắng (Infinity Blanc)",
+      "display_name_en": "Infinity Blanc",
+      "type": "exterior",
+      "available_variants": ["vf8_all_new_base"],
+      "approx_hex": null,
+      "approximate_color": true,
+      "source_ids": ["src_vf8_allnew_2026"]
+    },
+    {
+      "color_id": "vf8an_jet_black",
+      "vehicle_id": "vf8_all_new",
+      "display_name": "Đen (Jet Black)",
+      "display_name_en": "Jet Black",
+      "type": "exterior",
+      "available_variants": ["vf8_all_new_base"],
+      "approx_hex": null,
+      "approximate_color": true,
+      "source_ids": ["src_vf8_allnew_2026"]
+    },
+    {
+      "color_id": "vf8an_solar_ruby",
+      "vehicle_id": "vf8_all_new",
+      "display_name": "Đỏ (Solar Ruby)",
+      "display_name_en": "Solar Ruby",
+      "type": "exterior",
+      "available_variants": ["vf8_all_new_base"],
+      "approx_hex": null,
+      "approximate_color": true,
+      "source_ids": ["src_vf8_allnew_2026"]
+    },
+    {
+      "color_id": "vf8an_starburst_blue",
+      "vehicle_id": "vf8_all_new",
+      "display_name": "Xanh Dương (Starburst Blue)",
+      "display_name_en": "Starburst Blue",
+      "type": "exterior",
+      "available_variants": ["vf8_all_new_base"],
+      "approx_hex": null,
+      "approximate_color": true,
+      "source_ids": ["src_vf8_allnew_2026"]
+    },
+    {
+      "color_id": "vf8an_interior_black",
+      "vehicle_id": "vf8_all_new",
+      "display_name": "Đen (Granite Black)",
+      "type": "interior",
+      "available_variants": ["vf8_all_new_base"],
+      "approx_hex": null,
+      "approximate_color": true,
+      "source_ids": ["src_vf8_allnew_2026"]
+    },
+    {
+      "color_id": "vf8an_interior_brown",
+      "vehicle_id": "vf8_all_new",
+      "display_name": "Nâu (Saddle Brown)",
+      "type": "interior",
+      "available_variants": ["vf8_all_new_base"],
+      "approx_hex": null,
+      "approximate_color": true,
+      "source_ids": ["src_vf8_allnew_2026"]
+    }
+  ]
+}

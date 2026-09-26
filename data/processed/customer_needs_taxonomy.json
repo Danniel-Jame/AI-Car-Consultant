@@ -1,0 +1,34 @@
+{
+  "schema_version": "2.0",
+  "generated_at": "2026-09-26T15:30:00+07:00",
+  "taxonomy": [
+    { "tag": "budget_sensitive", "display_name": "Nhạy cảm ngân sách", "description": "Khách hàng ưu tiên giá thành phải chăng" },
+    { "tag": "urban", "display_name": "Đô thị", "description": "Di chuyển chủ yếu trong thành phố" },
+    { "tag": "daily_commute", "display_name": "Đi làm hàng ngày", "description": "Sử dụng xe để đi làm mỗi ngày" },
+    { "tag": "family", "display_name": "Gia đình", "description": "Gia đình 4-5 người" },
+    { "tag": "large_family", "display_name": "Gia đình lớn", "description": "Gia đình đông người cần 7 chỗ" },
+    { "tag": "long_trip", "display_name": "Đường dài", "description": "Thường xuyên đi xa hoặc du lịch" },
+    { "tag": "first_car", "display_name": "Xe đầu tiên", "description": "Lần đầu mua xe" },
+    { "tag": "safety", "display_name": "An toàn", "description": "Ưu tiên các tính năng an toàn" },
+    { "tag": "comfort", "display_name": "Thoải mái", "description": "Ưu tiên tiện nghi và sự thoải mái" },
+    { "tag": "technology", "display_name": "Công nghệ", "description": "Yêu thích công nghệ hiện đại" },
+    { "tag": "performance", "display_name": "Hiệu năng", "description": "Quan tâm đến công suất và khả năng vận hành" },
+    { "tag": "range", "display_name": "Tầm vận hành", "description": "Cần tầm vận hành xa" },
+    { "tag": "fast_charging", "display_name": "Sạc nhanh", "description": "Cần khả năng sạc nhanh" },
+    { "tag": "cargo", "display_name": "Khoang hàng", "description": "Cần không gian chứa đồ lớn" },
+    { "tag": "premium", "display_name": "Cao cấp", "description": "Muốn xe sang trọng, đẳng cấp" },
+    { "tag": "compact", "display_name": "Nhỏ gọn", "description": "Muốn xe nhỏ gọn, dễ di chuyển" },
+    { "tag": "easy_parking", "display_name": "Dễ đỗ xe", "description": "Cần xe dễ đỗ trong đô thị" },
+    { "tag": "low_running_cost", "display_name": "Chi phí vận hành thấp", "description": "Muốn giảm thiểu chi phí sử dụng" },
+    { "tag": "design", "display_name": "Thiết kế", "description": "Quan tâm đến kiểu dáng và thẩm mỹ" }
+  ],
+  "vehicle_need_mapping": {
+    "vf3": ["budget_sensitive", "urban", "compact", "easy_parking", "first_car", "low_running_cost"],
+    "vf5": ["budget_sensitive", "urban", "daily_commute", "family", "first_car"],
+    "vf6": ["urban", "family", "daily_commute", "technology", "safety"],
+    "vf7": ["family", "performance", "technology", "long_trip", "design"],
+    "vf8": ["family", "premium", "comfort", "long_trip", "safety"],
+    "vf8_all_new": ["family", "premium", "comfort", "technology", "long_trip"],
+    "vf9": ["large_family", "premium", "long_trip", "comfort", "cargo"]
+  }
+}

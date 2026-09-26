@@ -1,0 +1,168 @@
+{
+  "schema_version": "3.0",
+  "colors": [
+    {
+      "color_id": "vf6_crimson_red",
+      "vehicle_id": "vf6",
+      "available_variants": [
+        "vf6_eco",
+        "vf6_plus"
+      ],
+      "display_name": "Đỏ (Crimson Red)",
+      "type": "exterior",
+      "approx_hex": null,
+      "approximate_color": true,
+      "origin": "CRAWLED_OFFICIAL"
+    },
+    {
+      "color_id": "vf6_brahminy_white",
+      "vehicle_id": "vf6",
+      "available_variants": [
+        "vf6_eco",
+        "vf6_plus"
+      ],
+      "display_name": "Trắng (Brahminy White)",
+      "type": "exterior",
+      "approx_hex": null,
+      "approximate_color": true,
+      "origin": "CRAWLED_OFFICIAL"
+    },
+    {
+      "color_id": "vf6_neptune_grey",
+      "vehicle_id": "vf6",
+      "available_variants": [
+        "vf6_eco",
+        "vf6_plus"
+      ],
+      "display_name": "Xám (Neptune Grey)",
+      "type": "exterior",
+      "approx_hex": null,
+      "approximate_color": true,
+      "origin": "CRAWLED_OFFICIAL"
+    },
+    {
+      "color_id": "vf6_vinfast_blue",
+      "vehicle_id": "vf6",
+      "available_variants": [
+        "vf6_eco",
+        "vf6_plus"
+      ],
+      "display_name": "Xanh (VinFast Blue)",
+      "type": "exterior",
+      "approx_hex": null,
+      "approximate_color": true,
+      "origin": "CRAWLED_OFFICIAL"
+    },
+    {
+      "color_id": "vf6_deep_ocean",
+      "vehicle_id": "vf6",
+      "available_variants": [
+        "vf6_eco",
+        "vf6_plus"
+      ],
+      "display_name": "Xanh Rêu (Deep Ocean)",
+      "type": "exterior",
+      "approx_hex": null,
+      "approximate_color": true,
+      "origin": "CRAWLED_OFFICIAL"
+    },
+    {
+      "color_id": "vf6_interior_black",
+      "vehicle_id": "vf6",
+      "available_variants": [
+        "vf6_eco",
+        "vf6_plus"
+      ],
+      "display_name": "Đen (Granite Black)",
+      "type": "interior",
+      "approx_hex": null,
+      "approximate_color": true,
+      "origin": "CRAWLED_OFFICIAL"
+    },
+    {
+      "color_id": "vf6_interior_brown",
+      "vehicle_id": "vf6",
+      "available_variants": [
+        "vf6_eco",
+        "vf6_plus"
+      ],
+      "display_name": "Nâu (Mocca Brown)",
+      "type": "interior",
+      "approx_hex": null,
+      "approximate_color": true,
+      "origin": "CRAWLED_OFFICIAL"
+    },
+    {
+      "color_id": "vf8an_infinity_blanc",
+      "vehicle_id": "vf8_all_new",
+      "available_variants": [
+        "vf8_all_new_base"
+      ],
+      "display_name": "Trắng (Infinity Blanc)",
+      "type": "exterior",
+      "approx_hex": null,
+      "approximate_color": true,
+      "origin": "CRAWLED_OFFICIAL"
+    },
+    {
+      "color_id": "vf8an_jet_black",
+      "vehicle_id": "vf8_all_new",
+      "available_variants": [
+        "vf8_all_new_base"
+      ],
+      "display_name": "Đen (Jet Black)",
+      "type": "exterior",
+      "approx_hex": null,
+      "approximate_color": true,
+      "origin": "CRAWLED_OFFICIAL"
+    },
+    {
+      "color_id": "vf8an_solar_ruby",
+      "vehicle_id": "vf8_all_new",
+      "available_variants": [
+        "vf8_all_new_base"
+      ],
+      "display_name": "Đỏ (Solar Ruby)",
+      "type": "exterior",
+      "approx_hex": null,
+      "approximate_color": true,
+      "origin": "CRAWLED_OFFICIAL"
+    },
+    {
+      "color_id": "vf8an_starburst_blue",
+      "vehicle_id": "vf8_all_new",
+      "available_variants": [
+        "vf8_all_new_base"
+      ],
+      "display_name": "Xanh Dương (Starburst Blue)",
+      "type": "exterior",
+      "approx_hex": null,
+      "approximate_color": true,
+      "origin": "CRAWLED_OFFICIAL"
+    },
+    {
+      "color_id": "vf8an_interior_black",
+      "vehicle_id": "vf8_all_new",
+      "available_variants": [
+        "vf8_all_new_base"
+      ],
+      "display_name": "Đen (Granite Black)",
+      "type": "interior",
+      "approx_hex": null,
+      "approximate_color": true,
+      "origin": "CRAWLED_OFFICIAL"
+    },
+    {
+      "color_id": "vf8an_interior_brown",
+      "vehicle_id": "vf8_all_new",
+      "available_variants": [
+        "vf8_all_new_base"
+      ],
+      "display_name": "Nâu (Saddle Brown)",
+      "type": "interior",
+      "approx_hex": null,
+      "approximate_color": true,
+      "origin": "CRAWLED_OFFICIAL"
+    }
+  ]
+}

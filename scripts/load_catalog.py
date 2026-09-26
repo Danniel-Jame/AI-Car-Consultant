@@ -8,7 +8,7 @@ from src.services.catalog_loader import load_catalog_document, read_catalog_docu
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Validate and load a catalog JSON document")
-    parser.add_argument("--file", type=Path, default=Path("data/catalog/catalog_seed.json"))
+    parser.add_argument("--file", type=Path, default=Path("data/catalog/catalog_normalized.json"))
     parser.add_argument("--dry-run", action="store_true", help="validate and roll back all database writes")
     return parser.parse_args()
 

@@ -1,0 +1,167 @@
+{
+  "schema_version": "3.0",
+  "variants": [
+    {
+      "variant_id": "vf3_eco",
+      "vehicle_id": "vf3",
+      "legacy_ids": [
+        "variant-x3-eco"
+      ],
+      "name": null,
+      "status": "CURRENT",
+      "source_ids": [
+        "src_vf3_product"
+      ]
+    },
+    {
+      "variant_id": "vf3_plus",
+      "vehicle_id": "vf3",
+      "legacy_ids": [
+        "variant-x3-plus"
+      ],
+      "name": null,
+      "status": "CURRENT",
+      "source_ids": [
+        "src_vf3_product"
+      ]
+    },
+    {
+      "variant_id": "vf5_plus",
+      "vehicle_id": "vf5",
+      "legacy_ids": [
+        "variant-x5-plus"
+      ],
+      "name": null,
+      "status": "CURRENT",
+      "source_ids": [
+        "src_vf5_product"
+      ]
+    },
+    {
+      "variant_id": "vf6_eco",
+      "vehicle_id": "vf6",
+      "legacy_ids": [
+        "variant-x6-eco"
+      ],
+      "name": null,
+      "status": "CURRENT",
+      "source_ids": [
+        "src_vf6_product",
+        "src_vf6_faq"
+      ]
+    },
+    {
+      "variant_id": "vf6_plus",
+      "vehicle_id": "vf6",
+      "legacy_ids": [
+        "variant-x6-plus"
+      ],
+      "name": null,
+      "status": "CURRENT",
+      "source_ids": [
+        "src_vf6_product",
+        "src_vf6_faq"
+      ]
+    },
+    {
+      "variant_id": "vf7_eco",
+      "vehicle_id": "vf7",
+      "legacy_ids": [
+        "variant-x7-eco"
+      ],
+      "name": null,
+      "status": "CURRENT",
+      "source_ids": [
+        "src_vf7_product"
+      ]
+    },
+    {
+      "variant_id": "vf7_plus",
+      "vehicle_id": "vf7",
+      "legacy_ids": [
+        "variant-x7-plus"
+      ],
+      "name": null,
+      "status": "CURRENT",
+      "source_ids": [
+        "src_vf7_product"
+      ]
+    },
+    {
+      "variant_id": "vf7_plus_panoramic",
+      "vehicle_id": "vf7",
+      "legacy_ids": [
+        "variant-x7-plus-panoramic"
+      ],
+      "name": null,
+      "status": "CURRENT",
+      "source_ids": [
+        "src_vf7_product"
+      ]
+    },
+    {
+      "variant_id": "vf8_eco",
+      "vehicle_id": "vf8",
+      "legacy_ids": [
+        "variant-x8-eco"
+      ],
+      "name": null,
+      "status": "LEGACY",
+      "source_ids": [
+        "src_vf8_product",
+        "src_vf8_brochure_2025"
+      ]
+    },
+    {
+      "variant_id": "vf8_plus",
+      "vehicle_id": "vf8",
+      "legacy_ids": [
+        "variant-x8-plus"
+      ],
+      "name": null,
+      "status": "LEGACY",
+      "source_ids": [
+        "src_vf8_product",
+        "src_vf8_brochure_2025"
+      ]
+    },
+    {
+      "variant_id": "vf8_all_new_base",
+      "vehicle_id": "vf8_all_new",
+      "legacy_ids": [
+        "variant-x8-all-new-base"
+      ],
+      "name": null,
+      "status": "CURRENT",
+      "source_ids": [
+        "src_vf8_allnew_2026"
+      ]
+    },
+    {
+      "variant_id": "vf9_eco",
+      "vehicle_id": "vf9",
+      "legacy_ids": [
+        "variant-x9-eco"
+      ],
+      "name": null,
+      "status": "CURRENT",
+      "source_ids": [
+        "src_vf9_product",
+        "src_vf9_brochure_2025"
+      ]
+    },
+    {
+      "variant_id": "vf9_plus",
+      "vehicle_id": "vf9",
+      "legacy_ids": [
+        "variant-x9-plus"
+      ],
+      "name": null,
+      "status": "CURRENT",
+      "source_ids": [
+        "src_vf9_product",
+        "src_vf9_brochure_2025"
+      ]
+    }
+  ]
+}

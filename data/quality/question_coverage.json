@@ -1,0 +1,327 @@
+{
+  "method": "Manual coverage audit of repository data and current application paths; statuses require retesting after source review.",
+  "questions": [
+    {
+      "id": "Q01",
+      "category": "giá/cấu hình",
+      "question": "VF 3 có những phiên bản nào?",
+      "status": "chỉ trả lời một phần",
+      "reason": "Có trường cấu trúc; chưa có bản nguồn và vị trí kiểm chứng đầy đủ."
+    },
+    {
+      "id": "Q02",
+      "category": "giá/cấu hình",
+      "question": "VF 6 Eco và Plus giá bao nhiêu?",
+      "status": "chỉ trả lời một phần",
+      "reason": "Có trường cấu trúc; chưa có bản nguồn và vị trí kiểm chứng đầy đủ."
+    },
+    {
+      "id": "Q03",
+      "category": "giá/cấu hình",
+      "question": "VF 8 thế hệ mới hiện giá bao nhiêu?",
+      "status": "chưa trả lời được",
+      "reason": "Thiếu dữ liệu hiện hành hoặc nguồn áp dụng cụ thể."
+    },
+    {
+      "id": "Q04",
+      "category": "giá/cấu hình",
+      "question": "Giá đã gồm pin chưa?",
+      "status": "chưa trả lời được",
+      "reason": "Thiếu dữ liệu hiện hành hoặc nguồn áp dụng cụ thể."
+    },
+    {
+      "id": "Q05",
+      "category": "giá/cấu hình",
+      "question": "Ưu đãi hiện tại áp dụng đến ngày nào?",
+      "status": "chưa trả lời được",
+      "reason": "Thiếu dữ liệu hiện hành hoặc nguồn áp dụng cụ thể."
+    },
+    {
+      "id": "Q06",
+      "category": "giá/cấu hình",
+      "question": "Có những màu ngoại thất nào theo phiên bản?",
+      "status": "chỉ trả lời một phần",
+      "reason": "Có trường cấu trúc; chưa có bản nguồn và vị trí kiểm chứng đầy đủ."
+    },
+    {
+      "id": "Q07",
+      "category": "giá/cấu hình",
+      "question": "VF 7 Plus có cửa sổ trời không?",
+      "status": "chỉ trả lời một phần",
+      "reason": "Có trường cấu trúc; chưa có bản nguồn và vị trí kiểm chứng đầy đủ."
+    },
+    {
+      "id": "Q08",
+      "category": "giá/cấu hình",
+      "question": "VF 9 có mấy chỗ ngồi?",
+      "status": "chỉ trả lời một phần",
+      "reason": "Có trường cấu trúc; chưa có bản nguồn và vị trí kiểm chứng đầy đủ."
+    },
+    {
+      "id": "Q09",
+      "category": "giá/cấu hình",
+      "question": "VF 2 có những phiên bản và giá nào?",
+      "status": "chưa trả lời được",
+      "reason": "Mẫu xe xuất hiện trên trang VinFast nhưng chưa có trong catalog chuẩn hóa."
+    },
+    {
+      "id": "Q10",
+      "category": "giá/cấu hình",
+      "question": "VF MPV 7 có những phiên bản nào?",
+      "status": "chưa trả lời được",
+      "reason": "Mẫu xe xuất hiện trên trang VinFast nhưng chưa có trong catalog chuẩn hóa."
+    },
+    {
+      "id": "Q11",
+      "category": "giá/cấu hình",
+      "question": "Dung lượng pin VF 5 là bao nhiêu?",
+      "status": "chỉ trả lời một phần",
+      "reason": "Có trường cấu trúc; chưa có bản nguồn và vị trí kiểm chứng đầy đủ."
+    },
+    {
+      "id": "Q12",
+      "category": "giá/cấu hình",
+      "question": "Công suất và mô-men xoắn VF 6 Plus là bao nhiêu?",
+      "status": "chỉ trả lời một phần",
+      "reason": "Có trường cấu trúc; chưa có bản nguồn và vị trí kiểm chứng đầy đủ."
+    },
+    {
+      "id": "Q13",
+      "category": "giá/cấu hình",
+      "question": "Động cơ nằm ở đâu và dẫn động cầu nào?",
+      "status": "chỉ trả lời một phần",
+      "reason": "Có trường cấu trúc; chưa có bản nguồn và vị trí kiểm chứng đầy đủ."
+    },
+    {
+      "id": "Q14",
+      "category": "giá/cấu hình",
+      "question": "Click vào pin trên mô hình 3D sẽ thấy thông số nào?",
+      "status": "chưa trả lời được",
+      "reason": "Thiếu dữ liệu hiện hành hoặc nguồn áp dụng cụ thể."
+    },
+    {
+      "id": "Q15",
+      "category": "so sánh",
+      "question": "VF 5 và VF 6 khác nhau về giá và quãng đường thế nào?",
+      "status": "chỉ trả lời một phần",
+      "reason": "Có trường cấu trúc; chưa có bản nguồn và vị trí kiểm chứng đầy đủ."
+    },
+    {
+      "id": "Q16",
+      "category": "so sánh",
+      "question": "VF 6 Eco và Plus khác nhau về tính năng gì?",
+      "status": "chỉ trả lời một phần",
+      "reason": "Có trường cấu trúc; chưa có bản nguồn và vị trí kiểm chứng đầy đủ."
+    },
+    {
+      "id": "Q17",
+      "category": "so sánh",
+      "question": "VF 8 đời cũ và thế hệ mới khác nhau thế nào?",
+      "status": "chỉ trả lời một phần",
+      "reason": "Có trường cấu trúc; chưa có bản nguồn và vị trí kiểm chứng đầy đủ."
+    },
+    {
+      "id": "Q18",
+      "category": "so sánh",
+      "question": "VF 7 và VF 8 xe nào rộng hơn?",
+      "status": "chỉ trả lời một phần",
+      "reason": "Có trường cấu trúc; chưa có bản nguồn và vị trí kiểm chứng đầy đủ."
+    },
+    {
+      "id": "Q19",
+      "category": "so sánh",
+      "question": "Xe nào có pin lớn nhất trong danh mục?",
+      "status": "chỉ trả lời một phần",
+      "reason": "Có trường cấu trúc; chưa có bản nguồn và vị trí kiểm chứng đầy đủ."
+    },
+    {
+      "id": "Q20",
+      "category": "so sánh",
+      "question": "Có thể so quãng đường NEDC với WLTP trực tiếp không?",
+      "status": "chỉ trả lời một phần",
+      "reason": "Có trường cấu trúc; chưa có bản nguồn và vị trí kiểm chứng đầy đủ."
+    },
+    {
+      "id": "Q21",
+      "category": "sạc",
+      "question": "VF 3 sạc nhanh 10–70% mất bao lâu?",
+      "status": "chỉ trả lời một phần",
+      "reason": "Có giá trị trong thông số; thiếu bản nguồn lưu trữ và điều kiện đo."
+    },
+    {
+      "id": "Q22",
+      "category": "sạc",
+      "question": "VF 6 dùng loại cổng sạc nào?",
+      "status": "chưa trả lời được",
+      "reason": "Thiếu dữ liệu hiện hành hoặc nguồn áp dụng cụ thể."
+    },
+    {
+      "id": "Q23",
+      "category": "sạc",
+      "question": "Công suất sạc AC tối đa là bao nhiêu?",
+      "status": "chưa trả lời được",
+      "reason": "Thiếu dữ liệu hiện hành hoặc nguồn áp dụng cụ thể."
+    },
+    {
+      "id": "Q24",
+      "category": "sạc",
+      "question": "Công suất sạc DC tối đa là bao nhiêu?",
+      "status": "chưa trả lời được",
+      "reason": "Thiếu dữ liệu hiện hành hoặc nguồn áp dụng cụ thể."
+    },
+    {
+      "id": "Q25",
+      "category": "sạc",
+      "question": "Tôi có lắp được sạc tại nhà không?",
+      "status": "chưa trả lời được",
+      "reason": "Thiếu dữ liệu hiện hành hoặc nguồn áp dụng cụ thể."
+    },
+    {
+      "id": "Q26",
+      "category": "sạc",
+      "question": "Trạm sạc gần tôi đang hoạt động không?",
+      "status": "chưa trả lời được",
+      "reason": "Thiếu dữ liệu hiện hành hoặc nguồn áp dụng cụ thể."
+    },
+    {
+      "id": "Q27",
+      "category": "bảo hành",
+      "question": "Xe được bảo hành bao nhiêu năm?",
+      "status": "trả lời được có nguồn",
+      "reason": "Đã lưu trích phần thời hạn bảo hành xe/pin từ trang chính sách VinFast; phải hỏi thêm nếu xe dùng dịch vụ thương mại."
+    },
+    {
+      "id": "Q28",
+      "category": "bảo hành",
+      "question": "Pin được bảo hành theo năm hay km?",
+      "status": "trả lời được có nguồn",
+      "reason": "Đã lưu trích phần thời hạn bảo hành xe/pin từ trang chính sách VinFast; phải hỏi thêm nếu xe dùng dịch vụ thương mại."
+    },
+    {
+      "id": "Q29",
+      "category": "bảo hành",
+      "question": "Điều kiện loại trừ bảo hành pin là gì?",
+      "status": "chưa trả lời được",
+      "reason": "Thiếu dữ liệu hiện hành hoặc nguồn áp dụng cụ thể."
+    },
+    {
+      "id": "Q30",
+      "category": "bảo hành",
+      "question": "Xe mua cũ còn được bảo hành không?",
+      "status": "chưa trả lời được",
+      "reason": "Thiếu dữ liệu hiện hành hoặc nguồn áp dụng cụ thể."
+    },
+    {
+      "id": "Q31",
+      "category": "bảo hành",
+      "question": "Bảo hành áp dụng với VF 8 thế hệ mới thế nào?",
+      "status": "trả lời được có nguồn",
+      "reason": "Đã lưu trích phần thời hạn bảo hành xe/pin từ trang chính sách VinFast; phải hỏi thêm nếu xe dùng dịch vụ thương mại."
+    },
+    {
+      "id": "Q32",
+      "category": "chi phí sở hữu",
+      "question": "Chi phí sạc mỗi tháng với 1.500 km là bao nhiêu?",
+      "status": "chưa trả lời được",
+      "reason": "Thiếu dữ liệu hiện hành hoặc nguồn áp dụng cụ thể."
+    },
+    {
+      "id": "Q33",
+      "category": "chi phí sở hữu",
+      "question": "Giá lăn bánh tại Hà Nội là bao nhiêu?",
+      "status": "chưa trả lời được",
+      "reason": "Thiếu dữ liệu hiện hành hoặc nguồn áp dụng cụ thể."
+    },
+    {
+      "id": "Q34",
+      "category": "chi phí sở hữu",
+      "question": "Phí bảo hiểm dự kiến là bao nhiêu?",
+      "status": "chưa trả lời được",
+      "reason": "Thiếu dữ liệu hiện hành hoặc nguồn áp dụng cụ thể."
+    },
+    {
+      "id": "Q35",
+      "category": "chi phí sở hữu",
+      "question": "Lịch và chi phí bảo dưỡng định kỳ là gì?",
+      "status": "chưa trả lời được",
+      "reason": "Thiếu dữ liệu hiện hành hoặc nguồn áp dụng cụ thể."
+    },
+    {
+      "id": "Q36",
+      "category": "chi phí sở hữu",
+      "question": "Tổng chi phí 5 năm so với xe xăng là bao nhiêu?",
+      "status": "chưa trả lời được",
+      "reason": "Thiếu dữ liệu hiện hành hoặc nguồn áp dụng cụ thể."
+    },
+    {
+      "id": "Q37",
+      "category": "tồn kho",
+      "question": "VF 6 Plus màu trắng còn hàng ở TP.HCM không?",
+      "status": "chưa trả lời được",
+      "reason": "Thiếu dữ liệu hiện hành hoặc nguồn áp dụng cụ thể."
+    },
+    {
+      "id": "Q38",
+      "category": "tồn kho",
+      "question": "Bao lâu nhận được VF 9?",
+      "status": "chưa trả lời được",
+      "reason": "Thiếu dữ liệu hiện hành hoặc nguồn áp dụng cụ thể."
+    },
+    {
+      "id": "Q39",
+      "category": "tồn kho",
+      "question": "Đại lý nào có xe lái thử?",
+      "status": "chưa trả lời được",
+      "reason": "Thiếu dữ liệu hiện hành hoặc nguồn áp dụng cụ thể."
+    },
+    {
+      "id": "Q40",
+      "category": "tồn kho",
+      "question": "Có thể giữ chỗ phiên bản và màu đã chọn không?",
+      "status": "chưa trả lời được",
+      "reason": "Thiếu dữ liệu hiện hành hoặc nguồn áp dụng cụ thể."
+    },
+    {
+      "id": "Q41",
+      "category": "tư vấn theo nhu cầu",
+      "question": "Ngân sách 700 triệu cần xe 5 chỗ thì chọn xe nào?",
+      "status": "chỉ trả lời một phần",
+      "reason": "Có trường cấu trúc; chưa có bản nguồn và vị trí kiểm chứng đầy đủ."
+    },
+    {
+      "id": "Q42",
+      "category": "tư vấn theo nhu cầu",
+      "question": "Gia đình 7 người nên chọn xe nào?",
+      "status": "chỉ trả lời một phần",
+      "reason": "Có trường cấu trúc; chưa có bản nguồn và vị trí kiểm chứng đầy đủ."
+    },
+    {
+      "id": "Q43",
+      "category": "tư vấn theo nhu cầu",
+      "question": "Đi đường dài thường xuyên nên chọn phiên bản nào?",
+      "status": "chỉ trả lời một phần",
+      "reason": "Có trường cấu trúc; chưa có bản nguồn và vị trí kiểm chứng đầy đủ."
+    },
+    {
+      "id": "Q44",
+      "category": "tư vấn theo nhu cầu",
+      "question": "Chỗ đỗ không có sạc tại nhà thì nên chọn xe nào?",
+      "status": "chưa trả lời được",
+      "reason": "Thiếu dữ liệu hiện hành hoặc nguồn áp dụng cụ thể."
+    },
+    {
+      "id": "Q45",
+      "category": "tư vấn theo nhu cầu",
+      "question": "Nếu muốn ADAS và camera 360 thì có lựa chọn nào?",
+      "status": "chỉ trả lời một phần",
+      "reason": "Có trường cấu trúc; chưa có bản nguồn và vị trí kiểm chứng đầy đủ."
+    },
+    {
+      "id": "Q46",
+      "category": "tư vấn theo nhu cầu",
+      "question": "Nếu không có xe thỏa hết điều kiện thì hệ thống giải thích ra sao?",
+      "status": "chỉ trả lời một phần",
+      "reason": "Có trường cấu trúc; chưa có bản nguồn và vị trí kiểm chứng đầy đủ."
+    }
+  ]
+}

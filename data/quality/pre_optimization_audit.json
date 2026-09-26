@@ -1,0 +1,109 @@
+{
+  "discovered_files": [
+    "leads_seed.json",
+    "catalog\\catalog_seed.json",
+    "catalog\\id_mapping.json",
+    "catalog\\vehicles.json",
+    "processed\\3d_asset_registry.json",
+    "processed\\colors.json",
+    "processed\\customer_needs_taxonomy.json",
+    "processed\\features.json",
+    "processed\\parts.json",
+    "processed\\part_feature_map.json",
+    "processed\\prices.json",
+    "processed\\sources.json",
+    "processed\\specifications.json",
+    "processed\\variants.json",
+    "processed\\vehicles.json",
+    "processed\\warranties.json",
+    "quality\\vinfast_catalog_report.json",
+    "sources\\vinfast_sources.yaml",
+    "sources\\vinfast_vehicle_registry.json"
+  ],
+  "schema_versions": {
+    "leads_seed.json": "1.0",
+    "catalog_seed.json": "1.0",
+    "3d_asset_registry.json": "2.0",
+    "colors.json": "2.0",
+    "customer_needs_taxonomy.json": "2.0",
+    "features.json": "2.0",
+    "parts.json": "2.0",
+    "part_feature_map.json": "2.0",
+    "prices.json": "2.0",
+    "sources.json": "2.0",
+    "specifications.json": "2.0",
+    "variants.json": "2.0",
+    "vehicles.json": "2.0",
+    "warranties.json": "2.0"
+  },
+  "counts": {
+    "vehicles": 16,
+    "variants": 13,
+    "features": 20,
+    "parts": 28,
+    "sources": 13,
+    "prices": 13,
+    "colors": 13
+  },
+  "duplicate_ids": {
+    "vehicles": [
+      "vf7",
+      "vf5",
+      "vf8",
+      "vf9",
+      "vf6",
+      "vf8_all_new",
+      "vf3"
+    ],
+    "variants": []
+  },
+  "conflicting_facts": [],
+  "null_field_counts": {},
+  "source_coverage": {},
+  "data_classification": {
+    "legacy": [
+      "vf8",
+      "vf8"
+    ],
+    "current": [
+      "model-x5",
+      "model-x6",
+      "model-x7",
+      "model-x8",
+      "model-x9",
+      "vf3",
+      "vf5",
+      "vf6",
+      "vf7",
+      "vf8",
+      "vf8_all_new",
+      "vf9",
+      "vf3",
+      "vf5",
+      "vf6",
+      "vf7",
+      "vf8_all_new",
+      "vf9",
+      "vf3",
+      "vf5",
+      "vf6",
+      "vf7",
+      "vf8",
+      "vf8_all_new",
+      "vf9",
+      "vf3",
+      "vf5",
+      "vf6",
+      "vf7",
+      "vf8_all_new",
+      "vf9"
+    ],
+    "demo": [
+      "vehicle-x3",
+      "vehicle-x5",
+      "vehicle-x8",
+      "vehicle-x9"
+    ],
+    "generated": []
+  }
+}

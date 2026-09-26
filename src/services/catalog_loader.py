@@ -4,7 +4,7 @@ from pathlib import Path
 from typing import Any
 
 from pydantic import ValidationError
-from sqlalchemy import select
+from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from src.models.catalog import (
@@ -199,6 +199,11 @@ def _remove_stale_catalog_records(session: Session, document: CatalogDocument) -
         session.delete(variant)
     for vehicle in session.scalars(select(Vehicle).where(Vehicle.id.not_in(vehicle_ids))).all():
         session.delete(vehicle)
+    session.flush()
+
+    # Variant-feature links form a snapshot too. Clear them before dropping a
+    # feature; otherwise SQLAlchemy tries to null a composite primary key.
+    session.execute(delete(VariantFeature))
     session.flush()
 
     for feature in session.scalars(select(Feature).where(Feature.id.not_in(feature_ids))).all():

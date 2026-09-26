@@ -1,0 +1,13 @@
+{
+  "vehicle_count": 7,
+  "current_vehicle_count": 6,
+  "legacy_vehicle_count": 1,
+  "variant_count": 13,
+  "fact_count": 113,
+  "verified_fact_count": 113,
+  "feature_count": 20,
+  "part_count": 28,
+  "color_count": 13,
+  "price_record_count": 13,
+  "orphan_reference_count": 23
+}

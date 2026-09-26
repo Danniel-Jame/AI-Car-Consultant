@@ -1,0 +1,116 @@
+{
+  "schema_version": "3.0",
+  "vehicles": [
+    {
+      "vehicle_id": "vf3",
+      "legacy_ids": [],
+      "manufacturer": "VinFast",
+      "model": "VF 3",
+      "status": "CURRENT",
+      "generation": null,
+      "seat_count": 4,
+      "fuel_type": "EV",
+      "market": "VN",
+      "source_ids": [
+        "src_vf3_product"
+      ]
+    },
+    {
+      "vehicle_id": "vf5",
+      "legacy_ids": [
+        "model-x5"
+      ],
+      "manufacturer": "VinFast",
+      "model": "VF 5",
+      "status": "CURRENT",
+      "generation": null,
+      "seat_count": 5,
+      "fuel_type": "EV",
+      "market": "VN",
+      "source_ids": [
+        "src_vf5_product"
+      ]
+    },
+    {
+      "vehicle_id": "vf6",
+      "legacy_ids": [
+        "model-x6"
+      ],
+      "manufacturer": "VinFast",
+      "model": "VF 6",
+      "status": "CURRENT",
+      "generation": null,
+      "seat_count": 5,
+      "fuel_type": "EV",
+      "market": "VN",
+      "source_ids": [
+        "src_vf6_product",
+        "src_vf6_faq"
+      ]
+    },
+    {
+      "vehicle_id": "vf7",
+      "legacy_ids": [
+        "model-x7"
+      ],
+      "manufacturer": "VinFast",
+      "model": "VF 7",
+      "status": "CURRENT",
+      "generation": null,
+      "seat_count": 5,
+      "fuel_type": "EV",
+      "market": "VN",
+      "source_ids": [
+        "src_vf7_product"
+      ]
+    },
+    {
+      "vehicle_id": "vf8",
+      "legacy_ids": [
+        "model-x8"
+      ],
+      "manufacturer": "VinFast",
+      "model": "VF 8",
+      "status": "LEGACY",
+      "generation": "2025 brochure generation",
+      "seat_count": 5,
+      "fuel_type": "EV",
+      "market": "VN",
+      "source_ids": [
+        "src_vf8_product",
+        "src_vf8_brochure_2025"
+      ]
+    },
+    {
+      "vehicle_id": "vf8_all_new",
+      "legacy_ids": [],
+      "manufacturer": "VinFast",
+      "model": "VF 8 Thế Hệ Mới",
+      "status": "CURRENT",
+      "generation": "All-New 2026",
+      "seat_count": 5,
+      "fuel_type": "EV",
+      "market": "VN",
+      "source_ids": [
+        "src_vf8_allnew_2026"
+      ]
+    },
+    {
+      "vehicle_id": "vf9",
+      "legacy_ids": [
+        "model-x9"
+      ],
+      "manufacturer": "VinFast",
+      "model": "VF 9",
+      "status": "CURRENT",
+      "generation": "2025 CATL battery",
+      "seat_count": 7,
+      "fuel_type": "EV",
+      "market": "VN",
+      "source_ids": [
+        "src_vf9_product",
+        "src_vf9_brochure_2025"
+      ]
+    }
+  ]
+}
