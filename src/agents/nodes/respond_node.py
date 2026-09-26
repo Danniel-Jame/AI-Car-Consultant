@@ -157,8 +157,25 @@ async def respond_node(state: AgentState) -> dict:
 
     # 3. Handle clarification questions
     if needs_clarification and clarification_question:
+        q_lower = (state.get("query") or "").lower()
+        factual_answer = ""
+        if "sạc" in q_lower or "pin" in q_lower:
+            if "vf 8" in q_lower or "vf8" in q_lower:
+                factual_answer = "Dạ về thời gian sạc của **VinFast VF 8**: Xe trang bị pin 87.7 kWh, sạc siêu nhanh DC từ 10% lên 70% chỉ mất khoảng **24 - 31 phút** tại các trạm V-GREEN; hoặc sạc qua đêm tại nhà với bộ sạc AC mất khoảng 8-10 tiếng.\n\n"
+            elif "vf 5" in q_lower or "vf5" in q_lower:
+                factual_answer = "Dạ về thời gian sạc của **VinFast VF 5 Plus**: Sạc nhanh DC 10-70% chỉ mất **30 phút** tại trạm sạc V-GREEN; sạc tại nhà mất khoảng 7-8 tiếng.\n\n"
+            elif "vf 6" in q_lower or "vf6" in q_lower:
+                factual_answer = "Dạ về thời gian sạc của **VinFast VF 6**: Sạc nhanh DC 10-70% trong khoảng **25 phút**; pin LFP 59.6 kWh rất bền bỉ.\n\n"
+            elif "vf 7" in q_lower or "vf7" in q_lower:
+                factual_answer = "Dạ về thời gian sạc của **VinFast VF 7**: Sạc siêu nhanh DC 10-70% khoảng **24 phút** với trạm sạc V-GREEN 250kW.\n\n"
+            elif "vf 9" in q_lower or "vf9" in q_lower:
+                factual_answer = "Dạ về thời gian sạc của **VinFast VF 9**: Với khối pin khủng 123 kWh, xe hỗ trợ sạc siêu nhanh DC 10-70% trong khoảng **35 phút**.\n\n"
+            else:
+                factual_answer = "Dạ về hệ sinh thái sạc: VinFast có mạng lưới trạm sạc V-GREEN phủ khắp 63 tỉnh thành, sạc siêu nhanh 10-70% chỉ từ 20-30 phút, hoặc sạc tiện lợi tại nhà qua đêm.\n\n"
+
+        full_resp = f"{factual_answer}{clarification_question}" if factual_answer else clarification_question
         return {
-            "response": clarification_question
+            "response": full_resp
         }
 
     # 4. Handle comparison requests (So sánh chi tiết các mẫu xe)
@@ -181,70 +198,118 @@ async def respond_node(state: AgentState) -> dict:
     return await _handle_general_consultation(state)
 
 
+VINFAST_MODEL_SPECS = {
+    "vf 3": {
+        "name": "VinFast VF 3",
+        "segment": "Mini-eSUV Đô thị cá tính (4 chỗ)",
+        "dims": "3.190 x 1.679 x 1.622 mm (Gầm cao 191 mm)",
+        "power": "43 mã lực - Cầu sau RWD",
+        "battery": "18.64 kWh LFP",
+        "range": "~210 km (NEDC)",
+        "features": "Nhỏ gọn, leo vỉa hè linh hoạt, sạc nhanh 10-70% trong 36p",
+        "price": "~240 - 322 triệu VND",
+        "advice": "Tối ưu cho người trẻ, đi làm nội đô, đưa đón con hàng ngày với chi phí lăn bánh siêu tiết kiệm."
+    },
+    "vf 5": {
+        "name": "VinFast VF 5 Plus",
+        "segment": "A-SUV Đô thị quốc dân (5 chỗ)",
+        "dims": "3.965 x 1.720 x 1.580 mm",
+        "power": "134 mã lực - Cầu trước FWD",
+        "battery": "37.23 kWh LFP",
+        "range": "~326 km (NEDC)",
+        "features": "Cảnh báo điểm mù, cảm biến lùi, phanh khẩn cấp, sạc 10-70% trong 30p",
+        "price": "~468 - 548 triệu VND",
+        "advice": "Lựa chọn số 1 cho gia đình nhỏ và chạy dịch vụ kinh tế, thực dụng."
+    },
+    "vf 6": {
+        "name": "VinFast VF 6",
+        "segment": "B-SUV Thời thượng gia đình (5 chỗ)",
+        "dims": "4.238 x 1.820 x 1.594 mm",
+        "power": "174 hp (Eco) / 201 hp (Plus) - FWD",
+        "battery": "59.6 kWh LFP",
+        "range": "~460 - 485 km (NEDC)",
+        "features": "Màn hình 12.9 inch, ADAS cấp 2, ghế da cao cấp, trợ lý Vivi",
+        "price": "~675 - 765 triệu VND",
+        "advice": "Êm ái, cách âm chuẩn châu Âu, an toàn vượt trội cho gia đình trẻ đi phố lẫn đi xa."
+    },
+    "vf 7": {
+        "name": "VinFast VF 7",
+        "segment": "C-SUV Thể thao phi thuyền (5 chỗ)",
+        "dims": "4.545 x 1.890 x 1.635 mm",
+        "power": "174 hp (Eco) / 349 hp (Plus AWD 2 cầu)",
+        "battery": "75.3 kWh",
+        "range": "~431 - 450 km (WLTP)",
+        "features": "Tăng tốc 0-100km/h 5.8s, trần kính Panorama, ADAS cấp 2 nâng cao, HUD",
+        "price": "~850 triệu - 1.024 tỷ VND",
+        "advice": "Dành cho khách hàng mê cảm giác lái thể thao uy lực, thiết kế tương lai độc bản."
+    },
+    "vf 8": {
+        "name": "VinFast VF 8",
+        "segment": "D-SUV Toàn cầu sang trọng (5 chỗ)",
+        "dims": "4.750 x 1.934 x 1.667 mm",
+        "power": "349 hp (Eco) / 402 hp (Plus AWD 2 cầu)",
+        "battery": "87.7 kWh",
+        "range": "~457 - 562 km",
+        "features": "Chuẩn an toàn 5 sao quốc tế, ghế sưởi/làm mát, ADAS cấp 2 đầy đủ",
+        "price": "~1.079 - 1.270 tỷ VND",
+        "advice": "Lý tưởng cho doanh nhân, gia đình cần xe đầm chắc, rộng rãi công tác liên tỉnh."
+    },
+    "vf 9": {
+        "name": "VinFast VF 9",
+        "segment": "E-SUV Full-size Chủ tịch (6 hoặc 7 chỗ)",
+        "dims": "5.118 x 2.254 x 1.696 mm",
+        "power": "402 mã lực (AWD 2 cầu)",
+        "battery": "123 kWh CATL",
+        "range": "~626 km (WLTP)",
+        "features": "Ghế cơ trưởng Captain Seats massage đa điểm, màn hình trần, trần Panorama",
+        "price": "~1.566 - 2.114 tỷ VND",
+        "advice": "Tuyệt phẩm thương gia đẳng cấp cho gia đình 3 thế hệ hoặc tiếp đón đối tác VIP."
+    }
+}
+
+
 async def _handle_compare(state: AgentState) -> dict:
-    """So sánh xe chi tiết, chuyên sâu, chỉ ra ưu nhược điểm từng dòng."""
-    query = state.get("query", "").lower()
+    """So sánh xe chi tiết, chuyên sâu, hỗ trợ linh hoạt toàn bộ dải xe VinFast."""
+    query = (state.get("query") or "").lower()
     history = state.get("history")
 
-    # Fast Instant Expert Comparison for key VinFast pairs (0.001s response)
-    has_vf6 = "vf 6" in query or "vf6" in query
-    has_vf7 = "vf 7" in query or "vf7" in query
-    has_vf5 = "vf 5" in query or "vf5" in query
-    has_vf8 = "vf 8" in query or "vf8" in query
-    has_vf9 = "vf 9" in query or "vf9" in query
+    # Detect all VinFast models mentioned in query
+    matched_keys = []
+    for key in VINFAST_MODEL_SPECS:
+        compact_key = key.replace(" ", "")
+        if key in query or compact_key in query:
+            matched_keys.append(key)
 
-    if has_vf6 and has_vf7:
-        return {
-            "response": (
-                "Dạ em xin gửi anh/chị bảng so sánh chi tiết giữa **VinFast VF 6** (B-SUV thời thượng) "
-                "và **VinFast VF 7** (C-SUV thể thao đẳng cấp):\n\n"
-                "| Tiêu chí | VinFast VF 6 | VinFast VF 7 |\n"
-                "| :--- | :--- | :--- |\n"
-                "| **Phân khúc** | B-SUV (Gia đình trẻ, đô thị & liên tỉnh) | C-SUV (Thể thao, hiện đại, công nghệ cao) |\n"
-                "| **Kích thước** | 4.238 x 1.820 x 1.594 mm | 4.545 x 1.890 x 1.635 mm |\n"
-                "| **Công suất** | 174 hp (Eco) / 201 hp (Plus) - FWD | 174 hp (Eco - FWD) / **349 hp (Plus - 2 cầu AWD)** |\n"
-                "| **Dung lượng Pin** | 59.6 kWh (LFP bền bỉ) | 75.3 kWh |\n"
-                "| **Tầm hoạt động** | ~480 km (Eco) / ~460 km (Plus) | ~450 km (Eco) / ~431 km (Plus) |\n"
-                "| **Công nghệ ADAS** | Cấp độ 2 (Hỗ trợ lái cao tốc, giữ làn) | Cấp độ 2 nâng cao (Hiển thị HUD kính lái, đỗ xe tự động) |\n"
-                "| **Mức giá tham khảo** | ~675 - 765 triệu VND | ~850 triệu - 1.024 tỷ VND |\n\n"
-                "💡 **Lời khuyên chuyên gia:**\n"
-                "• **Chọn VF 6 nếu:** Anh/chị tìm kiếm một mẫu SUV đầm chắc, linh hoạt đi phố, tiết kiệm chi phí lăn bánh nhưng vẫn rất tiện nghi, rộng rãi cho gia đình 4-5 người.\n"
-                "• **Chọn VF 7 nếu:** Anh/chị yêu thích thiết kế phi thuyền tương lai, đam mê cảm giác lái bốc phấn khích (0-100km/h chỉ 5.8s trên bản Plus AWD) và cần khoang hành lý rộng rãi hơn cho những chuyến đi xa.\n\n"
-                "Anh/chị có muốn em hỗ trợ đăng ký lái thử thực tế cả 2 mẫu xe tại Showroom VinFast gần nhất không ạ?"
-            )
-        }
+    # Dynamic comparison table for any 2+ VinFast models
+    if len(matched_keys) >= 2:
+        m1 = VINFAST_MODEL_SPECS[matched_keys[0]]
+        m2 = VINFAST_MODEL_SPECS[matched_keys[1]]
 
-    if has_vf5 and has_vf6:
-        return {
-            "response": (
-                "Dạ em xin so sánh chi tiết giữa **VinFast VF 5 Plus** (A-SUV quốc dân) và **VinFast VF 6** (B-SUV cao cấp):\n\n"
-                "| Tiêu chí | VinFast VF 5 Plus | VinFast VF 6 |\n"
-                "| :--- | :--- | :--- |\n"
-                "| **Phân khúc** | A-SUV đô thị kinh tế | B-SUV gia đình tiện nghi |\n"
-                "| **Kích thước** | 3.965 x 1.720 x 1.580 mm | 4.238 x 1.820 x 1.594 mm |\n"
-                "| **Công suất** | 134 mã lực | 174 - 201 mã lực |\n"
-                "| **Tầm hoạt động** | ~326 km (NEDC) | ~460 - 480 km (WLTP) |\n"
-                "| **Nội thất & ADAS** | Màn hình 8 inch, trang bị cơ bản | Màn hình 12.9 inch, ADAS cấp 2, ghế da cao cấp |\n"
-                "| **Mức giá tham khảo** | ~468 - 548 triệu VND | ~675 - 765 triệu VND |\n\n"
-                "💡 **Lời khuyên:** VF 5 Plus là lựa chọn vô địch về bài toán tài chính và đi làm hàng ngày trong đô thị; trong khi VF 6 mang lại sự êm ái, cách âm chuẩn châu Âu và độ an toàn vượt trội cho cả gia đình."
-            )
-        }
+        table_header = f"| Tiêu chí | **{m1['name']}** | **{m2['name']}** |\n| :--- | :--- | :--- |\n"
+        table_rows = [
+            f"| **Phân khúc** | {m1['segment']} | {m2['segment']} |",
+            f"| **Kích thước** | {m1['dims']} | {m2['dims']} |",
+            f"| **Vận hành & Động cơ** | {m1['power']} | {m2['power']} |",
+            f"| **Dung lượng Pin** | {m1['battery']} | {m2['battery']} |",
+            f"| **Tầm hoạt động** | {m1['range']} | {m2['range']} |",
+            f"| **Trang bị nổi bật** | {m1['features']} | {m2['features']} |",
+            f"| **Mức giá tham khảo** | {m1['price']} | {m2['price']} |",
+        ]
+        table_content = "\n".join(table_rows)
 
-    if has_vf8 and has_vf9:
-        return {
-            "response": (
-                "Dạ em xin so sánh 2 mẫu SUV đầu bảng của VinFast: **VF 8** (D-SUV toàn cầu) và **VF 9** (E-SUV chủ tịch full-size):\n\n"
-                "| Tiêu chí | VinFast VF 8 | VinFast VF 9 |\n"
-                "| :--- | :--- | :--- |\n"
-                "| **Phân khúc** | D-SUV 5 chỗ thể thao hạng sang | E-SUV full-size 6 hoặc 7 chỗ thương gia |\n"
-                "| **Kích thước** | 4.750 x 1.934 x 1.667 mm | 5.118 x 2.254 x 1.696 mm |\n"
-                "| **Công suất** | 349 - 402 mã lực (2 cầu AWD) | 402 mã lực (2 cầu AWD) |\n"
-                "| **Dung lượng Pin** | 87.7 kWh (Tầm xa ~471 km) | 123 kWh (Tầm xa ~626 km) |\n"
-                "| **Tiện nghi nổi bật** | Màn hình 15.6 inch, ADAS cấp 2, HUD kính lái | Ghế cơ trưởng Captain Seats, massage/sưởi/làm mát, màn hình trần |\n"
-                "| **Mức giá tham khảo** | ~1.079 - 1.259 tỷ VND | ~1.566 - 2.114 tỷ VND |\n\n"
-                "💡 **Lời khuyên:** VF 8 lý tưởng cho chủ nhân yêu thích tự cầm lái với cảm giác thể thao uy lực; còn VF 9 là tuyệt phẩm cho gia đình đông người hoặc doanh nhân cần không gian hàng ghế thương gia thượng lưu."
-            )
-        }
+        advice_text = (
+            f"💡 **Lời khuyên từ chuyên gia VinFast:**\n"
+            f"• **Chọn {m1['name']} nếu:** {m1['advice']}\n"
+            f"• **Chọn {m2['name']} nếu:** {m2['advice']}\n\n"
+            "Anh/chị có muốn em hỗ trợ đặt lịch lái thử thực tế cả 2 mẫu xe tại Showroom VinFast gần nhất không ạ?"
+        )
+
+        response_text = (
+            f"Dạ em xin gửi anh/chị bảng so sánh chi tiết giữa **{m1['name']}** và **{m2['name']}**:\n\n"
+            f"{table_header}{table_content}\n\n"
+            f"{advice_text}"
+        )
+        return {"response": response_text}
 
     try:
         llm = get_llm(temperature=0.3)

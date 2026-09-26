@@ -58,16 +58,18 @@ async def intent_node(state: AgentState) -> dict:
             "metadata": {"source": "fast_rule_handoff", "confidence": 1.0},
         }
 
-    # Fast check for budget / profile update
-    budget_keywords = ["triệu", "tỷ", "ngân sách", "trieu", "ty", "budget", "tiền", "giá"]
-    seat_keywords = ["chỗ", "người", "cho", "nguoi", "thành viên"]
-    has_budget_signal = any(k in q_lower for k in budget_keywords)
-    has_seat_signal = any(k in q_lower for k in seat_keywords)
+    # Fast check for concrete budget / seat update using extractor regex
+    from src.agents.nodes.extractor_node import _extract_budget, _extract_seats
+    extracted_budget = _extract_budget(query)
+    extracted_seats = _extract_seats(query)
 
-    if (has_budget_signal or has_seat_signal) and not any(k in q_lower for k in ["sạc", "pin", "trạm", "bảo hành"]):
+    # If the user explicitly provides a budget amount or seat requirement,
+    # it MUST be treated as profile_update so the profile is captured in State,
+    # even if keywords like 'sạc' or 'pin' are also present.
+    if extracted_budget is not None or extracted_seats is not None:
         return {
             "intent": "profile_update",
-            "metadata": {"source": "fast_rule_profile", "confidence": 1.0},
+            "metadata": {"source": "fast_rule_profile_concrete", "confidence": 1.0},
         }
 
     # Fast check for factual QA (pin, trạm sạc, sạc nhanh, lội nước...)
@@ -76,6 +78,15 @@ async def intent_node(state: AgentState) -> dict:
         return {
             "intent": "factual_qa",
             "metadata": {"source": "fast_rule_factual_qa", "confidence": 1.0},
+        }
+
+    # General budget / seat intention without concrete numbers
+    budget_keywords = ["ngân sách", "tài chính", "khoảng tiền", "bao nhiêu tiền", "tiết kiệm"]
+    seat_keywords = ["mấy chỗ", "bao nhiêu chỗ", "thành viên"]
+    if any(k in q_lower for k in budget_keywords) or any(k in q_lower for k in seat_keywords):
+        return {
+            "intent": "profile_update",
+            "metadata": {"source": "fast_rule_profile_intent", "confidence": 1.0},
         }
 
     # Try LLM classification with history
