@@ -66,4 +66,6 @@ out/
 
 # PM local scratch / notes
 NhatPM/
+scripts/create_task_list_excel.py
+Task_List*_v2.xlsx
 
