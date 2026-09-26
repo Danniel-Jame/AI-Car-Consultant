@@ -119,85 +119,6 @@ def _build_profile_context(extracted: dict | None) -> str:
     return ", ".join(parts) if parts else "Chưa có thông tin nhu cầu."
 
 
-async def respond_node(state: AgentState) -> dict:
-    """Tạo câu trả lời tự nhiên, đỉnh cao cho khách hàng.
-
-    Args:
-        state: Current agent state
-
-    Returns:
-        Dict với 'response'
-    """
-    intent = state.get("intent", "recommendation")
-    needs_clarification = state.get("needs_clarification", False)
-    clarification_question = state.get("clarification_question")
-    recommendations = state.get("recommendations")
-    conflicts = state.get("conflicts")
-    error = state.get("error")
-    guardrail_blocked = state.get("guardrail_blocked", False)
-
-    # 1. Handle guardrail block
-    if guardrail_blocked:
-        return {
-            "response": (
-                "Dạ em rất tiếc, câu hỏi của anh/chị nằm ngoài phạm vi tư vấn ô tô điện VinFast. "
-                "Em luôn sẵn sàng hỗ trợ anh/chị mọi thông tin về các dòng xe VF 3, VF 5, VF 6, VF 7, "
-                "VF 8, VF 9, chính sách pin, trạm sạc và chương trình ưu đãi mới nhất ạ!"
-            )
-        }
-
-    # 2. Handle errors
-    if error:
-        return {
-            "response": (
-                f"Dạ hệ thống vừa gặp một gián đoạn nhỏ: {error}. "
-                "Anh/chị vui lòng thử gửi lại tin nhắn hoặc cho em biết nhu cầu để em hỗ trợ ngay nhé ạ!"
-            )
-        }
-
-    # 3. Handle clarification questions
-    if needs_clarification and clarification_question:
-        q_lower = (state.get("query") or "").lower()
-        factual_answer = ""
-        if "sạc" in q_lower or "pin" in q_lower:
-            if "vf 8" in q_lower or "vf8" in q_lower:
-                factual_answer = "Dạ về thời gian sạc của **VinFast VF 8**: Xe trang bị pin 87.7 kWh, sạc siêu nhanh DC từ 10% lên 70% chỉ mất khoảng **24 - 31 phút** tại các trạm V-GREEN; hoặc sạc qua đêm tại nhà với bộ sạc AC mất khoảng 8-10 tiếng.\n\n"
-            elif "vf 5" in q_lower or "vf5" in q_lower:
-                factual_answer = "Dạ về thời gian sạc của **VinFast VF 5 Plus**: Sạc nhanh DC 10-70% chỉ mất **30 phút** tại trạm sạc V-GREEN; sạc tại nhà mất khoảng 7-8 tiếng.\n\n"
-            elif "vf 6" in q_lower or "vf6" in q_lower:
-                factual_answer = "Dạ về thời gian sạc của **VinFast VF 6**: Sạc nhanh DC 10-70% trong khoảng **25 phút**; pin LFP 59.6 kWh rất bền bỉ.\n\n"
-            elif "vf 7" in q_lower or "vf7" in q_lower:
-                factual_answer = "Dạ về thời gian sạc của **VinFast VF 7**: Sạc siêu nhanh DC 10-70% khoảng **24 phút** với trạm sạc V-GREEN 250kW.\n\n"
-            elif "vf 9" in q_lower or "vf9" in q_lower:
-                factual_answer = "Dạ về thời gian sạc của **VinFast VF 9**: Với khối pin khủng 123 kWh, xe hỗ trợ sạc siêu nhanh DC 10-70% trong khoảng **35 phút**.\n\n"
-            else:
-                factual_answer = "Dạ về hệ sinh thái sạc: VinFast có mạng lưới trạm sạc V-GREEN phủ khắp 63 tỉnh thành, sạc siêu nhanh 10-70% chỉ từ 20-30 phút, hoặc sạc tiện lợi tại nhà qua đêm.\n\n"
-
-        full_resp = f"{factual_answer}{clarification_question}" if factual_answer else clarification_question
-        return {
-            "response": full_resp
-        }
-
-    # 4. Handle comparison requests (So sánh chi tiết các mẫu xe)
-    if intent == "compare":
-        return await _handle_compare(state)
-
-    # 5. Handle factual QA (Hỏi đáp thông số, sạc pin, kỹ thuật)
-    if intent == "factual_qa":
-        return await _handle_factual_qa(state)
-
-    # 6. Handle consultant handoff (Kết nối tư vấn viên, lái thử)
-    if intent == "consultant_handoff":
-        return await _handle_consultant_handoff(state)
-
-    # 7. Handle recommendations (Gợi ý xe phù hợp)
-    if recommendations or conflicts:
-        return await _handle_recommendation(state)
-
-    # 8. Default fallback: Tư vấn tổng quan
-    return await _handle_general_consultation(state)
-
-
 VINFAST_MODEL_SPECS = {
     "vf 3": {
         "name": "VinFast VF 3",
@@ -266,6 +187,91 @@ VINFAST_MODEL_SPECS = {
         "advice": "Tuyệt phẩm thương gia đẳng cấp cho gia đình 3 thế hệ hoặc tiếp đón đối tác VIP."
     }
 }
+
+
+async def respond_node(state: AgentState) -> dict:
+    """Tạo câu trả lời tự nhiên, đỉnh cao cho khách hàng.
+
+    Args:
+        state: Current agent state
+
+    Returns:
+        Dict với 'response'
+    """
+    intent = state.get("intent", "recommendation")
+    needs_clarification = state.get("needs_clarification", False)
+    clarification_question = state.get("clarification_question")
+    recommendations = state.get("recommendations")
+    conflicts = state.get("conflicts")
+    error = state.get("error")
+    guardrail_blocked = state.get("guardrail_blocked", False)
+
+    # 1. Handle guardrail block
+    if guardrail_blocked:
+        return {
+            "response": (
+                "Dạ em rất tiếc, câu hỏi của anh/chị nằm ngoài phạm vi tư vấn ô tô điện VinFast. "
+                "Em luôn sẵn sàng hỗ trợ anh/chị mọi thông tin về các dòng xe VF 3, VF 5, VF 6, VF 7, "
+                "VF 8, VF 9, chính sách pin, trạm sạc và chương trình ưu đãi mới nhất ạ!"
+            )
+        }
+
+    # 2. Handle errors
+    if error:
+        return {
+            "response": (
+                f"Dạ hệ thống vừa gặp một gián đoạn nhỏ: {error}. "
+                "Anh/chị vui lòng thử gửi lại tin nhắn hoặc cho em biết nhu cầu để em hỗ trợ ngay nhé ạ!"
+            )
+        }
+
+    # 3. Handle clarification questions
+    if needs_clarification and clarification_question:
+        q_lower = (state.get("query") or "").lower()
+        factual_answer = ""
+        if "sạc" in q_lower or "pin" in q_lower:
+            # Dynamically derive battery/charging facts from VINFAST_MODEL_SPECS without hardcoded duplicates
+            for key, spec in VINFAST_MODEL_SPECS.items():
+                compact_key = key.replace(" ", "")
+                if key in q_lower or compact_key in q_lower:
+                    factual_answer = (
+                        f"Dạ về thông số sạc & pin của **{spec['name']}**: Xe trang bị pin {spec['battery']}, "
+                        f"tầm hoạt động {spec['range']}, {spec['features']}.\n\n"
+                    )
+                    break
+
+            if not factual_answer:
+                factual_answer = (
+                    "Dạ về hệ sinh thái sạc: VinFast có mạng lưới trạm sạc V-GREEN phủ khắp 63 tỉnh thành, "
+                    "hỗ trợ sạc siêu nhanh 10-70% chỉ từ 20-30 phút, hoặc sạc tiện lợi tại nhà qua đêm.\n\n"
+                )
+
+        full_resp = f"{factual_answer}{clarification_question}" if factual_answer else clarification_question
+        return {
+            "response": full_resp
+        }
+
+    # 4. Handle comparison requests (So sánh chi tiết các mẫu xe)
+    if intent == "compare":
+        return await _handle_compare(state)
+
+    # 5. Handle factual QA (Hỏi đáp thông số, sạc pin, kỹ thuật)
+    if intent == "factual_qa":
+        return await _handle_factual_qa(state)
+
+    # 6. Handle consultant handoff (Kết nối tư vấn viên, lái thử)
+    if intent == "consultant_handoff":
+        return await _handle_consultant_handoff(state)
+
+    # 7. Handle recommendations (Gợi ý xe phù hợp)
+    if recommendations or conflicts:
+        return await _handle_recommendation(state)
+
+    # 8. Default fallback: Tư vấn tổng quan
+    return await _handle_general_consultation(state)
+
+
+
 
 
 async def _handle_compare(state: AgentState) -> dict:

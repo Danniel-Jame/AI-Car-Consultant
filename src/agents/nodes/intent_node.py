@@ -59,9 +59,9 @@ async def intent_node(state: AgentState) -> dict:
         }
 
     # Fast check for concrete budget / seat update using extractor regex
-    from src.agents.nodes.extractor_node import _extract_budget, _extract_seats
-    extracted_budget = _extract_budget(query)
-    extracted_seats = _extract_seats(query)
+    from src.agents.parser import extract_budget, extract_seats
+    extracted_budget = extract_budget(query)
+    extracted_seats = extract_seats(query)
 
     # If the user explicitly provides a budget amount or seat requirement,
     # it MUST be treated as profile_update so the profile is captured in State,
