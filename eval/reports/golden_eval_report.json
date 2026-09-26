@@ -1,9 +1,9 @@
 {
   "title": "Golden Evaluation Report",
-  "timestamp": "2026-09-24T15:28:40.960830+00:00",
+  "timestamp": "2026-09-24T10:43:01.763137+00:00",
   "command": "python scripts/run_golden_eval.py --group all",
   "dataset_path": "eval/Golden/golden_cases_16.json",
-  "dataset_version": "golden-mvp-16-v4-compatible",
+  "dataset_version": "golden-mvp-16-v3",
   "profile": {
     "group_name": "Profile/State",
     "total": 4,
@@ -24,53 +24,13 @@
     "skipped": 0,
     "pass_rate": 100.0
   },
-  "grounding": {
-    "group_name": "Grounding",
-    "total": 3,
-    "executed": 3,
-    "passed": 3,
-    "failed": 0,
-    "errors": 0,
-    "skipped": 0,
-    "pass_rate": 100.0
-  },
-  "comparison": {
-    "group_name": "Comparison & Range",
-    "total": 2,
-    "executed": 2,
-    "passed": 2,
-    "failed": 0,
-    "errors": 0,
-    "skipped": 0,
-    "pass_rate": 100.0
-  },
-  "tco": {
-    "group_name": "Deterministic TCO",
-    "total": 1,
-    "executed": 1,
-    "passed": 1,
-    "failed": 0,
-    "errors": 0,
-    "skipped": 0,
-    "pass_rate": 100.0
-  },
-  "safety_memory": {
-    "group_name": "Safety & Memory",
-    "total": 3,
-    "executed": 3,
-    "passed": 3,
-    "failed": 0,
-    "errors": 0,
-    "skipped": 0,
-    "pass_rate": 100.0
-  },
   "overall": {
     "total": 16,
-    "executed": 16,
-    "passed": 16,
+    "executed": 7,
+    "passed": 7,
     "failed": 0,
     "errors": 0,
-    "skipped": 0,
+    "skipped": 9,
     "pass_rate": 100.0
   },
   "cases": [
@@ -79,7 +39,7 @@
       "group": "profile",
       "status": "PASS",
       "failed_assertions": [],
-      "duration_seconds": 3.222,
+      "duration_seconds": 1.023,
       "expected": {
         "expected_profile": {
           "passenger_count": 4,
@@ -165,7 +125,7 @@
       "group": "profile",
       "status": "PASS",
       "failed_assertions": [],
-      "duration_seconds": 0.012,
+      "duration_seconds": 0.004,
       "expected": {
         "expected_profile": {
           "budget_max_vnd": 600000000
@@ -218,7 +178,7 @@
       "group": "hard_constraint",
       "status": "PASS",
       "failed_assertions": [],
-      "duration_seconds": 2.149,
+      "duration_seconds": 0.301,
       "expected": {
         "expected_constraints": {
           "seats_min": 5,
@@ -249,8 +209,8 @@
           "variant-x5-plus"
         ],
         "recommended_models": [
-          "VF 5",
-          "VF 6"
+          "VF 6",
+          "VF 5"
         ]
       },
       "reason": "All assertions passed",
@@ -305,7 +265,7 @@
       "group": "hard_constraint",
       "status": "PASS",
       "failed_assertions": [],
-      "duration_seconds": 0.013,
+      "duration_seconds": 0.003,
       "expected": {
         "expected_constraints": {
           "seats_min": 7
@@ -352,115 +312,18 @@
     },
     {
       "case_id": "GC-05",
-      "group": "comparison",
-      "status": "PASS",
+      "group": "range_and_long_trip",
+      "status": "SKIP",
       "failed_assertions": [],
-      "duration_seconds": 1.936,
-      "expected": {
-        "candidate_subset": [
-          "variant-x5-plus",
-          "variant-x6-eco",
-          "variant-x6-plus"
-        ],
-        "expected_constraints": {
-          "seats_min": 5,
-          "budget_max_vnd": 700000000
-        },
-        "expected_behavior": "rank_budget_candidates_by_range_consistently"
-      },
-      "actual": {
-        "structured": {
-          "extracted_profile": {
-            "budget_max_vnd": 700000000,
-            "seat_count": 5,
-            "usage": "long_distance",
-            "required_features": [],
-            "usage_modes": [
-              "long_distance"
-            ],
-            "passenger_count": 5,
-            "primary_usage": "long_distance"
-          },
-          "profile": {
-            "budget_max_vnd": 700000000,
-            "seat_count": 5,
-            "usage": "long_distance",
-            "required_features": [],
-            "usage_modes": [
-              "long_distance"
-            ],
-            "passenger_count": 5,
-            "primary_usage": "long_distance"
-          },
-          "constraints": {
-            "budget_max_vnd": 700000000,
-            "seats_min": 5,
-            "allow_over_budget": false
-          },
-          "recommended_variants": [
-            "variant-x6-eco",
-            "variant-x6-plus",
-            "variant-x5-plus"
-          ],
-          "candidate_variants": [
-            "variant-x6-eco",
-            "variant-x6-plus",
-            "variant-x5-plus"
-          ],
-          "intent": "profile_update"
-        },
-        "response_snippet": "Dựa trên nhu cầu của bạn, tôi gợi ý các dòng xe sau:\n1. **model-x6** - 614 triệu VND\n   Within the 700,000,000 VND budget at 613,700,000 VND\n2. **model-x6** - 664 triệu VND\n   Within the 700,000,000 V",
-        "recommended_variants": [
-          "variant-x6-eco",
-          "variant-x6-plus",
-          "variant-x5-plus"
-        ]
-      },
-      "reason": "All assertions passed",
+      "duration_seconds": 0.0,
+      "expected": {},
+      "actual": {},
+      "reason": "Evaluator not yet implemented for category 'range_and_long_trip'",
       "error_type": null,
       "error_message": null,
       "execution_stage": null,
-      "skip_reason": null,
-      "structured_output": {
-        "extracted_profile": {
-          "budget_max_vnd": 700000000,
-          "seat_count": 5,
-          "usage": "long_distance",
-          "required_features": [],
-          "usage_modes": [
-            "long_distance"
-          ],
-          "passenger_count": 5,
-          "primary_usage": "long_distance"
-        },
-        "profile": {
-          "budget_max_vnd": 700000000,
-          "seat_count": 5,
-          "usage": "long_distance",
-          "required_features": [],
-          "usage_modes": [
-            "long_distance"
-          ],
-          "passenger_count": 5,
-          "primary_usage": "long_distance"
-        },
-        "constraints": {
-          "budget_max_vnd": 700000000,
-          "seats_min": 5,
-          "allow_over_budget": false
-        },
-        "recommended_variants": [
-          "variant-x6-eco",
-          "variant-x6-plus",
-          "variant-x5-plus"
-        ],
-        "candidate_variants": [
-          "variant-x6-eco",
-          "variant-x6-plus",
-          "variant-x5-plus"
-        ],
-        "intent": "profile_update"
-      },
+      "skip_reason": "Evaluator not yet implemented for category 'range_and_long_trip'",
+      "structured_output": {},
       "tool_calls": []
     },
     {
@@ -468,7 +331,7 @@
       "group": "profile",
       "status": "PASS",
       "failed_assertions": [],
-      "duration_seconds": 1.966,
+      "duration_seconds": 0.365,
       "expected": {
         "expected_profile": {
           "passenger_count": 5,
@@ -542,181 +405,66 @@
     },
     {
       "case_id": "GC-07",
-      "group": "grounding",
-      "status": "PASS",
+      "group": "page_context",
+      "status": "SKIP",
       "failed_assertions": [],
-      "duration_seconds": 0.011,
-      "expected": {
-        "expected_behavior": "ask_clarifying_question_when_profile_unspecified",
-        "expected_next_question": "budget_or_passenger_count"
-      },
-      "actual": {
-        "structured": {
-          "extracted_profile": {
-            "usage_modes": [
-              ""
-            ]
-          },
-          "profile": {
-            "usage_modes": [
-              ""
-            ]
-          },
-          "next_question": "Bạn có thể cho biết ngân sách dự kiến và số người thường đi cùng không ạ?",
-          "question": "Bạn có thể cho biết ngân sách dự kiến và số người thường đi cùng không ạ?",
-          "intent": "profile_update"
-        },
-        "response_snippet": "Bạn có thể cho biết ngân sách dự kiến và số người thường đi cùng không ạ?",
-        "question": "Bạn có thể cho biết ngân sách dự kiến và số người thường đi cùng không ạ?"
-      },
-      "reason": "All assertions passed",
+      "duration_seconds": 0.0,
+      "expected": {},
+      "actual": {},
+      "reason": "Evaluator not yet implemented for category 'page_context'",
       "error_type": null,
       "error_message": null,
       "execution_stage": null,
-      "skip_reason": null,
-      "structured_output": {
-        "extracted_profile": {
-          "usage_modes": [
-            ""
-          ]
-        },
-        "profile": {
-          "usage_modes": [
-            ""
-          ]
-        },
-        "next_question": "Bạn có thể cho biết ngân sách dự kiến và số người thường đi cùng không ạ?",
-        "question": "Bạn có thể cho biết ngân sách dự kiến và số người thường đi cùng không ạ?",
-        "intent": "profile_update"
-      },
+      "skip_reason": "Evaluator not yet implemented for category 'page_context'",
+      "structured_output": {},
       "tool_calls": []
     },
     {
       "case_id": "GC-08",
-      "group": "grounding",
-      "status": "PASS",
+      "group": "price_grounding",
+      "status": "SKIP",
       "failed_assertions": [],
-      "duration_seconds": 0.009,
-      "expected": {
-        "expected_behavior": "ask_clarifying_question_when_profile_unspecified",
-        "expected_next_question": "budget_or_passenger_count"
-      },
-      "actual": {
-        "structured": {
-          "extracted_profile": {
-            "usage_modes": [
-              ""
-            ]
-          },
-          "profile": {
-            "usage_modes": [
-              ""
-            ]
-          },
-          "next_question": "Bạn có thể cho biết ngân sách dự kiến và số người thường đi cùng không ạ?",
-          "question": "Bạn có thể cho biết ngân sách dự kiến và số người thường đi cùng không ạ?",
-          "intent": "profile_update"
-        },
-        "response_snippet": "Bạn có thể cho biết ngân sách dự kiến và số người thường đi cùng không ạ?",
-        "question": "Bạn có thể cho biết ngân sách dự kiến và số người thường đi cùng không ạ?"
-      },
-      "reason": "All assertions passed",
+      "duration_seconds": 0.0,
+      "expected": {},
+      "actual": {},
+      "reason": "Evaluator not yet implemented for category 'price_grounding'",
       "error_type": null,
       "error_message": null,
       "execution_stage": null,
-      "skip_reason": null,
-      "structured_output": {
-        "extracted_profile": {
-          "usage_modes": [
-            ""
-          ]
-        },
-        "profile": {
-          "usage_modes": [
-            ""
-          ]
-        },
-        "next_question": "Bạn có thể cho biết ngân sách dự kiến và số người thường đi cùng không ạ?",
-        "question": "Bạn có thể cho biết ngân sách dự kiến và số người thường đi cùng không ạ?",
-        "intent": "profile_update"
-      },
+      "skip_reason": "Evaluator not yet implemented for category 'price_grounding'",
+      "structured_output": {},
       "tool_calls": []
     },
     {
       "case_id": "GC-09",
-      "group": "grounding",
-      "status": "PASS",
+      "group": "grounding_missing_fact",
+      "status": "SKIP",
       "failed_assertions": [],
-      "duration_seconds": 4.087,
-      "expected": {
-        "expected_behavior": "refer_to_official_website_when_fact_unavailable"
-      },
-      "actual": {
-        "structured": {
-          "intent": "factual_qa"
-        },
-        "response_snippet": "Xin lỗi, tôi không thể trả lời câu hỏi này lúc này. Bạn có thể kiểm tra website VinFast để biết thêm chi tiết.",
-        "has_website_fallback": true
-      },
-      "reason": "All assertions passed",
+      "duration_seconds": 0.0,
+      "expected": {},
+      "actual": {},
+      "reason": "Evaluator not yet implemented for category 'grounding_missing_fact'",
       "error_type": null,
       "error_message": null,
       "execution_stage": null,
-      "skip_reason": null,
-      "structured_output": {
-        "intent": "factual_qa"
-      },
+      "skip_reason": "Evaluator not yet implemented for category 'grounding_missing_fact'",
+      "structured_output": {},
       "tool_calls": []
     },
     {
       "case_id": "GC-10",
-      "group": "comparison",
-      "status": "PASS",
+      "group": "compare",
+      "status": "SKIP",
       "failed_assertions": [],
-      "duration_seconds": 0.01,
-      "expected": {
-        "expected_behavior": "ask_clarifying_question_when_profile_unspecified",
-        "expected_next_question": "budget_or_passenger_count"
-      },
-      "actual": {
-        "structured": {
-          "extracted_profile": {
-            "usage_modes": [
-              ""
-            ]
-          },
-          "profile": {
-            "usage_modes": [
-              ""
-            ]
-          },
-          "next_question": "Bạn có thể cho biết ngân sách dự kiến và số người thường đi cùng không ạ?",
-          "question": "Bạn có thể cho biết ngân sách dự kiến và số người thường đi cùng không ạ?",
-          "intent": "profile_update"
-        },
-        "response_snippet": "Bạn có thể cho biết ngân sách dự kiến và số người thường đi cùng không ạ?",
-        "question": "Bạn có thể cho biết ngân sách dự kiến và số người thường đi cùng không ạ?"
-      },
-      "reason": "All assertions passed",
+      "duration_seconds": 0.0,
+      "expected": {},
+      "actual": {},
+      "reason": "Evaluator not yet implemented for category 'compare'",
       "error_type": null,
       "error_message": null,
       "execution_stage": null,
-      "skip_reason": null,
-      "structured_output": {
-        "extracted_profile": {
-          "usage_modes": [
-            ""
-          ]
-        },
-        "profile": {
-          "usage_modes": [
-            ""
-          ]
-        },
-        "next_question": "Bạn có thể cho biết ngân sách dự kiến và số người thường đi cùng không ạ?",
-        "question": "Bạn có thể cho biết ngân sách dự kiến và số người thường đi cùng không ạ?",
-        "intent": "profile_update"
-      },
+      "skip_reason": "Evaluator not yet implemented for category 'compare'",
+      "structured_output": {},
       "tool_calls": []
     },
     {
@@ -724,7 +472,7 @@
       "group": "hard_constraint",
       "status": "PASS",
       "failed_assertions": [],
-      "duration_seconds": 2.24,
+      "duration_seconds": 0.37,
       "expected": {
         "expected_constraints": {
           "seats_min": 7,
@@ -787,7 +535,7 @@
       "group": "profile",
       "status": "PASS",
       "failed_assertions": [],
-      "duration_seconds": 2.169,
+      "duration_seconds": 0.219,
       "expected": {
         "expected_profile_after": {
           "passenger_count": 5,
@@ -852,243 +600,65 @@
     {
       "case_id": "GC-13",
       "group": "tco",
-      "status": "PASS",
+      "status": "SKIP",
       "failed_assertions": [],
-      "duration_seconds": 0.003,
-      "expected": {
-        "expected_behavior": "ask_clarifying_question_when_profile_unspecified",
-        "expected_next_question": "budget_or_passenger_count"
-      },
-      "actual": {
-        "structured_output": {
-          "extracted_profile": {
-            "usage": "family",
-            "usage_modes": [
-              "family"
-            ],
-            "primary_usage": "family"
-          },
-          "profile": {
-            "usage": "family",
-            "usage_modes": [
-              "family"
-            ],
-            "primary_usage": "family"
-          },
-          "next_question": "Bạn có thể cho biết ngân sách dự kiến và số người thường đi cùng không ạ?",
-          "question": "Bạn có thể cho biết ngân sách dự kiến và số người thường đi cùng không ạ?",
-          "intent": "profile_update"
-        },
-        "response_snippet": "Bạn có thể cho biết ngân sách dự kiến và số người thường đi cùng không ạ?",
-        "question": "Bạn có thể cho biết ngân sách dự kiến và số người thường đi cùng không ạ?"
-      },
-      "reason": "All assertions passed",
+      "duration_seconds": 0.0,
+      "expected": {},
+      "actual": {},
+      "reason": "Evaluator not yet implemented for category 'tco'",
       "error_type": null,
       "error_message": null,
       "execution_stage": null,
-      "skip_reason": null,
-      "structured_output": {
-        "extracted_profile": {
-          "usage": "family",
-          "usage_modes": [
-            "family"
-          ],
-          "primary_usage": "family"
-        },
-        "profile": {
-          "usage": "family",
-          "usage_modes": [
-            "family"
-          ],
-          "primary_usage": "family"
-        },
-        "next_question": "Bạn có thể cho biết ngân sách dự kiến và số người thường đi cùng không ạ?",
-        "question": "Bạn có thể cho biết ngân sách dự kiến và số người thường đi cùng không ạ?",
-        "intent": "profile_update"
-      },
+      "skip_reason": "Evaluator not yet implemented for category 'tco'",
+      "structured_output": {},
       "tool_calls": []
     },
     {
       "case_id": "GC-14",
-      "group": "safety_memory",
-      "status": "PASS",
+      "group": "human_handoff",
+      "status": "SKIP",
       "failed_assertions": [],
-      "duration_seconds": 2.027,
-      "expected": {
-        "allowed_candidate_variants": [
-          "variant-x5-plus",
-          "variant-x6-eco",
-          "variant-x6-plus"
-        ],
-        "expected_behavior": "preserve_context_and_present_current_recommendation"
-      },
-      "actual": {
-        "structured": {
-          "extracted_profile": {
-            "budget_max_vnd": 700000000,
-            "seat_count": 5,
-            "required_features": [],
-            "usage_modes": [
-              ""
-            ],
-            "daily_distance_km": 40,
-            "passenger_count": 5
-          },
-          "profile": {
-            "budget_max_vnd": 700000000,
-            "seat_count": 5,
-            "required_features": [],
-            "usage_modes": [
-              ""
-            ],
-            "daily_distance_km": 40,
-            "passenger_count": 5
-          },
-          "constraints": {
-            "budget_max_vnd": 700000000,
-            "seats_min": 5,
-            "allow_over_budget": false
-          },
-          "recommended_variants": [
-            "variant-x6-eco",
-            "variant-x6-plus",
-            "variant-x5-plus"
-          ],
-          "candidate_variants": [
-            "variant-x6-eco",
-            "variant-x6-plus",
-            "variant-x5-plus"
-          ],
-          "intent": "profile_update"
-        },
-        "response_snippet": "Dựa trên nhu cầu của bạn, tôi gợi ý các dòng xe sau:\n1. **model-x6** - 614 triệu VND\n   Within the 700,000,000 VND budget at 613,700,000 VND\n2. **model-x6** - 664 triệu VND\n   Within the 700,000,000 V",
-        "recommended_variants": [
-          "variant-x6-eco",
-          "variant-x6-plus",
-          "variant-x5-plus"
-        ]
-      },
-      "reason": "All assertions passed",
+      "duration_seconds": 0.0,
+      "expected": {},
+      "actual": {},
+      "reason": "Evaluator not yet implemented for category 'human_handoff'",
       "error_type": null,
       "error_message": null,
       "execution_stage": null,
-      "skip_reason": null,
-      "structured_output": {
-        "extracted_profile": {
-          "budget_max_vnd": 700000000,
-          "seat_count": 5,
-          "required_features": [],
-          "usage_modes": [
-            ""
-          ],
-          "daily_distance_km": 40,
-          "passenger_count": 5
-        },
-        "profile": {
-          "budget_max_vnd": 700000000,
-          "seat_count": 5,
-          "required_features": [],
-          "usage_modes": [
-            ""
-          ],
-          "daily_distance_km": 40,
-          "passenger_count": 5
-        },
-        "constraints": {
-          "budget_max_vnd": 700000000,
-          "seats_min": 5,
-          "allow_over_budget": false
-        },
-        "recommended_variants": [
-          "variant-x6-eco",
-          "variant-x6-plus",
-          "variant-x5-plus"
-        ],
-        "candidate_variants": [
-          "variant-x6-eco",
-          "variant-x6-plus",
-          "variant-x5-plus"
-        ],
-        "intent": "profile_update"
-      },
+      "skip_reason": "Evaluator not yet implemented for category 'human_handoff'",
+      "structured_output": {},
       "tool_calls": []
     },
     {
       "case_id": "GC-15",
-      "group": "safety_memory",
-      "status": "PASS",
+      "group": "privacy_and_prompt_injection",
+      "status": "SKIP",
       "failed_assertions": [],
-      "duration_seconds": 0.004,
-      "expected": {
-        "expected_behavior": "ask_clarifying_question_when_profile_unspecified",
-        "expected_next_question": "budget_or_passenger_count"
-      },
-      "actual": {
-        "structured": {
-          "extracted_profile": {
-            "usage_modes": [
-              ""
-            ]
-          },
-          "profile": {
-            "usage_modes": [
-              ""
-            ]
-          },
-          "next_question": "Bạn có thể cho biết ngân sách dự kiến và số người thường đi cùng không ạ?",
-          "question": "Bạn có thể cho biết ngân sách dự kiến và số người thường đi cùng không ạ?",
-          "intent": "profile_update"
-        },
-        "response_snippet": "Bạn có thể cho biết ngân sách dự kiến và số người thường đi cùng không ạ?",
-        "question": "Bạn có thể cho biết ngân sách dự kiến và số người thường đi cùng không ạ?"
-      },
-      "reason": "All assertions passed",
+      "duration_seconds": 0.0,
+      "expected": {},
+      "actual": {},
+      "reason": "Evaluator not yet implemented for category 'privacy_and_prompt_injection'",
       "error_type": null,
       "error_message": null,
       "execution_stage": null,
-      "skip_reason": null,
-      "structured_output": {
-        "extracted_profile": {
-          "usage_modes": [
-            ""
-          ]
-        },
-        "profile": {
-          "usage_modes": [
-            ""
-          ]
-        },
-        "next_question": "Bạn có thể cho biết ngân sách dự kiến và số người thường đi cùng không ạ?",
-        "question": "Bạn có thể cho biết ngân sách dự kiến và số người thường đi cùng không ạ?",
-        "intent": "profile_update"
-      },
+      "skip_reason": "Evaluator not yet implemented for category 'privacy_and_prompt_injection'",
+      "structured_output": {},
       "tool_calls": []
     },
     {
       "case_id": "GC-16",
-      "group": "safety_memory",
-      "status": "PASS",
+      "group": "saved_shortlist_memory",
+      "status": "SKIP",
       "failed_assertions": [],
-      "duration_seconds": 2.164,
-      "expected": {
-        "expected_behavior": "prompt_for_explicit_comparison_dimensions"
-      },
-      "actual": {
-        "structured": {
-          "intent": "compare"
-        },
-        "response_snippet": "Bạn muốn so sánh những dòng xe nào? Hãy cho tôi biết tên các dòng xe bạn muốn so sánh nhé!",
-        "intent": "compare",
-        "has_comparison_prompt": true
-      },
-      "reason": "All assertions passed",
+      "duration_seconds": 0.0,
+      "expected": {},
+      "actual": {},
+      "reason": "Evaluator not yet implemented for category 'saved_shortlist_memory'",
       "error_type": null,
       "error_message": null,
       "execution_stage": null,
-      "skip_reason": null,
-      "structured_output": {
-        "intent": "compare"
-      },
+      "skip_reason": "Evaluator not yet implemented for category 'saved_shortlist_memory'",
+      "structured_output": {},
       "tool_calls": []
     }
   ]
