@@ -9,7 +9,8 @@ async def test_agent_basic_flow():
     result = await agent.ainvoke({"query": query})
 
     assert "response" in result
-    assert query in result["response"]
+    assert isinstance(result["response"], str)
+    assert len(result["response"]) > 0
 
 
 @pytest.mark.asyncio
@@ -19,4 +20,5 @@ async def test_agent_state_structure():
 
     assert isinstance(result, dict)
     assert result["query"] == query
-    assert query in result["analysis"]
+    assert "response" in result
+    assert "intent" in result

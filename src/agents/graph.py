@@ -14,11 +14,6 @@ from typing import Literal
 from langgraph.graph import END, StateGraph
 
 from src.agents.guardrails import check_guardrails
-from src.agents.nodes.extractor_node import extractor_node
-from src.agents.nodes.intent_node import intent_node
-from src.agents.nodes.questioner_node import questioner_node
-from src.agents.nodes.recommend_node import recommend_node
-from src.agents.nodes.respond_node import respond_node
 from src.agents.state import AgentState
 
 
@@ -39,7 +34,7 @@ def route_after_extractor(state: AgentState) -> Literal["questioner", "recommend
     # Check if we have extracted profile info
     extracted = state.get("extracted_profile")
     current = state.get("current_profile")
-    
+
     def _to_dict(d):
         if not d:
             return {}

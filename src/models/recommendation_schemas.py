@@ -20,8 +20,10 @@ FeatureCode = Annotated[str, StringConstraints(strip_whitespace=True, min_length
 class CustomerProfile(BaseModel):
     budget_max_vnd: int | None = Field(default=None, gt=0)
     seat_count: int | None = Field(default=None, gt=0)
+    daily_distance_km: float | None = Field(default=None, gt=0)
     required_features: list[FeatureCode] = Field(default_factory=list)
     usage: UsageType | None = None
+    usage_modes: list[UsageType] | None = None
 
     @model_validator(mode="after")
     def require_unique_features(self):

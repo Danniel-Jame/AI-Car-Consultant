@@ -1,14 +1,8 @@
 """Profile extractor node - bóc tách thông tin nhu cầu từ câu hỏi user."""
 
-import json
 import re
-from typing import Any
-
-from langchain_core.messages import HumanMessage, SystemMessage
-from langchain_openai import ChatOpenAI
 
 from src.agents.state import AgentState, ExtractedProfile
-from src.config import get_settings
 from src.models.recommendation_schemas import UsageType
 
 
@@ -195,7 +189,7 @@ def _rule_based_extraction(query: str) -> ExtractedProfile:
         "budget_max_vnd": budget,
         "seat_count": seats,
         "usage": usage,
-        "usage_modes": usage_modes if usage_modes else ([usage.value if usage else ""]),
+        "usage_modes": usage_modes,
         "daily_distance_km": distance,
         "range_min_km": range_min,
         "required_features": [],

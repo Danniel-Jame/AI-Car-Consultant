@@ -1,27 +1,32 @@
 /**
- * Catalog Page
- * Displays all vehicles with filtering capabilities
+ * Catalog Page - Premium Vehicle Browser
+ * Displays VinFast vehicles with smart filtering and AI recommendations
  */
 
 import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useAppStore } from '../store/useAppStore';
 import { ProfileCard } from '../components/ProfileCard';
-import { fetchCatalog, fetchFilteredCatalog, formatPrice, formatRange } from '../services/catalogApi';
-import type { Vehicle, CatalogFilters } from '../services/catalogApi';
+import { fetchCatalog, fetchFilteredCatalog, formatPrice, formatRange, type Vehicle } from '../services/catalogApi';
+import type { CatalogFilters } from '../services/catalogApi';
+import './Catalog.css';
 
 export const Catalog: React.FC = () => {
-  const { toggleAiDrawer, updateUiContext } = useAppStore();
+  const { toggleAiDrawer, updateUiContext, setStage } = useAppStore();
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [filters, setFilters] = useState<CatalogFilters>({});
   const [showFilters, setShowFilters] = useState(false);
+  const [compareMode, setCompareMode] = useState(false);
+  const [selectedForCompare, setSelectedForCompare] = useState<string[]>([]);
+  const navigate = useNavigate();
 
   // Update UI context when on catalog page
   useEffect(() => {
     updateUiContext({ page: 'catalog', vehicleId: null, variantId: null });
-  }, [updateUiContext]);
+    setStage('explore');
+  }, [updateUiContext, setStage]);
 
   // Fetch catalog data
   useEffect(() => {
@@ -37,7 +42,6 @@ export const Catalog: React.FC = () => {
       } catch (err) {
         console.error('Failed to load catalog:', err);
         setError('Không thể tải danh sách xe. Vui lòng thử lại.');
-        // Fallback to empty list
         setVehicles([]);
       } finally {
         setLoading(false);
@@ -55,18 +59,36 @@ export const Catalog: React.FC = () => {
     setFilters({});
   };
 
-  const handleRecommend = () => {
-    toggleAiDrawer(true);
+  const toggleCompareMode = () => {
+    setCompareMode(!compareMode);
+    setSelectedForCompare([]);
   };
+
+  const toggleVehicleForCompare = (vehicleId: string) => {
+    if (selectedForCompare.includes(vehicleId)) {
+      setSelectedForCompare(prev => prev.filter(id => id !== vehicleId));
+    } else if (selectedForCompare.length < 3) {
+      setSelectedForCompare(prev => [...prev, vehicleId]);
+    }
+  };
+
+  const goToCompare = () => {
+    if (selectedForCompare.length >= 2) {
+      navigate(`/compare?ids=${selectedForCompare.join(',')}`);
+    }
+  };
+
+  const activeFilterCount = Object.keys(filters).filter(
+    k => filters[k as keyof CatalogFilters] !== undefined
+  ).length;
 
   if (loading) {
     return (
-      <div className="p-8 max-w-5xl mx-auto">
-        <div className="breadcrumbs">Trang chủ › Danh mục xe</div>
-        <h1 className="text-2xl font-bold">Danh sách xe</h1>
-        <div className="loading-state">
-          <div className="spinner"></div>
-          <p>Đang tải danh sách xe...</p>
+      <div className="catalog-page">
+        <div className="catalog-loading">
+          <div className="loading-spinner"></div>
+          <h2>Đang tải danh sách xe...</h2>
+          <p>Vui lòng chờ trong giây lát</p>
         </div>
       </div>
     );
@@ -74,12 +96,12 @@ export const Catalog: React.FC = () => {
 
   if (error) {
     return (
-      <div className="p-8 max-w-5xl mx-auto">
-        <div className="breadcrumbs">Trang chủ › Danh mục xe</div>
-        <h1 className="text-2xl font-bold">Danh sách xe</h1>
-        <div className="error-state">
+      <div className="catalog-page">
+        <div className="catalog-error">
+          <div className="error-icon">⚠️</div>
+          <h2>Đã xảy ra lỗi</h2>
           <p>{error}</p>
-          <button className="btn outline" onClick={() => setFilters({})}>
+          <button className="btn primary" onClick={() => setFilters({})}>
             Thử lại
           </button>
         </div>
@@ -88,33 +110,78 @@ export const Catalog: React.FC = () => {
   }
 
   return (
-    <div className="catalog-page p-8 max-w-6xl mx-auto">
-      {/* Breadcrumbs */}
-      <div className="breadcrumbs">
-        <Link to="/">Trang chủ</Link> › <span>Danh mục xe</span>
-      </div>
+    <div className="catalog-page">
+      {/* Header */}
+      <header className="catalog-header">
+        <div className="breadcrumbs">
+          <Link to="/">Trang chủ</Link> › <span>Danh mục xe</span>
+        </div>
+        
+        <div className="header-row">
+          <div className="header-title">
+            <h1>Danh sách xe VinFast</h1>
+            <p>{vehicles.length} dòng xe điện</p>
+          </div>
+          
+          <div className="header-actions">
+            <button 
+              className={`btn ${compareMode ? 'primary' : 'outline'}`}
+              onClick={toggleCompareMode}
+            >
+              <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+                <path d="M9 1v16M1 9h16M4 4l10 10M14 4L4 14" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
+              </svg>
+              {compareMode ? 'Hủy so sánh' : 'So sánh'}
+            </button>
+            
+            <button
+              className="btn outline"
+              onClick={() => setShowFilters(!showFilters)}
+            >
+              <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+                <path d="M2 5h14M4 9h10M6 13h6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
+              </svg>
+              Bộ lọc
+              {activeFilterCount > 0 && (
+                <span className="filter-count">{activeFilterCount}</span>
+              )}
+            </button>
+            
+            <button className="btn blue" onClick={() => toggleAiDrawer(true)}>
+              <span className="ai-icon">✦</span>
+              AI tư vấn
+            </button>
+          </div>
+        </div>
+      </header>
 
-      {/* Page Header */}
-      <div className="catalog-header">
-        <div>
-          <h1 className="text-2xl font-bold">Danh sách xe VinFast</h1>
-          <p className="muted">{vehicles.length} dòng xe</p>
-        </div>
-        <div className="catalog-actions">
-          <button
-            className="btn outline"
-            onClick={() => setShowFilters(!showFilters)}
+      {/* Compare Bar */}
+      {compareMode && (
+        <div className="compare-bar">
+          <div className="compare-info">
+            <span className="compare-label">Chế độ so sánh</span>
+            <span className="compare-hint">Chọn 2-3 xe để so sánh</span>
+          </div>
+          <div className="compare-selected">
+            {selectedForCompare.map(id => {
+              const v = vehicles.find(v => v.id === id);
+              return (
+                <div key={id} className="selected-chip">
+                  <span>{v?.name || id}</span>
+                  <button onClick={() => toggleVehicleForCompare(id)}>×</button>
+                </div>
+              );
+            })}
+          </div>
+          <button 
+            className="btn primary"
+            disabled={selectedForCompare.length < 2}
+            onClick={goToCompare}
           >
-            {showFilters ? 'Ẩn bộ lọc' : 'Bộ lọc'}
-            {Object.keys(filters).length > 0 && (
-              <span className="filter-badge">{Object.keys(filters).length}</span>
-            )}
-          </button>
-          <button className="btn blue" onClick={() => toggleAiDrawer(true)}>
-            ✦ Nhờ AI lọc giúp
+            So sánh ({selectedForCompare.length})
           </button>
         </div>
-      </div>
+      )}
 
       {/* Filter Panel */}
       {showFilters && (
@@ -123,7 +190,7 @@ export const Catalog: React.FC = () => {
             <div className="filter-group">
               <label>Ngân sách tối đa</label>
               <select
-                value={filters.maxPrice || ''}
+                value={filters.maxPrice ? filters.maxPrice.toString() : ''}
                 onChange={(e) => handleFilterChange({
                   maxPrice: e.target.value ? parseInt(e.target.value) : undefined
                 })}
@@ -140,7 +207,7 @@ export const Catalog: React.FC = () => {
             <div className="filter-group">
               <label>Số chỗ tối thiểu</label>
               <select
-                value={filters.minSeats || ''}
+                value={filters.minSeats ? filters.minSeats.toString() : ''}
                 onChange={(e) => handleFilterChange({
                   minSeats: e.target.value ? parseInt(e.target.value) : undefined
                 })}
@@ -169,83 +236,130 @@ export const Catalog: React.FC = () => {
             </div>
           </div>
 
-          {Object.keys(filters).length > 0 && (
-            <button className="btn-link" onClick={clearFilters}>
-              Xóa bộ lọc
+          {activeFilterCount > 0 && (
+            <button className="btn-link clear-filters" onClick={clearFilters}>
+              Xóa tất cả bộ lọc
             </button>
           )}
         </div>
       )}
 
       {/* Vehicle Grid */}
-      <div className="catalog-grid">
-        {vehicles.length === 0 ? (
-          <div className="empty-state">
-            <p>Không có xe nào phù hợp với bộ lọc.</p>
-            <button className="btn outline" onClick={clearFilters}>
-              Xóa bộ lọc
-            </button>
-          </div>
-        ) : (
-          vehicles.map(vehicle => (
-            <VehicleCard key={vehicle.id} vehicle={vehicle} />
-          ))
-        )}
-      </div>
+      {vehicles.length === 0 ? (
+        <div className="catalog-empty">
+          <div className="empty-icon">🔍</div>
+          <h3>Không có xe phù hợp</h3>
+          <p>Thử điều chỉnh bộ lọc hoặc hỏi AI để được hỗ trợ</p>
+          <button className="btn outline" onClick={clearFilters}>
+            Xóa bộ lọc
+          </button>
+        </div>
+      ) : (
+        <div className="catalog-grid">
+          {vehicles.map(vehicle => (
+            <VehicleCard 
+              key={vehicle.id} 
+              vehicle={vehicle}
+              compareMode={compareMode}
+              isSelected={selectedForCompare.includes(vehicle.id)}
+              onToggleCompare={() => toggleVehicleForCompare(vehicle.id)}
+            />
+          ))}
+        </div>
+      )}
 
-      {/* Profile Sidebar (for recommendation) */}
+      {/* Profile Sidebar */}
       <div className="catalog-sidebar">
-        <ProfileCard onRecommend={handleRecommend} />
+        <ProfileCard onRecommend={() => toggleAiDrawer(true)} />
       </div>
 
       {/* Back Link */}
-      <div className="mt-8">
-        <Link to="/" className="text-blue-500 underline">
-          ← Về trang chủ
-        </Link>
+      <div className="catalog-back">
+        <Link to="/" className="btn-link">← Về trang chủ</Link>
       </div>
     </div>
   );
 };
 
 // Vehicle Card Component
-const VehicleCard: React.FC<{ vehicle: Vehicle }> = ({ vehicle }) => {
+interface VehicleCardProps {
+  vehicle: Vehicle;
+  compareMode: boolean;
+  isSelected: boolean;
+  onToggleCompare: () => void;
+}
+
+const VehicleCard: React.FC<VehicleCardProps> = ({ 
+  vehicle, 
+  compareMode, 
+  isSelected,
+  onToggleCompare 
+}) => {
   const { updateUiContext } = useAppStore();
   const primaryVariant = vehicle.variants[0];
 
   const handleClick = () => {
-    updateUiContext({
-      page: 'detail',
-      vehicleId: vehicle.id,
-      variantId: primaryVariant?.variant_id || null
-    });
+    if (compareMode) {
+      onToggleCompare();
+    } else {
+      updateUiContext({
+        page: 'detail',
+        vehicleId: vehicle.id,
+        variantId: primaryVariant?.variant_id || null
+      });
+    }
   };
 
-  // Find best price range
+  // Find price range
   const prices = vehicle.variants.map(v => v.price_vnd);
   const minPrice = Math.min(...prices);
   const maxPrice = Math.max(...prices);
 
+  // Get primary color for vehicle
+  const vehicleColors: Record<string, string> = {
+    'vehicle-x3': '#4A90D9',
+    'vehicle-x5': '#2ECC71',
+    'vehicle-x8': '#E74C3C',
+    'vehicle-x9': '#9B59B6',
+  };
+  const accentColor = vehicleColors[vehicle.id] || '#146cff';
+
   return (
-    <div className="vehicle-card" onClick={handleClick}>
+    <div 
+      className={`vehicle-card ${isSelected ? 'selected' : ''}`}
+      onClick={handleClick}
+    >
+      {compareMode && (
+        <div className="compare-checkbox">
+          <div className={`checkbox ${isSelected ? 'checked' : ''}`}>
+            {isSelected && <span>✓</span>}
+          </div>
+        </div>
+      )}
+      
       <div className="vehicle-image">
-        {/* Placeholder for vehicle image */}
-        <div className="vehicle-image-placeholder">
-          <span>{vehicle.name.charAt(0)}</span>
+        <div 
+          className="vehicle-color-accent"
+          style={{ background: accentColor }}
+        ></div>
+        <div className="vehicle-visual">
+          <div className="vehicle-silhouette">
+            <span>{vehicle.name.charAt(0)}</span>
+          </div>
         </div>
       </div>
 
       <div className="vehicle-info">
         <h3 className="vehicle-name">{vehicle.name}</h3>
-        <p className="vehicle-segment muted">{vehicle.segment}</p>
+        <p className="vehicle-segment">{vehicle.segment}</p>
 
         {primaryVariant && (
           <div className="vehicle-specs">
             <div className="spec-item">
-              <span className="spec-label">Giá</span>
-              <span className="spec-value">{formatPrice(minPrice)}</span>
+              <span className="spec-label">Giá từ</span>
+              <span className="spec-value price">{formatPrice(minPrice)}</span>
               {minPrice !== maxPrice && (
-                <span className="spec-note"> - {formatPrice(maxPrice)}</span>
+                <span className="spec-note">- {formatPrice(maxPrice)}</span>
               )}
             </div>
             <div className="spec-item">
@@ -254,7 +368,7 @@ const VehicleCard: React.FC<{ vehicle: Vehicle }> = ({ vehicle }) => {
             </div>
             {primaryVariant.range_km && (
               <div className="spec-item">
-                <span className="spec-label">Range</span>
+                <span className="spec-label">Tầm hoạt động</span>
                 <span className="spec-value">{formatRange(primaryVariant.range_km)}</span>
               </div>
             )}
@@ -262,10 +376,27 @@ const VehicleCard: React.FC<{ vehicle: Vehicle }> = ({ vehicle }) => {
         )}
 
         {vehicle.variants.length > 1 && (
-          <p className="vehicle-variants-count muted">
+          <p className="vehicle-variants-count">
             {vehicle.variants.length} phiên bản
           </p>
         )}
+
+        <div className="vehicle-actions">
+          <button className="btn primary btn-sm">
+            Xem chi tiết
+          </button>
+          {compareMode && (
+            <button 
+              className={`btn ${isSelected ? 'outline' : 'blue'} btn-sm`}
+              onClick={(e) => {
+                e.stopPropagation();
+                onToggleCompare();
+              }}
+            >
+              {isSelected ? 'Bỏ chọn' : 'Chọn so sánh'}
+            </button>
+          )}
+        </div>
       </div>
     </div>
   );
