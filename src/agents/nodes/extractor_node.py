@@ -2,32 +2,25 @@
 
 import re
 
+from src.agents.parser import (
+    extract_budget as _extract_budget,
+)
+from src.agents.parser import (
+    extract_distance as _extract_distance,
+)
+from src.agents.parser import (
+    extract_range as _extract_range,
+)
+from src.agents.parser import (
+    extract_seats as _extract_seats,
+)
+from src.agents.parser import (
+    extract_usage as _extract_usage,
+)
+from src.agents.parser import (
+    normalize_text as _normalize,
+)
 from src.agents.state import AgentState, ExtractedProfile
-from src.models.recommendation_schemas import UsageType
-
-
-def _normalize(text: str) -> str:
-    """Normalize Vietnamese diacritics to ASCII for regex matching."""
-    replacements = {
-        'á': 'a', 'à': 'a', 'ả': 'a', 'ã': 'a', 'ạ': 'a',
-        'ă': 'a', 'ắ': 'a', 'ằ': 'a', 'ẳ': 'a', 'ẵ': 'a', 'ặ': 'a',
-        'â': 'a', 'ấ': 'a', 'ầ': 'a', 'ẩ': 'a', 'ẫ': 'a', 'ậ': 'a',
-        'é': 'e', 'è': 'e', 'ẻ': 'e', 'ẽ': 'e', 'ẹ': 'e',
-        'ê': 'e', 'ế': 'e', 'ề': 'e', 'ể': 'e', 'ễ': 'e', 'ệ': 'e',
-        'í': 'i', 'ì': 'i', 'ỉ': 'i', 'ĩ': 'i', 'ị': 'i',
-        'ó': 'o', 'ò': 'o', 'ỏ': 'o', 'õ': 'o', 'ọ': 'o',
-        'ô': 'o', 'ố': 'o', 'ồ': 'o', 'ổ': 'o', 'ỗ': 'o', 'ộ': 'o',
-        'ơ': 'o', 'ớ': 'o', 'ờ': 'o', 'ở': 'o', 'ỡ': 'o', 'ợ': 'o',
-        'ú': 'u', 'ù': 'u', 'ủ': 'u', 'ũ': 'u', 'ụ': 'u',
-        'ư': 'u', 'ứ': 'u', 'ừ': 'u', 'ử': 'u', 'ữ': 'u', 'ự': 'u',
-        'ý': 'y', 'ỳ': 'y', 'ỷ': 'y', 'ỹ': 'y', 'ỵ': 'y',
-        'đ': 'd',
-    }
-    result = text.lower()
-    for diacritic, plain in replacements.items():
-        result = result.replace(diacritic, plain)
-    return result
-
 
 EXTRACTOR_SYSTEM_PROMPT = """Bạn là AI tư vấn xe VinFast. Bóc tách thông tin nhu cầu từ câu hỏi của user.
 
@@ -74,87 +67,7 @@ Trả về JSON format:
 Chỉ trả về JSON, không thêm giải thích."""
 
 
-def _extract_budget(query: str) -> int | None:
-    """Extract budget from query."""
-    q = _normalize(query)
 
-    m = re.search(r"(\d+)\s*(?:ty)(?:\s*(\d+)\s*(?:trieu|tr))?", q)
-    if m:
-        billions = int(m.group(1)) * 1_000_000_000
-        millions = int(m.group(2)) * 1_000_000 if m.group(2) else 0
-        return billions + millions
-
-    m = re.search(r"(\d+)\s*(?:trieu|tr)", q)
-    if m:
-        return int(m.group(1)) * 1_000_000
-
-    m = re.search(r"(?:duoi|chi|it hon|max|toi da)\s*(\d+)", q)
-    if m:
-        value = int(m.group(1))
-        return value * 1_000_000 if value < 1000 else value
-
-    return None
-
-
-def _extract_seats(query: str) -> int | None:
-    """Extract seat count from query."""
-    q = _normalize(query)
-
-    m = re.search(r"(\d+)\s*(?:cho|nguoi)", q)
-    if m:
-        return int(m.group(1))
-
-    m = re.search(r"nha\s*(\d+)\s*nguoi", q)
-    if m:
-        return int(m.group(1))
-
-    return None
-
-
-def _extract_usage(query: str) -> UsageType | None:
-    """Extract usage type from query."""
-    q = _normalize(query)
-
-    if re.search(r"(?:di|di)\s*(?:pho|thanh pho)\s*(?:hang ngay)?", q):
-        return UsageType.CITY
-    if re.search(r"di\s*lam", q):
-        return UsageType.CITY
-    if re.search(r"noi\s*do", q):
-        return UsageType.CITY
-    if re.search(r"ve\s*que", q):
-        return UsageType.LONG_DISTANCE
-    if re.search(r"(?:di\s*tinh|duong\s*dai)", q):
-        return UsageType.LONG_DISTANCE
-    if re.search(r"(?:gia\s*dinh|ca\s*nha)", q):
-        return UsageType.FAMILY
-
-    return None
-
-
-def _extract_distance(query: str) -> float | None:
-    """Extract daily distance from query."""
-    q = _normalize(query)
-
-    m = re.search(r"(\d+)\s*km\s*(?:/\s*ngay|moi ngay|hang ngay)", q)
-    if m:
-        return float(m.group(1))
-
-    m = re.search(r"moi ngay\s*(\d+)\s*km", q)
-    if m:
-        return float(m.group(1))
-
-    return None
-
-
-def _extract_range(query: str) -> float | None:
-    """Extract range requirement from query."""
-    q = _normalize(query)
-
-    m = re.search(r"range\s*(?:it nhat|toi thieu|tren|cao)?\s*(\d+)\s*km", q)
-    if m:
-        return float(m.group(1))
-
-    return None
 
 
 def _rule_based_extraction(query: str) -> ExtractedProfile:
