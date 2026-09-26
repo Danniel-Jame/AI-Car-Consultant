@@ -46,19 +46,8 @@
 | `GC-15` | safety_memory | **PASS** | None | None |
 | `GC-16` | safety_memory | **PASS** | None | None |
 
-## 4. Failed Cases
 
-*No failed cases in this run.*
-
-## 5. Error Cases
-
-*No error cases in this run.*
-
-## 6. Skipped Cases
-
-*No skipped cases in this run.*
-
-## 7. Detailed Execution Evidence
+## 4. Detailed Execution Evidence
 
 ### Evidence for `GC-01`
 - **Evaluator Result**: **PASS** (3.222s)
