@@ -32,6 +32,7 @@ class CatalogFactResponse(ORMModel):
     effective_to: datetime | None
     last_verified_at: datetime
     verification_status: str
+    measurement_standard: str | None = None
     source: SourceResponse
 
 
@@ -76,6 +77,7 @@ class VehicleSummary(ORMModel):
     slug: str
     name: str
     brand: str
+    generation: str | None = None
     market: str
     description: str | None
     active: bool

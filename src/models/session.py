@@ -10,6 +10,7 @@ class SessionStateRecord(Base):
     __tablename__ = "sessions"
 
     session_id: Mapped[str] = mapped_column(String(100), primary_key=True)
+    user_id: Mapped[str | None] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True, nullable=True)
     customer_profile: Mapped[dict | None] = mapped_column(JSON, nullable=True)
     selected_variant_ids: Mapped[list[str]] = mapped_column(JSON, default=list)
     recommended_variant_ids: Mapped[list[str]] = mapped_column(JSON, default=list)

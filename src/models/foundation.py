@@ -10,8 +10,12 @@ class Part(Base):
     __tablename__ = "parts"
     id: Mapped[str] = mapped_column(String(100), primary_key=True)
     name: Mapped[str] = mapped_column(String(160))
+    display_name_en: Mapped[str | None] = mapped_column(String(160))
     category: Mapped[str | None] = mapped_column(String(80))
     description: Mapped[str | None] = mapped_column(Text)
+    customer_need_tags: Mapped[list] = mapped_column(JSON, default=list)
+    benefit_tags: Mapped[list] = mapped_column(JSON, default=list)
+    related_spec_fields: Mapped[list] = mapped_column(JSON, default=list)
 
 
 class PartFeature(Base):

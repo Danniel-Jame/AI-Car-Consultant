@@ -11,6 +11,7 @@ from src.models.catalog import (
 from src.models.foundation import Color, ColorVariant, Document, DocumentChunk, Part, PartFeature, PartVehicle, Price, Warranty
 from src.models.lead import Lead, LeadVehicle
 from src.models.session import SessionStateRecord, SessionVariant
+from src.models.user import User
 
 __all__ = [
     "CatalogFact",
@@ -22,5 +23,5 @@ __all__ = [
     "VehicleAsset",
     "VehicleVariant",
     "Color", "ColorVariant", "Document", "DocumentChunk", "Part", "PartFeature", "PartVehicle", "Price", "Warranty",
-    "Lead", "LeadVehicle", "SessionStateRecord", "SessionVariant",
+    "Lead", "LeadVehicle", "SessionStateRecord", "SessionVariant", "User",
 ]

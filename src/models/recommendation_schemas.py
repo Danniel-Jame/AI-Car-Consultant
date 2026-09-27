@@ -14,6 +14,23 @@ class UsageType(StrEnum):
     WEEKEND_TRIP = "weekend_trip"
 
 
+class ChargingAvailability(StrEnum):
+    HOME = "home"
+    WORKPLACE = "workplace"
+    PUBLIC_ONLY = "public_only"
+    HOME_AND_WORKPLACE = "home_and_workplace"
+
+
+class PriorityFactor(StrEnum):
+    RANGE = "range"
+    BUDGET = "budget"
+    COMFORT = "comfort"
+    SAFETY = "safety"
+    PERFORMANCE = "performance"
+    CARGO = "cargo"
+    TECHNOLOGY = "technology"
+
+
 FeatureCode = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)]
 
 
@@ -22,6 +39,9 @@ class CustomerProfile(BaseModel):
     seat_count: int | None = Field(default=None, gt=0)
     required_features: list[FeatureCode] = Field(default_factory=list)
     usage: UsageType | None = None
+    daily_distance_km: float | None = Field(default=None, gt=0)
+    charging_availability: ChargingAvailability | None = None
+    priorities: list[PriorityFactor] = Field(default_factory=list, max_length=5)
 
     @model_validator(mode="after")
     def require_unique_features(self):

@@ -33,6 +33,7 @@ class Vehicle(TimestampMixin, Base):
     slug: Mapped[str] = mapped_column(String(100), unique=True, index=True)
     name: Mapped[str] = mapped_column(String(120))
     brand: Mapped[str] = mapped_column(String(120), default="Xe X")
+    generation: Mapped[str | None] = mapped_column(String(80))
     market: Mapped[str] = mapped_column(String(8), default="VN", index=True)
     description: Mapped[str | None] = mapped_column(Text)
     active: Mapped[bool] = mapped_column(Boolean, default=True, index=True)
@@ -120,6 +121,7 @@ class CatalogFact(Base):
     effective_to: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), index=True)
     last_verified_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     verification_status: Mapped[str] = mapped_column(String(30), default="verified", index=True)
+    measurement_standard: Mapped[str | None] = mapped_column(String(20))
 
     variant: Mapped[VehicleVariant] = relationship(back_populates="facts")
     source: Mapped[Source] = relationship(back_populates="facts")

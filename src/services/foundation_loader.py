@@ -1,12 +1,13 @@
 """Idempotent import of normalized evidence and knowledge into relational tables."""
 
 import json
+from datetime import UTC, datetime
 from pathlib import Path
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from src.models.catalog import Feature, VariantFeature
+from src.models.catalog import CatalogFact, Feature, Source, Vehicle, VariantFeature
 from src.models.foundation import Color, ColorVariant, Document, DocumentChunk, Part, PartFeature, PartVehicle, Price, Warranty
 
 DATA = Path(__file__).resolve().parents[2] / "data"
@@ -26,6 +27,41 @@ def _upsert(session: Session, model, key: str, **values):
 
 
 def load_foundation(session: Session) -> dict[str, int]:
+    # --- Vehicle generation ---
+    vehicles = _rows("normalized/vehicles.json", "vehicles")
+    for row in vehicles:
+        vehicle = session.get(Vehicle, row["vehicle_id"])
+        if vehicle is not None:
+            vehicle.generation = row.get("generation")
+            session.add(vehicle)
+    session.flush()
+
+    # --- Normalized facts (dimensions, power, charging, etc.) ---
+    facts = _rows("normalized/facts.json", "facts")
+    now_iso = datetime.now(UTC).isoformat()
+    for row in facts:
+        value = row.get("value")
+        value_numeric = float(value) if isinstance(value, (int, float)) and value is not None else None
+        value_text = str(value) if value is not None and not isinstance(value, (int, float)) else None
+
+        _upsert(session, CatalogFact, row["fact_id"],
+                vehicle_variant_id=row["variant_id"],
+                attribute=row["field"],
+                value_text=value_text,
+                value_numeric=value_numeric,
+                unit=row.get("unit"),
+                source_id=row["source_id"],
+                effective_from=row.get("effective_from") or now_iso,
+                last_verified_at=row.get("retrieved_at") or now_iso,
+                verification_status=row.get("verification_status", "verified"),
+                measurement_standard=row.get("measurement_standard"))
+
+        # Ensure the source exists (some facts reference sources not in the catalog)
+        if not session.get(Source, row["source_id"]):
+            session.add(Source(id=row["source_id"], name=row["source_id"].replace("_", " ").title(), priority=50))
+    session.flush()
+
+    # --- Features ---
     features = _rows("normalized/features.json", "features")
     variants = {row["variant_id"] for row in _rows("normalized/variants.json", "variants")}
     for row in features:
@@ -43,10 +79,15 @@ def load_foundation(session: Session) -> dict[str, int]:
                                        verification_status=state["verification_status"],
                                        source_locator=state.get("source_locator")))
 
+    # --- Parts (with enriched tags) ---
     parts = _rows("processed/parts.json", "parts")
     for row in parts:
         _upsert(session, Part, row["part_id"], name=row["display_name"],
-                category=row.get("category"), description=row.get("description"))
+                display_name_en=row.get("display_name_en"),
+                category=row.get("category"), description=row.get("description"),
+                customer_need_tags=row.get("customer_need_tags", []),
+                benefit_tags=row.get("benefit_tags", []),
+                related_spec_fields=row.get("related_spec_fields", []))
     session.flush()
     session.query(PartFeature).delete(synchronize_session=False)
     session.query(PartVehicle).delete(synchronize_session=False)
@@ -57,6 +98,7 @@ def load_foundation(session: Session) -> dict[str, int]:
         for vehicle_id in row.get("applicable_vehicles", []):
             session.add(PartVehicle(part_id=row["part_id"], vehicle_id=vehicle_id))
 
+    # --- Colors ---
     colors = _rows("normalized/colors.json", "colors")
     for row in colors:
         _upsert(session, Color, row["color_id"], vehicle_id=row["vehicle_id"], name=row["display_name"],
@@ -67,12 +109,15 @@ def load_foundation(session: Session) -> dict[str, int]:
     for row in colors:
         for variant_id in row["available_variants"]:
             session.add(ColorVariant(color_id=row["color_id"], variant_id=variant_id))
+
+    # --- Prices ---
     prices = _rows("normalized/prices.json", "prices")
     for row in prices:
         _upsert(session, Price, row["price_id"], variant_id=row["variant_id"], list_vnd=row["list_vnd"],
                 current_vnd=row.get("current_vnd"), effective_from=row["effective_from"],
                 source_id=row["source_id"], verification_status=row["verification_status"])
 
+    # --- Warranties ---
     warranties = _rows("normalized/warranties.json", "warranties")
     for row in warranties:
         for vehicle_id in row["vehicle_ids"]:
@@ -83,6 +128,7 @@ def load_foundation(session: Session) -> dict[str, int]:
                     battery_km=row["battery_warranty"].get("km"), source_id=row["source_id"],
                     verification_status=row["verification_status"])
 
+    # --- Documents & Chunks ---
     documents = _rows("knowledge/documents.json", "documents")
     for row in documents:
         _upsert(session, Document, row["document_id"], title=row["title"], source_id=row["source_id"],
@@ -94,7 +140,8 @@ def load_foundation(session: Session) -> dict[str, int]:
                 content=row["content"], source_url=row.get("source_url"),
                 vehicle_ids=row.get("vehicle_ids", []))
     session.commit()
-    return {"variant_features": sum(len(row["availability"]) for row in features),
+    return {"facts": len(facts), "vehicle_generations": sum(1 for v in vehicles if v.get("generation")),
+            "variant_features": sum(len(row["availability"]) for row in features),
             "parts": len(parts), "part_features": sum(len(row["feature_ids"]) for row in _rows("processed/part_feature_map.json", "mappings")),
             "part_vehicles": sum(len(row.get("applicable_vehicles", [])) for row in parts),
             "colors": len(colors), "color_variants": sum(len(row["available_variants"]) for row in colors),

@@ -45,7 +45,7 @@ class SessionService:
             updated_at=record.updated_at,
         )
 
-    def save(self, session_id: str, state: SessionStateInput) -> SessionState:
+    def save(self, session_id: str, state: SessionStateInput, user_id: str | None = None) -> SessionState:
         now = datetime.now(UTC)
         values = state.model_dump(mode="json")
         with self._database_session() as session:
@@ -58,11 +58,15 @@ class SessionService:
                 raise SessionVariantNotFoundError(f"unknown variants: {', '.join(sorted(requested - known))}")
             record = session.get(SessionStateRecord, session_id)
             if record is None:
-                record = SessionStateRecord(session_id=session_id, created_at=now, **values)
+                record = SessionStateRecord(session_id=session_id, user_id=user_id, created_at=now, **values)
                 session.add(record)
             else:
+                if user_id and record.user_id and record.user_id != user_id:
+                    raise SessionNotFoundError("Not permitted to modify this session")
                 for key, value in values.items():
                     setattr(record, key, value)
+                if user_id and not record.user_id:
+                    record.user_id = user_id
             record.updated_at = now
             session.flush()
             session.execute(delete(SessionVariant).where(SessionVariant.session_id == session_id))
@@ -73,11 +77,13 @@ class SessionService:
             session.refresh(record)
             return self._to_state(record)
 
-    def get(self, session_id: str) -> SessionState:
+    def get(self, session_id: str, user_id: str | None = None) -> SessionState:
         with self._database_session() as session:
             record = session.get(SessionStateRecord, session_id)
             if record is None:
                 raise SessionNotFoundError(f"session '{session_id}' was not found")
+            if user_id and record.user_id and record.user_id != user_id:
+                raise SessionNotFoundError("Not permitted to access this session")
             return self._to_state(record)
 
 

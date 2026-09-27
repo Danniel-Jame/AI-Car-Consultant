@@ -12,60 +12,24 @@ from src.models.recommendation_schemas import (
 )
 
 
-class IntentType(TypedDict):
-    """Enum values for user intent classification."""
-    PROFILE_UPDATE: str
-    RECOMMENDATION: str
-    COMPARE: str
-    FACTUAL_QA: str
-    CONSULTANT_HANDOFF: str
+from typing import Annotated
+from typing_extensions import TypedDict
+from langgraph.graph.message import add_messages
+from langchain_core.messages import BaseMessage
+from src.models.recommendation_schemas import CustomerProfile, RecommendationCandidate, RecommendationConflict, UsageType
 
-
-class ExtractedProfile(TypedDict, total=False):
-    """Profile được bóc tách từ câu hỏi hiện tại của user."""
-    budget_max_vnd: int | None
-    seat_count: int | None
-    usage: UsageType | None
-    usage_modes: list[str]
-    daily_distance_km: float | None
-    required_features: list[str]
-
-
-class Constraints(TypedDict, total=False):
-    """Hard constraints cho recommendation."""
-    budget_max_vnd: int | None
-    seats_min: int | None
-    range_min_km: float | None
-    required_features: list[str]
-
-
-class AgentState(TypedDict, total=False):
-    """State schema cho LangGraph agent.
-
-    Mỗi node đọc và ghi vào state này.
-    total=False cho phép tất cả fields là optional.
-    """
-
-    # === Input fields ===
-    query: str  # Câu chat hiện tại của user
-    current_profile: CustomerProfile | None  # Profile từ UI
-
-    # === Processing fields ===
-    intent: str | None  # Phân loại ý định: profile_update, recommendation, compare, factual_qa, consultant_handoff
-    extracted_profile: ExtractedProfile | None  # Thông tin vừa bóc tách từ lượt này
-    customer_profile: CustomerProfile | None  # Profile tích lũy (sau khi merge extracted + current)
-    constraints: Constraints | None  # Ràng buộc cứng
-
-    # === Recommendation fields ===
-    recommendations: list[RecommendationCandidate] | None  # Từ RecommendationService
-    conflicts: list[RecommendationConflict] | None  # Mâu thuẫn ràng buộc
-
-    # === Output fields ===
-    response: str  # Câu trả lời tự nhiên cuối cùng cho user
-    needs_clarification: bool  # Cần hỏi thêm thông tin
-    clarification_question: str | None  # Câu hỏi làm rõ
-
-    # === System fields ===
+class AgentState(TypedDict):
+    """State schema cho LangGraph agent hỗ trợ Tool Calling và Message History."""
+    messages: Annotated[list[BaseMessage], add_messages]
+    session_id: str | None
+    
+    # Profile & State Machine
+    customer_profile: CustomerProfile | None
+    current_state: str | None # START, NEED_DISCOVERY, NEED_CONFIRMATION, RETRIEVAL, RECOMMENDATION, EXPLANATION, COMPARE, TCO, NEXT_ACTION, LEAD
+    
+    # Internal variables for processing
+    missing_fields: list[str] | None
+    recommendations: list[RecommendationCandidate] | None
+    conflicts: list[RecommendationConflict] | None
     error: str | None
-    metadata: dict | None
-    guardrail_blocked: bool | None  # True nếu bị guardrails chặn
+    guardrail_blocked: bool | None

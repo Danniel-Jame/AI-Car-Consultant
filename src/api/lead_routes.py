@@ -1,10 +1,8 @@
-from secrets import compare_digest
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Header, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
 
-from src.config import get_settings
 from src.database import get_db
 from src.models.lead_schemas import LeadCreate, LeadResponse, LeadStatus, LeadStatusUpdate
 from src.services.lead import (
@@ -13,37 +11,35 @@ from src.services.lead import (
     LeadSessionNotFoundError,
     LeadVehicleNotFoundError,
 )
+from src.services.session import SessionService
+from src.services.auth import require_consultant, require_customer
+from src.models.user import User
 
 lead_router = APIRouter(tags=["leads"])
 
-def require_consultant_key(x_consultant_api_key: str | None = Header(default=None)) -> None:
-    settings = get_settings()
-    if settings.app_env != "production":
-        return
-    if not settings.consultant_api_key:
-        raise HTTPException(status_code=503, detail="Consultant API is not configured")
-    if not x_consultant_api_key or not compare_digest(x_consultant_api_key, settings.consultant_api_key):
-        raise HTTPException(status_code=401, detail="Invalid consultant API key")
-
-
 consultant_router = APIRouter(
-    prefix="/consultant/leads", tags=["consultant"], dependencies=[Depends(require_consultant_key)]
+    prefix="/consultant/leads", tags=["consultant"], dependencies=[Depends(require_consultant)]
 )
-
 
 def get_lead_service(db: Session = Depends(get_db)) -> LeadService:
     return LeadService(db)
 
+def get_session_service(db: Session = Depends(get_db)) -> SessionService:
+    return SessionService(db)
 
 @lead_router.post("/leads", response_model=LeadResponse, status_code=status.HTTP_201_CREATED)
 def create_lead(
     payload: LeadCreate,
     service: Annotated[LeadService, Depends(get_lead_service)],
+    session_service: Annotated[SessionService, Depends(get_session_service)],
+    current_user: User = Depends(require_customer),
 ) -> LeadResponse:
     try:
+        # Verify the session belongs to this customer
+        session_service.get(payload.session_id, user_id=current_user.id)
         return LeadResponse.model_validate(service.create(payload))
-    except LeadSessionNotFoundError as exc:
-        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except (LeadSessionNotFoundError, LookupError) as exc:
+        raise HTTPException(status_code=403, detail="Session not found or not owned by you") from exc
     except LeadVehicleNotFoundError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
 

@@ -4,7 +4,9 @@ from sqlalchemy.orm import Session
 
 from src.models.catalog import VehicleVariant
 from src.models.recommendation_schemas import (
+    ChargingAvailability,
     CustomerProfile,
+    PriorityFactor,
     RecommendationCandidate,
     RecommendationConflict,
     RecommendationResponse,
@@ -79,6 +81,37 @@ class RecommendationService:
             score += self.USAGE_WEIGHT * range_ratio
         elif profile.usage == UsageType.MIXED:
             score += self.USAGE_WEIGHT * (0.5 * range_ratio + 0.5 * budget_headroom)
+
+        # Daily distance: penalize if range < 2× daily need (roundtrip margin)
+        if profile.daily_distance_km and variant.range_km:
+            margin = variant.range_km / (profile.daily_distance_km * 2)
+            if margin >= 1.0:
+                score += 5.0 * min(margin, 2.0) / 2.0  # Up to +5 bonus
+            else:
+                score -= 10.0 * (1.0 - margin)  # Penalty for insufficient range
+
+        # Charging availability: if public_only, no home charging — favor larger battery/range
+        if profile.charging_availability == ChargingAvailability.PUBLIC_ONLY:
+            score += 5.0 * range_ratio  # Extra weight on range for public-only
+
+        # Priorities: boost the top priority factor
+        if profile.priorities:
+            top = profile.priorities[0]
+            if top == PriorityFactor.RANGE:
+                score += 8.0 * range_ratio
+            elif top == PriorityFactor.BUDGET and profile.budget_max_vnd is not None:
+                score += 8.0 * budget_headroom
+            elif top == PriorityFactor.COMFORT:
+                seat_ratio = self._ratio(variant.seat_count, max_seats)
+                score += 8.0 * seat_ratio
+            elif top == PriorityFactor.SAFETY:
+                safety_codes = self._feature_codes(variant)
+                adas_count = len(safety_codes & {
+                    "blind_spot_warning", "emergency_braking_assist",
+                    "adaptive_cruise_control", "adas_highway_assist",
+                    "traffic_sign_recognition", "automatic_parking",
+                })
+                score += 8.0 * min(adas_count / 4.0, 1.0)
 
         return round(score, 4)
 

@@ -5,6 +5,11 @@ pydantic>=2.10.0
 pydantic-settings>=2.7.0
 python-dotenv>=1.0.0
 
+# Auth
+pyjwt>=2.8.0
+passlib[bcrypt]>=1.7.4
+python-multipart>=0.0.9
+
 # AI / LangChain
 langchain>=0.3.0
 langchain-openai>=0.3.0
