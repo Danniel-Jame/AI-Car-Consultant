@@ -102,7 +102,7 @@ async def questioner_node(state: AgentState) -> dict:
     def _get_seats(d: dict | None) -> int | None:
         if not d:
             return None
-        return d.get("seat_count") or d.get("passenger_count")
+        return d.get("seat_count") or d.get("family_size") or d.get("passenger_count")
 
     # Check if we have essential info
     has_budget = (extracted_dict and extracted_dict.get("budget_max_vnd")) or \

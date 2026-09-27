@@ -4,11 +4,20 @@ import json
 from datetime import UTC, datetime
 from pathlib import Path
 
-from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from src.models.catalog import CatalogFact, Feature, Source, Vehicle, VariantFeature
-from src.models.foundation import Color, ColorVariant, Document, DocumentChunk, Part, PartFeature, PartVehicle, Price, Warranty
+from src.models.catalog import CatalogFact, Feature, Source, VariantFeature, Vehicle
+from src.models.foundation import (
+    Color,
+    ColorVariant,
+    Document,
+    DocumentChunk,
+    Part,
+    PartFeature,
+    PartVehicle,
+    Price,
+    Warranty,
+)
 
 DATA = Path(__file__).resolve().parents[2] / "data"
 
@@ -38,7 +47,9 @@ def load_foundation(session: Session) -> dict[str, int]:
 
     # --- Normalized facts (dimensions, power, charging, etc.) ---
     facts = _rows("normalized/facts.json", "facts")
-    now_iso = datetime.now(UTC).isoformat()
+    now = datetime.now(UTC)
+    def parse_datetime(value):
+        return datetime.fromisoformat(value.replace("Z", "+00:00")) if value else now
     for row in facts:
         value = row.get("value")
         value_numeric = float(value) if isinstance(value, (int, float)) and value is not None else None
@@ -51,8 +62,8 @@ def load_foundation(session: Session) -> dict[str, int]:
                 value_numeric=value_numeric,
                 unit=row.get("unit"),
                 source_id=row["source_id"],
-                effective_from=row.get("effective_from") or now_iso,
-                last_verified_at=row.get("retrieved_at") or now_iso,
+                effective_from=parse_datetime(row.get("effective_from")),
+                last_verified_at=parse_datetime(row.get("retrieved_at")),
                 verification_status=row.get("verification_status", "verified"),
                 measurement_standard=row.get("measurement_standard"))
 

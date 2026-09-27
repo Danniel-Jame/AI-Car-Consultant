@@ -1,9 +1,11 @@
 from langchain_core.tools import tool
+
 from src.database import get_session_factory
+from src.models.recommendation_schemas import CustomerProfile
 from src.services.catalog import CatalogService
 from src.services.part import PartService
 from src.services.recommendation import RecommendationService
-from src.models.recommendation_schemas import CustomerProfile
+
 
 @tool
 def get_vehicle(identifier: str) -> dict:
@@ -27,13 +29,16 @@ def get_variant(identifier: str) -> dict:
 
 @tool
 def get_fact(variant_id: str, attributes: list[str]) -> dict:
-    """Get specific technical specifications or facts for a variant. 
+    """Get specific technical specifications or facts for a variant.
     Attributes can be: length_mm, width_mm, range_km, battery_capacity_kwh, etc."""
     with get_session_factory()() as session:
         svc = CatalogService(session)
         try:
             facts = svc.repository.get_variant_facts(variant_id, attributes)
-            return {f.attribute: f.value_numeric or f.value_text for f in facts}
+            return {f.attribute: {"value": float(f.value_numeric) if f.value_numeric is not None else f.value_text,
+                                  "unit": f.unit, "source_id": f.source_id,
+                                  "verification_status": f.verification_status}
+                    for f in facts}
         except Exception as e:
             return {"error": str(e)}
 
@@ -64,7 +69,6 @@ def get_vehicle_part(vehicle_id: str, part_id: str) -> dict:
 @tool
 def recommend_vehicle(profile_json: str) -> dict:
     """Get top vehicle recommendations based on customer profile. profile_json must be a JSON string of CustomerProfile."""
-    import json
     with get_session_factory()() as session:
         svc = RecommendationService(session)
         try:

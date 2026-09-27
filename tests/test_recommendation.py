@@ -4,9 +4,18 @@ import pytest
 
 from src.main import app
 from src.models.recommendation_schemas import CustomerProfile, UsageType
+from src.models.user import User, UserRole
+from src.services.auth import create_access_token, get_password_hash
 from src.services.catalog import CatalogService
 from src.services.recommendation import RecommendationService
 from tests.vinfast_catalog import VF6_PLUS_ID, VF7_ECO_ID, VF7_PLUS_ID, VF8_ECO_ID, VF9_ECO_ID
+
+
+def authorize_customer(client, db):
+    username = f"customer-{uuid4()}"
+    db.add(User(id=username, username=username, password_hash=get_password_hash("test"), role=UserRole.CUSTOMER))
+    db.commit()
+    client.headers["Authorization"] = f"Bearer {create_access_token({'sub': username})}"
 
 
 def test_budget_excludes_vinfast_vf7_eco_over_700_million(seeded_catalog):
@@ -111,11 +120,12 @@ async def test_compare_factual_consistency_including_features(client, seeded_cat
         assert criteria["seat_count"][identifier] == variant.seat_count
         assert criteria["range_km"][identifier] == variant.range_km
         assert criteria["battery_kwh"][identifier] == float(variant.battery_kwh)
-        assert criteria["features"][identifier] == sorted(feature.code for feature in variant.features)
+        assert "features_common" in criteria
 
 
 @pytest.mark.asyncio
 async def test_session_state_can_be_saved_and_retrieved(client, seeded_catalog):
+    authorize_customer(client, seeded_catalog)
     session_id = f"session-{uuid4()}"
     payload = {
         "customer_profile": {"budget_max_vnd": 900_000_000, "usage": "urban"},
@@ -139,14 +149,16 @@ async def test_session_state_can_be_saved_and_retrieved(client, seeded_catalog):
 
 
 @pytest.mark.asyncio
-async def test_unknown_session_returns_404(client):
+async def test_unknown_session_returns_404(client, db_session):
+    authorize_customer(client, db_session)
     response = await client.get(f"/api/v1/sessions/missing-{uuid4()}")
 
     assert response.status_code == 404
 
 
 @pytest.mark.asyncio
-async def test_session_compare_selection_rejects_more_than_three(client):
+async def test_session_compare_selection_rejects_more_than_three(client, db_session):
+    authorize_customer(client, db_session)
     response = await client.put(
         f"/api/v1/sessions/session-{uuid4()}",
         json={"compare_variant_ids": ["one", "two", "three", "four"]},

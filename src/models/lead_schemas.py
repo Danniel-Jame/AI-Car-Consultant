@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import date, datetime
 from enum import StrEnum
 from typing import Annotated
 
@@ -45,3 +45,18 @@ class LeadResponse(BaseModel):
     status: LeadStatus
     created_at: datetime
     updated_at: datetime
+
+
+class TestDriveCreate(BaseModel):
+    name: Name
+    phone: Phone
+    session_id: SessionId
+    variant_id: VehicleId
+    requested_date: date
+
+
+class TestDriveResponse(BaseModel):
+    id: str
+    lead_id: str
+    variant_id: str
+    requested_date: date

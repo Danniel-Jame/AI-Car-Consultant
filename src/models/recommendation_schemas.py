@@ -36,12 +36,17 @@ FeatureCode = Annotated[str, StringConstraints(strip_whitespace=True, min_length
 
 class CustomerProfile(BaseModel):
     budget_max_vnd: int | None = Field(default=None, gt=0)
+    family_size: int | None = Field(default=None, gt=0)
     seat_count: int | None = Field(default=None, gt=0)
     required_features: list[FeatureCode] = Field(default_factory=list)
     usage: UsageType | None = None
     daily_distance_km: float | None = Field(default=None, gt=0)
     charging_availability: ChargingAvailability | None = None
     priorities: list[PriorityFactor] = Field(default_factory=list, max_length=5)
+
+    @property
+    def required_seats(self) -> int | None:
+        return max(self.seat_count or 0, self.family_size or 0) or None
 
     @model_validator(mode="after")
     def require_unique_features(self):

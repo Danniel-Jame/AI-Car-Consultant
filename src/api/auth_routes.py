@@ -1,14 +1,28 @@
-from fastapi import APIRouter, Depends, HTTPException, status
-from fastapi.security import OAuth2PasswordRequestForm
-from sqlalchemy.orm import Session
 import uuid
 
+from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi.security import OAuth2PasswordRequestForm
+from sqlalchemy import update
+from sqlalchemy.orm import Session
+
 from src.database import get_db
+from src.models.lead import Lead
 from src.models.user import User, UserRole
-from src.models.user_schemas import TokenResponse, UserResponse
-from src.services.auth import create_access_token, get_password_hash, verify_password
+from src.models.user_schemas import RegisterRequest, TokenResponse, UserResponse
+from src.services.auth import (
+    create_access_token,
+    get_current_user,
+    get_password_hash,
+    require_consultant,
+    verify_password,
+)
 
 router = APIRouter(prefix="/auth", tags=["auth"])
+
+
+@router.get("/me", response_model=UserResponse)
+def who_am_i(user: User = Depends(get_current_user)):
+    return user
 
 @router.post("/token", response_model=TokenResponse)
 def login_for_access_token(
@@ -24,7 +38,7 @@ def login_for_access_token(
         )
     if not user.active:
         raise HTTPException(status_code=400, detail="Inactive user")
-        
+
     access_token = create_access_token(data={"sub": user.username, "role": user.role})
     return TokenResponse(
         access_token=access_token,
@@ -32,9 +46,13 @@ def login_for_access_token(
         role=user.role
     )
 
-# --- Development / Demo Only ---
 @router.post("/register/customer", response_model=UserResponse)
-def register_customer(username: str, password: str, db: Session = Depends(get_db)):
+def register_customer(payload: RegisterRequest, db: Session = Depends(get_db)):
+    username, password = payload.username.strip(), payload.password
+    if not username:
+        raise HTTPException(status_code=422, detail="Username required")
+    if not password or len(password.encode("utf-8")) > 72:
+        raise HTTPException(status_code=422, detail="Password must contain 1 to 72 UTF-8 bytes")
     if db.query(User).filter(User.username == username).first():
         raise HTTPException(status_code=400, detail="Username already registered")
     user = User(
@@ -49,7 +67,13 @@ def register_customer(username: str, password: str, db: Session = Depends(get_db
     return user
 
 @router.post("/register/consultant", response_model=UserResponse)
-def register_consultant(username: str, password: str, db: Session = Depends(get_db)):
+def register_consultant(payload: RegisterRequest, db: Session = Depends(get_db),
+                        _actor: User = Depends(require_consultant)):
+    username, password = payload.username.strip(), payload.password
+    if not username:
+        raise HTTPException(status_code=422, detail="Username required")
+    if not password or len(password.encode("utf-8")) > 72:
+        raise HTTPException(status_code=422, detail="Password must contain 1 to 72 UTF-8 bytes")
     if db.query(User).filter(User.username == username).first():
         raise HTTPException(status_code=400, detail="Username already registered")
     user = User(
@@ -59,6 +83,7 @@ def register_consultant(username: str, password: str, db: Session = Depends(get_
         role=UserRole.CONSULTANT
     )
     db.add(user)
+    db.execute(update(Lead).where(Lead.consultant_id.is_(None)).values(consultant_id=user.id))
     db.commit()
     db.refresh(user)
     return user

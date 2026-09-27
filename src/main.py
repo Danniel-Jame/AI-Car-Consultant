@@ -14,13 +14,15 @@ from src.api.part_routes import router as part_router
 from src.api.recommendation_routes import router as recommendation_router
 from src.api.routes import router
 from src.api.session_routes import router as session_router
-from src.config import get_settings
+from src.config import DEV_JWT_SECRET, get_settings
 from src.database import get_db
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     settings = get_settings()
+    if settings.app_env == "production" and (settings.jwt_secret_key == DEV_JWT_SECRET or len(settings.jwt_secret_key) < 32):
+        raise RuntimeError("Production requires a unique JWT_SECRET_KEY of at least 32 characters")
     print(f"Starting {settings.app_name} in {settings.app_env} mode")
     yield
     print("Shutting down...")

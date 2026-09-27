@@ -12,6 +12,8 @@ class SessionStateRecord(Base):
     session_id: Mapped[str] = mapped_column(String(100), primary_key=True)
     user_id: Mapped[str | None] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True, nullable=True)
     customer_profile: Mapped[dict | None] = mapped_column(JSON, nullable=True)
+    pending_profile: Mapped[dict | None] = mapped_column(JSON, nullable=True)
+    agent_stage: Mapped[str] = mapped_column(String(30), default="START")
     selected_variant_ids: Mapped[list[str]] = mapped_column(JSON, default=list)
     recommended_variant_ids: Mapped[list[str]] = mapped_column(JSON, default=list)
     compare_variant_ids: Mapped[list[str]] = mapped_column(JSON, default=list)

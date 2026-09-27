@@ -11,7 +11,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import selectinload
 
 from src.database import get_session_factory
-from src.models.catalog import CatalogFact, Source, Vehicle, VehicleVariant
+from src.models.catalog import Source, Vehicle, VehicleVariant
 from src.models.foundation import DocumentChunk
 
 FIELDS = {
@@ -37,8 +37,8 @@ def _fold(value):
     return "".join(char for char in unicodedata.normalize("NFD", value.lower()) if unicodedata.category(char) != "Mn")
 
 
-def _load():
-    with get_session_factory()() as session:
+def _load(db=None):
+    def read(session):
         sources = {row.id: {"url": row.url} for row in session.scalars(select(Source))}
         rows = session.scalars(select(VehicleVariant).join(VehicleVariant.vehicle)
                                .where(VehicleVariant.active.is_(True), Vehicle.active.is_(True))
@@ -50,7 +50,11 @@ def _load():
                                 "value_text": fact.value_text, "unit": fact.unit,
                                 "source_id": fact.source_id, "verification_status": fact.verification_status}
                                for fact in row.facts]} for row in rows]
-    return variants, sources
+        return variants, sources
+    if db is not None:
+        return read(db)
+    with get_session_factory()() as session:
+        return read(session)
 
 
 def _mentioned(query, variants):
@@ -70,13 +74,16 @@ def _mentioned(query, variants):
     return selected
 
 
-def answer(query, *, compare=False):
-    variants, sources = _load()
+def answer(query, *, compare=False, db=None):
+    variants, sources = _load(db)
     if not compare and "bao hanh" in _fold(query):
         battery = "pin" in _fold(query)
         topic = "warranty_battery" if battery else "warranty"
-        with get_session_factory()() as session:
-            chunk = session.scalar(select(DocumentChunk).where(DocumentChunk.topic == topic))
+        if db is not None:
+            chunk = db.scalar(select(DocumentChunk).where(DocumentChunk.topic == topic))
+        else:
+            with get_session_factory()() as session:
+                chunk = session.scalar(select(DocumentChunk).where(DocumentChunk.topic == topic))
         if chunk:
             return f"{chunk.content} Nguồn: {chunk.source_url} (mục {chunk.section}). Với xe từng kinh doanh dịch vụ, cần kiểm tra điều kiện riêng."
     selected = _mentioned(query, variants)

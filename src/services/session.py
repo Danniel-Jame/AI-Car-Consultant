@@ -6,9 +6,8 @@ from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from src.database import get_session_factory
-from src.models.session import SessionStateRecord
-from src.models.session import SessionVariant
 from src.models.catalog import VehicleVariant
+from src.models.session import SessionStateRecord, SessionVariant
 from src.models.session_schemas import SessionState, SessionStateInput
 
 
@@ -39,6 +38,7 @@ class SessionService:
         return SessionState(
             session_id=record.session_id,
             customer_profile=record.customer_profile,
+            agent_stage=record.agent_stage,
             selected_variant_ids=record.selected_variant_ids,
             recommended_variant_ids=record.recommended_variant_ids,
             compare_variant_ids=record.compare_variant_ids,
@@ -61,12 +61,10 @@ class SessionService:
                 record = SessionStateRecord(session_id=session_id, user_id=user_id, created_at=now, **values)
                 session.add(record)
             else:
-                if user_id and record.user_id and record.user_id != user_id:
+                if user_id and record.user_id != user_id:
                     raise SessionNotFoundError("Not permitted to modify this session")
                 for key, value in values.items():
                     setattr(record, key, value)
-                if user_id and not record.user_id:
-                    record.user_id = user_id
             record.updated_at = now
             session.flush()
             session.execute(delete(SessionVariant).where(SessionVariant.session_id == session_id))
@@ -82,9 +80,18 @@ class SessionService:
             record = session.get(SessionStateRecord, session_id)
             if record is None:
                 raise SessionNotFoundError(f"session '{session_id}' was not found")
-            if user_id and record.user_id and record.user_id != user_id:
+            if user_id and record.user_id != user_id:
                 raise SessionNotFoundError("Not permitted to access this session")
             return self._to_state(record)
+
+    def set_stage(self, session_id: str, user_id: str, stage: str) -> None:
+        with self._database_session() as session:
+            record = session.get(SessionStateRecord, session_id)
+            if record is None or record.user_id != user_id:
+                raise SessionNotFoundError("Session not found")
+            record.agent_stage = stage
+            record.updated_at = datetime.now(UTC)
+            session.commit()
 
 
 session_service = SessionService()

@@ -11,6 +11,8 @@ Technical Guidebook: <https://phoenix.note.transformerlabs.ai/technical-book>
 Current milestone: backend, data and database. AR is deferred. See
 [backend scope and AWS deployment](docs/backend_scope_and_aws.md) for the
 data coverage, known gaps and production rollout order.
+Phase 4 auth, profile, agent states and tool behavior are documented in
+[Phase 4 agent core](docs/phase4_agent_core.md).
 
 P-088 runs as a FastAPI modular monolith backed by PostgreSQL. Redis is
 provisioned as optional cache infrastructure; the current business services do
@@ -29,7 +31,8 @@ Open the API at <http://localhost:8000> and Swagger at
 ```bash
 docker compose run --rm migrate
 docker compose exec backend python -m scripts.load_leads --file data/leads_seed.json
-docker compose exec backend python -m pytest tests -q
+python -m pytest -q
+python -m scripts.smoke_phase4
 docker compose logs -f backend
 docker compose down
 ```

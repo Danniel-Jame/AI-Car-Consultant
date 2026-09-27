@@ -1,12 +1,6 @@
 """Response node - tạo câu trả lời thân thiện bằng tiếng Việt."""
 
-import json
-
-from langchain_core.messages import HumanMessage, SystemMessage
-from langchain_openai import ChatOpenAI
-
 from src.agents.state import AgentState
-from src.config import get_settings
 from src.services.grounded_answers import answer as grounded_answer
 
 RESPOND_SYSTEM_PROMPT = """Bạn là AI tư vấn xe VinFast. Tạo câu trả lời thân thiện bằng tiếng Việt.
@@ -149,7 +143,40 @@ async def respond_node(state: AgentState) -> dict:
 
     # Handle comparison requests
     if intent == "compare":
-        return {"response": grounded_answer(state.get("query", ""), compare=True)}
+        return {"response": grounded_answer(state.get("query", ""), compare=True, db=state.get("db_session"))}
+
+    if intent == "tco":
+        from src.agents.tools.business_tools import calculate_tco
+        context = state.get("ui_context") or {}
+        profile = state.get("current_profile")
+        distance = profile.daily_distance_km if profile and hasattr(profile, "daily_distance_km") else None
+        variant_id = context.get("variant_id")
+        electricity_price = context.get("electricity_price_vnd")
+        if not variant_id or not distance or not electricity_price:
+            return {"response": "Để ước tính chi phí sạc, vui lòng cho biết phiên bản xe, quãng đường đi mỗi ngày và giá điện dự kiến."}
+        result = calculate_tco.invoke({"variant_id": variant_id, "daily_distance_km": distance,
+            "electricity_price_vnd": electricity_price,
+            "assumed_kwh_per_100km": context.get("assumed_kwh_per_100km"),
+            "ownership_years": context.get("ownership_years", 5),
+            "annual_insurance_vnd": context.get("annual_insurance_vnd"),
+            "annual_maintenance_vnd": context.get("annual_maintenance_vnd"),
+            "resale_value_vnd": context.get("resale_value_vnd")})
+        if "error" in result:
+            return {"response": f"Chưa thể tính chi phí: {result['error']}."}
+        if result.get("total_ownership_cost_vnd") is not None:
+            return {"response": (f"TCO ước tính cho {variant_id} trong {result['ownership_years']} năm: "
+                    f"{result['total_ownership_cost_vnd']:,} VND, trung bình {result['average_monthly_tco_vnd']:,} VND/tháng. "
+                    f"Mức tiêu thụ: {result['consumption_kwh_per_100km']:g} kWh/100 km "
+                    f"(nguồn: {result['consumption_source']}).")}
+        return {"response": (f"Chi phí sạc ước tính cho {variant_id}: {result['monthly_charging_cost_vnd']:,} VND/tháng "
+                f"với {result['monthly_distance_km']:g} km/tháng, mức tiêu thụ {result['consumption_kwh_per_100km']:g} kWh/100 km "
+                f"(nguồn: {result['consumption_source']}). Đây là chi phí sạc, chưa gồm bảo hiểm, bảo dưỡng và khấu hao.")}
+
+    if intent == "test_drive":
+        return {"response": "Nếu bạn muốn đăng ký lái thử, vui lòng cung cấp tên, số điện thoại, phiên bản xe và ngày mong muốn để gửi yêu cầu."}
+
+    if intent == "lead":
+        return {"response": "Nếu bạn đồng ý để tư vấn viên liên hệ, vui lòng cung cấp tên, số điện thoại và xe quan tâm để tạo yêu cầu."}
 
     # Handle consultant handoff
     if intent == "consultant_handoff":
@@ -170,15 +197,13 @@ async def respond_node(state: AgentState) -> dict:
 async def _handle_factual_qa(state: AgentState) -> dict:
     """Handle factual question answering."""
     query = state.get("query", "")
-    return {"response": grounded_answer(query)}
+    return {"response": grounded_answer(query, db=state.get("db_session"))}
 
 
 async def _handle_recommendation(state: AgentState) -> dict:
     """Handle recommendation response generation."""
     recommendations = state.get("recommendations", [])
     conflicts = state.get("conflicts", [])
-    extracted_profile = state.get("extracted_profile")
-
     # Convert to dict if Pydantic models
     rec_list = []
     for r in recommendations:
@@ -198,46 +223,7 @@ async def _handle_recommendation(state: AgentState) -> dict:
         else:
             conf_list.append(c)
 
-    try:
-        settings = get_settings()
-        llm = ChatOpenAI(
-            model=settings.model_name,
-            api_key=settings.openai_api_key,
-            temperature=0.3,
-        )
-
-        candidates_context = _build_candidates_context(rec_list)
-        conflicts_context = _build_conflicts_context(conf_list)
-        profile_context = _build_profile_context(extracted_profile)
-
-        response = await llm.ainvoke([
-            SystemMessage(content=RESPOND_SYSTEM_PROMPT),
-            HumanMessage(content=f"""Nhu cầu của khách: {profile_context}
-
-Xe gợi ý:
-{candidates_context}
-
-{conflicts_context}
-
-Hãy tạo câu trả lời tự nhiên, thân thiện.""")
-        ])
-
-        content = response.content.strip()
-
-        # Extract JSON
-        if "```json" in content:
-            content = content.split("```json")[1].split("```")[0].strip()
-        elif "```" in content:
-            content = content.split("```")[1].split("```")[0].strip()
-
-        result = json.loads(content)
-        return {
-            "response": result.get("response", content)
-        }
-
-    except Exception:
-        # Fallback: simple response
-        return _build_simple_response(rec_list, conf_list)
+    return _build_simple_response(rec_list, conf_list)
 
 
 def _build_simple_response(candidates: list[dict], conflicts: list[dict]) -> dict:
@@ -258,10 +244,12 @@ def _build_simple_response(candidates: list[dict], conflicts: list[dict]) -> dic
     for i, c in enumerate(candidates[:3], 1):
         price = _format_price(c.get("price_vnd", 0))
         vehicle_id = c.get("vehicle_id", "N/A")
-        reasons = c.get("match_reasons", [])
-        reason_text = reasons[0] if reasons else "Phù hợp với nhu cầu"
         lines.append(f"{i}. **{vehicle_id}** - {price}")
-        lines.append(f"   {reason_text}")
+        lines.append(f"   Phiên bản {c.get('variant_id')}; {c.get('seat_count')} chỗ; tầm hoạt động catalog: {_format_range(c.get('range_km'))}.")
+        if c.get("match_reasons"):
+            lines.append(f"   Phù hợp: {'; '.join(c['match_reasons'][:2])}")
+        if c.get("trade_offs"):
+            lines.append(f"   Lưu ý: {'; '.join(c['trade_offs'][:2])}")
 
     lines.append("")
     lines.append("Bạn muốn tìm hiểu thêm về dòng xe nào không?")

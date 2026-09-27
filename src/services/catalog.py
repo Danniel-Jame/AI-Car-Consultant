@@ -1,4 +1,3 @@
-from decimal import Decimal
 
 from sqlalchemy.orm import Session
 
@@ -190,6 +189,16 @@ class CatalogService:
                 values={v.id: v.seat_count for v in ordered},
                 differs=len({v.seat_count for v in ordered}) > 1,
             ),
+            CompareCriterion(
+                code="battery_kwh", label="Dung lượng pin", unit="kWh",
+                values={v.id: float(v.battery_kwh) if v.battery_kwh is not None else None for v in ordered},
+                differs=len({v.battery_kwh for v in ordered}) > 1,
+            ),
+            CompareCriterion(
+                code="range_km", label="Quãng đường", unit="km",
+                values={v.id: v.range_km for v in ordered},
+                differs=len({v.range_km for v in ordered}) > 1,
+            ),
         ]
 
         # --- Fact-based criteria (dimensions, power, charging, ...) ---
@@ -240,7 +249,6 @@ class CatalogService:
             v.id: {item.feature.code for item in v.features if item.available is True or item.value == "included"}
             for v in ordered
         }
-        all_codes = set().union(*variant_feature_sets.values())
         common = set.intersection(*variant_feature_sets.values()) if variant_feature_sets else set()
         criteria.append(CompareCriterion(
             code="features_common", label="Tính năng chung", unit=None,
@@ -266,4 +274,3 @@ class CatalogService:
         asset_types = {asset.asset_type for asset in variant.assets}
         fallback_mode = "3d" if "model_3d" in asset_types else "2d"
         return ExperienceResponse(variant=self._variant_summary(variant), assets=assets, fallback_mode=fallback_mode)
-

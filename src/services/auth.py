@@ -1,21 +1,28 @@
-from datetime import datetime, timedelta, UTC
-from passlib.context import CryptContext
+from datetime import UTC, datetime, timedelta
+
+import bcrypt
 import jwt
 from fastapi import Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy.orm import Session
+
 from src.config import get_settings
 from src.database import get_db
 from src.models.user import User, UserRole
 
-pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="api/v1/auth/token")
 
 def verify_password(plain_password, hashed_password):
-    return pwd_context.verify(plain_password, hashed_password)
+    try:
+        return bcrypt.checkpw(plain_password.encode("utf-8"), hashed_password.encode("ascii"))
+    except (ValueError, UnicodeError):
+        return False
 
 def get_password_hash(password):
-    return pwd_context.hash(password)
+    encoded = password.encode("utf-8")
+    if not password or len(encoded) > 72:
+        raise ValueError("Password must contain 1 to 72 UTF-8 bytes")
+    return bcrypt.hashpw(encoded, bcrypt.gensalt()).decode("ascii")
 
 def create_access_token(data: dict):
     settings = get_settings()
@@ -40,7 +47,7 @@ def get_current_user(token: str = Depends(oauth2_scheme), db: Session = Depends(
     except jwt.PyJWTError:
         raise credentials_exception
     user = db.query(User).filter(User.username == username).first()
-    if user is None:
+    if user is None or not user.active or user.role not in {UserRole.CUSTOMER, UserRole.CONSULTANT}:
         raise credentials_exception
     return user
 

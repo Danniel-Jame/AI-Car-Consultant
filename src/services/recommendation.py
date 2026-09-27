@@ -38,7 +38,7 @@ class RecommendationService:
             variant
             for variant in variants
             if (profile.budget_max_vnd is None or variant.price_vnd <= profile.budget_max_vnd)
-            and (profile.seat_count is None or variant.seat_count >= profile.seat_count)
+            and (profile.required_seats is None or variant.seat_count >= profile.required_seats)
             and required_features.issubset(self._feature_codes(variant))
         ]
 
@@ -68,7 +68,7 @@ class RecommendationService:
 
         if profile.budget_max_vnd is not None:
             score += self.BUDGET_WEIGHT * budget_headroom
-        if profile.seat_count is not None:
+        if profile.required_seats is not None:
             score += self.SEAT_WEIGHT
         if profile.required_features:
             score += self.FEATURE_WEIGHT
@@ -130,8 +130,8 @@ class RecommendationService:
             reasons.append(f"Within the {profile.budget_max_vnd:,} VND budget at {variant.price_vnd:,} VND")
             if variant.price_vnd >= profile.budget_max_vnd * 0.9:
                 trade_offs.append("Price is close to the maximum budget")
-        if profile.seat_count is not None:
-            reasons.append(f"Provides {variant.seat_count} seats, meeting the {profile.seat_count}-seat requirement")
+        if profile.required_seats is not None:
+            reasons.append(f"Provides {variant.seat_count} seats, meeting the {profile.required_seats}-seat requirement")
         for feature in profile.required_features:
             reasons.append(f"Includes required feature {feature}")
 
@@ -173,8 +173,8 @@ class RecommendationService:
                     message="No active variant satisfies the requested budget.",
                 )
             )
-        if profile.seat_count is not None and not any(
-            variant.seat_count >= profile.seat_count for variant in variants
+        if profile.required_seats is not None and not any(
+            variant.seat_count >= profile.required_seats for variant in variants
         ):
             conflicts.append(
                 RecommendationConflict(

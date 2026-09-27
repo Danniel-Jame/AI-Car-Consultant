@@ -166,6 +166,19 @@ def _rule_based_extraction(query: str) -> ExtractedProfile:
     range_min = _extract_range(query)
 
     q = _normalize(query)
+    charging = None
+    if re.search(r"(?:sac|tram sac)\s*(?:tai nha|o nha)|co sac nha", q):
+        charging = "home"
+    elif re.search(r"sac\s*(?:tai cong ty|o cong ty|noi lam viec)", q):
+        charging = "workplace"
+    elif re.search(r"chi\s*(?:sac|dung)\s*tram\s*cong cong", q):
+        charging = "public_only"
+    priorities = [value for phrase, value in (("an toan", "safety"), ("tiet kiem", "budget"),
+                  ("rong rai", "comfort"), ("quang duong", "range")) if phrase in q]
+    family_match = re.search(r"(?:nha|gia dinh|ca nha)(?:\s*(?:toi|co))?\s*(\d+)\s*nguoi", q)
+    feature_patterns = (("camera 360", "camera_360"), ("canh bao diem mu", "blind_spot_warning"),
+                        ("phanh khan cap", "emergency_braking_assist"))
+    required_features = [code for phrase, code in feature_patterns if phrase in q]
     usage_modes: list[str] = []
 
     # Family: "nha toi X nguoi", "nha X nguoi", explicit "gia dinh"/"ca nha"
@@ -192,7 +205,10 @@ def _rule_based_extraction(query: str) -> ExtractedProfile:
         "usage_modes": usage_modes if usage_modes else ([usage.value if usage else ""]),
         "daily_distance_km": distance,
         "range_min_km": range_min,
-        "required_features": [],
+        "required_features": required_features,
+        "family_size": int(family_match.group(1)) if family_match else None,
+        "charging_availability": charging,
+        "priorities": priorities,
     }
 
 
@@ -253,6 +269,7 @@ async def extractor_node(state: AgentState) -> dict:
             or existing_extracted.get("seat_count")
             or (current_dict.get("seat_count") if current_dict else None)
         ),
+        "family_size": rule_extracted.get("family_size") or (current_dict.get("family_size") if current_dict else None),
         "usage": (
             rule_extracted.get("usage")
             or existing_extracted.get("usage")
@@ -273,7 +290,9 @@ async def extractor_node(state: AgentState) -> dict:
             or existing_extracted.get("range_min_km")
             or (current_dict.get("range_min_km") if current_dict else None)
         ),
-        "required_features": rule_extracted.get("required_features") or existing_extracted.get("required_features", []),
+        "required_features": rule_extracted.get("required_features") or existing_extracted.get("required_features") or (current_dict.get("required_features") if current_dict else []),
+        "charging_availability": rule_extracted.get("charging_availability") or (current_dict.get("charging_availability") if current_dict else None),
+        "priorities": rule_extracted.get("priorities") or (current_dict.get("priorities") if current_dict else []),
     }
 
     return {
