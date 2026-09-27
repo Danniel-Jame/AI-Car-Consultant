@@ -1,7 +1,8 @@
-from datetime import datetime, timezone
 import json
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
+
 from pydantic import BaseModel, Field
 
 from eval.runner.evaluators.base import CaseEvaluation
@@ -9,7 +10,7 @@ from eval.runner.schemas import sanitize_text
 
 
 class GroupMetrics(BaseModel):
-    """Metrics for a specific evaluation track (e.g. Profile or Hard Constraint)."""
+    """Metrics for a specific evaluation track."""
     group_name: str
     total: int = 0
     executed: int = 0
@@ -66,12 +67,16 @@ class CaseReportItem(BaseModel):
 class FullReport(BaseModel):
     """Complete evaluation report model used for both Markdown and JSON generation."""
     title: str = "Golden Evaluation Report"
-    timestamp: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+    timestamp: str = Field(default_factory=lambda: datetime.now(UTC).isoformat())
     command: str = ""
     dataset_path: str = ""
     dataset_version: str = ""
     profile: GroupMetrics
     hard_constraint: GroupMetrics
+    grounding: GroupMetrics
+    comparison: GroupMetrics
+    tco: GroupMetrics
+    safety_memory: GroupMetrics
     overall: OverallMetrics
     cases: list[CaseReportItem] = Field(default_factory=list)
 
@@ -100,6 +105,10 @@ def compute_metrics(
     """
     profile = GroupMetrics(group_name="Profile/State")
     hard_constraint = GroupMetrics(group_name="Hard Constraint")
+    grounding = GroupMetrics(group_name="Grounding")
+    comparison = GroupMetrics(group_name="Comparison & Range")
+    tco = GroupMetrics(group_name="Deterministic TCO")
+    safety_memory = GroupMetrics(group_name="Safety & Memory")
     overall = OverallMetrics()
     cases_summary: list[CaseReportItem] = []
 
@@ -141,10 +150,19 @@ def compute_metrics(
 
         # Map to specific group metrics
         target_group = None
-        if ev.group == "profile" or ev.case_id in ("GC-01", "GC-02", "GC-06", "GC-12"):
+        cid = ev.case_id
+        if ev.group == "profile" or cid in ("GC-01", "GC-02", "GC-06", "GC-12"):
             target_group = profile
-        elif ev.group == "hard_constraint" or ev.case_id in ("GC-03", "GC-04", "GC-11"):
+        elif ev.group == "hard_constraint" or cid in ("GC-03", "GC-04", "GC-11"):
             target_group = hard_constraint
+        elif ev.group == "grounding" or cid in ("GC-07", "GC-08", "GC-09"):
+            target_group = grounding
+        elif ev.group == "comparison" or cid in ("GC-05", "GC-10"):
+            target_group = comparison
+        elif ev.group == "tco" or cid in ("GC-13",):
+            target_group = tco
+        elif ev.group == "safety_memory" or cid in ("GC-14", "GC-15", "GC-16"):
+            target_group = safety_memory
 
         if target_group:
             target_group.total += 1
@@ -169,15 +187,23 @@ def compute_metrics(
 
     profile.compute_rate()
     hard_constraint.compute_rate()
+    grounding.compute_rate()
+    comparison.compute_rate()
+    tco.compute_rate()
+    safety_memory.compute_rate()
     overall.compute_rate()
 
     return FullReport(
-        timestamp=datetime.now(timezone.utc).isoformat(),
+        timestamp=datetime.now(UTC).isoformat(),
         command=command,
         dataset_path=dataset_path,
         dataset_version=dataset_version,
         profile=profile,
         hard_constraint=hard_constraint,
+        grounding=grounding,
+        comparison=comparison,
+        tco=tco,
+        safety_memory=safety_memory,
         overall=overall,
         cases=cases_summary,
     )
@@ -207,10 +233,21 @@ def generate_markdown_report(report: FullReport) -> str:
         "|---|---|---|---|---|---|---|---|",
     ]
 
-    for g in (report.profile, report.hard_constraint):
-        lines.append(
-            f"| **{g.group_name}** | {g.total} | {g.executed} | {g.passed} | {g.failed} | {g.errors} | {g.skipped} | {g.pass_rate:.1f}% |"
-        )
+    all_groups = [
+        report.profile,
+        report.hard_constraint,
+        report.grounding,
+        report.comparison,
+        report.tco,
+        report.safety_memory,
+    ]
+    # Filter groups that were part of this run (or show all if full run)
+    for g in all_groups:
+        if g.total > 0:
+            lines.append(
+                f"| **{g.group_name}** | {g.total} | {g.executed} | {g.passed} | {g.failed} | {g.errors} | {g.skipped} | {g.pass_rate:.1f}% |"
+            )
+
     o = report.overall
     lines.append(
         f"| **Overall** | {o.total} | {o.executed} | {o.passed} | {o.failed} | {o.errors} | {o.skipped} | {o.pass_rate:.1f}% |"
@@ -353,19 +390,28 @@ def format_terminal_report(report: FullReport) -> str:
         "=" * 100,
         "METRICS BREAKDOWN:",
         "-" * 100,
-        f"{'Group':<18} | {'Total':>5} | {'Executed':>8} | {'Passed':>6} | {'Failed':>6} | {'Errors':>6} | {'Skipped':>7} | {'Pass Rate':>9}",
+        f"{'Group':<22} | {'Total':>5} | {'Executed':>8} | {'Passed':>6} | {'Failed':>6} | {'Errors':>6} | {'Skipped':>7} | {'Pass Rate':>9}",
         "-" * 100,
     ])
 
-    for g in (report.profile, report.hard_constraint):
-        lines.append(
-            f"{g.group_name:<18} | {g.total:>5} | {g.executed:>8} | {g.passed:>6} | {g.failed:>6} | {g.errors:>6} | {g.skipped:>7} | {g.pass_rate:>8.1f}%"
-        )
+    all_groups = [
+        report.profile,
+        report.hard_constraint,
+        report.grounding,
+        report.comparison,
+        report.tco,
+        report.safety_memory,
+    ]
+    for g in all_groups:
+        if g.total > 0:
+            lines.append(
+                f"{g.group_name:<22} | {g.total:>5} | {g.executed:>8} | {g.passed:>6} | {g.failed:>6} | {g.errors:>6} | {g.skipped:>7} | {g.pass_rate:>8.1f}%"
+            )
 
     lines.append("-" * 100)
     o = report.overall
     lines.append(
-        f"{'Overall':<18} | {o.total:>5} | {o.executed:>8} | {o.passed:>6} | {o.failed:>6} | {o.errors:>6} | {o.skipped:>7} | {o.pass_rate:>8.1f}%"
+        f"{'Overall':<22} | {o.total:>5} | {o.executed:>8} | {o.passed:>6} | {o.failed:>6} | {o.errors:>6} | {o.skipped:>7} | {o.pass_rate:>8.1f}%"
     )
     lines.append("=" * 100)
 
@@ -377,12 +423,7 @@ def write_reports(
     md_path: Path | str = "eval/reports/golden_eval_report.md",
     json_path: Path | str = "eval/reports/golden_eval_report.json",
 ) -> tuple[Path, Path]:
-    """Write both Markdown and JSON reports.
-
-    Overwrite strategy: Overwrites the canonical report files with the latest run results,
-    while storing the exact UTC timestamp inside the report data. This gives deterministic
-    file targets for CI/CD and dashboards without file clutter.
-    """
+    """Write both Markdown and JSON reports with consistent overwrite strategy."""
     p_md = Path(md_path)
     p_json = Path(json_path)
 

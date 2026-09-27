@@ -187,13 +187,13 @@ def _remove_stale_catalog_records(session: Session, document: CatalogDocument) -
     """Treat a catalog document as a complete snapshot without relying on legacy IDs."""
     vehicle_ids = {vehicle.id for vehicle in document.vehicles}
     variant_ids = {variant.id for vehicle in document.vehicles for variant in vehicle.variants}
-    feature_ids = {
+    _feature_ids = {
         f"feature-{feature.code}"
         for vehicle in document.vehicles
         for variant in vehicle.variants
         for feature in variant.features
     }
-    source_ids = {source.id for source in document.sources}
+    _source_ids = {source.id for source in document.sources}
 
     for variant in session.scalars(select(VehicleVariant).where(VehicleVariant.id.not_in(variant_ids))).all():
         session.delete(variant)

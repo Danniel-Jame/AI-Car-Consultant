@@ -1,12 +1,16 @@
-# AI20K Agent Template
+# VinFast AI Car Consultant
 
-Template chính thức cho học viên VinUni AI20K Build Phase: cấu trúc dự án, code
-mẫu và hướng dẫn kỹ thuật để xây dựng một AI Agent hoàn chỉnh — từ kiến trúc,
-code, test cho đến deploy và nộp bài Demo Day.
+<div align="center">
+  <img src="https://img.shields.io/badge/VinFast-AI%20Consultant-146cff?style=for-the-badge" alt="VinFast AI">
+  <img src="https://img.shields.io/badge/Python-3.11+-3776AB?style=for-the-badge&logo=python" alt="Python">
+  <img src="https://img.shields.io/badge/FastAPI-0.115+-009688?style=for-the-badge&logo=fastapi" alt="FastAPI">
+  <img src="https://img.shields.io/badge/LangGraph-Agent-FF6B6B?style=for-the-badge" alt="LangGraph">
+  <img src="https://img.shields.io/badge/React-18-61DAFB?style=for-the-badge&logo=react" alt="React">
+</div>
 
-Technical Guidebook: <https://phoenix.note.transformerlabs.ai/technical-book>
+## 🎯 Tổng quan sản phẩm
 
-## P-088 Docker quick start
+**VinFast AI Car Consultant** là ứng dụng tư vấn mua xe điện thông minh, sử dụng AI để hiểu nhu cầu khách hàng và gợi ý các dòng xe VinFast phù hợp nhất.
 
 Current milestone: backend, data and database. AR is deferred. See
 [backend scope and AWS deployment](docs/backend_scope_and_aws.md) for the
@@ -19,8 +23,45 @@ provisioned as optional cache infrastructure; the current business services do
 not use it as a source of truth. The LangGraph agent remains an in-process
 backend module because it does not yet have an independent runtime.
 
+### ✨ Tính năng chính
+
+| Tính năng | Mô tả |
+|------------|-------|
+| 🤖 **AI Copilot** | Chat tự nhiên để khai thác nhu cầu |
+| 🔍 **So sánh xe** | So sánh chi tiết 2-3 dòng xe |
+| 📊 **Hồ sơ thông minh** | Trích xuất tự động từ cuộc trò chuyện |
+| 📝 **Chuyển tư vấn** | Kết nối với đội ngũ VinFast |
+| 👨‍💼 **Dashboard Advisor** | Quản lý leads cho tư vấn viên |
+
+## 🚀 Bắt đầu nhanh
+
+### Yêu cầu
+
+- Python 3.11+
+- Node.js 18+
+- Docker (tùy chọn)
+
+### 1. Backend (API + AI Agent)
+
 ```bash
+# Clone repo
+cd P-088
+
+# Copy và cấu hình biến môi trường
 cp .env.example .env
+
+# Cài đặt dependencies
+python -m venv .venv
+source .venv/bin/activate  # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+
+# Chạy server
+uvicorn src.main:app --reload --port 8000
+```
+
+#### Docker & Database Backend:
+
+```bash
 docker compose up --build -d
 python -m scripts.data_pipeline.run_pipeline --all
 ```
@@ -42,191 +83,213 @@ docker compose down
 database. See [deployment architecture](docs/deployment_architecture.md) for
 the local topology and future AWS mapping.
 
-## Template có sẵn những gì
-
-- **Cấu trúc thư mục tách lớp** — `agents/`, `api/`, `services/`, `models/` đã
-  chia sẵn, không phải bàn lại từ đầu.
-- **Code mẫu chạy được** — LangGraph agent (state, node, tool), FastAPI routes,
-  Pydantic settings, schema.
-- **Docker và CI** — Dockerfile multi-stage, `docker-compose.yml`, workflow
-  GitHub Actions chạy `ruff` + `pytest` khi push lên `main`/`develop` và khi mở
-  pull request vào `main`.
-- **Technical Guidebook 10 chương** trong `docs/guide/`, đồng thời đọc được
-  online.
-- **Checklist 10 deliverables** của Demo Day.
-- **AI usage logging** — hook cài sẵn cho 6 công cụ AI, log tự động gửi lên
-  grading server mỗi lần `git push`.
-
-## Yêu cầu
-
-- Python 3.11 (phiên bản CI đang dùng)
-- Git
-- Docker — tuỳ chọn, chỉ cần nếu chạy `docker compose`
-
-## Bắt đầu
-
-### 1. Clone repo của đội
-
-Khi đội được chốt, hệ thống tự sinh repo cho đội từ template này, nằm trong org
-GitHub của khoá bạn đang học và đặt tên theo mã đội. Copy URL ở trang đội trên
-Phoenix rồi clone về:
+### 2. Frontend (React + Vite)
 
 ```bash
-git clone https://github.com/<ORG-CỦA-KHOÁ>/<MÃ-ĐỘI>.git
-cd <MÃ-ĐỘI>
+# Terminal mới
+cd frontend
+npm install
+npm run dev
 ```
 
-Không cần `rm -rf .git`, `git init` hay `git remote add`: repo sinh từ template
-đã bắt đầu bằng lịch sử riêng của đội và remote trỏ sẵn đúng chỗ. Chưa thấy repo
-của đội thì báo BTC — repo tự tạo nằm ngoài org sẽ không được chấm.
-
-### 2. Cài môi trường
+### 3. Docker (Full Stack)
 
 ```bash
-python3.11 -m venv .venv
-source .venv/bin/activate      # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
+# Build và chạy
+docker compose up --build -d
+
+# Load catalog data
+docker compose exec backend python -m scripts.load_catalog --file data/catalog/catalog_seed.json
+
+# Load sample leads
+docker compose exec backend python -m scripts.load_leads --file data/leads_seed.json
 ```
 
-### 3. Cấu hình biến môi trường
+### 4. Truy cập
+
+| Service | URL |
+|---------|-----|
+| Frontend | http://localhost:5173 |
+| API | http://localhost:8000 |
+| Swagger Docs | http://localhost:8000/docs |
+| API Health | http://localhost:8000/api/v1/status |
+
+## 🏗️ Kiến trúc
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│                        Frontend (React)                      │
+│  ┌─────────────┐  ┌──────────────┐  ┌──────────────────┐   │
+│  │ Home Page   │  │ Catalog Page │  │ AI Copilot Drawer │   │
+│  └─────────────┘  └──────────────┘  └──────────────────┘   │
+│  ┌─────────────┐  ┌──────────────┐  ┌──────────────────┐   │
+│  │ Compare Page│  │Profile Confirm│  │ Consultant Dashboard│  │
+│  └─────────────┘  └──────────────┘  └──────────────────┘   │
+└─────────────────────────────────────────────────────────────┘
+                              │
+                              ▼
+┌─────────────────────────────────────────────────────────────┐
+│                    Backend (FastAPI)                        │
+│  ┌─────────────┐  ┌──────────────┐  ┌──────────────────┐   │
+│  │ Chat API    │  │ Catalog API  │  │ Lead API          │   │
+│  │ /chat       │  │ /vehicles   │  │ /leads           │   │
+│  └─────────────┘  └──────────────┘  └──────────────────┘   │
+│                              │                              │
+│                              ▼                              │
+│  ┌─────────────────────────────────────────────────────┐   │
+│  │              LangGraph Agent                         │   │
+│  │  guardrails → intent → extractor → recommend → respond │
+│  └─────────────────────────────────────────────────────┘   │
+└─────────────────────────────────────────────────────────────┘
+                              │
+                              ▼
+┌─────────────────────────────────────────────────────────────┐
+│                    Data Layer                              │
+│  ┌─────────────────┐        ┌─────────────────────────┐   │
+│  │  PostgreSQL     │        │  VinFast Catalog        │   │
+│  │  - leads        │        │  - vehicles.json       │   │
+│  │  - sessions     │        │  - variants            │   │
+│  └─────────────────┘        └─────────────────────────┘   │
+└─────────────────────────────────────────────────────────────┘
+```
+
+## 📁 Cấu trúc thư mục
+
+```
+P-088/
+├── frontend/                    # React frontend
+│   ├── src/
+│   │   ├── api/               # API clients
+│   │   ├── components/         # Reusable components
+│   │   │   ├── AICopilot.tsx  # AI chat drawer
+│   │   │   ├── HandoffModal.tsx# Lead capture form
+│   │   │   └── ProfileCard.tsx # Profile summary
+│   │   ├── pages/
+│   │   │   ├── Catalog.tsx     # Vehicle listing
+│   │   │   ├── Compare.tsx     # Vehicle comparison
+│   │   │   ├── Profile.tsx     # Profile confirmation
+│   │   │   └── Consultant.tsx  # Advisor dashboard
+│   │   ├── store/             # Zustand state
+│   │   └── services/          # API services
+│   └── index.css              # Design system
+│
+├── src/                        # Python backend
+│   ├── agents/                # LangGraph agent
+│   │   ├── graph.py          # State graph
+│   │   ├── state.py          # State schema
+│   │   └── nodes/            # Agent nodes
+│   │       ├── intent_node.py       # Intent classification
+│   │       ├── extractor_node.py    # Profile extraction
+│   │       ├── recommend_node.py    # Vehicle recommendation
+│   │       └── respond_node.py      # Response generation
+│   ├── api/                   # FastAPI routes
+│   │   ├── routes.py         # Chat endpoint
+│   │   ├── catalog_routes.py # Vehicle data
+│   │   └── lead_routes.py    # Lead management
+│   ├── services/              # Business logic
+│   ├── models/               # Pydantic schemas
+│   └── config.py             # Settings
+│
+├── data/
+│   └── catalog/
+│       └── vehicles.json     # VinFast vehicle data
+│
+├── tests/                    # Unit tests
+├── docs/                    # Documentation
+├── docker-compose.yml       # Container orchestration
+└── Dockerfile              # Backend image
+```
+
+## 🔧 API Endpoints
+
+### Chat API
+
+```http
+POST /api/v1/chat
+Content-Type: application/json
+
+{
+  "message": "Tôi cần xe cho gia đình 5 người, ngân sách 700 triệu",
+  "current_profile": {...},
+  "ui_context": {"page": "catalog"}
+}
+```
+
+**Response:**
+```json
+{
+  "response": "Dựa trên nhu cầu của bạn, tôi gợi ý các dòng xe sau...",
+  "intent": "recommendation",
+  "extracted_profile": {
+    "budget_max_vnd": 700000000,
+    "seat_count": 5,
+    "usage": "family"
+  },
+  "recommendations": [...]
+}
+```
+
+### Catalog API
+
+| Method | Endpoint | Mô tả |
+|--------|----------|-------|
+| GET | `/api/v1/catalog/vehicles` | Danh sách xe |
+| GET | `/api/v1/catalog/vehicles/{id}` | Chi tiết xe |
+| GET | `/api/v1/catalog/compare?ids=x,y` | So sánh xe |
+
+### Lead API
+
+| Method | Endpoint | Mô tả |
+|--------|----------|-------|
+| POST | `/api/v1/leads` | Tạo lead mới |
+| GET | `/api/v1/leads` | Danh sách leads |
+| PATCH | `/api/v1/leads/{id}` | Cập nhật lead |
+
+## 🎨 Design System
+
+### Color Palette
+
+```css
+--navy: #071d3f        /* Primary dark */
+--blue: #146cff       /* Primary accent */
+--blue-light: #58a1ff /* Secondary accent */
+--green: #16864b      /* Success */
+--amber: #ad6800      /* Warning */
+--red: #c53939        /* Error */
+--ink: #0c1729        /* Text primary */
+--muted: #657184      /* Text secondary */
+```
+
+### Typography
+
+- **Font**: Inter (Google Fonts)
+- **Headings**: 800 weight, -0.5px letter-spacing
+- **Body**: 400 weight, 1.5 line-height
+
+## 📊 Evaluation
+
+Chạy golden case evaluation:
 
 ```bash
-cp .env.example .env
+python scripts/run_golden_eval.py
 ```
 
-Mở `.env` và điền `OPENAI_API_KEY`. Riêng `AI_LOG_API_KEY`, mỗi thành viên tự
-tạo key riêng tại [dashboard Phoenix](https://phoenix.note.transformerlabs.ai/api-keys)
-rồi thay vào chỗ `<get-your-api-key-from-dashboard-phoenix>` — giá trị trong
-`.env.example` chỉ là placeholder, để nguyên thì log không vào được hệ thống chấm.
+Kết quả xem tại `eval/reports/golden_eval_report.md`
 
-### 4. Cài hook ghi log AI
+## 👥 Đội ngũ phát triển
 
-```bash
-bash scripts/setup_hooks.sh                                      # Linux / macOS / Git Bash
-powershell -ExecutionPolicy Bypass -File scripts\setup_hooks.ps1 # Windows PowerShell
-```
+| Thành viên | Vai trò | Phần việc |
+|------------|---------|-----------|
+| Nhật (PM) | Frontend Lead | UI/UX, AI Copilot, Compare Page |
+| Sáng | Backend Lead | Lead API, Session, Docker |
+| Nam | PO/Eval Lead | Golden Cases, Evaluation |
 
-Chạy một lần sau khi clone. Hook ghi lại prompt khi bạn dùng Claude Code, Cursor,
-Codex CLI, Gemini CLI, Antigravity hoặc GitHub Copilot, và cài pre-push hook để
-đẩy log lên server.
+## 📄 License
 
-### 5. Chạy server
+MIT License - Sử dụng cho mục đích giáo dục.
 
-```bash
-uvicorn src.main:app --reload --port 8000
-```
+---
 
-Swagger UI ở <http://localhost:8000/docs>. Hoặc dùng `make run`, `make test`,
-`make lint` — xem `Makefile`.
-
-## Cấu trúc thư mục
-
-```
-src/
-  agents/            LangGraph agent
-    graph.py         State graph (nodes + edges)
-    state.py         State schema (TypedDict)
-    nodes/           Node functions
-    tools/           Agent tools (@tool)
-  api/routes.py      FastAPI endpoints
-  models/schemas.py  Pydantic schemas
-  services/llm.py    LLM client
-  config.py          Pydantic Settings
-  main.py            App entry point
-tests/               pytest suite
-scripts/             Hook ghi log AI + installer
-docs/
-  guide/             Technical Guidebook (nguồn của bản online)
-  architecture_diagram.md
-eval/                Kết quả evaluation
-presentation/        Slide và video Demo Day
-.claude/ .codex/ .cursor/ .gemini/ .agents/ .github/hooks/
-                     Config hook cho từng công cụ
-.github/workflows/   CI
-Dockerfile           Multi-stage build
-docker-compose.yml   Chạy backend bằng Docker
-README_boilerplate.md  Khung README cho dự án của đội
-```
-
-## Technical Guidebook
-
-| Chương | Nội dung | Thời gian |
-|---|---|---|
-| 1 | Lời mở đầu — mục tiêu, cách sử dụng | 15 phút |
-| 2 | Khởi tạo dự án — clone, setup, git workflow | 4 giờ |
-| 3 | Thiết kế kiến trúc — 3-tier, diagram, ADR | 6 giờ |
-| 4 | LangGraph Agent — state, node, edge, tool, RAG | 8 giờ |
-| 5 | FastAPI — routes, validation, error handling, streaming | 6 giờ |
-| 6 | Giao diện — Next.js và Streamlit | 6 giờ |
-| 7 | DevOps — Docker, CI/CD, deploy, logging | 6 giờ |
-| 8 | Kiểm thử — unit test, integration test, RAGAS | 4 giờ |
-| 9 | Demo Day — 10 deliverables, checklist | 2 giờ |
-| 10 | Tài nguyên — khoá học, tài liệu, BMAD method | tham khảo |
-
-Đọc online tại <https://phoenix.note.transformerlabs.ai/technical-book>: đăng
-nhập bằng GitHub (đúng account đã được BTC mời vào org của khoá), chọn tab
-**Technical Book** ở sidebar trái. Bản offline nằm trong `docs/guide/`, mở được
-bằng bất kỳ markdown viewer nào.
-
-## 10 deliverables cho Demo Day
-
-| # | Deliverable | Vị trí | Template lo tới đâu |
-|---|---|---|---|
-| 1 | Source code | `src/` | Khung sẵn |
-| 2 | README | copy `README_boilerplate.md` thành `README.md` | Khung sẵn |
-| 3 | Architecture diagram | `docs/architecture_diagram.md` | Khung sẵn |
-| 4 | AI logs | LangSmith (3 biến môi trường) + auto AI usage logging | Cấu hình sẵn |
-| 5 | Live URL | deploy lên Render/Vercel | CI/CD sẵn |
-| 6 | Video demo | `presentation/` | Đội tự làm |
-| 7 | Pitch deck | `presentation/` | Đội tự làm |
-| 8 | Development journal | `JOURNAL.md` | Khung sẵn |
-| 9 | Worklog | `WORKLOG.md` | Khung sẵn |
-| 10 | Evaluation evidence | `eval/` | Đội tự làm |
-
-## Tech stack
-
-| Lớp | Công nghệ |
-|---|---|
-| Agent | LangGraph + LangChain 0.3 |
-| Backend | FastAPI 0.115 + Uvicorn |
-| LLM | OpenAI, mặc định `gpt-4o-mini` (đổi trong `src/config.py`) |
-| Giao diện | Next.js hoặc Streamlit (đội tự chọn, hướng dẫn ở chương 6) |
-| Lint / test | ruff + pytest 8 |
-| DevOps | Docker + GitHub Actions |
-
-## AI usage logging
-
-Mọi prompt được ghi vào `.ai-log/session.jsonl` và tự động gửi lên grading server
-ở bước pre-push.
-
-| Công cụ | Cấu hình | Thời điểm ghi |
-|---|---|---|
-| Claude Code | `.claude/settings.json` | mỗi prompt (`UserPromptSubmit`) |
-| Cursor | `.cursor/hooks.json` | mỗi prompt và khi dừng |
-| OpenAI Codex CLI | `.codex/hooks.json` | mỗi prompt và khi dừng |
-| Gemini CLI | `.gemini/settings.json` | mỗi lượt agent chạy |
-| GitHub Copilot | `.github/hooks/hooks.json` | mỗi prompt và cuối session |
-| Antigravity IDE | `.agents/hooks.json` | mỗi prompt, kèm lần quét lại lúc `git push` |
-
-Dùng ChatGPT hay công cụ web khác thì log thủ công:
-
-```bash
-bash scripts/_pyrun.sh scripts/log_manual.py --tool chatgpt --prompt "What you asked"
-```
-
-
-## Đóng góp
-
-Repo này là open source. Đọc [CONTRIBUTING.md](CONTRIBUTING.md) trước khi mở PR.
-
-Nội dung trong `docs/guide/` là nguồn của Technical Book và được đồng bộ lên bản
-online, nên mọi thay đổi ở đó cần review của
-[@AI20K-Build-Phase/book-maintainers](https://github.com/orgs/AI20K-Build-Phase/teams/book-maintainers)
-— xem [.github/CODEOWNERS](.github/CODEOWNERS).
-
-Báo lỗ hổng bảo mật theo [SECURITY.md](SECURITY.md), đừng mở public issue.
-Repo này là open source. Đọc [CONTRIBUTING.md](CONTRIBUTING.md) trước khi mở PR.
-
-## License
-
-[MIT](LICENSE) — dùng tự do cho mục đích giáo dục.
+<div align="center">
+  <p>Made with ❤️ by Team P-088 for VinUni AI20K Build Phase</p>
+</div>

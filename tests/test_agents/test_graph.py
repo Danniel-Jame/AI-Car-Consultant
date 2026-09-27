@@ -9,7 +9,8 @@ async def test_agent_basic_flow():
     result = await agent.ainvoke({"query": query})
 
     assert "response" in result
-    assert result["response"]
+    assert isinstance(result["response"], str)
+    assert len(result["response"]) > 0
     assert "ngân sách" in result["response"].lower()
 
 
@@ -20,6 +21,8 @@ async def test_agent_state_structure():
 
     assert isinstance(result, dict)
     assert result["query"] == query
+    assert "response" in result
+    assert "intent" in result
     assert "VF3 ECO" in result["response"]
     assert "VF6 ECO" in result["response"]
     assert "NEDC" in result["response"]

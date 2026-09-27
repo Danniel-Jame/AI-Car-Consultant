@@ -2,7 +2,7 @@
 
 import hashlib
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -38,7 +38,7 @@ def main() -> None:
             manifest.append({"source_id": json.loads(path.read_text(encoding="utf-8"))["source_id"],
                              "url": url, "path": target.relative_to(ROOT.parent.parent).as_posix(),
                              "sha256": hashlib.sha256(response.content).hexdigest(),
-                             "content_type": content_type, "retrieved_at": datetime.now(timezone.utc).isoformat()})
+                             "content_type": content_type, "retrieved_at": datetime.now(UTC).isoformat()})
             print(f"OK {target.name} {len(response.content)}")
         except (requests.RequestException, ValueError) as exc:
             manifest.append({"url": url, "error": str(exc)})

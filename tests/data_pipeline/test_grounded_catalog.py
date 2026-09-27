@@ -1,14 +1,14 @@
-from scripts.data_pipeline.build_serving_catalog import build
-from src.models.catalog_schemas import CatalogDocument
-from src.services.grounded_answers import answer
 from pathlib import Path
-from sqlalchemy.orm import sessionmaker
-from src.services.catalog_loader import load_catalog_document, read_catalog_document
-from src.services.foundation_loader import load_foundation
-import src.services.grounded_answers as grounded_answers
-
 
 import pytest
+from sqlalchemy.orm import sessionmaker
+
+import src.services.grounded_answers as grounded_answers
+from scripts.data_pipeline.build_serving_catalog import build
+from src.models.catalog_schemas import CatalogDocument
+from src.services.catalog_loader import load_catalog_document, read_catalog_document
+from src.services.foundation_loader import load_foundation
+from src.services.grounded_answers import answer
 
 
 @pytest.fixture(autouse=True)

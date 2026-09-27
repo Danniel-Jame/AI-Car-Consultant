@@ -1,12 +1,15 @@
 import json
 from pathlib import Path
-from typing import Optional
 
 from eval.runner.schemas import GoldenCase, GoldenDataset
 
 CASE_GROUPS = {
     "profile": ["GC-01", "GC-02", "GC-06", "GC-12"],
     "hard_constraint": ["GC-03", "GC-04", "GC-11"],
+    "grounding": ["GC-07", "GC-08", "GC-09"],
+    "comparison": ["GC-05", "GC-10"],
+    "tco": ["GC-13"],
+    "safety_memory": ["GC-14", "GC-15", "GC-16"],
 }
 
 
@@ -16,7 +19,7 @@ def load_and_validate_dataset(file_path: Path | str) -> GoldenDataset:
     if not path.is_file():
         raise FileNotFoundError(f"Golden dataset file not found at: {path.resolve()}")
 
-    with open(path, "r", encoding="utf-8") as f:
+    with open(path, encoding="utf-8") as f:
         data = json.load(f)
 
     # Validate schema via Pydantic
@@ -26,9 +29,9 @@ def load_and_validate_dataset(file_path: Path | str) -> GoldenDataset:
 
 def filter_cases(
     cases: list[GoldenCase],
-    case_id: Optional[str] = None,
-    group: Optional[str] = None,
-    limit: Optional[int] = None,
+    case_id: str | None = None,
+    group: str | None = None,
+    limit: int | None = None,
 ) -> list[GoldenCase]:
     """Filter golden cases according to CLI flags."""
     filtered = list(cases)

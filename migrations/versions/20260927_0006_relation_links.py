@@ -1,7 +1,7 @@
 """Enforce part and color applicability with foreign keys."""
 
-from alembic import op
 import sqlalchemy as sa
+from alembic import op
 
 from src.database import Base
 from src.models import foundation  # noqa: F401

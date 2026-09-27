@@ -1,45 +1,38 @@
-"""Intent classification node - phân loại ý định của user."""
+"""Intent classification node - phân loại ý định của user với sự thấu hiểu ngữ cảnh."""
 
 import json
 import re
 
 from langchain_core.messages import HumanMessage, SystemMessage
-from langchain_openai import ChatOpenAI
 
 from src.agents.state import AgentState
-from src.config import get_settings
 
-INTENT_SYSTEM_PROMPT = """Bạn là AI tư vấn xe VinFast. Phân loại ý định của user vào MỘT trong các loại sau:
+INTENT_SYSTEM_PROMPT = """Bạn là Chuyên viên AI phân loại ý định khách hàng cho VinFast Car Consultant.
+Dựa vào tin nhắn hiện tại và lịch sử hội thoại (nếu có), phân loại vào MỘT trong các nhóm ý định sau:
 
-1. **profile_update** - User cung cấp hoặc thay đổi thông tin cá nhân/nhu cầu:
-   - Ngân sách: "700 triệu", "1 tỷ 2", "budget 800tr"
-   - Số chỗ: "nhà 4 người", "cần xe 7 chỗ"
-   - Mục đích: "đi phố", "về quê", "đi làm hàng ngày"
+1. **compare** - Khách hàng muốn so sánh các dòng xe, phiên bản, hoặc hỏi xe nào hơn:
+   - Ví dụ: "so sánh VF6 và VF7", "VF5 với VF6 khác gì nhau", "nên lấy Eco hay Plus", "con nào đi xa hơn giữa VF 8 và VF 9"
+   - Ưu tiên cao: Nếu có bất kỳ so sánh 2 xe trở lên thì LUÔN là compare.
 
-2. **recommendation** - User hỏi gợi ý xe:
-   - "tư vấn xe", "gợi ý xe", "nên mua xe nào"
-   - "cho tôi xem xe phù hợp"
+2. **consultant_handoff** - Khách hàng muốn liên hệ tư vấn viên, lái thử, báo giá lăn bánh tận nơi:
+   - Ví dụ: "gặp tư vấn viên", "cần người hỗ trợ", "gọi cho tôi", "đặt lịch lái thử", "showroom gần nhất"
 
-3. **compare** - User muốn so sánh xe:
-   - "so sánh VF6 và VF7"
-   - "xe nào tốt hơn", "VF5 vs VF6"
+3. **factual_qa** - Khách hàng hỏi thông tin kỹ thuật, pin, sạc, chi phí, chính sách bảo hành:
+   - Ví dụ: "VF9 sạc bao lâu đầy", "pin VF8 dùng loại gì", "trạm sạc V-GREEN ở đâu", "xe điện đi ngập nước được không", "chi phí sạc pin 1 tháng bao nhiêu"
 
-4. **factual_qa** - User hỏi thông số kỹ thuật:
-   - "VF9 sạc bao lâu", "pin bao nhiêu kWh"
-   - "tầm hoạt động", "dung lượng pin"
+4. **profile_update** - Khách hàng chỉ cung cấp hoặc điều chỉnh ngân sách, số chỗ, nhu cầu cá nhân:
+   - Ví dụ: "ngân sách mình 800 triệu", "nhà mình có 4 người", "mình cần xe 7 chỗ", "mình tăng ngân sách lên 1 tỷ"
 
-5. **consultant_handoff** - User cần tư vấn chuyên sâu:
-   - "gặp tư vấn viên", "cần người tư vấn"
-   - "gọi điện cho tôi"
+5. **recommendation** - Khách hàng nhờ tư vấn dòng xe phù hợp với nhu cầu tổng thể:
+   - Ví dụ: "tư vấn giúp tôi một xe đi làm", "mình đang tìm xe gia đình", "ngân sách 700tr nên mua xe gì", "gợi ý xe phù hợp"
 
-Trả về JSON format:
-{"intent": "profile_update|recommendation|compare|factual_qa|consultant_handoff", "confidence": 0.0-1.0}
-
-Chỉ trả về JSON, không thêm giải thích."""
+Trả về DUY NHẤT một chuỗi JSON hợp lệ:
+{"intent": "compare|consultant_handoff|factual_qa|profile_update|recommendation", "confidence": 0.0-1.0}
+"""
 
 
 async def intent_node(state: AgentState) -> dict:
-    """Phân loại ý định của user.
+    """Phân loại ý định của user với ngữ cảnh đa lượt hội thoại.
 
     Args:
         state: Current agent state
@@ -47,69 +40,116 @@ async def intent_node(state: AgentState) -> dict:
     Returns:
         Dict với key 'intent' và 'metadata'
     """
-    query = state.get("query", "")
+    query = state.get("query", "").strip()
     if not query:
         return {"intent": "factual_qa", "metadata": {"source": "empty_query"}}
 
-    # Check for profile update signals FIRST (rule-based, no LLM needed)
-    rule_intent = _rule_based_intent(query)
-    if rule_intent in ("profile_update", "recommendation", "compare", "factual_qa"):
+    # Fast rule check for clear compare signals
+    q_lower = query.lower()
+    if any(k in q_lower for k in ["so sánh", "so sanh", "vs", "khác gì nhau", "khac gi nhau", "hơn hay", "compare"]):
         return {
-            "intent": rule_intent,
-            "metadata": {"source": "rule_based_intent", "confidence": 1.0}
+            "intent": "compare",
+            "metadata": {"source": "fast_rule_compare", "confidence": 1.0},
         }
 
-    # For other intents, try LLM
+    # Fast check for handoff
+    if any(k in q_lower for k in ["gặp tư vấn", "gap tu van", "gọi điện", "goi dien", "lái thử", "lai thu", "showroom", "liên hệ", "lien he"]):
+        return {
+            "intent": "consultant_handoff",
+            "metadata": {"source": "fast_rule_handoff", "confidence": 1.0},
+        }
+
+    # Fast check for concrete budget / seat / distance update using extractor regex
+    from src.agents.parser import extract_budget, extract_distance, extract_seats
+    extracted_budget = extract_budget(query)
+    extracted_seats = extract_seats(query)
+    extracted_distance = extract_distance(query)
+
+    # If the user explicitly provides a budget amount, seat requirement, distance or profile preferences,
+    # it MUST be treated as profile_update so the profile is captured in State,
+    # even if keywords like 'sạc', 'pin', or 'an toàn' are also present.
+    if (
+        extracted_budget is not None
+        or extracted_seats is not None
+        or extracted_distance is not None
+        or any(k in q_lower for k in ["ưu tiên", "uu tien", "camera 360", "mỗi ngày", "moi ngay", "km/ngày", "km/ngay"])
+    ):
+        return {
+            "intent": "profile_update",
+            "metadata": {"source": "fast_rule_profile_concrete", "confidence": 1.0},
+        }
+
+    # Fast check for factual QA (pin, trạm sạc, sạc nhanh, lội nước...)
+    qa_keywords = ["sạc", "pin", "kwh", "thông số", "dung lượng", "bảo hành", "v-green", "lội nước", "ngập nước", "an toàn", "adas", "vivi"]
+    if any(k in q_lower for k in qa_keywords):
+        return {
+            "intent": "factual_qa",
+            "metadata": {"source": "fast_rule_factual_qa", "confidence": 1.0},
+        }
+
+    # General budget / seat intention without concrete numbers
+    budget_keywords = ["ngân sách", "tài chính", "khoảng tiền", "bao nhiêu tiền", "tiết kiệm"]
+    seat_keywords = ["mấy chỗ", "bao nhiêu chỗ", "thành viên"]
+    if any(k in q_lower for k in budget_keywords) or any(k in q_lower for k in seat_keywords):
+        return {
+            "intent": "profile_update",
+            "metadata": {"source": "fast_rule_profile_intent", "confidence": 1.0},
+        }
+
+    # Try LLM classification with history
     try:
-        settings = get_settings()
-        llm = ChatOpenAI(
-            model=settings.model_name,
-            api_key=settings.openai_api_key,
-            temperature=0.1,
-        )
+        from src.agents.llm import extract_llm_text, get_llm
+        llm = get_llm(temperature=0.1)
+
+        history = state.get("history") or []
+        history_context = ""
+        if history:
+            recent_turns = history[-4:]
+            formatted = [f"- {m.get('role', 'user')}: {m.get('content', '')}" for m in recent_turns]
+            history_context = "\nLịch sử gần đây:\n" + "\n".join(formatted) + "\n"
+
+        prompt_input = f"{history_context}Tin nhắn mới của khách hàng: {query}"
 
         response = await llm.ainvoke([
             SystemMessage(content=INTENT_SYSTEM_PROMPT),
-            HumanMessage(content=f"Câu hỏi của user: {query}")
+            HumanMessage(content=prompt_input),
         ])
 
-        content = response.content.strip()
-
+        content = extract_llm_text(response.content)
         if "```json" in content:
             content = content.split("```json")[1].split("```")[0].strip()
         elif "```" in content:
             content = content.split("```")[1].split("```")[0].strip()
 
         result = json.loads(content)
-        intent = result.get("intent", "factual_qa")
-        confidence = result.get("confidence", 0.5)
+        intent = result.get("intent", "recommendation")
+        confidence = float(result.get("confidence", 0.9))
 
         return {
             "intent": intent,
             "metadata": {
                 "source": "llm_classification",
                 "confidence": confidence,
-                "raw_response": content
-            }
+            },
         }
 
     except Exception:
-        # Fallback: rule-based classification
+        # Fallback to rule-based classification
         intent = _rule_based_intent(query)
         return {
             "intent": intent,
             "metadata": {
                 "source": "rule_based_fallback",
-            }
+            },
         }
 
 
 def _rule_based_intent(query: str) -> str:
-    """Rule-based intent classification (works with/without diacritics)."""
+    """Rule-based intent classification fallback."""
     query_lower = query.lower()
 
     # Resolve explicit catalog questions before broad budget/usage signals.
-    if any(p in query_lower for p in ("so sánh", "so sanh", " vs ", "compare")):
+    if any(p in query_lower for p in ("so sánh", "so sanh", " vs ", "compare", "khác nhau", "khac nhau")):
         return "compare"
     if "bảo hành" in query_lower or "bao hanh" in query_lower:
         return "factual_qa"
@@ -118,36 +158,15 @@ def _rule_based_intent(query: str) -> str:
     ):
         return "factual_qa"
 
-    # Check for profile update signals
-    budget_patterns = ["triệu", "tỷ", "budget", "ngân sách", "giá", "trieu", "ty", "ngan sach", "gia"]
-    seat_patterns = ["chỗ", "chỗ", "người", "cho", "nguoi", "chỗ", "cho"]
-    usage_patterns = ["đi phố", "về quê", "đi làm", "gia đình", "đường dài", "di pho", "ve que", "di lam", "gia dinh", "duong dai"]
-    range_patterns = ["range", "tầm hoạt động", "tầm xa", "tam hoat dong"]
-    profile_update_patterns = ["7 chỗ", "5 chỗ", "4 người", "700 triệu", "7 cho", "5 cho", "4 nguoi", "700 trieu", "7 cho", "5 cho", "4 nguoi", "it nhat", "range"]
-
-    for p in budget_patterns + seat_patterns + usage_patterns + range_patterns + profile_update_patterns:
-        if p in query_lower:
-            return "profile_update"
-
-    # Check for recommendation signals
-    recommend_patterns = ["tư vấn", "gợi ý", "nên mua", "phù hợp", "recommend", "xe nào", "tu van", "goi y", "nen mua", "phu hop", "xe nao hop"]
-    if any(p in query_lower for p in recommend_patterns):
-        return "recommendation"
-
-    # Check for compare signals
-    compare_patterns = ["so sánh", "vs", "với", "nào tốt hơn", "compare", "so sanh", "voi", "nao tot hon"]
-    if any(p in query_lower for p in compare_patterns):
-        return "compare"
-
-    # Check for factual QA
-    factual_patterns = ["sạc", "pin", "kwh", "km", "thông số", "dung lượng", "sac", "thong so", "dung luong", "pin"]
-    if any(p in query_lower for p in factual_patterns):
-        return "factual_qa"
-
-    # Check for consultant handoff
-    handoff_patterns = ["gặp", "tư vấn viên", "gọi điện", "gap", "tu van vien", "goi dien"]
-    if any(p in query_lower for p in handoff_patterns):
+    if any(p in query_lower for p in ["gặp", "tư vấn viên", "gọi điện", "lái thử"]):
         return "consultant_handoff"
 
-    # Default to recommendation for general queries
+    if any(p in query_lower for p in ["sạc", "pin", "kwh", "thông số", "dung lượng", "bảo hành"]):
+        return "factual_qa"
+
+    budget_patterns = ["triệu", "tỷ", "budget", "ngân sách", "trieu", "ty"]
+    seat_patterns = ["chỗ", "người", "cho", "nguoi"]
+    if any(p in query_lower for p in budget_patterns + seat_patterns):
+        return "profile_update"
+
     return "recommendation"

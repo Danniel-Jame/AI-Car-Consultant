@@ -38,9 +38,10 @@ class CustomerProfile(BaseModel):
     budget_max_vnd: int | None = Field(default=None, gt=0)
     family_size: int | None = Field(default=None, gt=0)
     seat_count: int | None = Field(default=None, gt=0)
+    daily_distance_km: float | None = Field(default=None, gt=0)
     required_features: list[FeatureCode] = Field(default_factory=list)
     usage: UsageType | None = None
-    daily_distance_km: float | None = Field(default=None, gt=0)
+    usage_modes: list[UsageType] | None = None
     charging_availability: ChargingAvailability | None = None
     priorities: list[PriorityFactor] = Field(default_factory=list, max_length=5)
 

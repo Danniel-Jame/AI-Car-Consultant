@@ -10,6 +10,7 @@ from src.models.recommendation_schemas import CustomerProfile, RecommendationCan
 class ChatRequest(BaseModel):
     """Request model cho chat endpoint."""
     message: str = Field(..., min_length=1, max_length=5000, description="Tin nhắn từ user")
+    history: list[dict[str, Any]] | None = Field(default=None, description="Lịch sử trò chuyện trước đó")
     current_profile: CustomerProfile | None = Field(default=None, description="Profile hiện tại từ UI")
     ui_context: dict[str, Any] | None = Field(default=None, description="Context từ UI (xe đang xem, etc.)")
     session_id: str | None = Field(default=None, description="Session ID để track conversation")

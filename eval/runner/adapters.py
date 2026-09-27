@@ -1,5 +1,4 @@
 import asyncio
-import json
 import time
 from abc import ABC, abstractmethod
 from typing import Any
@@ -250,7 +249,7 @@ class DirectAgentAdapter(BaseAgentAdapter):
                 status=status,
             )
 
-        except asyncio.TimeoutError:
+        except TimeoutError:
             duration = time.perf_counter() - start_time
             return ExecutionResult(
                 case_id=case_id,
@@ -276,7 +275,8 @@ class ApiClientAdapter(BaseAgentAdapter):
     """Invokes the Agent via the FastAPI /api/v1/chat endpoint without mocking."""
 
     def __init__(self):
-        from httpx import ASGITransport, AsyncClient
+        from httpx import ASGITransport
+
         from src.main import app
 
         self.transport = ASGITransport(app=app)
@@ -371,7 +371,7 @@ class ApiClientAdapter(BaseAgentAdapter):
                 status="OK",
             )
 
-        except asyncio.TimeoutError:
+        except TimeoutError:
             duration = time.perf_counter() - start_time
             return ExecutionResult(
                 case_id=case_id,

@@ -12,7 +12,7 @@ def _load_catalog_specs() -> dict[str, dict[str, Any]]:
     """Load variant specs (price_vnd, seat_count, model) from catalog_seed.json."""
     if not CATALOG_PATH.is_file():
         return {}
-    with open(CATALOG_PATH, "r", encoding="utf-8") as f:
+    with open(CATALOG_PATH, encoding="utf-8") as f:
         data = json.load(f)
 
     specs: dict[str, dict[str, Any]] = {}

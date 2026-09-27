@@ -1,7 +1,7 @@
-from sqlalchemy.orm import sessionmaker
 from sqlalchemy import func, select
-from src.models.session import SessionVariant
+from sqlalchemy.orm import sessionmaker
 
+from src.models.session import SessionVariant
 from src.models.session_schemas import SessionStateInput
 from src.services.session import SessionService
 from tests.vinfast_catalog import VF7_PLUS_ID, VF8_ECO_ID

@@ -29,21 +29,37 @@ class Constraints(TypedDict, total=False):
     required_features: list[str]
 
 class AgentState(TypedDict, total=False):
-    query: str
-    session_id: str
-    current_profile: CustomerProfile | dict | None
-    customer_profile: CustomerProfile | dict | None
-    extracted_profile: ExtractedProfile | None
-    ui_context: dict[str, Any]
-    intent: str
-    current_state: AgentStage
-    missing_fields: list[str]
-    needs_clarification: bool
-    clarification_question: str | None
-    recommendations: list[RecommendationCandidate] | None
-    conflicts: list[RecommendationConflict] | None
-    constraints: Constraints | None
-    response: str
+    """State schema cho LangGraph agent.
+
+    Mỗi node đọc và ghi vào state này.
+    total=False cho phép tất cả fields là optional.
+    """
+
+    # === Input fields ===
+    query: str  # Câu chat hiện tại của user
+    history: list[dict] | None  # Lịch sử hội thoại trước đó
+    session_id: str  # ID phiên trò chuyện
+    current_profile: CustomerProfile | dict | None  # Profile từ UI hoặc DB
+    ui_context: dict[str, Any]  # Ngữ cảnh UI (xe đang xem, page, etc.)
+
+    # === Processing fields ===
+    intent: str  # Phân loại ý định
+    current_state: AgentStage  # Trạng thái trong state machine
+    missing_fields: list[str]  # Các trường còn thiếu
+    extracted_profile: ExtractedProfile | None  # Thông tin vừa bóc tách từ lượt này
+    customer_profile: CustomerProfile | dict | None  # Profile tích lũy
+    constraints: Constraints | None  # Ràng buộc cứng
+
+    # === Recommendation fields ===
+    recommendations: list[RecommendationCandidate] | None  # Từ RecommendationService
+    conflicts: list[RecommendationConflict] | None  # Mâu thuẫn ràng buộc
+
+    # === Output fields ===
+    response: str  # Câu trả lời tự nhiên cuối cùng cho user
+    needs_clarification: bool  # Cần hỏi thêm thông tin
+    clarification_question: str | None  # Câu hỏi làm rõ
+
+    # === System fields ===
     error: str | None
     guardrail_blocked: bool
     metadata: dict[str, Any]

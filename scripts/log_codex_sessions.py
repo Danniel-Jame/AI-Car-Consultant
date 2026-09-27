@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 
-import json
 import hashlib
+import json
 import os
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from datetime import datetime, timezone, timedelta
 
 VN_TZ = timezone(timedelta(hours=7))
 
@@ -47,7 +47,7 @@ def save_state(state):
 
 
 def event_id(session_id, timestamp, message):
-    raw = f"{session_id}|{timestamp}|{message}".encode("utf-8")
+    raw = f"{session_id}|{timestamp}|{message}".encode()
     return hashlib.sha256(raw).hexdigest()
 
 

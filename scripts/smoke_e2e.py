@@ -30,14 +30,13 @@ if sys.platform.startswith("win"):
     except Exception:
         pass
 
-from typing import Any
 
 from httpx import ASGITransport, AsyncClient
-
 
 GREEN = "[PASS]"
 RED = "[FAIL]"
 YELLOW = "[INFO]"
+RESET = ""
 
 
 def _ok(label: str, detail: str = "") -> None:

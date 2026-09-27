@@ -1,5 +1,6 @@
 from abc import ABC, abstractmethod
 from typing import Any, Literal
+
 from pydantic import BaseModel, Field
 
 from eval.runner.schemas import ExecutionResult, GoldenCase

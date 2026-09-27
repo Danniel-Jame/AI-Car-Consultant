@@ -65,39 +65,46 @@ async def chat(request: ChatRequest, user: User = Depends(require_customer), db:
                 session_id=session_id, customer_profile=profile, current_state="NEED_CONFIRMATION",
                 needs_clarification=True)
 
-    result = await get_agent().ainvoke({
-        "query": message,
-        "session_id": session_id,
-        "current_profile": profile,
-        "ui_context": request.ui_context or {},
-        "db_session": db,
-        "current_state": "START",
-    })
-    if result.get("current_state") == "NEED_CONFIRMATION":
-        record.pending_profile = result.get("extracted_profile")
-        db.commit()
-    elif not result.get("guardrail_blocked") and result.get("extracted_profile"):
-        profile = profiles.update(user.id, result["extracted_profile"])
-    previous = sessions.get(session_id, user_id=user.id)
-    sessions.save(session_id, SessionStateInput(
-        customer_profile=profile,
-        selected_variant_ids=previous.selected_variant_ids,
-        compare_variant_ids=previous.compare_variant_ids,
-        recommended_variant_ids=[candidate.variant_id for candidate in result.get("recommendations") or []],
-    ), user_id=user.id)
-    sessions.set_stage(session_id, user.id, result.get("current_state", "START"))
-    return ChatResponse(
-        response=result.get("response", ""),
-        intent=result.get("intent"),
-        extracted_profile=result.get("extracted_profile"),
-        recommendations=result.get("recommendations"),
-        conflicts=result.get("conflicts"),
-        needs_clarification=result.get("needs_clarification", False),
-        guardrail_blocked=result.get("guardrail_blocked", False),
-        session_id=session_id,
-        customer_profile=profile,
-        current_state=result.get("current_state", "START"),
-    )
+    if request.current_profile:
+        profile = profiles.update(user.id, request.current_profile.model_dump(exclude_unset=True))
+
+    try:
+        result = await get_agent().ainvoke({
+            "query": message,
+            "history": request.history,
+            "session_id": session_id,
+            "current_profile": profile,
+            "ui_context": request.ui_context or {},
+            "db_session": db,
+            "current_state": "START",
+        })
+        if result.get("current_state") == "NEED_CONFIRMATION":
+            record.pending_profile = result.get("extracted_profile")
+            db.commit()
+        elif not result.get("guardrail_blocked") and result.get("extracted_profile"):
+            profile = profiles.update(user.id, result["extracted_profile"])
+        previous = sessions.get(session_id, user_id=user.id)
+        sessions.save(session_id, SessionStateInput(
+            customer_profile=profile,
+            selected_variant_ids=previous.selected_variant_ids,
+            compare_variant_ids=previous.compare_variant_ids,
+            recommended_variant_ids=[candidate.variant_id for candidate in result.get("recommendations") or []],
+        ), user_id=user.id)
+        sessions.set_stage(session_id, user.id, result.get("current_state", "START"))
+        return ChatResponse(
+            response=result.get("response", ""),
+            intent=result.get("intent"),
+            extracted_profile=result.get("extracted_profile"),
+            recommendations=result.get("recommendations"),
+            conflicts=result.get("conflicts"),
+            needs_clarification=result.get("needs_clarification", False),
+            guardrail_blocked=result.get("guardrail_blocked", False),
+            session_id=session_id,
+            customer_profile=profile,
+            current_state=result.get("current_state", "START"),
+        )
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
 
 
 @router.get("/status")
