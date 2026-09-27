@@ -21,16 +21,16 @@
       "dimensions": {
         "length_mm": 3190,
         "width_mm": 1679,
-        "height_mm": 1622,
+        "height_mm": 1652,
         "wheelbase_mm": 2075,
-        "ground_clearance_mm": 191,
+        "ground_clearance_mm": 175,
         "curb_weight_kg": null,
-        "cargo_capacity_l": null
+        "cargo_capacity_l": 36
       },
       "powertrain": {
         "motor_count": 1,
         "motor_config": "single_rear",
-        "max_power_kw": 32,
+        "max_power_kw": 30,
         "max_power_hp": 43,
         "max_torque_nm": 110,
         "drivetrain": "RWD",
@@ -45,25 +45,25 @@
         "source_id": "src_vf3_product"
       },
       "range": {
-        "value_km": 210,
+        "value_km": 215,
         "measurement_standard": "NEDC",
-        "source_id": "src_vf3_product",
-        "verification_status": "UNVERIFIED"
+        "source_id": "src_vf3_faq_2026",
+        "verification_status": "VERIFIED"
       },
       "charging": {
         "fast_charge_10_70_min": 36,
-        "dc_max_kw": null,
+        "dc_max_kw": 24,
         "ac_max_kw": null,
         "connector_type": null,
         "source_id": "src_vf3_product"
       },
       "price": {
         "list_vnd": 285000000,
-        "current_vnd": 270750000,
-        "price_kind": "promotional_reference",
-        "effective_date": "2026-09-26",
-        "source_id": "src_vf3_product",
-        "verification_status": "UNVERIFIED"
+        "current_vnd": null,
+        "price_kind": "msrp_including_battery_vat",
+        "effective_date": "2026-09-19",
+        "source_id": "src_vinfast_price_20260919",
+        "verification_status": "VERIFIED"
       },
       "wheels": {
         "diameter_inches": null,
@@ -74,7 +74,10 @@
         "rear": null
       },
       "source_ids": [
-        "src_vf3_product"
+        "src_vf3_product",
+        "src_vinfast_price_20260919",
+        "src_vf3_faq_2026",
+        "src_vinfast_battery_replacement_2026"
       ]
     },
     {
@@ -92,16 +95,16 @@
       "dimensions": {
         "length_mm": 3190,
         "width_mm": 1679,
-        "height_mm": 1622,
+        "height_mm": 1652,
         "wheelbase_mm": 2075,
-        "ground_clearance_mm": 191,
+        "ground_clearance_mm": 175,
         "curb_weight_kg": null,
-        "cargo_capacity_l": null
+        "cargo_capacity_l": 36
       },
       "powertrain": {
         "motor_count": 1,
         "motor_config": "single_rear",
-        "max_power_kw": 32,
+        "max_power_kw": 30,
         "max_power_hp": 43,
         "max_torque_nm": 110,
         "drivetrain": "RWD",
@@ -116,25 +119,25 @@
         "source_id": "src_vf3_product"
       },
       "range": {
-        "value_km": 210,
+        "value_km": 215,
         "measurement_standard": "NEDC",
-        "source_id": "src_vf3_product",
-        "verification_status": "UNVERIFIED"
+        "source_id": "src_vf3_faq_2026",
+        "verification_status": "VERIFIED"
       },
       "charging": {
         "fast_charge_10_70_min": 36,
-        "dc_max_kw": null,
+        "dc_max_kw": 24,
         "ac_max_kw": null,
         "connector_type": null,
         "source_id": "src_vf3_product"
       },
       "price": {
         "list_vnd": 296000000,
-        "current_vnd": 281200000,
-        "price_kind": "promotional_reference",
-        "effective_date": "2026-09-26",
-        "source_id": "src_vf3_product",
-        "verification_status": "UNVERIFIED"
+        "current_vnd": null,
+        "price_kind": "msrp_including_battery_vat",
+        "effective_date": "2026-09-19",
+        "source_id": "src_vinfast_price_20260919",
+        "verification_status": "VERIFIED"
       },
       "wheels": {
         "diameter_inches": null,
@@ -145,7 +148,10 @@
         "rear": null
       },
       "source_ids": [
-        "src_vf3_product"
+        "src_vf3_product",
+        "src_vinfast_price_20260919",
+        "src_vf3_faq_2026",
+        "src_vinfast_battery_replacement_2026"
       ]
     },
     {
@@ -161,13 +167,13 @@
         "door_count": 5
       },
       "dimensions": {
-        "length_mm": 3965,
-        "width_mm": 1720,
-        "height_mm": 1578,
-        "wheelbase_mm": 2513,
-        "ground_clearance_mm": 175,
+        "length_mm": 3967,
+        "width_mm": 1723,
+        "height_mm": 1579,
+        "wheelbase_mm": 2730,
+        "ground_clearance_mm": 160,
         "curb_weight_kg": null,
-        "cargo_capacity_l": null
+        "cargo_capacity_l": 331
       },
       "powertrain": {
         "motor_count": 1,
@@ -186,25 +192,25 @@
         "source_id": "src_vf5_product"
       },
       "range": {
-        "value_km": 326.4,
+        "value_km": 326,
         "measurement_standard": "NEDC",
-        "source_id": "src_vf5_product",
-        "verification_status": "UNVERIFIED"
+        "source_id": "src_vf5_faq_2026",
+        "verification_status": "VERIFIED"
       },
       "charging": {
         "fast_charge_10_70_min": 33,
-        "dc_max_kw": null,
-        "ac_max_kw": null,
+        "dc_max_kw": 50,
+        "ac_max_kw": 6.6,
         "connector_type": null,
         "source_id": "src_vf5_product"
       },
       "price": {
         "list_vnd": 496000000,
-        "current_vnd": 471200000,
-        "price_kind": "promotional_reference",
-        "effective_date": "2026-09-26",
-        "source_id": "src_vf5_product",
-        "verification_status": "UNVERIFIED"
+        "current_vnd": null,
+        "price_kind": "msrp_including_battery_vat",
+        "effective_date": "2026-09-19",
+        "source_id": "src_vinfast_price_20260919",
+        "verification_status": "VERIFIED"
       },
       "wheels": {
         "diameter_inches": 17,
@@ -215,7 +221,11 @@
         "rear": null
       },
       "source_ids": [
-        "src_vf5_product"
+        "src_vf5_product",
+        "src_vinfast_price_20260919",
+        "src_vf5_faq_2026",
+        "src_vinfast_battery_replacement_2026",
+        "src_vf5_brochure_2025_08"
       ]
     },
     {
@@ -236,8 +246,8 @@
         "height_mm": 1580,
         "wheelbase_mm": 2730,
         "ground_clearance_mm": 170,
-        "curb_weight_kg": 1550,
-        "cargo_capacity_l": null
+        "curb_weight_kg": null,
+        "cargo_capacity_l": 423
       },
       "powertrain": {
         "motor_count": 1,
@@ -270,12 +280,12 @@
         "source_id": "src_vf6_faq"
       },
       "price": {
-        "list_vnd": 689000000,
+        "list_vnd": 646000000,
         "current_vnd": null,
-        "price_kind": "list_price",
-        "effective_date": "2026-09-26",
-        "source_id": "src_vf6_product",
-        "verification_status": "UNVERIFIED",
+        "price_kind": "msrp_including_battery_vat",
+        "effective_date": "2026-09-19",
+        "source_id": "src_vinfast_price_20260919",
+        "verification_status": "VERIFIED",
         "notes": "Earlier catalog had 646M list; prices may have been updated in 2026"
       },
       "wheels": {
@@ -288,7 +298,11 @@
       },
       "source_ids": [
         "src_vf6_product",
-        "src_vf6_faq"
+        "src_vf6_faq",
+        "src_vinfast_price_20260919",
+        "src_vf6_faq_addendum_2026",
+        "src_vinfast_battery_replacement_2026",
+        "src_vf6_brochure_2025_07"
       ]
     },
     {
@@ -309,8 +323,8 @@
         "height_mm": 1580,
         "wheelbase_mm": 2730,
         "ground_clearance_mm": 170,
-        "curb_weight_kg": 1743,
-        "cargo_capacity_l": null
+        "curb_weight_kg": null,
+        "cargo_capacity_l": 423
       },
       "powertrain": {
         "motor_count": 1,
@@ -343,12 +357,12 @@
         "source_id": "src_vf6_faq"
       },
       "price": {
-        "list_vnd": 749000000,
+        "list_vnd": 699000000,
         "current_vnd": null,
-        "price_kind": "list_price",
-        "effective_date": "2026-09-26",
-        "source_id": "src_vf6_product",
-        "verification_status": "UNVERIFIED"
+        "price_kind": "msrp_including_battery_vat",
+        "effective_date": "2026-09-19",
+        "source_id": "src_vinfast_price_20260919",
+        "verification_status": "VERIFIED"
       },
       "wheels": {
         "diameter_inches": null,
@@ -360,7 +374,11 @@
       },
       "source_ids": [
         "src_vf6_product",
-        "src_vf6_faq"
+        "src_vf6_faq",
+        "src_vinfast_price_20260919",
+        "src_vf6_faq_addendum_2026",
+        "src_vinfast_battery_replacement_2026",
+        "src_vf6_brochure_2025_07"
       ]
     },
     {
@@ -378,7 +396,7 @@
       "dimensions": {
         "length_mm": 4545,
         "width_mm": 1890,
-        "height_mm": 1635,
+        "height_mm": 1635.75,
         "wheelbase_mm": 2840,
         "ground_clearance_mm": 190,
         "curb_weight_kg": null,
@@ -401,26 +419,26 @@
         "source_id": "src_vf7_product"
       },
       "range": {
-        "value_km": 375,
-        "measurement_standard": "WLTP",
-        "source_id": "src_vf7_product",
-        "verification_status": "UNVERIFIED",
+        "value_km": 498,
+        "measurement_standard": "NEDC",
+        "source_id": "src_vf7_faq_2026",
+        "verification_status": "VERIFIED",
         "notes": "NEDC ~440 km from earlier catalog. WLTP range varies 375-450 across sources."
       },
       "charging": {
-        "ac_max_kw": null,
-        "dc_max_kw": null,
-        "fast_charge_10_70_min": null,
+        "ac_max_kw": 7.2,
+        "dc_max_kw": 110,
+        "fast_charge_10_70_min": 25,
         "connector_type": null,
         "source_id": "src_vf7_product"
       },
       "price": {
         "list_vnd": 740000000,
-        "current_vnd": 703000000,
-        "price_kind": "promotional_reference",
-        "effective_date": "2026-09-26",
-        "source_id": "src_vf7_product",
-        "verification_status": "UNVERIFIED"
+        "current_vnd": null,
+        "price_kind": "msrp_including_battery_vat",
+        "effective_date": "2026-09-19",
+        "source_id": "src_vinfast_price_20260919",
+        "verification_status": "VERIFIED"
       },
       "wheels": {
         "diameter_inches": null,
@@ -431,7 +449,11 @@
         "rear": null
       },
       "source_ids": [
-        "src_vf7_product"
+        "src_vf7_product",
+        "src_vinfast_price_20260919",
+        "src_vf7_faq_2026",
+        "src_vinfast_battery_replacement_2026",
+        "src_vf7_brochure_2025"
       ]
     },
     {
@@ -449,19 +471,19 @@
       "dimensions": {
         "length_mm": 4545,
         "width_mm": 1890,
-        "height_mm": 1635,
+        "height_mm": 1635.75,
         "wheelbase_mm": 2840,
         "ground_clearance_mm": 190,
         "curb_weight_kg": null,
         "cargo_capacity_l": null
       },
       "powertrain": {
-        "motor_count": 2,
-        "motor_config": "dual_motor",
-        "max_power_kw": 260,
-        "max_power_hp": 349,
-        "max_torque_nm": 500,
-        "drivetrain": "AWD",
+        "motor_count": 1,
+        "motor_config": "single_front",
+        "max_power_kw": null,
+        "max_power_hp": null,
+        "max_torque_nm": 310,
+        "drivetrain": "FWD",
         "top_speed_kmh": null,
         "acceleration_0_100_s": null
       },
@@ -472,25 +494,25 @@
         "source_id": "src_vf7_product"
       },
       "range": {
-        "value_km": 431,
-        "measurement_standard": "WLTP",
-        "source_id": "src_vf7_product",
-        "verification_status": "UNVERIFIED",
+        "value_km": 504,
+        "measurement_standard": "NEDC",
+        "source_id": "src_vf7_faq_2026",
+        "verification_status": "VERIFIED",
         "notes": "NEDC ~500 km from earlier catalog"
       },
       "charging": {
-        "ac_max_kw": null,
-        "dc_max_kw": null,
-        "fast_charge_10_70_min": null,
+        "ac_max_kw": 7.2,
+        "dc_max_kw": 110,
+        "fast_charge_10_70_min": 31,
         "connector_type": null
       },
       "price": {
         "list_vnd": 830000000,
-        "current_vnd": 788500000,
-        "price_kind": "promotional_reference",
-        "effective_date": "2026-09-26",
-        "source_id": "src_vf7_product",
-        "verification_status": "UNVERIFIED"
+        "current_vnd": null,
+        "price_kind": "msrp_including_battery_vat",
+        "effective_date": "2026-09-19",
+        "source_id": "src_vinfast_price_20260919",
+        "verification_status": "VERIFIED"
       },
       "wheels": {
         "diameter_inches": null,
@@ -501,7 +523,11 @@
         "rear": null
       },
       "source_ids": [
-        "src_vf7_product"
+        "src_vf7_product",
+        "src_vf7_faq_2026",
+        "src_vinfast_price_20260919",
+        "src_vinfast_battery_replacement_2026",
+        "src_vf7_brochure_2025"
       ]
     },
     {
@@ -519,39 +545,47 @@
       "dimensions": {
         "length_mm": 4545,
         "width_mm": 1890,
-        "height_mm": 1635,
+        "height_mm": 1635.75,
         "wheelbase_mm": 2840,
         "ground_clearance_mm": 190
       },
       "powertrain": {
-        "motor_count": 2,
-        "motor_config": "dual_motor",
-        "max_power_kw": 260,
-        "max_power_hp": 349,
-        "max_torque_nm": 500,
-        "drivetrain": "AWD"
+        "motor_count": 1,
+        "motor_config": "single_front",
+        "max_power_kw": null,
+        "max_power_hp": null,
+        "max_torque_nm": 310,
+        "drivetrain": "FWD"
       },
       "battery": {
         "capacity_kwh": 75.3,
         "usable_kwh": null
       },
       "range": {
-        "value_km": 431,
-        "measurement_standard": "WLTP",
-        "source_id": "src_vf7_product",
-        "verification_status": "UNVERIFIED"
+        "value_km": 504,
+        "measurement_standard": "NEDC",
+        "source_id": "src_vf7_faq_2026",
+        "verification_status": "VERIFIED"
       },
-      "charging": {},
+      "charging": {
+        "ac_max_kw": 7.2,
+        "dc_max_kw": 110,
+        "fast_charge_10_70_min": 31
+      },
       "price": {
         "list_vnd": 850000000,
-        "current_vnd": 807500000,
-        "price_kind": "promotional_reference",
-        "effective_date": "2026-09-26",
-        "source_id": "src_vf7_product",
-        "verification_status": "UNVERIFIED"
+        "current_vnd": null,
+        "price_kind": "msrp_including_battery_vat",
+        "effective_date": "2026-09-19",
+        "source_id": "src_vinfast_price_20260919",
+        "verification_status": "VERIFIED"
       },
       "source_ids": [
-        "src_vf7_product"
+        "src_vf7_product",
+        "src_vf7_faq_2026",
+        "src_vinfast_price_20260919",
+        "src_vinfast_battery_replacement_2026",
+        "src_vf7_brochure_2025"
       ]
     },
     {
@@ -567,10 +601,10 @@
         "door_count": 5
       },
       "dimensions": {
-        "length_mm": null,
-        "width_mm": null,
-        "height_mm": null,
-        "wheelbase_mm": null,
+        "length_mm": 4750,
+        "width_mm": 1934,
+        "height_mm": 1667,
+        "wheelbase_mm": 2950,
         "ground_clearance_mm": null
       },
       "powertrain": {
@@ -578,7 +612,7 @@
         "motor_config": "single",
         "max_power_kw": 150,
         "max_power_hp": 201,
-        "max_torque_nm": null,
+        "max_torque_nm": 310,
         "drivetrain": "FWD"
       },
       "battery": {
@@ -587,23 +621,27 @@
         "source_id": "src_vf8_brochure_2025"
       },
       "range": {
-        "value_km": 562,
+        "value_km": 635,
         "measurement_standard": "NEDC",
-        "source_id": "src_vf8_product",
-        "verification_status": "UNVERIFIED"
+        "source_id": "src_vf8_product_2026",
+        "verification_status": "VERIFIED"
       },
-      "charging": {},
+      "charging": {
+        "dc_max_kw": 149
+      },
       "price": {
         "list_vnd": 898000000,
-        "current_vnd": 853100000,
-        "price_kind": "promotional_reference",
-        "effective_date": "2026-09-26",
-        "source_id": "src_vf8_product",
-        "verification_status": "UNVERIFIED"
+        "current_vnd": null,
+        "price_kind": "msrp_including_battery_vat",
+        "effective_date": "2026-09-19",
+        "source_id": "src_vinfast_price_20260919",
+        "verification_status": "VERIFIED"
       },
       "source_ids": [
         "src_vf8_product",
-        "src_vf8_brochure_2025"
+        "src_vf8_brochure_2025",
+        "src_vinfast_price_20260919",
+        "src_vf8_product_2026"
       ],
       "notes": [
         "Legacy generation"
@@ -621,13 +659,18 @@
         "seat_count": 5,
         "door_count": 5
       },
-      "dimensions": {},
+      "dimensions": {
+        "length_mm": 4750,
+        "width_mm": 1934,
+        "height_mm": 1667,
+        "wheelbase_mm": 2950
+      },
       "powertrain": {
         "motor_count": 2,
         "motor_config": "dual_motor",
         "max_power_kw": 300,
         "max_power_hp": 402,
-        "max_torque_nm": null,
+        "max_torque_nm": 620,
         "drivetrain": "AWD"
       },
       "battery": {
@@ -636,23 +679,27 @@
         "source_id": "src_vf8_brochure_2025"
       },
       "range": {
-        "value_km": 457,
-        "measurement_standard": "WLTP",
-        "source_id": "src_vf8_product",
-        "verification_status": "UNVERIFIED"
+        "value_km": 475,
+        "measurement_standard": "NEDC",
+        "source_id": "src_vf8_product_2026",
+        "verification_status": "VERIFIED"
       },
-      "charging": {},
+      "charging": {
+        "dc_max_kw": 149
+      },
       "price": {
         "list_vnd": 1079000000,
-        "current_vnd": 1025050000,
-        "price_kind": "promotional_reference",
-        "effective_date": "2026-09-26",
-        "source_id": "src_vf8_product",
-        "verification_status": "UNVERIFIED"
+        "current_vnd": null,
+        "price_kind": "msrp_including_battery_vat",
+        "effective_date": "2026-09-19",
+        "source_id": "src_vinfast_price_20260919",
+        "verification_status": "VERIFIED"
       },
       "source_ids": [
         "src_vf8_product",
-        "src_vf8_brochure_2025"
+        "src_vf8_brochure_2025",
+        "src_vinfast_price_20260919",
+        "src_vf8_product_2026"
       ],
       "notes": [
         "Legacy generation"
@@ -676,7 +723,7 @@
         "height_mm": 1670,
         "wheelbase_mm": 2840,
         "ground_clearance_mm": 170,
-        "curb_weight_kg": 1870
+        "curb_weight_kg": null
       },
       "powertrain": {
         "motor_count": 1,
@@ -692,26 +739,31 @@
         "source_id": "src_vf8_allnew_2026"
       },
       "range": {
-        "value_km": 500,
+        "value_km": 480,
         "measurement_standard": "NEDC",
         "range_note": "up_to",
-        "source_id": "src_vf8_allnew_2026",
-        "verification_status": "UNVERIFIED"
+        "source_id": "src_vf8_allnew_product_2026",
+        "verification_status": "VERIFIED"
       },
       "charging": {
-        "fast_charge_10_70_min": 30,
-        "source_id": "src_vf8_allnew_2026"
+        "fast_charge_10_70_min": null,
+        "source_id": "src_vf8_allnew_2026",
+        "ac_max_kw": 7.2,
+        "dc_max_kw": 100
       },
       "price": {
         "list_vnd": 899000000,
         "current_vnd": null,
-        "price_kind": "list_price",
-        "effective_date": "2026-09-26",
-        "source_id": "src_vf8_allnew_2026",
-        "verification_status": "UNVERIFIED"
+        "price_kind": "msrp_including_battery_vat",
+        "effective_date": "2026-09-19",
+        "source_id": "src_vinfast_price_20260919",
+        "verification_status": "VERIFIED"
       },
       "source_ids": [
-        "src_vf8_allnew_2026"
+        "src_vf8_allnew_2026",
+        "src_vinfast_price_20260919",
+        "src_vf8_allnew_product_2026",
+        "src_vf8_allnew_launch_2026"
       ]
     },
     {
@@ -727,11 +779,13 @@
         "door_count": 5
       },
       "dimensions": {
-        "length_mm": 5118,
+        "length_mm": 5119,
         "width_mm": 2254,
-        "height_mm": 1696,
-        "wheelbase_mm": 3150,
-        "ground_clearance_mm": 200
+        "height_mm": 1697,
+        "wheelbase_mm": 3149,
+        "ground_clearance_mm": 174,
+        "cargo_capacity_l": 212,
+        "curb_weight_kg": 2911
       },
       "powertrain": {
         "motor_count": 2,
@@ -750,8 +804,8 @@
       "range": {
         "value_km": 626,
         "measurement_standard": "WLTP",
-        "source_id": "src_vf9_product",
-        "verification_status": "UNVERIFIED",
+        "source_id": "src_vf9_product_2026",
+        "verification_status": "VERIFIED",
         "notes": "WLTP 580-602 km range reported across sources; using product page value"
       },
       "charging": {
@@ -760,15 +814,18 @@
       },
       "price": {
         "list_vnd": 1348000000,
-        "current_vnd": 1280600000,
-        "price_kind": "promotional_reference",
-        "effective_date": "2026-09-26",
-        "source_id": "src_vf9_product",
-        "verification_status": "UNVERIFIED"
+        "current_vnd": null,
+        "price_kind": "msrp_including_battery_vat",
+        "effective_date": "2026-09-19",
+        "source_id": "src_vinfast_price_20260919",
+        "verification_status": "VERIFIED"
       },
       "source_ids": [
         "src_vf9_product",
-        "src_vf9_brochure_2025"
+        "src_vf9_brochure_2025",
+        "src_vinfast_price_20260919",
+        "src_vf9_product_2026",
+        "src_vf9_brochure_current"
       ]
     },
     {
@@ -784,11 +841,13 @@
         "door_count": 5
       },
       "dimensions": {
-        "length_mm": 5118,
+        "length_mm": 5119,
         "width_mm": 2254,
-        "height_mm": 1696,
-        "wheelbase_mm": 3150,
-        "ground_clearance_mm": 200
+        "height_mm": 1697,
+        "wheelbase_mm": 3149,
+        "ground_clearance_mm": 184,
+        "cargo_capacity_l": 212,
+        "curb_weight_kg": 2968
       },
       "powertrain": {
         "motor_count": 2,
@@ -805,10 +864,10 @@
         "source_id": "src_vf9_brochure_2025"
       },
       "range": {
-        "value_km": null,
-        "measurement_standard": null,
-        "source_id": "src_vf9_product",
-        "verification_status": "MISSING",
+        "value_km": 602,
+        "measurement_standard": "WLTP",
+        "source_id": "src_vf9_product_2026",
+        "verification_status": "VERIFIED",
         "notes": "VF 9 Plus range not explicitly listed on product page"
       },
       "charging": {
@@ -817,15 +876,18 @@
       },
       "price": {
         "list_vnd": 1529000000,
-        "current_vnd": 1452550000,
-        "price_kind": "promotional_reference",
-        "effective_date": "2026-09-26",
-        "source_id": "src_vf9_product",
-        "verification_status": "UNVERIFIED"
+        "current_vnd": null,
+        "price_kind": "msrp_including_battery_vat",
+        "effective_date": "2026-09-19",
+        "source_id": "src_vinfast_price_20260919",
+        "verification_status": "VERIFIED"
       },
       "source_ids": [
         "src_vf9_product",
-        "src_vf9_brochure_2025"
+        "src_vf9_brochure_2025",
+        "src_vinfast_price_20260919",
+        "src_vf9_product_2026",
+        "src_vf9_brochure_current"
       ],
       "seat_config_options": [
         "7_seat_standard",

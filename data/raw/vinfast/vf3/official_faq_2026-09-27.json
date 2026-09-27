@@ -1,0 +1,15 @@
+{
+  "source_id": "src_vf3_faq_2026",
+  "url": "https://vinfastauto.com/vn_vi/cau-hoi-thuong-gap/cau-hoi-xe-o-to/san-pham/vf-3",
+  "retrieved_at": "2026-09-27",
+  "capture_type": "reviewed_official_web_extraction",
+  "sections": [
+    {"locator": "Xe VinFast VF 3 có kích thước tổng thể ra sao?", "facts_by_variant": {"vf3_eco": {"length_mm": 3190, "width_mm": 1679, "height_mm": 1652, "wheelbase_mm": 2075}, "vf3_plus": {"length_mm": 3190, "width_mm": 1679, "height_mm": 1652, "wheelbase_mm": 2075}}},
+    {"locator": "Khả năng Vận hành của VinFast VF 3 như thế nào?", "facts_by_variant": {"vf3_eco": {"max_power_kw": 30, "max_torque_nm": 110, "ground_clearance_mm": 175}, "vf3_plus": {"max_power_kw": 30, "max_torque_nm": 110, "ground_clearance_mm": 175}}},
+    {"locator": "Quãng đường di chuyển 1 lần sạc của VinFast VF 3 là bao nhiêu?", "measurement_standard": "NEDC", "facts_by_variant": {"vf3_eco": {"range_km": 215}, "vf3_plus": {"range_km": 215}}},
+    {"locator": "Công suất sạc Pin tối đa trên VinFast VF 3 là bao nhiêu?", "facts_by_variant": {"vf3_eco": {"dc_max_kw": 24}, "vf3_plus": {"dc_max_kw": 24}}},
+    {"locator": "VF 3 có thời gian nạp pin nhanh nhất (phút) từ 10% đến 70% là bao nhiêu?", "facts_by_variant": {"vf3_eco": {"fast_charge_10_70_min": 36}, "vf3_plus": {"fast_charge_10_70_min": 36}}},
+    {"locator": "Dung tích khoang hành lý trên VinFast VF 3 như thế nào?", "facts_by_variant": {"vf3_eco": {"cargo_capacity_l": 36}, "vf3_plus": {"cargo_capacity_l": 36}}},
+    {"locator": "Hệ thống Phanh tái sinh trên VinFast VF 3 có lợi ích ra sao?", "features_by_variant": {"vf3_eco": {"regenerative_braking": true}, "vf3_plus": {"regenerative_braking": true}}}
+  ]
+}

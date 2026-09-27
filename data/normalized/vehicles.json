@@ -12,7 +12,10 @@
       "fuel_type": "EV",
       "market": "VN",
       "source_ids": [
-        "src_vf3_product"
+        "src_vf3_product",
+        "src_vinfast_price_20260919",
+        "src_vf3_faq_2026",
+        "src_vinfast_battery_replacement_2026"
       ]
     },
     {
@@ -28,7 +31,11 @@
       "fuel_type": "EV",
       "market": "VN",
       "source_ids": [
-        "src_vf5_product"
+        "src_vf5_product",
+        "src_vinfast_price_20260919",
+        "src_vf5_faq_2026",
+        "src_vinfast_battery_replacement_2026",
+        "src_vf5_brochure_2025_08"
       ]
     },
     {
@@ -45,7 +52,11 @@
       "market": "VN",
       "source_ids": [
         "src_vf6_product",
-        "src_vf6_faq"
+        "src_vf6_faq",
+        "src_vinfast_price_20260919",
+        "src_vf6_faq_addendum_2026",
+        "src_vinfast_battery_replacement_2026",
+        "src_vf6_brochure_2025_07"
       ]
     },
     {
@@ -61,7 +72,11 @@
       "fuel_type": "EV",
       "market": "VN",
       "source_ids": [
-        "src_vf7_product"
+        "src_vf7_product",
+        "src_vinfast_price_20260919",
+        "src_vf7_faq_2026",
+        "src_vinfast_battery_replacement_2026",
+        "src_vf7_brochure_2025"
       ]
     },
     {
@@ -71,14 +86,16 @@
       ],
       "manufacturer": "VinFast",
       "model": "VF 8",
-      "status": "LEGACY",
+      "status": "CURRENT",
       "generation": "2025 brochure generation",
       "seat_count": 5,
       "fuel_type": "EV",
       "market": "VN",
       "source_ids": [
         "src_vf8_product",
-        "src_vf8_brochure_2025"
+        "src_vf8_brochure_2025",
+        "src_vinfast_price_20260919",
+        "src_vf8_product_2026"
       ]
     },
     {
@@ -92,7 +109,10 @@
       "fuel_type": "EV",
       "market": "VN",
       "source_ids": [
-        "src_vf8_allnew_2026"
+        "src_vf8_allnew_2026",
+        "src_vinfast_price_20260919",
+        "src_vf8_allnew_product_2026",
+        "src_vf8_allnew_launch_2026"
       ]
     },
     {
@@ -109,7 +129,10 @@
       "market": "VN",
       "source_ids": [
         "src_vf9_product",
-        "src_vf9_brochure_2025"
+        "src_vf9_brochure_2025",
+        "src_vinfast_price_20260919",
+        "src_vf9_product_2026",
+        "src_vf9_brochure_current"
       ]
     }
   ]

@@ -2,14 +2,21 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from datetime import UTC, datetime
 
+from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from src.database import get_session_factory
 from src.models.session import SessionStateRecord
+from src.models.session import SessionVariant
+from src.models.catalog import VehicleVariant
 from src.models.session_schemas import SessionState, SessionStateInput
 
 
 class SessionNotFoundError(LookupError):
+    pass
+
+
+class SessionVariantNotFoundError(ValueError):
     pass
 
 
@@ -42,6 +49,13 @@ class SessionService:
         now = datetime.now(UTC)
         values = state.model_dump(mode="json")
         with self._database_session() as session:
+            roles = {"selected": values["selected_variant_ids"],
+                     "recommended": values["recommended_variant_ids"],
+                     "compare": values["compare_variant_ids"]}
+            requested = {variant_id for ids in roles.values() for variant_id in ids}
+            known = set(session.scalars(select(VehicleVariant.id).where(VehicleVariant.id.in_(requested))))
+            if requested - known:
+                raise SessionVariantNotFoundError(f"unknown variants: {', '.join(sorted(requested - known))}")
             record = session.get(SessionStateRecord, session_id)
             if record is None:
                 record = SessionStateRecord(session_id=session_id, created_at=now, **values)
@@ -50,6 +64,11 @@ class SessionService:
                 for key, value in values.items():
                     setattr(record, key, value)
             record.updated_at = now
+            session.flush()
+            session.execute(delete(SessionVariant).where(SessionVariant.session_id == session_id))
+            for role, ids in roles.items():
+                for variant_id in set(ids):
+                    session.add(SessionVariant(session_id=session_id, variant_id=variant_id, role=role))
             session.commit()
             session.refresh(record)
             return self._to_state(record)

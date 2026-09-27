@@ -27,7 +27,8 @@ class RecommendationService:
 
     @staticmethod
     def _feature_codes(variant: VehicleVariant) -> set[str]:
-        return {item.feature.code for item in variant.features}
+        return {item.feature.code for item in variant.features
+                if item.available is True or item.value == "included"}
 
     def hard_filter(self, variants: list[VehicleVariant], profile: CustomerProfile) -> list[VehicleVariant]:
         required_features = set(profile.required_features)

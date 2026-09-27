@@ -7,76 +7,80 @@
       "category": "safety",
       "availability": {
         "vf3_eco": {
-          "available": true,
+          "available": null,
           "source_id": "src_vf3_product",
           "verification_status": "UNVERIFIED",
-          "verification_note": "Primary source excerpt for this variant is not archived."
+          "verification_note": "Primary source excerpt for this variant is not archived.",
+          "legacy_reference_available": true
         },
         "vf3_plus": {
-          "available": true,
+          "available": null,
           "source_id": "src_vf3_product",
           "verification_status": "UNVERIFIED",
-          "verification_note": "Primary source excerpt for this variant is not archived."
+          "verification_note": "Primary source excerpt for this variant is not archived.",
+          "legacy_reference_available": true
         },
         "vf5_plus": {
           "available": true,
-          "source_id": "src_vf3_product",
-          "verification_status": "UNVERIFIED",
-          "verification_note": "Primary source excerpt for this variant is not archived."
+          "source_id": "src_vf5_faq_2026",
+          "source_locator": {
+            "section": "Ngoại thất VinFast VF 5 có gì nổi bật?"
+          },
+          "verification_status": "VERIFIED"
         },
         "vf6_eco": {
-          "available": true,
-          "source_id": "src_vf3_product",
+          "available": null,
           "verification_status": "UNVERIFIED",
-          "verification_note": "Primary source excerpt for this variant is not archived."
+          "verification_note": "Previous source was for a different vehicle; primary evidence is missing.",
+          "legacy_reference_available": true
         },
         "vf6_plus": {
-          "available": true,
-          "source_id": "src_vf3_product",
+          "available": null,
           "verification_status": "UNVERIFIED",
-          "verification_note": "Primary source excerpt for this variant is not archived."
+          "verification_note": "Previous source was for a different vehicle; primary evidence is missing.",
+          "legacy_reference_available": true
         },
         "vf7_eco": {
-          "available": true,
-          "source_id": "src_vf3_product",
+          "available": null,
           "verification_status": "UNVERIFIED",
-          "verification_note": "Primary source excerpt for this variant is not archived."
+          "verification_note": "Previous source was for a different vehicle; primary evidence is missing.",
+          "legacy_reference_available": true
         },
         "vf7_plus": {
-          "available": true,
-          "source_id": "src_vf3_product",
+          "available": null,
           "verification_status": "UNVERIFIED",
-          "verification_note": "Primary source excerpt for this variant is not archived."
+          "verification_note": "Previous source was for a different vehicle; primary evidence is missing.",
+          "legacy_reference_available": true
         },
         "vf8_eco": {
-          "available": true,
-          "source_id": "src_vf3_product",
+          "available": null,
           "verification_status": "UNVERIFIED",
-          "verification_note": "Primary source excerpt for this variant is not archived."
+          "verification_note": "Previous source was for a different vehicle; primary evidence is missing.",
+          "legacy_reference_available": true
         },
         "vf8_plus": {
-          "available": true,
-          "source_id": "src_vf3_product",
+          "available": null,
           "verification_status": "UNVERIFIED",
-          "verification_note": "Primary source excerpt for this variant is not archived."
+          "verification_note": "Previous source was for a different vehicle; primary evidence is missing.",
+          "legacy_reference_available": true
         },
         "vf8_all_new_base": {
-          "available": true,
-          "source_id": "src_vf3_product",
+          "available": null,
           "verification_status": "UNVERIFIED",
-          "verification_note": "Primary source excerpt for this variant is not archived."
+          "verification_note": "Previous source was for a different vehicle; primary evidence is missing.",
+          "legacy_reference_available": true
         },
         "vf9_eco": {
-          "available": true,
-          "source_id": "src_vf3_product",
+          "available": null,
           "verification_status": "UNVERIFIED",
-          "verification_note": "Primary source excerpt for this variant is not archived."
+          "verification_note": "Previous source was for a different vehicle; primary evidence is missing.",
+          "legacy_reference_available": true
         },
         "vf9_plus": {
-          "available": true,
-          "source_id": "src_vf3_product",
+          "available": null,
           "verification_status": "UNVERIFIED",
-          "verification_note": "Primary source excerpt for this variant is not archived."
+          "verification_note": "Previous source was for a different vehicle; primary evidence is missing.",
+          "legacy_reference_available": true
         },
         "vf7_plus_panoramic": {
           "available": null,
@@ -96,76 +100,77 @@
       "category": "adas",
       "availability": {
         "vf3_eco": {
-          "available": false,
-          "source_id": "src_vf5_product",
+          "available": null,
           "verification_status": "UNVERIFIED",
-          "verification_note": "Primary source excerpt for this variant is not archived."
+          "verification_note": "Previous source was for a different vehicle; primary evidence is missing.",
+          "legacy_reference_available": false
         },
         "vf3_plus": {
-          "available": false,
-          "source_id": "src_vf5_product",
+          "available": null,
           "verification_status": "UNVERIFIED",
-          "verification_note": "Primary source excerpt for this variant is not archived."
+          "verification_note": "Previous source was for a different vehicle; primary evidence is missing.",
+          "legacy_reference_available": false
         },
         "vf5_plus": {
-          "available": true,
+          "available": null,
           "source_id": "src_vf5_product",
           "verification_status": "UNVERIFIED",
-          "verification_note": "Primary source excerpt for this variant is not archived."
+          "verification_note": "Primary source excerpt for this variant is not archived.",
+          "legacy_reference_available": true
         },
         "vf6_eco": {
-          "available": true,
-          "source_id": "src_vf5_product",
+          "available": null,
           "verification_status": "UNVERIFIED",
-          "verification_note": "Primary source excerpt for this variant is not archived."
+          "verification_note": "Previous source was for a different vehicle; primary evidence is missing.",
+          "legacy_reference_available": true
         },
         "vf6_plus": {
-          "available": true,
-          "source_id": "src_vf5_product",
+          "available": null,
           "verification_status": "UNVERIFIED",
-          "verification_note": "Primary source excerpt for this variant is not archived."
+          "verification_note": "Previous source was for a different vehicle; primary evidence is missing.",
+          "legacy_reference_available": true
         },
         "vf7_eco": {
-          "available": true,
-          "source_id": "src_vf5_product",
+          "available": null,
           "verification_status": "UNVERIFIED",
-          "verification_note": "Primary source excerpt for this variant is not archived."
+          "verification_note": "Previous source was for a different vehicle; primary evidence is missing.",
+          "legacy_reference_available": true
         },
         "vf7_plus": {
-          "available": true,
-          "source_id": "src_vf5_product",
+          "available": null,
           "verification_status": "UNVERIFIED",
-          "verification_note": "Primary source excerpt for this variant is not archived."
+          "verification_note": "Previous source was for a different vehicle; primary evidence is missing.",
+          "legacy_reference_available": true
         },
         "vf8_eco": {
-          "available": true,
-          "source_id": "src_vf5_product",
+          "available": null,
           "verification_status": "UNVERIFIED",
-          "verification_note": "Primary source excerpt for this variant is not archived."
+          "verification_note": "Previous source was for a different vehicle; primary evidence is missing.",
+          "legacy_reference_available": true
         },
         "vf8_plus": {
-          "available": true,
-          "source_id": "src_vf5_product",
+          "available": null,
           "verification_status": "UNVERIFIED",
-          "verification_note": "Primary source excerpt for this variant is not archived."
+          "verification_note": "Previous source was for a different vehicle; primary evidence is missing.",
+          "legacy_reference_available": true
         },
         "vf8_all_new_base": {
-          "available": true,
-          "source_id": "src_vf5_product",
+          "available": null,
           "verification_status": "UNVERIFIED",
-          "verification_note": "Primary source excerpt for this variant is not archived."
+          "verification_note": "Previous source was for a different vehicle; primary evidence is missing.",
+          "legacy_reference_available": true
         },
         "vf9_eco": {
-          "available": true,
-          "source_id": "src_vf5_product",
+          "available": null,
           "verification_status": "UNVERIFIED",
-          "verification_note": "Primary source excerpt for this variant is not archived."
+          "verification_note": "Previous source was for a different vehicle; primary evidence is missing.",
+          "legacy_reference_available": true
         },
         "vf9_plus": {
-          "available": true,
-          "source_id": "src_vf5_product",
+          "available": null,
           "verification_status": "UNVERIFIED",
-          "verification_note": "Primary source excerpt for this variant is not archived."
+          "verification_note": "Previous source was for a different vehicle; primary evidence is missing.",
+          "legacy_reference_available": true
         },
         "vf7_plus_panoramic": {
           "available": null,
@@ -189,58 +194,59 @@
       "category": "adas",
       "availability": {
         "vf5_plus": {
-          "available": true,
+          "available": null,
           "source_id": "src_vf5_product",
           "verification_status": "UNVERIFIED",
-          "verification_note": "Primary source excerpt for this variant is not archived."
+          "verification_note": "Primary source excerpt for this variant is not archived.",
+          "legacy_reference_available": true
         },
         "vf6_eco": {
-          "available": false,
-          "source_id": "src_vf5_product",
+          "available": null,
           "verification_status": "UNVERIFIED",
-          "verification_note": "Primary source excerpt for this variant is not archived."
+          "verification_note": "Previous source was for a different vehicle; primary evidence is missing.",
+          "legacy_reference_available": false
         },
         "vf6_plus": {
-          "available": true,
-          "source_id": "src_vf5_product",
+          "available": null,
           "verification_status": "UNVERIFIED",
-          "verification_note": "Primary source excerpt for this variant is not archived."
+          "verification_note": "Previous source was for a different vehicle; primary evidence is missing.",
+          "legacy_reference_available": true
         },
         "vf7_eco": {
-          "available": false,
-          "source_id": "src_vf5_product",
+          "available": null,
           "verification_status": "UNVERIFIED",
-          "verification_note": "Primary source excerpt for this variant is not archived."
+          "verification_note": "Previous source was for a different vehicle; primary evidence is missing.",
+          "legacy_reference_available": false
         },
         "vf7_plus": {
-          "available": true,
-          "source_id": "src_vf5_product",
+          "available": null,
           "verification_status": "UNVERIFIED",
-          "verification_note": "Primary source excerpt for this variant is not archived."
+          "verification_note": "Previous source was for a different vehicle; primary evidence is missing.",
+          "legacy_reference_available": true
         },
         "vf8_eco": {
-          "available": true,
-          "source_id": "src_vf5_product",
+          "available": null,
           "verification_status": "UNVERIFIED",
-          "verification_note": "Primary source excerpt for this variant is not archived."
+          "verification_note": "Previous source was for a different vehicle; primary evidence is missing.",
+          "legacy_reference_available": true
         },
         "vf8_plus": {
-          "available": true,
-          "source_id": "src_vf5_product",
+          "available": null,
           "verification_status": "UNVERIFIED",
-          "verification_note": "Primary source excerpt for this variant is not archived."
+          "verification_note": "Previous source was for a different vehicle; primary evidence is missing.",
+          "legacy_reference_available": true
         },
         "vf9_eco": {
-          "available": true,
-          "source_id": "src_vf5_product",
+          "available": null,
           "verification_status": "UNVERIFIED",
-          "verification_note": "Primary source excerpt for this variant is not archived."
+          "verification_note": "Previous source was for a different vehicle; primary evidence is missing.",
+          "legacy_reference_available": true
         },
         "vf9_plus": {
-          "available": true,
-          "source_id": "src_vf5_product",
+          "available": null,
           "verification_status": "UNVERIFIED",
-          "verification_note": "Primary source excerpt for this variant is not archived."
+          "verification_note": "Previous source was for a different vehicle; primary evidence is missing.",
+          "legacy_reference_available": true
         },
         "vf3_eco": {
           "available": null,
@@ -272,64 +278,69 @@
       "category": "adas",
       "availability": {
         "vf5_plus": {
-          "available": true,
+          "available": null,
           "source_id": "src_vf5_product",
           "verification_status": "UNVERIFIED",
-          "verification_note": "Primary source excerpt for this variant is not archived."
+          "verification_note": "Primary source excerpt for this variant is not archived.",
+          "legacy_reference_available": true
         },
         "vf6_eco": {
           "available": true,
-          "source_id": "src_vf5_product",
-          "verification_status": "UNVERIFIED",
-          "verification_note": "Primary source excerpt for this variant is not archived."
+          "source_id": "src_vf6_faq_addendum_2026",
+          "source_locator": {
+            "section": "Các tính năng An toàn-an ninh của VinFast VF 6 là gì?"
+          },
+          "verification_status": "VERIFIED"
         },
         "vf6_plus": {
           "available": true,
-          "source_id": "src_vf5_product",
-          "verification_status": "UNVERIFIED",
-          "verification_note": "Primary source excerpt for this variant is not archived."
+          "source_id": "src_vf6_faq_addendum_2026",
+          "source_locator": {
+            "section": "Các tính năng An toàn-an ninh của VinFast VF 6 là gì?"
+          },
+          "verification_status": "VERIFIED"
         },
         "vf7_eco": {
-          "available": true,
-          "source_id": "src_vf5_product",
+          "available": null,
           "verification_status": "UNVERIFIED",
-          "verification_note": "Primary source excerpt for this variant is not archived."
+          "verification_note": "Previous source was for a different vehicle; primary evidence is missing.",
+          "legacy_reference_available": true
         },
         "vf7_plus": {
-          "available": true,
-          "source_id": "src_vf5_product",
+          "available": null,
           "verification_status": "UNVERIFIED",
-          "verification_note": "Primary source excerpt for this variant is not archived."
+          "verification_note": "Previous source was for a different vehicle; primary evidence is missing.",
+          "legacy_reference_available": true
         },
         "vf8_eco": {
-          "available": true,
-          "source_id": "src_vf5_product",
+          "available": null,
           "verification_status": "UNVERIFIED",
-          "verification_note": "Primary source excerpt for this variant is not archived."
+          "verification_note": "Previous source was for a different vehicle; primary evidence is missing.",
+          "legacy_reference_available": true
         },
         "vf8_plus": {
-          "available": true,
-          "source_id": "src_vf5_product",
+          "available": null,
           "verification_status": "UNVERIFIED",
-          "verification_note": "Primary source excerpt for this variant is not archived."
+          "verification_note": "Previous source was for a different vehicle; primary evidence is missing.",
+          "legacy_reference_available": true
         },
         "vf8_all_new_base": {
-          "available": true,
-          "source_id": "src_vf5_product",
+          "available": null,
           "verification_status": "UNVERIFIED",
-          "verification_note": "Primary source excerpt for this variant is not archived."
+          "verification_note": "Previous source was for a different vehicle; primary evidence is missing.",
+          "legacy_reference_available": true
         },
         "vf9_eco": {
-          "available": true,
-          "source_id": "src_vf5_product",
+          "available": null,
           "verification_status": "UNVERIFIED",
-          "verification_note": "Primary source excerpt for this variant is not archived."
+          "verification_note": "Previous source was for a different vehicle; primary evidence is missing.",
+          "legacy_reference_available": true
         },
         "vf9_plus": {
-          "available": true,
-          "source_id": "src_vf5_product",
+          "available": null,
           "verification_status": "UNVERIFIED",
-          "verification_note": "Primary source excerpt for this variant is not archived."
+          "verification_note": "Previous source was for a different vehicle; primary evidence is missing.",
+          "legacy_reference_available": true
         },
         "vf3_eco": {
           "available": null,
@@ -362,75 +373,81 @@
       "availability": {
         "vf3_eco": {
           "available": true,
-          "source_id": "src_vf6_faq",
-          "verification_status": "UNVERIFIED",
-          "verification_note": "Primary source excerpt for this variant is not archived."
+          "source_id": "src_vf3_faq_2026",
+          "source_locator": {
+            "section": "Hệ thống Phanh tái sinh trên VinFast VF 3 có lợi ích ra sao?"
+          },
+          "verification_status": "VERIFIED"
         },
         "vf3_plus": {
           "available": true,
-          "source_id": "src_vf6_faq",
-          "verification_status": "UNVERIFIED",
-          "verification_note": "Primary source excerpt for this variant is not archived."
+          "source_id": "src_vf3_faq_2026",
+          "source_locator": {
+            "section": "Hệ thống Phanh tái sinh trên VinFast VF 3 có lợi ích ra sao?"
+          },
+          "verification_status": "VERIFIED"
         },
         "vf5_plus": {
-          "available": true,
-          "source_id": "src_vf6_faq",
+          "available": null,
           "verification_status": "UNVERIFIED",
-          "verification_note": "Primary source excerpt for this variant is not archived."
+          "verification_note": "Previous source was for a different vehicle; primary evidence is missing.",
+          "legacy_reference_available": true
         },
         "vf6_eco": {
-          "available": true,
+          "available": null,
           "source_id": "src_vf6_faq",
           "verification_status": "UNVERIFIED",
-          "verification_note": "Primary source excerpt for this variant is not archived."
+          "verification_note": "Primary source excerpt for this variant is not archived.",
+          "legacy_reference_available": true
         },
         "vf6_plus": {
-          "available": true,
+          "available": null,
           "source_id": "src_vf6_faq",
           "verification_status": "UNVERIFIED",
-          "verification_note": "Primary source excerpt for this variant is not archived."
+          "verification_note": "Primary source excerpt for this variant is not archived.",
+          "legacy_reference_available": true
         },
         "vf7_eco": {
-          "available": true,
-          "source_id": "src_vf6_faq",
+          "available": null,
           "verification_status": "UNVERIFIED",
-          "verification_note": "Primary source excerpt for this variant is not archived."
+          "verification_note": "Previous source was for a different vehicle; primary evidence is missing.",
+          "legacy_reference_available": true
         },
         "vf7_plus": {
-          "available": true,
-          "source_id": "src_vf6_faq",
+          "available": null,
           "verification_status": "UNVERIFIED",
-          "verification_note": "Primary source excerpt for this variant is not archived."
+          "verification_note": "Previous source was for a different vehicle; primary evidence is missing.",
+          "legacy_reference_available": true
         },
         "vf8_eco": {
-          "available": true,
-          "source_id": "src_vf6_faq",
+          "available": null,
           "verification_status": "UNVERIFIED",
-          "verification_note": "Primary source excerpt for this variant is not archived."
+          "verification_note": "Previous source was for a different vehicle; primary evidence is missing.",
+          "legacy_reference_available": true
         },
         "vf8_plus": {
-          "available": true,
-          "source_id": "src_vf6_faq",
+          "available": null,
           "verification_status": "UNVERIFIED",
-          "verification_note": "Primary source excerpt for this variant is not archived."
+          "verification_note": "Previous source was for a different vehicle; primary evidence is missing.",
+          "legacy_reference_available": true
         },
         "vf8_all_new_base": {
-          "available": true,
-          "source_id": "src_vf6_faq",
+          "available": null,
           "verification_status": "UNVERIFIED",
-          "verification_note": "Primary source excerpt for this variant is not archived."
+          "verification_note": "Previous source was for a different vehicle; primary evidence is missing.",
+          "legacy_reference_available": true
         },
         "vf9_eco": {
-          "available": true,
-          "source_id": "src_vf6_faq",
+          "available": null,
           "verification_status": "UNVERIFIED",
-          "verification_note": "Primary source excerpt for this variant is not archived."
+          "verification_note": "Previous source was for a different vehicle; primary evidence is missing.",
+          "legacy_reference_available": true
         },
         "vf9_plus": {
-          "available": true,
-          "source_id": "src_vf6_faq",
+          "available": null,
           "verification_status": "UNVERIFIED",
-          "verification_note": "Primary source excerpt for this variant is not archived."
+          "verification_note": "Previous source was for a different vehicle; primary evidence is missing.",
+          "legacy_reference_available": true
         },
         "vf7_plus_panoramic": {
           "available": null,
@@ -455,15 +472,19 @@
       "availability": {
         "vf6_eco": {
           "available": true,
-          "source_id": "src_vf6_faq",
-          "verification_status": "UNVERIFIED",
-          "verification_note": "Primary source excerpt for this variant is not archived."
+          "source_id": "src_vf6_faq_addendum_2026",
+          "source_locator": {
+            "section": "Hệ thống Phanh tái sinh trên VF 6 có lợi ích ra sao?"
+          },
+          "verification_status": "VERIFIED"
         },
         "vf6_plus": {
           "available": true,
-          "source_id": "src_vf6_faq",
-          "verification_status": "UNVERIFIED",
-          "verification_note": "Primary source excerpt for this variant is not archived."
+          "source_id": "src_vf6_faq_addendum_2026",
+          "source_locator": {
+            "section": "Hệ thống Phanh tái sinh trên VF 6 có lợi ích ra sao?"
+          },
+          "verification_status": "VERIFIED"
         },
         "vf3_eco": {
           "available": null,
@@ -478,16 +499,28 @@
           "verification_status": "MISSING"
         },
         "vf7_eco": {
-          "available": null,
-          "verification_status": "MISSING"
+          "available": true,
+          "source_id": "src_vf7_faq_2026",
+          "source_locator": {
+            "section": "Hệ thống Phanh tái sinh trên VinFast VF 7 có lợi ích ra sao?"
+          },
+          "verification_status": "VERIFIED"
         },
         "vf7_plus": {
-          "available": null,
-          "verification_status": "MISSING"
+          "available": true,
+          "source_id": "src_vf7_faq_2026",
+          "source_locator": {
+            "section": "Hệ thống Phanh tái sinh trên VinFast VF 7 có lợi ích ra sao?"
+          },
+          "verification_status": "VERIFIED"
         },
         "vf7_plus_panoramic": {
-          "available": null,
-          "verification_status": "MISSING"
+          "available": true,
+          "source_id": "src_vf7_faq_2026",
+          "source_locator": {
+            "section": "Hệ thống Phanh tái sinh trên VinFast VF 7 có lợi ích ra sao?"
+          },
+          "verification_status": "VERIFIED"
         },
         "vf8_eco": {
           "available": null,
@@ -527,52 +560,55 @@
       "category": "adas",
       "availability": {
         "vf7_eco": {
-          "available": true,
+          "available": null,
           "source_id": "src_vf7_product",
           "verification_status": "UNVERIFIED",
-          "verification_note": "Primary source excerpt for this variant is not archived."
+          "verification_note": "Primary source excerpt for this variant is not archived.",
+          "legacy_reference_available": true
         },
         "vf7_plus": {
-          "available": true,
+          "available": null,
           "source_id": "src_vf7_product",
           "verification_status": "UNVERIFIED",
-          "verification_note": "Primary source excerpt for this variant is not archived."
+          "verification_note": "Primary source excerpt for this variant is not archived.",
+          "legacy_reference_available": true
         },
         "vf7_plus_panoramic": {
-          "available": true,
+          "available": null,
           "source_id": "src_vf7_product",
           "verification_status": "UNVERIFIED",
-          "verification_note": "Primary source excerpt for this variant is not archived."
+          "verification_note": "Primary source excerpt for this variant is not archived.",
+          "legacy_reference_available": true
         },
         "vf8_eco": {
-          "available": true,
-          "source_id": "src_vf7_product",
+          "available": null,
           "verification_status": "UNVERIFIED",
-          "verification_note": "Primary source excerpt for this variant is not archived."
+          "verification_note": "Previous source was for a different vehicle; primary evidence is missing.",
+          "legacy_reference_available": true
         },
         "vf8_plus": {
-          "available": true,
-          "source_id": "src_vf7_product",
+          "available": null,
           "verification_status": "UNVERIFIED",
-          "verification_note": "Primary source excerpt for this variant is not archived."
+          "verification_note": "Previous source was for a different vehicle; primary evidence is missing.",
+          "legacy_reference_available": true
         },
         "vf8_all_new_base": {
-          "available": true,
-          "source_id": "src_vf7_product",
+          "available": null,
           "verification_status": "UNVERIFIED",
-          "verification_note": "Primary source excerpt for this variant is not archived."
+          "verification_note": "Previous source was for a different vehicle; primary evidence is missing.",
+          "legacy_reference_available": true
         },
         "vf9_eco": {
-          "available": true,
-          "source_id": "src_vf7_product",
+          "available": null,
           "verification_status": "UNVERIFIED",
-          "verification_note": "Primary source excerpt for this variant is not archived."
+          "verification_note": "Previous source was for a different vehicle; primary evidence is missing.",
+          "legacy_reference_available": true
         },
         "vf9_plus": {
-          "available": true,
-          "source_id": "src_vf7_product",
+          "available": null,
           "verification_status": "UNVERIFIED",
-          "verification_note": "Primary source excerpt for this variant is not archived."
+          "verification_note": "Previous source was for a different vehicle; primary evidence is missing.",
+          "legacy_reference_available": true
         },
         "vf3_eco": {
           "available": null,
@@ -612,52 +648,53 @@
       "category": "adas",
       "availability": {
         "vf6_plus": {
-          "available": true,
+          "available": null,
           "source_id": "src_vf6_faq",
           "verification_status": "UNVERIFIED",
-          "verification_note": "Primary source excerpt for this variant is not archived."
+          "verification_note": "Primary source excerpt for this variant is not archived.",
+          "legacy_reference_available": true
         },
         "vf7_eco": {
-          "available": true,
-          "source_id": "src_vf6_faq",
+          "available": null,
           "verification_status": "UNVERIFIED",
-          "verification_note": "Primary source excerpt for this variant is not archived."
+          "verification_note": "Previous source was for a different vehicle; primary evidence is missing.",
+          "legacy_reference_available": true
         },
         "vf7_plus": {
-          "available": true,
-          "source_id": "src_vf6_faq",
+          "available": null,
           "verification_status": "UNVERIFIED",
-          "verification_note": "Primary source excerpt for this variant is not archived."
+          "verification_note": "Previous source was for a different vehicle; primary evidence is missing.",
+          "legacy_reference_available": true
         },
         "vf8_eco": {
-          "available": true,
-          "source_id": "src_vf6_faq",
+          "available": null,
           "verification_status": "UNVERIFIED",
-          "verification_note": "Primary source excerpt for this variant is not archived."
+          "verification_note": "Previous source was for a different vehicle; primary evidence is missing.",
+          "legacy_reference_available": true
         },
         "vf8_plus": {
-          "available": true,
-          "source_id": "src_vf6_faq",
+          "available": null,
           "verification_status": "UNVERIFIED",
-          "verification_note": "Primary source excerpt for this variant is not archived."
+          "verification_note": "Previous source was for a different vehicle; primary evidence is missing.",
+          "legacy_reference_available": true
         },
         "vf8_all_new_base": {
-          "available": true,
-          "source_id": "src_vf6_faq",
+          "available": null,
           "verification_status": "UNVERIFIED",
-          "verification_note": "Primary source excerpt for this variant is not archived."
+          "verification_note": "Previous source was for a different vehicle; primary evidence is missing.",
+          "legacy_reference_available": true
         },
         "vf9_eco": {
-          "available": true,
-          "source_id": "src_vf6_faq",
+          "available": null,
           "verification_status": "UNVERIFIED",
-          "verification_note": "Primary source excerpt for this variant is not archived."
+          "verification_note": "Previous source was for a different vehicle; primary evidence is missing.",
+          "legacy_reference_available": true
         },
         "vf9_plus": {
-          "available": true,
-          "source_id": "src_vf6_faq",
+          "available": null,
           "verification_status": "UNVERIFIED",
-          "verification_note": "Primary source excerpt for this variant is not archived."
+          "verification_note": "Previous source was for a different vehicle; primary evidence is missing.",
+          "legacy_reference_available": true
         },
         "vf3_eco": {
           "available": null,
@@ -697,52 +734,54 @@
       "category": "safety",
       "availability": {
         "vf6_plus": {
-          "available": true,
-          "source_id": "src_vf8_product",
+          "available": null,
           "verification_status": "UNVERIFIED",
-          "verification_note": "Primary source excerpt for this variant is not archived."
+          "verification_note": "Previous source was for a different vehicle; primary evidence is missing.",
+          "legacy_reference_available": true
         },
         "vf7_plus": {
-          "available": true,
-          "source_id": "src_vf8_product",
+          "available": null,
           "verification_status": "UNVERIFIED",
-          "verification_note": "Primary source excerpt for this variant is not archived."
+          "verification_note": "Previous source was for a different vehicle; primary evidence is missing.",
+          "legacy_reference_available": true
         },
         "vf7_plus_panoramic": {
-          "available": true,
-          "source_id": "src_vf8_product",
+          "available": null,
           "verification_status": "UNVERIFIED",
-          "verification_note": "Primary source excerpt for this variant is not archived."
+          "verification_note": "Previous source was for a different vehicle; primary evidence is missing.",
+          "legacy_reference_available": true
         },
         "vf8_eco": {
-          "available": true,
+          "available": null,
           "source_id": "src_vf8_product",
           "verification_status": "UNVERIFIED",
-          "verification_note": "Primary source excerpt for this variant is not archived."
+          "verification_note": "Primary source excerpt for this variant is not archived.",
+          "legacy_reference_available": true
         },
         "vf8_plus": {
-          "available": true,
+          "available": null,
           "source_id": "src_vf8_product",
           "verification_status": "UNVERIFIED",
-          "verification_note": "Primary source excerpt for this variant is not archived."
+          "verification_note": "Primary source excerpt for this variant is not archived.",
+          "legacy_reference_available": true
         },
         "vf8_all_new_base": {
-          "available": true,
-          "source_id": "src_vf8_product",
+          "available": null,
           "verification_status": "UNVERIFIED",
-          "verification_note": "Primary source excerpt for this variant is not archived."
+          "verification_note": "Previous source was for a different vehicle; primary evidence is missing.",
+          "legacy_reference_available": true
         },
         "vf9_eco": {
-          "available": true,
-          "source_id": "src_vf8_product",
+          "available": null,
           "verification_status": "UNVERIFIED",
-          "verification_note": "Primary source excerpt for this variant is not archived."
+          "verification_note": "Previous source was for a different vehicle; primary evidence is missing.",
+          "legacy_reference_available": true
         },
         "vf9_plus": {
-          "available": true,
-          "source_id": "src_vf8_product",
+          "available": null,
           "verification_status": "UNVERIFIED",
-          "verification_note": "Primary source excerpt for this variant is not archived."
+          "verification_note": "Previous source was for a different vehicle; primary evidence is missing.",
+          "legacy_reference_available": true
         },
         "vf3_eco": {
           "available": null,
@@ -782,22 +821,23 @@
       "category": "comfort",
       "availability": {
         "vf7_plus_panoramic": {
-          "available": true,
+          "available": null,
           "source_id": "src_vf7_product",
           "verification_status": "UNVERIFIED",
-          "verification_note": "Primary source excerpt for this variant is not archived."
+          "verification_note": "Primary source excerpt for this variant is not archived.",
+          "legacy_reference_available": true
         },
         "vf8_eco": {
-          "available": true,
-          "source_id": "src_vf7_product",
+          "available": null,
           "verification_status": "UNVERIFIED",
-          "verification_note": "Primary source excerpt for this variant is not archived."
+          "verification_note": "Previous source was for a different vehicle; primary evidence is missing.",
+          "legacy_reference_available": true
         },
         "vf8_plus": {
-          "available": true,
-          "source_id": "src_vf7_product",
+          "available": null,
           "verification_status": "UNVERIFIED",
-          "verification_note": "Primary source excerpt for this variant is not archived."
+          "verification_note": "Previous source was for a different vehicle; primary evidence is missing.",
+          "legacy_reference_available": true
         },
         "vf3_eco": {
           "available": null,
@@ -857,58 +897,64 @@
       "category": "safety",
       "availability": {
         "vf6_eco": {
-          "available": true,
-          "source_id": "src_vf7_product",
-          "verification_status": "UNVERIFIED",
-          "verification_note": "Primary source excerpt for this variant is not archived."
+          "available": false,
+          "source_id": "src_vf6_faq_addendum_2026",
+          "source_locator": {
+            "section": "Các tính năng An toàn-an ninh của VinFast VF 6 là gì?"
+          },
+          "verification_status": "VERIFIED"
         },
         "vf6_plus": {
           "available": true,
-          "source_id": "src_vf7_product",
-          "verification_status": "UNVERIFIED",
-          "verification_note": "Primary source excerpt for this variant is not archived."
+          "source_id": "src_vf6_faq_addendum_2026",
+          "source_locator": {
+            "section": "Các tính năng An toàn-an ninh của VinFast VF 6 là gì?"
+          },
+          "verification_status": "VERIFIED"
         },
         "vf7_plus": {
-          "available": true,
+          "available": null,
           "source_id": "src_vf7_product",
           "verification_status": "UNVERIFIED",
-          "verification_note": "Primary source excerpt for this variant is not archived."
+          "verification_note": "Primary source excerpt for this variant is not archived.",
+          "legacy_reference_available": true
         },
         "vf7_plus_panoramic": {
-          "available": true,
+          "available": null,
           "source_id": "src_vf7_product",
           "verification_status": "UNVERIFIED",
-          "verification_note": "Primary source excerpt for this variant is not archived."
+          "verification_note": "Primary source excerpt for this variant is not archived.",
+          "legacy_reference_available": true
         },
         "vf8_eco": {
-          "available": true,
-          "source_id": "src_vf7_product",
+          "available": null,
           "verification_status": "UNVERIFIED",
-          "verification_note": "Primary source excerpt for this variant is not archived."
+          "verification_note": "Previous source was for a different vehicle; primary evidence is missing.",
+          "legacy_reference_available": true
         },
         "vf8_plus": {
-          "available": true,
-          "source_id": "src_vf7_product",
+          "available": null,
           "verification_status": "UNVERIFIED",
-          "verification_note": "Primary source excerpt for this variant is not archived."
+          "verification_note": "Previous source was for a different vehicle; primary evidence is missing.",
+          "legacy_reference_available": true
         },
         "vf8_all_new_base": {
-          "available": true,
-          "source_id": "src_vf7_product",
+          "available": null,
           "verification_status": "UNVERIFIED",
-          "verification_note": "Primary source excerpt for this variant is not archived."
+          "verification_note": "Previous source was for a different vehicle; primary evidence is missing.",
+          "legacy_reference_available": true
         },
         "vf9_eco": {
-          "available": true,
-          "source_id": "src_vf7_product",
+          "available": null,
           "verification_status": "UNVERIFIED",
-          "verification_note": "Primary source excerpt for this variant is not archived."
+          "verification_note": "Previous source was for a different vehicle; primary evidence is missing.",
+          "legacy_reference_available": true
         },
         "vf9_plus": {
-          "available": true,
-          "source_id": "src_vf7_product",
+          "available": null,
           "verification_status": "UNVERIFIED",
-          "verification_note": "Primary source excerpt for this variant is not archived."
+          "verification_note": "Previous source was for a different vehicle; primary evidence is missing.",
+          "legacy_reference_available": true
         },
         "vf3_eco": {
           "available": null,
@@ -940,16 +986,18 @@
       "category": "comfort",
       "availability": {
         "vf9_eco": {
-          "available": false,
+          "available": null,
           "source_id": "src_vf9_product",
           "verification_status": "UNVERIFIED",
-          "verification_note": "Primary source excerpt for this variant is not archived."
+          "verification_note": "Primary source excerpt for this variant is not archived.",
+          "legacy_reference_available": false
         },
         "vf9_plus": {
-          "available": true,
+          "available": null,
           "source_id": "src_vf9_product",
           "verification_status": "UNVERIFIED",
-          "verification_note": "Primary source excerpt for this variant is not archived."
+          "verification_note": "Primary source excerpt for this variant is not archived.",
+          "legacy_reference_available": true
         },
         "vf3_eco": {
           "available": null,
@@ -1013,16 +1061,19 @@
       "category": "entertainment",
       "availability": {
         "vf9_eco": {
-          "available": true,
+          "available": null,
           "source_id": "src_vf9_product",
           "verification_status": "UNVERIFIED",
-          "verification_note": "Primary source excerpt for this variant is not archived."
+          "verification_note": "Primary source excerpt for this variant is not archived.",
+          "legacy_reference_available": true
         },
         "vf9_plus": {
           "available": true,
-          "source_id": "src_vf9_product",
-          "verification_status": "UNVERIFIED",
-          "verification_note": "Primary source excerpt for this variant is not archived."
+          "source_id": "src_vf9_product_2026",
+          "source_locator": {
+            "section": "Thông số sản phẩm > Công nghệ trang bị"
+          },
+          "verification_status": "VERIFIED"
         },
         "vf3_eco": {
           "available": null,
@@ -1087,9 +1138,11 @@
       "availability": {
         "vf8_all_new_base": {
           "available": true,
-          "source_id": "src_vf8_allnew_2026",
-          "verification_status": "UNVERIFIED",
-          "verification_note": "Primary source excerpt for this variant is not archived."
+          "source_id": "src_vf8_allnew_product_2026",
+          "source_locator": {
+            "section": "Thông số kỹ thuật > Công nghệ trang bị"
+          },
+          "verification_status": "VERIFIED"
         },
         "vf3_eco": {
           "available": null,
@@ -1157,10 +1210,11 @@
       "category": "powertrain",
       "availability": {
         "vf8_all_new_base": {
-          "available": true,
+          "available": null,
           "source_id": "src_vf8_allnew_2026",
           "verification_status": "UNVERIFIED",
-          "verification_note": "Primary source excerpt for this variant is not archived."
+          "verification_note": "Primary source excerpt for this variant is not archived.",
+          "legacy_reference_available": true
         },
         "vf3_eco": {
           "available": null,
@@ -1228,10 +1282,11 @@
       "category": "connectivity",
       "availability": {
         "vf8_plus": {
-          "available": true,
+          "available": null,
           "source_id": "src_vf8_product",
           "verification_status": "UNVERIFIED",
-          "verification_note": "Primary source excerpt for this variant is not archived."
+          "verification_note": "Primary source excerpt for this variant is not archived.",
+          "legacy_reference_available": true
         },
         "vf3_eco": {
           "available": null,
@@ -1299,52 +1354,53 @@
       "category": "adas",
       "availability": {
         "vf6_plus": {
-          "available": true,
+          "available": null,
           "source_id": "src_vf6_faq",
           "verification_status": "UNVERIFIED",
-          "verification_note": "Primary source excerpt for this variant is not archived."
+          "verification_note": "Primary source excerpt for this variant is not archived.",
+          "legacy_reference_available": true
         },
         "vf7_plus": {
-          "available": true,
-          "source_id": "src_vf6_faq",
+          "available": null,
           "verification_status": "UNVERIFIED",
-          "verification_note": "Primary source excerpt for this variant is not archived."
+          "verification_note": "Previous source was for a different vehicle; primary evidence is missing.",
+          "legacy_reference_available": true
         },
         "vf7_plus_panoramic": {
-          "available": true,
-          "source_id": "src_vf6_faq",
+          "available": null,
           "verification_status": "UNVERIFIED",
-          "verification_note": "Primary source excerpt for this variant is not archived."
+          "verification_note": "Previous source was for a different vehicle; primary evidence is missing.",
+          "legacy_reference_available": true
         },
         "vf8_eco": {
-          "available": true,
-          "source_id": "src_vf6_faq",
+          "available": null,
           "verification_status": "UNVERIFIED",
-          "verification_note": "Primary source excerpt for this variant is not archived."
+          "verification_note": "Previous source was for a different vehicle; primary evidence is missing.",
+          "legacy_reference_available": true
         },
         "vf8_plus": {
-          "available": true,
-          "source_id": "src_vf6_faq",
+          "available": null,
           "verification_status": "UNVERIFIED",
-          "verification_note": "Primary source excerpt for this variant is not archived."
+          "verification_note": "Previous source was for a different vehicle; primary evidence is missing.",
+          "legacy_reference_available": true
         },
         "vf8_all_new_base": {
-          "available": true,
-          "source_id": "src_vf6_faq",
+          "available": null,
           "verification_status": "UNVERIFIED",
-          "verification_note": "Primary source excerpt for this variant is not archived."
+          "verification_note": "Previous source was for a different vehicle; primary evidence is missing.",
+          "legacy_reference_available": true
         },
         "vf9_eco": {
-          "available": true,
-          "source_id": "src_vf6_faq",
+          "available": null,
           "verification_status": "UNVERIFIED",
-          "verification_note": "Primary source excerpt for this variant is not archived."
+          "verification_note": "Previous source was for a different vehicle; primary evidence is missing.",
+          "legacy_reference_available": true
         },
         "vf9_plus": {
-          "available": true,
-          "source_id": "src_vf6_faq",
+          "available": null,
           "verification_status": "UNVERIFIED",
-          "verification_note": "Primary source excerpt for this variant is not archived."
+          "verification_note": "Previous source was for a different vehicle; primary evidence is missing.",
+          "legacy_reference_available": true
         },
         "vf3_eco": {
           "available": null,
@@ -1384,28 +1440,30 @@
       "category": "adas",
       "availability": {
         "vf7_plus": {
-          "available": true,
+          "available": null,
           "source_id": "src_vf7_product",
           "verification_status": "UNVERIFIED",
-          "verification_note": "Primary source excerpt for this variant is not archived."
+          "verification_note": "Primary source excerpt for this variant is not archived.",
+          "legacy_reference_available": true
         },
         "vf7_plus_panoramic": {
-          "available": true,
+          "available": null,
           "source_id": "src_vf7_product",
           "verification_status": "UNVERIFIED",
-          "verification_note": "Primary source excerpt for this variant is not archived."
+          "verification_note": "Primary source excerpt for this variant is not archived.",
+          "legacy_reference_available": true
         },
         "vf8_plus": {
-          "available": true,
-          "source_id": "src_vf7_product",
+          "available": null,
           "verification_status": "UNVERIFIED",
-          "verification_note": "Primary source excerpt for this variant is not archived."
+          "verification_note": "Previous source was for a different vehicle; primary evidence is missing.",
+          "legacy_reference_available": true
         },
         "vf9_plus": {
-          "available": true,
-          "source_id": "src_vf7_product",
+          "available": null,
           "verification_status": "UNVERIFIED",
-          "verification_note": "Primary source excerpt for this variant is not archived."
+          "verification_note": "Previous source was for a different vehicle; primary evidence is missing.",
+          "legacy_reference_available": true
         },
         "vf3_eco": {
           "available": null,
@@ -1461,10 +1519,11 @@
       "category": "comfort",
       "availability": {
         "vf8_all_new_base": {
-          "available": true,
+          "available": null,
           "source_id": "src_vf8_allnew_2026",
           "verification_status": "UNVERIFIED",
-          "verification_note": "Primary source excerpt for this variant is not archived."
+          "verification_note": "Primary source excerpt for this variant is not archived.",
+          "legacy_reference_available": true
         },
         "vf3_eco": {
           "available": null,
@@ -1532,64 +1591,65 @@
       "category": "safety",
       "availability": {
         "vf5_plus": {
-          "available": true,
+          "available": null,
           "source_id": "src_vf5_product",
           "verification_status": "UNVERIFIED",
-          "verification_note": "Primary source excerpt for this variant is not archived."
+          "verification_note": "Primary source excerpt for this variant is not archived.",
+          "legacy_reference_available": true
         },
         "vf6_eco": {
-          "available": true,
-          "source_id": "src_vf5_product",
+          "available": null,
           "verification_status": "UNVERIFIED",
-          "verification_note": "Primary source excerpt for this variant is not archived."
+          "verification_note": "Previous source was for a different vehicle; primary evidence is missing.",
+          "legacy_reference_available": true
         },
         "vf6_plus": {
-          "available": true,
-          "source_id": "src_vf5_product",
+          "available": null,
           "verification_status": "UNVERIFIED",
-          "verification_note": "Primary source excerpt for this variant is not archived."
+          "verification_note": "Previous source was for a different vehicle; primary evidence is missing.",
+          "legacy_reference_available": true
         },
         "vf7_eco": {
-          "available": true,
-          "source_id": "src_vf5_product",
+          "available": null,
           "verification_status": "UNVERIFIED",
-          "verification_note": "Primary source excerpt for this variant is not archived."
+          "verification_note": "Previous source was for a different vehicle; primary evidence is missing.",
+          "legacy_reference_available": true
         },
         "vf7_plus": {
-          "available": true,
-          "source_id": "src_vf5_product",
+          "available": null,
           "verification_status": "UNVERIFIED",
-          "verification_note": "Primary source excerpt for this variant is not archived."
+          "verification_note": "Previous source was for a different vehicle; primary evidence is missing.",
+          "legacy_reference_available": true
         },
         "vf8_eco": {
-          "available": true,
-          "source_id": "src_vf5_product",
+          "available": null,
           "verification_status": "UNVERIFIED",
-          "verification_note": "Primary source excerpt for this variant is not archived."
+          "verification_note": "Previous source was for a different vehicle; primary evidence is missing.",
+          "legacy_reference_available": true
         },
         "vf8_plus": {
-          "available": true,
-          "source_id": "src_vf5_product",
+          "available": null,
           "verification_status": "UNVERIFIED",
-          "verification_note": "Primary source excerpt for this variant is not archived."
+          "verification_note": "Previous source was for a different vehicle; primary evidence is missing.",
+          "legacy_reference_available": true
         },
         "vf8_all_new_base": {
-          "available": true,
-          "source_id": "src_vf5_product",
+          "available": null,
           "verification_status": "UNVERIFIED",
-          "verification_note": "Primary source excerpt for this variant is not archived."
+          "verification_note": "Previous source was for a different vehicle; primary evidence is missing.",
+          "legacy_reference_available": true
         },
         "vf9_eco": {
-          "available": true,
-          "source_id": "src_vf5_product",
+          "available": null,
           "verification_status": "UNVERIFIED",
-          "verification_note": "Primary source excerpt for this variant is not archived."
+          "verification_note": "Previous source was for a different vehicle; primary evidence is missing.",
+          "legacy_reference_available": true
         },
         "vf9_plus": {
-          "available": true,
-          "source_id": "src_vf5_product",
+          "available": null,
           "verification_status": "UNVERIFIED",
-          "verification_note": "Primary source excerpt for this variant is not archived."
+          "verification_note": "Previous source was for a different vehicle; primary evidence is missing.",
+          "legacy_reference_available": true
         },
         "vf3_eco": {
           "available": null,
@@ -1614,6 +1674,1266 @@
           "origin": "DERIVED_DETERMINISTIC"
         }
       ]
+    },
+    {
+      "feature_id": "ac_charging",
+      "display_name": "Sạc AC",
+      "category": "unclassified",
+      "availability": {
+        "vf3_eco": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf3_plus": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf5_plus": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf6_eco": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf6_plus": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf7_eco": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf7_plus": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf7_plus_panoramic": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf8_eco": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf8_plus": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf8_all_new_base": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf9_eco": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf9_plus": {
+          "available": null,
+          "verification_status": "MISSING"
+        }
+      },
+      "benefits": []
+    },
+    {
+      "feature_id": "auto_climate",
+      "display_name": "Điều hòa tự động",
+      "category": "unclassified",
+      "availability": {
+        "vf3_eco": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf3_plus": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf5_plus": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf6_eco": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf6_plus": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf7_eco": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf7_plus": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf7_plus_panoramic": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf8_eco": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf8_plus": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf8_all_new_base": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf9_eco": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf9_plus": {
+          "available": null,
+          "verification_status": "MISSING"
+        }
+      },
+      "benefits": []
+    },
+    {
+      "feature_id": "blind_spot_indicator",
+      "display_name": "Đèn báo điểm mù",
+      "category": "unclassified",
+      "availability": {
+        "vf3_eco": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf3_plus": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf5_plus": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf6_eco": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf6_plus": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf7_eco": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf7_plus": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf7_plus_panoramic": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf8_eco": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf8_plus": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf8_all_new_base": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf9_eco": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf9_plus": {
+          "available": null,
+          "verification_status": "MISSING"
+        }
+      },
+      "benefits": []
+    },
+    {
+      "feature_id": "dc_fast_charging",
+      "display_name": "Sạc nhanh DC",
+      "category": "unclassified",
+      "availability": {
+        "vf3_eco": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf3_plus": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf5_plus": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf6_eco": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf6_plus": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf7_eco": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf7_plus": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf7_plus_panoramic": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf8_eco": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf8_plus": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf8_all_new_base": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf9_eco": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf9_plus": {
+          "available": null,
+          "verification_status": "MISSING"
+        }
+      },
+      "benefits": []
+    },
+    {
+      "feature_id": "drl",
+      "display_name": "Đèn chạy ban ngày",
+      "category": "unclassified",
+      "availability": {
+        "vf3_eco": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf3_plus": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf5_plus": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf6_eco": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf6_plus": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf7_eco": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf7_plus": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf7_plus_panoramic": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf8_eco": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf8_plus": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf8_all_new_base": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf9_eco": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf9_plus": {
+          "available": null,
+          "verification_status": "MISSING"
+        }
+      },
+      "benefits": []
+    },
+    {
+      "feature_id": "electric_adjustment",
+      "display_name": "Gương chỉnh điện",
+      "category": "unclassified",
+      "availability": {
+        "vf3_eco": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf3_plus": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf5_plus": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf6_eco": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf6_plus": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf7_eco": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf7_plus": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf7_plus_panoramic": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf8_eco": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf8_plus": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf8_all_new_base": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf9_eco": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf9_plus": {
+          "available": null,
+          "verification_status": "MISSING"
+        }
+      },
+      "benefits": []
+    },
+    {
+      "feature_id": "electric_fold",
+      "display_name": "Gương gập điện",
+      "category": "unclassified",
+      "availability": {
+        "vf3_eco": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf3_plus": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf5_plus": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf6_eco": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf6_plus": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf7_eco": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf7_plus": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf7_plus_panoramic": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf8_eco": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf8_plus": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf8_all_new_base": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf9_eco": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf9_plus": {
+          "available": null,
+          "verification_status": "MISSING"
+        }
+      },
+      "benefits": []
+    },
+    {
+      "feature_id": "electric_seat_adjustment",
+      "display_name": "Ghế chỉnh điện",
+      "category": "unclassified",
+      "availability": {
+        "vf3_eco": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf3_plus": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf5_plus": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf6_eco": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf6_plus": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf7_eco": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf7_plus": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf7_plus_panoramic": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf8_eco": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf8_plus": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf8_all_new_base": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf9_eco": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf9_plus": {
+          "available": null,
+          "verification_status": "MISSING"
+        }
+      },
+      "benefits": []
+    },
+    {
+      "feature_id": "electric_tailgate",
+      "display_name": "Cốp chỉnh điện",
+      "category": "unclassified",
+      "availability": {
+        "vf3_eco": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf3_plus": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf5_plus": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf6_eco": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf6_plus": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf7_eco": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf7_plus": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf7_plus_panoramic": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf8_eco": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf8_plus": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf8_all_new_base": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf9_eco": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf9_plus": {
+          "available": null,
+          "verification_status": "MISSING"
+        }
+      },
+      "benefits": []
+    },
+    {
+      "feature_id": "infotainment",
+      "display_name": "Hệ thống giải trí",
+      "category": "unclassified",
+      "availability": {
+        "vf3_eco": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf3_plus": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf5_plus": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf6_eco": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf6_plus": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf7_eco": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf7_plus": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf7_plus_panoramic": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf8_eco": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf8_plus": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf8_all_new_base": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf9_eco": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf9_plus": {
+          "available": null,
+          "verification_status": "MISSING"
+        }
+      },
+      "benefits": []
+    },
+    {
+      "feature_id": "led_headlight",
+      "display_name": "Đèn pha LED",
+      "category": "unclassified",
+      "availability": {
+        "vf3_eco": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf3_plus": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf5_plus": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf6_eco": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf6_plus": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf7_eco": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf7_plus": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf7_plus_panoramic": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf8_eco": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf8_plus": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf8_all_new_base": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf9_eco": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf9_plus": {
+          "available": null,
+          "verification_status": "MISSING"
+        }
+      },
+      "benefits": []
+    },
+    {
+      "feature_id": "mirror_heating",
+      "display_name": "Sấy gương",
+      "category": "unclassified",
+      "availability": {
+        "vf3_eco": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf3_plus": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf5_plus": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf6_eco": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf6_plus": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf7_eco": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf7_plus": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf7_plus_panoramic": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf8_eco": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf8_plus": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf8_all_new_base": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf9_eco": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf9_plus": {
+          "available": null,
+          "verification_status": "MISSING"
+        }
+      },
+      "benefits": []
+    },
+    {
+      "feature_id": "multifunction_buttons",
+      "display_name": "Nút đa chức năng",
+      "category": "unclassified",
+      "availability": {
+        "vf3_eco": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf3_plus": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf5_plus": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf6_eco": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf6_plus": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf7_eco": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf7_plus": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf7_plus_panoramic": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf8_eco": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf8_plus": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf8_all_new_base": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf9_eco": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf9_plus": {
+          "available": null,
+          "verification_status": "MISSING"
+        }
+      },
+      "benefits": []
+    },
+    {
+      "feature_id": "navigation",
+      "display_name": "Dẫn đường",
+      "category": "unclassified",
+      "availability": {
+        "vf3_eco": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf3_plus": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf5_plus": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf6_eco": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf6_plus": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf7_eco": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf7_plus": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf7_plus_panoramic": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf8_eco": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf8_plus": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf8_all_new_base": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf9_eco": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf9_plus": {
+          "available": null,
+          "verification_status": "MISSING"
+        }
+      },
+      "benefits": []
+    },
+    {
+      "feature_id": "rear_seat_fold",
+      "display_name": "Gập ghế sau",
+      "category": "unclassified",
+      "availability": {
+        "vf3_eco": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf3_plus": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf5_plus": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf6_eco": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf6_plus": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf7_eco": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf7_plus": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf7_plus_panoramic": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf8_eco": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf8_plus": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf8_all_new_base": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf9_eco": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf9_plus": {
+          "available": null,
+          "verification_status": "MISSING"
+        }
+      },
+      "benefits": []
+    },
+    {
+      "feature_id": "seat_heating",
+      "display_name": "Sưởi ghế",
+      "category": "unclassified",
+      "availability": {
+        "vf3_eco": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf3_plus": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf5_plus": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf6_eco": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf6_plus": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf7_eco": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf7_plus": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf7_plus_panoramic": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf8_eco": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf8_plus": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf8_all_new_base": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf9_eco": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf9_plus": {
+          "available": null,
+          "verification_status": "MISSING"
+        }
+      },
+      "benefits": []
+    },
+    {
+      "feature_id": "seat_ventilation",
+      "display_name": "Thông gió ghế",
+      "category": "unclassified",
+      "availability": {
+        "vf3_eco": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf3_plus": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf5_plus": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf6_eco": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf6_plus": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf7_eco": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf7_plus": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf7_plus_panoramic": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf8_eco": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf8_plus": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf8_all_new_base": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf9_eco": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf9_plus": {
+          "available": null,
+          "verification_status": "MISSING"
+        }
+      },
+      "benefits": []
+    },
+    {
+      "feature_id": "steering_wheel_heating",
+      "display_name": "Sưởi vô lăng",
+      "category": "unclassified",
+      "availability": {
+        "vf3_eco": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf3_plus": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf5_plus": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf6_eco": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf6_plus": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf7_eco": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf7_plus": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf7_plus_panoramic": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf8_eco": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf8_plus": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf8_all_new_base": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf9_eco": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf9_plus": {
+          "available": null,
+          "verification_status": "MISSING"
+        }
+      },
+      "benefits": []
+    },
+    {
+      "feature_id": "usb_ports",
+      "display_name": "Cổng USB",
+      "category": "unclassified",
+      "availability": {
+        "vf3_eco": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf3_plus": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf5_plus": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf6_eco": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf6_plus": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf7_eco": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf7_plus": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf7_plus_panoramic": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf8_eco": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf8_plus": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf8_all_new_base": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf9_eco": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf9_plus": {
+          "available": null,
+          "verification_status": "MISSING"
+        }
+      },
+      "benefits": []
+    },
+    {
+      "feature_id": "voice_assistant",
+      "display_name": "Trợ lý giọng nói",
+      "category": "unclassified",
+      "availability": {
+        "vf3_eco": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf3_plus": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf5_plus": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf6_eco": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf6_plus": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf7_eco": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf7_plus": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf7_plus_panoramic": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf8_eco": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf8_plus": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf8_all_new_base": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf9_eco": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf9_plus": {
+          "available": null,
+          "verification_status": "MISSING"
+        }
+      },
+      "benefits": []
+    },
+    {
+      "feature_id": "wireless_charging",
+      "display_name": "Sạc không dây",
+      "category": "unclassified",
+      "availability": {
+        "vf3_eco": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf3_plus": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf5_plus": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf6_eco": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf6_plus": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf7_eco": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf7_plus": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf7_plus_panoramic": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf8_eco": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf8_plus": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf8_all_new_base": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf9_eco": {
+          "available": null,
+          "verification_status": "MISSING"
+        },
+        "vf9_plus": {
+          "available": null,
+          "verification_status": "MISSING"
+        }
+      },
+      "benefits": []
     }
   ]
 }

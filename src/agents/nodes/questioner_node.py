@@ -1,13 +1,11 @@
 """Questioner node - adaptive questioning để làm rõ nhu cầu."""
 
-from typing import Literal
 
 from langchain_core.messages import HumanMessage, SystemMessage
 from langchain_openai import ChatOpenAI
 
 from src.agents.state import AgentState
 from src.config import get_settings
-
 
 QUESTIONER_SYSTEM_PROMPT = """Bạn là AI tư vấn xe VinFast. Nếu thiếu thông tin quan trọng, đặt tối đa 1 câu hỏi để làm rõ.
 

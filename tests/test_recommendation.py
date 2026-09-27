@@ -115,7 +115,7 @@ async def test_compare_factual_consistency_including_features(client, seeded_cat
 
 
 @pytest.mark.asyncio
-async def test_session_state_can_be_saved_and_retrieved(client):
+async def test_session_state_can_be_saved_and_retrieved(client, seeded_catalog):
     session_id = f"session-{uuid4()}"
     payload = {
         "customer_profile": {"budget_max_vnd": 900_000_000, "usage": "urban"},

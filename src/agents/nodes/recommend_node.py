@@ -144,8 +144,8 @@ async def recommend_node(state: AgentState) -> dict:
 
         # Create DB session
         engine = create_engine(settings.database_url)
-        SessionLocal = sessionmaker(bind=engine)
-        db_session = SessionLocal()
+        session_factory = sessionmaker(bind=engine)
+        db_session = session_factory()
 
         try:
             # Build profile for recommendation - use current_dict

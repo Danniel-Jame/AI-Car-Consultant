@@ -34,7 +34,7 @@ class CatalogRepository:
             query = (
                 query.join(VariantFeature, VariantFeature.variant_id == VehicleVariant.id)
                 .join(Feature, Feature.id == VariantFeature.feature_id)
-                .where(Feature.code == feature)
+                .where(Feature.code == feature, VariantFeature.available.is_(True))
             )
         return query.distinct()
 
@@ -106,5 +106,9 @@ class CatalogRepository:
             )
         )
         markets = list(self.session.scalars(select(Vehicle.market).distinct().order_by(Vehicle.market)))
-        features = list(self.session.scalars(select(Feature).order_by(Feature.category, Feature.name)))
+        features = list(self.session.scalars(
+            select(Feature).join(VariantFeature, VariantFeature.feature_id == Feature.id)
+            .where(VariantFeature.available.is_(True)).distinct()
+            .order_by(Feature.category, Feature.name)
+        ))
         return min_price, max_price, seats, markets, features

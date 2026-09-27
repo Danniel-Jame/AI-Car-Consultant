@@ -1,0 +1,11 @@
+{
+  "source_id": "src_vf6_faq_addendum_2026",
+  "url": "https://vinfastauto.com/vn_vi/cau-hoi-thuong-gap/cau-hoi-xe-o-to/san-pham/vf-6",
+  "retrieved_at": "2026-09-27",
+  "capture_type": "reviewed_official_web_extraction",
+  "sections": [
+    {"locator": "Dung tích khoang hành lý trên VinFast VF 6 như thế nào?", "facts_by_variant": {"vf6_eco": {"cargo_capacity_l": 423}, "vf6_plus": {"cargo_capacity_l": 423}}},
+    {"locator": "Hệ thống Phanh tái sinh trên VF 6 có lợi ích ra sao?", "features_by_variant": {"vf6_eco": {"regenerative_braking_3_levels": true}, "vf6_plus": {"regenerative_braking_3_levels": true}}},
+    {"locator": "Các tính năng An toàn-an ninh của VinFast VF 6 là gì?", "features_by_variant": {"vf6_eco": {"7_airbags": false, "emergency_braking_assist": true}, "vf6_plus": {"7_airbags": true, "emergency_braking_assist": true}}}
+  ]
+}

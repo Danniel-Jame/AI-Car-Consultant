@@ -1,6 +1,14 @@
 # Source Discovery TODO — VinFast Data Pipeline
 
-## Status: PARTIAL — Programmatic Access Blocked
+## Status: PARTIAL — reviewed official extracts added 2026-09-27
+
+Official FAQ/product pages and September 2026 price/charging PDFs were reviewed
+through web extraction and recorded with section locators in `data/raw/vinfast`.
+The original HTML/PDF files are still not archived. The current scoped catalog
+has 7 models and 13 variants; VF 2 and VF MPV 7 appear in the official policy
+but are outside this catalog. See `data/quality/dataset_readiness.json` for the
+current field-level gaps. The older checklist below is historical context and
+must not be treated as the current audit result.
 
 ### Problem
 VinFast websites (`vinfastauto.com`, `shop.vinfastauto.com`) return **HTTP 403** for direct programmatic access (both `read_url_content` and standard HTTP clients).

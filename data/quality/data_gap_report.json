@@ -1,3 +1,24 @@
 {
-  "gaps": []
+  "schema_version": "1.0",
+  "status": "PARTIAL",
+  "gaps": [
+    "No verified variant feature availability: vf8",
+    "Official September 2026 policy also lists VF 2 and VF MPV 7, outside the 7-model catalog scope",
+    "Original source download failed: https://shop.vinfastauto.com/on/demandware.static/-/Sites-app_vinfast_vn-Library/default/dw8e23886a/Document/VF7_Brochure_25.10.pdf",
+    "Original source download failed: https://shop.vinfastauto.com/on/demandware.static/-/Sites-app_vinfast_vn-Library/default/dwb2a4c157/Document/VF6_Brochure_T072025.pdf",
+    "Registration policy lacks archived source",
+    "Unverified color: vf6_brahminy_white",
+    "Unverified color: vf6_crimson_red",
+    "Unverified color: vf6_deep_ocean",
+    "Unverified color: vf6_interior_black",
+    "Unverified color: vf6_interior_brown",
+    "Unverified color: vf6_neptune_grey",
+    "Unverified color: vf6_vinfast_blue",
+    "Unverified color: vf8an_interior_black",
+    "Unverified color: vf8an_interior_brown",
+    "Unverified specification: vf6_eco/curb_weight_kg",
+    "Unverified specification: vf6_plus/curb_weight_kg",
+    "Unverified specification: vf8_all_new_base/curb_weight_kg",
+    "Unverified specification: vf8_all_new_base/fast_charge_10_70_min"
+  ]
 }

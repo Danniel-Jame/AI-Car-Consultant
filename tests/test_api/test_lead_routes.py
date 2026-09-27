@@ -3,7 +3,7 @@ from uuid import uuid4
 import pytest
 from sqlalchemy import select
 
-from src.models.lead import Lead
+from src.models.lead import Lead, LeadVehicle
 from tests.vinfast_catalog import VF5_ID, VF6_ID, VF8_ECO_ID, VF8_ID
 
 
@@ -35,6 +35,7 @@ async def test_create_list_and_update_lead_persists(client, seeded_catalog, db_s
     persisted = db_session.get(Lead, lead["lead_id"])
     assert persisted is not None
     assert persisted.phone == payload["phone"]
+    assert set(db_session.scalars(select(LeadVehicle.vehicle_id))) == set(payload["interested_vehicle_ids"])
 
     listed = await client.get("/api/v1/consultant/leads")
     assert listed.status_code == 200
@@ -127,7 +128,7 @@ async def test_update_unknown_lead_returns_404(client):
 
 
 @pytest.mark.asyncio
-async def test_create_lead_validates_required_fields_and_vehicle_id_uniqueness(client, db_session):
+async def test_create_lead_validates_required_fields_and_vehicle_id_uniqueness(client, seeded_catalog, db_session):
     session_id = f"session-{uuid4()}"
     await _create_session(client, session_id)
     invalid_payloads = [
@@ -155,3 +156,14 @@ def test_lead_routes_are_in_openapi():
     assert "post" in schema["paths"]["/api/v1/leads"]
     assert "get" in schema["paths"]["/api/v1/consultant/leads"]
     assert "patch" in schema["paths"]["/api/v1/consultant/leads/{lead_id}"]
+
+
+@pytest.mark.asyncio
+async def test_consultant_api_requires_key_in_production(client, monkeypatch):
+    from src.api import lead_routes
+    from src.config import Settings
+
+    monkeypatch.setattr(lead_routes, "get_settings", lambda: Settings(app_env="production", consultant_api_key="secret-test-key"))
+    assert (await client.get("/api/v1/consultant/leads")).status_code == 401
+    assert (await client.get("/api/v1/consultant/leads", headers={"X-Consultant-Api-Key": "wrong"})).status_code == 401
+    assert (await client.get("/api/v1/consultant/leads", headers={"X-Consultant-Api-Key": "secret-test-key"})).status_code == 200

@@ -11,7 +11,9 @@ Contains downloaded artifacts: HTML, PDF, JSON, Image Metadata.
 The canonical source of truth for all Agent reasoning and application features.
 - Contains normalized JSON schemas: `vehicles.json`, `variants.json`, `facts.json`, `features.json`, `parts.json`, `part_feature_map.json`, `colors.json`, `prices.json`, `warranties.json`, `sources.json`.
 - Null semantics: `null` strictly means UNKNOWN or MISSING. Missing values are never filled using LLM guesses or international models.
-- CURRENT vs LEGACY generations are explicitly separated. `vf8` is legacy (2025 generation), `vf8_all_new` is the current 2026 generation.
+- `vf8` and `vf8_all_new` identify distinct generations. Both have prices in
+  the September 2026 VinFast policy and are active in the current catalog;
+  generation identity is kept separate from sales status.
 
 ## 3. SERVING Layer
 Application and database representation (PostgreSQL, Catalog API, Agent tools, RAG).

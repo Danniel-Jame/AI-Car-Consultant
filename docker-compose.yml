@@ -2,6 +2,8 @@ services:
   # ---- Database ----
   postgres:
     image: postgres:16-alpine
+    ports:
+      - "127.0.0.1:5433:5432"
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-p088}
       POSTGRES_USER: ${POSTGRES_USER:-p088}
@@ -50,7 +52,7 @@ services:
   # ---- Seed Data ----
   seed:
     image: p088-backend:local
-    command: ["python", "-m", "scripts.load_catalog", "--file", "data/catalog/catalog_seed.json"]
+    command: ["python", "-m", "scripts.load_catalog"]
     env_file:
       - .env
     environment:
@@ -81,10 +83,8 @@ services:
     networks:
       - backend-net
     depends_on:
-      migrate:
+      seed:
         condition: service_completed_successfully
-      redis:
-        condition: service_healthy
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
@@ -97,6 +97,7 @@ services:
   # For full in-Docker build (requires network): change dockerfile to Dockerfile
   # and remove the target line.
   frontend:
+    profiles: ["frontend"]
     build:
       context: ./frontend
       dockerfile: Dockerfile

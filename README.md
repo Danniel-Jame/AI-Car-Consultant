@@ -8,6 +8,10 @@ Technical Guidebook: <https://phoenix.note.transformerlabs.ai/technical-book>
 
 ## P-088 Docker quick start
 
+Current milestone: backend, data and database. AR is deferred. See
+[backend scope and AWS deployment](docs/backend_scope_and_aws.md) for the
+data coverage, known gaps and production rollout order.
+
 P-088 runs as a FastAPI modular monolith backed by PostgreSQL. Redis is
 provisioned as optional cache infrastructure; the current business services do
 not use it as a source of truth. The LangGraph agent remains an in-process
@@ -16,7 +20,7 @@ backend module because it does not yet have an independent runtime.
 ```bash
 cp .env.example .env
 docker compose up --build -d
-docker compose exec backend python -m scripts.load_catalog --file data/catalog/catalog_seed.json
+python -m scripts.data_pipeline.run_pipeline --all
 ```
 
 Open the API at <http://localhost:8000> and Swagger at

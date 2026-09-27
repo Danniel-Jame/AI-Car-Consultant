@@ -9,17 +9,16 @@
       "value": 3190,
       "unit": "mm",
       "measurement_standard": null,
-      "origin": "LEGACY",
-      "source_id": "src_vf3_product",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vf3_faq_2026",
       "source_locator": {
         "page": null,
-        "section": null
+        "section": "Xe VinFast VF 3 có kích thước tổng thể ra sao?"
       },
-      "retrieved_at": "2026-09-26T15:30:00Z",
+      "retrieved_at": "2026-09-27T00:00:00Z",
       "effective_from": null,
       "effective_to": null,
-      "verification_status": "UNVERIFIED",
-      "verification_note": "Official URL referenced; primary source artifact and exact locator not archived."
+      "verification_status": "VERIFIED"
     },
     {
       "fact_id": "vf3_eco_width_mm",
@@ -29,37 +28,35 @@
       "value": 1679,
       "unit": "mm",
       "measurement_standard": null,
-      "origin": "LEGACY",
-      "source_id": "src_vf3_product",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vf3_faq_2026",
       "source_locator": {
         "page": null,
-        "section": null
+        "section": "Xe VinFast VF 3 có kích thước tổng thể ra sao?"
       },
-      "retrieved_at": "2026-09-26T15:30:00Z",
+      "retrieved_at": "2026-09-27T00:00:00Z",
       "effective_from": null,
       "effective_to": null,
-      "verification_status": "UNVERIFIED",
-      "verification_note": "Official URL referenced; primary source artifact and exact locator not archived."
+      "verification_status": "VERIFIED"
     },
     {
       "fact_id": "vf3_eco_height_mm",
       "vehicle_id": "vf3",
       "variant_id": "vf3_eco",
       "field": "height_mm",
-      "value": 1622,
+      "value": 1652,
       "unit": "mm",
       "measurement_standard": null,
-      "origin": "LEGACY",
-      "source_id": "src_vf3_product",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vf3_faq_2026",
       "source_locator": {
         "page": null,
-        "section": null
+        "section": "Xe VinFast VF 3 có kích thước tổng thể ra sao?"
       },
-      "retrieved_at": "2026-09-26T15:30:00Z",
+      "retrieved_at": "2026-09-27T00:00:00Z",
       "effective_from": null,
       "effective_to": null,
-      "verification_status": "UNVERIFIED",
-      "verification_note": "Official URL referenced; primary source artifact and exact locator not archived."
+      "verification_status": "VERIFIED"
     },
     {
       "fact_id": "vf3_eco_wheelbase_mm",
@@ -69,57 +66,54 @@
       "value": 2075,
       "unit": "mm",
       "measurement_standard": null,
-      "origin": "LEGACY",
-      "source_id": "src_vf3_product",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vf3_faq_2026",
       "source_locator": {
         "page": null,
-        "section": null
+        "section": "Xe VinFast VF 3 có kích thước tổng thể ra sao?"
       },
-      "retrieved_at": "2026-09-26T15:30:00Z",
+      "retrieved_at": "2026-09-27T00:00:00Z",
       "effective_from": null,
       "effective_to": null,
-      "verification_status": "UNVERIFIED",
-      "verification_note": "Official URL referenced; primary source artifact and exact locator not archived."
+      "verification_status": "VERIFIED"
     },
     {
       "fact_id": "vf3_eco_ground_clearance_mm",
       "vehicle_id": "vf3",
       "variant_id": "vf3_eco",
       "field": "ground_clearance_mm",
-      "value": 191,
+      "value": 175,
       "unit": "mm",
       "measurement_standard": null,
-      "origin": "LEGACY",
-      "source_id": "src_vf3_product",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vf3_faq_2026",
       "source_locator": {
         "page": null,
-        "section": null
+        "section": "Khả năng Vận hành của VinFast VF 3 như thế nào?"
       },
-      "retrieved_at": "2026-09-26T15:30:00Z",
+      "retrieved_at": "2026-09-27T00:00:00Z",
       "effective_from": null,
       "effective_to": null,
-      "verification_status": "UNVERIFIED",
-      "verification_note": "Official URL referenced; primary source artifact and exact locator not archived."
+      "verification_status": "VERIFIED"
     },
     {
       "fact_id": "vf3_eco_max_power_kw",
       "vehicle_id": "vf3",
       "variant_id": "vf3_eco",
       "field": "max_power_kw",
-      "value": 32,
+      "value": 30,
       "unit": "kW",
       "measurement_standard": null,
-      "origin": "LEGACY",
-      "source_id": "src_vf3_product",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vf3_faq_2026",
       "source_locator": {
         "page": null,
-        "section": null
+        "section": "Khả năng Vận hành của VinFast VF 3 như thế nào?"
       },
-      "retrieved_at": "2026-09-26T15:30:00Z",
+      "retrieved_at": "2026-09-27T00:00:00Z",
       "effective_from": null,
       "effective_to": null,
-      "verification_status": "UNVERIFIED",
-      "verification_note": "Official URL referenced; primary source artifact and exact locator not archived."
+      "verification_status": "VERIFIED"
     },
     {
       "fact_id": "vf3_eco_max_torque_nm",
@@ -129,17 +123,16 @@
       "value": 110,
       "unit": "Nm",
       "measurement_standard": null,
-      "origin": "LEGACY",
-      "source_id": "src_vf3_product",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vf3_faq_2026",
       "source_locator": {
         "page": null,
-        "section": null
+        "section": "Khả năng Vận hành của VinFast VF 3 như thế nào?"
       },
-      "retrieved_at": "2026-09-26T15:30:00Z",
+      "retrieved_at": "2026-09-27T00:00:00Z",
       "effective_from": null,
       "effective_to": null,
-      "verification_status": "UNVERIFIED",
-      "verification_note": "Official URL referenced; primary source artifact and exact locator not archived."
+      "verification_status": "VERIFIED"
     },
     {
       "fact_id": "vf3_eco_battery_capacity_kwh",
@@ -149,37 +142,35 @@
       "value": 18.64,
       "unit": "kWh",
       "measurement_standard": null,
-      "origin": "LEGACY",
-      "source_id": "src_vf3_product",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vinfast_battery_replacement_2026",
       "source_locator": {
         "page": null,
-        "section": null
+        "section": "Bảng giá pin thay thế > VF 3"
       },
-      "retrieved_at": "2026-09-26T15:30:00Z",
+      "retrieved_at": "2026-09-27T00:00:00Z",
       "effective_from": null,
       "effective_to": null,
-      "verification_status": "UNVERIFIED",
-      "verification_note": "Official URL referenced; primary source artifact and exact locator not archived."
+      "verification_status": "VERIFIED"
     },
     {
       "fact_id": "vf3_eco_range_km_NEDC",
       "vehicle_id": "vf3",
       "variant_id": "vf3_eco",
       "field": "range_km",
-      "value": 210,
+      "value": 215,
       "unit": "km",
       "measurement_standard": "NEDC",
-      "origin": "LEGACY",
-      "source_id": "src_vf3_product",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vf3_faq_2026",
       "source_locator": {
         "page": null,
-        "section": null
+        "section": "Quãng đường di chuyển 1 lần sạc của VinFast VF 3 là bao nhiêu?"
       },
-      "retrieved_at": "2026-09-26T15:30:00Z",
+      "retrieved_at": "2026-09-27T00:00:00Z",
       "effective_from": null,
       "effective_to": null,
-      "verification_status": "UNVERIFIED",
-      "verification_note": "Official URL referenced; primary source artifact and exact locator not archived."
+      "verification_status": "VERIFIED"
     },
     {
       "fact_id": "vf3_eco_fast_charge_10_70_min",
@@ -187,19 +178,18 @@
       "variant_id": "vf3_eco",
       "field": "fast_charge_10_70_min",
       "value": 36,
-      "unit": "minute",
+      "unit": "min",
       "measurement_standard": null,
-      "origin": "LEGACY",
-      "source_id": "src_vf3_product",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vf3_faq_2026",
       "source_locator": {
         "page": null,
-        "section": null
+        "section": "VF 3 có thời gian nạp pin nhanh nhất (phút) từ 10% đến 70% là bao nhiêu?"
       },
-      "retrieved_at": "2026-09-26T15:30:00Z",
+      "retrieved_at": "2026-09-27T00:00:00Z",
       "effective_from": null,
       "effective_to": null,
-      "verification_status": "UNVERIFIED",
-      "verification_note": "Official URL referenced; primary source artifact and exact locator not archived."
+      "verification_status": "VERIFIED"
     },
     {
       "fact_id": "vf3_plus_length_mm",
@@ -209,17 +199,16 @@
       "value": 3190,
       "unit": "mm",
       "measurement_standard": null,
-      "origin": "LEGACY",
-      "source_id": "src_vf3_product",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vf3_faq_2026",
       "source_locator": {
         "page": null,
-        "section": null
+        "section": "Xe VinFast VF 3 có kích thước tổng thể ra sao?"
       },
-      "retrieved_at": "2026-09-26T15:30:00Z",
+      "retrieved_at": "2026-09-27T00:00:00Z",
       "effective_from": null,
       "effective_to": null,
-      "verification_status": "UNVERIFIED",
-      "verification_note": "Official URL referenced; primary source artifact and exact locator not archived."
+      "verification_status": "VERIFIED"
     },
     {
       "fact_id": "vf3_plus_width_mm",
@@ -229,37 +218,35 @@
       "value": 1679,
       "unit": "mm",
       "measurement_standard": null,
-      "origin": "LEGACY",
-      "source_id": "src_vf3_product",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vf3_faq_2026",
       "source_locator": {
         "page": null,
-        "section": null
+        "section": "Xe VinFast VF 3 có kích thước tổng thể ra sao?"
       },
-      "retrieved_at": "2026-09-26T15:30:00Z",
+      "retrieved_at": "2026-09-27T00:00:00Z",
       "effective_from": null,
       "effective_to": null,
-      "verification_status": "UNVERIFIED",
-      "verification_note": "Official URL referenced; primary source artifact and exact locator not archived."
+      "verification_status": "VERIFIED"
     },
     {
       "fact_id": "vf3_plus_height_mm",
       "vehicle_id": "vf3",
       "variant_id": "vf3_plus",
       "field": "height_mm",
-      "value": 1622,
+      "value": 1652,
       "unit": "mm",
       "measurement_standard": null,
-      "origin": "LEGACY",
-      "source_id": "src_vf3_product",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vf3_faq_2026",
       "source_locator": {
         "page": null,
-        "section": null
+        "section": "Xe VinFast VF 3 có kích thước tổng thể ra sao?"
       },
-      "retrieved_at": "2026-09-26T15:30:00Z",
+      "retrieved_at": "2026-09-27T00:00:00Z",
       "effective_from": null,
       "effective_to": null,
-      "verification_status": "UNVERIFIED",
-      "verification_note": "Official URL referenced; primary source artifact and exact locator not archived."
+      "verification_status": "VERIFIED"
     },
     {
       "fact_id": "vf3_plus_wheelbase_mm",
@@ -269,57 +256,54 @@
       "value": 2075,
       "unit": "mm",
       "measurement_standard": null,
-      "origin": "LEGACY",
-      "source_id": "src_vf3_product",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vf3_faq_2026",
       "source_locator": {
         "page": null,
-        "section": null
+        "section": "Xe VinFast VF 3 có kích thước tổng thể ra sao?"
       },
-      "retrieved_at": "2026-09-26T15:30:00Z",
+      "retrieved_at": "2026-09-27T00:00:00Z",
       "effective_from": null,
       "effective_to": null,
-      "verification_status": "UNVERIFIED",
-      "verification_note": "Official URL referenced; primary source artifact and exact locator not archived."
+      "verification_status": "VERIFIED"
     },
     {
       "fact_id": "vf3_plus_ground_clearance_mm",
       "vehicle_id": "vf3",
       "variant_id": "vf3_plus",
       "field": "ground_clearance_mm",
-      "value": 191,
+      "value": 175,
       "unit": "mm",
       "measurement_standard": null,
-      "origin": "LEGACY",
-      "source_id": "src_vf3_product",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vf3_faq_2026",
       "source_locator": {
         "page": null,
-        "section": null
+        "section": "Khả năng Vận hành của VinFast VF 3 như thế nào?"
       },
-      "retrieved_at": "2026-09-26T15:30:00Z",
+      "retrieved_at": "2026-09-27T00:00:00Z",
       "effective_from": null,
       "effective_to": null,
-      "verification_status": "UNVERIFIED",
-      "verification_note": "Official URL referenced; primary source artifact and exact locator not archived."
+      "verification_status": "VERIFIED"
     },
     {
       "fact_id": "vf3_plus_max_power_kw",
       "vehicle_id": "vf3",
       "variant_id": "vf3_plus",
       "field": "max_power_kw",
-      "value": 32,
+      "value": 30,
       "unit": "kW",
       "measurement_standard": null,
-      "origin": "LEGACY",
-      "source_id": "src_vf3_product",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vf3_faq_2026",
       "source_locator": {
         "page": null,
-        "section": null
+        "section": "Khả năng Vận hành của VinFast VF 3 như thế nào?"
       },
-      "retrieved_at": "2026-09-26T15:30:00Z",
+      "retrieved_at": "2026-09-27T00:00:00Z",
       "effective_from": null,
       "effective_to": null,
-      "verification_status": "UNVERIFIED",
-      "verification_note": "Official URL referenced; primary source artifact and exact locator not archived."
+      "verification_status": "VERIFIED"
     },
     {
       "fact_id": "vf3_plus_max_torque_nm",
@@ -329,17 +313,16 @@
       "value": 110,
       "unit": "Nm",
       "measurement_standard": null,
-      "origin": "LEGACY",
-      "source_id": "src_vf3_product",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vf3_faq_2026",
       "source_locator": {
         "page": null,
-        "section": null
+        "section": "Khả năng Vận hành của VinFast VF 3 như thế nào?"
       },
-      "retrieved_at": "2026-09-26T15:30:00Z",
+      "retrieved_at": "2026-09-27T00:00:00Z",
       "effective_from": null,
       "effective_to": null,
-      "verification_status": "UNVERIFIED",
-      "verification_note": "Official URL referenced; primary source artifact and exact locator not archived."
+      "verification_status": "VERIFIED"
     },
     {
       "fact_id": "vf3_plus_battery_capacity_kwh",
@@ -349,37 +332,35 @@
       "value": 18.64,
       "unit": "kWh",
       "measurement_standard": null,
-      "origin": "LEGACY",
-      "source_id": "src_vf3_product",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vinfast_battery_replacement_2026",
       "source_locator": {
         "page": null,
-        "section": null
+        "section": "Bảng giá pin thay thế > VF 3"
       },
-      "retrieved_at": "2026-09-26T15:30:00Z",
+      "retrieved_at": "2026-09-27T00:00:00Z",
       "effective_from": null,
       "effective_to": null,
-      "verification_status": "UNVERIFIED",
-      "verification_note": "Official URL referenced; primary source artifact and exact locator not archived."
+      "verification_status": "VERIFIED"
     },
     {
       "fact_id": "vf3_plus_range_km_NEDC",
       "vehicle_id": "vf3",
       "variant_id": "vf3_plus",
       "field": "range_km",
-      "value": 210,
+      "value": 215,
       "unit": "km",
       "measurement_standard": "NEDC",
-      "origin": "LEGACY",
-      "source_id": "src_vf3_product",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vf3_faq_2026",
       "source_locator": {
         "page": null,
-        "section": null
+        "section": "Quãng đường di chuyển 1 lần sạc của VinFast VF 3 là bao nhiêu?"
       },
-      "retrieved_at": "2026-09-26T15:30:00Z",
+      "retrieved_at": "2026-09-27T00:00:00Z",
       "effective_from": null,
       "effective_to": null,
-      "verification_status": "UNVERIFIED",
-      "verification_note": "Official URL referenced; primary source artifact and exact locator not archived."
+      "verification_status": "VERIFIED"
     },
     {
       "fact_id": "vf3_plus_fast_charge_10_70_min",
@@ -387,119 +368,113 @@
       "variant_id": "vf3_plus",
       "field": "fast_charge_10_70_min",
       "value": 36,
-      "unit": "minute",
+      "unit": "min",
       "measurement_standard": null,
-      "origin": "LEGACY",
-      "source_id": "src_vf3_product",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vf3_faq_2026",
       "source_locator": {
         "page": null,
-        "section": null
+        "section": "VF 3 có thời gian nạp pin nhanh nhất (phút) từ 10% đến 70% là bao nhiêu?"
       },
-      "retrieved_at": "2026-09-26T15:30:00Z",
+      "retrieved_at": "2026-09-27T00:00:00Z",
       "effective_from": null,
       "effective_to": null,
-      "verification_status": "UNVERIFIED",
-      "verification_note": "Official URL referenced; primary source artifact and exact locator not archived."
+      "verification_status": "VERIFIED"
     },
     {
       "fact_id": "vf5_plus_length_mm",
       "vehicle_id": "vf5",
       "variant_id": "vf5_plus",
       "field": "length_mm",
-      "value": 3965,
+      "value": 3967,
       "unit": "mm",
       "measurement_standard": null,
-      "origin": "LEGACY",
-      "source_id": "src_vf5_product",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vf5_faq_2026",
       "source_locator": {
         "page": null,
-        "section": null
+        "section": "Xe VinFast VF 5 có kích thước tổng thể ra sao?"
       },
-      "retrieved_at": "2026-09-26T15:30:00Z",
+      "retrieved_at": "2026-09-27T00:00:00Z",
       "effective_from": null,
       "effective_to": null,
-      "verification_status": "UNVERIFIED",
-      "verification_note": "Official URL referenced; primary source artifact and exact locator not archived."
+      "verification_status": "VERIFIED"
     },
     {
       "fact_id": "vf5_plus_width_mm",
       "vehicle_id": "vf5",
       "variant_id": "vf5_plus",
       "field": "width_mm",
-      "value": 1720,
+      "value": 1723,
       "unit": "mm",
       "measurement_standard": null,
-      "origin": "LEGACY",
-      "source_id": "src_vf5_product",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vf5_faq_2026",
       "source_locator": {
         "page": null,
-        "section": null
+        "section": "Xe VinFast VF 5 có kích thước tổng thể ra sao?"
       },
-      "retrieved_at": "2026-09-26T15:30:00Z",
+      "retrieved_at": "2026-09-27T00:00:00Z",
       "effective_from": null,
       "effective_to": null,
-      "verification_status": "UNVERIFIED",
-      "verification_note": "Official URL referenced; primary source artifact and exact locator not archived."
+      "verification_status": "VERIFIED"
     },
     {
       "fact_id": "vf5_plus_height_mm",
       "vehicle_id": "vf5",
       "variant_id": "vf5_plus",
       "field": "height_mm",
-      "value": 1578,
+      "value": 1579,
       "unit": "mm",
       "measurement_standard": null,
-      "origin": "LEGACY",
-      "source_id": "src_vf5_product",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vf5_faq_2026",
       "source_locator": {
         "page": null,
-        "section": null
+        "section": "Xe VinFast VF 5 có kích thước tổng thể ra sao?"
       },
-      "retrieved_at": "2026-09-26T15:30:00Z",
+      "retrieved_at": "2026-09-27T00:00:00Z",
       "effective_from": null,
       "effective_to": null,
-      "verification_status": "UNVERIFIED",
-      "verification_note": "Official URL referenced; primary source artifact and exact locator not archived."
+      "verification_status": "VERIFIED"
     },
     {
       "fact_id": "vf5_plus_wheelbase_mm",
       "vehicle_id": "vf5",
       "variant_id": "vf5_plus",
       "field": "wheelbase_mm",
-      "value": 2513,
+      "value": 2730,
       "unit": "mm",
       "measurement_standard": null,
-      "origin": "LEGACY",
-      "source_id": "src_vf5_product",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vf5_faq_2026",
       "source_locator": {
         "page": null,
-        "section": null
+        "section": "Xe VinFast VF 5 có kích thước tổng thể ra sao?"
       },
-      "retrieved_at": "2026-09-26T15:30:00Z",
+      "retrieved_at": "2026-09-27T00:00:00Z",
       "effective_from": null,
       "effective_to": null,
-      "verification_status": "UNVERIFIED",
-      "verification_note": "Official URL referenced; primary source artifact and exact locator not archived."
+      "verification_status": "VERIFIED"
     },
     {
       "fact_id": "vf5_plus_ground_clearance_mm",
       "vehicle_id": "vf5",
       "variant_id": "vf5_plus",
       "field": "ground_clearance_mm",
-      "value": 175,
+      "value": 160,
       "unit": "mm",
       "measurement_standard": null,
-      "origin": "LEGACY",
-      "source_id": "src_vf5_product",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vf5_brochure_2025_08",
       "source_locator": {
         "page": null,
-        "section": null
+        "section": "Bảng thông số kỹ thuật > KHUNG GẦM > Khoảng sáng gầm xe không tải"
       },
-      "retrieved_at": "2026-09-26T15:30:00Z",
+      "retrieved_at": "2026-09-27T00:00:00Z",
       "effective_from": null,
       "effective_to": null,
-      "verification_status": "UNVERIFIED",
-      "verification_note": "Official URL referenced; primary source artifact and exact locator not archived."
+      "verification_status": "VERIFIED"
     },
     {
       "fact_id": "vf5_plus_max_power_kw",
@@ -509,17 +484,16 @@
       "value": 100,
       "unit": "kW",
       "measurement_standard": null,
-      "origin": "LEGACY",
-      "source_id": "src_vf5_product",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vf5_faq_2026",
       "source_locator": {
         "page": null,
-        "section": null
+        "section": "Khả năng Vận hành của VinFast VF 5 như thế nào?"
       },
-      "retrieved_at": "2026-09-26T15:30:00Z",
+      "retrieved_at": "2026-09-27T00:00:00Z",
       "effective_from": null,
       "effective_to": null,
-      "verification_status": "UNVERIFIED",
-      "verification_note": "Official URL referenced; primary source artifact and exact locator not archived."
+      "verification_status": "VERIFIED"
     },
     {
       "fact_id": "vf5_plus_max_torque_nm",
@@ -529,17 +503,16 @@
       "value": 135,
       "unit": "Nm",
       "measurement_standard": null,
-      "origin": "LEGACY",
-      "source_id": "src_vf5_product",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vf5_faq_2026",
       "source_locator": {
         "page": null,
-        "section": null
+        "section": "Khả năng Vận hành của VinFast VF 5 như thế nào?"
       },
-      "retrieved_at": "2026-09-26T15:30:00Z",
+      "retrieved_at": "2026-09-27T00:00:00Z",
       "effective_from": null,
       "effective_to": null,
-      "verification_status": "UNVERIFIED",
-      "verification_note": "Official URL referenced; primary source artifact and exact locator not archived."
+      "verification_status": "VERIFIED"
     },
     {
       "fact_id": "vf5_plus_battery_capacity_kwh",
@@ -549,37 +522,35 @@
       "value": 37.23,
       "unit": "kWh",
       "measurement_standard": null,
-      "origin": "LEGACY",
-      "source_id": "src_vf5_product",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vinfast_battery_replacement_2026",
       "source_locator": {
         "page": null,
-        "section": null
+        "section": "Bảng giá pin thay thế > VF 5/Herio Green"
       },
-      "retrieved_at": "2026-09-26T15:30:00Z",
+      "retrieved_at": "2026-09-27T00:00:00Z",
       "effective_from": null,
       "effective_to": null,
-      "verification_status": "UNVERIFIED",
-      "verification_note": "Official URL referenced; primary source artifact and exact locator not archived."
+      "verification_status": "VERIFIED"
     },
     {
       "fact_id": "vf5_plus_range_km_NEDC",
       "vehicle_id": "vf5",
       "variant_id": "vf5_plus",
       "field": "range_km",
-      "value": 326.4,
+      "value": 326,
       "unit": "km",
       "measurement_standard": "NEDC",
-      "origin": "LEGACY",
-      "source_id": "src_vf5_product",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vf5_faq_2026",
       "source_locator": {
         "page": null,
-        "section": null
+        "section": "Quãng đường di chuyển 1 lần sạc của VinFast VF 5 là bao nhiêu?"
       },
-      "retrieved_at": "2026-09-26T15:30:00Z",
+      "retrieved_at": "2026-09-27T00:00:00Z",
       "effective_from": null,
       "effective_to": null,
-      "verification_status": "UNVERIFIED",
-      "verification_note": "Official URL referenced; primary source artifact and exact locator not archived."
+      "verification_status": "VERIFIED"
     },
     {
       "fact_id": "vf5_plus_fast_charge_10_70_min",
@@ -587,19 +558,18 @@
       "variant_id": "vf5_plus",
       "field": "fast_charge_10_70_min",
       "value": 33,
-      "unit": "minute",
+      "unit": "min",
       "measurement_standard": null,
-      "origin": "LEGACY",
-      "source_id": "src_vf5_product",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vf5_faq_2026",
       "source_locator": {
         "page": null,
-        "section": null
+        "section": "Thời gian nạp pin nhanh nhất (phút) từ 10% đến 70% của VF 5 là bao nhiêu?"
       },
-      "retrieved_at": "2026-09-26T15:30:00Z",
+      "retrieved_at": "2026-09-27T00:00:00Z",
       "effective_from": null,
       "effective_to": null,
-      "verification_status": "UNVERIFIED",
-      "verification_note": "Official URL referenced; primary source artifact and exact locator not archived."
+      "verification_status": "VERIFIED"
     },
     {
       "fact_id": "vf6_eco_length_mm",
@@ -685,24 +655,23 @@
       "value": 170,
       "unit": "mm",
       "measurement_standard": null,
-      "origin": "LEGACY",
-      "source_id": "src_vf6_product",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vf6_brochure_2025_07",
       "source_locator": {
         "page": null,
-        "section": null
+        "section": "Thông số kỹ thuật VF 6 tại Việt Nam > Khoảng sáng gầm xe không tải"
       },
-      "retrieved_at": "2026-09-26T15:30:00Z",
+      "retrieved_at": "2026-09-27T00:00:00Z",
       "effective_from": null,
       "effective_to": null,
-      "verification_status": "UNVERIFIED",
-      "verification_note": "Official URL referenced; primary source artifact and exact locator not archived."
+      "verification_status": "VERIFIED"
     },
     {
       "fact_id": "vf6_eco_curb_weight_kg",
       "vehicle_id": "vf6",
       "variant_id": "vf6_eco",
       "field": "curb_weight_kg",
-      "value": 1550,
+      "value": null,
       "unit": "kg",
       "measurement_standard": null,
       "origin": "LEGACY",
@@ -715,7 +684,8 @@
       "effective_from": null,
       "effective_to": null,
       "verification_status": "UNVERIFIED",
-      "verification_note": "Official URL referenced; primary source artifact and exact locator not archived."
+      "verification_note": "Official URL referenced; primary source artifact and exact locator not archived.",
+      "legacy_reference_value": 1550
     },
     {
       "fact_id": "vf6_eco_max_power_kw",
@@ -763,17 +733,16 @@
       "value": 59.6,
       "unit": "kWh",
       "measurement_standard": null,
-      "origin": "LEGACY",
-      "source_id": "src_vf6_faq",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vinfast_battery_replacement_2026",
       "source_locator": {
         "page": null,
-        "section": null
+        "section": "Bảng giá pin thay thế > VF 6"
       },
-      "retrieved_at": "2026-09-26T15:30:00Z",
+      "retrieved_at": "2026-09-27T00:00:00Z",
       "effective_from": null,
       "effective_to": null,
-      "verification_status": "UNVERIFIED",
-      "verification_note": "Official URL referenced; primary source artifact and exact locator not archived."
+      "verification_status": "VERIFIED"
     },
     {
       "fact_id": "vf6_eco_range_km_WLTP",
@@ -878,24 +847,23 @@
       "value": 170,
       "unit": "mm",
       "measurement_standard": null,
-      "origin": "LEGACY",
-      "source_id": "src_vf6_product",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vf6_brochure_2025_07",
       "source_locator": {
         "page": null,
-        "section": null
+        "section": "Thông số kỹ thuật VF 6 tại Việt Nam > Khoảng sáng gầm xe không tải"
       },
-      "retrieved_at": "2026-09-26T15:30:00Z",
+      "retrieved_at": "2026-09-27T00:00:00Z",
       "effective_from": null,
       "effective_to": null,
-      "verification_status": "UNVERIFIED",
-      "verification_note": "Official URL referenced; primary source artifact and exact locator not archived."
+      "verification_status": "VERIFIED"
     },
     {
       "fact_id": "vf6_plus_curb_weight_kg",
       "vehicle_id": "vf6",
       "variant_id": "vf6_plus",
       "field": "curb_weight_kg",
-      "value": 1743,
+      "value": null,
       "unit": "kg",
       "measurement_standard": null,
       "origin": "LEGACY",
@@ -908,7 +876,8 @@
       "effective_from": null,
       "effective_to": null,
       "verification_status": "UNVERIFIED",
-      "verification_note": "Official URL referenced; primary source artifact and exact locator not archived."
+      "verification_note": "Official URL referenced; primary source artifact and exact locator not archived.",
+      "legacy_reference_value": 1743
     },
     {
       "fact_id": "vf6_plus_max_power_kw",
@@ -956,17 +925,16 @@
       "value": 59.6,
       "unit": "kWh",
       "measurement_standard": null,
-      "origin": "LEGACY",
-      "source_id": "src_vf6_faq",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vinfast_battery_replacement_2026",
       "source_locator": {
         "page": null,
-        "section": null
+        "section": "Bảng giá pin thay thế > VF 6"
       },
-      "retrieved_at": "2026-09-26T15:30:00Z",
+      "retrieved_at": "2026-09-27T00:00:00Z",
       "effective_from": null,
       "effective_to": null,
-      "verification_status": "UNVERIFIED",
-      "verification_note": "Official URL referenced; primary source artifact and exact locator not archived."
+      "verification_status": "VERIFIED"
     },
     {
       "fact_id": "vf6_plus_range_km_WLTP",
@@ -995,17 +963,16 @@
       "value": 4545,
       "unit": "mm",
       "measurement_standard": null,
-      "origin": "LEGACY",
-      "source_id": "src_vf7_product",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vf7_faq_2026",
       "source_locator": {
         "page": null,
-        "section": null
+        "section": "Xe VinFast VF 7 có kích thước tổng thể ra sao?"
       },
-      "retrieved_at": "2026-09-26T15:30:00Z",
+      "retrieved_at": "2026-09-27T00:00:00Z",
       "effective_from": null,
       "effective_to": null,
-      "verification_status": "UNVERIFIED",
-      "verification_note": "Official URL referenced; primary source artifact and exact locator not archived."
+      "verification_status": "VERIFIED"
     },
     {
       "fact_id": "vf7_eco_width_mm",
@@ -1015,37 +982,35 @@
       "value": 1890,
       "unit": "mm",
       "measurement_standard": null,
-      "origin": "LEGACY",
-      "source_id": "src_vf7_product",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vf7_faq_2026",
       "source_locator": {
         "page": null,
-        "section": null
+        "section": "Xe VinFast VF 7 có kích thước tổng thể ra sao?"
       },
-      "retrieved_at": "2026-09-26T15:30:00Z",
+      "retrieved_at": "2026-09-27T00:00:00Z",
       "effective_from": null,
       "effective_to": null,
-      "verification_status": "UNVERIFIED",
-      "verification_note": "Official URL referenced; primary source artifact and exact locator not archived."
+      "verification_status": "VERIFIED"
     },
     {
       "fact_id": "vf7_eco_height_mm",
       "vehicle_id": "vf7",
       "variant_id": "vf7_eco",
       "field": "height_mm",
-      "value": 1635,
+      "value": 1635.75,
       "unit": "mm",
       "measurement_standard": null,
-      "origin": "LEGACY",
-      "source_id": "src_vf7_product",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vf7_faq_2026",
       "source_locator": {
         "page": null,
-        "section": null
+        "section": "Xe VinFast VF 7 có kích thước tổng thể ra sao?"
       },
-      "retrieved_at": "2026-09-26T15:30:00Z",
+      "retrieved_at": "2026-09-27T00:00:00Z",
       "effective_from": null,
       "effective_to": null,
-      "verification_status": "UNVERIFIED",
-      "verification_note": "Official URL referenced; primary source artifact and exact locator not archived."
+      "verification_status": "VERIFIED"
     },
     {
       "fact_id": "vf7_eco_wheelbase_mm",
@@ -1055,17 +1020,16 @@
       "value": 2840,
       "unit": "mm",
       "measurement_standard": null,
-      "origin": "LEGACY",
-      "source_id": "src_vf7_product",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vf7_faq_2026",
       "source_locator": {
         "page": null,
-        "section": null
+        "section": "Xe VinFast VF 7 có kích thước tổng thể ra sao?"
       },
-      "retrieved_at": "2026-09-26T15:30:00Z",
+      "retrieved_at": "2026-09-27T00:00:00Z",
       "effective_from": null,
       "effective_to": null,
-      "verification_status": "UNVERIFIED",
-      "verification_note": "Official URL referenced; primary source artifact and exact locator not archived."
+      "verification_status": "VERIFIED"
     },
     {
       "fact_id": "vf7_eco_ground_clearance_mm",
@@ -1075,17 +1039,16 @@
       "value": 190,
       "unit": "mm",
       "measurement_standard": null,
-      "origin": "LEGACY",
-      "source_id": "src_vf7_product",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vf7_brochure_2025",
       "source_locator": {
         "page": null,
-        "section": null
+        "section": "Thông số kỹ thuật > Khoảng sáng gầm xe không tải"
       },
-      "retrieved_at": "2026-09-26T15:30:00Z",
+      "retrieved_at": "2026-09-27T00:00:00Z",
       "effective_from": null,
       "effective_to": null,
-      "verification_status": "UNVERIFIED",
-      "verification_note": "Official URL referenced; primary source artifact and exact locator not archived."
+      "verification_status": "VERIFIED"
     },
     {
       "fact_id": "vf7_eco_max_power_kw",
@@ -1095,17 +1058,16 @@
       "value": 130,
       "unit": "kW",
       "measurement_standard": null,
-      "origin": "LEGACY",
-      "source_id": "src_vf7_product",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vf7_faq_2026",
       "source_locator": {
         "page": null,
-        "section": null
+        "section": "Khả năng Vận hành của VinFast VF 7 như thế nào?"
       },
-      "retrieved_at": "2026-09-26T15:30:00Z",
+      "retrieved_at": "2026-09-27T00:00:00Z",
       "effective_from": null,
       "effective_to": null,
-      "verification_status": "UNVERIFIED",
-      "verification_note": "Official URL referenced; primary source artifact and exact locator not archived."
+      "verification_status": "VERIFIED"
     },
     {
       "fact_id": "vf7_eco_max_torque_nm",
@@ -1115,17 +1077,16 @@
       "value": 250,
       "unit": "Nm",
       "measurement_standard": null,
-      "origin": "LEGACY",
-      "source_id": "src_vf7_product",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vf7_faq_2026",
       "source_locator": {
         "page": null,
-        "section": null
+        "section": "Khả năng Vận hành của VinFast VF 7 như thế nào?"
       },
-      "retrieved_at": "2026-09-26T15:30:00Z",
+      "retrieved_at": "2026-09-27T00:00:00Z",
       "effective_from": null,
       "effective_to": null,
-      "verification_status": "UNVERIFIED",
-      "verification_note": "Official URL referenced; primary source artifact and exact locator not archived."
+      "verification_status": "VERIFIED"
     },
     {
       "fact_id": "vf7_eco_battery_capacity_kwh",
@@ -1135,37 +1096,35 @@
       "value": 59.6,
       "unit": "kWh",
       "measurement_standard": null,
-      "origin": "LEGACY",
-      "source_id": "src_vf7_product",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vinfast_battery_replacement_2026",
       "source_locator": {
         "page": null,
-        "section": null
+        "section": "Bảng giá pin thay thế > VF 7 Eco"
       },
-      "retrieved_at": "2026-09-26T15:30:00Z",
+      "retrieved_at": "2026-09-27T00:00:00Z",
       "effective_from": null,
       "effective_to": null,
-      "verification_status": "UNVERIFIED",
-      "verification_note": "Official URL referenced; primary source artifact and exact locator not archived."
+      "verification_status": "VERIFIED"
     },
     {
       "fact_id": "vf7_eco_range_km_WLTP",
       "vehicle_id": "vf7",
       "variant_id": "vf7_eco",
       "field": "range_km",
-      "value": 375,
+      "value": 498,
       "unit": "km",
-      "measurement_standard": "WLTP",
-      "origin": "LEGACY",
-      "source_id": "src_vf7_product",
+      "measurement_standard": "NEDC",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vf7_faq_2026",
       "source_locator": {
         "page": null,
-        "section": null
+        "section": "Quãng đường di chuyển 1 lần sạc của VinFast VF 7 là bao nhiêu?"
       },
-      "retrieved_at": "2026-09-26T15:30:00Z",
+      "retrieved_at": "2026-09-27T00:00:00Z",
       "effective_from": null,
       "effective_to": null,
-      "verification_status": "UNVERIFIED",
-      "verification_note": "Official URL referenced; primary source artifact and exact locator not archived."
+      "verification_status": "VERIFIED"
     },
     {
       "fact_id": "vf7_plus_length_mm",
@@ -1175,17 +1134,16 @@
       "value": 4545,
       "unit": "mm",
       "measurement_standard": null,
-      "origin": "LEGACY",
-      "source_id": "src_vf7_product",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vf7_faq_2026",
       "source_locator": {
         "page": null,
-        "section": null
+        "section": "Xe VinFast VF 7 có kích thước tổng thể ra sao?"
       },
-      "retrieved_at": "2026-09-26T15:30:00Z",
+      "retrieved_at": "2026-09-27T00:00:00Z",
       "effective_from": null,
       "effective_to": null,
-      "verification_status": "UNVERIFIED",
-      "verification_note": "Official URL referenced; primary source artifact and exact locator not archived."
+      "verification_status": "VERIFIED"
     },
     {
       "fact_id": "vf7_plus_width_mm",
@@ -1195,37 +1153,35 @@
       "value": 1890,
       "unit": "mm",
       "measurement_standard": null,
-      "origin": "LEGACY",
-      "source_id": "src_vf7_product",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vf7_faq_2026",
       "source_locator": {
         "page": null,
-        "section": null
+        "section": "Xe VinFast VF 7 có kích thước tổng thể ra sao?"
       },
-      "retrieved_at": "2026-09-26T15:30:00Z",
+      "retrieved_at": "2026-09-27T00:00:00Z",
       "effective_from": null,
       "effective_to": null,
-      "verification_status": "UNVERIFIED",
-      "verification_note": "Official URL referenced; primary source artifact and exact locator not archived."
+      "verification_status": "VERIFIED"
     },
     {
       "fact_id": "vf7_plus_height_mm",
       "vehicle_id": "vf7",
       "variant_id": "vf7_plus",
       "field": "height_mm",
-      "value": 1635,
+      "value": 1635.75,
       "unit": "mm",
       "measurement_standard": null,
-      "origin": "LEGACY",
-      "source_id": "src_vf7_product",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vf7_faq_2026",
       "source_locator": {
         "page": null,
-        "section": null
+        "section": "Xe VinFast VF 7 có kích thước tổng thể ra sao?"
       },
-      "retrieved_at": "2026-09-26T15:30:00Z",
+      "retrieved_at": "2026-09-27T00:00:00Z",
       "effective_from": null,
       "effective_to": null,
-      "verification_status": "UNVERIFIED",
-      "verification_note": "Official URL referenced; primary source artifact and exact locator not archived."
+      "verification_status": "VERIFIED"
     },
     {
       "fact_id": "vf7_plus_wheelbase_mm",
@@ -1235,17 +1191,16 @@
       "value": 2840,
       "unit": "mm",
       "measurement_standard": null,
-      "origin": "LEGACY",
-      "source_id": "src_vf7_product",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vf7_faq_2026",
       "source_locator": {
         "page": null,
-        "section": null
+        "section": "Xe VinFast VF 7 có kích thước tổng thể ra sao?"
       },
-      "retrieved_at": "2026-09-26T15:30:00Z",
+      "retrieved_at": "2026-09-27T00:00:00Z",
       "effective_from": null,
       "effective_to": null,
-      "verification_status": "UNVERIFIED",
-      "verification_note": "Official URL referenced; primary source artifact and exact locator not archived."
+      "verification_status": "VERIFIED"
     },
     {
       "fact_id": "vf7_plus_ground_clearance_mm",
@@ -1255,57 +1210,35 @@
       "value": 190,
       "unit": "mm",
       "measurement_standard": null,
-      "origin": "LEGACY",
-      "source_id": "src_vf7_product",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vf7_brochure_2025",
       "source_locator": {
         "page": null,
-        "section": null
+        "section": "Thông số kỹ thuật > Khoảng sáng gầm xe không tải"
       },
-      "retrieved_at": "2026-09-26T15:30:00Z",
+      "retrieved_at": "2026-09-27T00:00:00Z",
       "effective_from": null,
       "effective_to": null,
-      "verification_status": "UNVERIFIED",
-      "verification_note": "Official URL referenced; primary source artifact and exact locator not archived."
-    },
-    {
-      "fact_id": "vf7_plus_max_power_kw",
-      "vehicle_id": "vf7",
-      "variant_id": "vf7_plus",
-      "field": "max_power_kw",
-      "value": 260,
-      "unit": "kW",
-      "measurement_standard": null,
-      "origin": "LEGACY",
-      "source_id": "src_vf7_product",
-      "source_locator": {
-        "page": null,
-        "section": null
-      },
-      "retrieved_at": "2026-09-26T15:30:00Z",
-      "effective_from": null,
-      "effective_to": null,
-      "verification_status": "UNVERIFIED",
-      "verification_note": "Official URL referenced; primary source artifact and exact locator not archived."
+      "verification_status": "VERIFIED"
     },
     {
       "fact_id": "vf7_plus_max_torque_nm",
       "vehicle_id": "vf7",
       "variant_id": "vf7_plus",
       "field": "max_torque_nm",
-      "value": 500,
+      "value": 310,
       "unit": "Nm",
       "measurement_standard": null,
-      "origin": "LEGACY",
-      "source_id": "src_vf7_product",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vf7_faq_2026",
       "source_locator": {
         "page": null,
-        "section": null
+        "section": "Khả năng Vận hành của VinFast VF 7 như thế nào?"
       },
-      "retrieved_at": "2026-09-26T15:30:00Z",
+      "retrieved_at": "2026-09-27T00:00:00Z",
       "effective_from": null,
       "effective_to": null,
-      "verification_status": "UNVERIFIED",
-      "verification_note": "Official URL referenced; primary source artifact and exact locator not archived."
+      "verification_status": "VERIFIED"
     },
     {
       "fact_id": "vf7_plus_battery_capacity_kwh",
@@ -1315,37 +1248,35 @@
       "value": 75.3,
       "unit": "kWh",
       "measurement_standard": null,
-      "origin": "LEGACY",
-      "source_id": "src_vf7_product",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vinfast_battery_replacement_2026",
       "source_locator": {
         "page": null,
-        "section": null
+        "section": "Bảng giá pin thay thế > VF 7 Plus"
       },
-      "retrieved_at": "2026-09-26T15:30:00Z",
+      "retrieved_at": "2026-09-27T00:00:00Z",
       "effective_from": null,
       "effective_to": null,
-      "verification_status": "UNVERIFIED",
-      "verification_note": "Official URL referenced; primary source artifact and exact locator not archived."
+      "verification_status": "VERIFIED"
     },
     {
       "fact_id": "vf7_plus_range_km_WLTP",
       "vehicle_id": "vf7",
       "variant_id": "vf7_plus",
       "field": "range_km",
-      "value": 431,
+      "value": 504,
       "unit": "km",
-      "measurement_standard": "WLTP",
-      "origin": "LEGACY",
-      "source_id": "src_vf7_product",
+      "measurement_standard": "NEDC",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vf7_faq_2026",
       "source_locator": {
         "page": null,
-        "section": null
+        "section": "Quãng đường di chuyển 1 lần sạc của VinFast VF 7 là bao nhiêu?"
       },
-      "retrieved_at": "2026-09-26T15:30:00Z",
+      "retrieved_at": "2026-09-27T00:00:00Z",
       "effective_from": null,
       "effective_to": null,
-      "verification_status": "UNVERIFIED",
-      "verification_note": "Official URL referenced; primary source artifact and exact locator not archived."
+      "verification_status": "VERIFIED"
     },
     {
       "fact_id": "vf7_plus_panoramic_length_mm",
@@ -1355,17 +1286,16 @@
       "value": 4545,
       "unit": "mm",
       "measurement_standard": null,
-      "origin": "LEGACY",
-      "source_id": "src_vf7_product",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vf7_faq_2026",
       "source_locator": {
         "page": null,
-        "section": null
+        "section": "Xe VinFast VF 7 có kích thước tổng thể ra sao?"
       },
-      "retrieved_at": "2026-09-26T15:30:00Z",
+      "retrieved_at": "2026-09-27T00:00:00Z",
       "effective_from": null,
       "effective_to": null,
-      "verification_status": "UNVERIFIED",
-      "verification_note": "Official URL referenced; primary source artifact and exact locator not archived."
+      "verification_status": "VERIFIED"
     },
     {
       "fact_id": "vf7_plus_panoramic_width_mm",
@@ -1375,37 +1305,35 @@
       "value": 1890,
       "unit": "mm",
       "measurement_standard": null,
-      "origin": "LEGACY",
-      "source_id": "src_vf7_product",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vf7_faq_2026",
       "source_locator": {
         "page": null,
-        "section": null
+        "section": "Xe VinFast VF 7 có kích thước tổng thể ra sao?"
       },
-      "retrieved_at": "2026-09-26T15:30:00Z",
+      "retrieved_at": "2026-09-27T00:00:00Z",
       "effective_from": null,
       "effective_to": null,
-      "verification_status": "UNVERIFIED",
-      "verification_note": "Official URL referenced; primary source artifact and exact locator not archived."
+      "verification_status": "VERIFIED"
     },
     {
       "fact_id": "vf7_plus_panoramic_height_mm",
       "vehicle_id": "vf7",
       "variant_id": "vf7_plus_panoramic",
       "field": "height_mm",
-      "value": 1635,
+      "value": 1635.75,
       "unit": "mm",
       "measurement_standard": null,
-      "origin": "LEGACY",
-      "source_id": "src_vf7_product",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vf7_faq_2026",
       "source_locator": {
         "page": null,
-        "section": null
+        "section": "Xe VinFast VF 7 có kích thước tổng thể ra sao?"
       },
-      "retrieved_at": "2026-09-26T15:30:00Z",
+      "retrieved_at": "2026-09-27T00:00:00Z",
       "effective_from": null,
       "effective_to": null,
-      "verification_status": "UNVERIFIED",
-      "verification_note": "Official URL referenced; primary source artifact and exact locator not archived."
+      "verification_status": "VERIFIED"
     },
     {
       "fact_id": "vf7_plus_panoramic_wheelbase_mm",
@@ -1415,17 +1343,16 @@
       "value": 2840,
       "unit": "mm",
       "measurement_standard": null,
-      "origin": "LEGACY",
-      "source_id": "src_vf7_product",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vf7_faq_2026",
       "source_locator": {
         "page": null,
-        "section": null
+        "section": "Xe VinFast VF 7 có kích thước tổng thể ra sao?"
       },
-      "retrieved_at": "2026-09-26T15:30:00Z",
+      "retrieved_at": "2026-09-27T00:00:00Z",
       "effective_from": null,
       "effective_to": null,
-      "verification_status": "UNVERIFIED",
-      "verification_note": "Official URL referenced; primary source artifact and exact locator not archived."
+      "verification_status": "VERIFIED"
     },
     {
       "fact_id": "vf7_plus_panoramic_ground_clearance_mm",
@@ -1435,57 +1362,35 @@
       "value": 190,
       "unit": "mm",
       "measurement_standard": null,
-      "origin": "LEGACY",
-      "source_id": "src_vf7_product",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vf7_brochure_2025",
       "source_locator": {
         "page": null,
-        "section": null
+        "section": "Thông số kỹ thuật > Khoảng sáng gầm xe không tải"
       },
-      "retrieved_at": "2026-09-26T15:30:00Z",
+      "retrieved_at": "2026-09-27T00:00:00Z",
       "effective_from": null,
       "effective_to": null,
-      "verification_status": "UNVERIFIED",
-      "verification_note": "Official URL referenced; primary source artifact and exact locator not archived."
-    },
-    {
-      "fact_id": "vf7_plus_panoramic_max_power_kw",
-      "vehicle_id": "vf7",
-      "variant_id": "vf7_plus_panoramic",
-      "field": "max_power_kw",
-      "value": 260,
-      "unit": "kW",
-      "measurement_standard": null,
-      "origin": "LEGACY",
-      "source_id": "src_vf7_product",
-      "source_locator": {
-        "page": null,
-        "section": null
-      },
-      "retrieved_at": "2026-09-26T15:30:00Z",
-      "effective_from": null,
-      "effective_to": null,
-      "verification_status": "UNVERIFIED",
-      "verification_note": "Official URL referenced; primary source artifact and exact locator not archived."
+      "verification_status": "VERIFIED"
     },
     {
       "fact_id": "vf7_plus_panoramic_max_torque_nm",
       "vehicle_id": "vf7",
       "variant_id": "vf7_plus_panoramic",
       "field": "max_torque_nm",
-      "value": 500,
+      "value": 310,
       "unit": "Nm",
       "measurement_standard": null,
-      "origin": "LEGACY",
-      "source_id": "src_vf7_product",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vf7_faq_2026",
       "source_locator": {
         "page": null,
-        "section": null
+        "section": "Khả năng Vận hành của VinFast VF 7 như thế nào?"
       },
-      "retrieved_at": "2026-09-26T15:30:00Z",
+      "retrieved_at": "2026-09-27T00:00:00Z",
       "effective_from": null,
       "effective_to": null,
-      "verification_status": "UNVERIFIED",
-      "verification_note": "Official URL referenced; primary source artifact and exact locator not archived."
+      "verification_status": "VERIFIED"
     },
     {
       "fact_id": "vf7_plus_panoramic_battery_capacity_kwh",
@@ -1495,37 +1400,35 @@
       "value": 75.3,
       "unit": "kWh",
       "measurement_standard": null,
-      "origin": "LEGACY",
-      "source_id": "src_vf7_product",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vinfast_battery_replacement_2026",
       "source_locator": {
         "page": null,
-        "section": null
+        "section": "Bảng giá pin thay thế > VF 7 Plus"
       },
-      "retrieved_at": "2026-09-26T15:30:00Z",
+      "retrieved_at": "2026-09-27T00:00:00Z",
       "effective_from": null,
       "effective_to": null,
-      "verification_status": "UNVERIFIED",
-      "verification_note": "Official URL referenced; primary source artifact and exact locator not archived."
+      "verification_status": "VERIFIED"
     },
     {
       "fact_id": "vf7_plus_panoramic_range_km_WLTP",
       "vehicle_id": "vf7",
       "variant_id": "vf7_plus_panoramic",
       "field": "range_km",
-      "value": 431,
+      "value": 504,
       "unit": "km",
-      "measurement_standard": "WLTP",
-      "origin": "LEGACY",
-      "source_id": "src_vf7_product",
+      "measurement_standard": "NEDC",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vf7_faq_2026",
       "source_locator": {
         "page": null,
-        "section": null
+        "section": "Quãng đường di chuyển 1 lần sạc của VinFast VF 7 là bao nhiêu?"
       },
-      "retrieved_at": "2026-09-26T15:30:00Z",
+      "retrieved_at": "2026-09-27T00:00:00Z",
       "effective_from": null,
       "effective_to": null,
-      "verification_status": "UNVERIFIED",
-      "verification_note": "Official URL referenced; primary source artifact and exact locator not archived."
+      "verification_status": "VERIFIED"
     },
     {
       "fact_id": "vf8_eco_max_power_kw",
@@ -1535,17 +1438,16 @@
       "value": 150,
       "unit": "kW",
       "measurement_standard": null,
-      "origin": "LEGACY",
-      "source_id": "src_vf8_product",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vf8_product_2026",
       "source_locator": {
         "page": null,
-        "section": null
+        "section": "Thông số sản phẩm > Kích thước"
       },
-      "retrieved_at": "2026-09-26T15:30:00Z",
+      "retrieved_at": "2026-09-27T00:00:00Z",
       "effective_from": null,
       "effective_to": null,
-      "verification_status": "UNVERIFIED",
-      "verification_note": "Official URL referenced; primary source artifact and exact locator not archived."
+      "verification_status": "VERIFIED"
     },
     {
       "fact_id": "vf8_eco_battery_capacity_kwh",
@@ -1555,37 +1457,35 @@
       "value": 87.7,
       "unit": "kWh",
       "measurement_standard": null,
-      "origin": "LEGACY",
-      "source_id": "src_vf8_brochure_2025",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vf8_product_2026",
       "source_locator": {
         "page": null,
-        "section": null
+        "section": "Thông số sản phẩm > Pin & Sạc"
       },
-      "retrieved_at": "2026-09-26T15:30:00Z",
+      "retrieved_at": "2026-09-27T00:00:00Z",
       "effective_from": null,
       "effective_to": null,
-      "verification_status": "UNVERIFIED",
-      "verification_note": "Official URL referenced; primary source artifact and exact locator not archived."
+      "verification_status": "VERIFIED"
     },
     {
       "fact_id": "vf8_eco_range_km_NEDC",
       "vehicle_id": "vf8",
       "variant_id": "vf8_eco",
       "field": "range_km",
-      "value": 562,
+      "value": 635,
       "unit": "km",
       "measurement_standard": "NEDC",
-      "origin": "LEGACY",
-      "source_id": "src_vf8_product",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vf8_product_2026",
       "source_locator": {
         "page": null,
-        "section": null
+        "section": "Thông số sản phẩm > Pin & Sạc"
       },
-      "retrieved_at": "2026-09-26T15:30:00Z",
+      "retrieved_at": "2026-09-27T00:00:00Z",
       "effective_from": null,
       "effective_to": null,
-      "verification_status": "UNVERIFIED",
-      "verification_note": "Official URL referenced; primary source artifact and exact locator not archived."
+      "verification_status": "VERIFIED"
     },
     {
       "fact_id": "vf8_plus_max_power_kw",
@@ -1595,17 +1495,16 @@
       "value": 300,
       "unit": "kW",
       "measurement_standard": null,
-      "origin": "LEGACY",
-      "source_id": "src_vf8_product",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vf8_product_2026",
       "source_locator": {
         "page": null,
-        "section": null
+        "section": "Thông số sản phẩm > Kích thước"
       },
-      "retrieved_at": "2026-09-26T15:30:00Z",
+      "retrieved_at": "2026-09-27T00:00:00Z",
       "effective_from": null,
       "effective_to": null,
-      "verification_status": "UNVERIFIED",
-      "verification_note": "Official URL referenced; primary source artifact and exact locator not archived."
+      "verification_status": "VERIFIED"
     },
     {
       "fact_id": "vf8_plus_battery_capacity_kwh",
@@ -1615,37 +1514,35 @@
       "value": 87.7,
       "unit": "kWh",
       "measurement_standard": null,
-      "origin": "LEGACY",
-      "source_id": "src_vf8_brochure_2025",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vf8_product_2026",
       "source_locator": {
         "page": null,
-        "section": null
+        "section": "Thông số sản phẩm > Pin & Sạc"
       },
-      "retrieved_at": "2026-09-26T15:30:00Z",
+      "retrieved_at": "2026-09-27T00:00:00Z",
       "effective_from": null,
       "effective_to": null,
-      "verification_status": "UNVERIFIED",
-      "verification_note": "Official URL referenced; primary source artifact and exact locator not archived."
+      "verification_status": "VERIFIED"
     },
     {
       "fact_id": "vf8_plus_range_km_WLTP",
       "vehicle_id": "vf8",
       "variant_id": "vf8_plus",
       "field": "range_km",
-      "value": 457,
+      "value": 475,
       "unit": "km",
-      "measurement_standard": "WLTP",
-      "origin": "LEGACY",
-      "source_id": "src_vf8_product",
+      "measurement_standard": "NEDC",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vf8_product_2026",
       "source_locator": {
         "page": null,
-        "section": null
+        "section": "Thông số sản phẩm > Pin & Sạc"
       },
-      "retrieved_at": "2026-09-26T15:30:00Z",
+      "retrieved_at": "2026-09-27T00:00:00Z",
       "effective_from": null,
       "effective_to": null,
-      "verification_status": "UNVERIFIED",
-      "verification_note": "Official URL referenced; primary source artifact and exact locator not archived."
+      "verification_status": "VERIFIED"
     },
     {
       "fact_id": "vf8_all_new_base_length_mm",
@@ -1655,17 +1552,16 @@
       "value": 4701,
       "unit": "mm",
       "measurement_standard": null,
-      "origin": "LEGACY",
-      "source_id": "src_vf8_allnew_2026",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vf8_allnew_product_2026",
       "source_locator": {
         "page": null,
-        "section": null
+        "section": "Thông số kỹ thuật > Kích thước"
       },
-      "retrieved_at": "2026-09-26T15:30:00Z",
+      "retrieved_at": "2026-09-27T00:00:00Z",
       "effective_from": null,
       "effective_to": null,
-      "verification_status": "UNVERIFIED",
-      "verification_note": "Official URL referenced; primary source artifact and exact locator not archived."
+      "verification_status": "VERIFIED"
     },
     {
       "fact_id": "vf8_all_new_base_width_mm",
@@ -1675,17 +1571,16 @@
       "value": 1872,
       "unit": "mm",
       "measurement_standard": null,
-      "origin": "LEGACY",
-      "source_id": "src_vf8_allnew_2026",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vf8_allnew_product_2026",
       "source_locator": {
         "page": null,
-        "section": null
+        "section": "Thông số kỹ thuật > Kích thước"
       },
-      "retrieved_at": "2026-09-26T15:30:00Z",
+      "retrieved_at": "2026-09-27T00:00:00Z",
       "effective_from": null,
       "effective_to": null,
-      "verification_status": "UNVERIFIED",
-      "verification_note": "Official URL referenced; primary source artifact and exact locator not archived."
+      "verification_status": "VERIFIED"
     },
     {
       "fact_id": "vf8_all_new_base_height_mm",
@@ -1695,17 +1590,16 @@
       "value": 1670,
       "unit": "mm",
       "measurement_standard": null,
-      "origin": "LEGACY",
-      "source_id": "src_vf8_allnew_2026",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vf8_allnew_product_2026",
       "source_locator": {
         "page": null,
-        "section": null
+        "section": "Thông số kỹ thuật > Kích thước"
       },
-      "retrieved_at": "2026-09-26T15:30:00Z",
+      "retrieved_at": "2026-09-27T00:00:00Z",
       "effective_from": null,
       "effective_to": null,
-      "verification_status": "UNVERIFIED",
-      "verification_note": "Official URL referenced; primary source artifact and exact locator not archived."
+      "verification_status": "VERIFIED"
     },
     {
       "fact_id": "vf8_all_new_base_wheelbase_mm",
@@ -1715,17 +1609,16 @@
       "value": 2840,
       "unit": "mm",
       "measurement_standard": null,
-      "origin": "LEGACY",
-      "source_id": "src_vf8_allnew_2026",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vf8_allnew_product_2026",
       "source_locator": {
         "page": null,
-        "section": null
+        "section": "Thông số kỹ thuật > Kích thước"
       },
-      "retrieved_at": "2026-09-26T15:30:00Z",
+      "retrieved_at": "2026-09-27T00:00:00Z",
       "effective_from": null,
       "effective_to": null,
-      "verification_status": "UNVERIFIED",
-      "verification_note": "Official URL referenced; primary source artifact and exact locator not archived."
+      "verification_status": "VERIFIED"
     },
     {
       "fact_id": "vf8_all_new_base_ground_clearance_mm",
@@ -1735,24 +1628,23 @@
       "value": 170,
       "unit": "mm",
       "measurement_standard": null,
-      "origin": "LEGACY",
-      "source_id": "src_vf8_allnew_2026",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vf8_allnew_launch_2026",
       "source_locator": {
         "page": null,
-        "section": null
+        "section": "Đoạn kích thước và khoảng sáng gầm"
       },
-      "retrieved_at": "2026-09-26T15:30:00Z",
+      "retrieved_at": "2026-09-27T00:00:00Z",
       "effective_from": null,
       "effective_to": null,
-      "verification_status": "UNVERIFIED",
-      "verification_note": "Official URL referenced; primary source artifact and exact locator not archived."
+      "verification_status": "VERIFIED"
     },
     {
       "fact_id": "vf8_all_new_base_curb_weight_kg",
       "vehicle_id": "vf8_all_new",
       "variant_id": "vf8_all_new_base",
       "field": "curb_weight_kg",
-      "value": 1870,
+      "value": null,
       "unit": "kg",
       "measurement_standard": null,
       "origin": "LEGACY",
@@ -1765,7 +1657,8 @@
       "effective_from": null,
       "effective_to": null,
       "verification_status": "UNVERIFIED",
-      "verification_note": "Official URL referenced; primary source artifact and exact locator not archived."
+      "verification_note": "Official URL referenced; primary source artifact and exact locator not archived.",
+      "legacy_reference_value": 1870
     },
     {
       "fact_id": "vf8_all_new_base_max_power_kw",
@@ -1775,17 +1668,16 @@
       "value": 170,
       "unit": "kW",
       "measurement_standard": null,
-      "origin": "LEGACY",
-      "source_id": "src_vf8_allnew_2026",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vf8_allnew_product_2026",
       "source_locator": {
         "page": null,
-        "section": null
+        "section": "Thông số kỹ thuật > Kích thước"
       },
-      "retrieved_at": "2026-09-26T15:30:00Z",
+      "retrieved_at": "2026-09-27T00:00:00Z",
       "effective_from": null,
       "effective_to": null,
-      "verification_status": "UNVERIFIED",
-      "verification_note": "Official URL referenced; primary source artifact and exact locator not archived."
+      "verification_status": "VERIFIED"
     },
     {
       "fact_id": "vf8_all_new_base_max_torque_nm",
@@ -1795,17 +1687,16 @@
       "value": 330,
       "unit": "Nm",
       "measurement_standard": null,
-      "origin": "LEGACY",
-      "source_id": "src_vf8_allnew_2026",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vf8_allnew_product_2026",
       "source_locator": {
         "page": null,
-        "section": null
+        "section": "Thông số kỹ thuật > Kích thước"
       },
-      "retrieved_at": "2026-09-26T15:30:00Z",
+      "retrieved_at": "2026-09-27T00:00:00Z",
       "effective_from": null,
       "effective_to": null,
-      "verification_status": "UNVERIFIED",
-      "verification_note": "Official URL referenced; primary source artifact and exact locator not archived."
+      "verification_status": "VERIFIED"
     },
     {
       "fact_id": "vf8_all_new_base_battery_capacity_kwh",
@@ -1815,44 +1706,42 @@
       "value": 60.13,
       "unit": "kWh",
       "measurement_standard": null,
-      "origin": "LEGACY",
-      "source_id": "src_vf8_allnew_2026",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vf8_allnew_product_2026",
       "source_locator": {
         "page": null,
-        "section": null
+        "section": "Thông số kỹ thuật > Pin & Sạc"
       },
-      "retrieved_at": "2026-09-26T15:30:00Z",
+      "retrieved_at": "2026-09-27T00:00:00Z",
       "effective_from": null,
       "effective_to": null,
-      "verification_status": "UNVERIFIED",
-      "verification_note": "Official URL referenced; primary source artifact and exact locator not archived."
+      "verification_status": "VERIFIED"
     },
     {
       "fact_id": "vf8_all_new_base_range_km_NEDC",
       "vehicle_id": "vf8_all_new",
       "variant_id": "vf8_all_new_base",
       "field": "range_km",
-      "value": 500,
+      "value": 480,
       "unit": "km",
       "measurement_standard": "NEDC",
-      "origin": "LEGACY",
-      "source_id": "src_vf8_allnew_2026",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vf8_allnew_product_2026",
       "source_locator": {
         "page": null,
-        "section": null
+        "section": "Thông số kỹ thuật > Pin & Sạc"
       },
-      "retrieved_at": "2026-09-26T15:30:00Z",
+      "retrieved_at": "2026-09-27T00:00:00Z",
       "effective_from": null,
       "effective_to": null,
-      "verification_status": "UNVERIFIED",
-      "verification_note": "Official URL referenced; primary source artifact and exact locator not archived."
+      "verification_status": "VERIFIED"
     },
     {
       "fact_id": "vf8_all_new_base_fast_charge_10_70_min",
       "vehicle_id": "vf8_all_new",
       "variant_id": "vf8_all_new_base",
       "field": "fast_charge_10_70_min",
-      "value": 30,
+      "value": null,
       "unit": "minute",
       "measurement_standard": null,
       "origin": "LEGACY",
@@ -1865,27 +1754,27 @@
       "effective_from": null,
       "effective_to": null,
       "verification_status": "UNVERIFIED",
-      "verification_note": "Official URL referenced; primary source artifact and exact locator not archived."
+      "verification_note": "Official URL referenced; primary source artifact and exact locator not archived.",
+      "legacy_reference_value": 30
     },
     {
       "fact_id": "vf9_eco_length_mm",
       "vehicle_id": "vf9",
       "variant_id": "vf9_eco",
       "field": "length_mm",
-      "value": 5118,
+      "value": 5119,
       "unit": "mm",
       "measurement_standard": null,
-      "origin": "LEGACY",
-      "source_id": "src_vf9_product",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vf9_brochure_current",
       "source_locator": {
         "page": null,
-        "section": null
+        "section": "Thông số kỹ thuật > Kích thước & tải trọng > page 14"
       },
-      "retrieved_at": "2026-09-26T15:30:00Z",
+      "retrieved_at": "2026-09-27T00:00:00Z",
       "effective_from": null,
       "effective_to": null,
-      "verification_status": "UNVERIFIED",
-      "verification_note": "Official URL referenced; primary source artifact and exact locator not archived."
+      "verification_status": "VERIFIED"
     },
     {
       "fact_id": "vf9_eco_width_mm",
@@ -1895,77 +1784,73 @@
       "value": 2254,
       "unit": "mm",
       "measurement_standard": null,
-      "origin": "LEGACY",
-      "source_id": "src_vf9_product",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vf9_brochure_current",
       "source_locator": {
         "page": null,
-        "section": null
+        "section": "Thông số kỹ thuật > Kích thước & tải trọng > page 14"
       },
-      "retrieved_at": "2026-09-26T15:30:00Z",
+      "retrieved_at": "2026-09-27T00:00:00Z",
       "effective_from": null,
       "effective_to": null,
-      "verification_status": "UNVERIFIED",
-      "verification_note": "Official URL referenced; primary source artifact and exact locator not archived."
+      "verification_status": "VERIFIED"
     },
     {
       "fact_id": "vf9_eco_height_mm",
       "vehicle_id": "vf9",
       "variant_id": "vf9_eco",
       "field": "height_mm",
-      "value": 1696,
+      "value": 1697,
       "unit": "mm",
       "measurement_standard": null,
-      "origin": "LEGACY",
-      "source_id": "src_vf9_product",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vf9_brochure_current",
       "source_locator": {
         "page": null,
-        "section": null
+        "section": "Thông số kỹ thuật > Kích thước & tải trọng > page 14"
       },
-      "retrieved_at": "2026-09-26T15:30:00Z",
+      "retrieved_at": "2026-09-27T00:00:00Z",
       "effective_from": null,
       "effective_to": null,
-      "verification_status": "UNVERIFIED",
-      "verification_note": "Official URL referenced; primary source artifact and exact locator not archived."
+      "verification_status": "VERIFIED"
     },
     {
       "fact_id": "vf9_eco_wheelbase_mm",
       "vehicle_id": "vf9",
       "variant_id": "vf9_eco",
       "field": "wheelbase_mm",
-      "value": 3150,
+      "value": 3149,
       "unit": "mm",
       "measurement_standard": null,
-      "origin": "LEGACY",
-      "source_id": "src_vf9_product",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vf9_product_2026",
       "source_locator": {
         "page": null,
-        "section": null
+        "section": "Thông số sản phẩm > Kích thước"
       },
-      "retrieved_at": "2026-09-26T15:30:00Z",
+      "retrieved_at": "2026-09-27T00:00:00Z",
       "effective_from": null,
       "effective_to": null,
-      "verification_status": "UNVERIFIED",
-      "verification_note": "Official URL referenced; primary source artifact and exact locator not archived."
+      "verification_status": "VERIFIED"
     },
     {
       "fact_id": "vf9_eco_ground_clearance_mm",
       "vehicle_id": "vf9",
       "variant_id": "vf9_eco",
       "field": "ground_clearance_mm",
-      "value": 200,
+      "value": 174,
       "unit": "mm",
       "measurement_standard": null,
-      "origin": "LEGACY",
-      "source_id": "src_vf9_product",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vf9_brochure_current",
       "source_locator": {
         "page": null,
-        "section": null
+        "section": "Thông số kỹ thuật > Kích thước & tải trọng > page 14"
       },
-      "retrieved_at": "2026-09-26T15:30:00Z",
+      "retrieved_at": "2026-09-27T00:00:00Z",
       "effective_from": null,
       "effective_to": null,
-      "verification_status": "UNVERIFIED",
-      "verification_note": "Official URL referenced; primary source artifact and exact locator not archived."
+      "verification_status": "VERIFIED"
     },
     {
       "fact_id": "vf9_eco_max_power_kw",
@@ -1975,17 +1860,16 @@
       "value": 300,
       "unit": "kW",
       "measurement_standard": null,
-      "origin": "LEGACY",
-      "source_id": "src_vf9_product",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vf9_brochure_current",
       "source_locator": {
         "page": null,
-        "section": null
+        "section": "Thông số kỹ thuật > Hệ thống truyền động > page 14"
       },
-      "retrieved_at": "2026-09-26T15:30:00Z",
+      "retrieved_at": "2026-09-27T00:00:00Z",
       "effective_from": null,
       "effective_to": null,
-      "verification_status": "UNVERIFIED",
-      "verification_note": "Official URL referenced; primary source artifact and exact locator not archived."
+      "verification_status": "VERIFIED"
     },
     {
       "fact_id": "vf9_eco_max_torque_nm",
@@ -1995,17 +1879,16 @@
       "value": 620,
       "unit": "Nm",
       "measurement_standard": null,
-      "origin": "LEGACY",
-      "source_id": "src_vf9_product",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vf9_product_2026",
       "source_locator": {
         "page": null,
-        "section": null
+        "section": "Thông số sản phẩm > Kích thước"
       },
-      "retrieved_at": "2026-09-26T15:30:00Z",
+      "retrieved_at": "2026-09-27T00:00:00Z",
       "effective_from": null,
       "effective_to": null,
-      "verification_status": "UNVERIFIED",
-      "verification_note": "Official URL referenced; primary source artifact and exact locator not archived."
+      "verification_status": "VERIFIED"
     },
     {
       "fact_id": "vf9_eco_battery_capacity_kwh",
@@ -2015,17 +1898,16 @@
       "value": 123,
       "unit": "kWh",
       "measurement_standard": null,
-      "origin": "LEGACY",
-      "source_id": "src_vf9_brochure_2025",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vf9_product_2026",
       "source_locator": {
         "page": null,
-        "section": null
+        "section": "Thông số sản phẩm > Pin & Sạc"
       },
-      "retrieved_at": "2026-09-26T15:30:00Z",
+      "retrieved_at": "2026-09-27T00:00:00Z",
       "effective_from": null,
       "effective_to": null,
-      "verification_status": "UNVERIFIED",
-      "verification_note": "Official URL referenced; primary source artifact and exact locator not archived."
+      "verification_status": "VERIFIED"
     },
     {
       "fact_id": "vf9_eco_range_km_WLTP",
@@ -2035,17 +1917,16 @@
       "value": 626,
       "unit": "km",
       "measurement_standard": "WLTP",
-      "origin": "LEGACY",
-      "source_id": "src_vf9_product",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vf9_product_2026",
       "source_locator": {
         "page": null,
-        "section": null
+        "section": "Thông số sản phẩm > Pin & Sạc"
       },
-      "retrieved_at": "2026-09-26T15:30:00Z",
+      "retrieved_at": "2026-09-27T00:00:00Z",
       "effective_from": null,
       "effective_to": null,
-      "verification_status": "UNVERIFIED",
-      "verification_note": "Official URL referenced; primary source artifact and exact locator not archived."
+      "verification_status": "VERIFIED"
     },
     {
       "fact_id": "vf9_eco_fast_charge_10_70_min",
@@ -2053,39 +1934,37 @@
       "variant_id": "vf9_eco",
       "field": "fast_charge_10_70_min",
       "value": 35,
-      "unit": "minute",
+      "unit": "min",
       "measurement_standard": null,
-      "origin": "LEGACY",
-      "source_id": "src_vf9_product",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vf9_product_2026",
       "source_locator": {
         "page": null,
-        "section": null
+        "section": "Thông số sản phẩm > Pin & Sạc"
       },
-      "retrieved_at": "2026-09-26T15:30:00Z",
+      "retrieved_at": "2026-09-27T00:00:00Z",
       "effective_from": null,
       "effective_to": null,
-      "verification_status": "UNVERIFIED",
-      "verification_note": "Official URL referenced; primary source artifact and exact locator not archived."
+      "verification_status": "VERIFIED"
     },
     {
       "fact_id": "vf9_plus_length_mm",
       "vehicle_id": "vf9",
       "variant_id": "vf9_plus",
       "field": "length_mm",
-      "value": 5118,
+      "value": 5119,
       "unit": "mm",
       "measurement_standard": null,
-      "origin": "LEGACY",
-      "source_id": "src_vf9_product",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vf9_brochure_current",
       "source_locator": {
         "page": null,
-        "section": null
+        "section": "Thông số kỹ thuật > Kích thước & tải trọng > page 14"
       },
-      "retrieved_at": "2026-09-26T15:30:00Z",
+      "retrieved_at": "2026-09-27T00:00:00Z",
       "effective_from": null,
       "effective_to": null,
-      "verification_status": "UNVERIFIED",
-      "verification_note": "Official URL referenced; primary source artifact and exact locator not archived."
+      "verification_status": "VERIFIED"
     },
     {
       "fact_id": "vf9_plus_width_mm",
@@ -2095,77 +1974,73 @@
       "value": 2254,
       "unit": "mm",
       "measurement_standard": null,
-      "origin": "LEGACY",
-      "source_id": "src_vf9_product",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vf9_brochure_current",
       "source_locator": {
         "page": null,
-        "section": null
+        "section": "Thông số kỹ thuật > Kích thước & tải trọng > page 14"
       },
-      "retrieved_at": "2026-09-26T15:30:00Z",
+      "retrieved_at": "2026-09-27T00:00:00Z",
       "effective_from": null,
       "effective_to": null,
-      "verification_status": "UNVERIFIED",
-      "verification_note": "Official URL referenced; primary source artifact and exact locator not archived."
+      "verification_status": "VERIFIED"
     },
     {
       "fact_id": "vf9_plus_height_mm",
       "vehicle_id": "vf9",
       "variant_id": "vf9_plus",
       "field": "height_mm",
-      "value": 1696,
+      "value": 1697,
       "unit": "mm",
       "measurement_standard": null,
-      "origin": "LEGACY",
-      "source_id": "src_vf9_product",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vf9_brochure_current",
       "source_locator": {
         "page": null,
-        "section": null
+        "section": "Thông số kỹ thuật > Kích thước & tải trọng > page 14"
       },
-      "retrieved_at": "2026-09-26T15:30:00Z",
+      "retrieved_at": "2026-09-27T00:00:00Z",
       "effective_from": null,
       "effective_to": null,
-      "verification_status": "UNVERIFIED",
-      "verification_note": "Official URL referenced; primary source artifact and exact locator not archived."
+      "verification_status": "VERIFIED"
     },
     {
       "fact_id": "vf9_plus_wheelbase_mm",
       "vehicle_id": "vf9",
       "variant_id": "vf9_plus",
       "field": "wheelbase_mm",
-      "value": 3150,
+      "value": 3149,
       "unit": "mm",
       "measurement_standard": null,
-      "origin": "LEGACY",
-      "source_id": "src_vf9_product",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vf9_product_2026",
       "source_locator": {
         "page": null,
-        "section": null
+        "section": "Thông số sản phẩm > Kích thước"
       },
-      "retrieved_at": "2026-09-26T15:30:00Z",
+      "retrieved_at": "2026-09-27T00:00:00Z",
       "effective_from": null,
       "effective_to": null,
-      "verification_status": "UNVERIFIED",
-      "verification_note": "Official URL referenced; primary source artifact and exact locator not archived."
+      "verification_status": "VERIFIED"
     },
     {
       "fact_id": "vf9_plus_ground_clearance_mm",
       "vehicle_id": "vf9",
       "variant_id": "vf9_plus",
       "field": "ground_clearance_mm",
-      "value": 200,
+      "value": 184,
       "unit": "mm",
       "measurement_standard": null,
-      "origin": "LEGACY",
-      "source_id": "src_vf9_product",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vf9_brochure_current",
       "source_locator": {
         "page": null,
-        "section": null
+        "section": "Thông số kỹ thuật > Kích thước & tải trọng > page 14"
       },
-      "retrieved_at": "2026-09-26T15:30:00Z",
+      "retrieved_at": "2026-09-27T00:00:00Z",
       "effective_from": null,
       "effective_to": null,
-      "verification_status": "UNVERIFIED",
-      "verification_note": "Official URL referenced; primary source artifact and exact locator not archived."
+      "verification_status": "VERIFIED"
     },
     {
       "fact_id": "vf9_plus_max_power_kw",
@@ -2175,17 +2050,16 @@
       "value": 300,
       "unit": "kW",
       "measurement_standard": null,
-      "origin": "LEGACY",
-      "source_id": "src_vf9_product",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vf9_brochure_current",
       "source_locator": {
         "page": null,
-        "section": null
+        "section": "Thông số kỹ thuật > Hệ thống truyền động > page 14"
       },
-      "retrieved_at": "2026-09-26T15:30:00Z",
+      "retrieved_at": "2026-09-27T00:00:00Z",
       "effective_from": null,
       "effective_to": null,
-      "verification_status": "UNVERIFIED",
-      "verification_note": "Official URL referenced; primary source artifact and exact locator not archived."
+      "verification_status": "VERIFIED"
     },
     {
       "fact_id": "vf9_plus_max_torque_nm",
@@ -2195,17 +2069,16 @@
       "value": 620,
       "unit": "Nm",
       "measurement_standard": null,
-      "origin": "LEGACY",
-      "source_id": "src_vf9_product",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vf9_product_2026",
       "source_locator": {
         "page": null,
-        "section": null
+        "section": "Thông số sản phẩm > Kích thước"
       },
-      "retrieved_at": "2026-09-26T15:30:00Z",
+      "retrieved_at": "2026-09-27T00:00:00Z",
       "effective_from": null,
       "effective_to": null,
-      "verification_status": "UNVERIFIED",
-      "verification_note": "Official URL referenced; primary source artifact and exact locator not archived."
+      "verification_status": "VERIFIED"
     },
     {
       "fact_id": "vf9_plus_battery_capacity_kwh",
@@ -2215,17 +2088,16 @@
       "value": 123,
       "unit": "kWh",
       "measurement_standard": null,
-      "origin": "LEGACY",
-      "source_id": "src_vf9_brochure_2025",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vf9_product_2026",
       "source_locator": {
         "page": null,
-        "section": null
+        "section": "Thông số sản phẩm > Pin & Sạc"
       },
-      "retrieved_at": "2026-09-26T15:30:00Z",
+      "retrieved_at": "2026-09-27T00:00:00Z",
       "effective_from": null,
       "effective_to": null,
-      "verification_status": "UNVERIFIED",
-      "verification_note": "Official URL referenced; primary source artifact and exact locator not archived."
+      "verification_status": "VERIFIED"
     },
     {
       "fact_id": "vf9_plus_fast_charge_10_70_min",
@@ -2233,19 +2105,18 @@
       "variant_id": "vf9_plus",
       "field": "fast_charge_10_70_min",
       "value": 35,
-      "unit": "minute",
+      "unit": "min",
       "measurement_standard": null,
-      "origin": "LEGACY",
-      "source_id": "src_vf9_product",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vf9_product_2026",
       "source_locator": {
         "page": null,
-        "section": null
+        "section": "Thông số sản phẩm > Pin & Sạc"
       },
-      "retrieved_at": "2026-09-26T15:30:00Z",
+      "retrieved_at": "2026-09-27T00:00:00Z",
       "effective_from": null,
       "effective_to": null,
-      "verification_status": "UNVERIFIED",
-      "verification_note": "Official URL referenced; primary source artifact and exact locator not archived."
+      "verification_status": "VERIFIED"
     },
     {
       "fact_id": "vf6_eco_ac_max_kw",
@@ -2357,6 +2228,709 @@
         "section": "Thời gian nạp pin nhanh nhất (phút) từ 10% đến 70% của VF 6 là bao nhiêu?"
       },
       "retrieved_at": "2026-09-26T00:00:00Z",
+      "effective_from": null,
+      "effective_to": null,
+      "verification_status": "VERIFIED"
+    },
+    {
+      "fact_id": "vf3_eco_dc_max_kw",
+      "vehicle_id": "vf3",
+      "variant_id": "vf3_eco",
+      "field": "dc_max_kw",
+      "value": 24,
+      "unit": "kW",
+      "measurement_standard": null,
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vf3_faq_2026",
+      "source_locator": {
+        "page": null,
+        "section": "Công suất sạc Pin tối đa trên VinFast VF 3 là bao nhiêu?"
+      },
+      "retrieved_at": "2026-09-27T00:00:00Z",
+      "effective_from": null,
+      "effective_to": null,
+      "verification_status": "VERIFIED"
+    },
+    {
+      "fact_id": "vf3_plus_dc_max_kw",
+      "vehicle_id": "vf3",
+      "variant_id": "vf3_plus",
+      "field": "dc_max_kw",
+      "value": 24,
+      "unit": "kW",
+      "measurement_standard": null,
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vf3_faq_2026",
+      "source_locator": {
+        "page": null,
+        "section": "Công suất sạc Pin tối đa trên VinFast VF 3 là bao nhiêu?"
+      },
+      "retrieved_at": "2026-09-27T00:00:00Z",
+      "effective_from": null,
+      "effective_to": null,
+      "verification_status": "VERIFIED"
+    },
+    {
+      "fact_id": "vf3_eco_cargo_capacity_l",
+      "vehicle_id": "vf3",
+      "variant_id": "vf3_eco",
+      "field": "cargo_capacity_l",
+      "value": 36,
+      "unit": "L",
+      "measurement_standard": null,
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vf3_faq_2026",
+      "source_locator": {
+        "page": null,
+        "section": "Dung tích khoang hành lý trên VinFast VF 3 như thế nào?"
+      },
+      "retrieved_at": "2026-09-27T00:00:00Z",
+      "effective_from": null,
+      "effective_to": null,
+      "verification_status": "VERIFIED"
+    },
+    {
+      "fact_id": "vf3_plus_cargo_capacity_l",
+      "vehicle_id": "vf3",
+      "variant_id": "vf3_plus",
+      "field": "cargo_capacity_l",
+      "value": 36,
+      "unit": "L",
+      "measurement_standard": null,
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vf3_faq_2026",
+      "source_locator": {
+        "page": null,
+        "section": "Dung tích khoang hành lý trên VinFast VF 3 như thế nào?"
+      },
+      "retrieved_at": "2026-09-27T00:00:00Z",
+      "effective_from": null,
+      "effective_to": null,
+      "verification_status": "VERIFIED"
+    },
+    {
+      "fact_id": "vf5_plus_ac_max_kw",
+      "vehicle_id": "vf5",
+      "variant_id": "vf5_plus",
+      "field": "ac_max_kw",
+      "value": 6.6,
+      "unit": "kW",
+      "measurement_standard": null,
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vf5_faq_2026",
+      "source_locator": {
+        "page": null,
+        "section": "Công suất sạc Pin tối đa trên VinFast VF 5 là bao nhiêu?"
+      },
+      "retrieved_at": "2026-09-27T00:00:00Z",
+      "effective_from": null,
+      "effective_to": null,
+      "verification_status": "VERIFIED"
+    },
+    {
+      "fact_id": "vf5_plus_dc_max_kw",
+      "vehicle_id": "vf5",
+      "variant_id": "vf5_plus",
+      "field": "dc_max_kw",
+      "value": 50,
+      "unit": "kW",
+      "measurement_standard": null,
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vf5_faq_2026",
+      "source_locator": {
+        "page": null,
+        "section": "Công suất sạc Pin tối đa trên VinFast VF 5 là bao nhiêu?"
+      },
+      "retrieved_at": "2026-09-27T00:00:00Z",
+      "effective_from": null,
+      "effective_to": null,
+      "verification_status": "VERIFIED"
+    },
+    {
+      "fact_id": "vf5_plus_cargo_capacity_l",
+      "vehicle_id": "vf5",
+      "variant_id": "vf5_plus",
+      "field": "cargo_capacity_l",
+      "value": 331,
+      "unit": "L",
+      "measurement_standard": null,
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vf5_faq_2026",
+      "source_locator": {
+        "page": null,
+        "section": "Dung tích khoang hành lý trên VinFast VF 5 như thế nào?"
+      },
+      "retrieved_at": "2026-09-27T00:00:00Z",
+      "effective_from": null,
+      "effective_to": null,
+      "verification_status": "VERIFIED"
+    },
+    {
+      "fact_id": "vf8_eco_length_mm",
+      "vehicle_id": "vf8",
+      "variant_id": "vf8_eco",
+      "field": "length_mm",
+      "value": 4750,
+      "unit": "mm",
+      "measurement_standard": null,
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vf8_product_2026",
+      "source_locator": {
+        "page": null,
+        "section": "Thông số sản phẩm > Kích thước"
+      },
+      "retrieved_at": "2026-09-27T00:00:00Z",
+      "effective_from": null,
+      "effective_to": null,
+      "verification_status": "VERIFIED"
+    },
+    {
+      "fact_id": "vf8_eco_width_mm",
+      "vehicle_id": "vf8",
+      "variant_id": "vf8_eco",
+      "field": "width_mm",
+      "value": 1934,
+      "unit": "mm",
+      "measurement_standard": null,
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vf8_product_2026",
+      "source_locator": {
+        "page": null,
+        "section": "Thông số sản phẩm > Kích thước"
+      },
+      "retrieved_at": "2026-09-27T00:00:00Z",
+      "effective_from": null,
+      "effective_to": null,
+      "verification_status": "VERIFIED"
+    },
+    {
+      "fact_id": "vf8_eco_height_mm",
+      "vehicle_id": "vf8",
+      "variant_id": "vf8_eco",
+      "field": "height_mm",
+      "value": 1667,
+      "unit": "mm",
+      "measurement_standard": null,
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vf8_product_2026",
+      "source_locator": {
+        "page": null,
+        "section": "Thông số sản phẩm > Kích thước"
+      },
+      "retrieved_at": "2026-09-27T00:00:00Z",
+      "effective_from": null,
+      "effective_to": null,
+      "verification_status": "VERIFIED"
+    },
+    {
+      "fact_id": "vf8_eco_wheelbase_mm",
+      "vehicle_id": "vf8",
+      "variant_id": "vf8_eco",
+      "field": "wheelbase_mm",
+      "value": 2950,
+      "unit": "mm",
+      "measurement_standard": null,
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vf8_product_2026",
+      "source_locator": {
+        "page": null,
+        "section": "Thông số sản phẩm > Kích thước"
+      },
+      "retrieved_at": "2026-09-27T00:00:00Z",
+      "effective_from": null,
+      "effective_to": null,
+      "verification_status": "VERIFIED"
+    },
+    {
+      "fact_id": "vf8_eco_max_torque_nm",
+      "vehicle_id": "vf8",
+      "variant_id": "vf8_eco",
+      "field": "max_torque_nm",
+      "value": 310,
+      "unit": "Nm",
+      "measurement_standard": null,
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vf8_product_2026",
+      "source_locator": {
+        "page": null,
+        "section": "Thông số sản phẩm > Kích thước"
+      },
+      "retrieved_at": "2026-09-27T00:00:00Z",
+      "effective_from": null,
+      "effective_to": null,
+      "verification_status": "VERIFIED"
+    },
+    {
+      "fact_id": "vf8_plus_length_mm",
+      "vehicle_id": "vf8",
+      "variant_id": "vf8_plus",
+      "field": "length_mm",
+      "value": 4750,
+      "unit": "mm",
+      "measurement_standard": null,
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vf8_product_2026",
+      "source_locator": {
+        "page": null,
+        "section": "Thông số sản phẩm > Kích thước"
+      },
+      "retrieved_at": "2026-09-27T00:00:00Z",
+      "effective_from": null,
+      "effective_to": null,
+      "verification_status": "VERIFIED"
+    },
+    {
+      "fact_id": "vf8_plus_width_mm",
+      "vehicle_id": "vf8",
+      "variant_id": "vf8_plus",
+      "field": "width_mm",
+      "value": 1934,
+      "unit": "mm",
+      "measurement_standard": null,
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vf8_product_2026",
+      "source_locator": {
+        "page": null,
+        "section": "Thông số sản phẩm > Kích thước"
+      },
+      "retrieved_at": "2026-09-27T00:00:00Z",
+      "effective_from": null,
+      "effective_to": null,
+      "verification_status": "VERIFIED"
+    },
+    {
+      "fact_id": "vf8_plus_height_mm",
+      "vehicle_id": "vf8",
+      "variant_id": "vf8_plus",
+      "field": "height_mm",
+      "value": 1667,
+      "unit": "mm",
+      "measurement_standard": null,
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vf8_product_2026",
+      "source_locator": {
+        "page": null,
+        "section": "Thông số sản phẩm > Kích thước"
+      },
+      "retrieved_at": "2026-09-27T00:00:00Z",
+      "effective_from": null,
+      "effective_to": null,
+      "verification_status": "VERIFIED"
+    },
+    {
+      "fact_id": "vf8_plus_wheelbase_mm",
+      "vehicle_id": "vf8",
+      "variant_id": "vf8_plus",
+      "field": "wheelbase_mm",
+      "value": 2950,
+      "unit": "mm",
+      "measurement_standard": null,
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vf8_product_2026",
+      "source_locator": {
+        "page": null,
+        "section": "Thông số sản phẩm > Kích thước"
+      },
+      "retrieved_at": "2026-09-27T00:00:00Z",
+      "effective_from": null,
+      "effective_to": null,
+      "verification_status": "VERIFIED"
+    },
+    {
+      "fact_id": "vf8_plus_max_torque_nm",
+      "vehicle_id": "vf8",
+      "variant_id": "vf8_plus",
+      "field": "max_torque_nm",
+      "value": 620,
+      "unit": "Nm",
+      "measurement_standard": null,
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vf8_product_2026",
+      "source_locator": {
+        "page": null,
+        "section": "Thông số sản phẩm > Kích thước"
+      },
+      "retrieved_at": "2026-09-27T00:00:00Z",
+      "effective_from": null,
+      "effective_to": null,
+      "verification_status": "VERIFIED"
+    },
+    {
+      "fact_id": "vf8_eco_dc_max_kw",
+      "vehicle_id": "vf8",
+      "variant_id": "vf8_eco",
+      "field": "dc_max_kw",
+      "value": 149,
+      "unit": "kW",
+      "measurement_standard": null,
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vf8_product_2026",
+      "source_locator": {
+        "page": null,
+        "section": "Thông số sản phẩm > Pin & Sạc"
+      },
+      "retrieved_at": "2026-09-27T00:00:00Z",
+      "effective_from": null,
+      "effective_to": null,
+      "verification_status": "VERIFIED"
+    },
+    {
+      "fact_id": "vf8_plus_dc_max_kw",
+      "vehicle_id": "vf8",
+      "variant_id": "vf8_plus",
+      "field": "dc_max_kw",
+      "value": 149,
+      "unit": "kW",
+      "measurement_standard": null,
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vf8_product_2026",
+      "source_locator": {
+        "page": null,
+        "section": "Thông số sản phẩm > Pin & Sạc"
+      },
+      "retrieved_at": "2026-09-27T00:00:00Z",
+      "effective_from": null,
+      "effective_to": null,
+      "verification_status": "VERIFIED"
+    },
+    {
+      "fact_id": "vf8_all_new_base_ac_max_kw",
+      "vehicle_id": "vf8_all_new",
+      "variant_id": "vf8_all_new_base",
+      "field": "ac_max_kw",
+      "value": 7.2,
+      "unit": "kW",
+      "measurement_standard": null,
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vf8_allnew_product_2026",
+      "source_locator": {
+        "page": null,
+        "section": "Thông số kỹ thuật > Pin & Sạc"
+      },
+      "retrieved_at": "2026-09-27T00:00:00Z",
+      "effective_from": null,
+      "effective_to": null,
+      "verification_status": "VERIFIED"
+    },
+    {
+      "fact_id": "vf8_all_new_base_dc_max_kw",
+      "vehicle_id": "vf8_all_new",
+      "variant_id": "vf8_all_new_base",
+      "field": "dc_max_kw",
+      "value": 100,
+      "unit": "kW",
+      "measurement_standard": null,
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vf8_allnew_product_2026",
+      "source_locator": {
+        "page": null,
+        "section": "Thông số kỹ thuật > Pin & Sạc"
+      },
+      "retrieved_at": "2026-09-27T00:00:00Z",
+      "effective_from": null,
+      "effective_to": null,
+      "verification_status": "VERIFIED"
+    },
+    {
+      "fact_id": "vf9_plus_range_km",
+      "vehicle_id": "vf9",
+      "variant_id": "vf9_plus",
+      "field": "range_km",
+      "value": 602,
+      "unit": "km",
+      "measurement_standard": "WLTP",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vf9_product_2026",
+      "source_locator": {
+        "page": null,
+        "section": "Thông số sản phẩm > Pin & Sạc"
+      },
+      "retrieved_at": "2026-09-27T00:00:00Z",
+      "effective_from": null,
+      "effective_to": null,
+      "verification_status": "VERIFIED"
+    },
+    {
+      "fact_id": "vf9_eco_cargo_capacity_l",
+      "vehicle_id": "vf9",
+      "variant_id": "vf9_eco",
+      "field": "cargo_capacity_l",
+      "value": 212,
+      "unit": "L",
+      "measurement_standard": null,
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vf9_brochure_current",
+      "source_locator": {
+        "page": null,
+        "section": "Thông số kỹ thuật > Kích thước & tải trọng > page 14"
+      },
+      "retrieved_at": "2026-09-27T00:00:00Z",
+      "effective_from": null,
+      "effective_to": null,
+      "verification_status": "VERIFIED"
+    },
+    {
+      "fact_id": "vf9_eco_curb_weight_kg",
+      "vehicle_id": "vf9",
+      "variant_id": "vf9_eco",
+      "field": "curb_weight_kg",
+      "value": 2911,
+      "unit": "kg",
+      "measurement_standard": null,
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vf9_brochure_current",
+      "source_locator": {
+        "page": null,
+        "section": "Thông số kỹ thuật > Kích thước & tải trọng > page 14"
+      },
+      "retrieved_at": "2026-09-27T00:00:00Z",
+      "effective_from": null,
+      "effective_to": null,
+      "verification_status": "VERIFIED"
+    },
+    {
+      "fact_id": "vf9_plus_cargo_capacity_l",
+      "vehicle_id": "vf9",
+      "variant_id": "vf9_plus",
+      "field": "cargo_capacity_l",
+      "value": 212,
+      "unit": "L",
+      "measurement_standard": null,
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vf9_brochure_current",
+      "source_locator": {
+        "page": null,
+        "section": "Thông số kỹ thuật > Kích thước & tải trọng > page 14"
+      },
+      "retrieved_at": "2026-09-27T00:00:00Z",
+      "effective_from": null,
+      "effective_to": null,
+      "verification_status": "VERIFIED"
+    },
+    {
+      "fact_id": "vf9_plus_curb_weight_kg",
+      "vehicle_id": "vf9",
+      "variant_id": "vf9_plus",
+      "field": "curb_weight_kg",
+      "value": 2968,
+      "unit": "kg",
+      "measurement_standard": null,
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vf9_brochure_current",
+      "source_locator": {
+        "page": null,
+        "section": "Thông số kỹ thuật > Kích thước & tải trọng > page 14"
+      },
+      "retrieved_at": "2026-09-27T00:00:00Z",
+      "effective_from": null,
+      "effective_to": null,
+      "verification_status": "VERIFIED"
+    },
+    {
+      "fact_id": "vf6_eco_cargo_capacity_l",
+      "vehicle_id": "vf6",
+      "variant_id": "vf6_eco",
+      "field": "cargo_capacity_l",
+      "value": 423,
+      "unit": "L",
+      "measurement_standard": null,
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vf6_faq_addendum_2026",
+      "source_locator": {
+        "page": null,
+        "section": "Dung tích khoang hành lý trên VinFast VF 6 như thế nào?"
+      },
+      "retrieved_at": "2026-09-27T00:00:00Z",
+      "effective_from": null,
+      "effective_to": null,
+      "verification_status": "VERIFIED"
+    },
+    {
+      "fact_id": "vf6_plus_cargo_capacity_l",
+      "vehicle_id": "vf6",
+      "variant_id": "vf6_plus",
+      "field": "cargo_capacity_l",
+      "value": 423,
+      "unit": "L",
+      "measurement_standard": null,
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vf6_faq_addendum_2026",
+      "source_locator": {
+        "page": null,
+        "section": "Dung tích khoang hành lý trên VinFast VF 6 như thế nào?"
+      },
+      "retrieved_at": "2026-09-27T00:00:00Z",
+      "effective_from": null,
+      "effective_to": null,
+      "verification_status": "VERIFIED"
+    },
+    {
+      "fact_id": "vf7_eco_ac_max_kw",
+      "vehicle_id": "vf7",
+      "variant_id": "vf7_eco",
+      "field": "ac_max_kw",
+      "value": 7.2,
+      "unit": "kW",
+      "measurement_standard": null,
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vf7_faq_2026",
+      "source_locator": {
+        "page": null,
+        "section": "Công suất sạc Pin tối đa trên VinFast VF 7 là bao nhiêu?"
+      },
+      "retrieved_at": "2026-09-27T00:00:00Z",
+      "effective_from": null,
+      "effective_to": null,
+      "verification_status": "VERIFIED"
+    },
+    {
+      "fact_id": "vf7_eco_dc_max_kw",
+      "vehicle_id": "vf7",
+      "variant_id": "vf7_eco",
+      "field": "dc_max_kw",
+      "value": 110,
+      "unit": "kW",
+      "measurement_standard": null,
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vf7_faq_2026",
+      "source_locator": {
+        "page": null,
+        "section": "Công suất sạc Pin tối đa trên VinFast VF 7 là bao nhiêu?"
+      },
+      "retrieved_at": "2026-09-27T00:00:00Z",
+      "effective_from": null,
+      "effective_to": null,
+      "verification_status": "VERIFIED"
+    },
+    {
+      "fact_id": "vf7_plus_ac_max_kw",
+      "vehicle_id": "vf7",
+      "variant_id": "vf7_plus",
+      "field": "ac_max_kw",
+      "value": 7.2,
+      "unit": "kW",
+      "measurement_standard": null,
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vf7_faq_2026",
+      "source_locator": {
+        "page": null,
+        "section": "Công suất sạc Pin tối đa trên VinFast VF 7 là bao nhiêu?"
+      },
+      "retrieved_at": "2026-09-27T00:00:00Z",
+      "effective_from": null,
+      "effective_to": null,
+      "verification_status": "VERIFIED"
+    },
+    {
+      "fact_id": "vf7_plus_dc_max_kw",
+      "vehicle_id": "vf7",
+      "variant_id": "vf7_plus",
+      "field": "dc_max_kw",
+      "value": 110,
+      "unit": "kW",
+      "measurement_standard": null,
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vf7_faq_2026",
+      "source_locator": {
+        "page": null,
+        "section": "Công suất sạc Pin tối đa trên VinFast VF 7 là bao nhiêu?"
+      },
+      "retrieved_at": "2026-09-27T00:00:00Z",
+      "effective_from": null,
+      "effective_to": null,
+      "verification_status": "VERIFIED"
+    },
+    {
+      "fact_id": "vf7_plus_panoramic_ac_max_kw",
+      "vehicle_id": "vf7",
+      "variant_id": "vf7_plus_panoramic",
+      "field": "ac_max_kw",
+      "value": 7.2,
+      "unit": "kW",
+      "measurement_standard": null,
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vf7_faq_2026",
+      "source_locator": {
+        "page": null,
+        "section": "Công suất sạc Pin tối đa trên VinFast VF 7 là bao nhiêu?"
+      },
+      "retrieved_at": "2026-09-27T00:00:00Z",
+      "effective_from": null,
+      "effective_to": null,
+      "verification_status": "VERIFIED"
+    },
+    {
+      "fact_id": "vf7_plus_panoramic_dc_max_kw",
+      "vehicle_id": "vf7",
+      "variant_id": "vf7_plus_panoramic",
+      "field": "dc_max_kw",
+      "value": 110,
+      "unit": "kW",
+      "measurement_standard": null,
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vf7_faq_2026",
+      "source_locator": {
+        "page": null,
+        "section": "Công suất sạc Pin tối đa trên VinFast VF 7 là bao nhiêu?"
+      },
+      "retrieved_at": "2026-09-27T00:00:00Z",
+      "effective_from": null,
+      "effective_to": null,
+      "verification_status": "VERIFIED"
+    },
+    {
+      "fact_id": "vf7_eco_fast_charge_10_70_min",
+      "vehicle_id": "vf7",
+      "variant_id": "vf7_eco",
+      "field": "fast_charge_10_70_min",
+      "value": 25,
+      "unit": "min",
+      "measurement_standard": null,
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vf7_faq_2026",
+      "source_locator": {
+        "page": null,
+        "section": "Thời gian nạp pin nhanh nhất (phút) từ 10% đến 70% của VF 7 là bao nhiêu?"
+      },
+      "retrieved_at": "2026-09-27T00:00:00Z",
+      "effective_from": null,
+      "effective_to": null,
+      "verification_status": "VERIFIED"
+    },
+    {
+      "fact_id": "vf7_plus_fast_charge_10_70_min",
+      "vehicle_id": "vf7",
+      "variant_id": "vf7_plus",
+      "field": "fast_charge_10_70_min",
+      "value": 31,
+      "unit": "min",
+      "measurement_standard": null,
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vf7_faq_2026",
+      "source_locator": {
+        "page": null,
+        "section": "Thời gian nạp pin nhanh nhất (phút) từ 10% đến 70% của VF 7 là bao nhiêu?"
+      },
+      "retrieved_at": "2026-09-27T00:00:00Z",
+      "effective_from": null,
+      "effective_to": null,
+      "verification_status": "VERIFIED"
+    },
+    {
+      "fact_id": "vf7_plus_panoramic_fast_charge_10_70_min",
+      "vehicle_id": "vf7",
+      "variant_id": "vf7_plus_panoramic",
+      "field": "fast_charge_10_70_min",
+      "value": 31,
+      "unit": "min",
+      "measurement_standard": null,
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vf7_faq_2026",
+      "source_locator": {
+        "page": null,
+        "section": "Thời gian nạp pin nhanh nhất (phút) từ 10% đến 70% của VF 7 là bao nhiêu?"
+      },
+      "retrieved_at": "2026-09-27T00:00:00Z",
       "effective_from": null,
       "effective_to": null,
       "verification_status": "VERIFIED"

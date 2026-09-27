@@ -6,8 +6,9 @@ NORMALIZED_DIR = DATA_DIR / "normalized"
 LEGACY_DEMO_DIR = DATA_DIR / "legacy" / "demo_catalog"
 
 def load_json(path):
-    if not path.exists(): return {}
-    with open(path, 'r', encoding='utf-8') as f:
+    if not path.exists():
+        return {}
+    with open(path, encoding='utf-8') as f:
         return json.load(f)
 
 def test_canonical_ids_and_demo_separation():
@@ -67,7 +68,7 @@ def test_price_history_and_effective_dates():
 def test_null_handling_and_no_ai_generated():
     facts = load_json(NORMALIZED_DIR / "facts.json")
     for fact in facts.get("facts", []):
-        assert fact["value"] is not None
+        assert fact["value"] is not None if fact["verification_status"] == "VERIFIED" else fact["value"] is None
         assert fact["origin"] != "AI_GENERATED"
         assert fact["origin"] in ["CRAWLED_OFFICIAL", "DERIVED_DETERMINISTIC", "LEGACY"]
         if fact["verification_status"] == "VERIFIED":

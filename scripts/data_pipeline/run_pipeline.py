@@ -12,6 +12,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from datetime import UTC, datetime
 from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
@@ -87,11 +88,42 @@ def validate_data(vehicle_id: str | None = None) -> dict:
         mapped_parts = {m["part_id"] for m in pfmap.get("mappings", [])}
         unmapped = part_ids - mapped_parts
         if unmapped:
-            report["warnings"].append(f"Parts without feature mapping: {unmapped}")
+            report["warnings"].append(f"Parts without feature mapping: {sorted(unmapped)}")
 
-    if vehicle_id:
-        # Filter validation to specific vehicle
-        print(f"Validating data for vehicle: {vehicle_id}")
+    # The serving catalog is built from normalized data. Check its references
+    # before loading a snapshot into PostgreSQL.
+    normalized = DATA_DIR / "normalized"
+    names = ("vehicles", "variants", "sources", "facts", "prices", "features")
+    try:
+        docs = {name: json.loads((normalized / f"{name}.json").read_text(encoding="utf-8"))[name]
+                for name in names}
+        vehicle_ids = {row["vehicle_id"] for row in docs["vehicles"]}
+        if vehicle_id and vehicle_id not in vehicle_ids:
+            report["errors"].append(f"Unknown vehicle: {vehicle_id}")
+        variant_ids = {row["variant_id"] for row in docs["variants"]}
+        source_ids = {row["source_id"] for row in docs["sources"]}
+        for row in docs["variants"]:
+            if row["vehicle_id"] not in vehicle_ids:
+                report["errors"].append(f"Orphan variant: {row['variant_id']}")
+        for kind in ("facts", "prices"):
+            for row in docs[kind]:
+                if row["variant_id"] not in variant_ids:
+                    report["errors"].append(f"Orphan {kind}: {row['variant_id']}")
+                if row["source_id"] not in source_ids:
+                    report["errors"].append(f"Unknown source in {kind}: {row['source_id']}")
+                if kind == "facts" and row.get("verification_status") == "VERIFIED":
+                    if not any((row.get("source_locator") or {}).values()):
+                        report["errors"].append(f"Verified fact lacks locator: {row['fact_id']}")
+        priced = {row["variant_id"] for row in docs["prices"] if row.get("list_vnd")}
+        report["stats"]["serving_variants_with_price"] = len(priced & variant_ids)
+        if priced != variant_ids:
+            report["warnings"].append(f"Variants without a serving price: {sorted(variant_ids - priced)}")
+        report["stats"]["verified_facts"] = sum(
+            row.get("verification_status") == "VERIFIED" for row in docs["facts"]
+        )
+    except (OSError, KeyError, TypeError, ValueError, json.JSONDecodeError) as exc:
+        report["errors"].append(f"Invalid normalized data: {exc}")
+    report["valid"] = not report["errors"]
 
     return report
 
@@ -115,7 +147,7 @@ def generate_quality_report() -> None:
     knowledge_path = DATA_DIR / "knowledge" / "documents.json"
     documents = json.loads(knowledge_path.read_text(encoding="utf-8")).get("documents", []) if knowledge_path.exists() else []
 
-    report = {"generated_at": "2026-09-26T15:30:00+07:00", "vehicles": []}
+    report = {"generated_at": datetime.now(UTC).isoformat(), "vehicles": []}
 
     for vehicle in vehicles.get("vehicles", []):
         vid = vehicle["vehicle_id"]
@@ -161,12 +193,12 @@ def generate_quality_report() -> None:
             "document_count": sum(vid in document.get("vehicle_ids", []) for document in documents),
             "color_count": len(v_colors),
             "verified_fact_ratio": len(verified_facts) / len(v_facts) if v_facts else 0.0,
-            "missing_fields": list(set(missing_fields)),
+            "missing_fields": sorted(set(missing_fields)),
             "conflicts": [],
         })
 
     (quality_dir / "vinfast_catalog_report.json").write_text(
-        json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8"
+        json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
     )
     print(f"Quality report written to {quality_dir / 'vinfast_catalog_report.json'}")
 
@@ -178,6 +210,8 @@ def main() -> None:
     parser.add_argument("--quality-report", action="store_true", help="Generate quality report")
     parser.add_argument("--vehicle", type=str, default=None, help="Filter to specific vehicle ID")
     parser.add_argument("--all", action="store_true", help="Run full pipeline")
+    parser.add_argument("--build-catalog", action="store_true", help="Build validated serving catalog")
+    parser.add_argument("--audit", action="store_true", help="Audit evidence and serving readiness")
     args = parser.parse_args()
 
     if args.all or args.discover:
@@ -194,11 +228,30 @@ def main() -> None:
         else:
             print("\n✅ Validation PASSED")
 
+    if args.all or args.build_catalog:
+        report = validate_data(args.vehicle)
+        if not report["valid"]:
+            print(json.dumps(report, indent=2, ensure_ascii=False))
+            sys.exit(1)
+        from scripts.data_pipeline.build_serving_catalog import OUTPUT, build
+        from src.models.catalog_schemas import CatalogDocument
+
+        catalog = build()
+        CatalogDocument.model_validate(catalog)
+        OUTPUT.write_text(json.dumps(catalog, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        print(f"Serving catalog written to {OUTPUT}")
+
     if args.all or args.quality_report:
         print("\n=== Quality Report ===")
         generate_quality_report()
 
-    if not any([args.all, args.discover, args.validate, args.quality_report]):
+    if args.all or args.audit:
+        print("\n=== Evidence Audit ===")
+        from scripts.data_pipeline.audit_dataset import main as audit_main
+
+        audit_main()
+
+    if not any([args.all, args.discover, args.validate, args.quality_report, args.build_catalog, args.audit]):
         parser.print_help()
 
 

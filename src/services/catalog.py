@@ -58,7 +58,7 @@ class CatalogService:
                 category=item.feature.category,
                 value=item.value,
             )
-            for item in variant.features
+            for item in variant.features if item.available is True or item.value == "included"
         ]
         return VariantDetail(
             **VariantSummary.model_validate(variant).model_dump(),
@@ -154,7 +154,7 @@ class CatalogService:
                 "features",
                 "Tính năng",
                 None,
-                [sorted(item.feature.code for item in variant.features) for variant in ordered],
+                [sorted(item.feature.code for item in variant.features if item.available is True or item.value == "included") for variant in ordered],
             ),
         ]
         criteria = []

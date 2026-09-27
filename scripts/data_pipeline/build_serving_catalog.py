@@ -56,14 +56,16 @@ def build():
                         "unit": "hp (xấp xỉ)", "source_id": fact["source_id"],
                         "effective_from": fact.get("effective_from") or fact["retrieved_at"],
                         "last_verified_at": fact["retrieved_at"], "verification_status": "unverified"})
-            # Prices are reference values until a captured primary source and
-            # applicable offer conditions have been reviewed.
+            # Publish verified MSRP only when the price row has an exact
+            # archived locator. Promotions are a separate, time-limited claim.
             for attribute, value in (("list_price_vnd", price["list_vnd"]), ("current_price_vnd", price.get("current_vnd"))):
                 if value is not None:
                     published_facts.append({"id": f"fact-{variant_id}-{attribute}", "attribute": attribute,
                         "value_numeric": value, "unit": "VND", "source_id": price["source_id"],
                         "effective_from": price["effective_from"], "last_verified_at": price["effective_from"],
-                        "verification_status": "unverified"})
+                        "verification_status": ("verified" if attribute == "list_price_vnd"
+                                                and price.get("verification_status") == "VERIFIED"
+                                                and price.get("source_locator") else "unverified")})
             available = []
             for feature in features:
                 state = feature.get("availability", {}).get(variant_id, {})

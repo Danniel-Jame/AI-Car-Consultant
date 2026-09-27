@@ -5,157 +5,209 @@
       "price_id": "vf3_eco_list_2026-09-26",
       "variant_id": "vf3_eco",
       "list_vnd": 285000000,
-      "current_vnd": 270750000,
-      "price_kind": "promotional_reference",
-      "effective_from": "2026-09-26",
+      "current_vnd": null,
+      "price_kind": "msrp_including_battery_vat",
+      "effective_from": "2026-09-19",
       "effective_to": null,
-      "source_id": "src_vf3_product",
-      "verification_status": "UNVERIFIED",
-      "verification_note": "Reference price; current offer and conditions require primary-source review."
+      "source_id": "src_vinfast_price_20260919",
+      "verification_status": "VERIFIED",
+      "source_locator": {
+        "page": "A. Giá bán xe > page 1",
+        "row": "vf3_eco",
+        "configuration": "Tiêu chuẩn 3"
+      }
     },
     {
       "price_id": "vf3_plus_list_2026-09-26",
       "variant_id": "vf3_plus",
       "list_vnd": 296000000,
-      "current_vnd": 281200000,
-      "price_kind": "promotional_reference",
-      "effective_from": "2026-09-26",
+      "current_vnd": null,
+      "price_kind": "msrp_including_battery_vat",
+      "effective_from": "2026-09-19",
       "effective_to": null,
-      "source_id": "src_vf3_product",
-      "verification_status": "UNVERIFIED",
-      "verification_note": "Reference price; current offer and conditions require primary-source review."
+      "source_id": "src_vinfast_price_20260919",
+      "verification_status": "VERIFIED",
+      "source_locator": {
+        "page": "A. Giá bán xe > page 1",
+        "row": "vf3_plus",
+        "configuration": "Plus"
+      }
     },
     {
       "price_id": "vf5_plus_list_2026-09-26",
       "variant_id": "vf5_plus",
       "list_vnd": 496000000,
-      "current_vnd": 471200000,
-      "price_kind": "promotional_reference",
-      "effective_from": "2026-09-26",
+      "current_vnd": null,
+      "price_kind": "msrp_including_battery_vat",
+      "effective_from": "2026-09-19",
       "effective_to": null,
-      "source_id": "src_vf5_product",
-      "verification_status": "UNVERIFIED",
-      "verification_note": "Reference price; current offer and conditions require primary-source review."
+      "source_id": "src_vinfast_price_20260919",
+      "verification_status": "VERIFIED",
+      "source_locator": {
+        "page": "A. Giá bán xe > page 1",
+        "row": "vf5_plus",
+        "configuration": "Plus"
+      }
     },
     {
       "price_id": "vf6_eco_list_2026-09-26",
       "variant_id": "vf6_eco",
-      "list_vnd": 689000000,
+      "list_vnd": 646000000,
       "current_vnd": null,
-      "price_kind": "list_price",
-      "effective_from": "2026-09-26",
+      "price_kind": "msrp_including_battery_vat",
+      "effective_from": "2026-09-19",
       "effective_to": null,
-      "source_id": "src_vf6_product",
-      "verification_status": "UNVERIFIED",
-      "verification_note": "Reference price; current offer and conditions require primary-source review."
+      "source_id": "src_vinfast_price_20260919",
+      "verification_status": "VERIFIED",
+      "source_locator": {
+        "page": "A. Giá bán xe > page 1",
+        "row": "vf6_eco",
+        "configuration": "Tiêu chuẩn 3"
+      }
     },
     {
       "price_id": "vf6_plus_list_2026-09-26",
       "variant_id": "vf6_plus",
-      "list_vnd": 749000000,
+      "list_vnd": 699000000,
       "current_vnd": null,
-      "price_kind": "list_price",
-      "effective_from": "2026-09-26",
+      "price_kind": "msrp_including_battery_vat",
+      "effective_from": "2026-09-19",
       "effective_to": null,
-      "source_id": "src_vf6_product",
-      "verification_status": "UNVERIFIED",
-      "verification_note": "Reference price; current offer and conditions require primary-source review."
+      "source_id": "src_vinfast_price_20260919",
+      "verification_status": "VERIFIED",
+      "source_locator": {
+        "page": "A. Giá bán xe > page 1",
+        "row": "vf6_plus",
+        "configuration": "Tiêu chuẩn 3"
+      }
     },
     {
       "price_id": "vf7_eco_list_2026-09-26",
       "variant_id": "vf7_eco",
       "list_vnd": 740000000,
-      "current_vnd": 703000000,
-      "price_kind": "promotional_reference",
-      "effective_from": "2026-09-26",
+      "current_vnd": null,
+      "price_kind": "msrp_including_battery_vat",
+      "effective_from": "2026-09-19",
       "effective_to": null,
-      "source_id": "src_vf7_product",
-      "verification_status": "UNVERIFIED",
-      "verification_note": "Reference price; current offer and conditions require primary-source review."
+      "source_id": "src_vinfast_price_20260919",
+      "verification_status": "VERIFIED",
+      "source_locator": {
+        "page": "A. Giá bán xe > page 1",
+        "row": "vf7_eco",
+        "configuration": "Tiêu chuẩn 3"
+      }
     },
     {
       "price_id": "vf7_plus_list_2026-09-26",
       "variant_id": "vf7_plus",
       "list_vnd": 830000000,
-      "current_vnd": 788500000,
-      "price_kind": "promotional_reference",
-      "effective_from": "2026-09-26",
+      "current_vnd": null,
+      "price_kind": "msrp_including_battery_vat",
+      "effective_from": "2026-09-19",
       "effective_to": null,
-      "source_id": "src_vf7_product",
-      "verification_status": "UNVERIFIED",
-      "verification_note": "Reference price; current offer and conditions require primary-source review."
+      "source_id": "src_vinfast_price_20260919",
+      "verification_status": "VERIFIED",
+      "source_locator": {
+        "page": "A. Giá bán xe > page 1",
+        "row": "vf7_plus",
+        "configuration": "Plus trần thép, Tiêu chuẩn 2, FWD"
+      }
     },
     {
       "price_id": "vf7_plus_panoramic_list_2026-09-26",
       "variant_id": "vf7_plus_panoramic",
       "list_vnd": 850000000,
-      "current_vnd": 807500000,
-      "price_kind": "promotional_reference",
-      "effective_from": "2026-09-26",
+      "current_vnd": null,
+      "price_kind": "msrp_including_battery_vat",
+      "effective_from": "2026-09-19",
       "effective_to": null,
-      "source_id": "src_vf7_product",
-      "verification_status": "UNVERIFIED",
-      "verification_note": "Reference price; current offer and conditions require primary-source review."
+      "source_id": "src_vinfast_price_20260919",
+      "verification_status": "VERIFIED",
+      "source_locator": {
+        "page": "A. Giá bán xe > page 1",
+        "row": "vf7_plus_panoramic",
+        "configuration": "Plus trần kính, Tiêu chuẩn 2, FWD"
+      }
     },
     {
       "price_id": "vf8_eco_list_2026-09-26",
       "variant_id": "vf8_eco",
       "list_vnd": 898000000,
-      "current_vnd": 853100000,
-      "price_kind": "promotional_reference",
-      "effective_from": "2026-09-26",
+      "current_vnd": null,
+      "price_kind": "msrp_including_battery_vat",
+      "effective_from": "2026-09-19",
       "effective_to": null,
-      "source_id": "src_vf8_product",
-      "verification_status": "UNVERIFIED",
-      "verification_note": "Reference price; current offer and conditions require primary-source review."
+      "source_id": "src_vinfast_price_20260919",
+      "verification_status": "VERIFIED",
+      "source_locator": {
+        "page": "A. Giá bán xe > page 1",
+        "row": "vf8_eco",
+        "configuration": "pin CATL - VN, Tiêu chuẩn 3"
+      }
     },
     {
       "price_id": "vf8_plus_list_2026-09-26",
       "variant_id": "vf8_plus",
       "list_vnd": 1079000000,
-      "current_vnd": 1025050000,
-      "price_kind": "promotional_reference",
-      "effective_from": "2026-09-26",
+      "current_vnd": null,
+      "price_kind": "msrp_including_battery_vat",
+      "effective_from": "2026-09-19",
       "effective_to": null,
-      "source_id": "src_vf8_product",
-      "verification_status": "UNVERIFIED",
-      "verification_note": "Reference price; current offer and conditions require primary-source review."
+      "source_id": "src_vinfast_price_20260919",
+      "verification_status": "VERIFIED",
+      "source_locator": {
+        "page": "A. Giá bán xe > page 1",
+        "row": "vf8_plus",
+        "configuration": "pin CATL - VN, Plus"
+      }
     },
     {
       "price_id": "vf8_all_new_base_list_2026-09-26",
       "variant_id": "vf8_all_new_base",
       "list_vnd": 899000000,
       "current_vnd": null,
-      "price_kind": "list_price",
-      "effective_from": "2026-09-26",
+      "price_kind": "msrp_including_battery_vat",
+      "effective_from": "2026-09-19",
       "effective_to": null,
-      "source_id": "src_vf8_allnew_2026",
-      "verification_status": "UNVERIFIED",
-      "verification_note": "Reference price; current offer and conditions require primary-source review."
+      "source_id": "src_vinfast_price_20260919",
+      "verification_status": "VERIFIED",
+      "source_locator": {
+        "page": "A. Giá bán xe > page 1",
+        "row": "vf8_all_new_base",
+        "configuration": "VF 8 Thế hệ mới"
+      }
     },
     {
       "price_id": "vf9_eco_list_2026-09-26",
       "variant_id": "vf9_eco",
       "list_vnd": 1348000000,
-      "current_vnd": 1280600000,
-      "price_kind": "promotional_reference",
-      "effective_from": "2026-09-26",
+      "current_vnd": null,
+      "price_kind": "msrp_including_battery_vat",
+      "effective_from": "2026-09-19",
       "effective_to": null,
-      "source_id": "src_vf9_product",
-      "verification_status": "UNVERIFIED",
-      "verification_note": "Reference price; current offer and conditions require primary-source review."
+      "source_id": "src_vinfast_price_20260919",
+      "verification_status": "VERIFIED",
+      "source_locator": {
+        "page": "A. Giá bán xe > page 2",
+        "row": "vf9_eco",
+        "configuration": "pin CATL, điều hòa 3 vùng, Eco"
+      }
     },
     {
       "price_id": "vf9_plus_list_2026-09-26",
       "variant_id": "vf9_plus",
       "list_vnd": 1529000000,
-      "current_vnd": 1452550000,
-      "price_kind": "promotional_reference",
-      "effective_from": "2026-09-26",
+      "current_vnd": null,
+      "price_kind": "msrp_including_battery_vat",
+      "effective_from": "2026-09-19",
       "effective_to": null,
-      "source_id": "src_vf9_product",
-      "verification_status": "UNVERIFIED",
-      "verification_note": "Reference price; current offer and conditions require primary-source review."
+      "source_id": "src_vinfast_price_20260919",
+      "verification_status": "VERIFIED",
+      "source_locator": {
+        "page": "A. Giá bán xe > page 2",
+        "row": "vf9_plus",
+        "configuration": "pin CATL, điều hòa 3 vùng, Plus - trần thép"
+      }
     }
   ]
 }

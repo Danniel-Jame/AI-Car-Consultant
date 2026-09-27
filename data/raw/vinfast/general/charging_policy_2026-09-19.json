@@ -1,0 +1,20 @@
+{
+  "source_id": "src_vinfast_charging_20260919",
+  "url": "https://static-cms-prod.vinfastauto.com/20260919_thong-bao-chinh-sach-uu-dai-sac-pin-cac-dong-xe-o-to-dien-vinfast-thang-09.2026.pdf",
+  "retrieved_at": "2026-09-27",
+  "capture_type": "reviewed_official_pdf_web_extraction",
+  "sections": [
+    {"locator": "Nội dung chính sách > 1. Đối tượng áp dụng > Các dòng xe khác", "policy": {
+      "purchase_on_or_after": "2026-02-10",
+      "vehicle_ids": ["vf3", "vf5", "vf6", "vf7", "vf8", "vf8_all_new", "vf9"],
+      "free_charges_per_month": 10,
+      "free_charging_deadline": "2029-02-10",
+      "network": "V-Green"
+    }},
+    {"locator": "Nội dung chính sách > 1. Đối tượng áp dụng > xe biển vàng", "policy": {
+      "purchase_on_or_after": "2026-04-20",
+      "restricted_to_time_windows": true,
+      "note": "Free charging for yellow-plate vehicles is subject to specified time windows and conditions."
+    }}
+  ]
+}

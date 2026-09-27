@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session
 
 from src.database import get_db
 from src.models.session_schemas import SessionState, SessionStateInput
-from src.services.session import SessionNotFoundError, SessionService
+from src.services.session import SessionNotFoundError, SessionService, SessionVariantNotFoundError
 
 router = APIRouter(prefix="/sessions", tags=["sessions"])
 
@@ -20,7 +20,10 @@ def save_session(
     state: SessionStateInput,
     service: Annotated[SessionService, Depends(get_session_service)],
 ) -> SessionState:
-    return service.save(session_id, state)
+    try:
+        return service.save(session_id, state)
+    except SessionVariantNotFoundError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
 
 
 @router.get("/{session_id}", response_model=SessionState)

@@ -19,6 +19,7 @@ class Settings(BaseSettings):
     app_host: str = "0.0.0.0"
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
     cors_origins: str = "http://localhost:3000"
+    consultant_api_key: str = ""
 
     # LLM
     openai_api_key: str = ""
@@ -26,7 +27,7 @@ class Settings(BaseSettings):
     llm_temperature: float = Field(default=0.7, ge=0.0, le=2.0)
 
     # Database
-    database_url: str = "sqlite:///./data/app.db"
+    database_url: str = "postgresql+psycopg2://p088:p088_local_password@localhost:5433/p088"
 
     # Optional cache infrastructure. PostgreSQL remains the source of truth.
     redis_url: str | None = None

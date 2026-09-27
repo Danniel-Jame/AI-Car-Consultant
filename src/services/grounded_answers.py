@@ -4,13 +4,15 @@ Unverified entries are labelled as references. Missing and ambiguous entries
 are never filled from language-model memory.
 """
 
-import json
 import re
 import unicodedata
-from pathlib import Path
 
-CATALOG = Path(__file__).resolve().parents[2] / "data/catalog/catalog_normalized.json"
-CHUNKS = Path(__file__).resolve().parents[2] / "data/knowledge/chunks.json"
+from sqlalchemy import select
+from sqlalchemy.orm import selectinload
+
+from src.database import get_session_factory
+from src.models.catalog import CatalogFact, Source, Vehicle, VehicleVariant
+from src.models.foundation import DocumentChunk
 
 FIELDS = {
     "pin": ("battery_capacity_kwh", "Dung lượng pin"),
@@ -36,9 +38,18 @@ def _fold(value):
 
 
 def _load():
-    document = json.loads(CATALOG.read_text(encoding="utf-8"))
-    sources = {item["id"]: item for item in document["sources"]}
-    variants = [variant | {"vehicle_name": vehicle["name"]} for vehicle in document["vehicles"] for variant in vehicle["variants"] if variant["active"]]
+    with get_session_factory()() as session:
+        sources = {row.id: {"url": row.url} for row in session.scalars(select(Source))}
+        rows = session.scalars(select(VehicleVariant).join(VehicleVariant.vehicle)
+                               .where(VehicleVariant.active.is_(True), Vehicle.active.is_(True))
+                               .options(selectinload(VehicleVariant.vehicle),
+                                        selectinload(VehicleVariant.facts))).all()
+        variants = [{"id": row.id, "name": row.name, "vehicle_name": row.vehicle.name,
+                     "facts": [{"attribute": fact.attribute,
+                                "value_numeric": float(fact.value_numeric) if fact.value_numeric is not None else None,
+                                "value_text": fact.value_text, "unit": fact.unit,
+                                "source_id": fact.source_id, "verification_status": fact.verification_status}
+                               for fact in row.facts]} for row in rows]
     return variants, sources
 
 
@@ -62,12 +73,12 @@ def _mentioned(query, variants):
 def answer(query, *, compare=False):
     variants, sources = _load()
     if not compare and "bao hanh" in _fold(query):
-        chunks = json.loads(CHUNKS.read_text(encoding="utf-8"))["chunks"]
         battery = "pin" in _fold(query)
         topic = "warranty_battery" if battery else "warranty"
-        chunk = next((item for item in chunks if item["topic"] == topic), None)
+        with get_session_factory()() as session:
+            chunk = session.scalar(select(DocumentChunk).where(DocumentChunk.topic == topic))
         if chunk:
-            return f"{chunk['content']} Nguồn: {chunk['source_url']} (mục {chunk['section']}). Với xe từng kinh doanh dịch vụ, cần kiểm tra điều kiện riêng."
+            return f"{chunk.content} Nguồn: {chunk.source_url} (mục {chunk.section}). Với xe từng kinh doanh dịch vụ, cần kiểm tra điều kiện riêng."
     selected = _mentioned(query, variants)
     if not selected:
         return "Tôi chưa xác định được phiên bản xe trong câu hỏi. Hãy nêu rõ mẫu và phiên bản, ví dụ VF 6 Eco."
@@ -94,6 +105,8 @@ def answer(query, *, compare=False):
                 values.append(f"{variant['name']}: chưa có dữ liệu")
                 continue
             value = fact.get("value_numeric") if fact.get("value_numeric") is not None else fact.get("value_text")
+            if isinstance(value, float):
+                value = f"{value:g}"
             source = sources.get(fact["source_id"], {})
             status = "đã xác minh" if fact["verification_status"].lower() == "verified" else "tham khảo, chưa đối chiếu bản nguồn"
             values.append(f"{variant['name']}: {value} {fact.get('unit') or ''} ({status}; {source.get('url', 'chưa có URL nguồn')})")

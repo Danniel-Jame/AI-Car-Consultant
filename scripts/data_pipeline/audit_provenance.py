@@ -4,7 +4,19 @@ import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2] / "data"
-REVIEWED_CAPTURES = {"src_vf6_faq": ROOT / "raw/vinfast/vf6/faq_2026-09-26.json"}
+
+def captured_source_ids() -> set[str]:
+    ids = set()
+    for path in (ROOT / "raw/vinfast").rglob("*.json"):
+        if path.name == "manifest.json":
+            continue
+        document = json.loads(path.read_text(encoding="utf-8"))
+        if document.get("source_id"):
+            ids.add(document["source_id"])
+    return ids
+
+
+CAPTURED_IDS = captured_source_ids()
 
 
 def update(path, key):
@@ -13,10 +25,7 @@ def update(path, key):
     for item in data[key]:
         locator = item.get("source_locator") or {}
         source_id = item.get("source_id")
-        raw = list((ROOT / "raw").rglob(f"{source_id}.*")) if source_id else []
-        if source_id in REVIEWED_CAPTURES and REVIEWED_CAPTURES[source_id].exists():
-            raw.append(REVIEWED_CAPTURES[source_id])
-        if not raw or (key == "facts" and not any(locator.values())):
+        if source_id not in CAPTURED_IDS or not any(locator.values()):
             if item.get("verification_status") != "UNVERIFIED":
                 item["verification_status"] = "UNVERIFIED"
                 changed += 1
@@ -34,7 +43,9 @@ def update_features(path):
     changed = 0
     for feature in data["features"]:
         for state in feature.get("availability", {}).values():
-            if state.get("verification_status") == "VERIFIED":
+            if (state.get("verification_status") == "VERIFIED"
+                    and (state.get("source_id") not in CAPTURED_IDS
+                         or not (state.get("source_locator") or {}).get("section"))):
                 state["verification_status"] = "UNVERIFIED"
                 state["verification_note"] = "Primary source excerpt for this variant is not archived."
                 changed += 1
@@ -55,8 +66,7 @@ def update_processed(path, kind):
         for spec in data["specifications"]:
             for field in ("range", "price"):
                 item = spec.get(field) or {}
-                reviewed_range = field == "range" and spec["variant_id"].startswith("vf6_") and item.get("source_id") == "src_vf6_faq"
-                if item.get("verification_status") == "VERIFIED" and not reviewed_range:
+                if item.get("verification_status") == "VERIFIED" and item.get("source_id") not in CAPTURED_IDS:
                     item["verification_status"] = "UNVERIFIED"
                     changed += 1
         data["notes"] = ["These values are reference data until primary-source excerpts and exact locators are archived."]

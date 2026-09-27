@@ -10,7 +10,10 @@
       "name": null,
       "status": "CURRENT",
       "source_ids": [
-        "src_vf3_product"
+        "src_vf3_product",
+        "src_vinfast_price_20260919",
+        "src_vf3_faq_2026",
+        "src_vinfast_battery_replacement_2026"
       ]
     },
     {
@@ -22,7 +25,10 @@
       "name": null,
       "status": "CURRENT",
       "source_ids": [
-        "src_vf3_product"
+        "src_vf3_product",
+        "src_vinfast_price_20260919",
+        "src_vf3_faq_2026",
+        "src_vinfast_battery_replacement_2026"
       ]
     },
     {
@@ -34,7 +40,11 @@
       "name": null,
       "status": "CURRENT",
       "source_ids": [
-        "src_vf5_product"
+        "src_vf5_product",
+        "src_vinfast_price_20260919",
+        "src_vf5_faq_2026",
+        "src_vinfast_battery_replacement_2026",
+        "src_vf5_brochure_2025_08"
       ]
     },
     {
@@ -47,7 +57,11 @@
       "status": "CURRENT",
       "source_ids": [
         "src_vf6_product",
-        "src_vf6_faq"
+        "src_vf6_faq",
+        "src_vinfast_price_20260919",
+        "src_vf6_faq_addendum_2026",
+        "src_vinfast_battery_replacement_2026",
+        "src_vf6_brochure_2025_07"
       ]
     },
     {
@@ -60,7 +74,11 @@
       "status": "CURRENT",
       "source_ids": [
         "src_vf6_product",
-        "src_vf6_faq"
+        "src_vf6_faq",
+        "src_vinfast_price_20260919",
+        "src_vf6_faq_addendum_2026",
+        "src_vinfast_battery_replacement_2026",
+        "src_vf6_brochure_2025_07"
       ]
     },
     {
@@ -72,7 +90,11 @@
       "name": null,
       "status": "CURRENT",
       "source_ids": [
-        "src_vf7_product"
+        "src_vf7_product",
+        "src_vinfast_price_20260919",
+        "src_vf7_faq_2026",
+        "src_vinfast_battery_replacement_2026",
+        "src_vf7_brochure_2025"
       ]
     },
     {
@@ -81,10 +103,14 @@
       "legacy_ids": [
         "variant-x7-plus"
       ],
-      "name": null,
+      "name": "VF 7 Plus trần thép (Tiêu chuẩn 2, FWD)",
       "status": "CURRENT",
       "source_ids": [
-        "src_vf7_product"
+        "src_vf7_product",
+        "src_vf7_faq_2026",
+        "src_vinfast_price_20260919",
+        "src_vinfast_battery_replacement_2026",
+        "src_vf7_brochure_2025"
       ]
     },
     {
@@ -93,10 +119,14 @@
       "legacy_ids": [
         "variant-x7-plus-panoramic"
       ],
-      "name": null,
+      "name": "VF 7 Plus trần kính (Tiêu chuẩn 2, FWD)",
       "status": "CURRENT",
       "source_ids": [
-        "src_vf7_product"
+        "src_vf7_product",
+        "src_vf7_faq_2026",
+        "src_vinfast_price_20260919",
+        "src_vinfast_battery_replacement_2026",
+        "src_vf7_brochure_2025"
       ]
     },
     {
@@ -106,10 +136,12 @@
         "variant-x8-eco"
       ],
       "name": null,
-      "status": "LEGACY",
+      "status": "CURRENT",
       "source_ids": [
         "src_vf8_product",
-        "src_vf8_brochure_2025"
+        "src_vf8_brochure_2025",
+        "src_vinfast_price_20260919",
+        "src_vf8_product_2026"
       ]
     },
     {
@@ -119,10 +151,12 @@
         "variant-x8-plus"
       ],
       "name": null,
-      "status": "LEGACY",
+      "status": "CURRENT",
       "source_ids": [
         "src_vf8_product",
-        "src_vf8_brochure_2025"
+        "src_vf8_brochure_2025",
+        "src_vinfast_price_20260919",
+        "src_vf8_product_2026"
       ]
     },
     {
@@ -134,7 +168,10 @@
       "name": null,
       "status": "CURRENT",
       "source_ids": [
-        "src_vf8_allnew_2026"
+        "src_vf8_allnew_2026",
+        "src_vinfast_price_20260919",
+        "src_vf8_allnew_product_2026",
+        "src_vf8_allnew_launch_2026"
       ]
     },
     {
@@ -147,7 +184,10 @@
       "status": "CURRENT",
       "source_ids": [
         "src_vf9_product",
-        "src_vf9_brochure_2025"
+        "src_vf9_brochure_2025",
+        "src_vinfast_price_20260919",
+        "src_vf9_product_2026",
+        "src_vf9_brochure_current"
       ]
     },
     {
@@ -160,7 +200,10 @@
       "status": "CURRENT",
       "source_ids": [
         "src_vf9_product",
-        "src_vf9_brochure_2025"
+        "src_vf9_brochure_2025",
+        "src_vinfast_price_20260919",
+        "src_vf9_product_2026",
+        "src_vf9_brochure_current"
       ]
     }
   ]

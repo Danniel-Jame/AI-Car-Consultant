@@ -1,0 +1,32 @@
+{
+  "source_id": "src_vinfast_price_20260919",
+  "url": "https://static-cms-prod.vinfastauto.com/20260919_thong-bao-chinh-sach-gia-ban-cac-dong-xe-vinfast-thang-09.2026.pdf",
+  "retrieved_at": "2026-09-27",
+  "effective_from": "2026-09-19",
+  "capture_type": "reviewed_official_pdf_web_extraction",
+  "scope": "MSRP including battery and VAT; each mapped variant records its exact configuration",
+  "configuration_evidence": {
+    "locator": "E. Tính năng khác nhau cơ bản giữa phiên bản Tiêu chuẩn 3 và Tiêu chuẩn 2 > page 8",
+    "vf7_plus_standard_3": "AWD",
+    "vf7_plus_standard_2": "FWD"
+  },
+  "sections": [
+    {"locator": "A. Giá bán xe > page 1", "prices_by_variant": {
+      "vf3_eco": {"list_vnd": 285000000, "configuration": "Tiêu chuẩn 3"},
+      "vf3_plus": {"list_vnd": 296000000, "configuration": "Plus"},
+      "vf5_plus": {"list_vnd": 496000000, "configuration": "Plus"},
+      "vf6_eco": {"list_vnd": 646000000, "configuration": "Tiêu chuẩn 3"},
+      "vf6_plus": {"list_vnd": 699000000, "configuration": "Tiêu chuẩn 3"},
+      "vf7_eco": {"list_vnd": 740000000, "configuration": "Tiêu chuẩn 3"},
+      "vf7_plus": {"list_vnd": 830000000, "configuration": "Plus trần thép, Tiêu chuẩn 2, FWD"},
+      "vf7_plus_panoramic": {"list_vnd": 850000000, "configuration": "Plus trần kính, Tiêu chuẩn 2, FWD"},
+      "vf8_eco": {"list_vnd": 898000000, "configuration": "pin CATL - VN, Tiêu chuẩn 3"},
+      "vf8_plus": {"list_vnd": 1079000000, "configuration": "pin CATL - VN, Plus"},
+      "vf8_all_new_base": {"list_vnd": 899000000, "configuration": "VF 8 Thế hệ mới"}
+    }},
+    {"locator": "A. Giá bán xe > page 2", "prices_by_variant": {
+      "vf9_eco": {"list_vnd": 1348000000, "configuration": "pin CATL, điều hòa 3 vùng, Eco"},
+      "vf9_plus": {"list_vnd": 1529000000, "configuration": "pin CATL, điều hòa 3 vùng, Plus - trần thép"}
+    }}
+  ]
+}

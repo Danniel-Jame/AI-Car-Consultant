@@ -1,14 +1,8 @@
 """Profile extractor node - bóc tách thông tin nhu cầu từ câu hỏi user."""
 
-import json
 import re
-from typing import Any
-
-from langchain_core.messages import HumanMessage, SystemMessage
-from langchain_openai import ChatOpenAI
 
 from src.agents.state import AgentState, ExtractedProfile
-from src.config import get_settings
 from src.models.recommendation_schemas import UsageType
 
 

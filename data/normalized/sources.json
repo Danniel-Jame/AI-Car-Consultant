@@ -120,6 +120,156 @@
       "language": "vi",
       "status": "CURRENT",
       "retrieved_at": "2026-09-26T15:30:00Z"
+    },
+    {
+      "source_id": "src_vinfast_price_20260919",
+      "source_type": "reviewed_official_pdf_web_extraction",
+      "url": "https://static-cms-prod.vinfastauto.com/20260919_thong-bao-chinh-sach-gia-ban-cac-dong-xe-vinfast-thang-09.2026.pdf",
+      "title": "src vinfast price 20260919",
+      "market": "VN",
+      "language": "vi",
+      "status": "CURRENT",
+      "retrieved_at": "2026-09-27T00:00:00Z"
+    },
+    {
+      "source_id": "src_vf3_faq_2026",
+      "source_type": "reviewed_official_web_extraction",
+      "url": "https://vinfastauto.com/vn_vi/cau-hoi-thuong-gap/cau-hoi-xe-o-to/san-pham/vf-3",
+      "title": "src vf3 faq 2026",
+      "market": "VN",
+      "language": "vi",
+      "status": "CURRENT",
+      "retrieved_at": "2026-09-27T00:00:00Z"
+    },
+    {
+      "source_id": "src_vf5_faq_2026",
+      "source_type": "reviewed_official_web_extraction",
+      "url": "https://vinfastauto.com/vn_vi/cau-hoi-thuong-gap/cau-hoi-xe-o-to/san-pham/vf-5",
+      "title": "src vf5 faq 2026",
+      "market": "VN",
+      "language": "vi",
+      "status": "CURRENT",
+      "retrieved_at": "2026-09-27T00:00:00Z"
+    },
+    {
+      "source_id": "src_vf7_faq_2026",
+      "source_type": "reviewed_official_web_extraction",
+      "url": "https://vinfastauto.com/vn_vi/cau-hoi-thuong-gap/cau-hoi-xe-o-to/san-pham/vf-7",
+      "title": "src vf7 faq 2026",
+      "market": "VN",
+      "language": "vi",
+      "status": "CURRENT",
+      "retrieved_at": "2026-09-27T00:00:00Z"
+    },
+    {
+      "source_id": "src_vf8_product_2026",
+      "source_type": "reviewed_official_web_extraction",
+      "url": "https://vinfastauto.com/vn_vi/dat-coc-xe-vf8",
+      "title": "src vf8 product 2026",
+      "market": "VN",
+      "language": "vi",
+      "status": "CURRENT",
+      "retrieved_at": "2026-09-27T00:00:00Z"
+    },
+    {
+      "source_id": "src_vf8_allnew_product_2026",
+      "source_type": "reviewed_official_web_extraction",
+      "url": "https://vinfastauto.com/vn_vi/dat-coc-xe-vf8-the-all-new-2026",
+      "title": "src vf8 allnew product 2026",
+      "market": "VN",
+      "language": "vi",
+      "status": "CURRENT",
+      "retrieved_at": "2026-09-27T00:00:00Z"
+    },
+    {
+      "source_id": "src_vf9_product_2026",
+      "source_type": "reviewed_official_web_extraction",
+      "url": "https://vinfastauto.com/vn_vi/dat-coc-xe-vf9",
+      "title": "src vf9 product 2026",
+      "market": "VN",
+      "language": "vi",
+      "status": "CURRENT",
+      "retrieved_at": "2026-09-27T00:00:00Z"
+    },
+    {
+      "source_id": "src_vinfast_charging_20260919",
+      "source_type": "reviewed_official_pdf_web_extraction",
+      "url": "https://static-cms-prod.vinfastauto.com/20260919_thong-bao-chinh-sach-uu-dai-sac-pin-cac-dong-xe-o-to-dien-vinfast-thang-09.2026.pdf",
+      "title": "src vinfast charging 20260919",
+      "market": "VN",
+      "language": "vi",
+      "status": "CURRENT",
+      "retrieved_at": "2026-09-27T00:00:00Z"
+    },
+    {
+      "source_id": "src_vf9_brochure_current",
+      "source_type": "reviewed_official_pdf_web_extraction",
+      "url": "https://storage.googleapis.com/vinfast-data-01/brochure/VF%209_%20Brochure.pdf",
+      "title": "src vf9 brochure current",
+      "market": "VN",
+      "language": "vi",
+      "status": "CURRENT",
+      "retrieved_at": "2026-09-27T00:00:00Z"
+    },
+    {
+      "source_id": "src_vf6_faq_addendum_2026",
+      "source_type": "reviewed_official_web_extraction",
+      "url": "https://vinfastauto.com/vn_vi/cau-hoi-thuong-gap/cau-hoi-xe-o-to/san-pham/vf-6",
+      "title": "src vf6 faq addendum 2026",
+      "market": "VN",
+      "language": "vi",
+      "status": "CURRENT",
+      "retrieved_at": "2026-09-27T00:00:00Z"
+    },
+    {
+      "source_id": "src_vinfast_battery_replacement_2026",
+      "source_type": "reviewed_official_web_extraction",
+      "url": "https://vinfastauto.com/vn_vi/thong-bao-dieu-chinh-gia-pin-thay-the-o-to-dien",
+      "title": "src vinfast battery replacement 2026",
+      "market": "VN",
+      "language": "vi",
+      "status": "CURRENT",
+      "retrieved_at": "2026-09-27T00:00:00Z"
+    },
+    {
+      "source_id": "src_vf5_brochure_2025_08",
+      "source_type": "reviewed_official_pdf_web_extraction",
+      "url": "https://shop.vinfastauto.com/on/demandware.static/-/Sites-app_vinfast_vn-Library/default/dw638242dd/Document/VF5_Brochure_T82025.pdf",
+      "title": "src vf5 brochure 2025 08",
+      "market": "VN",
+      "language": "vi",
+      "status": "CURRENT",
+      "retrieved_at": "2026-09-27T00:00:00Z"
+    },
+    {
+      "source_id": "src_vf6_brochure_2025_07",
+      "source_type": "reviewed_official_pdf_web_extraction",
+      "url": "https://shop.vinfastauto.com/on/demandware.static/-/Sites-app_vinfast_vn-Library/default/dwb2a4c157/Document/VF6_Brochure_T072025.pdf",
+      "title": "src vf6 brochure 2025 07",
+      "market": "VN",
+      "language": "vi",
+      "status": "CURRENT",
+      "retrieved_at": "2026-09-27T00:00:00Z"
+    },
+    {
+      "source_id": "src_vf7_brochure_2025",
+      "source_type": "reviewed_official_pdf_web_extraction",
+      "url": "https://shop.vinfastauto.com/on/demandware.static/-/Sites-app_vinfast_vn-Library/default/dw8e23886a/Document/VF7_Brochure_25.10.pdf",
+      "title": "src vf7 brochure 2025",
+      "market": "VN",
+      "language": "vi",
+      "status": "CURRENT",
+      "retrieved_at": "2026-09-27T00:00:00Z"
+    },
+    {
+      "source_id": "src_vf8_allnew_launch_2026",
+      "source_type": "reviewed_official_web_extraction",
+      "url": "https://vinfastauto.com/vn_vi/vinfast-ra-mat-vf-8-the-he-moi-nang-cap-trai-nghiem-toan-dien-cho-nguoi-dung",
+      "title": "src vf8 allnew launch 2026",
+      "market": "VN",
+      "language": "vi",
+      "status": "CURRENT",
+      "retrieved_at": "2026-09-27T00:00:00Z"
     }
   ]
 }

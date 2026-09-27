@@ -1,7 +1,12 @@
 # Data Pipeline Documentation
 
 ## Overview
-The VinFast data pipeline acquires, normalizes, and validates automotive data from official VinFast sources for the P-088 AI Sales Platform.
+The pipeline validates repository data and builds a serving catalog. It does
+not currently acquire complete live data: `data/raw/vinfast` contains seventeen
+reviewed text extracts and seven images, while official product pages have
+blocked automated requests. The text extracts are transcriptions of official
+pages/PDFs, not archived original files. Reference values remain
+`UNVERIFIED` until they have an exact applicable source locator.
 
 ## Pipeline Stages
 
@@ -24,22 +29,43 @@ python -m scripts.data_pipeline.run_pipeline --quality-report
 ```
 
 ### 4. Full Pipeline
-Runs all stages.
+Validates references, builds the serving catalog, writes quality and evidence
+audits. It does not crawl the web.
 ```bash
 python -m scripts.data_pipeline.run_pipeline --all
 ```
 
+To reconcile the reviewed raw extracts and remove unsupported provenance
+labels after importing new reference data:
+
+```bash
+python -m scripts.data_pipeline.reconcile_vf6_faq
+python -m scripts.data_pipeline.reconcile_warranty
+python -m scripts.data_pipeline.reconcile_official_2026
+python -m scripts.data_pipeline.reconcile_unverified
+python -m scripts.data_pipeline.run_pipeline --all
+```
+
+Review `data/quality/dataset_readiness.json` and `data/quality/data_gap_report.json`.
+`status: PARTIAL` means the catalog is structurally usable but its factual
+coverage is insufficient for production claims. A zero-error audit is not a
+claim that missing facts, prices or features have been verified.
+
 ## Data Flow
 ```
-Official VinFast Sources (HTTP 403 — requires browser or manual)
+Official VinFast Sources (direct automated download returned HTTP 403)
         ↓
-Web Search Cross-Reference (current method)
+Reviewed official page/PDF extraction
         ↓
 data/sources/ (registry + TODO)
         ↓
-data/raw/vinfast/<vehicle_id>/ (raw HTML/PDF when accessible)
+data/raw/vinfast/<vehicle_id>/ (reviewed extracts; original HTML/PDF when accessible)
         ↓
-data/processed/ (normalized JSON)
+data/normalized/ (canonical facts and provenance)
+        ↓
+data/processed/ (supplementary structured reference data)
+        ↓
+data/catalog/catalog_normalized.json (serving snapshot)
         ↓
 data/quality/ (reports)
         ↓

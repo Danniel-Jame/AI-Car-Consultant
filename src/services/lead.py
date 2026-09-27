@@ -5,7 +5,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from src.models.catalog import Vehicle
-from src.models.lead import Lead
+from src.models.lead import Lead, LeadVehicle
 from src.models.lead_schemas import LeadCreate, LeadStatus
 from src.models.session import SessionStateRecord
 
@@ -43,6 +43,9 @@ class LeadService:
             **payload.model_dump(),
         )
         self.session.add(lead)
+        self.session.flush()
+        for vehicle_id in set(payload.interested_vehicle_ids):
+            self.session.add(LeadVehicle(lead_id=lead.lead_id, vehicle_id=vehicle_id))
         self.session.commit()
         self.session.refresh(lead)
         return lead
