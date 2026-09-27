@@ -37,7 +37,7 @@ Mô tả flow cho phép người dùng tự ước tính chi phí mua xe trả g
 
 ## 5. States cơ bản
 - **Empty State:** N/A (Màn hình Calculator luôn lấy giá xe mặc định từ trang trước đó để tính toán ngay).
-- **Error State:** Nếu nhập khoản trả trước bằng chữ hoặc vượt quá giá trị xe, hệ thống tự động trả về mức tối đa (80%) hoặc tối thiểu (20%).
+- **Error State:** Nếu nhập khoản trả trước không hợp lệ (bằng chữ, nhỏ hơn 20% hoặc vượt quá hạn mức tối đa 80% giá trị xe), hệ thống tự động đưa về mức giới hạn gần nhất (tối thiểu 20% hoặc tối đa 80%) kèm thông báo gợi ý.
 
 ## 6. Out of Scope (Ngoài phạm vi)
 - Không yêu cầu định danh khách hàng (KYC) điện tử.
