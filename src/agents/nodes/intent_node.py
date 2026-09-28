@@ -6,6 +6,7 @@ import re
 from langchain_core.messages import HumanMessage, SystemMessage
 
 from src.agents.state import AgentState
+from src.agents.timing import invoke_llm
 
 INTENT_SYSTEM_PROMPT = """Bạn là Chuyên viên AI phân loại ý định khách hàng cho VinFast Car Consultant.
 Dựa vào tin nhắn hiện tại và lịch sử hội thoại (nếu có), phân loại vào MỘT trong các nhóm ý định sau:
@@ -96,6 +97,13 @@ async def intent_node(state: AgentState) -> dict:
             "metadata": {"source": "fast_rule_profile_intent", "confidence": 1.0},
         }
 
+    # An explicit request for a suitable car has one unambiguous destination.
+    # More specific comparison, handoff, profile and factual signals above retain precedence.
+    if any(phrase in q_lower for phrase in (
+        "tư vấn xe phù hợp", "tu van xe phu hop", "gợi ý xe phù hợp", "goi y xe phu hop"
+    )):
+        return {"intent": "recommendation", "metadata": {"source": "fast_rule_recommendation", "confidence": 1.0}}
+
     # Try LLM classification with history
     try:
         from src.agents.llm import extract_llm_text, get_llm
@@ -110,10 +118,10 @@ async def intent_node(state: AgentState) -> dict:
 
         prompt_input = f"{history_context}Tin nhắn mới của khách hàng: {query}"
 
-        response = await llm.ainvoke([
+        response = await invoke_llm(llm, [
             SystemMessage(content=INTENT_SYSTEM_PROMPT),
             HumanMessage(content=prompt_input),
-        ])
+        ], "llm_intent")
 
         content = extract_llm_text(response.content)
         if "```json" in content:

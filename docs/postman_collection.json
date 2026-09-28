@@ -7,13 +7,27 @@
   },
   "variable": [
     {"key": "base_url", "value": "http://localhost:8000"},
+    {"key": "customer_token", "value": ""},
+    {"key": "consultant_token", "value": ""},
+    {"key": "customer_username", "value": ""},
+    {"key": "customer_password", "value": ""},
+    {"key": "consultant_username", "value": ""},
+    {"key": "consultant_password", "value": ""},
     {"key": "session_id", "value": "session-postman-demo"},
-    {"key": "vehicle_id", "value": "model-x8"},
-    {"key": "variant_id_1", "value": "variant-x8-eco"},
-    {"key": "variant_id_2", "value": "variant-x6-plus"},
+    {"key": "vehicle_id", "value": "vf8"},
+    {"key": "variant_id_1", "value": "vf8_eco"},
+    {"key": "variant_id_2", "value": "vf6_plus"},
     {"key": "lead_id", "value": "lead-replace-after-create"}
   ],
   "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {"name": "Register customer", "request": {"method": "POST", "header": [{"key": "Content-Type", "value": "application/json"}], "body": {"mode": "raw", "raw": "{\"username\":\"{{customer_username}}\",\"password\":\"{{customer_password}}\"}"}, "url": "{{base_url}}/api/v1/auth/register/customer"}},
+        {"name": "Customer login", "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": ["if (pm.response.code === 200) pm.collectionVariables.set('customer_token', pm.response.json().access_token);"]}}], "request": {"method": "POST", "header": [{"key": "Content-Type", "value": "application/x-www-form-urlencoded"}], "body": {"mode": "urlencoded", "urlencoded": [{"key": "username", "value": "{{customer_username}}"}, {"key": "password", "value": "{{customer_password}}"}]}, "url": "{{base_url}}/api/v1/auth/token"}},
+        {"name": "Consultant login", "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": ["if (pm.response.code === 200) pm.collectionVariables.set('consultant_token', pm.response.json().access_token);"]}}], "request": {"method": "POST", "header": [{"key": "Content-Type", "value": "application/x-www-form-urlencoded"}], "body": {"mode": "urlencoded", "urlencoded": [{"key": "username", "value": "{{consultant_username}}"}, {"key": "password", "value": "{{consultant_password}}"}]}, "url": "{{base_url}}/api/v1/auth/token"}}
+      ]
+    },
     {
       "name": "Health",
       "item": [
@@ -81,6 +95,7 @@
           "name": "Create or update session",
           "request": {
             "method": "PUT",
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{customer_token}}", "type": "string"}]},
             "header": [{"key": "Content-Type", "value": "application/json"}],
             "body": {
               "mode": "raw",
@@ -91,8 +106,15 @@
         },
         {
           "name": "Get session",
-          "request": {"method": "GET", "url": "{{base_url}}/api/v1/sessions/{{session_id}}"}
+          "request": {"method": "GET", "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{customer_token}}", "type": "string"}]}, "url": "{{base_url}}/api/v1/sessions/{{session_id}}"}
         }
+      ]
+    },
+    {
+      "name": "Chat and profile",
+      "item": [
+        {"name": "Chat with persisted session", "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": ["if (pm.response.code === 200) pm.collectionVariables.set('session_id', pm.response.json().session_id);"]}}], "request": {"method": "POST", "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{customer_token}}", "type": "string"}]}, "header": [{"key": "Content-Type", "value": "application/json"}], "body": {"mode": "raw", "raw": "{\"message\":\"Ngân sách 900 triệu, gia đình 4 người\"}"}, "url": "{{base_url}}/api/v1/chat"}},
+        {"name": "Get persisted profile", "request": {"method": "GET", "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{customer_token}}", "type": "string"}]}, "url": "{{base_url}}/api/v1/profile"}}
       ]
     },
     {
@@ -115,6 +137,7 @@
           ],
           "request": {
             "method": "POST",
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{customer_token}}", "type": "string"}]},
             "header": [{"key": "Content-Type", "value": "application/json"}],
             "body": {
               "mode": "raw",
@@ -130,22 +153,24 @@
       "item": [
         {
           "name": "List leads",
-          "request": {"method": "GET", "url": "{{base_url}}/api/v1/consultant/leads"}
+          "request": {"method": "GET", "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{consultant_token}}", "type": "string"}]}, "url": "{{base_url}}/api/v1/consultant/leads"}
         },
         {
           "name": "List new leads",
-          "request": {"method": "GET", "url": "{{base_url}}/api/v1/consultant/leads?status=new"}
+          "request": {"method": "GET", "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{consultant_token}}", "type": "string"}]}, "url": "{{base_url}}/api/v1/consultant/leads?status=new"}
         },
         {
           "name": "Update lead status",
           "request": {
             "method": "PATCH",
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{consultant_token}}", "type": "string"}]},
             "header": [{"key": "Content-Type", "value": "application/json"}],
             "body": {"mode": "raw", "raw": "{\n  \"status\": \"contacted\"\n}"},
             "url": "{{base_url}}/api/v1/consultant/leads/{{lead_id}}"
           }
         }
       ]
-    }
+    },
+    {"name": "Test drive", "item": [{"name": "Request test drive", "request": {"method": "POST", "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{customer_token}}", "type": "string"}]}, "header": [{"key": "Content-Type", "value": "application/json"}], "body": {"mode": "raw", "raw": "{\"name\":\"Postman Demo Customer\",\"phone\":\"0900000199\",\"session_id\":\"{{session_id}}\",\"variant_id\":\"{{variant_id_1}}\",\"requested_date\":\"2026-10-10\"}"}, "url": "{{base_url}}/api/v1/test-drive-requests"}}]}
   ]
 }

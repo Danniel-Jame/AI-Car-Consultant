@@ -6,6 +6,7 @@ from fastapi import Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy.orm import Session
 
+from src.agents.timing import stage
 from src.config import get_settings
 from src.database import get_db
 from src.models.user import User, UserRole
@@ -33,6 +34,11 @@ def create_access_token(data: dict):
     return encoded_jwt
 
 def get_current_user(token: str = Depends(oauth2_scheme), db: Session = Depends(get_db)):
+    with stage("auth"):
+        return _get_current_user(token, db)
+
+
+def _get_current_user(token: str, db: Session):
     settings = get_settings()
     credentials_exception = HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,

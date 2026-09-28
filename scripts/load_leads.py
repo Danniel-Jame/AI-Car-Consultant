@@ -3,12 +3,12 @@ import json
 from pathlib import Path
 
 from pydantic import BaseModel, Field
-from sqlalchemy import select
+from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from src.database import get_session_factory
 from src.models.catalog import Vehicle
-from src.models.lead import Lead
+from src.models.lead import Lead, LeadVehicle
 from src.models.lead_schemas import LeadStatus, Name, Phone, SessionId, VehicleId
 from src.models.session import SessionStateRecord
 
@@ -66,6 +66,10 @@ def load_lead_seed(session: Session, document: LeadSeedDocument, *, dry_run: boo
         lead.session_id = item.session_id
         lead.interested_vehicle_ids = item.interested_vehicle_ids
         lead.status = item.status.value
+        session.flush()
+        session.execute(delete(LeadVehicle).where(LeadVehicle.lead_id == item.lead_id))
+        for vehicle_id in item.interested_vehicle_ids:
+            session.add(LeadVehicle(lead_id=item.lead_id, vehicle_id=vehicle_id))
 
     session.flush()
     if dry_run:
