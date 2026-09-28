@@ -25,8 +25,7 @@ import logging
 import os
 import threading
 from dataclasses import dataclass
-from functools import lru_cache
-from typing import Any, Iterable
+from typing import Any
 
 logger = logging.getLogger(__name__)
 
@@ -169,7 +168,7 @@ class HashingEmbedder(Embedder):
         return grams
 
     def _hash(self, token: str, seed: int) -> int:
-        h = hashlib.md5(f"{token}:{seed}".encode("utf-8")).digest()
+        h = hashlib.md5(f"{token}:{seed}".encode()).digest()
         # Use first 4 bytes as int
         return int.from_bytes(h[:4], "big")
 
@@ -210,6 +209,7 @@ class BGEEmbedder(Embedder):
     dim = 1024
 
     def __init__(self, model_name: str = "BAAI/bge-m3"):
+        self._lock = threading.Lock()
         try:
             from sentence_transformers import SentenceTransformer
             self._model = SentenceTransformer(model_name)
@@ -224,9 +224,11 @@ class BGEEmbedder(Embedder):
     def embed(self, texts: list[str]) -> list[list[float]]:
         if self._model is None:
             return self._fallback.embed(texts)
-        # sentence-transformers returns ndarray
-        embeddings = self._model.encode(texts, normalize_embeddings=True)
-        return embeddings.tolist()
+        # SentenceTransformer / PyTorch encode may not be thread-safe when invoked concurrently
+        # from multiple worker threads in run_in_executor
+        with self._lock:
+            embeddings = self._model.encode(texts, normalize_embeddings=True)
+            return embeddings.tolist()
 
 
 # ---------------------------------------------------------------------------

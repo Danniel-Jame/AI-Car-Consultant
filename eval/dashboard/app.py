@@ -15,6 +15,7 @@ The dashboard uses the existing eval infrastructure (no new code paths).
 from __future__ import annotations
 
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -340,6 +341,11 @@ def render_run_panel() -> None:
             return
         if not dataset or dataset not in datasets or Path(dataset).name != dataset:
             st.error("Invalid dataset selection.")
+            return
+
+        # Strict validation on dataset filename to prevent command or argument injection
+        if not re.match(r"^[a-zA-Z0-9][a-zA-Z0-9_-]*\.json$", dataset):
+            st.error("Invalid dataset filename. Must be alphanumeric and end with .json")
             return
 
         dataset_path = (GOLDEN_DIR / dataset).resolve()

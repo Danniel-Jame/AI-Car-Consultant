@@ -17,6 +17,11 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import os
+import tempfile
+import time
+from contextlib import contextmanager
+from pathlib import Path
 
 from src.agents.state import AgentState
 from src.database import get_session_factory
@@ -27,8 +32,60 @@ logger = logging.getLogger(__name__)
 # Lock to ensure only one indexing task runs concurrently per process
 _ingest_lock = asyncio.Lock()
 
+# File-based lock path for cross-process synchronization (e.g. multi-worker deployments)
+INDEXING_LOCK_PATH = Path(tempfile.gettempdir()) / "vinfast_catalog_indexing.lock"
+
 # Top-k retrieval results to attach to state
 RETRIEVAL_TOP_K = 5
+
+
+@contextmanager
+def interprocess_indexing_lock(timeout_sec: float = 60.0):
+    """File-based lock to prevent race conditions across multiple worker processes."""
+    start_time = time.time()
+    fd = None
+    while True:
+        try:
+            fd = os.open(str(INDEXING_LOCK_PATH), os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+            os.write(fd, f"{os.getpid()}:{time.time()}".encode())
+            break
+        except FileExistsError:
+            try:
+                mtime = INDEXING_LOCK_PATH.stat().st_mtime
+                if time.time() - mtime > 120.0:
+                    INDEXING_LOCK_PATH.unlink(missing_ok=True)
+                    continue
+            except OSError:
+                pass
+
+            if time.time() - start_time > timeout_sec:
+                logger.warning("Timed out waiting for inter-process indexing lock")
+                break
+            time.sleep(0.2)
+
+    try:
+        yield fd is not None
+    finally:
+        if fd is not None:
+            try:
+                os.close(fd)
+            except OSError:
+                pass
+            try:
+                INDEXING_LOCK_PATH.unlink(missing_ok=True)
+            except OSError:
+                pass
+
+
+async def ensure_catalog_indexed(service) -> None:
+    """Safely index catalog if store is empty, guarding against thread and process races."""
+    if service.store.count() == 0:
+        async with _ingest_lock:
+            with interprocess_indexing_lock():
+                # Re-check count after acquiring cross-process lock in case another worker just finished
+                if service.store.count() == 0:
+                    logger.info("Indexing catalog into vector store...")
+                    await _ingest_catalog(service)
 
 
 async def warmup_catalog(service=None) -> None:
@@ -41,11 +98,7 @@ async def warmup_catalog(service=None) -> None:
         from src.services.semantic_search import get_search_service
         service = get_search_service()
 
-    if service.store.count() == 0:
-        async with _ingest_lock:
-            if service.store.count() == 0:
-                logger.info("Pre-warming catalog vector index during startup...")
-                await _ingest_catalog(service)
+    await ensure_catalog_indexed(service)
 
 
 async def retrieval_node(state: AgentState) -> dict:
@@ -67,12 +120,8 @@ async def retrieval_node(state: AgentState) -> dict:
     try:
         service: SemanticSearchService = get_search_service()
 
-        # Lazy ingest on first call (with double-checked lock to prevent concurrent indexing)
-        if service.store.count() == 0:
-            async with _ingest_lock:
-                if service.store.count() == 0:
-                    logger.info("Indexing catalog for the first time...")
-                    await _ingest_catalog(service)
+        # Lazy ingest on first call (concurrency- and process-safe)
+        await ensure_catalog_indexed(service)
 
         hits = await service.search(query, top_k=RETRIEVAL_TOP_K)
         return {
