@@ -16,7 +16,6 @@ from __future__ import annotations
 
 import json
 import re
-import subprocess
 import sys
 from pathlib import Path
 
@@ -362,35 +361,36 @@ def render_run_panel() -> None:
             st.error("Invalid limit value.")
             return
 
-        script_path = (PROJECT_ROOT / "scripts" / "run_golden_eval.py").resolve()
-        if not script_path.is_file():
-            st.error(f"Evaluation script not found: {script_path}")
-            return
-
         with st.spinner("Running eval... this can take a few minutes."):
-            cmd = [
-                sys.executable,
-                str(script_path),
-                "--dataset", str(dataset_path),
-                "--adapter", adapter,
-                "--group", group,
-                "--limit", str(val_limit),
-            ]
-            result = subprocess.run(
-                cmd,
-                cwd=str(PROJECT_ROOT),
-                capture_output=True,
-                text=True,
-                timeout=900,
-                shell=False,
-            )
-            if result.returncode == 0:
-                st.success("✓ Eval completed!")
-                st.balloons()
-                st.rerun()
-            else:
-                st.error(f"Eval failed with exit code {result.returncode}")
-                st.code(result.stderr[-2000:])
+            try:
+                import asyncio
+                import concurrent.futures
+
+                from scripts.run_golden_eval import run_evaluation
+
+                def _run_in_worker():
+                    return asyncio.run(
+                        run_evaluation(
+                            dataset_path=dataset_path,
+                            adapter=adapter,
+                            group=group,
+                            limit=val_limit,
+                        )
+                    )
+
+                with concurrent.futures.ThreadPoolExecutor(max_workers=1) as pool:
+                    eval_res = pool.submit(_run_in_worker).result(timeout=900)
+
+                exit_code = eval_res.get("exit_code", 0)
+                if exit_code == 0:
+                    st.success("✓ Eval completed!")
+                    st.balloons()
+                    st.rerun()
+                else:
+                    err_msg = eval_res.get("error", f"Exit code {exit_code}")
+                    st.error(f"Eval completed with code {exit_code}: {err_msg}")
+            except Exception as exc:
+                st.error(f"Eval execution failed: {exc}")
 
 
 def render_history(reports: list[Path]) -> None:

@@ -28,13 +28,10 @@ def test_hashing_embedder_concurrency():
         assert t in embedder._cache
 
 
-def test_bge_embedder_thread_safety():
-    """Verify that BGEEmbedder thread-safe lock works properly under concurrency."""
+def test_bge_embedder_parallel_execution():
+    """Verify that BGEEmbedder executes parallel inference without coarse lock bottleneck."""
     embedder = BGEEmbedder.__new__(BGEEmbedder)
-    import threading
-    embedder._lock = threading.Lock()
     mock_model = MagicMock()
-    # Mock return value of encode
     mock_model.encode.return_value = MagicMock(tolist=lambda: [[0.1] * 1024])
     embedder._model = mock_model
     embedder.dim = 1024

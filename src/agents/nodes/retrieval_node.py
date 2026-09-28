@@ -20,7 +20,7 @@ import logging
 import os
 import tempfile
 import time
-from contextlib import contextmanager
+from contextlib import asynccontextmanager
 from pathlib import Path
 
 from src.agents.state import AgentState
@@ -39,9 +39,9 @@ INDEXING_LOCK_PATH = Path(tempfile.gettempdir()) / "vinfast_catalog_indexing.loc
 RETRIEVAL_TOP_K = 5
 
 
-@contextmanager
-def interprocess_indexing_lock(timeout_sec: float = 60.0):
-    """File-based lock to prevent race conditions across multiple worker processes."""
+@asynccontextmanager
+async def interprocess_indexing_lock(timeout_sec: float = 60.0):
+    """File-based async lock to prevent race conditions across multiple worker processes without blocking the event loop."""
     start_time = time.time()
     fd = None
     while True:
@@ -61,7 +61,7 @@ def interprocess_indexing_lock(timeout_sec: float = 60.0):
             if time.time() - start_time > timeout_sec:
                 logger.warning("Timed out waiting for inter-process indexing lock")
                 break
-            time.sleep(0.2)
+            await asyncio.sleep(0.2)
 
     try:
         yield fd is not None
@@ -78,10 +78,10 @@ def interprocess_indexing_lock(timeout_sec: float = 60.0):
 
 
 async def ensure_catalog_indexed(service) -> None:
-    """Safely index catalog if store is empty, guarding against thread and process races."""
+    """Safely index catalog if store is empty, guarding against thread and process races without blocking event loop."""
     if service.store.count() == 0:
         async with _ingest_lock:
-            with interprocess_indexing_lock():
+            async with interprocess_indexing_lock():
                 # Re-check count after acquiring cross-process lock in case another worker just finished
                 if service.store.count() == 0:
                     logger.info("Indexing catalog into vector store...")

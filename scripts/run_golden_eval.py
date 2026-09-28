@@ -109,35 +109,51 @@ def parse_arguments() -> argparse.Namespace:
     return parser.parse_args()
 
 
-async def main_async() -> int:
-    args = parse_arguments()
-
-    dataset_path = PROJECT_ROOT / args.dataset
-    if not dataset_path.exists():
-        print(f"[ERROR] Dataset file not found: {dataset_path}")
-        return 1
+async def run_evaluation(
+    dataset_path: str | Path,
+    case_id: str | None = None,
+    group: str = "all",
+    limit: int | None = None,
+    timeout: float = 30.0,
+    adapter: str = "direct",
+    report_md: str | Path = "eval/reports/golden_eval_report.md",
+    report_json: str | Path = "eval/reports/golden_eval_report.json",
+    json_output: bool = False,
+    baseline: str | Path | None = None,
+    fail_on_regression: bool = False,
+    regression_threshold: float = 2.0,
+    save_baseline: bool = False,
+    command_str: str | None = None,
+) -> dict:
+    """Execute evaluation pipeline directly in Python."""
+    resolved_path = Path(dataset_path)
+    if not resolved_path.is_absolute():
+        resolved_path = PROJECT_ROOT / resolved_path
+    if not resolved_path.exists():
+        print(f"[ERROR] Dataset file not found: {resolved_path}")
+        return {"exit_code": 1, "error": f"Dataset file not found: {resolved_path}"}
 
     # 1. Load dataset
     try:
-        dataset = load_and_validate_dataset(dataset_path)
+        dataset = load_and_validate_dataset(resolved_path)
     except Exception as e:
         print(f"[ERROR] Failed to load/validate dataset: {e}")
-        return 1
+        return {"exit_code": 1, "error": str(e)}
 
     # 2. Filter cases
     selected_cases = filter_cases(
         dataset.cases,
-        case_id=args.case,
-        group=None if args.group == "all" else args.group,
-        limit=args.limit,
+        case_id=case_id,
+        group=None if group == "all" else group,
+        limit=limit,
     )
 
     if not selected_cases:
-        print(f"[WARNING] No cases matched filter (case={args.case}, group={args.group}, limit={args.limit})")
-        return 0
+        print(f"[WARNING] No cases matched filter (case={case_id}, group={group}, limit={limit})")
+        return {"exit_code": 0, "warning": "No cases matched filter"}
 
     # 3. Instantiate adapter and evaluators
-    adapter = DirectAgentAdapter() if args.adapter == "direct" else ApiClientAdapter()
+    exec_adapter = DirectAgentAdapter() if adapter == "direct" else ApiClientAdapter()
     profile_evaluator = ProfileEvaluator()
     constraint_evaluator = ConstraintEvaluator()
 
@@ -166,13 +182,13 @@ async def main_async() -> int:
 
         # Execute through Agent
         try:
-            exec_res = await adapter.invoke(
+            exec_res = await exec_adapter.invoke(
                 case_id=case.id,
                 category=case.category,
                 user_message=case.user_message,
                 page_context=case.page_context,
                 conversation_state=case.conversation_state,
-                timeout_seconds=args.timeout,
+                timeout_seconds=timeout,
             )
 
             if is_profile:
@@ -197,42 +213,47 @@ async def main_async() -> int:
         eval_results.append(evaluation)
 
     # 5. Compute metrics report
-    cmd_str = f"python scripts/run_golden_eval.py {' '.join(sys.argv[1:])}".strip()
+    cmd_str = command_str or f"python scripts/run_golden_eval.py --dataset {dataset_path}"
     report = compute_metrics(
         eval_results,
-        dataset_path=str(args.dataset),
+        dataset_path=str(resolved_path),
         dataset_version=dataset.dataset_version,
         command=cmd_str,
     )
 
     # 6. Save Markdown and JSON reports (automatically overwriting canonical paths)
-    md_target = PROJECT_ROOT / args.report_md
-    json_target = PROJECT_ROOT / args.report_json
+    md_target = Path(report_md)
+    if not md_target.is_absolute():
+        md_target = PROJECT_ROOT / md_target
+    json_target = Path(report_json)
+    if not json_target.is_absolute():
+        json_target = PROJECT_ROOT / json_target
+
     p_md, p_json = write_reports(report, md_path=md_target, json_path=json_target)
 
     # Save as new baseline if requested
-    if args.save_baseline:
-        baseline_path = Path(args.baseline) if args.baseline else (PROJECT_ROOT / "eval/baselines/latest.json")
-        if not baseline_path.is_absolute():
-            baseline_path = PROJECT_ROOT / baseline_path
-        baseline_path.parent.mkdir(parents=True, exist_ok=True)
-        with open(baseline_path, "w", encoding="utf-8") as f:
+    if save_baseline:
+        base_target = Path(baseline) if baseline else (PROJECT_ROOT / "eval/baselines/latest.json")
+        if not base_target.is_absolute():
+            base_target = PROJECT_ROOT / base_target
+        base_target.parent.mkdir(parents=True, exist_ok=True)
+        with open(base_target, "w", encoding="utf-8") as f:
             json.dump(report.model_dump(), f, ensure_ascii=False, indent=2)
         try:
-            rel = baseline_path.relative_to(PROJECT_ROOT)
+            rel = base_target.relative_to(PROJECT_ROOT)
         except ValueError:
-            rel = baseline_path
+            rel = base_target
         print(f"\n[INFO] Saved as new baseline: {rel}")
 
     # 7. Regression detection
     regression_report = None
-    if args.baseline:
+    if baseline:
         from eval.runner.regression import detect_regression, format_regression_report
         try:
             regression_report = detect_regression(
                 report.model_dump(),
-                PROJECT_ROOT / args.baseline,
-                regression_threshold=args.regression_threshold,
+                PROJECT_ROOT / baseline,
+                regression_threshold=regression_threshold,
             )
             print()
             print(format_regression_report(regression_report, color=sys.stdout.isatty()))
@@ -240,7 +261,7 @@ async def main_async() -> int:
             print(f"\n[WARNING] {exc}")
 
     # 8. Print output
-    if args.json_output:
+    if json_output:
         output = report.model_dump()
         if regression_report:
             output["regression"] = {
@@ -258,9 +279,35 @@ async def main_async() -> int:
         print(f"[INFO] JSON report updated:     {p_json.relative_to(PROJECT_ROOT)}")
 
     # 9. Exit code for CI integration
-    if args.fail_on_regression and regression_report and regression_report.is_regression:
-        return 2
-    return 0
+    exit_code = 2 if (fail_on_regression and regression_report and regression_report.is_regression) else 0
+    return {
+        "exit_code": exit_code,
+        "report": report.model_dump(),
+        "md_path": p_md,
+        "json_path": p_json,
+    }
+
+
+async def main_async() -> int:
+    args = parse_arguments()
+    cmd_str = f"python scripts/run_golden_eval.py {' '.join(sys.argv[1:])}".strip()
+    result = await run_evaluation(
+        dataset_path=args.dataset,
+        case_id=args.case,
+        group=args.group,
+        limit=args.limit,
+        timeout=args.timeout,
+        adapter=args.adapter,
+        report_md=args.report_md,
+        report_json=args.report_json,
+        json_output=args.json_output,
+        baseline=args.baseline,
+        fail_on_regression=args.fail_on_regression,
+        regression_threshold=args.regression_threshold,
+        save_baseline=args.save_baseline,
+        command_str=cmd_str,
+    )
+    return result.get("exit_code", 0)
 
 
 def main():

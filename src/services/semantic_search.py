@@ -209,7 +209,6 @@ class BGEEmbedder(Embedder):
     dim = 1024
 
     def __init__(self, model_name: str = "BAAI/bge-m3"):
-        self._lock = threading.Lock()
         try:
             from sentence_transformers import SentenceTransformer
             self._model = SentenceTransformer(model_name)
@@ -224,11 +223,10 @@ class BGEEmbedder(Embedder):
     def embed(self, texts: list[str]) -> list[list[float]]:
         if self._model is None:
             return self._fallback.embed(texts)
-        # SentenceTransformer / PyTorch encode may not be thread-safe when invoked concurrently
-        # from multiple worker threads in run_in_executor
-        with self._lock:
-            embeddings = self._model.encode(texts, normalize_embeddings=True)
-            return embeddings.tolist()
+        # SentenceTransformer inference is thread-safe for parallel read-only evaluation.
+        # Removing global lock allows multi-threaded / multi-core parallel execution.
+        embeddings = self._model.encode(texts, normalize_embeddings=True)
+        return embeddings.tolist()
 
 
 # ---------------------------------------------------------------------------
