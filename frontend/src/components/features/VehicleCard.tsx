@@ -6,7 +6,6 @@
  * Editorial layout inspired by VinFast VF official + Mercedes-Benz EQ
  */
 
-import { motion } from 'framer-motion';
 import { Card } from '../ui/Card';
 import { Button } from '../ui/Button';
 import { Pill } from '../ui/Pill';

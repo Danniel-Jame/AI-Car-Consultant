@@ -4,7 +4,7 @@
  * Sizes:    sm | md | lg
  */
 
-import { forwardRef, type ButtonHTMLAttributes, type ReactNode } from 'react';
+import { forwardRef, type ReactNode } from 'react';
 import { motion, type HTMLMotionProps } from 'framer-motion';
 import { cn } from '../../lib/cn';
 import { tap, DUR, EASE } from '../../lib/motion';
@@ -27,12 +27,7 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(
         ref={ref}
         aria-label={label}
         title={label}
-        className={cn(
-          'vf-icon-btn',
-          `vf-icon-btn--${variant}`,
-          `vf-icon-btn--${size}`,
-          className,
-        )}
+        className={cn('vf-icon-btn', `vf-icon-btn--${variant}`, `vf-icon-btn--${size}`, className)}
         whileHover={{ scale: 1.05, transition: { duration: DUR.fast, ease: EASE.precision } }}
         whileTap={tap.whileTap}
         {...rest}

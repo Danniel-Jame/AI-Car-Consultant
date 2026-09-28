@@ -45,7 +45,7 @@ export const ChatInput = ({
       />
       <motion.div whileTap={{ scale: 0.92 }}>
         <IconButton
-          variant="ai"
+          variant="solid"
           size="md"
           label="Gửi"
           onClick={onSend}

@@ -6,12 +6,7 @@
  * - Staggered entrance for header/body/footer
  */
 
-import {
-  useCallback,
-  useEffect,
-  type KeyboardEvent as ReactKeyboardEvent,
-  type ReactNode,
-} from 'react';
+import { useCallback, useEffect, type MouseEvent as ReactMouseEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { cn } from '../../lib/cn';
@@ -64,7 +59,7 @@ export const Modal = ({
     };
   }, [isOpen, handleEsc]);
 
-  const stopProp = (e: ReactKeyboardEvent) => e.stopPropagation();
+  const stopProp = (e: ReactMouseEvent) => e.stopPropagation();
 
   return createPortal(
     <AnimatePresence>
