@@ -11,6 +11,25 @@ from sqlalchemy.orm import Session
 from src.models.feedback import MessageFeedback
 from src.models.feedback_schemas import FeedbackCreate, FeedbackRead, FeedbackSummary
 
+# Valid rating values — keep in sync with FeedbackCreate.rating (Literal["up","down"])
+_VALID_RATINGS: frozenset[str] = frozenset({"up", "down"})
+
+
+def _compute_rate(rows: list[MessageFeedback]) -> tuple[int, int, int, float]:
+    """Aggregate (up_count, down_count, total, satisfaction_rate) over feedback rows.
+
+    Single source of truth — used by both ``summary()`` (global) and any future
+    per-session aggregation. Invalid rating values (anything outside ``up`` /
+    ``down``) are silently dropped from the rate numerator/denominator is NOT
+    incremented for them, so a polluted row can't drag satisfaction_rate down.
+    """
+    counter = Counter(r.rating for r in rows if r.rating in _VALID_RATINGS)
+    total_valid = sum(counter.values())
+    up = counter.get("up", 0)
+    down = counter.get("down", 0)
+    rate = (up / total_valid) if total_valid else 0.0
+    return up, down, total_valid, round(rate, 3)
+
 
 class FeedbackService:
     def __init__(self, db: Session) -> None:
@@ -34,16 +53,12 @@ class FeedbackService:
         rows = self.db.execute(
             select(MessageFeedback).order_by(MessageFeedback.created_at.desc()).limit(limit)
         ).scalars().all()
-        counter = Counter(r.rating for r in rows)
-        total = len(rows)
-        up = counter.get("up", 0)
-        down = counter.get("down", 0)
-        rate = (up / total) if total else 0.0
+        up, down, total, rate = _compute_rate(list(rows))
         return FeedbackSummary(
             total=total,
             up=up,
             down=down,
-            satisfaction_rate=round(rate, 3),
+            satisfaction_rate=rate,
             recent=[FeedbackRead.model_validate(r) for r in rows],
         )
 
@@ -55,3 +70,15 @@ class FeedbackService:
             .limit(limit)
         ).scalars().all()
         return [FeedbackRead.model_validate(r) for r in rows]
+
+    def session_rate(self, session_id: str, limit: int = 100) -> tuple[int, int, int, float]:
+        """Per-session satisfaction summary. Same shape as the global summary
+        but without materializing FeedbackRead objects — handy for aggregation
+        callers that only need counts/rate. Demonstrates the shared helper."""
+        rows = self.db.execute(
+            select(MessageFeedback)
+            .where(MessageFeedback.session_id == session_id)
+            .order_by(MessageFeedback.created_at.desc())
+            .limit(limit)
+        ).scalars().all()
+        return _compute_rate(list(rows))
