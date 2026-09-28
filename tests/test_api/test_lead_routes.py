@@ -175,3 +175,43 @@ def test_lead_routes_are_in_openapi():
 async def test_consultant_api_requires_consultant_role(client, auth_context):
     assert (await client.get("/api/v1/consultant/leads")).status_code == 403
     assert (await client.get("/api/v1/consultant/leads", headers=auth_context)).status_code == 200
+
+
+@pytest.mark.asyncio
+async def test_lead_requires_customer_and_session_owner(client, seeded_catalog, db_session, auth_context):
+    session_id = f"session-{uuid4()}"
+    await _create_session(client, session_id)
+    payload = {"name": "Owner Demo", "phone": "0900000110", "session_id": session_id,
+               "interested_vehicle_ids": [VF8_ID]}
+    consultant_create = await client.post("/api/v1/leads", json=payload, headers=auth_context)
+    assert consultant_create.status_code == 403
+
+    other = User(id="other-customer", username="other-customer", password_hash=get_password_hash("test"),
+                 role=UserRole.CUSTOMER)
+    db_session.add(other)
+    db_session.commit()
+    other_headers = {"Authorization": f"Bearer {create_access_token({'sub': other.id})}"}
+    unowned_create = await client.post("/api/v1/leads", json=payload, headers=other_headers)
+    assert unowned_create.status_code == 403
+    assert db_session.scalar(select(Lead)) is None
+
+
+@pytest.mark.asyncio
+async def test_only_assigned_consultant_can_list_or_update(client, seeded_catalog, db_session, auth_context):
+    session_id = f"session-{uuid4()}"
+    await _create_session(client, session_id)
+    created = await client.post("/api/v1/leads", json={"name": "Assignment Demo", "phone": "0900000111",
+        "session_id": session_id, "interested_vehicle_ids": [VF8_ID]})
+    assert created.status_code == 201
+    lead_id = created.json()["lead_id"]
+    other = User(id="other-consultant", username="other-consultant", password_hash=get_password_hash("test"),
+                 role=UserRole.CONSULTANT)
+    db_session.add(other)
+    db_session.commit()
+    other_headers = {"Authorization": f"Bearer {create_access_token({'sub': other.id})}"}
+    assert (await client.get("/api/v1/consultant/leads", headers=other_headers)).json() == []
+    assert (await client.patch(f"/api/v1/consultant/leads/{lead_id}", json={"status": "contacted"},
+                               headers=other_headers)).status_code == 404
+    assert (await client.patch(f"/api/v1/consultant/leads/{lead_id}", json={"status": "contacted"})).status_code == 403
+    db_session.expire_all()
+    assert db_session.get(Lead, lead_id).status == "new"

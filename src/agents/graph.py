@@ -17,6 +17,7 @@ from langgraph.graph import END, StateGraph
 
 from src.agents.guardrails import check_guardrails
 from src.agents.state import AgentState
+from src.agents.timing import stage
 
 
 def route_after_intent(state: AgentState) -> Literal["extractor", "respond"]:
@@ -161,20 +162,26 @@ def build_graph() -> StateGraph:
             result["current_state"] = "RETRIEVAL"
         return result
 
+    def instrument_node(name, node):
+        async def measured(state):
+            with stage(name):
+                return await node(state)
+        return measured
+
     graph = StateGraph(AgentState)
 
     # === Add all nodes (using fresh references) ===
-    graph.add_node("guardrails", guardrails_node)
-    graph.add_node("intent", classify)
-    graph.add_node("extractor", extract)
-    graph.add_node("questioner", question)
+    graph.add_node("guardrails", instrument_node("guardrails", guardrails_node))
+    graph.add_node("intent", instrument_node("intent", classify))
+    graph.add_node("extractor", instrument_node("extractor", extract))
+    graph.add_node("questioner", instrument_node("questioner", question))
     graph.add_node("confirmation", lambda state: {
         "current_state": "NEED_CONFIRMATION", "needs_clarification": True,
         "response": "Mình đã ghi nhận thay đổi. Bạn xác nhận cập nhật nhu cầu này chứ?",
     })
     graph.add_node("retrieval", lambda state: {"current_state": "RETRIEVAL"})
-    graph.add_node("recommend", recommend)
-    graph.add_node("respond", respond)
+    graph.add_node("recommend", instrument_node("recommendation", recommend))
+    graph.add_node("respond", instrument_node("respond", respond))
 
     # === Set entry point ===
     graph.set_entry_point("guardrails")

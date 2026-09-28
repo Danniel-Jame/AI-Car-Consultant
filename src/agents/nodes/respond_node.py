@@ -5,6 +5,7 @@ from langchain_core.messages import HumanMessage, SystemMessage
 from src.agents.knowledge import VINFAST_KNOWLEDGE_SUMMARY
 from src.agents.llm import extract_llm_text, get_llm
 from src.agents.state import AgentState
+from src.agents.timing import invoke_llm
 from src.services.grounded_answers import answer as grounded_answer
 
 SENIOR_CONSULTANT_PERSONA = f"""Bạn là Chuyên viên tư vấn ô tô điện cao cấp của VinFast (VinFast Senior Car Consultant).
@@ -26,6 +27,10 @@ Bạn đại diện cho thương hiệu xe điện thông minh hàng đầu Vi�
 ## TÀI LIỆU DỮ LIỆU CHUẨN XÁC VINFAST:
 {VINFAST_KNOWLEDGE_SUMMARY}
 """
+
+RECOMMENDATION_PERSONA = """Bạn là tư vấn viên VinFast lịch thiệp. Chỉ dùng dữ liệu xe, giá, tầm hoạt động,
+lý do phù hợp và điểm cần cân nhắc được cung cấp trong yêu cầu. Không tự thêm thông số hay chính sách chưa được xác minh.
+Viết tiếng Việt tự nhiên, ngắn gọn (khoảng 120-160 từ), có lời mời xem xe hoặc lái thử."""
 
 
 def _format_price(price_vnd: int) -> str:
@@ -70,6 +75,7 @@ def _build_candidates_context(candidates: list[dict]) -> str:
         seats = c.get("seat_count", "N/A")
 
         lines.append(f"{i}. Dòng xe: {c.get('vehicle_id', 'N/A')}")
+        lines.append(f"   - Phiên bản: {c.get('variant_id', 'N/A')}")
         lines.append(f"   - Mức giá: {price}")
         lines.append(f"   - Số chỗ ngồi: {seats} chỗ")
         lines.append(f"   - Quãng đường 1 lần sạc: {range_val}")
@@ -377,10 +383,10 @@ Nhiệm vụ của bạn:
 3. Đưa ra lời khuyên chuyên gia khách quan.
 """
 
-        response = await llm.ainvoke([
+        response = await invoke_llm(llm, [
             SystemMessage(content=SENIOR_CONSULTANT_PERSONA),
             HumanMessage(content=prompt),
-        ])
+        ], "llm_compare")
 
         return {"response": extract_llm_text(response.content)}
 
@@ -456,10 +462,10 @@ Nhiệm vụ của bạn:
 - Nêu rõ các ưu điểm thực tế (tiết kiệm chi phí, an toàn, mạng lưới trạm sạc rộng khắp 63 tỉnh thành, bảo hành 7-10 năm).
 - Giọng điệu chân thành, tự tin, chuyên nghiệp."""
 
-        response = await llm.ainvoke([
+        response = await invoke_llm(llm, [
             SystemMessage(content=SENIOR_CONSULTANT_PERSONA),
             HumanMessage(content=prompt),
-        ])
+        ], "llm_factual")
 
         return {"response": extract_llm_text(response.content)}
 
@@ -521,19 +527,16 @@ Danh sách dòng xe tối ưu do hệ thống đề xuất:
 {conflicts_context}
 
 Nhiệm vụ của bạn:
-1. Tiếp nhận và chào hỏi khách hàng niềm nở, tinh tế.
-2. Giới thiệu rõ ràng 1-2 mẫu xe nổi bật nhất trong danh sách đề xuất:
-   - Vì sao mẫu xe này là lựa chọn 'chân ái' cho nhu cầu và tầm tài chính của khách.
-   - Phiên bản khuyến nghị (Eco hay Plus) và phương án pin (thuê pin hay mua pin).
-3. Làm nổi bật bài toán kinh tế: chi phí sử dụng hàng ngày siêu tiết kiệm, ưu đãi miễn 100% trước bạ.
-4. Nêu một vài lưu ý khách quan (trade-offs) để khách hàng an tâm cân nhắc.
-5. Đưa ra lời mời xem chi tiết hoặc đăng ký lái thử tại Showroom VinFast gần nhất.
+1. Chào khách hàng và giới thiệu 1-2 phiên bản nổi bật trong danh sách.
+2. Nêu lý do phù hợp, giá và tầm hoạt động chỉ khi có dữ liệu tương ứng.
+3. Nêu ít nhất một điểm cần cân nhắc nếu danh sách có trade-offs.
+4. Mời khách hàng xem chi tiết hoặc đăng ký lái thử.
 """
 
-        response = await llm.ainvoke([
-            SystemMessage(content=SENIOR_CONSULTANT_PERSONA),
+        response = await invoke_llm(llm, [
+            SystemMessage(content=RECOMMENDATION_PERSONA),
             HumanMessage(content=prompt),
-        ])
+        ], "llm_recommendation")
 
         return {"response": extract_llm_text(response.content)}
 
@@ -600,10 +603,10 @@ Khách hàng nói: "{query}"
 
 Nhiệm vụ: Trả lời tự nhiên, nhiệt tình, giới thiệu dải xe VinFast và gợi ý khách hàng chia sẻ thêm về ngân sách hoặc mục đích sử dụng để em hỗ trợ tận tâm nhất."""
 
-        response = await llm.ainvoke([
+        response = await invoke_llm(llm, [
             SystemMessage(content=SENIOR_CONSULTANT_PERSONA),
             HumanMessage(content=prompt),
-        ])
+        ], "llm_general")
 
         return {"response": extract_llm_text(response.content)}
 
