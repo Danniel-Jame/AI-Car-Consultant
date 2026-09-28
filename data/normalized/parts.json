@@ -1,0 +1,229 @@
+{
+  "schema_version": "3.0",
+  "parts": [
+    {
+      "part_id": "front_headlight",
+      "display_name": "Cụm đèn trước",
+      "description": {
+        "text": "Cụm đèn chiếu sáng phía trước xe, bao gồm đèn pha và đèn LED ban ngày",
+        "origin": "DERIVED_DETERMINISTIC"
+      }
+    },
+    {
+      "part_id": "rear_light",
+      "display_name": "Cụm đèn hậu",
+      "description": {
+        "text": "Cụm đèn phía sau xe, bao gồm đèn phanh, đèn xi nhan và đèn lùi",
+        "origin": "DERIVED_DETERMINISTIC"
+      }
+    },
+    {
+      "part_id": "side_mirror",
+      "display_name": "Gương chiếu hậu",
+      "description": {
+        "text": "Gương chiếu hậu bên ngoài xe với các tính năng chỉnh điện và gập điện",
+        "origin": "DERIVED_DETERMINISTIC"
+      }
+    },
+    {
+      "part_id": "front_wheel",
+      "display_name": "Bánh xe trước",
+      "description": {
+        "text": "Bánh xe phía trước bao gồm mâm hợp kim và lốp",
+        "origin": "DERIVED_DETERMINISTIC"
+      }
+    },
+    {
+      "part_id": "rear_wheel",
+      "display_name": "Bánh xe sau",
+      "description": {
+        "text": "Bánh xe phía sau bao gồm mâm hợp kim và lốp",
+        "origin": "DERIVED_DETERMINISTIC"
+      }
+    },
+    {
+      "part_id": "windshield",
+      "display_name": "Kính chắn gió",
+      "description": {
+        "text": "Kính chắn gió phía trước với gạt mưa tự động",
+        "origin": "DERIVED_DETERMINISTIC"
+      }
+    },
+    {
+      "part_id": "front_door",
+      "display_name": "Cửa trước",
+      "description": {
+        "text": "Cửa xe phía trước cho người lái và hành khách phía trước",
+        "origin": "DERIVED_DETERMINISTIC"
+      }
+    },
+    {
+      "part_id": "rear_door",
+      "display_name": "Cửa sau",
+      "description": {
+        "text": "Cửa xe phía sau cho hành khách hàng ghế sau",
+        "origin": "DERIVED_DETERMINISTIC"
+      }
+    },
+    {
+      "part_id": "trunk",
+      "display_name": "Cốp xe",
+      "description": {
+        "text": "Cốp xe phía sau để chứa hành lý và đồ dùng",
+        "origin": "DERIVED_DETERMINISTIC"
+      }
+    },
+    {
+      "part_id": "charging_port",
+      "display_name": "Cổng sạc",
+      "description": {
+        "text": "Cổng sạc điện hỗ trợ sạc AC và DC (sạc nhanh)",
+        "origin": "DERIVED_DETERMINISTIC"
+      }
+    },
+    {
+      "part_id": "roof",
+      "display_name": "Nóc xe",
+      "description": {
+        "text": "Nóc xe, có thể trang bị trần kính toàn cảnh tùy phiên bản",
+        "origin": "DERIVED_DETERMINISTIC"
+      }
+    },
+    {
+      "part_id": "front_bumper",
+      "display_name": "Cản trước",
+      "description": {
+        "text": "Cản va phía trước xe",
+        "origin": "DERIVED_DETERMINISTIC"
+      }
+    },
+    {
+      "part_id": "rear_bumper",
+      "display_name": "Cản sau",
+      "description": {
+        "text": "Cản va phía sau xe",
+        "origin": "DERIVED_DETERMINISTIC"
+      }
+    },
+    {
+      "part_id": "steering_wheel",
+      "display_name": "Vô lăng",
+      "description": {
+        "text": "Vô lăng điều khiển, tích hợp nút bấm đa chức năng",
+        "origin": "DERIVED_DETERMINISTIC"
+      }
+    },
+    {
+      "part_id": "center_display",
+      "display_name": "Màn hình trung tâm",
+      "description": {
+        "text": "Màn hình cảm ứng trung tâm điều khiển hệ thống giải trí và cài đặt xe",
+        "origin": "DERIVED_DETERMINISTIC"
+      }
+    },
+    {
+      "part_id": "driver_display",
+      "display_name": "Bảng đồng hồ kỹ thuật số",
+      "description": {
+        "text": "Màn hình hiển thị thông tin lái xe phía trước người lái",
+        "origin": "DERIVED_DETERMINISTIC"
+      }
+    },
+    {
+      "part_id": "driver_seat",
+      "display_name": "Ghế người lái",
+      "description": {
+        "text": "Ghế người lái có thể chỉnh điện hoặc tay tùy phiên bản",
+        "origin": "DERIVED_DETERMINISTIC"
+      }
+    },
+    {
+      "part_id": "front_passenger_seat",
+      "display_name": "Ghế hành khách phía trước",
+      "description": {
+        "text": "Ghế hành khách phía trước",
+        "origin": "DERIVED_DETERMINISTIC"
+      }
+    },
+    {
+      "part_id": "rear_seat",
+      "display_name": "Hàng ghế sau",
+      "description": {
+        "text": "Hàng ghế sau cho hành khách, có thể gập để mở rộng khoang hành lý",
+        "origin": "DERIVED_DETERMINISTIC"
+      }
+    },
+    {
+      "part_id": "center_console",
+      "display_name": "Bệ trung tâm",
+      "description": {
+        "text": "Bệ trung tâm giữa ghế trước, chứa hộp để đồ và cổng sạc USB",
+        "origin": "DERIVED_DETERMINISTIC"
+      }
+    },
+    {
+      "part_id": "climate_control",
+      "display_name": "Hệ thống điều hòa",
+      "description": {
+        "text": "Hệ thống điều hòa không khí, tự động hoặc thủ công tùy phiên bản",
+        "origin": "DERIVED_DETERMINISTIC"
+      }
+    },
+    {
+      "part_id": "audio_system",
+      "display_name": "Hệ thống âm thanh",
+      "description": {
+        "text": "Hệ thống loa và giải trí trong xe",
+        "origin": "DERIVED_DETERMINISTIC"
+      }
+    },
+    {
+      "part_id": "battery",
+      "display_name": "Pin cao áp",
+      "description": {
+        "text": "Khối pin lithium cung cấp năng lượng cho xe, được đặt dưới sàn xe",
+        "origin": "DERIVED_DETERMINISTIC"
+      }
+    },
+    {
+      "part_id": "electric_motor",
+      "display_name": "Mô-tơ điện",
+      "description": {
+        "text": "Mô-tơ điện cung cấp công suất cho xe, tĩnh lặng và phản hồi tức thì",
+        "origin": "DERIVED_DETERMINISTIC"
+      }
+    },
+    {
+      "part_id": "adas",
+      "display_name": "Hệ thống ADAS",
+      "description": {
+        "text": "Hệ thống hỗ trợ lái nâng cao bao gồm nhiều tính năng an toàn chủ động",
+        "origin": "DERIVED_DETERMINISTIC"
+      }
+    },
+    {
+      "part_id": "camera_system",
+      "display_name": "Hệ thống camera",
+      "description": {
+        "text": "Hệ thống camera bao gồm camera lùi và camera 360 độ (tùy phiên bản)",
+        "origin": "DERIVED_DETERMINISTIC"
+      }
+    },
+    {
+      "part_id": "parking_sensor",
+      "display_name": "Cảm biến đỗ xe",
+      "description": {
+        "text": "Cảm biến siêu âm phía trước và/hoặc phía sau xe",
+        "origin": "DERIVED_DETERMINISTIC"
+      }
+    },
+    {
+      "part_id": "charging_system",
+      "display_name": "Hệ thống sạc",
+      "description": {
+        "text": "Hệ thống quản lý sạc pin bao gồm bộ sạc AC trên xe và cổng sạc DC",
+        "origin": "DERIVED_DETERMINISTIC"
+      }
+    }
+  ]
+}

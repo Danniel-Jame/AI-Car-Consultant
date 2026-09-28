@@ -4,7 +4,9 @@ from sqlalchemy.orm import Session
 
 from src.models.catalog import VehicleVariant
 from src.models.recommendation_schemas import (
+    ChargingAvailability,
     CustomerProfile,
+    PriorityFactor,
     RecommendationCandidate,
     RecommendationConflict,
     RecommendationResponse,
@@ -27,7 +29,8 @@ class RecommendationService:
 
     @staticmethod
     def _feature_codes(variant: VehicleVariant) -> set[str]:
-        return {item.feature.code for item in variant.features}
+        return {item.feature.code for item in variant.features
+                if item.available is True or item.value == "included"}
 
     def hard_filter(self, variants: list[VehicleVariant], profile: CustomerProfile) -> list[VehicleVariant]:
         required_features = set(profile.required_features)
@@ -35,7 +38,7 @@ class RecommendationService:
             variant
             for variant in variants
             if (profile.budget_max_vnd is None or variant.price_vnd <= profile.budget_max_vnd)
-            and (profile.seat_count is None or variant.seat_count >= profile.seat_count)
+            and (profile.required_seats is None or variant.seat_count >= profile.required_seats)
             and required_features.issubset(self._feature_codes(variant))
         ]
 
@@ -65,7 +68,7 @@ class RecommendationService:
 
         if profile.budget_max_vnd is not None:
             score += self.BUDGET_WEIGHT * budget_headroom
-        if profile.seat_count is not None:
+        if profile.required_seats is not None:
             score += self.SEAT_WEIGHT
         if profile.required_features:
             score += self.FEATURE_WEIGHT
@@ -78,6 +81,37 @@ class RecommendationService:
             score += self.USAGE_WEIGHT * range_ratio
         elif profile.usage == UsageType.MIXED:
             score += self.USAGE_WEIGHT * (0.5 * range_ratio + 0.5 * budget_headroom)
+
+        # Daily distance: penalize if range < 2× daily need (roundtrip margin)
+        if profile.daily_distance_km and variant.range_km:
+            margin = variant.range_km / (profile.daily_distance_km * 2)
+            if margin >= 1.0:
+                score += 5.0 * min(margin, 2.0) / 2.0  # Up to +5 bonus
+            else:
+                score -= 10.0 * (1.0 - margin)  # Penalty for insufficient range
+
+        # Charging availability: if public_only, no home charging — favor larger battery/range
+        if profile.charging_availability == ChargingAvailability.PUBLIC_ONLY:
+            score += 5.0 * range_ratio  # Extra weight on range for public-only
+
+        # Priorities: boost the top priority factor
+        if profile.priorities:
+            top = profile.priorities[0]
+            if top == PriorityFactor.RANGE:
+                score += 8.0 * range_ratio
+            elif top == PriorityFactor.BUDGET and profile.budget_max_vnd is not None:
+                score += 8.0 * budget_headroom
+            elif top == PriorityFactor.COMFORT:
+                seat_ratio = self._ratio(variant.seat_count, max_seats)
+                score += 8.0 * seat_ratio
+            elif top == PriorityFactor.SAFETY:
+                safety_codes = self._feature_codes(variant)
+                adas_count = len(safety_codes & {
+                    "blind_spot_warning", "emergency_braking_assist",
+                    "adaptive_cruise_control", "adas_highway_assist",
+                    "traffic_sign_recognition", "automatic_parking",
+                })
+                score += 8.0 * min(adas_count / 4.0, 1.0)
 
         return round(score, 4)
 
@@ -96,8 +130,8 @@ class RecommendationService:
             reasons.append(f"Within the {profile.budget_max_vnd:,} VND budget at {variant.price_vnd:,} VND")
             if variant.price_vnd >= profile.budget_max_vnd * 0.9:
                 trade_offs.append("Price is close to the maximum budget")
-        if profile.seat_count is not None:
-            reasons.append(f"Provides {variant.seat_count} seats, meeting the {profile.seat_count}-seat requirement")
+        if profile.required_seats is not None:
+            reasons.append(f"Provides {variant.seat_count} seats, meeting the {profile.required_seats}-seat requirement")
         for feature in profile.required_features:
             reasons.append(f"Includes required feature {feature}")
 
@@ -139,8 +173,8 @@ class RecommendationService:
                     message="No active variant satisfies the requested budget.",
                 )
             )
-        if profile.seat_count is not None and not any(
-            variant.seat_count >= profile.seat_count for variant in variants
+        if profile.required_seats is not None and not any(
+            variant.seat_count >= profile.required_seats for variant in variants
         ):
             conflicts.append(
                 RecommendationConflict(

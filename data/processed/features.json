@@ -1,0 +1,880 @@
+{
+  "schema_version": "2.0",
+  "generated_at": "2026-09-26T15:30:00+07:00",
+  "features": [
+    {
+      "feature_id": "rear_camera",
+      "display_name": "Camera lùi",
+      "category": "safety",
+      "description": "Camera phía sau hỗ trợ quan sát khi lùi xe",
+      "availability": {},
+      "benefits": [
+        "Hỗ trợ quan sát phía sau khi lùi xe, tránh va chạm"
+      ],
+      "trade_offs": [],
+      "customer_need_tags": [
+        "safety",
+        "urban",
+        "easy_parking"
+      ],
+      "fact_type": "UNVERIFIED_REFERENCE",
+      "source_ids": [
+        "src_vf3_product"
+      ],
+      "verification_note": "Availability needs per-variant primary-source review.",
+      "legacy_reference_availability": {
+        "vf3_eco": true,
+        "vf3_plus": true,
+        "vf5_plus": true,
+        "vf6_eco": true,
+        "vf6_plus": true,
+        "vf7_eco": true,
+        "vf7_plus": true,
+        "vf8_eco": true,
+        "vf8_plus": true,
+        "vf8_all_new_base": true,
+        "vf9_eco": true,
+        "vf9_plus": true
+      }
+    },
+    {
+      "feature_id": "blind_spot_warning",
+      "display_name": "Cảnh báo điểm mù",
+      "category": "adas",
+      "description": "Hệ thống cảnh báo khi có phương tiện ở vùng điểm mù",
+      "availability": {},
+      "benefits": [
+        "Giảm nguy cơ va chạm khi chuyển làn",
+        "An toàn hơn trên cao tốc và đường đông"
+      ],
+      "trade_offs": [],
+      "customer_need_tags": [
+        "safety"
+      ],
+      "fact_type": "UNVERIFIED_REFERENCE",
+      "source_ids": [
+        "src_vf5_product",
+        "src_vf6_faq"
+      ],
+      "verification_note": "Availability needs per-variant primary-source review.",
+      "legacy_reference_availability": {
+        "vf3_eco": false,
+        "vf3_plus": false,
+        "vf5_plus": true,
+        "vf6_eco": true,
+        "vf6_plus": true,
+        "vf7_eco": true,
+        "vf7_plus": true,
+        "vf8_eco": true,
+        "vf8_plus": true,
+        "vf8_all_new_base": true,
+        "vf9_eco": true,
+        "vf9_plus": true
+      }
+    },
+    {
+      "feature_id": "rear_cross_traffic_warning",
+      "display_name": "Cảnh báo phương tiện cắt ngang phía sau",
+      "category": "adas",
+      "description": "Cảnh báo khi có xe đi ngang phía sau khi lùi",
+      "availability": {},
+      "benefits": [
+        "An toàn hơn khi lùi xe ra khỏi bãi đỗ"
+      ],
+      "trade_offs": [],
+      "customer_need_tags": [
+        "safety",
+        "easy_parking"
+      ],
+      "fact_type": "UNVERIFIED_REFERENCE",
+      "source_ids": [
+        "src_vf5_product"
+      ],
+      "verification_note": "Availability needs per-variant primary-source review.",
+      "legacy_reference_availability": {
+        "vf5_plus": true,
+        "vf6_eco": false,
+        "vf6_plus": true,
+        "vf7_eco": false,
+        "vf7_plus": true,
+        "vf8_eco": true,
+        "vf8_plus": true,
+        "vf9_eco": true,
+        "vf9_plus": true
+      }
+    },
+    {
+      "feature_id": "emergency_braking_assist",
+      "display_name": "Hỗ trợ phanh khẩn cấp",
+      "category": "adas",
+      "description": "Hệ thống tự động phanh khi phát hiện nguy cơ va chạm",
+      "availability": {},
+      "benefits": [
+        "Giảm thiểu hoặc tránh va chạm phía trước",
+        "Bảo vệ người lái và hành khách"
+      ],
+      "trade_offs": [],
+      "customer_need_tags": [
+        "safety"
+      ],
+      "fact_type": "UNVERIFIED_REFERENCE",
+      "source_ids": [
+        "src_vf5_product"
+      ],
+      "verification_note": "Availability needs per-variant primary-source review.",
+      "legacy_reference_availability": {
+        "vf5_plus": true,
+        "vf6_eco": true,
+        "vf6_plus": true,
+        "vf7_eco": true,
+        "vf7_plus": true,
+        "vf8_eco": true,
+        "vf8_plus": true,
+        "vf8_all_new_base": true,
+        "vf9_eco": true,
+        "vf9_plus": true
+      }
+    },
+    {
+      "feature_id": "regenerative_braking",
+      "display_name": "Phanh tái tạo năng lượng",
+      "category": "powertrain",
+      "description": "Hệ thống thu hồi năng lượng khi phanh hoặc giảm tốc",
+      "availability": {},
+      "benefits": [
+        "Tăng tầm vận hành thực tế",
+        "Giảm hao mòn phanh cơ"
+      ],
+      "trade_offs": [
+        "Cảm giác phanh có thể khác biệt so với xe xăng"
+      ],
+      "customer_need_tags": [
+        "range",
+        "low_running_cost"
+      ],
+      "fact_type": "UNVERIFIED_REFERENCE",
+      "source_ids": [
+        "src_vf6_faq"
+      ],
+      "verification_note": "Availability needs per-variant primary-source review.",
+      "legacy_reference_availability": {
+        "vf3_eco": true,
+        "vf3_plus": true,
+        "vf5_plus": true,
+        "vf6_eco": true,
+        "vf6_plus": true,
+        "vf7_eco": true,
+        "vf7_plus": true,
+        "vf8_eco": true,
+        "vf8_plus": true,
+        "vf8_all_new_base": true,
+        "vf9_eco": true,
+        "vf9_plus": true
+      }
+    },
+    {
+      "feature_id": "regenerative_braking_3_levels",
+      "display_name": "Phanh tái tạo năng lượng 3 cấp độ",
+      "category": "powertrain",
+      "description": "Cho phép điều chỉnh 3 mức thu hồi năng lượng khi phanh",
+      "availability": {},
+      "benefits": [
+        "Tùy chỉnh cảm giác lái theo sở thích",
+        "Tối ưu năng lượng trong đô thị"
+      ],
+      "trade_offs": [],
+      "customer_need_tags": [
+        "range",
+        "technology"
+      ],
+      "fact_type": "UNVERIFIED_REFERENCE",
+      "source_ids": [
+        "src_vf6_faq"
+      ],
+      "verification_note": "Availability needs per-variant primary-source review.",
+      "legacy_reference_availability": {
+        "vf6_eco": true,
+        "vf6_plus": true
+      }
+    },
+    {
+      "feature_id": "adas_highway_assist",
+      "display_name": "Hỗ trợ lái trên cao tốc",
+      "category": "adas",
+      "description": "Hệ thống hỗ trợ lái bán tự động trên cao tốc",
+      "availability": {},
+      "benefits": [
+        "Giảm mệt mỏi trên cao tốc",
+        "An toàn hơn trong di chuyển đường dài"
+      ],
+      "trade_offs": [
+        "Cần chú ý giám sát hệ thống",
+        "Chỉ hoạt động tốt trên đường cao tốc có vạch kẻ rõ"
+      ],
+      "customer_need_tags": [
+        "safety",
+        "comfort",
+        "long_trip"
+      ],
+      "fact_type": "UNVERIFIED_REFERENCE",
+      "source_ids": [
+        "src_vf7_product"
+      ],
+      "verification_note": "Availability needs per-variant primary-source review.",
+      "legacy_reference_availability": {
+        "vf7_eco": true,
+        "vf7_plus": true,
+        "vf7_plus_panoramic": true,
+        "vf8_eco": true,
+        "vf8_plus": true,
+        "vf8_all_new_base": true,
+        "vf9_eco": true,
+        "vf9_plus": true
+      }
+    },
+    {
+      "feature_id": "adaptive_cruise_control",
+      "display_name": "Kiểm soát hành trình thích ứng",
+      "category": "adas",
+      "description": "Tự động duy trì khoảng cách với xe phía trước",
+      "availability": {},
+      "benefits": [
+        "Lái xe thoải mái hơn trên đường dài",
+        "Duy trì khoảng cách an toàn tự động"
+      ],
+      "trade_offs": [],
+      "customer_need_tags": [
+        "safety",
+        "comfort",
+        "long_trip"
+      ],
+      "fact_type": "UNVERIFIED_REFERENCE",
+      "source_ids": [
+        "src_vf6_faq",
+        "src_vf7_product"
+      ],
+      "verification_note": "Availability needs per-variant primary-source review.",
+      "legacy_reference_availability": {
+        "vf6_plus": true,
+        "vf7_eco": true,
+        "vf7_plus": true,
+        "vf8_eco": true,
+        "vf8_plus": true,
+        "vf8_all_new_base": true,
+        "vf9_eco": true,
+        "vf9_plus": true
+      }
+    },
+    {
+      "feature_id": "camera_360",
+      "display_name": "Camera 360 độ",
+      "category": "safety",
+      "description": "Hệ thống camera bao quanh xe cung cấp hình ảnh toàn cảnh",
+      "availability": {},
+      "benefits": [
+        "Quan sát toàn bộ xung quanh xe khi đỗ",
+        "Phát hiện vật cản ở mọi góc"
+      ],
+      "trade_offs": [],
+      "customer_need_tags": [
+        "safety",
+        "easy_parking",
+        "urban"
+      ],
+      "fact_type": "UNVERIFIED_REFERENCE",
+      "source_ids": [
+        "src_vf8_product"
+      ],
+      "verification_note": "Availability needs per-variant primary-source review.",
+      "legacy_reference_availability": {
+        "vf6_plus": true,
+        "vf7_plus": true,
+        "vf7_plus_panoramic": true,
+        "vf8_eco": true,
+        "vf8_plus": true,
+        "vf8_all_new_base": true,
+        "vf9_eco": true,
+        "vf9_plus": true
+      }
+    },
+    {
+      "feature_id": "panoramic_glass_roof",
+      "display_name": "Trần kính toàn cảnh",
+      "category": "comfort",
+      "description": "Cửa sổ trần kính lớn tạo không gian thoáng đãng",
+      "availability": {},
+      "benefits": [
+        "Không gian nội thất thoáng rộng hơn",
+        "Trải nghiệm cao cấp, thẩm mỹ"
+      ],
+      "trade_offs": [
+        "Nóng hơn khi đỗ ngoài trời nắng",
+        "Trọng lượng xe tăng nhẹ"
+      ],
+      "customer_need_tags": [
+        "comfort",
+        "premium"
+      ],
+      "fact_type": "UNVERIFIED_REFERENCE",
+      "source_ids": [
+        "src_vf7_product",
+        "src_vf8_product"
+      ],
+      "verification_note": "Availability needs per-variant primary-source review.",
+      "legacy_reference_availability": {
+        "vf7_plus_panoramic": true,
+        "vf8_eco": true,
+        "vf8_plus": true
+      }
+    },
+    {
+      "feature_id": "7_airbags",
+      "display_name": "7 túi khí",
+      "category": "safety",
+      "description": "Hệ thống 7 túi khí bảo vệ hành khách",
+      "availability": {},
+      "benefits": [
+        "Bảo vệ toàn diện cho người lái và hành khách"
+      ],
+      "trade_offs": [],
+      "customer_need_tags": [
+        "safety",
+        "family"
+      ],
+      "fact_type": "UNVERIFIED_REFERENCE",
+      "source_ids": [
+        "src_vf7_product"
+      ],
+      "verification_note": "Availability needs per-variant primary-source review.",
+      "legacy_reference_availability": {
+        "vf6_eco": true,
+        "vf6_plus": true,
+        "vf7_plus": true,
+        "vf7_plus_panoramic": true,
+        "vf8_eco": true,
+        "vf8_plus": true,
+        "vf8_all_new_base": true,
+        "vf9_eco": true,
+        "vf9_plus": true
+      }
+    },
+    {
+      "feature_id": "captain_chair_option",
+      "display_name": "Ghế cơ trưởng (tùy chọn)",
+      "category": "comfort",
+      "description": "Hàng ghế thứ 2 dạng ghế cơ trưởng riêng biệt",
+      "availability": {},
+      "benefits": [
+        "Không gian rộng rãi cho hành khách hàng 2",
+        "Trải nghiệm sang trọng"
+      ],
+      "trade_offs": [
+        "Giảm từ 7 chỗ xuống 6 chỗ"
+      ],
+      "customer_need_tags": [
+        "premium",
+        "comfort"
+      ],
+      "fact_type": "UNVERIFIED_REFERENCE",
+      "source_ids": [
+        "src_vf9_product"
+      ],
+      "verification_note": "Availability needs per-variant primary-source review.",
+      "legacy_reference_availability": {
+        "vf9_eco": false,
+        "vf9_plus": true
+      }
+    },
+    {
+      "feature_id": "rear_8_in_display",
+      "display_name": "Màn hình 8 inch hàng ghế sau",
+      "category": "entertainment",
+      "description": "Màn hình giải trí cho hành khách hàng ghế sau",
+      "availability": {},
+      "benefits": [
+        "Giải trí cho hành khách phía sau",
+        "Phù hợp gia đình có trẻ em"
+      ],
+      "trade_offs": [],
+      "customer_need_tags": [
+        "family",
+        "comfort",
+        "premium"
+      ],
+      "fact_type": "UNVERIFIED_REFERENCE",
+      "source_ids": [
+        "src_vf9_product"
+      ],
+      "verification_note": "Availability needs per-variant primary-source review.",
+      "legacy_reference_availability": {
+        "vf9_eco": true,
+        "vf9_plus": true
+      }
+    },
+    {
+      "feature_id": "adaptive_fsd_suspension",
+      "display_name": "Hệ thống treo thích ứng FSD",
+      "category": "chassis",
+      "description": "Hệ thống treo tự động điều chỉnh theo điều kiện đường",
+      "availability": {},
+      "benefits": [
+        "Trải nghiệm lái mượt mà hơn",
+        "Tự động tối ưu theo mặt đường"
+      ],
+      "trade_offs": [
+        "Chi phí bảo dưỡng có thể cao hơn treo cơ thông thường"
+      ],
+      "customer_need_tags": [
+        "comfort",
+        "performance",
+        "premium"
+      ],
+      "fact_type": "UNVERIFIED_REFERENCE",
+      "source_ids": [
+        "src_vf8_allnew_2026"
+      ],
+      "verification_note": "Availability needs per-variant primary-source review.",
+      "legacy_reference_availability": {
+        "vf8_all_new_base": true
+      }
+    },
+    {
+      "feature_id": "integrated_thermal_management",
+      "display_name": "Hệ thống quản lý nhiệt tích hợp",
+      "category": "powertrain",
+      "description": "Quản lý nhiệt độ pin và cabin thông minh",
+      "availability": {},
+      "benefits": [
+        "Kéo dài tuổi thọ pin",
+        "Hiệu suất sạc và vận hành tốt hơn"
+      ],
+      "trade_offs": [],
+      "customer_need_tags": [
+        "range",
+        "technology"
+      ],
+      "fact_type": "UNVERIFIED_REFERENCE",
+      "source_ids": [
+        "src_vf8_allnew_2026"
+      ],
+      "verification_note": "Availability needs per-variant primary-source review.",
+      "legacy_reference_availability": {
+        "vf8_all_new_base": true
+      }
+    },
+    {
+      "feature_id": "generative_ai_assistant",
+      "display_name": "Trợ lý AI tạo sinh",
+      "category": "connectivity",
+      "description": "Trợ lý ảo AI tích hợp trên xe",
+      "availability": {},
+      "benefits": [
+        "Trải nghiệm công nghệ tiên tiến",
+        "Hỗ trợ thông minh trong lái xe"
+      ],
+      "trade_offs": [],
+      "customer_need_tags": [
+        "technology",
+        "premium"
+      ],
+      "fact_type": "UNVERIFIED_REFERENCE",
+      "source_ids": [
+        "src_vf8_product"
+      ],
+      "verification_note": "Availability needs per-variant primary-source review.",
+      "legacy_reference_availability": {
+        "vf8_plus": true
+      }
+    },
+    {
+      "feature_id": "traffic_sign_recognition",
+      "display_name": "Nhận diện biển báo giao thông",
+      "category": "adas",
+      "description": "Hệ thống nhận diện và hiển thị biển báo giao thông",
+      "availability": {},
+      "benefits": [
+        "Cảnh báo tốc độ và biển báo quan trọng",
+        "Giảm vi phạm giao thông"
+      ],
+      "trade_offs": [],
+      "customer_need_tags": [
+        "safety"
+      ],
+      "fact_type": "UNVERIFIED_REFERENCE",
+      "source_ids": [
+        "src_vf6_faq"
+      ],
+      "verification_note": "Availability needs per-variant primary-source review.",
+      "legacy_reference_availability": {
+        "vf6_plus": true,
+        "vf7_plus": true,
+        "vf7_plus_panoramic": true,
+        "vf8_eco": true,
+        "vf8_plus": true,
+        "vf8_all_new_base": true,
+        "vf9_eco": true,
+        "vf9_plus": true
+      }
+    },
+    {
+      "feature_id": "automatic_parking",
+      "display_name": "Hỗ trợ đỗ xe tự động",
+      "category": "adas",
+      "description": "Hệ thống tự động đỗ xe vào vị trí",
+      "availability": {},
+      "benefits": [
+        "Đỗ xe dễ dàng trong không gian hẹp",
+        "Tiết kiệm thời gian"
+      ],
+      "trade_offs": [],
+      "customer_need_tags": [
+        "easy_parking",
+        "urban",
+        "technology"
+      ],
+      "fact_type": "UNVERIFIED_REFERENCE",
+      "source_ids": [
+        "src_vf7_product"
+      ],
+      "verification_note": "Availability needs per-variant primary-source review.",
+      "legacy_reference_availability": {
+        "vf7_plus": true,
+        "vf7_plus_panoramic": true,
+        "vf8_plus": true,
+        "vf9_plus": true
+      }
+    },
+    {
+      "feature_id": "hepa_air_filter",
+      "display_name": "Bộ lọc không khí HEPA",
+      "category": "comfort",
+      "description": "Bộ lọc không khí tiêu chuẩn y tế trong cabin",
+      "availability": {},
+      "benefits": [
+        "Không khí sạch hơn trong cabin",
+        "Tốt cho sức khỏe gia đình"
+      ],
+      "trade_offs": [
+        "Cần thay thế bộ lọc định kỳ"
+      ],
+      "customer_need_tags": [
+        "comfort",
+        "family"
+      ],
+      "fact_type": "UNVERIFIED_REFERENCE",
+      "source_ids": [
+        "src_vf8_allnew_2026"
+      ],
+      "verification_note": "Availability needs per-variant primary-source review.",
+      "legacy_reference_availability": {
+        "vf8_all_new_base": true
+      }
+    },
+    {
+      "feature_id": "rear_parking_assist",
+      "display_name": "Cảm biến đỗ xe phía sau",
+      "category": "safety",
+      "description": "Cảm biến siêu âm hỗ trợ đỗ xe phía sau",
+      "availability": {},
+      "benefits": [
+        "Cảnh báo khoảng cách khi lùi xe",
+        "Tránh va chạm với vật cản"
+      ],
+      "customer_need_tags": [
+        "safety",
+        "easy_parking",
+        "urban"
+      ],
+      "fact_type": "UNVERIFIED_REFERENCE",
+      "source_ids": [
+        "src_vf5_product"
+      ],
+      "verification_note": "Availability needs per-variant primary-source review.",
+      "legacy_reference_availability": {
+        "vf5_plus": true,
+        "vf6_eco": true,
+        "vf6_plus": true,
+        "vf7_eco": true,
+        "vf7_plus": true,
+        "vf8_eco": true,
+        "vf8_plus": true,
+        "vf8_all_new_base": true,
+        "vf9_eco": true,
+        "vf9_plus": true
+      }
+    },
+    {
+      "feature_id": "ac_charging",
+      "display_name": "Sạc AC",
+      "category": "unclassified",
+      "description": null,
+      "availability": {},
+      "benefits": [],
+      "trade_offs": [],
+      "customer_need_tags": [],
+      "fact_type": "MISSING",
+      "source_ids": [],
+      "verification_note": "Part index only; no variant availability claim."
+    },
+    {
+      "feature_id": "auto_climate",
+      "display_name": "Điều hòa tự động",
+      "category": "unclassified",
+      "description": null,
+      "availability": {},
+      "benefits": [],
+      "trade_offs": [],
+      "customer_need_tags": [],
+      "fact_type": "MISSING",
+      "source_ids": [],
+      "verification_note": "Part index only; no variant availability claim."
+    },
+    {
+      "feature_id": "blind_spot_indicator",
+      "display_name": "Đèn báo điểm mù",
+      "category": "unclassified",
+      "description": null,
+      "availability": {},
+      "benefits": [],
+      "trade_offs": [],
+      "customer_need_tags": [],
+      "fact_type": "MISSING",
+      "source_ids": [],
+      "verification_note": "Part index only; no variant availability claim."
+    },
+    {
+      "feature_id": "dc_fast_charging",
+      "display_name": "Sạc nhanh DC",
+      "category": "unclassified",
+      "description": null,
+      "availability": {},
+      "benefits": [],
+      "trade_offs": [],
+      "customer_need_tags": [],
+      "fact_type": "MISSING",
+      "source_ids": [],
+      "verification_note": "Part index only; no variant availability claim."
+    },
+    {
+      "feature_id": "drl",
+      "display_name": "Đèn chạy ban ngày",
+      "category": "unclassified",
+      "description": null,
+      "availability": {},
+      "benefits": [],
+      "trade_offs": [],
+      "customer_need_tags": [],
+      "fact_type": "MISSING",
+      "source_ids": [],
+      "verification_note": "Part index only; no variant availability claim."
+    },
+    {
+      "feature_id": "electric_adjustment",
+      "display_name": "Gương chỉnh điện",
+      "category": "unclassified",
+      "description": null,
+      "availability": {},
+      "benefits": [],
+      "trade_offs": [],
+      "customer_need_tags": [],
+      "fact_type": "MISSING",
+      "source_ids": [],
+      "verification_note": "Part index only; no variant availability claim."
+    },
+    {
+      "feature_id": "electric_fold",
+      "display_name": "Gương gập điện",
+      "category": "unclassified",
+      "description": null,
+      "availability": {},
+      "benefits": [],
+      "trade_offs": [],
+      "customer_need_tags": [],
+      "fact_type": "MISSING",
+      "source_ids": [],
+      "verification_note": "Part index only; no variant availability claim."
+    },
+    {
+      "feature_id": "electric_seat_adjustment",
+      "display_name": "Ghế chỉnh điện",
+      "category": "unclassified",
+      "description": null,
+      "availability": {},
+      "benefits": [],
+      "trade_offs": [],
+      "customer_need_tags": [],
+      "fact_type": "MISSING",
+      "source_ids": [],
+      "verification_note": "Part index only; no variant availability claim."
+    },
+    {
+      "feature_id": "electric_tailgate",
+      "display_name": "Cốp chỉnh điện",
+      "category": "unclassified",
+      "description": null,
+      "availability": {},
+      "benefits": [],
+      "trade_offs": [],
+      "customer_need_tags": [],
+      "fact_type": "MISSING",
+      "source_ids": [],
+      "verification_note": "Part index only; no variant availability claim."
+    },
+    {
+      "feature_id": "infotainment",
+      "display_name": "Hệ thống giải trí",
+      "category": "unclassified",
+      "description": null,
+      "availability": {},
+      "benefits": [],
+      "trade_offs": [],
+      "customer_need_tags": [],
+      "fact_type": "MISSING",
+      "source_ids": [],
+      "verification_note": "Part index only; no variant availability claim."
+    },
+    {
+      "feature_id": "led_headlight",
+      "display_name": "Đèn pha LED",
+      "category": "unclassified",
+      "description": null,
+      "availability": {},
+      "benefits": [],
+      "trade_offs": [],
+      "customer_need_tags": [],
+      "fact_type": "MISSING",
+      "source_ids": [],
+      "verification_note": "Part index only; no variant availability claim."
+    },
+    {
+      "feature_id": "mirror_heating",
+      "display_name": "Sấy gương",
+      "category": "unclassified",
+      "description": null,
+      "availability": {},
+      "benefits": [],
+      "trade_offs": [],
+      "customer_need_tags": [],
+      "fact_type": "MISSING",
+      "source_ids": [],
+      "verification_note": "Part index only; no variant availability claim."
+    },
+    {
+      "feature_id": "multifunction_buttons",
+      "display_name": "Nút đa chức năng",
+      "category": "unclassified",
+      "description": null,
+      "availability": {},
+      "benefits": [],
+      "trade_offs": [],
+      "customer_need_tags": [],
+      "fact_type": "MISSING",
+      "source_ids": [],
+      "verification_note": "Part index only; no variant availability claim."
+    },
+    {
+      "feature_id": "navigation",
+      "display_name": "Dẫn đường",
+      "category": "unclassified",
+      "description": null,
+      "availability": {},
+      "benefits": [],
+      "trade_offs": [],
+      "customer_need_tags": [],
+      "fact_type": "MISSING",
+      "source_ids": [],
+      "verification_note": "Part index only; no variant availability claim."
+    },
+    {
+      "feature_id": "rear_seat_fold",
+      "display_name": "Gập ghế sau",
+      "category": "unclassified",
+      "description": null,
+      "availability": {},
+      "benefits": [],
+      "trade_offs": [],
+      "customer_need_tags": [],
+      "fact_type": "MISSING",
+      "source_ids": [],
+      "verification_note": "Part index only; no variant availability claim."
+    },
+    {
+      "feature_id": "seat_heating",
+      "display_name": "Sưởi ghế",
+      "category": "unclassified",
+      "description": null,
+      "availability": {},
+      "benefits": [],
+      "trade_offs": [],
+      "customer_need_tags": [],
+      "fact_type": "MISSING",
+      "source_ids": [],
+      "verification_note": "Part index only; no variant availability claim."
+    },
+    {
+      "feature_id": "seat_ventilation",
+      "display_name": "Thông gió ghế",
+      "category": "unclassified",
+      "description": null,
+      "availability": {},
+      "benefits": [],
+      "trade_offs": [],
+      "customer_need_tags": [],
+      "fact_type": "MISSING",
+      "source_ids": [],
+      "verification_note": "Part index only; no variant availability claim."
+    },
+    {
+      "feature_id": "steering_wheel_heating",
+      "display_name": "Sưởi vô lăng",
+      "category": "unclassified",
+      "description": null,
+      "availability": {},
+      "benefits": [],
+      "trade_offs": [],
+      "customer_need_tags": [],
+      "fact_type": "MISSING",
+      "source_ids": [],
+      "verification_note": "Part index only; no variant availability claim."
+    },
+    {
+      "feature_id": "usb_ports",
+      "display_name": "Cổng USB",
+      "category": "unclassified",
+      "description": null,
+      "availability": {},
+      "benefits": [],
+      "trade_offs": [],
+      "customer_need_tags": [],
+      "fact_type": "MISSING",
+      "source_ids": [],
+      "verification_note": "Part index only; no variant availability claim."
+    },
+    {
+      "feature_id": "voice_assistant",
+      "display_name": "Trợ lý giọng nói",
+      "category": "unclassified",
+      "description": null,
+      "availability": {},
+      "benefits": [],
+      "trade_offs": [],
+      "customer_need_tags": [],
+      "fact_type": "MISSING",
+      "source_ids": [],
+      "verification_note": "Part index only; no variant availability claim."
+    },
+    {
+      "feature_id": "wireless_charging",
+      "display_name": "Sạc không dây",
+      "category": "unclassified",
+      "description": null,
+      "availability": {},
+      "benefits": [],
+      "trade_offs": [],
+      "customer_need_tags": [],
+      "fact_type": "MISSING",
+      "source_ids": [],
+      "verification_note": "Part index only; no variant availability claim."
+    }
+  ]
+}

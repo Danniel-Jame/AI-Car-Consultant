@@ -1,4 +1,3 @@
-from decimal import Decimal
 
 from sqlalchemy.orm import Session
 
@@ -58,7 +57,7 @@ class CatalogService:
                 category=item.feature.category,
                 value=item.value,
             )
-            for item in variant.features
+            for item in variant.features if item.available is True or item.value == "included"
         ]
         return VariantDetail(
             **VariantSummary.model_validate(variant).model_dump(),
@@ -123,6 +122,46 @@ class CatalogService:
             features=[FeatureResponse(code=item.code, name=item.name, category=item.category) for item in features],
         )
 
+    def list_vehicle_variants(self, identifier: str) -> list[VariantDetail]:
+        vehicle, variants = self.repository.list_vehicle_variants(identifier)
+        if vehicle is None:
+            raise CatalogNotFoundError(f"vehicle '{identifier}' was not found")
+        return [self._variant_detail(variant) for variant in variants]
+
+    # ---- Fact-based compare helpers ----
+
+    # Attributes pulled from the facts table for each variant in a compare.
+    COMPARE_FACT_ATTRS = [
+        "length_mm", "width_mm", "height_mm", "wheelbase_mm", "ground_clearance_mm",
+        "max_power_kw", "max_torque_nm",
+        "ac_max_kw", "dc_max_kw", "fast_charge_10_70_min",
+        "cargo_capacity_l", "curb_weight_kg",
+        "range_km", "battery_capacity_kwh",
+    ]
+
+    COMPARE_LABELS = {
+        "length_mm": ("Chiều dài", "mm"),
+        "width_mm": ("Chiều rộng", "mm"),
+        "height_mm": ("Chiều cao", "mm"),
+        "wheelbase_mm": ("Chiều dài cơ sở", "mm"),
+        "ground_clearance_mm": ("Khoảng sáng gầm", "mm"),
+        "max_power_kw": ("Công suất tối đa", "kW"),
+        "max_torque_nm": ("Mô-men xoắn tối đa", "Nm"),
+        "ac_max_kw": ("Sạc AC tối đa", "kW"),
+        "dc_max_kw": ("Sạc DC tối đa", "kW"),
+        "fast_charge_10_70_min": ("Sạc nhanh 10→70%", "phút"),
+        "cargo_capacity_l": ("Thể tích khoang hành lý", "L"),
+        "curb_weight_kg": ("Khối lượng không tải", "kg"),
+        "range_km": ("Quãng đường", "km"),
+        "battery_capacity_kwh": ("Dung lượng pin", "kWh"),
+    }
+
+    @staticmethod
+    def _fact_value(fact) -> float | str | None:
+        if fact.value_numeric is not None:
+            return float(fact.value_numeric)
+        return fact.value_text
+
     def compare(self, identifiers: list[str]) -> CompareResponse:
         if len(identifiers) < 2 or len(identifiers) > 3:
             raise CatalogValidationError("compare requires between 2 and 3 variant_ids")
@@ -137,38 +176,94 @@ class CatalogService:
 
         by_identifier = {variant.id: variant for variant in variants} | {variant.slug: variant for variant in variants}
         ordered = [by_identifier[identifier] for identifier in identifiers]
-        specs: list[tuple[str, str, str | None, list[int | float | str | list[str] | None]]] = [
-            ("price_vnd", "Giá niêm yết", "VND", [item.price_vnd for item in ordered]),
-            ("seat_count", "Số chỗ", "seat", [item.seat_count for item in ordered]),
-            ("range_km", "Quãng đường", "km", [item.range_km for item in ordered]),
-            (
-                "battery_kwh",
-                "Dung lượng pin",
-                "kWh",
-                [
-                    float(item.battery_kwh) if isinstance(item.battery_kwh, Decimal) else item.battery_kwh
-                    for item in ordered
-                ],
+
+        # --- Core fields from the variants table ---
+        criteria: list[CompareCriterion] = [
+            CompareCriterion(
+                code="price_vnd", label="Giá niêm yết", unit="VND",
+                values={v.id: v.price_vnd for v in ordered},
+                differs=len({v.price_vnd for v in ordered}) > 1,
             ),
-            (
-                "features",
-                "Tính năng",
-                None,
-                [sorted(item.feature.code for item in variant.features) for variant in ordered],
+            CompareCriterion(
+                code="seat_count", label="Số chỗ", unit="seat",
+                values={v.id: v.seat_count for v in ordered},
+                differs=len({v.seat_count for v in ordered}) > 1,
+            ),
+            CompareCriterion(
+                code="battery_kwh", label="Dung lượng pin", unit="kWh",
+                values={v.id: float(v.battery_kwh) if v.battery_kwh is not None else None for v in ordered},
+                differs=len({v.battery_kwh for v in ordered}) > 1,
+            ),
+            CompareCriterion(
+                code="range_km", label="Quãng đường", unit="km",
+                values={v.id: v.range_km for v in ordered},
+                differs=len({v.range_km for v in ordered}) > 1,
             ),
         ]
-        criteria = []
-        for code, label, unit, values in specs:
-            comparable_values = [tuple(value) if isinstance(value, list) else value for value in values]
-            criteria.append(
-                CompareCriterion(
-                    code=code,
-                    label=label,
-                    unit=unit,
-                    values={variant.id: value for variant, value in zip(ordered, values, strict=True)},
-                    differs=len(set(comparable_values)) > 1,
-                )
+
+        # --- Fact-based criteria (dimensions, power, charging, ...) ---
+        facts_by_variant: dict[str, dict[str, object]] = {}
+        standards_by_variant: dict[str, dict[str, str | None]] = {}
+        for variant in ordered:
+            variant_facts = self.repository.get_variant_facts(variant.id, self.COMPARE_FACT_ATTRS)
+            attr_map = {}
+            std_map = {}
+            for fact in variant_facts:
+                attr_map[fact.attribute] = self._fact_value(fact)
+                std_map[fact.attribute] = fact.measurement_standard
+            facts_by_variant[variant.id] = attr_map
+            standards_by_variant[variant.id] = std_map
+
+        for attr in self.COMPARE_FACT_ATTRS:
+            label, unit = self.COMPARE_LABELS[attr]
+            values = {v.id: facts_by_variant.get(v.id, {}).get(attr) for v in ordered}
+            non_null = [val for val in values.values() if val is not None]
+            if not non_null:
+                continue  # Skip attributes where no variant has data
+
+            criterion = CompareCriterion(
+                code=attr, label=label, unit=unit,
+                values=values,
+                differs=len(set(non_null)) > 1,
             )
+
+            # NEDC vs WLTP guard for range_km
+            if attr == "range_km":
+                stds = {
+                    v.id: standards_by_variant.get(v.id, {}).get("range_km")
+                    for v in ordered
+                }
+                unique_stds = {s for s in stds.values() if s is not None}
+                if len(unique_stds) > 1:
+                    criterion.differs = True
+                    criterion.label = (
+                        "Quãng đường ⚠️ chuẩn đo khác nhau ("
+                        + ", ".join(f"{v.id}: {stds[v.id]}" for v in ordered if stds.get(v.id))
+                        + ")"
+                    )
+
+            criteria.append(criterion)
+
+        # --- Feature comparison: common vs exclusive ---
+        variant_feature_sets = {
+            v.id: {item.feature.code for item in v.features if item.available is True or item.value == "included"}
+            for v in ordered
+        }
+        common = set.intersection(*variant_feature_sets.values()) if variant_feature_sets else set()
+        criteria.append(CompareCriterion(
+            code="features_common", label="Tính năng chung", unit=None,
+            values={"common": sorted(common)},
+            differs=False,
+        ))
+        for variant in ordered:
+            exclusive = variant_feature_sets[variant.id] - common
+            if exclusive:
+                criteria.append(CompareCriterion(
+                    code=f"features_only_{variant.id}", label=f"Chỉ có ở {variant.name}", unit=None,
+                    values={variant.id: sorted(exclusive)},
+                    differs=True,
+                ))
+
         return CompareResponse(variants=[self._variant_summary(variant) for variant in ordered], criteria=criteria)
 
     def get_experience(self, identifier: str) -> ExperienceResponse:

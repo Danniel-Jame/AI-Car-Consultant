@@ -1,0 +1,18 @@
+{
+  "schema_version": "2.0",
+  "generated_at": "2026-09-26T15:30:00+07:00",
+  "notes": [
+    "3D models are NOT available. This registry tracks readiness.",
+    "Do NOT download random 3D models from third-party sources.",
+    "When authorized GLB files become available, update this registry."
+  ],
+  "vehicles": [
+    { "vehicle_id": "vf3", "viewer_type": "3d", "model_available": false, "glb_path": null, "license": null, "model_version": null, "parts_metadata_path": null, "fallback_viewer": "image_gallery" },
+    { "vehicle_id": "vf5", "viewer_type": "3d", "model_available": false, "glb_path": null, "license": null, "model_version": null, "parts_metadata_path": null, "fallback_viewer": "image_gallery" },
+    { "vehicle_id": "vf6", "viewer_type": "3d", "model_available": false, "glb_path": null, "license": null, "model_version": null, "parts_metadata_path": null, "fallback_viewer": "image_gallery" },
+    { "vehicle_id": "vf7", "viewer_type": "3d", "model_available": false, "glb_path": null, "license": null, "model_version": null, "parts_metadata_path": null, "fallback_viewer": "image_gallery" },
+    { "vehicle_id": "vf8", "viewer_type": "3d", "model_available": false, "glb_path": null, "license": null, "model_version": null, "parts_metadata_path": null, "fallback_viewer": "image_gallery" },
+    { "vehicle_id": "vf8_all_new", "viewer_type": "3d", "model_available": false, "glb_path": null, "license": null, "model_version": null, "parts_metadata_path": null, "fallback_viewer": "image_gallery" },
+    { "vehicle_id": "vf9", "viewer_type": "3d", "model_available": false, "glb_path": null, "license": null, "model_version": null, "parts_metadata_path": null, "fallback_viewer": "image_gallery" }
+  ]
+}

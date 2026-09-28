@@ -6,19 +6,23 @@ from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
+from src.api.auth_routes import router as auth_router
 from src.api.catalog_routes import public_router as public_catalog_router
 from src.api.catalog_routes import router as catalog_router
 from src.api.lead_routes import consultant_router, lead_router
+from src.api.part_routes import router as part_router
 from src.api.recommendation_routes import router as recommendation_router
 from src.api.routes import router
 from src.api.session_routes import router as session_router
-from src.config import get_settings
+from src.config import DEV_JWT_SECRET, get_settings
 from src.database import get_db
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     settings = get_settings()
+    if settings.app_env == "production" and (settings.jwt_secret_key == DEV_JWT_SECRET or len(settings.jwt_secret_key) < 32):
+        raise RuntimeError("Production requires a unique JWT_SECRET_KEY of at least 32 characters")
     print(f"Starting {settings.app_name} in {settings.app_env} mode")
     yield
     print("Shutting down...")
@@ -41,9 +45,11 @@ app.add_middleware(
 )
 
 app.include_router(router, prefix="/api/v1")
+app.include_router(auth_router, prefix="/api/v1")
 app.include_router(catalog_router, prefix="/api/v1")
 app.include_router(public_catalog_router, prefix="/api/v1")
 app.include_router(recommendation_router, prefix="/api/v1")
+app.include_router(part_router, prefix="/api/v1")
 app.include_router(session_router, prefix="/api/v1")
 app.include_router(lead_router, prefix="/api/v1")
 app.include_router(consultant_router, prefix="/api/v1")

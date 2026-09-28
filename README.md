@@ -12,6 +12,17 @@
 
 **VinFast AI Car Consultant** là ứng dụng tư vấn mua xe điện thông minh, sử dụng AI để hiểu nhu cầu khách hàng và gợi ý các dòng xe VinFast phù hợp nhất.
 
+Current milestone: backend, data and database. AR is deferred. See
+[backend scope and AWS deployment](docs/backend_scope_and_aws.md) for the
+data coverage, known gaps and production rollout order.
+Phase 4 auth, profile, agent states and tool behavior are documented in
+[Phase 4 agent core](docs/phase4_agent_core.md).
+
+P-088 runs as a FastAPI modular monolith backed by PostgreSQL. Redis is
+provisioned as optional cache infrastructure; the current business services do
+not use it as a source of truth. The LangGraph agent remains an in-process
+backend module because it does not yet have an independent runtime.
+
 ### ✨ Tính năng chính
 
 | Tính năng | Mô tả |
@@ -47,6 +58,30 @@ pip install -r requirements.txt
 # Chạy server
 uvicorn src.main:app --reload --port 8000
 ```
+
+#### Docker & Database Backend:
+
+```bash
+docker compose up --build -d
+python -m scripts.data_pipeline.run_pipeline --all
+```
+
+Open the API at <http://localhost:8000> and Swagger at
+<http://localhost:8000/docs>. Useful operations:
+
+```bash
+docker compose run --rm migrate
+docker compose exec backend python -m scripts.load_leads --file data/leads_seed.json
+python -m pytest -q
+python -m scripts.smoke_phase4
+docker compose logs -f backend
+docker compose down
+```
+
+`docker compose down` preserves the `postgres_data` volume. Do not use
+`docker compose down -v` in the normal workflow because it deletes the local
+database. See [deployment architecture](docs/deployment_architecture.md) for
+the local topology and future AWS mapping.
 
 ### 2. Frontend (React + Vite)
 

@@ -1,0 +1,14 @@
+{
+  "source_id": "src_vf7_faq_2026",
+  "url": "https://vinfastauto.com/vn_vi/cau-hoi-thuong-gap/cau-hoi-xe-o-to/san-pham/vf-7",
+  "retrieved_at": "2026-09-27",
+  "capture_type": "reviewed_official_web_extraction",
+  "sections": [
+    {"locator": "Xe VinFast VF 7 có kích thước tổng thể ra sao?", "facts_by_variant": {"vf7_eco": {"length_mm": 4545, "width_mm": 1890, "height_mm": 1635.75, "wheelbase_mm": 2840}, "vf7_plus": {"length_mm": 4545, "width_mm": 1890, "height_mm": 1635.75, "wheelbase_mm": 2840}, "vf7_plus_panoramic": {"length_mm": 4545, "width_mm": 1890, "height_mm": 1635.75, "wheelbase_mm": 2840}}},
+    {"locator": "Khả năng Vận hành của VinFast VF 7 như thế nào?", "facts_by_variant": {"vf7_eco": {"max_power_kw": 130, "max_torque_nm": 250}, "vf7_plus": {"max_torque_nm": 310}, "vf7_plus_panoramic": {"max_torque_nm": 310}}},
+    {"locator": "Quãng đường di chuyển 1 lần sạc của VinFast VF 7 là bao nhiêu?", "measurement_standard": "NEDC", "facts_by_variant": {"vf7_eco": {"range_km": 498}, "vf7_plus": {"range_km": 504}, "vf7_plus_panoramic": {"range_km": 504}}},
+    {"locator": "Hệ thống Phanh tái sinh trên VinFast VF 7 có lợi ích ra sao?", "features_by_variant": {"vf7_eco": {"regenerative_braking_3_levels": true}, "vf7_plus": {"regenerative_braking_3_levels": true}, "vf7_plus_panoramic": {"regenerative_braking_3_levels": true}}},
+    {"locator": "Công suất sạc Pin tối đa trên VinFast VF 7 là bao nhiêu?", "facts_by_variant": {"vf7_eco": {"ac_max_kw": 7.2, "dc_max_kw": 110}, "vf7_plus": {"ac_max_kw": 7.2, "dc_max_kw": 110}, "vf7_plus_panoramic": {"ac_max_kw": 7.2, "dc_max_kw": 110}}},
+    {"locator": "Thời gian nạp pin nhanh nhất (phút) từ 10% đến 70% của VF 7 là bao nhiêu?", "facts_by_variant": {"vf7_eco": {"fast_charge_10_70_min": 25}, "vf7_plus": {"fast_charge_10_70_min": 31}, "vf7_plus_panoramic": {"fast_charge_10_70_min": 31}}}
+  ]
+}

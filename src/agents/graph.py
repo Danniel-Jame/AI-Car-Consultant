@@ -9,6 +9,8 @@ This module builds the complete state graph with all nodes:
 - respond: Generate final response
 """
 
+import re
+import unicodedata
 from typing import Literal
 
 from langgraph.graph import END, StateGraph
@@ -22,15 +24,17 @@ def route_after_intent(state: AgentState) -> Literal["extractor", "respond"]:
     intent = state.get("intent", "factual_qa")
 
     # For intents that don't need profile extraction
-    if intent in ["factual_qa", "compare", "consultant_handoff"]:
+    if state.get("guardrail_blocked") or intent in ["factual_qa", "compare", "consultant_handoff", "tco", "lead", "test_drive"]:
         return "respond"
 
     # For intents that need extraction
     return "extractor"
 
 
-def route_after_extractor(state: AgentState) -> Literal["questioner", "recommend"]:
+def route_after_extractor(state: AgentState) -> Literal["questioner", "retrieval", "confirmation"]:
     """Route after profile extraction."""
+    if (state.get("metadata") or {}).get("source") == "correction_extraction":
+        return "confirmation"
     # Check if we have extracted profile info
     extracted = state.get("extracted_profile")
     current = state.get("current_profile")
@@ -55,8 +59,10 @@ def route_after_extractor(state: AgentState) -> Literal["questioner", "recommend
     )
     has_seats = (
         extracted_dict.get("seat_count")
+        or extracted_dict.get("family_size")
         or extracted_dict.get("passenger_count")
         or current_dict.get("seat_count")
+        or current_dict.get("family_size")
         or current_dict.get("passenger_count")
     )
 
@@ -64,10 +70,10 @@ def route_after_extractor(state: AgentState) -> Literal["questioner", "recommend
     if not has_budget or not has_seats:
         return "questioner"
 
-    return "recommend"
+    return "retrieval"
 
 
-def route_after_questioner(state: AgentState) -> Literal["respond", "recommend"]:
+def route_after_questioner(state: AgentState) -> Literal["respond", "retrieval"]:
     """Route after questioning."""
     needs_clarification = state.get("needs_clarification", False)
 
@@ -76,7 +82,7 @@ def route_after_questioner(state: AgentState) -> Literal["respond", "recommend"]
         return "respond"
 
     # Proceed to recommendation with what we have
-    return "recommend"
+    return "retrieval"
 
 
 def should_continue_recommend(state: AgentState) -> Literal["respond", END]:
@@ -111,15 +117,64 @@ def build_graph() -> StateGraph:
     from src.agents.nodes.recommend_node import recommend_node as _recommend_node
     from src.agents.nodes.respond_node import respond_node as _respond_node
 
+    async def classify(state):
+        query = "".join(c for c in unicodedata.normalize("NFD", state.get("query", "").lower())
+                        if unicodedata.category(c) != "Mn").replace("đ", "d")
+        if "lai thu" in query or "test drive" in query:
+            return {"intent": "test_drive", "current_state": "TEST_DRIVE"}
+        if "tco" in query or "chi phi so huu" in query or "chi phi van hanh" in query:
+            return {"intent": "tco", "current_state": "TCO"}
+        if "de lai so" in query or "tao lead" in query:
+            return {"intent": "lead", "current_state": "LEAD"}
+        if "so sanh" in query or re.search(r"\bvs\b", query):
+            return {"intent": "compare", "current_state": "COMPARE"}
+        if re.search(r"\bvf\s*\d+\b", query) and any(
+            term in query for term in ("bao nhieu", "thong so", "pin", "sac", "quang duong", "tam hoat dong", "kwh")
+        ):
+            return {"intent": "factual_qa", "current_state": "RETRIEVAL"}
+        if "tu van vien" in query or "gap nhan vien" in query:
+            return {"intent": "consultant_handoff", "current_state": "LEAD"}
+        result = await _intent_node(state)
+        result["current_state"] = "COMPARE" if result.get("intent") == "compare" else "NEED_DISCOVERY"
+        return result
+
+    async def extract(state):
+        result = await _extractor_node(state)
+        result["current_state"] = "NEED_DISCOVERY"
+        return result
+
+    async def question(state):
+        result = await _questioner_node(state)
+        result["current_state"] = "NEED_DISCOVERY" if result.get("needs_clarification") else "NEED_CONFIRMATION"
+        return result
+
+    async def recommend(state):
+        result = await _recommend_node(state)
+        result["current_state"] = "RECOMMENDATION"
+        return result
+
+    async def respond(state):
+        result = await _respond_node(state)
+        if state.get("recommendations") or state.get("conflicts"):
+            result["current_state"] = "EXPLANATION"
+        elif state.get("intent") == "factual_qa":
+            result["current_state"] = "RETRIEVAL"
+        return result
+
     graph = StateGraph(AgentState)
 
     # === Add all nodes (using fresh references) ===
     graph.add_node("guardrails", guardrails_node)
-    graph.add_node("intent", _intent_node)
-    graph.add_node("extractor", _extractor_node)
-    graph.add_node("questioner", _questioner_node)
-    graph.add_node("recommend", _recommend_node)
-    graph.add_node("respond", _respond_node)
+    graph.add_node("intent", classify)
+    graph.add_node("extractor", extract)
+    graph.add_node("questioner", question)
+    graph.add_node("confirmation", lambda state: {
+        "current_state": "NEED_CONFIRMATION", "needs_clarification": True,
+        "response": "Mình đã ghi nhận thay đổi. Bạn xác nhận cập nhật nhu cầu này chứ?",
+    })
+    graph.add_node("retrieval", lambda state: {"current_state": "RETRIEVAL"})
+    graph.add_node("recommend", recommend)
+    graph.add_node("respond", respond)
 
     # === Set entry point ===
     graph.set_entry_point("guardrails")
@@ -127,7 +182,7 @@ def build_graph() -> StateGraph:
     # === Add edges ===
 
     # Guardrails -> intent (always)
-    graph.add_edge("guardrails", "intent")
+    graph.add_conditional_edges("guardrails", lambda state: "respond" if state.get("guardrail_blocked") else "intent")
 
     # Intent routing
     graph.add_conditional_edges(
@@ -145,7 +200,8 @@ def build_graph() -> StateGraph:
         route_after_extractor,
         {
             "questioner": "questioner",
-            "recommend": "recommend",
+            "retrieval": "retrieval",
+            "confirmation": "confirmation",
         }
     )
 
@@ -155,15 +211,21 @@ def build_graph() -> StateGraph:
         route_after_questioner,
         {
             "respond": "respond",
-            "recommend": "recommend",
+            "retrieval": "retrieval",
         }
     )
+
+    graph.add_edge("retrieval", "recommend")
+    graph.add_edge("confirmation", END)
 
     # Recommend -> respond
     graph.add_edge("recommend", "respond")
 
     # Respond -> END
-    graph.add_edge("respond", END)
+    graph.add_conditional_edges("respond", lambda state: "next_action" if state.get("recommendations") else "end",
+                                {"next_action": "next_action", "end": END})
+    graph.add_node("next_action", lambda state: {"current_state": "NEXT_ACTION"})
+    graph.add_edge("next_action", END)
 
     return graph.compile()
 
@@ -179,7 +241,7 @@ async def guardrails_node(state: AgentState) -> dict:
     """
     query = state.get("query", "")
     if not query:
-        return {"guardrail_blocked": False}
+        return {"guardrail_blocked": False, "current_state": "START"}
 
     is_safe, rejection_message = check_guardrails(query)
 
@@ -187,9 +249,10 @@ async def guardrails_node(state: AgentState) -> dict:
         return {
             "guardrail_blocked": True,
             "response": rejection_message or "Yêu cầu không được chấp nhận.",
+            "current_state": "START",
         }
 
-    return {"guardrail_blocked": False}
+    return {"guardrail_blocked": False, "current_state": "START"}
 
 
 # === Singleton agent instance ===

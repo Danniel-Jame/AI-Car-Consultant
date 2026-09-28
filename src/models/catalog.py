@@ -33,6 +33,7 @@ class Vehicle(TimestampMixin, Base):
     slug: Mapped[str] = mapped_column(String(100), unique=True, index=True)
     name: Mapped[str] = mapped_column(String(120))
     brand: Mapped[str] = mapped_column(String(120), default="Xe X")
+    generation: Mapped[str | None] = mapped_column(String(80))
     market: Mapped[str] = mapped_column(String(8), default="VN", index=True)
     description: Mapped[str | None] = mapped_column(Text)
     active: Mapped[bool] = mapped_column(Boolean, default=True, index=True)
@@ -43,7 +44,7 @@ class Vehicle(TimestampMixin, Base):
 
 
 class VehicleVariant(TimestampMixin, Base):
-    __tablename__ = "vehicle_variants"
+    __tablename__ = "variants"
     __table_args__ = (UniqueConstraint("vehicle_id", "slug", name="uq_variant_vehicle_slug"),)
 
     id: Mapped[str] = mapped_column(String(64), primary_key=True)
@@ -78,9 +79,13 @@ class Feature(Base):
 class VariantFeature(Base):
     __tablename__ = "variant_features"
 
-    variant_id: Mapped[str] = mapped_column(ForeignKey("vehicle_variants.id", ondelete="CASCADE"), primary_key=True)
+    variant_id: Mapped[str] = mapped_column(ForeignKey("variants.id", ondelete="CASCADE"), primary_key=True)
     feature_id: Mapped[str] = mapped_column(ForeignKey("features.id", ondelete="CASCADE"), primary_key=True)
     value: Mapped[str | None] = mapped_column(String(160))
+    available: Mapped[bool | None] = mapped_column(Boolean)
+    source_id: Mapped[str | None] = mapped_column(ForeignKey("sources.id", name="fk_variant_features_source"))
+    verification_status: Mapped[str] = mapped_column(String(30), default="MISSING")
+    source_locator: Mapped[dict | None] = mapped_column(JSON)
 
     variant: Mapped[VehicleVariant] = relationship(back_populates="features")
     feature: Mapped[Feature] = relationship(back_populates="variants")
@@ -99,13 +104,13 @@ class Source(Base):
 
 
 class CatalogFact(Base):
-    __tablename__ = "catalog_facts"
+    __tablename__ = "facts"
     __table_args__ = (
         UniqueConstraint("vehicle_variant_id", "attribute", "source_id", "effective_from", name="uq_fact_version"),
     )
 
     id: Mapped[str] = mapped_column(String(80), primary_key=True)
-    vehicle_variant_id: Mapped[str] = mapped_column(ForeignKey("vehicle_variants.id", ondelete="CASCADE"), index=True)
+    vehicle_variant_id: Mapped[str] = mapped_column(ForeignKey("variants.id", ondelete="CASCADE"), index=True)
     attribute: Mapped[str] = mapped_column(String(120), index=True)
     value_text: Mapped[str | None] = mapped_column(Text)
     value_numeric: Mapped[float | None] = mapped_column(Numeric(18, 4))
@@ -116,6 +121,7 @@ class CatalogFact(Base):
     effective_to: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), index=True)
     last_verified_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     verification_status: Mapped[str] = mapped_column(String(30), default="verified", index=True)
+    measurement_standard: Mapped[str | None] = mapped_column(String(20))
 
     variant: Mapped[VehicleVariant] = relationship(back_populates="facts")
     source: Mapped[Source] = relationship(back_populates="facts")
@@ -125,7 +131,7 @@ class VehicleAsset(Base):
     __tablename__ = "vehicle_assets"
 
     id: Mapped[str] = mapped_column(String(80), primary_key=True)
-    vehicle_variant_id: Mapped[str] = mapped_column(ForeignKey("vehicle_variants.id", ondelete="CASCADE"), index=True)
+    vehicle_variant_id: Mapped[str] = mapped_column(ForeignKey("variants.id", ondelete="CASCADE"), index=True)
     asset_type: Mapped[str] = mapped_column(String(30), index=True)
     url: Mapped[str] = mapped_column(String(1000))
     format: Mapped[str] = mapped_column(String(20))

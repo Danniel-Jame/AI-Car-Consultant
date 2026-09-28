@@ -1,43 +1,32 @@
-"""Agent state schema cho LangGraph - mở rộng để hỗ trợ recommendation flow."""
+"""The data passed between the consultation graph's nodes."""
 
-from __future__ import annotations
+from typing import Any, Literal, TypedDict
 
-from typing import TypedDict
+from src.models.recommendation_schemas import CustomerProfile, RecommendationCandidate, RecommendationConflict
 
-from src.models.recommendation_schemas import (
-    CustomerProfile,
-    RecommendationCandidate,
-    RecommendationConflict,
-    UsageType,
-)
-
-
-class IntentType(TypedDict):
-    """Enum values for user intent classification."""
-    PROFILE_UPDATE: str
-    RECOMMENDATION: str
-    COMPARE: str
-    FACTUAL_QA: str
-    CONSULTANT_HANDOFF: str
-
+AgentStage = Literal[
+    "START", "NEED_DISCOVERY", "NEED_CONFIRMATION", "RETRIEVAL",
+    "RECOMMENDATION", "EXPLANATION", "COMPARE", "TCO", "NEXT_ACTION",
+    "LEAD", "TEST_DRIVE",
+]
 
 class ExtractedProfile(TypedDict, total=False):
-    """Profile được bóc tách từ câu hỏi hiện tại của user."""
     budget_max_vnd: int | None
+    family_size: int | None
     seat_count: int | None
-    usage: UsageType | None
+    usage: str | None
     usage_modes: list[str]
     daily_distance_km: float | None
+    charging_availability: str | None
+    priorities: list[str]
     required_features: list[str]
-
+    range_min_km: float | None
 
 class Constraints(TypedDict, total=False):
-    """Hard constraints cho recommendation."""
-    budget_max_vnd: int | None
-    seats_min: int | None
-    range_min_km: float | None
+    budget_max_vnd: int
+    seats_min: int
+    range_min_km: float
     required_features: list[str]
-
 
 class AgentState(TypedDict, total=False):
     """State schema cho LangGraph agent.
@@ -49,12 +38,16 @@ class AgentState(TypedDict, total=False):
     # === Input fields ===
     query: str  # Câu chat hiện tại của user
     history: list[dict] | None  # Lịch sử hội thoại trước đó
-    current_profile: CustomerProfile | None  # Profile từ UI
+    session_id: str  # ID phiên trò chuyện
+    current_profile: CustomerProfile | dict | None  # Profile từ UI hoặc DB
+    ui_context: dict[str, Any]  # Ngữ cảnh UI (xe đang xem, page, etc.)
 
     # === Processing fields ===
-    intent: str | None  # Phân loại ý định: profile_update, recommendation, compare, factual_qa, consultant_handoff
+    intent: str  # Phân loại ý định
+    current_state: AgentStage  # Trạng thái trong state machine
+    missing_fields: list[str]  # Các trường còn thiếu
     extracted_profile: ExtractedProfile | None  # Thông tin vừa bóc tách từ lượt này
-    customer_profile: CustomerProfile | None  # Profile tích lũy (sau khi merge extracted + current)
+    customer_profile: CustomerProfile | dict | None  # Profile tích lũy
     constraints: Constraints | None  # Ràng buộc cứng
 
     # === Recommendation fields ===
@@ -68,5 +61,6 @@ class AgentState(TypedDict, total=False):
 
     # === System fields ===
     error: str | None
-    metadata: dict | None
-    guardrail_blocked: bool | None  # True nếu bị guardrails chặn
+    guardrail_blocked: bool
+    metadata: dict[str, Any]
+    db_session: Any

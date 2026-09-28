@@ -1,0 +1,117 @@
+{
+  "schema_version": "1.0",
+  "status": "PARTIAL",
+  "summary": {
+    "vehicles": 7,
+    "variants": 13,
+    "facts": 154,
+    "verified_facts": 150,
+    "prices": 13,
+    "verified_prices": 13,
+    "features": 41,
+    "colors": 21,
+    "reviewed_text_extracts": 17,
+    "archived_original_documents": 14,
+    "images": 7
+  },
+  "vehicle_coverage": [
+    {
+      "vehicle_id": "vf3",
+      "variant_count": 2,
+      "fact_count": 24,
+      "verified_fact_count": 24,
+      "verified_fact_ratio": 1.0,
+      "raw_source_count": 3,
+      "unverified_price_count": 0,
+      "verified_feature_count": 2,
+      "verified_color_count": 0
+    },
+    {
+      "vehicle_id": "vf5",
+      "variant_count": 1,
+      "fact_count": 13,
+      "verified_fact_count": 13,
+      "verified_fact_ratio": 1.0,
+      "raw_source_count": 4,
+      "unverified_price_count": 0,
+      "verified_feature_count": 1,
+      "verified_color_count": 0
+    },
+    {
+      "vehicle_id": "vf6",
+      "variant_count": 2,
+      "fact_count": 28,
+      "verified_fact_count": 26,
+      "verified_fact_ratio": 0.929,
+      "raw_source_count": 5,
+      "unverified_price_count": 0,
+      "verified_feature_count": 6,
+      "verified_color_count": 0
+    },
+    {
+      "vehicle_id": "vf7",
+      "variant_count": 3,
+      "fact_count": 34,
+      "verified_fact_count": 34,
+      "verified_fact_ratio": 1.0,
+      "raw_source_count": 4,
+      "unverified_price_count": 0,
+      "verified_feature_count": 3,
+      "verified_color_count": 0
+    },
+    {
+      "vehicle_id": "vf8",
+      "variant_count": 2,
+      "fact_count": 18,
+      "verified_fact_count": 18,
+      "verified_fact_ratio": 1.0,
+      "raw_source_count": 2,
+      "unverified_price_count": 0,
+      "verified_feature_count": 0,
+      "verified_color_count": 0
+    },
+    {
+      "vehicle_id": "vf8_all_new",
+      "variant_count": 1,
+      "fact_count": 13,
+      "verified_fact_count": 11,
+      "verified_fact_ratio": 0.846,
+      "raw_source_count": 3,
+      "unverified_price_count": 0,
+      "verified_feature_count": 1,
+      "verified_color_count": 12
+    },
+    {
+      "vehicle_id": "vf9",
+      "variant_count": 2,
+      "fact_count": 24,
+      "verified_fact_count": 24,
+      "verified_fact_ratio": 1.0,
+      "raw_source_count": 3,
+      "unverified_price_count": 0,
+      "verified_feature_count": 1,
+      "verified_color_count": 0
+    }
+  ],
+  "errors": [],
+  "gaps": [
+    "No verified variant feature availability: vf8",
+    "Official September 2026 policy also lists VF 2 and VF MPV 7, outside the 7-model catalog scope",
+    "Original source download failed: https://shop.vinfastauto.com/on/demandware.static/-/Sites-app_vinfast_vn-Library/default/dw8e23886a/Document/VF7_Brochure_25.10.pdf",
+    "Original source download failed: https://shop.vinfastauto.com/on/demandware.static/-/Sites-app_vinfast_vn-Library/default/dwb2a4c157/Document/VF6_Brochure_T072025.pdf",
+    "Registration policy lacks archived source",
+    "Unverified color: vf6_brahminy_white",
+    "Unverified color: vf6_crimson_red",
+    "Unverified color: vf6_deep_ocean",
+    "Unverified color: vf6_interior_black",
+    "Unverified color: vf6_interior_brown",
+    "Unverified color: vf6_neptune_grey",
+    "Unverified color: vf6_vinfast_blue",
+    "Unverified color: vf8an_interior_black",
+    "Unverified color: vf8an_interior_brown",
+    "Unverified specification: vf6_eco/curb_weight_kg",
+    "Unverified specification: vf6_plus/curb_weight_kg",
+    "Unverified specification: vf8_all_new_base/curb_weight_kg",
+    "Unverified specification: vf8_all_new_base/fast_charge_10_70_min"
+  ]
+}

@@ -5,6 +5,7 @@ from langchain_core.messages import HumanMessage, SystemMessage
 from src.agents.knowledge import VINFAST_KNOWLEDGE_SUMMARY
 from src.agents.llm import extract_llm_text, get_llm
 from src.agents.state import AgentState
+from src.services.grounded_answers import answer as grounded_answer
 
 SENIOR_CONSULTANT_PERSONA = f"""Bạn là Chuyên viên tư vấn ô tô điện cao cấp của VinFast (VinFast Senior Car Consultant).
 Bạn đại diện cho thương hiệu xe điện thông minh hàng đầu Việt Nam thuộc tập đoàn Vingroup.
@@ -259,7 +260,43 @@ async def respond_node(state: AgentState) -> dict:
     if intent == "factual_qa":
         return await _handle_factual_qa(state)
 
-    # 6. Handle consultant handoff (Kết nối tư vấn viên, lái thử)
+    # 6. Handle TCO calculation
+    if intent == "tco":
+        from src.agents.tools.business_tools import calculate_tco
+        context = state.get("ui_context") or {}
+        profile = state.get("current_profile")
+        distance = profile.daily_distance_km if profile and hasattr(profile, "daily_distance_km") else None
+        variant_id = context.get("variant_id")
+        electricity_price = context.get("electricity_price_vnd")
+        if not variant_id or not distance or not electricity_price:
+            return {"response": "Để ước tính chi phí sạc, vui lòng cho biết phiên bản xe, quãng đường đi mỗi ngày và giá điện dự kiến."}
+        result = calculate_tco.invoke({"variant_id": variant_id, "daily_distance_km": distance,
+            "electricity_price_vnd": electricity_price,
+            "assumed_kwh_per_100km": context.get("assumed_kwh_per_100km"),
+            "ownership_years": context.get("ownership_years", 5),
+            "annual_insurance_vnd": context.get("annual_insurance_vnd"),
+            "annual_maintenance_vnd": context.get("annual_maintenance_vnd"),
+            "resale_value_vnd": context.get("resale_value_vnd")})
+        if "error" in result:
+            return {"response": f"Chưa thể tính chi phí: {result['error']}."}
+        if result.get("total_ownership_cost_vnd") is not None:
+            return {"response": (f"TCO ước tính cho {variant_id} trong {result['ownership_years']} năm: "
+                    f"{result['total_ownership_cost_vnd']:,} VND, trung bình {result['average_monthly_tco_vnd']:,} VND/tháng. "
+                    f"Mức tiêu thụ: {result['consumption_kwh_per_100km']:g} kWh/100 km "
+                    f"(nguồn: {result['consumption_source']}).")}
+        return {"response": (f"Chi phí sạc ước tính cho {variant_id}: {result['monthly_charging_cost_vnd']:,} VND/tháng "
+                f"với {result['monthly_distance_km']:g} km/tháng, mức tiêu thụ {result['consumption_kwh_per_100km']:g} kWh/100 km "
+                f"(nguồn: {result['consumption_source']}). Đây là chi phí sạc, chưa gồm bảo hiểm, bảo dưỡng và khấu hao.")}
+
+    # 7. Handle test-drive request
+    if intent == "test_drive":
+        return {"response": "Nếu bạn muốn đăng ký lái thử, vui lòng cung cấp tên, số điện thoại, phiên bản xe và ngày mong muốn để gửi yêu cầu."}
+
+    # 8. Handle lead creation
+    if intent == "lead":
+        return {"response": "Nếu bạn đồng ý để tư vấn viên liên hệ, vui lòng cung cấp tên, số điện thoại và xe quan tâm để tạo yêu cầu."}
+
+    # 9. Handle consultant handoff (Kết nối tư vấn viên, lái thử)
     if intent == "consultant_handoff":
         return await _handle_consultant_handoff(state)
 
@@ -276,7 +313,17 @@ async def respond_node(state: AgentState) -> dict:
 
 async def _handle_compare(state: AgentState) -> dict:
     """So sánh xe chi tiết, chuyên sâu, hỗ trợ linh hoạt toàn bộ dải xe VinFast."""
-    query = (state.get("query") or "").lower()
+    raw_query = state.get("query") or ""
+
+    # First check catalog-grounded answer
+    try:
+        grounded = grounded_answer(raw_query, compare=True, db=state.get("db_session"))
+        if grounded and not grounded.startswith("Hãy nêu đúng hai phiên bản") and not grounded.startswith("Tôi chưa xác định"):
+            return {"response": grounded}
+    except Exception:
+        pass
+
+    query = raw_query.lower()
     history = state.get("history")
 
     # Detect all VinFast models mentioned in query
@@ -352,8 +399,17 @@ Nhiệm vụ của bạn:
 
 async def _handle_factual_qa(state: AgentState) -> dict:
     """Trả lời câu hỏi kỹ thuật, trạm sạc, chi phí, chính sách chuẩn xác."""
-    query = state.get("query", "").lower()
+    raw_query = state.get("query", "")
+    query = raw_query.lower()
     history = state.get("history")
+
+    # 1. First check catalog-grounded answers (specs, battery capacity, warranty, etc.)
+    try:
+        grounded = grounded_answer(raw_query, db=state.get("db_session"))
+        if grounded and not grounded.startswith("Tôi chưa xác định") and not grounded.startswith("Tôi chưa có trường") and not grounded.startswith("Có nhiều phiên bản"):
+            return {"response": grounded}
+    except Exception:
+        pass
 
     # Fast Instant Expert Answers for common factual questions (0.001s response)
     if any(k in query for k in ["trạm sạc", "tram sac", "v-green", "vgreen", "sạc ở đâu", "sac o dau"]):
@@ -423,10 +479,10 @@ async def _handle_recommendation(state: AgentState) -> dict:
     """Tư vấn xe dựa trên kết quả gợi ý thuật toán kết hợp giải thích chuyên gia."""
     recommendations = state.get("recommendations", [])
     conflicts = state.get("conflicts", [])
+    # Convert to dict if Pydantic models
     extracted_profile = state.get("extracted_profile")
     query = state.get("query", "")
     history = state.get("history")
-
     rec_list = []
     for r in recommendations:
         if hasattr(r, "model_dump"):
@@ -482,17 +538,41 @@ Nhiệm vụ của bạn:
         return {"response": extract_llm_text(response.content)}
 
     except Exception:
-        first_rec = rec_list[0] if rec_list else None
-        rec_name = first_rec.get("vehicle_id", "VinFast") if first_rec else "VinFast"
+        return _build_simple_response(rec_list, conf_list)
+
+
+def _build_simple_response(candidates: list[dict], conflicts: list[dict]) -> dict:
+    """Build simple response without LLM."""
+    if conflicts and not candidates:
+        conflict_msgs = [c.get("message", "Không có xe phù hợp") for c in conflicts]
         return {
             "response": (
-                f"Dạ thưa anh/chị, căn cứ theo nhu cầu của mình, mẫu xe {rec_name} "
-                "là lựa chọn rất tối ưu về cả ngân sách, không gian ngồi và chi phí vận hành. "
-                "Xe được trang bị hệ thống an toàn hiện đại, trợ lý ảo tiếng Việt Vivi và bảo hành chính hãng tới 7-10 năm. "
-                "Anh/chị có thể bấm 'Xem chi tiết' hoặc cho em biết thêm để em tư vấn kỹ hơn nhé ạ!"
+                "Rất tiếc, hiện tại chưa có mẫu xe nào thỏa mãn toàn bộ yêu cầu của anh/chị: "
+                + "; ".join(conflict_msgs)
+                + ". Anh/chị có thể cân nhắc điều chỉnh ngân sách hoặc số chỗ để em hỗ trợ thêm nhé ạ!"
             )
         }
 
+    if not candidates:
+        return {
+            "response": "Cảm ơn bạn! Để tư vấn xe phù hợp, bạn có thể cho biết ngân sách và số người thường đi cùng không?"
+        }
+
+    lines = ["Dựa trên nhu cầu của bạn, tôi gợi ý các dòng xe sau:"]
+
+    for i, c in enumerate(candidates[:3], 1):
+        price = _format_price(c.get("price_vnd", 0))
+        vehicle_id = c.get("vehicle_id", "N/A")
+        lines.append(f"{i}. **{vehicle_id}** - {price}")
+        lines.append(f"   Phiên bản {c.get('variant_id')}; {c.get('seat_count')} chỗ; tầm hoạt động catalog: {_format_range(c.get('range_km'))}.")
+        if c.get("match_reasons"):
+            lines.append(f"   Phù hợp: {'; '.join(c['match_reasons'][:2])}")
+        if c.get("trade_offs"):
+            lines.append(f"   Lưu ý: {'; '.join(c['trade_offs'][:2])}")
+
+    lines.append("")
+    lines.append("Bạn muốn tìm hiểu thêm về dòng xe nào không?")
+    return {"response": "\n".join(lines)}
 
 async def _handle_consultant_handoff(state: AgentState) -> dict:
     """Xử lý yêu cầu kết nối tư vấn viên / đăng ký lái thử."""

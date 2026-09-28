@@ -1,0 +1,216 @@
+vinfast:
+  market: VN
+  locale: vi_VN
+  discovered_at: "2026-09-26T15:30:00+07:00"
+  discovery_notes:
+    - "VinFast websites (vinfastauto.com, shop.vinfastauto.com) return HTTP 403 for direct programmatic access."
+    - "Sources validated via web search engine results referencing official pages."
+    - "Brochure PDFs hosted on shop.vinfastauto.com static CDN may be accessible."
+    - "All URLs should be re-validated before each pipeline run."
+
+  general_sources:
+    - source_id: src_vinfast_catalog
+      source_type: official_catalog_home
+      url: "https://vinfastauto.com/vn_vi"
+      title: "VinFast - Website chính thức tại Việt Nam"
+      status: CURRENT
+      http_status: 403
+      notes: "Main catalog. Blocked for programmatic access."
+
+    - source_id: src_vinfast_compare
+      source_type: official_comparison_tool
+      url: "https://vinfastauto.com/vn_vi/so-sanh-xe"
+      title: "So sánh xe VinFast"
+      status: CURRENT
+      http_status: null
+      notes: "Official vehicle comparison tool."
+
+    - source_id: src_vinfast_warranty_general
+      source_type: official_warranty
+      url: "https://vinfastauto.com/vn_vi/chinh-sach-bao-hanh"
+      title: "Chính sách bảo hành VinFast"
+      status: CURRENT
+      notes: "General warranty policy page."
+
+    - source_id: src_vinfast_charging_policy
+      source_type: official_charging
+      url: "https://vinfastauto.com/vn_vi/chinh-sach-sac"
+      title: "Chính sách sạc V-Green"
+      status: CURRENT
+      notes: "V-Green charging policy details."
+
+  vehicles:
+    vf3:
+      product_pages:
+        - source_id: src_vf3_product
+          url: "https://vinfastauto.com/vn_vi/vinfast-vf-3"
+          source_type: official_product_page
+          status: CURRENT
+          http_status: 403
+        - source_id: src_vf3_shop
+          url: "https://shop.vinfastauto.com/vn_vi/dat-coc-xe-dien-vf3.html"
+          source_type: official_shop_page
+          status: CURRENT
+          http_status: 403
+
+      specification_pages: []
+      brochures: []
+      faq_pages: []
+      manuals: []
+      pricing_documents: []
+      warranty_pages: []
+      charging_pages: []
+      feature_pages: []
+      configuration_pages: []
+      image_pages: []
+
+    vf5:
+      product_pages:
+        - source_id: src_vf5_product
+          url: "https://shop.vinfastauto.com/vn_vi/dat-coc-xe-dien-vf5.html"
+          source_type: official_product_page
+          status: CURRENT
+          http_status: 403
+        - source_id: src_vf5_product_page
+          url: "https://vinfastauto.com/vn_vi/dat-coc-xe-o-to-dien-vinfast-vf-5-plus"
+          source_type: official_product_page
+          status: CURRENT
+          http_status: 403
+
+      specification_pages: []
+      brochures: []
+      faq_pages: []
+      manuals: []
+      pricing_documents: []
+      warranty_pages: []
+      charging_pages: []
+      feature_pages: []
+      configuration_pages: []
+      image_pages: []
+
+    vf6:
+      product_pages:
+        - source_id: src_vf6_product
+          url: "https://shop.vinfastauto.com/vn_en/dat-coc-xe-dien-vf6.html"
+          source_type: official_product_page
+          status: CURRENT
+          http_status: 403
+        - source_id: src_vf6_product_vi
+          url: "https://vinfastauto.com/vn_vi/vinfast-vf-6"
+          source_type: official_product_page
+          status: CURRENT
+          http_status: 403
+
+      specification_pages: []
+
+      brochures: []
+
+      faq_pages:
+        - source_id: src_vf6_faq
+          url: "https://vinfastauto.com/vn_vi/cau-hoi-thuong-gap/cau-hoi-xe-o-to/san-pham/vf-6"
+          source_type: official_faq
+          status: CURRENT
+          http_status: 403
+
+      manuals: []
+      pricing_documents: []
+      warranty_pages: []
+      charging_pages: []
+      feature_pages: []
+      configuration_pages: []
+      image_pages: []
+
+    vf7:
+      product_pages:
+        - source_id: src_vf7_product
+          url: "https://shop.vinfastauto.com/vn_en/dat-coc-xe-dien-vf7.html"
+          source_type: official_product_page
+          status: CURRENT
+          http_status: 403
+        - source_id: src_vf7_product_vi
+          url: "https://vinfastauto.com/vn_vi/vinfast-vf-7"
+          source_type: official_product_page
+          status: CURRENT
+          http_status: 403
+
+      specification_pages: []
+      brochures: []
+      faq_pages: []
+      manuals: []
+      pricing_documents: []
+      warranty_pages: []
+      charging_pages: []
+      feature_pages: []
+      configuration_pages: []
+      image_pages: []
+
+    vf8:
+      product_pages:
+        - source_id: src_vf8_product
+          url: "https://shop.vinfastauto.com/vn_vi/dat-coc-xe-vf8.html"
+          source_type: official_product_page
+          status: CURRENT
+          http_status: 403
+
+      specification_pages: []
+
+      brochures:
+        - source_id: src_vf8_brochure_2025
+          url: "https://shop.vinfastauto.com/on/demandware.static/-/Sites-app_vinfast_vn-Library/default/dw4642b15e/Document/VF8_Brochure_T04.pdf"
+          source_type: official_brochure
+          status: CURRENT
+          scope_note: "VF 8 2025 brochure. Do not mix with VF 8 All New 2026."
+
+      faq_pages: []
+      manuals: []
+      pricing_documents: []
+      warranty_pages: []
+      charging_pages: []
+      feature_pages: []
+      configuration_pages: []
+      image_pages: []
+
+    vf8_all_new:
+      product_pages:
+        - source_id: src_vf8_allnew_2026
+          url: "https://vinfastauto.com/vn_vi/dat-coc-xe-vf8-the-all-new-2026"
+          source_type: official_product_page
+          status: CURRENT
+          http_status: 403
+
+      specification_pages: []
+      brochures: []
+      faq_pages: []
+      manuals: []
+      pricing_documents: []
+      warranty_pages: []
+      charging_pages: []
+      feature_pages: []
+      configuration_pages: []
+      image_pages: []
+
+    vf9:
+      product_pages:
+        - source_id: src_vf9_product
+          url: "https://shop.vinfastauto.com/vn_vi/dat-coc-xe-vf9.html"
+          source_type: official_product_page
+          status: CURRENT
+          http_status: 403
+
+      specification_pages: []
+
+      brochures:
+        - source_id: src_vf9_brochure_2025
+          url: "https://shop.vinfastauto.com/on/demandware.static/-/Sites-app_vinfast_vn-Library/default/dwd7a5ae21/raisinghands/documents/VF9_Brochure_VN.pdf"
+          source_type: official_brochure
+          status: CURRENT
+          scope_note: "VF 9 with CATL battery (123 kWh)."
+
+      faq_pages: []
+      manuals: []
+      pricing_documents: []
+      warranty_pages: []
+      charging_pages: []
+      feature_pages: []
+      configuration_pages: []
+      image_pages: []

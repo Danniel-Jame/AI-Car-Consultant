@@ -1,6 +1,7 @@
 """Intent classification node - phân loại ý định của user với sự thấu hiểu ngữ cảnh."""
 
 import json
+import re
 
 from langchain_core.messages import HumanMessage, SystemMessage
 
@@ -45,7 +46,7 @@ async def intent_node(state: AgentState) -> dict:
 
     # Fast rule check for clear compare signals
     q_lower = query.lower()
-    if any(k in q_lower for k in ["so sánh", "so sanh", "vs", "khác gì nhau", "khac gi nhau", "hơn hay"]):
+    if any(k in q_lower for k in ["so sánh", "so sanh", "vs", "khác gì nhau", "khac gi nhau", "hơn hay", "compare"]):
         return {
             "intent": "compare",
             "metadata": {"source": "fast_rule_compare", "confidence": 1.0},
@@ -58,15 +59,21 @@ async def intent_node(state: AgentState) -> dict:
             "metadata": {"source": "fast_rule_handoff", "confidence": 1.0},
         }
 
-    # Fast check for concrete budget / seat update using extractor regex
-    from src.agents.parser import extract_budget, extract_seats
+    # Fast check for concrete budget / seat / distance update using extractor regex
+    from src.agents.parser import extract_budget, extract_distance, extract_seats
     extracted_budget = extract_budget(query)
     extracted_seats = extract_seats(query)
+    extracted_distance = extract_distance(query)
 
-    # If the user explicitly provides a budget amount or seat requirement,
+    # If the user explicitly provides a budget amount, seat requirement, distance or profile preferences,
     # it MUST be treated as profile_update so the profile is captured in State,
-    # even if keywords like 'sạc' or 'pin' are also present.
-    if extracted_budget is not None or extracted_seats is not None:
+    # even if keywords like 'sạc', 'pin', or 'an toàn' are also present.
+    if (
+        extracted_budget is not None
+        or extracted_seats is not None
+        or extracted_distance is not None
+        or any(k in q_lower for k in ["ưu tiên", "uu tien", "camera 360", "mỗi ngày", "moi ngay", "km/ngày", "km/ngay"])
+    ):
         return {
             "intent": "profile_update",
             "metadata": {"source": "fast_rule_profile_concrete", "confidence": 1.0},
@@ -141,8 +148,15 @@ def _rule_based_intent(query: str) -> str:
     """Rule-based intent classification fallback."""
     query_lower = query.lower()
 
-    if any(p in query_lower for p in ["so sánh", "so sanh", "vs", "khác nhau", "khac nhau"]):
+    # Resolve explicit catalog questions before broad budget/usage signals.
+    if any(p in query_lower for p in ("so sánh", "so sanh", " vs ", "compare", "khác nhau", "khac nhau")):
         return "compare"
+    if "bảo hành" in query_lower or "bao hanh" in query_lower:
+        return "factual_qa"
+    if re.search(r"\bvf\s*\d+\b", query_lower) and any(
+        p in query_lower for p in ("giá", "gia", "pin", "kwh", "mã lực", "công suất", "mô men", "quãng đường", "tầm hoạt động", "sạc", "chiều dài", "chiều rộng", "chiều cao")
+    ):
+        return "factual_qa"
 
     if any(p in query_lower for p in ["gặp", "tư vấn viên", "gọi điện", "lái thử"]):
         return "consultant_handoff"

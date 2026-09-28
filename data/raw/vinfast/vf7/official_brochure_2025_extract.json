@@ -1,0 +1,9 @@
+{
+  "source_id": "src_vf7_brochure_2025",
+  "url": "https://shop.vinfastauto.com/on/demandware.static/-/Sites-app_vinfast_vn-Library/default/dw8e23886a/Document/VF7_Brochure_25.10.pdf",
+  "retrieved_at": "2026-09-27",
+  "capture_type": "reviewed_official_pdf_web_extraction",
+  "sections": [
+    {"locator": "Thông số kỹ thuật > Khoảng sáng gầm xe không tải", "facts_by_variant": {"vf7_eco": {"ground_clearance_mm": 190}, "vf7_plus": {"ground_clearance_mm": 190}, "vf7_plus_panoramic": {"ground_clearance_mm": 190}}}
+  ]
+}

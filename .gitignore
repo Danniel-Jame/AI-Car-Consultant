@@ -35,6 +35,24 @@ data/*
 !data/catalog/
 !data/catalog/*.json
 !data/leads_seed.json
+!data/normalized/
+!data/normalized/*.json
+!data/processed/
+!data/processed/*.json
+!data/quality/
+!data/quality/*.json
+!data/knowledge/
+!data/knowledge/*.json
+!data/sources/
+!data/sources/*
+!data/raw/
+!data/raw/vinfast/
+!data/raw/vinfast/general/
+!data/raw/vinfast/general/*.json
+!data/raw/vinfast/images/
+!data/raw/vinfast/images/manifest.json
+!data/raw/vinfast/images/*/
+!data/raw/vinfast/images/*/*
 *.db
 *.sqlite3
 

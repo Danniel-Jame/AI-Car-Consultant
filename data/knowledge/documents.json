@@ -1,0 +1,14 @@
+{
+  "schema_version": "1.0",
+  "documents": [
+    {
+      "document_id": "vinfast-warranty-car-2026-09-26",
+      "title": "Chính sách bảo hành ô tô VinFast — trích phần liên quan đến danh mục",
+      "source_id": "src_vinfast_warranty",
+      "source_url": "https://vinfastauto.com/vn_vi/chinh-sach-bao-hanh-oto",
+      "captured_at": "2026-09-26",
+      "raw_capture": "data/raw/vinfast/general/warranty_2026-09-26.json",
+      "status": "REVIEWED_EXCERPT"
+    }
+  ]
+}

@@ -54,7 +54,8 @@ async def test_compare_vf8_eco_and_vf6_plus_accepts_comma_separated_ids(client, 
     assert response.status_code == 200
     data = response.json()
     assert [item["name"] for item in data["variants"]] == [VF8_ECO_NAME, "VF 6 Plus"]
-    assert len(data["criteria"]) == 5
+    assert {"price_vnd", "seat_count", "range_km", "battery_kwh"}.issubset(
+        {item["code"] for item in data["criteria"]})
 
 
 @pytest.mark.asyncio

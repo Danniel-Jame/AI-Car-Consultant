@@ -15,6 +15,7 @@ def _model_to_dict(m) -> dict | None:
     return None
 
 
+
 async def questioner_node(state: AgentState) -> dict:
     """Xác định xem cần hỏi thêm thông tin không và tạo câu hỏi tự nhiên.
 
@@ -42,7 +43,7 @@ async def questioner_node(state: AgentState) -> dict:
     def _get_seats(d: dict | None) -> int | None:
         if not d:
             return None
-        return d.get("seat_count") or d.get("passenger_count")
+        return d.get("seat_count") or d.get("family_size") or d.get("passenger_count")
 
     budget = None
     if extracted_dict and extracted_dict.get("budget_max_vnd"):

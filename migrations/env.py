@@ -5,7 +5,7 @@ from sqlalchemy import engine_from_config, pool
 
 from src.config import get_settings
 from src.database import Base
-from src.models import catalog  # noqa: F401
+from src.models import catalog, foundation, lead, session  # noqa: F401
 
 config = context.config
 config.set_main_option("sqlalchemy.url", get_settings().database_url)

@@ -1,4 +1,5 @@
 from typing import Any
+
 from eval.runner.evaluators.base import BaseEvaluator, CaseEvaluation
 from eval.runner.schemas import ExecutionResult, GoldenCase
 

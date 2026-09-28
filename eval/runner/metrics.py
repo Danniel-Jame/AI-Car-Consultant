@@ -1,7 +1,8 @@
-from datetime import datetime, timezone
 import json
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
+
 from pydantic import BaseModel, Field
 
 from eval.runner.evaluators.base import CaseEvaluation
@@ -66,7 +67,7 @@ class CaseReportItem(BaseModel):
 class FullReport(BaseModel):
     """Complete evaluation report model used for both Markdown and JSON generation."""
     title: str = "Golden Evaluation Report"
-    timestamp: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+    timestamp: str = Field(default_factory=lambda: datetime.now(UTC).isoformat())
     command: str = ""
     dataset_path: str = ""
     dataset_version: str = ""
@@ -193,7 +194,7 @@ def compute_metrics(
     overall.compute_rate()
 
     return FullReport(
-        timestamp=datetime.now(timezone.utc).isoformat(),
+        timestamp=datetime.now(UTC).isoformat(),
         command=command,
         dataset_path=dataset_path,
         dataset_version=dataset_version,

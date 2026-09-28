@@ -3,7 +3,11 @@
 from typing import Any
 
 from langchain_core.language_models.chat_models import BaseChatModel
-from langchain_google_genai import ChatGoogleGenerativeAI
+
+try:
+    from langchain_google_genai import ChatGoogleGenerativeAI
+except ImportError:
+    ChatGoogleGenerativeAI = None
 from langchain_openai import ChatOpenAI
 
 from src.config import get_settings
@@ -13,8 +17,8 @@ def get_llm(temperature: float = 0.3) -> BaseChatModel:
     """Return appropriate LLM instance based on configuration."""
     settings = get_settings()
 
-    # 1. If provider is explicitly OpenAI and API key is present
-    if settings.llm_provider == "openai" and settings.openai_api_key:
+    # 1. If provider is explicitly OpenAI or ChatGoogleGenerativeAI is not available
+    if (settings.llm_provider == "openai" or not ChatGoogleGenerativeAI) and settings.openai_api_key:
         model = settings.model_name if "gpt" in settings.model_name.lower() else "gpt-4o-mini"
         return ChatOpenAI(
             model=model,
@@ -22,9 +26,8 @@ def get_llm(temperature: float = 0.3) -> BaseChatModel:
             temperature=temperature,
         )
 
-    # 2. If provider is Gemini or has Google API key
-    if settings.llm_provider == "gemini" or (settings.google_api_key and not settings.openai_api_key):
-        # Support user configured model name or custom prefix
+    # 2. If provider is Gemini or has Google API key and ChatGoogleGenerativeAI is available
+    if ChatGoogleGenerativeAI and (settings.llm_provider == "gemini" or (settings.google_api_key and not settings.openai_api_key)):
         model = settings.model_name if (settings.model_name and ("gemini" in settings.model_name.lower() or "/" in settings.model_name)) else "gemini-3.7-flash"
         return ChatGoogleGenerativeAI(
             model=model,
@@ -41,10 +44,17 @@ def get_llm(temperature: float = 0.3) -> BaseChatModel:
             temperature=temperature,
         )
 
-    # 4. Default fallback to Gemini
-    return ChatGoogleGenerativeAI(
-        model=settings.model_name or "gemini-3.7-flash",
-        google_api_key=settings.google_api_key or "",
+    # 4. Default fallback
+    if ChatGoogleGenerativeAI:
+        return ChatGoogleGenerativeAI(
+            model=settings.model_name or "gemini-3.7-flash",
+            google_api_key=settings.google_api_key or "",
+            temperature=temperature,
+        )
+
+    return ChatOpenAI(
+        model="gpt-4o-mini",
+        api_key=settings.openai_api_key or "sk-dummy",
         temperature=temperature,
     )
 

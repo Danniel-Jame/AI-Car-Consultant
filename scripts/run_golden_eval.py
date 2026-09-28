@@ -17,12 +17,12 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-from eval.runner.adapters import ApiClientAdapter, DirectAgentAdapter
-from eval.runner.evaluators.base import CaseEvaluation
-from eval.runner.evaluators.constraint import ConstraintEvaluator
-from eval.runner.evaluators.profile import ProfileEvaluator
-from eval.runner.loader import filter_cases, load_and_validate_dataset
-from eval.runner.metrics import compute_metrics, format_terminal_report, write_reports
+from eval.runner.adapters import ApiClientAdapter, DirectAgentAdapter  # noqa: E402
+from eval.runner.evaluators.base import CaseEvaluation  # noqa: E402
+from eval.runner.evaluators.constraint import ConstraintEvaluator  # noqa: E402
+from eval.runner.evaluators.profile import ProfileEvaluator  # noqa: E402
+from eval.runner.loader import filter_cases, load_and_validate_dataset  # noqa: E402
+from eval.runner.metrics import compute_metrics, format_terminal_report, write_reports  # noqa: E402
 
 
 def parse_arguments() -> argparse.Namespace:

@@ -1,0 +1,85 @@
+{
+  "schema_version": "2.1",
+  "source_ids": [
+    "src_vinfast_warranty",
+    "src_vinfast_charging_20260919"
+  ],
+  "notes": [
+    "Derived from the reviewed warranty excerpt; recheck the live policy before commercial use.",
+    "Commercial warranty varies by vehicle and history; no model-specific term is established by the excerpt."
+  ],
+  "warranties": [
+    {
+      "vehicle_ids": [
+        "vf3",
+        "vf5",
+        "vf6",
+        "vf7",
+        "vf8_all_new"
+      ],
+      "vehicle_warranty": {
+        "years": 7,
+        "km": 160000
+      },
+      "battery_warranty": {
+        "years": 8,
+        "km": 160000
+      },
+      "usage_type": "personal",
+      "source_id": "src_vinfast_warranty",
+      "source_locator": [
+        "Thời hạn bảo hành Ô tô > xe sử dụng tiêu chuẩn",
+        "Phụ tùng xe mới bảo hành giới hạn > Pin cao áp"
+      ],
+      "verification_status": "VERIFIED"
+    },
+    {
+      "vehicle_ids": [
+        "vf8",
+        "vf9"
+      ],
+      "vehicle_warranty": {
+        "years": 10,
+        "km": 200000
+      },
+      "battery_warranty": {
+        "years": 10,
+        "km": 200000
+      },
+      "usage_type": "personal",
+      "source_id": "src_vinfast_warranty",
+      "source_locator": [
+        "Thời hạn bảo hành Ô tô > xe sử dụng tiêu chuẩn",
+        "Phụ tùng xe mới bảo hành giới hạn > Pin cao áp"
+      ],
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "charging_policy": {
+    "purchase_on_or_after": "2026-02-10",
+    "vehicle_ids": [
+      "vf3",
+      "vf5",
+      "vf6",
+      "vf7",
+      "vf8",
+      "vf8_all_new",
+      "vf9"
+    ],
+    "free_charges_per_month": 10,
+    "free_charging_deadline": "2029-02-10",
+    "network": "V-Green",
+    "source_id": "src_vinfast_charging_20260919",
+    "source_locator": [
+      "Nội dung chính sách > 1. Đối tượng áp dụng > Các dòng xe khác",
+      "Nội dung chính sách > 1. Đối tượng áp dụng > xe biển vàng"
+    ],
+    "yellow_plate_restrictions_apply": true,
+    "verification_status": "VERIFIED"
+  },
+  "registration_incentive": {
+    "source_id": "src_vinfast_charging",
+    "verification_status": "MISSING",
+    "verification_note": "No archived registration-policy source in data/raw."
+  }
+}

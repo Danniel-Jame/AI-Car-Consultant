@@ -1,0 +1,9 @@
+{
+  "source_id": "src_vf6_brochure_2025_07",
+  "url": "https://shop.vinfastauto.com/on/demandware.static/-/Sites-app_vinfast_vn-Library/default/dwb2a4c157/Document/VF6_Brochure_T072025.pdf",
+  "retrieved_at": "2026-09-27",
+  "capture_type": "reviewed_official_pdf_web_extraction",
+  "sections": [
+    {"locator": "Thông số kỹ thuật VF 6 tại Việt Nam > Khoảng sáng gầm xe không tải", "facts_by_variant": {"vf6_eco": {"ground_clearance_mm": 170}, "vf6_plus": {"ground_clearance_mm": 170}}}
+  ]
+}

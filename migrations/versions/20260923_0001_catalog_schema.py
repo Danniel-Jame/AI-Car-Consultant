@@ -12,8 +12,16 @@ depends_on = None
 
 
 def upgrade() -> None:
-    Base.metadata.create_all(bind=op.get_bind())
+    names = {"vehicles", "variants", "features", "variant_features", "sources",
+             "facts", "vehicle_assets", "hotspots"}
+    for table in Base.metadata.sorted_tables:
+        if table.name in names:
+            table.create(bind=op.get_bind(), checkfirst=True)
 
 
 def downgrade() -> None:
-    Base.metadata.drop_all(bind=op.get_bind())
+    names = {"vehicles", "variants", "features", "variant_features", "sources",
+             "facts", "vehicle_assets", "hotspots"}
+    for table in reversed(Base.metadata.sorted_tables):
+        if table.name in names:
+            table.drop(bind=op.get_bind(), checkfirst=True)

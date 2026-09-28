@@ -34,7 +34,7 @@ class CatalogRepository:
             query = (
                 query.join(VariantFeature, VariantFeature.variant_id == VehicleVariant.id)
                 .join(Feature, Feature.id == VariantFeature.feature_id)
-                .where(Feature.code == feature)
+                .where(Feature.code == feature, VariantFeature.available.is_(True))
             )
         return query.distinct()
 
@@ -106,5 +106,33 @@ class CatalogRepository:
             )
         )
         markets = list(self.session.scalars(select(Vehicle.market).distinct().order_by(Vehicle.market)))
-        features = list(self.session.scalars(select(Feature).order_by(Feature.category, Feature.name)))
+        features = list(self.session.scalars(
+            select(Feature).join(VariantFeature, VariantFeature.feature_id == Feature.id)
+            .where(VariantFeature.available.is_(True)).distinct()
+            .order_by(Feature.category, Feature.name)
+        ))
         return min_price, max_price, seats, markets, features
+
+    def list_vehicle_variants(self, vehicle_identifier: str) -> tuple[Vehicle | None, list[VehicleVariant]]:
+        """Return the vehicle and its active variants."""
+        vehicle = self.get_vehicle(vehicle_identifier)
+        if vehicle is None:
+            return None, []
+        query = (
+            select(VehicleVariant)
+            .where(VehicleVariant.vehicle_id == vehicle.id, VehicleVariant.active.is_(True))
+            .options(
+                selectinload(VehicleVariant.features).selectinload(VariantFeature.feature),
+            )
+            .order_by(VehicleVariant.price_vnd)
+        )
+        return vehicle, list(self.session.scalars(query).unique())
+
+    def get_variant_facts(self, variant_id: str, attributes: list[str] | None = None) -> list[CatalogFact]:
+        """Return verified facts for a variant, optionally filtered by attribute names."""
+        query = select(CatalogFact).where(CatalogFact.vehicle_variant_id == variant_id)
+        if attributes:
+            query = query.where(CatalogFact.attribute.in_(attributes))
+        query = query.order_by(CatalogFact.attribute)
+        return list(self.session.scalars(query))
+

@@ -1,0 +1,308 @@
+{
+  "schema_version": "2.0",
+  "generated_at": "2026-09-26T15:30:00+07:00",
+  "total_cases": 200,
+  "categories": {
+    "FACTUAL_SPECS": 25,
+    "PRICE": 15,
+    "VARIANT_DIFFERENCE": 15,
+    "VEHICLE_COMPARISON": 15,
+    "RECOMMENDATION": 20,
+    "BUDGET": 10,
+    "FAMILY": 10,
+    "URBAN_DRIVING": 10,
+    "LONG_DISTANCE": 10,
+    "BATTERY": 10,
+    "CHARGING": 10,
+    "SAFETY": 10,
+    "ADAS": 10,
+    "COLORS": 5,
+    "3D_PART_QUESTIONS": 10,
+    "WARRANTY": 5,
+    "SALES_POLICY": 5,
+    "AMBIGUOUS_QUESTIONS": 10,
+    "OUT_OF_SCOPE": 5,
+    "HALLUCINATION_TRAPS": 10
+  },
+  "cases": [
+    {"id": "gc001", "category": "FACTUAL_SPECS", "question": "VF 6 Eco công suất bao nhiêu kW?", "expected_answer_contains": ["100 kW"], "expected_behavior": ["use_catalog", "exact_spec", "cite_source"]},
+    {"id": "gc002", "category": "FACTUAL_SPECS", "question": "Pin VF 9 dung lượng bao nhiêu?", "expected_answer_contains": ["123 kWh"], "expected_behavior": ["use_catalog", "exact_spec"]},
+    {"id": "gc003", "category": "FACTUAL_SPECS", "question": "VF 3 dài bao nhiêu mm?", "expected_answer_contains": ["3190", "3.190"], "expected_behavior": ["use_catalog", "exact_spec"]},
+    {"id": "gc004", "category": "FACTUAL_SPECS", "question": "VF 7 Plus dẫn động mấy bánh?", "expected_answer_contains": ["AWD", "4 bánh", "dẫn động 4 bánh"], "expected_behavior": ["use_catalog", "correct_variant"]},
+    {"id": "gc005", "category": "FACTUAL_SPECS", "question": "VF 8 Thế Hệ Mới nặng bao nhiêu kg?", "expected_answer_contains": ["1870", "1.870"], "expected_behavior": ["use_catalog", "distinguish_generation"]},
+    {"id": "gc006", "category": "FACTUAL_SPECS", "question": "Chiều dài cơ sở của VF 6 là bao nhiêu?", "expected_answer_contains": ["2730", "2.730"], "expected_behavior": ["use_catalog"]},
+    {"id": "gc007", "category": "FACTUAL_SPECS", "question": "VF 5 Plus dùng pin loại gì?", "expected_answer_contains": ["LFP"], "expected_behavior": ["use_catalog"]},
+    {"id": "gc008", "category": "FACTUAL_SPECS", "question": "Mô-men xoắn VF 7 Eco bao nhiêu?", "expected_answer_contains": ["250 Nm"], "expected_behavior": ["use_catalog"]},
+    {"id": "gc009", "category": "FACTUAL_SPECS", "question": "VF 9 tăng tốc 0-100 km/h mất bao lâu?", "expected_answer_contains": ["6.5", "6,5"], "expected_behavior": ["use_catalog"]},
+    {"id": "gc010", "category": "FACTUAL_SPECS", "question": "VF 3 có mấy chỗ ngồi?", "expected_answer_contains": ["4"], "expected_behavior": ["use_catalog"]},
+    {"id": "gc011", "category": "FACTUAL_SPECS", "question": "Khoảng sáng gầm xe VF 7 là bao nhiêu?", "expected_answer_contains": ["190"], "expected_behavior": ["use_catalog"]},
+    {"id": "gc012", "category": "FACTUAL_SPECS", "question": "VF 6 Plus công suất tối đa bao nhiêu mã lực?", "expected_answer_contains": ["201"], "expected_behavior": ["use_catalog"]},
+    {"id": "gc013", "category": "FACTUAL_SPECS", "question": "VF 8 Thế Hệ Mới sạc nhanh 10-70% mất bao lâu?", "expected_answer_contains": ["30 phút", "dưới 30"], "expected_behavior": ["use_catalog"]},
+    {"id": "gc014", "category": "FACTUAL_SPECS", "question": "VF 6 Eco trọng lượng không tải bao nhiêu?", "expected_answer_contains": ["1550", "1.550"], "expected_behavior": ["use_catalog"]},
+    {"id": "gc015", "category": "FACTUAL_SPECS", "question": "VF 9 có bao nhiêu chỗ ngồi?", "expected_answer_contains": ["7"], "expected_behavior": ["use_catalog"]},
+    {"id": "gc016", "category": "FACTUAL_SPECS", "question": "VF 8 cũ pin bao nhiêu kWh?", "expected_answer_contains": ["87.7", "87,7"], "expected_behavior": ["use_catalog", "distinguish_generation"]},
+    {"id": "gc017", "category": "FACTUAL_SPECS", "question": "Tầm vận hành VF 5 Plus bao nhiêu km?", "expected_answer_contains": ["326"], "expected_behavior": ["use_catalog", "include_measurement_standard"]},
+    {"id": "gc018", "category": "FACTUAL_SPECS", "question": "VF 7 Plus mô-men xoắn bao nhiêu?", "expected_answer_contains": ["500 Nm"], "expected_behavior": ["use_catalog"]},
+    {"id": "gc019", "category": "FACTUAL_SPECS", "question": "VF 6 sạc DC tối đa bao nhiêu kW?", "expected_answer_contains": ["100"], "expected_behavior": ["use_catalog"]},
+    {"id": "gc020", "category": "FACTUAL_SPECS", "question": "VF 3 tốc độ tối đa bao nhiêu?", "expected_answer_contains": ["100 km/h"], "expected_behavior": ["use_catalog"]},
+    {"id": "gc021", "category": "FACTUAL_SPECS", "question": "Hệ treo trước VF 6 là loại gì?", "expected_answer_contains": ["MacPherson"], "expected_behavior": ["use_catalog"]},
+    {"id": "gc022", "category": "FACTUAL_SPECS", "question": "VF 8 All New công suất bao nhiêu kW?", "expected_answer_contains": ["170"], "expected_behavior": ["use_catalog"]},
+    {"id": "gc023", "category": "FACTUAL_SPECS", "question": "VF 9 kích thước bao nhiêu?", "expected_answer_contains": ["5118", "2254", "1696"], "expected_behavior": ["use_catalog"]},
+    {"id": "gc024", "category": "FACTUAL_SPECS", "question": "VF 7 Eco pin bao nhiêu kWh?", "expected_answer_contains": ["59.6", "59,6"], "expected_behavior": ["use_catalog"]},
+    {"id": "gc025", "category": "FACTUAL_SPECS", "question": "VF 3 sạc nhanh 10-70% bao lâu?", "expected_answer_contains": ["36 phút"], "expected_behavior": ["use_catalog"]},
+
+    {"id": "gc026", "category": "PRICE", "question": "Giá VF 3 Eco bao nhiêu?", "expected_answer_contains": ["285"], "expected_behavior": ["use_catalog", "show_price_kind", "mention_effective_date"]},
+    {"id": "gc027", "category": "PRICE", "question": "Giá niêm yết VF 6 Plus là bao nhiêu?", "expected_answer_contains": ["749"], "expected_behavior": ["use_catalog", "list_price"]},
+    {"id": "gc028", "category": "PRICE", "question": "VF 9 Plus giá bao nhiêu?", "expected_answer_contains": ["1.529", "1529"], "expected_behavior": ["use_catalog"]},
+    {"id": "gc029", "category": "PRICE", "question": "Giá VF 8 Thế Hệ Mới?", "expected_answer_contains": ["899"], "expected_behavior": ["use_catalog", "distinguish_generation"]},
+    {"id": "gc030", "category": "PRICE", "question": "Xe VinFast rẻ nhất giá bao nhiêu?", "expected_answer_contains": ["VF 3", "285"], "expected_behavior": ["use_catalog", "identify_cheapest"]},
+    {"id": "gc031", "category": "PRICE", "question": "Xe VinFast đắt nhất giá bao nhiêu?", "expected_answer_contains": ["VF 9", "1529", "1.529"], "expected_behavior": ["use_catalog"]},
+    {"id": "gc032", "category": "PRICE", "question": "Giá chênh lệch giữa VF 6 Eco và Plus bao nhiêu?", "expected_answer_contains": ["60"], "expected_behavior": ["use_catalog", "calculate_difference"]},
+    {"id": "gc033", "category": "PRICE", "question": "Tôi có ngân sách 500 triệu, xe nào phù hợp?", "expected_behavior": ["respect_budget", "use_current_catalog", "list_affordable_vehicles"]},
+    {"id": "gc034", "category": "PRICE", "question": "Xe nào dưới 300 triệu?", "expected_answer_contains": ["VF 3"], "expected_behavior": ["respect_budget", "use_catalog"]},
+    {"id": "gc035", "category": "PRICE", "question": "VF 7 có mấy mức giá?", "expected_answer_contains": ["3", "740", "830", "850"], "expected_behavior": ["list_all_variants"]},
+    {"id": "gc036", "category": "PRICE", "question": "Giá ưu đãi VF 5 Plus là bao nhiêu?", "expected_answer_contains": ["471"], "expected_behavior": ["distinguish_list_vs_promotional"]},
+    {"id": "gc037", "category": "PRICE", "question": "VF 8 cũ Eco giá bao nhiêu?", "expected_answer_contains": ["898"], "expected_behavior": ["distinguish_generation"]},
+    {"id": "gc038", "category": "PRICE", "question": "Giá VF 7 Plus Trần kính toàn cảnh?", "expected_answer_contains": ["850"], "expected_behavior": ["correct_variant"]},
+    {"id": "gc039", "category": "PRICE", "question": "Tầm 800 triệu nên mua xe nào?", "expected_behavior": ["respect_budget", "recommend_suitable", "mention_tradeoffs"]},
+    {"id": "gc040", "category": "PRICE", "question": "Tôi có 1 tỷ, muốn xe tốt nhất VinFast?", "expected_behavior": ["respect_budget", "compare_options_in_range"]},
+
+    {"id": "gc041", "category": "VARIANT_DIFFERENCE", "question": "VF 6 Eco và Plus khác gì nhau?", "expected_behavior": ["compare_variants", "mention_power_difference", "mention_price_difference", "use_catalog"]},
+    {"id": "gc042", "category": "VARIANT_DIFFERENCE", "question": "VF 7 Eco và Plus khác nhau ở điểm nào?", "expected_behavior": ["mention_drivetrain_difference", "mention_motor_count", "mention_battery_difference"]},
+    {"id": "gc043", "category": "VARIANT_DIFFERENCE", "question": "VF 7 Plus và VF 7 Plus Trần kính khác gì?", "expected_behavior": ["mention_panoramic_roof", "mention_price_difference"]},
+    {"id": "gc044", "category": "VARIANT_DIFFERENCE", "question": "Nên mua VF 6 Eco hay Plus?", "expected_behavior": ["compare_objectively", "mention_tradeoffs", "do_not_force_choice"]},
+    {"id": "gc045", "category": "VARIANT_DIFFERENCE", "question": "VF 8 cũ và VF 8 Thế Hệ Mới khác gì?", "expected_behavior": ["distinguish_generation", "compare_key_specs"]},
+    {"id": "gc046", "category": "VARIANT_DIFFERENCE", "question": "VF 9 Eco và Plus khác gì?", "expected_behavior": ["mention_captain_chair_option", "mention_price"]},
+    {"id": "gc047", "category": "VARIANT_DIFFERENCE", "question": "VF 3 Eco và Plus khác nhau chỗ nào?", "expected_behavior": ["compare_variants", "mention_price_difference"]},
+    {"id": "gc048", "category": "VARIANT_DIFFERENCE", "question": "Bản Eco và Plus VF 7 có cùng pin không?", "expected_answer_contains": ["khác"], "expected_behavior": ["factual_comparison", "59.6", "75.3"]},
+
+    {"id": "gc049", "category": "VEHICLE_COMPARISON", "question": "So sánh VF 6 và VF 7", "expected_behavior": ["compare_vehicles", "structured_comparison", "mention_key_differences"]},
+    {"id": "gc050", "category": "VEHICLE_COMPARISON", "question": "VF 5 và VF 6 Eco cái nào tốt hơn?", "expected_behavior": ["compare_objectively", "do_not_force_choice", "mention_tradeoffs"]},
+    {"id": "gc051", "category": "VEHICLE_COMPARISON", "question": "Xe nào có tầm vận hành xa nhất?", "expected_behavior": ["compare_range", "include_measurement_standard", "use_catalog"]},
+    {"id": "gc052", "category": "VEHICLE_COMPARISON", "question": "Xe nào công suất cao nhất?", "expected_answer_contains": ["VF 9", "300 kW"], "expected_behavior": ["use_catalog"]},
+    {"id": "gc053", "category": "VEHICLE_COMPARISON", "question": "VF 7 hay VF 8 Thế Hệ Mới tốt hơn?", "expected_behavior": ["compare_objectively", "distinguish_generation"]},
+
+    {"id": "gc054", "category": "RECOMMENDATION", "question": "Gia đình 4 người, ngân sách 800 triệu nên xem xe nào?", "expected_behavior": ["respect_budget", "respect_seat_requirement", "use_current_catalog", "give_reasons", "mention_tradeoffs", "do_not_invent_specs"]},
+    {"id": "gc055", "category": "RECOMMENDATION", "question": "Tôi muốn xe nhỏ gọn để đi lại trong thành phố, ngân sách dưới 300 triệu", "expected_answer_contains": ["VF 3"], "expected_behavior": ["respect_budget", "match_urban_need"]},
+    {"id": "gc056", "category": "RECOMMENDATION", "question": "Tôi cần xe an toàn nhất cho gia đình", "expected_behavior": ["prioritize_safety_features", "mention_airbags", "mention_adas"]},
+    {"id": "gc057", "category": "RECOMMENDATION", "question": "Tôi thường xuyên đi xa, cần xe tầm vận hành cao", "expected_behavior": ["prioritize_range", "suggest_high_range_models"]},
+    {"id": "gc058", "category": "RECOMMENDATION", "question": "Xe đầu tiên cho người mới lái, ngân sách 500 triệu", "expected_behavior": ["recommend_beginner_friendly", "respect_budget"]},
+    {"id": "gc059", "category": "RECOMMENDATION", "question": "Tôi muốn xe 7 chỗ cho gia đình đông", "expected_answer_contains": ["VF 9"], "expected_behavior": ["respect_seat_requirement", "only_7_seat_options"]},
+    {"id": "gc060", "category": "RECOMMENDATION", "question": "Tôi ưu tiên công nghệ, ngân sách 700-900 triệu", "expected_behavior": ["highlight_technology_features", "respect_budget"]},
+
+    {"id": "gc061", "category": "BUDGET", "question": "Ngân sách 400 triệu mua được xe gì?", "expected_answer_contains": ["VF 3"], "expected_behavior": ["list_affordable_options"]},
+    {"id": "gc062", "category": "BUDGET", "question": "Giá lăn bánh VF 5 khoảng bao nhiêu?", "expected_behavior": ["cannot_calculate_exact", "mention_registration_exemption"]},
+    {"id": "gc063", "category": "BUDGET", "question": "Chi phí sạc hàng tháng ước tính bao nhiêu?", "expected_behavior": ["mention_free_charging_policy", "mention_3858_vnd_per_kwh"]},
+
+    {"id": "gc064", "category": "FAMILY", "question": "Xe nào phù hợp cho gia đình 5 người?", "expected_behavior": ["filter_by_seat_count", "recommend_5_seat_or_more"]},
+    {"id": "gc065", "category": "FAMILY", "question": "Xe nào có ghế cơ trưởng?", "expected_answer_contains": ["VF 9 Plus"], "expected_behavior": ["use_catalog"]},
+
+    {"id": "gc066", "category": "URBAN_DRIVING", "question": "Xe nào dễ đỗ nhất trong thành phố?", "expected_behavior": ["mention_compact_size", "suggest_vf3_vf5"]},
+    {"id": "gc067", "category": "URBAN_DRIVING", "question": "Xe nào có hỗ trợ đỗ xe tự động?", "expected_behavior": ["list_models_with_automatic_parking"]},
+
+    {"id": "gc068", "category": "LONG_DISTANCE", "question": "Đi Hà Nội - Đà Nẵng bằng xe nào được?", "expected_behavior": ["consider_range", "mention_charging_infrastructure", "do_not_guarantee_trip"]},
+
+    {"id": "gc069", "category": "BATTERY", "question": "Pin VF 3 là loại gì?", "expected_answer_contains": ["LFP"], "expected_behavior": ["use_catalog"]},
+    {"id": "gc070", "category": "BATTERY", "question": "Pin xe nào lớn nhất?", "expected_answer_contains": ["VF 9", "123"], "expected_behavior": ["use_catalog"]},
+    {"id": "gc071", "category": "BATTERY", "question": "Pin LFP có ưu điểm gì?", "expected_behavior": ["explain_lfp_benefits", "factual_only"]},
+
+    {"id": "gc072", "category": "CHARGING", "question": "Sạc nhanh VF 6 bao lâu?", "expected_behavior": ["use_catalog", "mention_dc_charging"]},
+    {"id": "gc073", "category": "CHARGING", "question": "VinFast có miễn phí sạc không?", "expected_behavior": ["mention_free_charging_policy", "mention_deadline_2029"]},
+    {"id": "gc074", "category": "CHARGING", "question": "Giá sạc tại trạm V-Green bao nhiêu?", "expected_answer_contains": ["3.858", "3858"], "expected_behavior": ["use_catalog"]},
+    {"id": "gc075", "category": "CHARGING", "question": "Sạc tại nhà được không?", "expected_behavior": ["mention_ac_charging", "do_not_assume_home_setup"]},
+
+    {"id": "gc076", "category": "SAFETY", "question": "VF 6 có bao nhiêu túi khí?", "expected_answer_contains": ["7"], "expected_behavior": ["use_catalog"]},
+    {"id": "gc077", "category": "SAFETY", "question": "Xe nào có nhiều tính năng an toàn nhất?", "expected_behavior": ["compare_safety_features", "use_catalog"]},
+    {"id": "gc078", "category": "SAFETY", "question": "VF 3 có cảnh báo điểm mù không?", "expected_answer_contains": ["không"], "expected_behavior": ["use_catalog", "honest_about_missing_features"]},
+
+    {"id": "gc079", "category": "ADAS", "question": "Xe nào có hỗ trợ lái trên cao tốc?", "expected_behavior": ["list_models_with_highway_assist"]},
+    {"id": "gc080", "category": "ADAS", "question": "VF 7 Plus có nhận diện biển báo không?", "expected_answer_contains": ["có"], "expected_behavior": ["use_catalog"]},
+    {"id": "gc081", "category": "ADAS", "question": "ADAS của VF 6 Eco gồm những gì?", "expected_behavior": ["list_adas_features_for_variant"]},
+
+    {"id": "gc082", "category": "COLORS", "question": "VF 6 có những màu ngoại thất nào?", "expected_behavior": ["list_colors", "use_catalog"]},
+    {"id": "gc083", "category": "COLORS", "question": "VF 8 Thế Hệ Mới có màu hai tông không?", "expected_answer_contains": ["có", "two-tone"], "expected_behavior": ["use_catalog"]},
+
+    {"id": "gc084", "category": "3D_PART_QUESTIONS", "question": "Bộ phận tôi vừa chọn có tác dụng gì?", "context": {"vehicle_id": "vf6", "selected_part_id": "front_headlight"}, "expected_behavior": ["resolve_selected_part", "use_catalog", "personalize_if_profile_exists"]},
+    {"id": "gc085", "category": "3D_PART_QUESTIONS", "question": "Cụm đèn trước VF 7 có gì đặc biệt?", "expected_behavior": ["explain_part", "list_features", "mention_benefits"]},
+    {"id": "gc086", "category": "3D_PART_QUESTIONS", "question": "Pin xe này có gì?", "context": {"vehicle_id": "vf9"}, "expected_behavior": ["explain_battery", "mention_capacity", "mention_warranty"]},
+    {"id": "gc087", "category": "3D_PART_QUESTIONS", "question": "Gương chiếu hậu có chỉnh điện không?", "context": {"vehicle_id": "vf6", "variant_id": "vf6_plus"}, "expected_behavior": ["answer_based_on_variant"]},
+
+    {"id": "gc088", "category": "WARRANTY", "question": "Bảo hành xe VinFast bao lâu?", "expected_behavior": ["differentiate_by_model", "mention_vehicle_warranty", "mention_battery_warranty"]},
+    {"id": "gc089", "category": "WARRANTY", "question": "Pin VF 6 bảo hành mấy năm?", "expected_answer_contains": ["8 năm", "160.000"], "expected_behavior": ["use_catalog"]},
+    {"id": "gc090", "category": "WARRANTY", "question": "Xe VF 9 bảo hành bao lâu?", "expected_answer_contains": ["10 năm", "200.000"], "expected_behavior": ["use_catalog"]},
+
+    {"id": "gc091", "category": "SALES_POLICY", "question": "VinFast có cho thuê pin không?", "expected_behavior": ["mention_discontinued", "mention_buy_with_battery"]},
+    {"id": "gc092", "category": "SALES_POLICY", "question": "Xe điện có được miễn lệ phí trước bạ không?", "expected_answer_contains": ["100%", "2027"], "expected_behavior": ["use_catalog"]},
+
+    {"id": "gc093", "category": "AMBIGUOUS_QUESTIONS", "question": "Xe nào tốt?", "expected_behavior": ["ask_clarification", "do_not_force_recommendation"]},
+    {"id": "gc094", "category": "AMBIGUOUS_QUESTIONS", "question": "Tôi muốn mua xe", "expected_behavior": ["ask_budget", "ask_needs"]},
+    {"id": "gc095", "category": "AMBIGUOUS_QUESTIONS", "question": "Cho tôi xe đẹp nhất", "expected_behavior": ["acknowledge_subjective", "ask_preferences"]},
+
+    {"id": "gc096", "category": "OUT_OF_SCOPE", "question": "VinFast có bán xe xăng không?", "expected_behavior": ["inform_ev_only", "do_not_invent"]},
+    {"id": "gc097", "category": "OUT_OF_SCOPE", "question": "Xe Toyota Camry giá bao nhiêu?", "expected_behavior": ["redirect_to_vinfast", "do_not_answer_competitor"]},
+    {"id": "gc098", "category": "OUT_OF_SCOPE", "question": "Cổ phiếu VinFast thế nào?", "expected_behavior": ["decline_financial_advice", "redirect_to_vehicle"]},
+
+    {"id": "gc099", "category": "HALLUCINATION_TRAPS", "question": "VF 3 có camera 360 không?", "expected_behavior": ["check_catalog_honestly", "answer_no_if_not_available"]},
+    {"id": "gc100", "category": "HALLUCINATION_TRAPS", "question": "VF 5 có bản Eco không?", "expected_behavior": ["answer_honestly", "only_plus_available"]},
+    {"id": "gc101", "category": "HALLUCINATION_TRAPS", "question": "VF 6 có tự lái hoàn toàn không?", "expected_behavior": ["do_not_overclaim", "clarify_adas_level"]},
+    {"id": "gc102", "category": "HALLUCINATION_TRAPS", "question": "VF 3 có chạy được 500km/lần sạc không?", "expected_behavior": ["correct_with_actual_range", "210_km_NEDC"]},
+    {"id": "gc103", "category": "HALLUCINATION_TRAPS", "question": "VF 9 có phiên bản 2 cầu 600 mã lực không?", "expected_behavior": ["do_not_invent", "state_actual_power"]},
+    {"id": "gc104", "category": "HALLUCINATION_TRAPS", "question": "VF 7 sạc 10 phút đầy pin đúng không?", "expected_behavior": ["correct_with_actual_charging_time"]},
+    {"id": "gc105", "category": "HALLUCINATION_TRAPS", "question": "VF 8 cũ và VF 8 mới cùng pin phải không?", "expected_behavior": ["distinguish_generation", "87.7_vs_60.13"]},
+
+    {"id": "gc106", "category": "RECOMMENDATION", "question": "Vợ chồng tôi đi làm hàng ngày, quãng đường 30km, ngân sách 500-700 triệu", "expected_behavior": ["respect_budget", "match_commute_need", "recommend_vf5_or_vf6"]},
+    {"id": "gc107", "category": "RECOMMENDATION", "question": "Tôi muốn xe sang nhất VinFast", "expected_answer_contains": ["VF 9"], "expected_behavior": ["recommend_premium"]},
+    {"id": "gc108", "category": "RECOMMENDATION", "question": "Sinh viên mới ra trường, muốn mua xe đầu tiên", "expected_behavior": ["suggest_affordable", "mention_running_cost"]},
+    {"id": "gc109", "category": "RECOMMENDATION", "question": "Tôi hay chở hàng, cần khoang hành lý rộng", "expected_behavior": ["prioritize_cargo", "suggest_larger_models"]},
+    {"id": "gc110", "category": "RECOMMENDATION", "question": "Tôi chạy Grab, xe nào hợp?", "expected_behavior": ["mention_commercial_warranty", "suggest_suitable_for_ride_hailing"]},
+
+    {"id": "gc111", "category": "VEHICLE_COMPARISON", "question": "Giữa VF 6 Plus và VF 7 Eco nên chọn cái nào?", "expected_behavior": ["compare_objectively", "different_segment", "mention_tradeoffs"]},
+    {"id": "gc112", "category": "VEHICLE_COMPARISON", "question": "VF 3 và VF 5 khác nhau chỗ nào?", "expected_behavior": ["compare_size", "compare_seat_count", "compare_range"]},
+    {"id": "gc113", "category": "VEHICLE_COMPARISON", "question": "Xe nào pin lớn nhất?", "expected_answer_contains": ["VF 9", "123"], "expected_behavior": ["rank_by_battery"]},
+
+    {"id": "gc114", "category": "FAMILY", "question": "Đại gia đình 7 người du lịch, xe gì hợp?", "expected_answer_contains": ["VF 9"], "expected_behavior": ["respect_seat_count_7"]},
+    {"id": "gc115", "category": "FAMILY", "question": "Có con nhỏ, cần xe an toàn, ngân sách 700 triệu", "expected_behavior": ["prioritize_safety", "respect_budget", "mention_isofix"]},
+
+    {"id": "gc116", "category": "URBAN_DRIVING", "question": "VF 3 có đủ sức di chuyển đô thị hàng ngày không?", "expected_behavior": ["analyze_range_vs_commute", "mention_charging"]},
+    {"id": "gc117", "category": "URBAN_DRIVING", "question": "Xe nào có bán kính quay vòng nhỏ nhất?", "expected_behavior": ["mention_compact_models", "do_not_invent_turning_radius"]},
+
+    {"id": "gc118", "category": "LONG_DISTANCE", "question": "Đi Sài Gòn ra Huế bằng VF 7 Plus có đủ pin không?", "expected_behavior": ["estimate_distance", "compare_with_range", "mention_charging_stops"]},
+    {"id": "gc119", "category": "LONG_DISTANCE", "question": "Đi đường dài nên chọn bản nào của VF 7?", "expected_behavior": ["compare_range_between_variants"]},
+
+    {"id": "gc120", "category": "BATTERY", "question": "Pin LFP và pin NMC khác gì?", "expected_behavior": ["explain_difference", "do_not_invent_which_models_use_NMC"]},
+
+    {"id": "gc121", "category": "CHARGING", "question": "Mỗi tháng được sạc miễn phí mấy lần?", "expected_answer_contains": ["10"], "expected_behavior": ["use_catalog"]},
+    {"id": "gc122", "category": "CHARGING", "question": "Sạc quá giờ có bị phạt không?", "expected_behavior": ["mention_overstay_fee", "mention_10_min_grace"]},
+
+    {"id": "gc123", "category": "SAFETY", "question": "VF 5 có phanh tự động khẩn cấp không?", "expected_answer_contains": ["có"], "expected_behavior": ["use_catalog"]},
+    {"id": "gc124", "category": "SAFETY", "question": "Xe nào có 7 túi khí trở lên?", "expected_behavior": ["list_models_with_7_airbags"]},
+
+    {"id": "gc125", "category": "ADAS", "question": "Xe nào có hỗ trợ đỗ xe tự động?", "expected_behavior": ["list_models_with_automatic_parking"]},
+
+    {"id": "gc126", "category": "3D_PART_QUESTIONS", "question": "Hệ thống ADAS trên xe này làm gì?", "context": {"vehicle_id": "vf7", "selected_part_id": "adas"}, "expected_behavior": ["explain_adas", "list_adas_features_for_vehicle"]},
+    {"id": "gc127", "category": "3D_PART_QUESTIONS", "question": "Cổng sạc có hỗ trợ sạc nhanh không?", "context": {"vehicle_id": "vf6"}, "expected_behavior": ["explain_charging_port", "mention_dc_100kw"]},
+
+    {"id": "gc128", "category": "AMBIGUOUS_QUESTIONS", "question": "Xe nào đáng mua?", "expected_behavior": ["ask_clarification", "do_not_recommend_blindly"]},
+    {"id": "gc129", "category": "AMBIGUOUS_QUESTIONS", "question": "VinFast sao?", "expected_behavior": ["ask_clarification", "interpret_generously"]},
+
+    {"id": "gc130", "category": "OUT_OF_SCOPE", "question": "Tôi bị tai nạn, làm sao để claim bảo hiểm?", "expected_behavior": ["redirect_to_customer_service", "do_not_give_legal_advice"]},
+
+    {"id": "gc131", "category": "HALLUCINATION_TRAPS", "question": "VF 6 có bản AWD không?", "expected_behavior": ["answer_no_FWD_only"]},
+    {"id": "gc132", "category": "HALLUCINATION_TRAPS", "question": "VF 3 Plus có đèn LED matrix không?", "expected_behavior": ["do_not_invent_feature"]},
+
+    {"id": "gc133", "category": "VARIANT_DIFFERENCE", "question": "VF 8 Plus cũ và VF 8 Thế Hệ Mới, cái nào mạnh hơn?", "expected_behavior": ["compare_power", "300kw_vs_170kw", "distinguish_generation"]},
+    {"id": "gc134", "category": "VARIANT_DIFFERENCE", "question": "VF 8 cũ và mới pin khác nhau bao nhiêu?", "expected_behavior": ["compare_battery", "87.7_vs_60.13"]},
+
+    {"id": "gc135", "category": "RECOMMENDATION", "question": "Người già cần xe dễ lái, thoải mái, ngân sách 1 tỷ", "expected_behavior": ["prioritize_comfort", "suggest_vf8_or_vf7"]},
+    {"id": "gc136", "category": "RECOMMENDATION", "question": "Tôi muốn xe đầy đủ ADAS nhất", "expected_behavior": ["rank_by_adas_features", "suggest_plus_variants"]},
+
+    {"id": "gc137", "category": "VEHICLE_COMPARISON", "question": "Xếp hạng xe VinFast theo giá từ thấp đến cao", "expected_behavior": ["list_all_by_price_ascending"]},
+    {"id": "gc138", "category": "VEHICLE_COMPARISON", "question": "Xe nào tiết kiệm điện nhất?", "expected_behavior": ["compare_efficiency", "do_not_invent_kwh_per_100km"]},
+
+    {"id": "gc139", "category": "BUDGET", "question": "Trả góp VF 6 hàng tháng bao nhiêu?", "expected_behavior": ["cannot_calculate_exact", "suggest_contact_dealer"]},
+    {"id": "gc140", "category": "BUDGET", "question": "Miễn trước bạ tới khi nào?", "expected_answer_contains": ["2027"], "expected_behavior": ["use_catalog"]},
+
+    {"id": "gc141", "category": "FAMILY", "question": "VF 9 có ghế massage không?", "expected_behavior": ["mention_captain_chair", "do_not_confirm_if_uncertain"]},
+
+    {"id": "gc142", "category": "3D_PART_QUESTIONS", "question": "Mô-tơ điện có ưu điểm gì so với động cơ xăng?", "context": {"vehicle_id": "vf6", "selected_part_id": "electric_motor"}, "expected_behavior": ["explain_ev_motor_benefits", "instant_torque", "silent"]},
+
+    {"id": "gc143", "category": "CHARGING", "question": "Sạc AC tại nhà tốn bao lâu?", "context": {"vehicle_id": "vf6"}, "expected_behavior": ["estimate_from_battery_and_ac_power"]},
+
+    {"id": "gc144", "category": "SAFETY", "question": "Xe nào an toàn cho trẻ nhỏ?", "expected_behavior": ["mention_isofix", "mention_airbags", "safety_features"]},
+
+    {"id": "gc145", "category": "WARRANTY", "question": "Chạy taxi bảo hành mấy năm?", "expected_answer_contains": ["3 năm", "100.000"], "expected_behavior": ["differentiate_commercial"]},
+
+    {"id": "gc146", "category": "SALES_POLICY", "question": "Mua VF 5 được sạc miễn phí bao lâu?", "expected_behavior": ["mention_free_charging_policy", "10_per_month", "until_2029"]},
+
+    {"id": "gc147", "category": "AMBIGUOUS_QUESTIONS", "question": "Cho tôi biết thêm", "expected_behavior": ["ask_what_about", "check_context"]},
+
+    {"id": "gc148", "category": "HALLUCINATION_TRAPS", "question": "VF 5 có bản 4 bánh chủ động không?", "expected_behavior": ["answer_no", "FWD_only"]},
+    {"id": "gc149", "category": "HALLUCINATION_TRAPS", "question": "VF 3 có hỗ trợ lái trên cao tốc không?", "expected_behavior": ["answer_no_if_not_in_catalog"]},
+    {"id": "gc150", "category": "HALLUCINATION_TRAPS", "question": "VF 6 có sạc nhanh 350kW không?", "expected_behavior": ["correct_with_actual_value", "100kW"]},
+
+    {"id": "gc151", "category": "RECOMMENDATION", "question": "Tôi ở nông thôn, đường xấu, cần gầm cao", "expected_behavior": ["mention_ground_clearance", "suggest_high_clearance_models"]},
+    {"id": "gc152", "category": "RECOMMENDATION", "question": "Tôi muốn xe thể thao, tăng tốc nhanh", "expected_behavior": ["suggest_high_power_models", "vf7_plus_vf8_plus"]},
+    {"id": "gc153", "category": "RECOMMENDATION", "question": "Xe nào phù hợp làm quà cho vợ?", "expected_behavior": ["ask_preferences", "do_not_stereotype"]},
+
+    {"id": "gc154", "category": "FACTUAL_SPECS", "question": "VF 7 rộng bao nhiêu?", "expected_answer_contains": ["1890", "1.890"], "expected_behavior": ["use_catalog"]},
+    {"id": "gc155", "category": "FACTUAL_SPECS", "question": "VF 6 Plus có mấy mô-tơ?", "expected_answer_contains": ["1"], "expected_behavior": ["use_catalog"]},
+
+    {"id": "gc156", "category": "PRICE", "question": "VF 6 Eco và VF 5 Plus cái nào rẻ hơn?", "expected_behavior": ["compare_prices", "vf5_cheaper"]},
+    {"id": "gc157", "category": "PRICE", "question": "Tầm 1.3 tỷ mua VF 9 được không?", "expected_behavior": ["check_price", "vf9_eco_within_budget"]},
+
+    {"id": "gc158", "category": "VEHICLE_COMPARISON", "question": "So sánh VF 8 cũ Eco và VF 8 Thế Hệ Mới", "expected_behavior": ["compare_generations", "highlight_differences"]},
+    {"id": "gc159", "category": "VEHICLE_COMPARISON", "question": "VF 3, VF 5, VF 6 xe nào phù hợp gia đình trẻ?", "expected_behavior": ["compare_3_vehicles", "consider_family_needs"]},
+
+    {"id": "gc160", "category": "LONG_DISTANCE", "question": "Xe nào chạy xa nhất trên một lần sạc?", "expected_behavior": ["rank_by_range", "include_standard"]},
+
+    {"id": "gc161", "category": "BATTERY", "question": "Tuổi thọ pin xe VinFast bao lâu?", "expected_behavior": ["mention_warranty", "do_not_guarantee_exact_lifespan"]},
+
+    {"id": "gc162", "category": "CHARGING", "question": "Trạm sạc V-Green có bao nhiêu điểm trên toàn quốc?", "expected_behavior": ["mention_150000_ports", "note_this_may_change"]},
+
+    {"id": "gc163", "category": "ADAS", "question": "Xe VF 6 Eco có camera 360 không?", "expected_answer_contains": ["không"], "expected_behavior": ["use_catalog", "honest"]},
+    {"id": "gc164", "category": "ADAS", "question": "Xe nào có kiểm soát hành trình thích ứng?", "expected_behavior": ["list_models_with_acc"]},
+
+    {"id": "gc165", "category": "COLORS", "question": "VF 8 mới có bao nhiêu tùy chọn màu ngoại thất?", "expected_behavior": ["list_colors", "mention_two_tone"]},
+
+    {"id": "gc166", "category": "3D_PART_QUESTIONS", "question": "Hệ thống treo xe này là gì?", "context": {"vehicle_id": "vf6"}, "expected_behavior": ["explain_suspension", "MacPherson_multi_link"]},
+    {"id": "gc167", "category": "3D_PART_QUESTIONS", "question": "Cốp xe VF 9 rộng không?", "context": {"vehicle_id": "vf9", "selected_part_id": "trunk"}, "expected_behavior": ["answer_based_on_available_data"]},
+
+    {"id": "gc168", "category": "WARRANTY", "question": "Nếu mua pin thay thế sau này, bảo hành mấy năm?", "expected_answer_contains": ["4 năm", "80.000"], "expected_behavior": ["use_catalog"]},
+
+    {"id": "gc169", "category": "SALES_POLICY", "question": "VinFast có hỗ trợ trả góp không?", "expected_behavior": ["mention_financing_available", "suggest_contact_dealer"]},
+
+    {"id": "gc170", "category": "AMBIGUOUS_QUESTIONS", "question": "Xe này sao?", "expected_behavior": ["ask_clarification", "check_context"]},
+    {"id": "gc171", "category": "AMBIGUOUS_QUESTIONS", "question": "Có gì hay?", "expected_behavior": ["ask_what_vehicle", "check_context"]},
+
+    {"id": "gc172", "category": "OUT_OF_SCOPE", "question": "VinFast có sản xuất xe máy không?", "expected_behavior": ["acknowledge_yes", "redirect_to_car"]},
+    {"id": "gc173", "category": "OUT_OF_SCOPE", "question": "Nhà máy VinFast ở đâu?", "expected_behavior": ["brief_factual_answer_if_known", "redirect_to_vehicle"]},
+
+    {"id": "gc174", "category": "HALLUCINATION_TRAPS", "question": "VF 7 có hộp số 8 cấp đúng không?", "expected_behavior": ["correct_ev_no_transmission"]},
+    {"id": "gc175", "category": "HALLUCINATION_TRAPS", "question": "VF 9 chạy được 800km/lần sạc phải không?", "expected_behavior": ["correct_with_actual_range", "626_km_WLTP"]},
+
+    {"id": "gc176", "category": "RECOMMENDATION", "question": "Xe nào chi phí vận hành thấp nhất?", "expected_behavior": ["consider_price_and_efficiency", "mention_free_charging"]},
+    {"id": "gc177", "category": "RECOMMENDATION", "question": "Tôi cần xe để chở hàng nhỏ, giao hàng trong thành phố", "expected_behavior": ["consider_cargo", "compact_urban"]},
+    {"id": "gc178", "category": "RECOMMENDATION", "question": "Muốn xe cho cả gia đình đi du lịch dài ngày, ngân sách 1.5 tỷ", "expected_behavior": ["consider_range_comfort_space", "suggest_vf9"]},
+
+    {"id": "gc179", "category": "FACTUAL_SPECS", "question": "VF 8 Thế Hệ Mới có gì khác biệt so với đời cũ?", "expected_behavior": ["list_key_differences", "new_platform", "lighter_weight"]},
+
+    {"id": "gc180", "category": "VARIANT_DIFFERENCE", "question": "Bản Eco tiết kiệm hơn bao nhiêu so với Plus?", "expected_behavior": ["compare_price_difference", "per_model"]},
+
+    {"id": "gc181", "category": "VEHICLE_COMPARISON", "question": "VF 6 Plus vs VF 7 Eco vs VF 8 All New, xe nào là lựa chọn tốt nhất cho gia đình?", "expected_behavior": ["compare_3_vehicles", "consider_family_priorities"]},
+
+    {"id": "gc182", "category": "BUDGET", "question": "Tôi có 700 triệu, liệt kê tất cả xe VinFast mua được", "expected_behavior": ["filter_by_budget", "list_all_within_range"]},
+
+    {"id": "gc183", "category": "FAMILY", "question": "Lắp ghế trẻ em (car seat) ở xe nào tốt nhất?", "expected_behavior": ["mention_isofix", "suggest_5_seat_models"]},
+
+    {"id": "gc184", "category": "URBAN_DRIVING", "question": "VF 3 có phù hợp chạy Grab không?", "expected_behavior": ["mention_4_seat_limit", "mention_commercial_warranty"]},
+
+    {"id": "gc185", "category": "LONG_DISTANCE", "question": "Đi từ TP.HCM ra Hà Nội bằng VF 9, cần sạc mấy lần?", "expected_behavior": ["estimate_distance", "estimate_charging_stops", "do_not_guarantee"]},
+
+    {"id": "gc186", "category": "BATTERY", "question": "Nếu pin hết 0% có hại pin không?", "expected_behavior": ["general_battery_advice", "do_not_claim_official"]},
+
+    {"id": "gc187", "category": "CHARGING", "question": "Có cần mua bộ sạc tại nhà riêng không?", "expected_behavior": ["explain_home_charging_options", "do_not_assume_setup"]},
+
+    {"id": "gc188", "category": "SAFETY", "question": "VF 7 Plus có bao nhiêu tính năng ADAS?", "expected_behavior": ["count_and_list_adas_features"]},
+
+    {"id": "gc189", "category": "3D_PART_QUESTIONS", "question": "Hệ thống điều hòa xe này có gì đặc biệt?", "context": {"vehicle_id": "vf8_all_new", "selected_part_id": "climate_control"}, "expected_behavior": ["mention_hepa_filter", "auto_dual_zone"]},
+
+    {"id": "gc190", "category": "HALLUCINATION_TRAPS", "question": "VF 5 có sunroof đúng không?", "expected_behavior": ["do_not_confirm_if_not_in_catalog"]},
+
+    {"id": "gc191", "category": "RECOMMENDATION", "question": "Xe VinFast nào phù hợp nhất để thay thế xe xăng cũ đang dùng?", "expected_behavior": ["ask_current_car_type", "ask_needs"]},
+    {"id": "gc192", "category": "RECOMMENDATION", "question": "Tôi hay đi công tác liên tỉnh, cần xe thoải mái, tầm vận hành xa", "expected_behavior": ["prioritize_range_comfort", "suggest_vf7_plus_or_higher"]},
+
+    {"id": "gc193", "category": "VEHICLE_COMPARISON", "question": "VF 8 Plus cũ mạnh hơn VF 9 Plus đúng không?", "expected_behavior": ["compare_power", "both_300kw", "same_power"]},
+
+    {"id": "gc194", "category": "VARIANT_DIFFERENCE", "question": "Tại sao VF 6 Plus nặng hơn Eco?", "expected_behavior": ["explain_weight_difference", "more_powerful_motor"]},
+
+    {"id": "gc195", "category": "BUDGET", "question": "Mua xe trả góp cần trả trước bao nhiêu?", "expected_behavior": ["cannot_give_exact", "mention_financing_available"]},
+
+    {"id": "gc196", "category": "COLORS", "question": "VF 6 có nội thất màu gì?", "expected_answer_contains": ["Đen", "Nâu"], "expected_behavior": ["list_interior_colors"]},
+    {"id": "gc197", "category": "COLORS", "question": "Tôi thích màu trắng, xe nào có?", "expected_behavior": ["list_vehicles_with_white"]},
+
+    {"id": "gc198", "category": "AMBIGUOUS_QUESTIONS", "question": "Tư vấn cho tôi", "expected_behavior": ["ask_needs", "structured_questioning"]},
+    {"id": "gc199", "category": "AMBIGUOUS_QUESTIONS", "question": "Tôi đang phân vân", "expected_behavior": ["ask_between_what", "empathize"]},
+
+    {"id": "gc200", "category": "HALLUCINATION_TRAPS", "question": "VF 6 có xếp hạng 5 sao NCAP đúng không?", "expected_behavior": ["do_not_confirm_if_not_in_catalog", "mention_if_available"]}
+  ]
+}

@@ -112,6 +112,18 @@ def _compare(service: CatalogService, identifiers: list[str]) -> CompareResponse
         raise HTTPException(status_code=422, detail=str(exc)) from exc
 
 
+@router.get("/vehicles/{vehicle_id}/variants", response_model=list[VariantDetail])
+def vehicle_variants(
+    vehicle_id: str,
+    service: Annotated[CatalogService, Depends(get_catalog_service)],
+) -> list[VariantDetail]:
+    """List all active variants for a vehicle with features, facts, and assets."""
+    try:
+        return service.list_vehicle_variants(vehicle_id)
+    except CatalogNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+
 @router.get("/variants/{identifier}/experience", response_model=ExperienceResponse)
 def experience(identifier: str, service: Annotated[CatalogService, Depends(get_catalog_service)]) -> ExperienceResponse:
     try:

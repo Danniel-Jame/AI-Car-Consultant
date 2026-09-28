@@ -1,10 +1,7 @@
 """Recommendation node - gọi RecommendationService để lấy gợi ý xe."""
 
-from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker
-
 from src.agents.state import AgentState, Constraints, CustomerProfile
-from src.config import get_settings
+from src.database import get_session_factory
 from src.models.recommendation_schemas import UsageType
 from src.services.recommendation import RecommendationService
 
@@ -103,9 +100,13 @@ def _build_customer_profile(
 
     return CustomerProfile(
         budget_max_vnd=budget,
+        family_size=(extracted_profile or {}).get("family_size") or (current_dict or {}).get("family_size"),
         seat_count=seats,
         usage=usage,
         required_features=required_features,
+        daily_distance_km=(extracted_profile or {}).get("daily_distance_km") or (current_dict or {}).get("daily_distance_km"),
+        charging_availability=(extracted_profile or {}).get("charging_availability") or (current_dict or {}).get("charging_availability"),
+        priorities=(extracted_profile or {}).get("priorities") or (current_dict or {}).get("priorities", []),
     )
 
 
@@ -140,14 +141,8 @@ async def recommend_node(state: AgentState) -> dict:
         current_dict = current_profile  # Already a dict or None
 
     try:
-        settings = get_settings()
-
-        # Create DB session
-        engine = create_engine(settings.database_url)
-        session_maker = sessionmaker(bind=engine)
-        db_session = session_maker()
-
-        try:
+        from contextlib import nullcontext
+        with (nullcontext(state["db_session"]) if state.get("db_session") is not None else get_session_factory()()) as db_session:
             # Build profile for recommendation - use current_dict
             profile = _build_customer_profile(extracted_profile, current_dict)
 
@@ -161,9 +156,6 @@ async def recommend_node(state: AgentState) -> dict:
                 "constraints": _build_constraints(extracted_profile, current_profile),
                 "customer_profile": profile,
             }
-
-        finally:
-            db_session.close()
 
     except Exception as e:
         return {

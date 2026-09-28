@@ -4,7 +4,7 @@ from pathlib import Path
 from typing import Any
 
 from pydantic import ValidationError
-from sqlalchemy import select
+from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from src.models.catalog import (
@@ -187,13 +187,13 @@ def _remove_stale_catalog_records(session: Session, document: CatalogDocument) -
     """Treat a catalog document as a complete snapshot without relying on legacy IDs."""
     vehicle_ids = {vehicle.id for vehicle in document.vehicles}
     variant_ids = {variant.id for vehicle in document.vehicles for variant in vehicle.variants}
-    feature_ids = {
+    _feature_ids = {
         f"feature-{feature.code}"
         for vehicle in document.vehicles
         for variant in vehicle.variants
         for feature in variant.features
     }
-    source_ids = {source.id for source in document.sources}
+    _source_ids = {source.id for source in document.sources}
 
     for variant in session.scalars(select(VehicleVariant).where(VehicleVariant.id.not_in(variant_ids))).all():
         session.delete(variant)
@@ -201,14 +201,18 @@ def _remove_stale_catalog_records(session: Session, document: CatalogDocument) -
         session.delete(vehicle)
     session.flush()
 
-    for feature in session.scalars(select(Feature).where(Feature.id.not_in(feature_ids))).all():
-        session.delete(feature)
-    for source in session.scalars(select(Source).where(Source.id.not_in(source_ids))).all():
-        session.delete(source)
+    # Variant-feature links form a snapshot too. Clear them before dropping a
+    # feature; otherwise SQLAlchemy tries to null a composite primary key.
+    session.execute(delete(VariantFeature))
     session.flush()
 
+    # Evidence tables may still reference a feature or source even when the
+    # serving snapshot has no verified availability for it. Keep those rows;
+    # the normalized foundation loader updates them by stable ID.
 
-def load_catalog_document(session: Session, document: CatalogDocument, *, dry_run: bool = False) -> dict[str, int]:
+
+def load_catalog_document(session: Session, document: CatalogDocument, *, dry_run: bool = False,
+                          commit: bool = True) -> dict[str, int]:
     counts = {"sources": 0, "vehicles": 0, "variants": 0, "features": 0, "facts": 0, "assets": 0, "hotspots": 0}
     try:
         _remove_stale_catalog_records(session, document)
@@ -242,6 +246,8 @@ def load_catalog_document(session: Session, document: CatalogDocument, *, dry_ru
                         variant_id=variant.id, feature_id=feature.id
                     )
                     link.value = feature_input.value
+                    link.available = True
+                    link.verification_status = "VERIFIED"
                     session.add(link)
                     counts["features"] += 1
 
@@ -278,7 +284,7 @@ def load_catalog_document(session: Session, document: CatalogDocument, *, dry_ru
         session.flush()
         if dry_run:
             session.rollback()
-        else:
+        elif commit:
             session.commit()
     except Exception:
         session.rollback()

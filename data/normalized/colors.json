@@ -1,0 +1,351 @@
+{
+  "schema_version": "3.0",
+  "colors": [
+    {
+      "color_id": "vf6_crimson_red",
+      "vehicle_id": "vf6",
+      "available_variants": [],
+      "display_name": "Đỏ (Crimson Red)",
+      "type": "exterior",
+      "approx_hex": null,
+      "approximate_color": true,
+      "origin": "LEGACY",
+      "verification_status": "UNVERIFIED",
+      "verification_note": "No color chart or variant-specific official source is archived.",
+      "legacy_reference_variants": [
+        "vf6_eco",
+        "vf6_plus"
+      ]
+    },
+    {
+      "color_id": "vf6_brahminy_white",
+      "vehicle_id": "vf6",
+      "available_variants": [],
+      "display_name": "Trắng (Brahminy White)",
+      "type": "exterior",
+      "approx_hex": null,
+      "approximate_color": true,
+      "origin": "LEGACY",
+      "verification_status": "UNVERIFIED",
+      "verification_note": "No color chart or variant-specific official source is archived.",
+      "legacy_reference_variants": [
+        "vf6_eco",
+        "vf6_plus"
+      ]
+    },
+    {
+      "color_id": "vf6_neptune_grey",
+      "vehicle_id": "vf6",
+      "available_variants": [],
+      "display_name": "Xám (Neptune Grey)",
+      "type": "exterior",
+      "approx_hex": null,
+      "approximate_color": true,
+      "origin": "LEGACY",
+      "verification_status": "UNVERIFIED",
+      "verification_note": "No color chart or variant-specific official source is archived.",
+      "legacy_reference_variants": [
+        "vf6_eco",
+        "vf6_plus"
+      ]
+    },
+    {
+      "color_id": "vf6_vinfast_blue",
+      "vehicle_id": "vf6",
+      "available_variants": [],
+      "display_name": "Xanh (VinFast Blue)",
+      "type": "exterior",
+      "approx_hex": null,
+      "approximate_color": true,
+      "origin": "LEGACY",
+      "verification_status": "UNVERIFIED",
+      "verification_note": "No color chart or variant-specific official source is archived.",
+      "legacy_reference_variants": [
+        "vf6_eco",
+        "vf6_plus"
+      ]
+    },
+    {
+      "color_id": "vf6_deep_ocean",
+      "vehicle_id": "vf6",
+      "available_variants": [],
+      "display_name": "Xanh Rêu (Deep Ocean)",
+      "type": "exterior",
+      "approx_hex": null,
+      "approximate_color": true,
+      "origin": "LEGACY",
+      "verification_status": "UNVERIFIED",
+      "verification_note": "No color chart or variant-specific official source is archived.",
+      "legacy_reference_variants": [
+        "vf6_eco",
+        "vf6_plus"
+      ]
+    },
+    {
+      "color_id": "vf6_interior_black",
+      "vehicle_id": "vf6",
+      "available_variants": [],
+      "display_name": "Đen (Granite Black)",
+      "type": "interior",
+      "approx_hex": null,
+      "approximate_color": true,
+      "origin": "LEGACY",
+      "verification_status": "UNVERIFIED",
+      "verification_note": "No color chart or variant-specific official source is archived.",
+      "legacy_reference_variants": [
+        "vf6_eco",
+        "vf6_plus"
+      ]
+    },
+    {
+      "color_id": "vf6_interior_brown",
+      "vehicle_id": "vf6",
+      "available_variants": [],
+      "display_name": "Nâu (Mocca Brown)",
+      "type": "interior",
+      "approx_hex": null,
+      "approximate_color": true,
+      "origin": "LEGACY",
+      "verification_status": "UNVERIFIED",
+      "verification_note": "No color chart or variant-specific official source is archived.",
+      "legacy_reference_variants": [
+        "vf6_eco",
+        "vf6_plus"
+      ]
+    },
+    {
+      "color_id": "vf8an_infinity_blanc",
+      "vehicle_id": "vf8_all_new",
+      "available_variants": [
+        "vf8_all_new_base"
+      ],
+      "display_name": "Infinity Blanc",
+      "type": "exterior",
+      "approx_hex": null,
+      "approximate_color": true,
+      "origin": "CRAWLED_OFFICIAL",
+      "verification_status": "VERIFIED",
+      "source_id": "src_vf8_allnew_product_2026",
+      "source_locator": {
+        "section": "Khi phong cách trở thành dấu ấn > màu ngoại thất"
+      }
+    },
+    {
+      "color_id": "vf8an_jet_black",
+      "vehicle_id": "vf8_all_new",
+      "available_variants": [
+        "vf8_all_new_base"
+      ],
+      "display_name": "Jet Black",
+      "type": "exterior",
+      "approx_hex": null,
+      "approximate_color": true,
+      "origin": "CRAWLED_OFFICIAL",
+      "verification_status": "VERIFIED",
+      "source_id": "src_vf8_allnew_product_2026",
+      "source_locator": {
+        "section": "Khi phong cách trở thành dấu ấn > màu ngoại thất"
+      }
+    },
+    {
+      "color_id": "vf8an_solar_ruby",
+      "vehicle_id": "vf8_all_new",
+      "available_variants": [
+        "vf8_all_new_base"
+      ],
+      "display_name": "Solar Ruby",
+      "type": "exterior",
+      "approx_hex": null,
+      "approximate_color": true,
+      "origin": "CRAWLED_OFFICIAL",
+      "verification_status": "VERIFIED",
+      "source_id": "src_vf8_allnew_product_2026",
+      "source_locator": {
+        "section": "Khi phong cách trở thành dấu ấn > màu ngoại thất"
+      }
+    },
+    {
+      "color_id": "vf8an_starburst_blue",
+      "vehicle_id": "vf8_all_new",
+      "available_variants": [
+        "vf8_all_new_base"
+      ],
+      "display_name": "Starburst Blue",
+      "type": "exterior",
+      "approx_hex": null,
+      "approximate_color": true,
+      "origin": "CRAWLED_OFFICIAL",
+      "verification_status": "VERIFIED",
+      "source_id": "src_vf8_allnew_product_2026",
+      "source_locator": {
+        "section": "Khi phong cách trở thành dấu ấn > màu ngoại thất"
+      }
+    },
+    {
+      "color_id": "vf8an_interior_black",
+      "vehicle_id": "vf8_all_new",
+      "available_variants": [],
+      "display_name": "Đen (Granite Black)",
+      "type": "interior",
+      "approx_hex": null,
+      "approximate_color": true,
+      "origin": "LEGACY",
+      "verification_status": "UNVERIFIED",
+      "verification_note": "No color chart or variant-specific official source is archived.",
+      "legacy_reference_variants": [
+        "vf8_all_new_base"
+      ]
+    },
+    {
+      "color_id": "vf8an_interior_brown",
+      "vehicle_id": "vf8_all_new",
+      "available_variants": [],
+      "display_name": "Nâu (Saddle Brown)",
+      "type": "interior",
+      "approx_hex": null,
+      "approximate_color": true,
+      "origin": "LEGACY",
+      "verification_status": "UNVERIFIED",
+      "verification_note": "No color chart or variant-specific official source is archived.",
+      "legacy_reference_variants": [
+        "vf8_all_new_base"
+      ]
+    },
+    {
+      "color_id": "vf8an_solar_ruby_black_roof",
+      "available_variants": [
+        "vf8_all_new_base"
+      ],
+      "vehicle_id": "vf8_all_new",
+      "display_name": "Solar Ruby Body - Jet Black Roof",
+      "type": "exterior",
+      "approx_hex": null,
+      "approximate_color": true,
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vf8_allnew_product_2026",
+      "source_locator": {
+        "section": "Khi phong cách trở thành dấu ấn > màu ngoại thất"
+      },
+      "verification_status": "VERIFIED"
+    },
+    {
+      "color_id": "vf8an_vitality_orange_black_roof",
+      "available_variants": [
+        "vf8_all_new_base"
+      ],
+      "vehicle_id": "vf8_all_new",
+      "display_name": "Vitality Orange Body - Jet Black Roof",
+      "type": "exterior",
+      "approx_hex": null,
+      "approximate_color": true,
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vf8_allnew_product_2026",
+      "source_locator": {
+        "section": "Khi phong cách trở thành dấu ấn > màu ngoại thất"
+      },
+      "verification_status": "VERIFIED"
+    },
+    {
+      "color_id": "vf8an_starburst_blue_white_roof",
+      "available_variants": [
+        "vf8_all_new_base"
+      ],
+      "vehicle_id": "vf8_all_new",
+      "display_name": "Starburst Blue Body - Infinity Blanc Roof",
+      "type": "exterior",
+      "approx_hex": null,
+      "approximate_color": true,
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vf8_allnew_product_2026",
+      "source_locator": {
+        "section": "Khi phong cách trở thành dấu ấn > màu ngoại thất"
+      },
+      "verification_status": "VERIFIED"
+    },
+    {
+      "color_id": "vf8an_mysterioso_purple_gray_roof",
+      "available_variants": [
+        "vf8_all_new_base"
+      ],
+      "vehicle_id": "vf8_all_new",
+      "display_name": "Mysterioso Purple Body - Stealth Gray Roof",
+      "type": "exterior",
+      "approx_hex": null,
+      "approximate_color": true,
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vf8_allnew_product_2026",
+      "source_locator": {
+        "section": "Khi phong cách trở thành dấu ấn > màu ngoại thất"
+      },
+      "verification_status": "VERIFIED"
+    },
+    {
+      "color_id": "vf8an_jet_black_gray_roof",
+      "available_variants": [
+        "vf8_all_new_base"
+      ],
+      "vehicle_id": "vf8_all_new",
+      "display_name": "Jet Black Body - Stealth Gray Roof",
+      "type": "exterior",
+      "approx_hex": null,
+      "approximate_color": true,
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vf8_allnew_product_2026",
+      "source_locator": {
+        "section": "Khi phong cách trở thành dấu ấn > màu ngoại thất"
+      },
+      "verification_status": "VERIFIED"
+    },
+    {
+      "color_id": "vf8an_vitality_orange_white_roof",
+      "available_variants": [
+        "vf8_all_new_base"
+      ],
+      "vehicle_id": "vf8_all_new",
+      "display_name": "Vitality Orange Body - Infinity Blanc Roof",
+      "type": "exterior",
+      "approx_hex": null,
+      "approximate_color": true,
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vf8_allnew_product_2026",
+      "source_locator": {
+        "section": "Khi phong cách trở thành dấu ấn > màu ngoại thất"
+      },
+      "verification_status": "VERIFIED"
+    },
+    {
+      "color_id": "vf8an_vitality_orange",
+      "available_variants": [
+        "vf8_all_new_base"
+      ],
+      "vehicle_id": "vf8_all_new",
+      "display_name": "Vitality Orange",
+      "type": "exterior",
+      "approx_hex": null,
+      "approximate_color": true,
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vf8_allnew_product_2026",
+      "source_locator": {
+        "section": "Khi phong cách trở thành dấu ấn > màu ngoại thất"
+      },
+      "verification_status": "VERIFIED"
+    },
+    {
+      "color_id": "vf8an_mysterioso_purple",
+      "available_variants": [
+        "vf8_all_new_base"
+      ],
+      "vehicle_id": "vf8_all_new",
+      "display_name": "Mysterioso Purple",
+      "type": "exterior",
+      "approx_hex": null,
+      "approximate_color": true,
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vf8_allnew_product_2026",
+      "source_locator": {
+        "section": "Khi phong cách trở thành dấu ấn > màu ngoại thất"
+      },
+      "verification_status": "VERIFIED"
+    }
+  ]
+}

@@ -1,0 +1,2392 @@
+{
+  "sources": [
+    {
+      "id": "src_vf3_product",
+      "name": "VinFast VF 3 — Trang chính thức",
+      "url": "https://shop.vinfastauto.com/vn_vi/dat-coc-xe-dien-vf3.html",
+      "priority": 10
+    },
+    {
+      "id": "src_vf5_product",
+      "name": "VinFast VF 5 — Trang chính thức",
+      "url": "https://shop.vinfastauto.com/vn_vi/dat-coc-xe-dien-vf5.html",
+      "priority": 10
+    },
+    {
+      "id": "src_vf6_product",
+      "name": "VinFast VF 6 — Trang chính thức",
+      "url": "https://shop.vinfastauto.com/vn_en/dat-coc-xe-dien-vf6.html",
+      "priority": 10
+    },
+    {
+      "id": "src_vf6_faq",
+      "name": "Câu hỏi thường gặp — VF 6",
+      "url": "https://vinfastauto.com/vn_vi/cau-hoi-thuong-gap/cau-hoi-xe-o-to/san-pham/vf-6",
+      "priority": 10
+    },
+    {
+      "id": "src_vf7_product",
+      "name": "VinFast VF 7 — Trang chính thức",
+      "url": "https://shop.vinfastauto.com/vn_en/dat-coc-xe-dien-vf7.html",
+      "priority": 10
+    },
+    {
+      "id": "src_vf8_product",
+      "name": "VinFast VF 8 — Trang chính thức",
+      "url": "https://shop.vinfastauto.com/vn_vi/dat-coc-xe-vf8.html",
+      "priority": 10
+    },
+    {
+      "id": "src_vf8_brochure_2025",
+      "name": "VF 8 Brochure 04/2025",
+      "url": "https://shop.vinfastauto.com/on/demandware.static/-/Sites-app_vinfast_vn-Library/default/dw4642b15e/Document/VF8_Brochure_T04.pdf",
+      "priority": 10
+    },
+    {
+      "id": "src_vf8_allnew_2026",
+      "name": "VinFast VF 8 Thế Hệ Mới — Trang chính thức",
+      "url": "https://vinfastauto.com/vn_vi/dat-coc-xe-vf8-the-all-new-2026",
+      "priority": 10
+    },
+    {
+      "id": "src_vf9_product",
+      "name": "VinFast VF 9 — Trang chính thức",
+      "url": "https://shop.vinfastauto.com/vn_vi/dat-coc-xe-vf9.html",
+      "priority": 10
+    },
+    {
+      "id": "src_vf9_brochure_2025",
+      "name": "VF 9 Brochure 06/2025",
+      "url": "https://shop.vinfastauto.com/on/demandware.static/-/Sites-app_vinfast_vn-Library/default/dwd7a5ae21/raisinghands/documents/VF9_Brochure_VN.pdf",
+      "priority": 10
+    },
+    {
+      "id": "src_vinfast_warranty",
+      "name": "Chính sách bảo hành VinFast",
+      "url": "https://vinfastauto.com/vn_vi/chinh-sach-bao-hanh",
+      "priority": 10
+    },
+    {
+      "id": "src_vinfast_charging",
+      "name": "Chính sách sạc V-Green",
+      "url": "https://vinfastauto.com/vn_vi/chinh-sach-sac",
+      "priority": 10
+    },
+    {
+      "id": "src_vinfast_price_20260919",
+      "name": "src vinfast price 20260919",
+      "url": "https://static-cms-prod.vinfastauto.com/20260919_thong-bao-chinh-sach-gia-ban-cac-dong-xe-vinfast-thang-09.2026.pdf",
+      "priority": 10
+    },
+    {
+      "id": "src_vf3_faq_2026",
+      "name": "src vf3 faq 2026",
+      "url": "https://vinfastauto.com/vn_vi/cau-hoi-thuong-gap/cau-hoi-xe-o-to/san-pham/vf-3",
+      "priority": 10
+    },
+    {
+      "id": "src_vf5_faq_2026",
+      "name": "src vf5 faq 2026",
+      "url": "https://vinfastauto.com/vn_vi/cau-hoi-thuong-gap/cau-hoi-xe-o-to/san-pham/vf-5",
+      "priority": 10
+    },
+    {
+      "id": "src_vf7_faq_2026",
+      "name": "src vf7 faq 2026",
+      "url": "https://vinfastauto.com/vn_vi/cau-hoi-thuong-gap/cau-hoi-xe-o-to/san-pham/vf-7",
+      "priority": 10
+    },
+    {
+      "id": "src_vf8_product_2026",
+      "name": "src vf8 product 2026",
+      "url": "https://vinfastauto.com/vn_vi/dat-coc-xe-vf8",
+      "priority": 10
+    },
+    {
+      "id": "src_vf8_allnew_product_2026",
+      "name": "src vf8 allnew product 2026",
+      "url": "https://vinfastauto.com/vn_vi/dat-coc-xe-vf8-the-all-new-2026",
+      "priority": 10
+    },
+    {
+      "id": "src_vf9_product_2026",
+      "name": "src vf9 product 2026",
+      "url": "https://vinfastauto.com/vn_vi/dat-coc-xe-vf9",
+      "priority": 10
+    },
+    {
+      "id": "src_vinfast_charging_20260919",
+      "name": "src vinfast charging 20260919",
+      "url": "https://static-cms-prod.vinfastauto.com/20260919_thong-bao-chinh-sach-uu-dai-sac-pin-cac-dong-xe-o-to-dien-vinfast-thang-09.2026.pdf",
+      "priority": 10
+    },
+    {
+      "id": "src_vf9_brochure_current",
+      "name": "src vf9 brochure current",
+      "url": "https://storage.googleapis.com/vinfast-data-01/brochure/VF%209_%20Brochure.pdf",
+      "priority": 10
+    },
+    {
+      "id": "src_vf6_faq_addendum_2026",
+      "name": "src vf6 faq addendum 2026",
+      "url": "https://vinfastauto.com/vn_vi/cau-hoi-thuong-gap/cau-hoi-xe-o-to/san-pham/vf-6",
+      "priority": 10
+    },
+    {
+      "id": "src_vinfast_battery_replacement_2026",
+      "name": "src vinfast battery replacement 2026",
+      "url": "https://vinfastauto.com/vn_vi/thong-bao-dieu-chinh-gia-pin-thay-the-o-to-dien",
+      "priority": 10
+    },
+    {
+      "id": "src_vf5_brochure_2025_08",
+      "name": "src vf5 brochure 2025 08",
+      "url": "https://shop.vinfastauto.com/on/demandware.static/-/Sites-app_vinfast_vn-Library/default/dw638242dd/Document/VF5_Brochure_T82025.pdf",
+      "priority": 10
+    },
+    {
+      "id": "src_vf6_brochure_2025_07",
+      "name": "src vf6 brochure 2025 07",
+      "url": "https://shop.vinfastauto.com/on/demandware.static/-/Sites-app_vinfast_vn-Library/default/dwb2a4c157/Document/VF6_Brochure_T072025.pdf",
+      "priority": 10
+    },
+    {
+      "id": "src_vf7_brochure_2025",
+      "name": "src vf7 brochure 2025",
+      "url": "https://shop.vinfastauto.com/on/demandware.static/-/Sites-app_vinfast_vn-Library/default/dw8e23886a/Document/VF7_Brochure_25.10.pdf",
+      "priority": 10
+    },
+    {
+      "id": "src_vf8_allnew_launch_2026",
+      "name": "src vf8 allnew launch 2026",
+      "url": "https://vinfastauto.com/vn_vi/vinfast-ra-mat-vf-8-the-he-moi-nang-cap-trai-nghiem-toan-dien-cho-nguoi-dung",
+      "priority": 10
+    }
+  ],
+  "vehicles": [
+    {
+      "id": "vf3",
+      "slug": "vf3",
+      "name": "VF 3",
+      "brand": "VinFast",
+      "market": "VN",
+      "description": null,
+      "active": true,
+      "variants": [
+        {
+          "id": "vf3_eco",
+          "slug": "vf3-eco",
+          "name": "VF3 ECO",
+          "price_vnd": 285000000,
+          "seat_count": 4,
+          "range_km": 215,
+          "battery_kwh": 18.64,
+          "active": true,
+          "features": [
+            {
+              "code": "regenerative_braking",
+              "name": "Phanh tái tạo năng lượng",
+              "category": "powertrain"
+            }
+          ],
+          "facts": [
+            {
+              "id": "fact-vf3_eco_length_mm",
+              "attribute": "length_mm",
+              "value_numeric": 3190,
+              "value_text": null,
+              "unit": "mm",
+              "source_id": "src_vf3_faq_2026",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf3_eco_width_mm",
+              "attribute": "width_mm",
+              "value_numeric": 1679,
+              "value_text": null,
+              "unit": "mm",
+              "source_id": "src_vf3_faq_2026",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf3_eco_height_mm",
+              "attribute": "height_mm",
+              "value_numeric": 1652,
+              "value_text": null,
+              "unit": "mm",
+              "source_id": "src_vf3_faq_2026",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf3_eco_wheelbase_mm",
+              "attribute": "wheelbase_mm",
+              "value_numeric": 2075,
+              "value_text": null,
+              "unit": "mm",
+              "source_id": "src_vf3_faq_2026",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf3_eco_ground_clearance_mm",
+              "attribute": "ground_clearance_mm",
+              "value_numeric": 175,
+              "value_text": null,
+              "unit": "mm",
+              "source_id": "src_vf3_faq_2026",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf3_eco_max_power_kw",
+              "attribute": "max_power_kw",
+              "value_numeric": 30,
+              "value_text": null,
+              "unit": "kW",
+              "source_id": "src_vf3_faq_2026",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf3_eco-max-power-hp-derived",
+              "attribute": "max_power_hp_derived",
+              "value_numeric": 40,
+              "unit": "hp (xấp xỉ)",
+              "source_id": "src_vf3_faq_2026",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "unverified"
+            },
+            {
+              "id": "fact-vf3_eco_max_torque_nm",
+              "attribute": "max_torque_nm",
+              "value_numeric": 110,
+              "value_text": null,
+              "unit": "Nm",
+              "source_id": "src_vf3_faq_2026",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf3_eco_battery_capacity_kwh",
+              "attribute": "battery_capacity_kwh",
+              "value_numeric": 18.64,
+              "value_text": null,
+              "unit": "kWh",
+              "source_id": "src_vinfast_battery_replacement_2026",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf3_eco_range_km_NEDC",
+              "attribute": "range_km",
+              "value_numeric": 215,
+              "value_text": null,
+              "unit": "km (NEDC)",
+              "source_id": "src_vf3_faq_2026",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf3_eco_fast_charge_10_70_min",
+              "attribute": "fast_charge_10_70_min",
+              "value_numeric": 36,
+              "value_text": null,
+              "unit": "min",
+              "source_id": "src_vf3_faq_2026",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf3_eco_dc_max_kw",
+              "attribute": "dc_max_kw",
+              "value_numeric": 24,
+              "value_text": null,
+              "unit": "kW",
+              "source_id": "src_vf3_faq_2026",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf3_eco_cargo_capacity_l",
+              "attribute": "cargo_capacity_l",
+              "value_numeric": 36,
+              "value_text": null,
+              "unit": "L",
+              "source_id": "src_vf3_faq_2026",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf3_eco-list_price_vnd",
+              "attribute": "list_price_vnd",
+              "value_numeric": 285000000,
+              "unit": "VND",
+              "source_id": "src_vinfast_price_20260919",
+              "effective_from": "2026-09-19",
+              "last_verified_at": "2026-09-19",
+              "verification_status": "verified"
+            }
+          ],
+          "assets": []
+        },
+        {
+          "id": "vf3_plus",
+          "slug": "vf3-plus",
+          "name": "VF3 PLUS",
+          "price_vnd": 296000000,
+          "seat_count": 4,
+          "range_km": 215,
+          "battery_kwh": 18.64,
+          "active": true,
+          "features": [
+            {
+              "code": "regenerative_braking",
+              "name": "Phanh tái tạo năng lượng",
+              "category": "powertrain"
+            }
+          ],
+          "facts": [
+            {
+              "id": "fact-vf3_plus_length_mm",
+              "attribute": "length_mm",
+              "value_numeric": 3190,
+              "value_text": null,
+              "unit": "mm",
+              "source_id": "src_vf3_faq_2026",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf3_plus_width_mm",
+              "attribute": "width_mm",
+              "value_numeric": 1679,
+              "value_text": null,
+              "unit": "mm",
+              "source_id": "src_vf3_faq_2026",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf3_plus_height_mm",
+              "attribute": "height_mm",
+              "value_numeric": 1652,
+              "value_text": null,
+              "unit": "mm",
+              "source_id": "src_vf3_faq_2026",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf3_plus_wheelbase_mm",
+              "attribute": "wheelbase_mm",
+              "value_numeric": 2075,
+              "value_text": null,
+              "unit": "mm",
+              "source_id": "src_vf3_faq_2026",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf3_plus_ground_clearance_mm",
+              "attribute": "ground_clearance_mm",
+              "value_numeric": 175,
+              "value_text": null,
+              "unit": "mm",
+              "source_id": "src_vf3_faq_2026",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf3_plus_max_power_kw",
+              "attribute": "max_power_kw",
+              "value_numeric": 30,
+              "value_text": null,
+              "unit": "kW",
+              "source_id": "src_vf3_faq_2026",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf3_plus-max-power-hp-derived",
+              "attribute": "max_power_hp_derived",
+              "value_numeric": 40,
+              "unit": "hp (xấp xỉ)",
+              "source_id": "src_vf3_faq_2026",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "unverified"
+            },
+            {
+              "id": "fact-vf3_plus_max_torque_nm",
+              "attribute": "max_torque_nm",
+              "value_numeric": 110,
+              "value_text": null,
+              "unit": "Nm",
+              "source_id": "src_vf3_faq_2026",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf3_plus_battery_capacity_kwh",
+              "attribute": "battery_capacity_kwh",
+              "value_numeric": 18.64,
+              "value_text": null,
+              "unit": "kWh",
+              "source_id": "src_vinfast_battery_replacement_2026",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf3_plus_range_km_NEDC",
+              "attribute": "range_km",
+              "value_numeric": 215,
+              "value_text": null,
+              "unit": "km (NEDC)",
+              "source_id": "src_vf3_faq_2026",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf3_plus_fast_charge_10_70_min",
+              "attribute": "fast_charge_10_70_min",
+              "value_numeric": 36,
+              "value_text": null,
+              "unit": "min",
+              "source_id": "src_vf3_faq_2026",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf3_plus_dc_max_kw",
+              "attribute": "dc_max_kw",
+              "value_numeric": 24,
+              "value_text": null,
+              "unit": "kW",
+              "source_id": "src_vf3_faq_2026",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf3_plus_cargo_capacity_l",
+              "attribute": "cargo_capacity_l",
+              "value_numeric": 36,
+              "value_text": null,
+              "unit": "L",
+              "source_id": "src_vf3_faq_2026",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf3_plus-list_price_vnd",
+              "attribute": "list_price_vnd",
+              "value_numeric": 296000000,
+              "unit": "VND",
+              "source_id": "src_vinfast_price_20260919",
+              "effective_from": "2026-09-19",
+              "last_verified_at": "2026-09-19",
+              "verification_status": "verified"
+            }
+          ],
+          "assets": []
+        }
+      ]
+    },
+    {
+      "id": "vf5",
+      "slug": "vf5",
+      "name": "VF 5",
+      "brand": "VinFast",
+      "market": "VN",
+      "description": null,
+      "active": true,
+      "variants": [
+        {
+          "id": "vf5_plus",
+          "slug": "vf5-plus",
+          "name": "VF5 PLUS",
+          "price_vnd": 496000000,
+          "seat_count": 5,
+          "range_km": 326,
+          "battery_kwh": 37.23,
+          "active": true,
+          "features": [
+            {
+              "code": "rear_camera",
+              "name": "Camera lùi",
+              "category": "safety"
+            }
+          ],
+          "facts": [
+            {
+              "id": "fact-vf5_plus_length_mm",
+              "attribute": "length_mm",
+              "value_numeric": 3967,
+              "value_text": null,
+              "unit": "mm",
+              "source_id": "src_vf5_faq_2026",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf5_plus_width_mm",
+              "attribute": "width_mm",
+              "value_numeric": 1723,
+              "value_text": null,
+              "unit": "mm",
+              "source_id": "src_vf5_faq_2026",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf5_plus_height_mm",
+              "attribute": "height_mm",
+              "value_numeric": 1579,
+              "value_text": null,
+              "unit": "mm",
+              "source_id": "src_vf5_faq_2026",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf5_plus_wheelbase_mm",
+              "attribute": "wheelbase_mm",
+              "value_numeric": 2730,
+              "value_text": null,
+              "unit": "mm",
+              "source_id": "src_vf5_faq_2026",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf5_plus_ground_clearance_mm",
+              "attribute": "ground_clearance_mm",
+              "value_numeric": 160,
+              "value_text": null,
+              "unit": "mm",
+              "source_id": "src_vf5_brochure_2025_08",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf5_plus_max_power_kw",
+              "attribute": "max_power_kw",
+              "value_numeric": 100,
+              "value_text": null,
+              "unit": "kW",
+              "source_id": "src_vf5_faq_2026",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf5_plus-max-power-hp-derived",
+              "attribute": "max_power_hp_derived",
+              "value_numeric": 134,
+              "unit": "hp (xấp xỉ)",
+              "source_id": "src_vf5_faq_2026",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "unverified"
+            },
+            {
+              "id": "fact-vf5_plus_max_torque_nm",
+              "attribute": "max_torque_nm",
+              "value_numeric": 135,
+              "value_text": null,
+              "unit": "Nm",
+              "source_id": "src_vf5_faq_2026",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf5_plus_battery_capacity_kwh",
+              "attribute": "battery_capacity_kwh",
+              "value_numeric": 37.23,
+              "value_text": null,
+              "unit": "kWh",
+              "source_id": "src_vinfast_battery_replacement_2026",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf5_plus_range_km_NEDC",
+              "attribute": "range_km",
+              "value_numeric": 326,
+              "value_text": null,
+              "unit": "km (NEDC)",
+              "source_id": "src_vf5_faq_2026",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf5_plus_fast_charge_10_70_min",
+              "attribute": "fast_charge_10_70_min",
+              "value_numeric": 33,
+              "value_text": null,
+              "unit": "min",
+              "source_id": "src_vf5_faq_2026",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf5_plus_ac_max_kw",
+              "attribute": "ac_max_kw",
+              "value_numeric": 6.6,
+              "value_text": null,
+              "unit": "kW",
+              "source_id": "src_vf5_faq_2026",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf5_plus_dc_max_kw",
+              "attribute": "dc_max_kw",
+              "value_numeric": 50,
+              "value_text": null,
+              "unit": "kW",
+              "source_id": "src_vf5_faq_2026",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf5_plus_cargo_capacity_l",
+              "attribute": "cargo_capacity_l",
+              "value_numeric": 331,
+              "value_text": null,
+              "unit": "L",
+              "source_id": "src_vf5_faq_2026",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf5_plus-list_price_vnd",
+              "attribute": "list_price_vnd",
+              "value_numeric": 496000000,
+              "unit": "VND",
+              "source_id": "src_vinfast_price_20260919",
+              "effective_from": "2026-09-19",
+              "last_verified_at": "2026-09-19",
+              "verification_status": "verified"
+            }
+          ],
+          "assets": []
+        }
+      ]
+    },
+    {
+      "id": "vf6",
+      "slug": "vf6",
+      "name": "VF 6",
+      "brand": "VinFast",
+      "market": "VN",
+      "description": null,
+      "active": true,
+      "variants": [
+        {
+          "id": "vf6_eco",
+          "slug": "vf6-eco",
+          "name": "VF6 ECO",
+          "price_vnd": 646000000,
+          "seat_count": 5,
+          "range_km": 485,
+          "battery_kwh": 59.6,
+          "active": true,
+          "features": [
+            {
+              "code": "emergency_braking_assist",
+              "name": "Hỗ trợ phanh khẩn cấp",
+              "category": "adas"
+            },
+            {
+              "code": "regenerative_braking_3_levels",
+              "name": "Phanh tái tạo năng lượng 3 cấp độ",
+              "category": "powertrain"
+            }
+          ],
+          "facts": [
+            {
+              "id": "fact-vf6_eco_length_mm",
+              "attribute": "length_mm",
+              "value_numeric": 4241,
+              "value_text": null,
+              "unit": "mm",
+              "source_id": "src_vf6_faq",
+              "effective_from": "2026-09-26T00:00:00Z",
+              "last_verified_at": "2026-09-26T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf6_eco_width_mm",
+              "attribute": "width_mm",
+              "value_numeric": 1834,
+              "value_text": null,
+              "unit": "mm",
+              "source_id": "src_vf6_faq",
+              "effective_from": "2026-09-26T00:00:00Z",
+              "last_verified_at": "2026-09-26T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf6_eco_height_mm",
+              "attribute": "height_mm",
+              "value_numeric": 1580,
+              "value_text": null,
+              "unit": "mm",
+              "source_id": "src_vf6_faq",
+              "effective_from": "2026-09-26T00:00:00Z",
+              "last_verified_at": "2026-09-26T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf6_eco_wheelbase_mm",
+              "attribute": "wheelbase_mm",
+              "value_numeric": 2730,
+              "value_text": null,
+              "unit": "mm",
+              "source_id": "src_vf6_faq",
+              "effective_from": "2026-09-26T00:00:00Z",
+              "last_verified_at": "2026-09-26T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf6_eco_ground_clearance_mm",
+              "attribute": "ground_clearance_mm",
+              "value_numeric": 170,
+              "value_text": null,
+              "unit": "mm",
+              "source_id": "src_vf6_brochure_2025_07",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf6_eco_max_power_kw",
+              "attribute": "max_power_kw",
+              "value_numeric": 130,
+              "value_text": null,
+              "unit": "kW",
+              "source_id": "src_vf6_faq",
+              "effective_from": "2026-09-26T00:00:00Z",
+              "last_verified_at": "2026-09-26T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf6_eco-max-power-hp-derived",
+              "attribute": "max_power_hp_derived",
+              "value_numeric": 174,
+              "unit": "hp (xấp xỉ)",
+              "source_id": "src_vf6_faq",
+              "effective_from": "2026-09-26T00:00:00Z",
+              "last_verified_at": "2026-09-26T00:00:00Z",
+              "verification_status": "unverified"
+            },
+            {
+              "id": "fact-vf6_eco_max_torque_nm",
+              "attribute": "max_torque_nm",
+              "value_numeric": 250,
+              "value_text": null,
+              "unit": "Nm",
+              "source_id": "src_vf6_faq",
+              "effective_from": "2026-09-26T00:00:00Z",
+              "last_verified_at": "2026-09-26T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf6_eco_battery_capacity_kwh",
+              "attribute": "battery_capacity_kwh",
+              "value_numeric": 59.6,
+              "value_text": null,
+              "unit": "kWh",
+              "source_id": "src_vinfast_battery_replacement_2026",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf6_eco_range_km_WLTP",
+              "attribute": "range_km",
+              "value_numeric": 485,
+              "value_text": null,
+              "unit": "km (NEDC)",
+              "source_id": "src_vf6_faq",
+              "effective_from": "2026-09-26T00:00:00Z",
+              "last_verified_at": "2026-09-26T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf6_eco_ac_max_kw",
+              "attribute": "ac_max_kw",
+              "value_numeric": 7.2,
+              "value_text": null,
+              "unit": "kW",
+              "source_id": "src_vf6_faq",
+              "effective_from": "2026-09-26T00:00:00Z",
+              "last_verified_at": "2026-09-26T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf6_eco_dc_max_kw",
+              "attribute": "dc_max_kw",
+              "value_numeric": 100,
+              "value_text": null,
+              "unit": "kW",
+              "source_id": "src_vf6_faq",
+              "effective_from": "2026-09-26T00:00:00Z",
+              "last_verified_at": "2026-09-26T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf6_eco_fast_charge_10_70_min",
+              "attribute": "fast_charge_10_70_min",
+              "value_numeric": 25,
+              "value_text": null,
+              "unit": "min",
+              "source_id": "src_vf6_faq",
+              "effective_from": "2026-09-26T00:00:00Z",
+              "last_verified_at": "2026-09-26T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf6_eco_cargo_capacity_l",
+              "attribute": "cargo_capacity_l",
+              "value_numeric": 423,
+              "value_text": null,
+              "unit": "L",
+              "source_id": "src_vf6_faq_addendum_2026",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf6_eco-list_price_vnd",
+              "attribute": "list_price_vnd",
+              "value_numeric": 646000000,
+              "unit": "VND",
+              "source_id": "src_vinfast_price_20260919",
+              "effective_from": "2026-09-19",
+              "last_verified_at": "2026-09-19",
+              "verification_status": "verified"
+            }
+          ],
+          "assets": []
+        },
+        {
+          "id": "vf6_plus",
+          "slug": "vf6-plus",
+          "name": "VF6 PLUS",
+          "price_vnd": 699000000,
+          "seat_count": 5,
+          "range_km": 460,
+          "battery_kwh": 59.6,
+          "active": true,
+          "features": [
+            {
+              "code": "emergency_braking_assist",
+              "name": "Hỗ trợ phanh khẩn cấp",
+              "category": "adas"
+            },
+            {
+              "code": "regenerative_braking_3_levels",
+              "name": "Phanh tái tạo năng lượng 3 cấp độ",
+              "category": "powertrain"
+            },
+            {
+              "code": "7_airbags",
+              "name": "7 túi khí",
+              "category": "safety"
+            }
+          ],
+          "facts": [
+            {
+              "id": "fact-vf6_plus_length_mm",
+              "attribute": "length_mm",
+              "value_numeric": 4241,
+              "value_text": null,
+              "unit": "mm",
+              "source_id": "src_vf6_faq",
+              "effective_from": "2026-09-26T00:00:00Z",
+              "last_verified_at": "2026-09-26T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf6_plus_width_mm",
+              "attribute": "width_mm",
+              "value_numeric": 1834,
+              "value_text": null,
+              "unit": "mm",
+              "source_id": "src_vf6_faq",
+              "effective_from": "2026-09-26T00:00:00Z",
+              "last_verified_at": "2026-09-26T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf6_plus_height_mm",
+              "attribute": "height_mm",
+              "value_numeric": 1580,
+              "value_text": null,
+              "unit": "mm",
+              "source_id": "src_vf6_faq",
+              "effective_from": "2026-09-26T00:00:00Z",
+              "last_verified_at": "2026-09-26T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf6_plus_wheelbase_mm",
+              "attribute": "wheelbase_mm",
+              "value_numeric": 2730,
+              "value_text": null,
+              "unit": "mm",
+              "source_id": "src_vf6_faq",
+              "effective_from": "2026-09-26T00:00:00Z",
+              "last_verified_at": "2026-09-26T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf6_plus_ground_clearance_mm",
+              "attribute": "ground_clearance_mm",
+              "value_numeric": 170,
+              "value_text": null,
+              "unit": "mm",
+              "source_id": "src_vf6_brochure_2025_07",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf6_plus_max_power_kw",
+              "attribute": "max_power_kw",
+              "value_numeric": 150,
+              "value_text": null,
+              "unit": "kW",
+              "source_id": "src_vf6_faq",
+              "effective_from": "2026-09-26T00:00:00Z",
+              "last_verified_at": "2026-09-26T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf6_plus-max-power-hp-derived",
+              "attribute": "max_power_hp_derived",
+              "value_numeric": 201,
+              "unit": "hp (xấp xỉ)",
+              "source_id": "src_vf6_faq",
+              "effective_from": "2026-09-26T00:00:00Z",
+              "last_verified_at": "2026-09-26T00:00:00Z",
+              "verification_status": "unverified"
+            },
+            {
+              "id": "fact-vf6_plus_max_torque_nm",
+              "attribute": "max_torque_nm",
+              "value_numeric": 310,
+              "value_text": null,
+              "unit": "Nm",
+              "source_id": "src_vf6_faq",
+              "effective_from": "2026-09-26T00:00:00Z",
+              "last_verified_at": "2026-09-26T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf6_plus_battery_capacity_kwh",
+              "attribute": "battery_capacity_kwh",
+              "value_numeric": 59.6,
+              "value_text": null,
+              "unit": "kWh",
+              "source_id": "src_vinfast_battery_replacement_2026",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf6_plus_range_km_WLTP",
+              "attribute": "range_km",
+              "value_numeric": 460,
+              "value_text": null,
+              "unit": "km (NEDC)",
+              "source_id": "src_vf6_faq",
+              "effective_from": "2026-09-26T00:00:00Z",
+              "last_verified_at": "2026-09-26T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf6_plus_ac_max_kw",
+              "attribute": "ac_max_kw",
+              "value_numeric": 7.2,
+              "value_text": null,
+              "unit": "kW",
+              "source_id": "src_vf6_faq",
+              "effective_from": "2026-09-26T00:00:00Z",
+              "last_verified_at": "2026-09-26T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf6_plus_dc_max_kw",
+              "attribute": "dc_max_kw",
+              "value_numeric": 100,
+              "value_text": null,
+              "unit": "kW",
+              "source_id": "src_vf6_faq",
+              "effective_from": "2026-09-26T00:00:00Z",
+              "last_verified_at": "2026-09-26T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf6_plus_fast_charge_10_70_min",
+              "attribute": "fast_charge_10_70_min",
+              "value_numeric": 25,
+              "value_text": null,
+              "unit": "min",
+              "source_id": "src_vf6_faq",
+              "effective_from": "2026-09-26T00:00:00Z",
+              "last_verified_at": "2026-09-26T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf6_plus_cargo_capacity_l",
+              "attribute": "cargo_capacity_l",
+              "value_numeric": 423,
+              "value_text": null,
+              "unit": "L",
+              "source_id": "src_vf6_faq_addendum_2026",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf6_plus-list_price_vnd",
+              "attribute": "list_price_vnd",
+              "value_numeric": 699000000,
+              "unit": "VND",
+              "source_id": "src_vinfast_price_20260919",
+              "effective_from": "2026-09-19",
+              "last_verified_at": "2026-09-19",
+              "verification_status": "verified"
+            }
+          ],
+          "assets": []
+        }
+      ]
+    },
+    {
+      "id": "vf7",
+      "slug": "vf7",
+      "name": "VF 7",
+      "brand": "VinFast",
+      "market": "VN",
+      "description": null,
+      "active": true,
+      "variants": [
+        {
+          "id": "vf7_eco",
+          "slug": "vf7-eco",
+          "name": "VF7 ECO",
+          "price_vnd": 740000000,
+          "seat_count": 5,
+          "range_km": 498,
+          "battery_kwh": 59.6,
+          "active": true,
+          "features": [
+            {
+              "code": "regenerative_braking_3_levels",
+              "name": "Phanh tái tạo năng lượng 3 cấp độ",
+              "category": "powertrain"
+            }
+          ],
+          "facts": [
+            {
+              "id": "fact-vf7_eco_length_mm",
+              "attribute": "length_mm",
+              "value_numeric": 4545,
+              "value_text": null,
+              "unit": "mm",
+              "source_id": "src_vf7_faq_2026",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf7_eco_width_mm",
+              "attribute": "width_mm",
+              "value_numeric": 1890,
+              "value_text": null,
+              "unit": "mm",
+              "source_id": "src_vf7_faq_2026",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf7_eco_height_mm",
+              "attribute": "height_mm",
+              "value_numeric": 1635.75,
+              "value_text": null,
+              "unit": "mm",
+              "source_id": "src_vf7_faq_2026",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf7_eco_wheelbase_mm",
+              "attribute": "wheelbase_mm",
+              "value_numeric": 2840,
+              "value_text": null,
+              "unit": "mm",
+              "source_id": "src_vf7_faq_2026",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf7_eco_ground_clearance_mm",
+              "attribute": "ground_clearance_mm",
+              "value_numeric": 190,
+              "value_text": null,
+              "unit": "mm",
+              "source_id": "src_vf7_brochure_2025",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf7_eco_max_power_kw",
+              "attribute": "max_power_kw",
+              "value_numeric": 130,
+              "value_text": null,
+              "unit": "kW",
+              "source_id": "src_vf7_faq_2026",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf7_eco-max-power-hp-derived",
+              "attribute": "max_power_hp_derived",
+              "value_numeric": 174,
+              "unit": "hp (xấp xỉ)",
+              "source_id": "src_vf7_faq_2026",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "unverified"
+            },
+            {
+              "id": "fact-vf7_eco_max_torque_nm",
+              "attribute": "max_torque_nm",
+              "value_numeric": 250,
+              "value_text": null,
+              "unit": "Nm",
+              "source_id": "src_vf7_faq_2026",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf7_eco_battery_capacity_kwh",
+              "attribute": "battery_capacity_kwh",
+              "value_numeric": 59.6,
+              "value_text": null,
+              "unit": "kWh",
+              "source_id": "src_vinfast_battery_replacement_2026",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf7_eco_range_km_WLTP",
+              "attribute": "range_km",
+              "value_numeric": 498,
+              "value_text": null,
+              "unit": "km (NEDC)",
+              "source_id": "src_vf7_faq_2026",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf7_eco_ac_max_kw",
+              "attribute": "ac_max_kw",
+              "value_numeric": 7.2,
+              "value_text": null,
+              "unit": "kW",
+              "source_id": "src_vf7_faq_2026",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf7_eco_dc_max_kw",
+              "attribute": "dc_max_kw",
+              "value_numeric": 110,
+              "value_text": null,
+              "unit": "kW",
+              "source_id": "src_vf7_faq_2026",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf7_eco_fast_charge_10_70_min",
+              "attribute": "fast_charge_10_70_min",
+              "value_numeric": 25,
+              "value_text": null,
+              "unit": "min",
+              "source_id": "src_vf7_faq_2026",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf7_eco-list_price_vnd",
+              "attribute": "list_price_vnd",
+              "value_numeric": 740000000,
+              "unit": "VND",
+              "source_id": "src_vinfast_price_20260919",
+              "effective_from": "2026-09-19",
+              "last_verified_at": "2026-09-19",
+              "verification_status": "verified"
+            }
+          ],
+          "assets": []
+        },
+        {
+          "id": "vf7_plus",
+          "slug": "vf7-plus",
+          "name": "VF 7 Plus trần thép (Tiêu chuẩn 2, FWD)",
+          "price_vnd": 830000000,
+          "seat_count": 5,
+          "range_km": 504,
+          "battery_kwh": 75.3,
+          "active": true,
+          "features": [
+            {
+              "code": "regenerative_braking_3_levels",
+              "name": "Phanh tái tạo năng lượng 3 cấp độ",
+              "category": "powertrain"
+            }
+          ],
+          "facts": [
+            {
+              "id": "fact-vf7_plus_length_mm",
+              "attribute": "length_mm",
+              "value_numeric": 4545,
+              "value_text": null,
+              "unit": "mm",
+              "source_id": "src_vf7_faq_2026",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf7_plus_width_mm",
+              "attribute": "width_mm",
+              "value_numeric": 1890,
+              "value_text": null,
+              "unit": "mm",
+              "source_id": "src_vf7_faq_2026",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf7_plus_height_mm",
+              "attribute": "height_mm",
+              "value_numeric": 1635.75,
+              "value_text": null,
+              "unit": "mm",
+              "source_id": "src_vf7_faq_2026",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf7_plus_wheelbase_mm",
+              "attribute": "wheelbase_mm",
+              "value_numeric": 2840,
+              "value_text": null,
+              "unit": "mm",
+              "source_id": "src_vf7_faq_2026",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf7_plus_ground_clearance_mm",
+              "attribute": "ground_clearance_mm",
+              "value_numeric": 190,
+              "value_text": null,
+              "unit": "mm",
+              "source_id": "src_vf7_brochure_2025",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf7_plus_max_torque_nm",
+              "attribute": "max_torque_nm",
+              "value_numeric": 310,
+              "value_text": null,
+              "unit": "Nm",
+              "source_id": "src_vf7_faq_2026",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf7_plus_battery_capacity_kwh",
+              "attribute": "battery_capacity_kwh",
+              "value_numeric": 75.3,
+              "value_text": null,
+              "unit": "kWh",
+              "source_id": "src_vinfast_battery_replacement_2026",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf7_plus_range_km_WLTP",
+              "attribute": "range_km",
+              "value_numeric": 504,
+              "value_text": null,
+              "unit": "km (NEDC)",
+              "source_id": "src_vf7_faq_2026",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf7_plus_ac_max_kw",
+              "attribute": "ac_max_kw",
+              "value_numeric": 7.2,
+              "value_text": null,
+              "unit": "kW",
+              "source_id": "src_vf7_faq_2026",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf7_plus_dc_max_kw",
+              "attribute": "dc_max_kw",
+              "value_numeric": 110,
+              "value_text": null,
+              "unit": "kW",
+              "source_id": "src_vf7_faq_2026",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf7_plus_fast_charge_10_70_min",
+              "attribute": "fast_charge_10_70_min",
+              "value_numeric": 31,
+              "value_text": null,
+              "unit": "min",
+              "source_id": "src_vf7_faq_2026",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf7_plus-list_price_vnd",
+              "attribute": "list_price_vnd",
+              "value_numeric": 830000000,
+              "unit": "VND",
+              "source_id": "src_vinfast_price_20260919",
+              "effective_from": "2026-09-19",
+              "last_verified_at": "2026-09-19",
+              "verification_status": "verified"
+            }
+          ],
+          "assets": []
+        },
+        {
+          "id": "vf7_plus_panoramic",
+          "slug": "vf7-plus-panoramic",
+          "name": "VF 7 Plus trần kính (Tiêu chuẩn 2, FWD)",
+          "price_vnd": 850000000,
+          "seat_count": 5,
+          "range_km": 504,
+          "battery_kwh": 75.3,
+          "active": true,
+          "features": [
+            {
+              "code": "regenerative_braking_3_levels",
+              "name": "Phanh tái tạo năng lượng 3 cấp độ",
+              "category": "powertrain"
+            }
+          ],
+          "facts": [
+            {
+              "id": "fact-vf7_plus_panoramic_length_mm",
+              "attribute": "length_mm",
+              "value_numeric": 4545,
+              "value_text": null,
+              "unit": "mm",
+              "source_id": "src_vf7_faq_2026",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf7_plus_panoramic_width_mm",
+              "attribute": "width_mm",
+              "value_numeric": 1890,
+              "value_text": null,
+              "unit": "mm",
+              "source_id": "src_vf7_faq_2026",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf7_plus_panoramic_height_mm",
+              "attribute": "height_mm",
+              "value_numeric": 1635.75,
+              "value_text": null,
+              "unit": "mm",
+              "source_id": "src_vf7_faq_2026",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf7_plus_panoramic_wheelbase_mm",
+              "attribute": "wheelbase_mm",
+              "value_numeric": 2840,
+              "value_text": null,
+              "unit": "mm",
+              "source_id": "src_vf7_faq_2026",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf7_plus_panoramic_ground_clearance_mm",
+              "attribute": "ground_clearance_mm",
+              "value_numeric": 190,
+              "value_text": null,
+              "unit": "mm",
+              "source_id": "src_vf7_brochure_2025",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf7_plus_panoramic_max_torque_nm",
+              "attribute": "max_torque_nm",
+              "value_numeric": 310,
+              "value_text": null,
+              "unit": "Nm",
+              "source_id": "src_vf7_faq_2026",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf7_plus_panoramic_battery_capacity_kwh",
+              "attribute": "battery_capacity_kwh",
+              "value_numeric": 75.3,
+              "value_text": null,
+              "unit": "kWh",
+              "source_id": "src_vinfast_battery_replacement_2026",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf7_plus_panoramic_range_km_WLTP",
+              "attribute": "range_km",
+              "value_numeric": 504,
+              "value_text": null,
+              "unit": "km (NEDC)",
+              "source_id": "src_vf7_faq_2026",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf7_plus_panoramic_ac_max_kw",
+              "attribute": "ac_max_kw",
+              "value_numeric": 7.2,
+              "value_text": null,
+              "unit": "kW",
+              "source_id": "src_vf7_faq_2026",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf7_plus_panoramic_dc_max_kw",
+              "attribute": "dc_max_kw",
+              "value_numeric": 110,
+              "value_text": null,
+              "unit": "kW",
+              "source_id": "src_vf7_faq_2026",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf7_plus_panoramic_fast_charge_10_70_min",
+              "attribute": "fast_charge_10_70_min",
+              "value_numeric": 31,
+              "value_text": null,
+              "unit": "min",
+              "source_id": "src_vf7_faq_2026",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf7_plus_panoramic-list_price_vnd",
+              "attribute": "list_price_vnd",
+              "value_numeric": 850000000,
+              "unit": "VND",
+              "source_id": "src_vinfast_price_20260919",
+              "effective_from": "2026-09-19",
+              "last_verified_at": "2026-09-19",
+              "verification_status": "verified"
+            }
+          ],
+          "assets": []
+        }
+      ]
+    },
+    {
+      "id": "vf8",
+      "slug": "vf8",
+      "name": "VF 8",
+      "brand": "VinFast",
+      "market": "VN",
+      "description": "2025 brochure generation",
+      "active": true,
+      "variants": [
+        {
+          "id": "vf8_eco",
+          "slug": "vf8-eco",
+          "name": "VF8 ECO",
+          "price_vnd": 898000000,
+          "seat_count": 5,
+          "range_km": 635,
+          "battery_kwh": 87.7,
+          "active": true,
+          "features": [],
+          "facts": [
+            {
+              "id": "fact-vf8_eco_max_power_kw",
+              "attribute": "max_power_kw",
+              "value_numeric": 150,
+              "value_text": null,
+              "unit": "kW",
+              "source_id": "src_vf8_product_2026",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf8_eco-max-power-hp-derived",
+              "attribute": "max_power_hp_derived",
+              "value_numeric": 201,
+              "unit": "hp (xấp xỉ)",
+              "source_id": "src_vf8_product_2026",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "unverified"
+            },
+            {
+              "id": "fact-vf8_eco_battery_capacity_kwh",
+              "attribute": "battery_capacity_kwh",
+              "value_numeric": 87.7,
+              "value_text": null,
+              "unit": "kWh",
+              "source_id": "src_vf8_product_2026",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf8_eco_range_km_NEDC",
+              "attribute": "range_km",
+              "value_numeric": 635,
+              "value_text": null,
+              "unit": "km (NEDC)",
+              "source_id": "src_vf8_product_2026",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf8_eco_length_mm",
+              "attribute": "length_mm",
+              "value_numeric": 4750,
+              "value_text": null,
+              "unit": "mm",
+              "source_id": "src_vf8_product_2026",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf8_eco_width_mm",
+              "attribute": "width_mm",
+              "value_numeric": 1934,
+              "value_text": null,
+              "unit": "mm",
+              "source_id": "src_vf8_product_2026",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf8_eco_height_mm",
+              "attribute": "height_mm",
+              "value_numeric": 1667,
+              "value_text": null,
+              "unit": "mm",
+              "source_id": "src_vf8_product_2026",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf8_eco_wheelbase_mm",
+              "attribute": "wheelbase_mm",
+              "value_numeric": 2950,
+              "value_text": null,
+              "unit": "mm",
+              "source_id": "src_vf8_product_2026",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf8_eco_max_torque_nm",
+              "attribute": "max_torque_nm",
+              "value_numeric": 310,
+              "value_text": null,
+              "unit": "Nm",
+              "source_id": "src_vf8_product_2026",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf8_eco_dc_max_kw",
+              "attribute": "dc_max_kw",
+              "value_numeric": 149,
+              "value_text": null,
+              "unit": "kW",
+              "source_id": "src_vf8_product_2026",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf8_eco-list_price_vnd",
+              "attribute": "list_price_vnd",
+              "value_numeric": 898000000,
+              "unit": "VND",
+              "source_id": "src_vinfast_price_20260919",
+              "effective_from": "2026-09-19",
+              "last_verified_at": "2026-09-19",
+              "verification_status": "verified"
+            }
+          ],
+          "assets": []
+        },
+        {
+          "id": "vf8_plus",
+          "slug": "vf8-plus",
+          "name": "VF8 PLUS",
+          "price_vnd": 1079000000,
+          "seat_count": 5,
+          "range_km": 475,
+          "battery_kwh": 87.7,
+          "active": true,
+          "features": [],
+          "facts": [
+            {
+              "id": "fact-vf8_plus_max_power_kw",
+              "attribute": "max_power_kw",
+              "value_numeric": 300,
+              "value_text": null,
+              "unit": "kW",
+              "source_id": "src_vf8_product_2026",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf8_plus-max-power-hp-derived",
+              "attribute": "max_power_hp_derived",
+              "value_numeric": 402,
+              "unit": "hp (xấp xỉ)",
+              "source_id": "src_vf8_product_2026",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "unverified"
+            },
+            {
+              "id": "fact-vf8_plus_battery_capacity_kwh",
+              "attribute": "battery_capacity_kwh",
+              "value_numeric": 87.7,
+              "value_text": null,
+              "unit": "kWh",
+              "source_id": "src_vf8_product_2026",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf8_plus_range_km_WLTP",
+              "attribute": "range_km",
+              "value_numeric": 475,
+              "value_text": null,
+              "unit": "km (NEDC)",
+              "source_id": "src_vf8_product_2026",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf8_plus_length_mm",
+              "attribute": "length_mm",
+              "value_numeric": 4750,
+              "value_text": null,
+              "unit": "mm",
+              "source_id": "src_vf8_product_2026",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf8_plus_width_mm",
+              "attribute": "width_mm",
+              "value_numeric": 1934,
+              "value_text": null,
+              "unit": "mm",
+              "source_id": "src_vf8_product_2026",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf8_plus_height_mm",
+              "attribute": "height_mm",
+              "value_numeric": 1667,
+              "value_text": null,
+              "unit": "mm",
+              "source_id": "src_vf8_product_2026",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf8_plus_wheelbase_mm",
+              "attribute": "wheelbase_mm",
+              "value_numeric": 2950,
+              "value_text": null,
+              "unit": "mm",
+              "source_id": "src_vf8_product_2026",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf8_plus_max_torque_nm",
+              "attribute": "max_torque_nm",
+              "value_numeric": 620,
+              "value_text": null,
+              "unit": "Nm",
+              "source_id": "src_vf8_product_2026",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf8_plus_dc_max_kw",
+              "attribute": "dc_max_kw",
+              "value_numeric": 149,
+              "value_text": null,
+              "unit": "kW",
+              "source_id": "src_vf8_product_2026",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf8_plus-list_price_vnd",
+              "attribute": "list_price_vnd",
+              "value_numeric": 1079000000,
+              "unit": "VND",
+              "source_id": "src_vinfast_price_20260919",
+              "effective_from": "2026-09-19",
+              "last_verified_at": "2026-09-19",
+              "verification_status": "verified"
+            }
+          ],
+          "assets": []
+        }
+      ]
+    },
+    {
+      "id": "vf8_all_new",
+      "slug": "vf8-all-new",
+      "name": "VF 8 Thế Hệ Mới",
+      "brand": "VinFast",
+      "market": "VN",
+      "description": "All-New 2026",
+      "active": true,
+      "variants": [
+        {
+          "id": "vf8_all_new_base",
+          "slug": "vf8-all-new-base",
+          "name": "VF8 ALL NEW BASE",
+          "price_vnd": 899000000,
+          "seat_count": 5,
+          "range_km": 480,
+          "battery_kwh": 60.13,
+          "active": true,
+          "features": [
+            {
+              "code": "adaptive_fsd_suspension",
+              "name": "Hệ thống treo thích ứng FSD",
+              "category": "chassis"
+            }
+          ],
+          "facts": [
+            {
+              "id": "fact-vf8_all_new_base_length_mm",
+              "attribute": "length_mm",
+              "value_numeric": 4701,
+              "value_text": null,
+              "unit": "mm",
+              "source_id": "src_vf8_allnew_product_2026",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf8_all_new_base_width_mm",
+              "attribute": "width_mm",
+              "value_numeric": 1872,
+              "value_text": null,
+              "unit": "mm",
+              "source_id": "src_vf8_allnew_product_2026",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf8_all_new_base_height_mm",
+              "attribute": "height_mm",
+              "value_numeric": 1670,
+              "value_text": null,
+              "unit": "mm",
+              "source_id": "src_vf8_allnew_product_2026",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf8_all_new_base_wheelbase_mm",
+              "attribute": "wheelbase_mm",
+              "value_numeric": 2840,
+              "value_text": null,
+              "unit": "mm",
+              "source_id": "src_vf8_allnew_product_2026",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf8_all_new_base_ground_clearance_mm",
+              "attribute": "ground_clearance_mm",
+              "value_numeric": 170,
+              "value_text": null,
+              "unit": "mm",
+              "source_id": "src_vf8_allnew_launch_2026",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf8_all_new_base_max_power_kw",
+              "attribute": "max_power_kw",
+              "value_numeric": 170,
+              "value_text": null,
+              "unit": "kW",
+              "source_id": "src_vf8_allnew_product_2026",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf8_all_new_base-max-power-hp-derived",
+              "attribute": "max_power_hp_derived",
+              "value_numeric": 228,
+              "unit": "hp (xấp xỉ)",
+              "source_id": "src_vf8_allnew_product_2026",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "unverified"
+            },
+            {
+              "id": "fact-vf8_all_new_base_max_torque_nm",
+              "attribute": "max_torque_nm",
+              "value_numeric": 330,
+              "value_text": null,
+              "unit": "Nm",
+              "source_id": "src_vf8_allnew_product_2026",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf8_all_new_base_battery_capacity_kwh",
+              "attribute": "battery_capacity_kwh",
+              "value_numeric": 60.13,
+              "value_text": null,
+              "unit": "kWh",
+              "source_id": "src_vf8_allnew_product_2026",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf8_all_new_base_range_km_NEDC",
+              "attribute": "range_km",
+              "value_numeric": 480,
+              "value_text": null,
+              "unit": "km (NEDC)",
+              "source_id": "src_vf8_allnew_product_2026",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf8_all_new_base_ac_max_kw",
+              "attribute": "ac_max_kw",
+              "value_numeric": 7.2,
+              "value_text": null,
+              "unit": "kW",
+              "source_id": "src_vf8_allnew_product_2026",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf8_all_new_base_dc_max_kw",
+              "attribute": "dc_max_kw",
+              "value_numeric": 100,
+              "value_text": null,
+              "unit": "kW",
+              "source_id": "src_vf8_allnew_product_2026",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf8_all_new_base-list_price_vnd",
+              "attribute": "list_price_vnd",
+              "value_numeric": 899000000,
+              "unit": "VND",
+              "source_id": "src_vinfast_price_20260919",
+              "effective_from": "2026-09-19",
+              "last_verified_at": "2026-09-19",
+              "verification_status": "verified"
+            }
+          ],
+          "assets": []
+        }
+      ]
+    },
+    {
+      "id": "vf9",
+      "slug": "vf9",
+      "name": "VF 9",
+      "brand": "VinFast",
+      "market": "VN",
+      "description": "2025 CATL battery",
+      "active": true,
+      "variants": [
+        {
+          "id": "vf9_eco",
+          "slug": "vf9-eco",
+          "name": "VF9 ECO",
+          "price_vnd": 1348000000,
+          "seat_count": 7,
+          "range_km": 626,
+          "battery_kwh": 123,
+          "active": true,
+          "features": [],
+          "facts": [
+            {
+              "id": "fact-vf9_eco_length_mm",
+              "attribute": "length_mm",
+              "value_numeric": 5119,
+              "value_text": null,
+              "unit": "mm",
+              "source_id": "src_vf9_brochure_current",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf9_eco_width_mm",
+              "attribute": "width_mm",
+              "value_numeric": 2254,
+              "value_text": null,
+              "unit": "mm",
+              "source_id": "src_vf9_brochure_current",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf9_eco_height_mm",
+              "attribute": "height_mm",
+              "value_numeric": 1697,
+              "value_text": null,
+              "unit": "mm",
+              "source_id": "src_vf9_brochure_current",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf9_eco_wheelbase_mm",
+              "attribute": "wheelbase_mm",
+              "value_numeric": 3149,
+              "value_text": null,
+              "unit": "mm",
+              "source_id": "src_vf9_product_2026",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf9_eco_ground_clearance_mm",
+              "attribute": "ground_clearance_mm",
+              "value_numeric": 174,
+              "value_text": null,
+              "unit": "mm",
+              "source_id": "src_vf9_brochure_current",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf9_eco_max_power_kw",
+              "attribute": "max_power_kw",
+              "value_numeric": 300,
+              "value_text": null,
+              "unit": "kW",
+              "source_id": "src_vf9_brochure_current",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf9_eco-max-power-hp-derived",
+              "attribute": "max_power_hp_derived",
+              "value_numeric": 402,
+              "unit": "hp (xấp xỉ)",
+              "source_id": "src_vf9_brochure_current",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "unverified"
+            },
+            {
+              "id": "fact-vf9_eco_max_torque_nm",
+              "attribute": "max_torque_nm",
+              "value_numeric": 620,
+              "value_text": null,
+              "unit": "Nm",
+              "source_id": "src_vf9_product_2026",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf9_eco_battery_capacity_kwh",
+              "attribute": "battery_capacity_kwh",
+              "value_numeric": 123,
+              "value_text": null,
+              "unit": "kWh",
+              "source_id": "src_vf9_product_2026",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf9_eco_range_km_WLTP",
+              "attribute": "range_km",
+              "value_numeric": 626,
+              "value_text": null,
+              "unit": "km (WLTP)",
+              "source_id": "src_vf9_product_2026",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf9_eco_fast_charge_10_70_min",
+              "attribute": "fast_charge_10_70_min",
+              "value_numeric": 35,
+              "value_text": null,
+              "unit": "min",
+              "source_id": "src_vf9_product_2026",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf9_eco_cargo_capacity_l",
+              "attribute": "cargo_capacity_l",
+              "value_numeric": 212,
+              "value_text": null,
+              "unit": "L",
+              "source_id": "src_vf9_brochure_current",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf9_eco_curb_weight_kg",
+              "attribute": "curb_weight_kg",
+              "value_numeric": 2911,
+              "value_text": null,
+              "unit": "kg",
+              "source_id": "src_vf9_brochure_current",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf9_eco-list_price_vnd",
+              "attribute": "list_price_vnd",
+              "value_numeric": 1348000000,
+              "unit": "VND",
+              "source_id": "src_vinfast_price_20260919",
+              "effective_from": "2026-09-19",
+              "last_verified_at": "2026-09-19",
+              "verification_status": "verified"
+            }
+          ],
+          "assets": []
+        },
+        {
+          "id": "vf9_plus",
+          "slug": "vf9-plus",
+          "name": "VF9 PLUS",
+          "price_vnd": 1529000000,
+          "seat_count": 7,
+          "range_km": 602,
+          "battery_kwh": 123,
+          "active": true,
+          "features": [
+            {
+              "code": "rear_8_in_display",
+              "name": "Màn hình 8 inch hàng ghế sau",
+              "category": "entertainment"
+            }
+          ],
+          "facts": [
+            {
+              "id": "fact-vf9_plus_length_mm",
+              "attribute": "length_mm",
+              "value_numeric": 5119,
+              "value_text": null,
+              "unit": "mm",
+              "source_id": "src_vf9_brochure_current",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf9_plus_width_mm",
+              "attribute": "width_mm",
+              "value_numeric": 2254,
+              "value_text": null,
+              "unit": "mm",
+              "source_id": "src_vf9_brochure_current",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf9_plus_height_mm",
+              "attribute": "height_mm",
+              "value_numeric": 1697,
+              "value_text": null,
+              "unit": "mm",
+              "source_id": "src_vf9_brochure_current",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf9_plus_wheelbase_mm",
+              "attribute": "wheelbase_mm",
+              "value_numeric": 3149,
+              "value_text": null,
+              "unit": "mm",
+              "source_id": "src_vf9_product_2026",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf9_plus_ground_clearance_mm",
+              "attribute": "ground_clearance_mm",
+              "value_numeric": 184,
+              "value_text": null,
+              "unit": "mm",
+              "source_id": "src_vf9_brochure_current",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf9_plus_max_power_kw",
+              "attribute": "max_power_kw",
+              "value_numeric": 300,
+              "value_text": null,
+              "unit": "kW",
+              "source_id": "src_vf9_brochure_current",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf9_plus-max-power-hp-derived",
+              "attribute": "max_power_hp_derived",
+              "value_numeric": 402,
+              "unit": "hp (xấp xỉ)",
+              "source_id": "src_vf9_brochure_current",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "unverified"
+            },
+            {
+              "id": "fact-vf9_plus_max_torque_nm",
+              "attribute": "max_torque_nm",
+              "value_numeric": 620,
+              "value_text": null,
+              "unit": "Nm",
+              "source_id": "src_vf9_product_2026",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf9_plus_battery_capacity_kwh",
+              "attribute": "battery_capacity_kwh",
+              "value_numeric": 123,
+              "value_text": null,
+              "unit": "kWh",
+              "source_id": "src_vf9_product_2026",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf9_plus_fast_charge_10_70_min",
+              "attribute": "fast_charge_10_70_min",
+              "value_numeric": 35,
+              "value_text": null,
+              "unit": "min",
+              "source_id": "src_vf9_product_2026",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf9_plus_range_km",
+              "attribute": "range_km",
+              "value_numeric": 602,
+              "value_text": null,
+              "unit": "km (WLTP)",
+              "source_id": "src_vf9_product_2026",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf9_plus_cargo_capacity_l",
+              "attribute": "cargo_capacity_l",
+              "value_numeric": 212,
+              "value_text": null,
+              "unit": "L",
+              "source_id": "src_vf9_brochure_current",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf9_plus_curb_weight_kg",
+              "attribute": "curb_weight_kg",
+              "value_numeric": 2968,
+              "value_text": null,
+              "unit": "kg",
+              "source_id": "src_vf9_brochure_current",
+              "effective_from": "2026-09-27T00:00:00Z",
+              "last_verified_at": "2026-09-27T00:00:00Z",
+              "verification_status": "verified"
+            },
+            {
+              "id": "fact-vf9_plus-list_price_vnd",
+              "attribute": "list_price_vnd",
+              "value_numeric": 1529000000,
+              "unit": "VND",
+              "source_id": "src_vinfast_price_20260919",
+              "effective_from": "2026-09-19",
+              "last_verified_at": "2026-09-19",
+              "verification_status": "verified"
+            }
+          ],
+          "assets": []
+        }
+      ]
+    }
+  ]
+}

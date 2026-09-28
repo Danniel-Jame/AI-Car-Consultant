@@ -1,0 +1,74 @@
+{
+  "schema_version": "2.0",
+  "generated_at": "2026-09-26T15:30:00+07:00",
+  "mappings": [
+    {
+      "part_id": "side_mirror",
+      "feature_ids": ["electric_adjustment", "electric_fold", "mirror_heating", "blind_spot_indicator"]
+    },
+    {
+      "part_id": "front_headlight",
+      "feature_ids": ["led_headlight", "drl"]
+    },
+    {
+      "part_id": "trunk",
+      "feature_ids": ["electric_tailgate"]
+    },
+    {
+      "part_id": "charging_port",
+      "feature_ids": ["ac_charging", "dc_fast_charging"]
+    },
+    {
+      "part_id": "roof",
+      "feature_ids": ["panoramic_glass_roof"]
+    },
+    {
+      "part_id": "rear_bumper",
+      "feature_ids": ["rear_parking_assist"]
+    },
+    {
+      "part_id": "steering_wheel",
+      "feature_ids": ["multifunction_buttons", "steering_wheel_heating"]
+    },
+    {
+      "part_id": "center_display",
+      "feature_ids": ["infotainment", "navigation", "voice_assistant"]
+    },
+    {
+      "part_id": "driver_seat",
+      "feature_ids": ["electric_seat_adjustment", "seat_heating", "seat_ventilation"]
+    },
+    {
+      "part_id": "rear_seat",
+      "feature_ids": ["rear_seat_fold", "captain_chair_option", "rear_8_in_display"]
+    },
+    {
+      "part_id": "center_console",
+      "feature_ids": ["wireless_charging", "usb_ports"]
+    },
+    {
+      "part_id": "climate_control",
+      "feature_ids": ["auto_climate", "hepa_air_filter"]
+    },
+    {
+      "part_id": "battery",
+      "feature_ids": ["regenerative_braking", "regenerative_braking_3_levels", "integrated_thermal_management"]
+    },
+    {
+      "part_id": "adas",
+      "feature_ids": ["blind_spot_warning", "emergency_braking_assist", "adaptive_cruise_control", "adas_highway_assist", "traffic_sign_recognition", "automatic_parking", "rear_cross_traffic_warning"]
+    },
+    {
+      "part_id": "camera_system",
+      "feature_ids": ["rear_camera", "camera_360"]
+    },
+    {
+      "part_id": "parking_sensor",
+      "feature_ids": ["rear_parking_assist"]
+    },
+    {
+      "part_id": "charging_system",
+      "feature_ids": ["ac_charging", "dc_fast_charging"]
+    }
+  ]
+}

@@ -1,0 +1,123 @@
+{
+  "manufacturer": "VinFast",
+  "market": "VN",
+  "discovered_at": "2026-09-26T15:30:00+07:00",
+  "discovery_method": "web_search_official_sources",
+  "notes": [
+    "VinFast blocks direct HTTP requests (403) on vinfastauto.com and shop.vinfastauto.com.",
+    "Data sourced from web search results referencing official VinFast pages and verified dealer/media sources.",
+    "All prices and specs should be re-verified against official sources before production use."
+  ],
+  "vehicles": [
+    {
+      "vehicle_id": "vf3",
+      "display_name": "VF 3",
+      "status": "CURRENT",
+      "vehicle_type": "passenger_car",
+      "segment": "MiniCar",
+      "body_type": "mini_suv",
+      "seat_count": 4,
+      "door_count": 4,
+      "fuel_type": "EV",
+      "official_sources": [
+        "https://vinfastauto.com/vn_vi/vinfast-vf-3",
+        "https://shop.vinfastauto.com/vn_vi/dat-coc-xe-dien-vf3.html"
+      ]
+    },
+    {
+      "vehicle_id": "vf5",
+      "display_name": "VF 5",
+      "status": "CURRENT",
+      "vehicle_type": "passenger_car",
+      "segment": "A-SUV",
+      "body_type": "suv",
+      "seat_count": 5,
+      "door_count": 5,
+      "fuel_type": "EV",
+      "official_sources": [
+        "https://vinfastauto.com/vn_vi/dat-coc-xe-o-to-dien-vinfast-vf-5-plus",
+        "https://shop.vinfastauto.com/vn_vi/dat-coc-xe-dien-vf5.html"
+      ]
+    },
+    {
+      "vehicle_id": "vf6",
+      "display_name": "VF 6",
+      "status": "CURRENT",
+      "vehicle_type": "passenger_car",
+      "segment": "B-SUV",
+      "body_type": "suv",
+      "seat_count": 5,
+      "door_count": 5,
+      "fuel_type": "EV",
+      "official_sources": [
+        "https://vinfastauto.com/vn_vi/vinfast-vf-6",
+        "https://shop.vinfastauto.com/vn_vi/dat-coc-xe-dien-vf6.html",
+        "https://vinfastauto.com/vn_vi/cau-hoi-thuong-gap/cau-hoi-xe-o-to/san-pham/vf-6"
+      ]
+    },
+    {
+      "vehicle_id": "vf7",
+      "display_name": "VF 7",
+      "status": "CURRENT",
+      "vehicle_type": "passenger_car",
+      "segment": "C-SUV",
+      "body_type": "suv",
+      "seat_count": 5,
+      "door_count": 5,
+      "fuel_type": "EV",
+      "official_sources": [
+        "https://vinfastauto.com/vn_vi/vinfast-vf-7",
+        "https://shop.vinfastauto.com/vn_vi/dat-coc-xe-dien-vf7.html"
+      ]
+    },
+    {
+      "vehicle_id": "vf8",
+      "display_name": "VF 8",
+      "status": "LEGACY",
+      "vehicle_type": "passenger_car",
+      "segment": "D-SUV",
+      "body_type": "suv",
+      "seat_count": 5,
+      "door_count": 5,
+      "fuel_type": "EV",
+      "generation": "2025 brochure generation",
+      "official_sources": [
+        "https://vinfastauto.com/vn_vi/vinfast-vf-8",
+        "https://shop.vinfastauto.com/vn_vi/dat-coc-xe-vf8.html"
+      ],
+      "notes": ["Legacy generation. VF 8 All New 2026 is the successor."]
+    },
+    {
+      "vehicle_id": "vf8_all_new",
+      "display_name": "VF 8 Thế Hệ Mới",
+      "status": "CURRENT",
+      "vehicle_type": "passenger_car",
+      "segment": "D-SUV",
+      "body_type": "suv",
+      "seat_count": 5,
+      "door_count": 5,
+      "fuel_type": "EV",
+      "generation": "All-New 2026",
+      "official_sources": [
+        "https://vinfastauto.com/vn_vi/dat-coc-xe-vf8-the-all-new-2026"
+      ],
+      "notes": ["Launched May 2026. Completely redesigned platform."]
+    },
+    {
+      "vehicle_id": "vf9",
+      "display_name": "VF 9",
+      "status": "CURRENT",
+      "vehicle_type": "passenger_car",
+      "segment": "E-SUV",
+      "body_type": "suv",
+      "seat_count": 7,
+      "door_count": 5,
+      "fuel_type": "EV",
+      "generation": "2025 CATL battery",
+      "official_sources": [
+        "https://vinfastauto.com/vn_vi/vinfast-vf-9",
+        "https://shop.vinfastauto.com/vn_vi/dat-coc-xe-vf9.html"
+      ]
+    }
+  ]
+}

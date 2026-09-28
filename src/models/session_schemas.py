@@ -18,3 +18,4 @@ class SessionStateInput(BaseModel):
 class SessionState(SessionStateInput):
     session_id: str
     updated_at: datetime
+    agent_stage: str = "START"
