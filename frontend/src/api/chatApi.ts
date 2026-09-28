@@ -34,6 +34,54 @@ export interface Conflict {
   message: string;
 }
 
+let cachedToken: string | null = null;
+
+async function getAuthToken(): Promise<string | null> {
+  if (cachedToken) return cachedToken;
+  try {
+    const stored = localStorage.getItem('auth_token');
+    if (stored) {
+      cachedToken = stored;
+      return cachedToken;
+    }
+  } catch {
+    // ignore
+  }
+
+  try {
+    const username = `guest_${Math.random().toString(36).substring(2, 9)}`;
+    const password = 'demo-password-123';
+    await fetch(`${API_BASE}/auth/register/customer`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username, password }),
+    });
+
+    const formData = new URLSearchParams();
+    formData.append('username', username);
+    formData.append('password', password);
+    const tokenRes = await fetch(`${API_BASE}/auth/token`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: formData,
+    });
+
+    if (tokenRes.ok) {
+      const data = await tokenRes.json();
+      cachedToken = data.access_token;
+      try {
+        if (cachedToken) localStorage.setItem('auth_token', cachedToken);
+      } catch {
+        // ignore
+      }
+      return cachedToken;
+    }
+  } catch (err) {
+    console.warn('Could not auto-authenticate customer:', err);
+  }
+  return null;
+}
+
 /**
  * Send chat message to AI Copilot agent
  * Falls back to mock responses when backend is unavailable
@@ -69,14 +117,39 @@ export async function sendChatMessage(
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 60000); // 60s timeout
 
-    const response = await fetch(`${API_BASE}/chat`, {
+    const token = await getAuthToken();
+    const headers: Record<string, string> = {
+      'Content-Type': 'application/json',
+    };
+    if (token) {
+      headers['Authorization'] = `Bearer ${token}`;
+    }
+
+    let response = await fetch(`${API_BASE}/chat`, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
+      headers,
       body: JSON.stringify(payload),
       signal: controller.signal,
     });
+
+    if (response.status === 401) {
+      cachedToken = null;
+      try {
+        localStorage.removeItem('auth_token');
+      } catch {
+        // ignore
+      }
+      const freshToken = await getAuthToken();
+      if (freshToken) {
+        headers['Authorization'] = `Bearer ${freshToken}`;
+        response = await fetch(`${API_BASE}/chat`, {
+          method: 'POST',
+          headers,
+          body: JSON.stringify(payload),
+          signal: controller.signal,
+        });
+      }
+    }
 
     clearTimeout(timeoutId);
 
