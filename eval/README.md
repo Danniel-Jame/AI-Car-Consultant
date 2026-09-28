@@ -1,138 +1,100 @@
-# Hướng Dẫn Sử Dụng Bộ Đánh Giá Auto Golden Runner (Eval Suite)
+# Eval Infrastructure (World-Class Edition)
 
-Tài liệu này hướng dẫn cách cấu hình môi trường, thực thi các lệnh kiểm thử và theo dõi báo cáo đánh giá tự động cho hệ thống Tư Vấn Xe Điện VinFast với bộ chuẩn **16 Golden Cases**.
+Production-grade evaluation harness for the VinFast AI Copilot agent.
 
----
+## Components
 
-## 1. Cấu Trúc Thư Mục `eval/`
+### 1. CLI Runner — `scripts/run_golden_eval.py`
 
-```text
-eval/
-├── README.md                          # Tài liệu hướng dẫn này
-├── Golden/
-│   ├── golden_cases_16.json           # Dataset 16 Golden Cases (Source of Truth)
-│   └── golden_cases_16.md             # Đặc tả chi tiết từng case & yêu cầu kỳ vọng
-├── reports/
-│   ├── golden_eval_summary.md         # Bảng tóm tắt chỉ số KPI (Pass rate 100%, P50/P95, Data Provenance)
-│   ├── golden_eval_report.md          # Báo cáo kết quả kiểm thử tự động (Markdown)
-│   └── golden_eval_report.json        # Dữ liệu kết quả kiểm thử chi tiết dạng JSON (Machine-readable)
-└── runner/
-    ├── __init__.py
-    ├── loader.py                      # Tải và xác thực bộ dataset Golden
-    ├── metrics.py                     # Tính toán chỉ số Pass/Fail, độ trễ và xuất báo cáo
-    ├── adapters/                      # Kết nối Direct Agent Adapter hoặc API Client Adapter
-    └── evaluators/                    # Bộ kiểm định chuyên biệt từng nhóm:
-        ├── profile.py                 # Nhóm Trích xuất Profile / State (GC-01, GC-02, GC-06, GC-12)
-        ├── constraint.py              # Nhóm Ràng buộc Cứng Hard Constraints (GC-03, GC-04, GC-11)
-        ├── grounding.py               # Nhóm Grounding & Dẫn nguồn Website (GC-07, GC-08, GC-09)
-        ├── comparison.py              # Nhóm So sánh biến thể & Tầm giá (GC-05, GC-10)
-        ├── tco.py                     # Nhóm Chi phí TCO xác định (GC-13)
-        └── safety_memory.py           # Nhóm An toàn & Ngữ cảnh (GC-14, GC-15, GC-16)
+```bash
+# Run full eval
+python scripts/run_golden_eval.py
+
+# Run a specific group
+python scripts/run_golden_eval.py --group hard_constraint
+
+# Run with regression detection (CI mode)
+python scripts/run_golden_eval.py \
+  --baseline eval/baselines/main.json \
+  --fail-on-regression
+
+# Save current run as new baseline
+python scripts/run_golden_eval.py --save-baseline --baseline eval/baselines/main.json
+
+# JSON output for piping into other tools
+python scripts/run_golden_eval.py --json-output > eval/results.json
 ```
 
----
+Exit codes:
+- `0`: all good
+- `1`: eval error (dataset missing, runner exception)
+- `2`: regression detected (only with `--fail-on-regression`)
 
-## 2. Chuẩn Bị Môi Trường (Prerequisites)
+### 2. Streamlit Dashboard — `eval/dashboard/app.py`
 
-1. **Python Virtual Environment**:
-   Đảm bảo môi trường ảo Python đã được cài đặt và kích hoạt:
-   ```powershell
-   # Kích hoạt trên Windows PowerShell:
-   .venv\Scripts\Activate.ps1
-   ```
-
-2. **Cơ sở dữ liệu danh mục xe (`data/app.db`)**:
-   Hệ thống sử dụng cơ sở dữ liệu SQLite cục bộ được nạp từ catalogue đã xác thực. Nếu cần khởi tạo lại:
-   ```powershell
-   python scripts/seed_catalog.py
-   ```
-
----
-
-## 3. Các Lệnh Thực Thi Kiểm Thử (Usage Guide)
-
-Lệnh chạy kiểm thử chính là script: [`scripts/run_golden_eval.py`](file:///c:/Users/THANHCONG_Computers/P-088/scripts/run_golden_eval.py).
-
-### 3.1. Chạy Toàn Bộ 16 Golden Cases
-Chạy đánh giá toàn diện tất cả 16 kịch bản kiểm thử:
-```powershell
-python scripts/run_golden_eval.py --group all
+```bash
+streamlit run eval/dashboard/app.py
 ```
 
-### 3.2. Chạy Theo Từng Nhóm Tính Năng (Group Evaluation)
-Có thể chỉ định chạy riêng một nhóm chức năng cụ thể thông qua tham số `--group`:
+Features:
+- Summary cards (total/passed/failed/latency)
+- Group breakdown bar chart with color-coded health
+- Case table with multi-select filters
+- Drill-down: summary, tool calls, structured output, expected vs actual
+- Regression panel (vs selectable baseline)
+- Pass-rate trend chart over recent runs
+- One-click run new eval from the browser
 
-- **Nhóm Hồ Sơ & Trạng Thái (Profile/State):**
-  ```powershell
-  python scripts/run_golden_eval.py --group profile
-  ```
-- **Nhóm Ràng Buộc Cứng (Hard Constraints):**
-  ```powershell
-  python scripts/run_golden_eval.py --group hard_constraint
-  ```
-- **Nhóm Căn Cứ & Dẫn Nguồn (Grounding & Attribution):**
-  ```powershell
-  python scripts/run_golden_eval.py --group grounding
-  ```
-- **Nhóm So Sánh Xe (Comparison & Range):**
-  ```powershell
-  python scripts/run_golden_eval.py --group comparison
-  ```
-- **Nhóm Tính Toán Chi Phí TCO (Deterministic TCO):**
-  ```powershell
-  python scripts/run_golden_eval.py --group tco
-  ```
-- **Nhóm An Toàn & Ngữ Cảnh (Safety & Memory):**
-  ```powershell
-  python scripts/run_golden_eval.py --group safety_memory
-  ```
+### 3. GitHub Actions — `.github/workflows/golden-eval.yml`
 
-### 3.3. Chạy Một Test Case Cụ Thể
-Để kiểm tra hoặc debug một kịch bản đơn lẻ (từ `GC-01` đến `GC-16`):
-```powershell
-python scripts/run_golden_eval.py --case GC-01
-```
-*(Ví dụ khác: `--case GC-03`, `--case GC-11`, `--case GC-15`)*
+Triggers:
+- Every push to `main`/`develop` that touches `src/`, `eval/`, or `ml/`
+- Every PR to `main` that touches those paths
 
-### 3.4. Các Tham Số Bổ Sung Thường Dùng
+Behavior:
+- Boots ephemeral Postgres, runs migrations, seeds catalog
+- Downloads LTR model if present
+- Runs full Golden Eval (16 cases)
+- Compares against `eval/baselines/main.json`
+- Posts PR comment with summary
+- Fails the build if regression detected
 
-| Tham số | Giá trị mặc định | Mô tả |
-| :--- | :---: | :--- |
-| `--dataset <path>` | `eval/Golden/golden_cases_16.json` | Đường dẫn đến file dataset Golden JSON cần kiểm thử |
-| `--adapter <mode>` | `direct` | Phương thức gọi Agent: `direct` (gọi trực tiếp class nội bộ) hoặc `api` (gọi qua HTTP API) |
-| `--timeout <seconds>`| `30.0` | Thời gian timeout tối đa cho mỗi case (tính bằng giây) |
-| `--limit <N>` | *None* | Giới hạn số lượng case tối đa sẽ chạy trong lượt |
-| `--report-md <path>` | `eval/reports/golden_eval_report.md` | Tùy chỉnh đường dẫn lưu báo cáo Markdown |
-| `--report-json <path>`| `eval/reports/golden_eval_report.json` | Tùy chỉnh đường dẫn lưu báo cáo JSON |
-| `--json-output` | *Flag* | In kết quả JSON trực tiếp ra terminal stdout thay vì in bảng định dạng |
+### 4. Regression Detection — `eval/runner/regression.py`
 
-*Ví dụ kết hợp:*
-```powershell
-python scripts/run_golden_eval.py --group hard_constraint --timeout 15.0 --json-output
+```python
+from eval.runner.regression import detect_regression, format_regression_report
+import json
+
+current = json.loads(open("eval/reports/latest.json").read())
+report = detect_regression(current, "eval/baselines/main.json")
+print(format_regression_report(report))
 ```
 
----
+Detects:
+- **Regressions** (PASS → FAIL/ERROR)
+- **Improvements** (FAIL/ERROR → PASS)
+- **Pass rate delta** (overall)
+- Per-case failure assertions that changed
 
-## 4. Xem Báo Cáo Kết Quả Đánh Giá
+## Datasets
 
-Sau mỗi lượt thực thi, hệ thống sẽ tự động cập nhật kết quả vào:
+`eval/Golden/golden_cases_16.json` — 16 hand-crafted golden cases covering:
+- Profile extraction (4 cases: GC-01, 02, 06, 12)
+- Hard constraints (3 cases: GC-03, 04, 11)
+- Grounding (3 cases: GC-07, 08, 09)
+- Comparison & Range (2 cases: GC-05, 10)
+- Deterministic TCO (1 case: GC-13)
+- Safety & Memory (3 cases: GC-14, 15, 16)
 
-1. **Bảng Tóm Tắt Chỉ Số KPI**:
-   - File: [`eval/reports/golden_eval_summary.md`](file:///c:/Users/THANHCONG_Computers/P-088/eval/reports/golden_eval_summary.md)
-   - Chứa thẻ chỉ số Pass Rate 100%, phân tích độ trễ P50/P95, cùng kiến trúc xác thực dữ liệu nguồn (Data Provenance).
-2. **Báo Cáo Chi Tiết Đợt Chạy**:
-   - File Markdown: [`eval/reports/golden_eval_report.md`](file:///c:/Users/THANHCONG_Computers/P-088/eval/reports/golden_eval_report.md)
-   - File JSON: [`eval/reports/golden_eval_report.json`](file:///c:/Users/THANHCONG_Computers/P-088/eval/reports/golden_eval_report.json)
+Each case asserts both expected behavior and (where applicable) required artifacts
+(extracted profile fields, recommended variants, conflicts).
 
----
+## Baselines
 
-## 5. Quy Chuẩn Đánh Giá Trạng Thái (Status Conventions)
+`eval/baselines/main.json` — golden baseline for `main` branch.
+Updated by merging PRs that explicitly improve the eval pass rate.
 
-- **PASS**: Mọi assertion về dữ liệu trích xuất, ràng buộc xe, câu hỏi làm rõ hoặc phản ứng phòng thủ đều khớp chính xác với chuẩn kỳ vọng.
-- **FAIL**: Một hoặc nhiều assertion bị vi phạm (ví dụ: đề xuất xe vượt quá trần ngân sách, suy đoán bừa thuộc tính không có trong input). Chi tiết lỗi được ghi rõ trong trường `failed_assertions`.
-- **ERROR**: Xảy ra lỗi ngoại lệ, timeout hoặc phản hồi không đúng cấu trúc yêu cầu.
-- **SKIP**: Trường hợp kiểm thử bị loại khỏi lượt chạy (không được tính vào mẫu số khi tính Pass Rate).
-
-**Công thức tính tỷ lệ đạt (Pass Rate):**
-$$\text{Pass Rate} = \frac{\text{Passed Cases}}{\text{Executed Cases}} \times 100\%$$
-*(Các case có trạng thái `SKIP` không nằm trong `Executed Cases`)*
+To rotate the baseline:
+```bash
+python scripts/run_golden_eval.py --save-baseline --baseline eval/baselines/main.json
+```

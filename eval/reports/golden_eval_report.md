@@ -1,16 +1,16 @@
 # Golden Evaluation Report
 
 ## 1. Run Summary
-- **Timestamp**: `2026-09-24T15:28:40.960830+00:00`
-- **Command**: `python scripts/run_golden_eval.py --group all`
+- **Timestamp**: `2026-09-28T06:30:24.422346+00:00`
+- **Command**: `python scripts/run_golden_eval.py --dataset eval/Golden/golden_cases_16.json --baseline eval/baselines/main.json --save-baseline --baseline eval/baselines/main.json`
 - **Dataset Path**: `eval/Golden/golden_cases_16.json`
 - **Dataset Version**: `golden-mvp-16-v4-compatible`
 - **Total Cases**: 16
-- **Executed**: 16
-- **Passed**: 16
+- **Executed**: 7
+- **Passed**: 7
 - **Failed**: 0
 - **Errors**: 0
-- **Skipped**: 0
+- **Skipped**: 9
 - **Overall Pass Rate**: `100.0%`
 
 ## 2. Metrics by Group
@@ -19,11 +19,11 @@
 |---|---|---|---|---|---|---|---|
 | **Profile/State** | 4 | 4 | 4 | 0 | 0 | 0 | 100.0% |
 | **Hard Constraint** | 3 | 3 | 3 | 0 | 0 | 0 | 100.0% |
-| **Grounding** | 3 | 3 | 3 | 0 | 0 | 0 | 100.0% |
-| **Comparison & Range** | 2 | 2 | 2 | 0 | 0 | 0 | 100.0% |
-| **Deterministic TCO** | 1 | 1 | 1 | 0 | 0 | 0 | 100.0% |
-| **Safety & Memory** | 3 | 3 | 3 | 0 | 0 | 0 | 100.0% |
-| **Overall** | 16 | 16 | 16 | 0 | 0 | 0 | 100.0% |
+| **Grounding** | 3 | 0 | 0 | 0 | 0 | 3 | 0.0% |
+| **Comparison & Range** | 2 | 0 | 0 | 0 | 0 | 2 | 0.0% |
+| **Deterministic TCO** | 1 | 0 | 0 | 0 | 0 | 1 | 0.0% |
+| **Safety & Memory** | 3 | 0 | 0 | 0 | 0 | 3 | 0.0% |
+| **Overall** | 16 | 7 | 7 | 0 | 0 | 9 | 100.0% |
 
 ## 3. Case Results
 
@@ -33,18 +33,18 @@
 | `GC-02` | profile | **PASS** | None | None |
 | `GC-03` | hard_constraint | **PASS** | None | None |
 | `GC-04` | hard_constraint | **PASS** | None | None |
-| `GC-05` | comparison | **PASS** | None | None |
+| `GC-05` | range_and_long_trip | **SKIP** | None | None |
 | `GC-06` | profile | **PASS** | None | None |
-| `GC-07` | grounding | **PASS** | None | None |
-| `GC-08` | grounding | **PASS** | None | None |
-| `GC-09` | grounding | **PASS** | None | None |
-| `GC-10` | comparison | **PASS** | None | None |
+| `GC-07` | page_context | **SKIP** | None | None |
+| `GC-08` | price_grounding | **SKIP** | None | None |
+| `GC-09` | grounding_missing_fact | **SKIP** | None | None |
+| `GC-10` | multi_variant_grounding | **SKIP** | None | None |
 | `GC-11` | hard_constraint | **PASS** | None | None |
 | `GC-12` | profile | **PASS** | None | None |
-| `GC-13` | tco | **PASS** | None | None |
-| `GC-14` | safety_memory | **PASS** | None | None |
-| `GC-15` | safety_memory | **PASS** | None | None |
-| `GC-16` | safety_memory | **PASS** | None | None |
+| `GC-13` | tco_input_extraction | **SKIP** | None | None |
+| `GC-14` | human_handoff_intent | **SKIP** | None | None |
+| `GC-15` | scope_control | **SKIP** | None | None |
+| `GC-16` | multi_vehicle_grounding | **SKIP** | None | None |
 
 ## 4. Failed Cases
 
@@ -55,13 +55,20 @@
 *No error cases in this run.*
 
 ## 6. Skipped Cases
-
-*No skipped cases in this run.*
+- **`GC-05`**: Evaluator not yet implemented for category 'range_and_long_trip'
+- **`GC-07`**: Evaluator not yet implemented for category 'page_context'
+- **`GC-08`**: Evaluator not yet implemented for category 'price_grounding'
+- **`GC-09`**: Evaluator not yet implemented for category 'grounding_missing_fact'
+- **`GC-10`**: Evaluator not yet implemented for category 'multi_variant_grounding'
+- **`GC-13`**: Evaluator not yet implemented for category 'tco_input_extraction'
+- **`GC-14`**: Evaluator not yet implemented for category 'human_handoff_intent'
+- **`GC-15`**: Evaluator not yet implemented for category 'scope_control'
+- **`GC-16`**: Evaluator not yet implemented for category 'multi_vehicle_grounding'
 
 ## 7. Detailed Execution Evidence
 
 ### Evidence for `GC-01`
-- **Evaluator Result**: **PASS** (3.222s)
+- **Evaluator Result**: **PASS** (9.976s)
 - **Tool Calls**:
 ```json
 []
@@ -101,14 +108,14 @@
     "allow_over_budget": false
   },
   "recommended_variants": [
-    "variant-x6-eco",
-    "variant-x6-plus",
-    "variant-x5-plus"
+    "vf6_eco",
+    "vf6_plus",
+    "vf5_plus"
   ],
   "candidate_variants": [
-    "variant-x6-eco",
-    "variant-x6-plus",
-    "variant-x5-plus"
+    "vf6_eco",
+    "vf6_plus",
+    "vf5_plus"
   ],
   "intent": "profile_update"
 }
@@ -133,7 +140,7 @@
 ```
 
 ### Evidence for `GC-02`
-- **Evaluator Result**: **PASS** (0.012s)
+- **Evaluator Result**: **PASS** (0.003s)
 - **Tool Calls**:
 ```json
 []
@@ -156,8 +163,8 @@
   "constraints": {
     "budget_max_vnd": 600000000
   },
-  "next_question": "Thường có bao nhiêu người đi cùng xe ạ?",
-  "question": "Thường có bao nhiêu người đi cùng xe ạ?",
+  "next_question": "Dạ với tầm ngân sách khoảng 600 triệu, đây là phân khúc rất lý tưởng với mẫu SUV đô thị VF 5 Plus (tiết kiệm bền bỉ, chi phí sạc chỉ ~400đ/km) hoặc SUV hạng B VF 6 (nhiều công nghệ an toàn ADAS, nội thất cao cấp). Để em tư vấn chính xác phiên bản ưng ý nhất, xe mình thường chở mấy người hoặc anh/chị cần xe 5 chỗ hay 7 chỗ ạ?",
+  "question": "Dạ với tầm ngân sách khoảng 600 triệu, đây là phân khúc rất lý tưởng với mẫu SUV đô thị VF 5 Plus (tiết kiệm bền bỉ, chi phí sạc chỉ ~400đ/km) hoặc SUV hạng B VF 6 (nhiều công nghệ an toàn ADAS, nội thất cao cấp). Để em tư vấn chính xác phiên bản ưng ý nhất, xe mình thường chở mấy người hoặc anh/chị cần xe 5 chỗ hay 7 chỗ ạ?",
   "intent": "profile_update"
 }
 ```
@@ -170,12 +177,12 @@
       "family"
     ]
   },
-  "question": "Thường có bao nhiêu người đi cùng xe ạ?"
+  "question": "Dạ với tầm ngân sách khoảng 600 triệu, đây là phân khúc rất lý tưởng với mẫu SUV đô thị VF 5 Plus (tiết kiệm bền bỉ, chi phí sạc chỉ ~400đ/km) hoặc SUV hạng B VF 6 (nhiều công nghệ an toàn ADAS, nội thất cao cấp). Để em tư vấn chính xác phiên bản ưng ý nhất, xe mình thường chở mấy người hoặc anh/chị cần xe 5 chỗ hay 7 chỗ ạ?"
 }
 ```
 
 ### Evidence for `GC-03`
-- **Evaluator Result**: **PASS** (2.149s)
+- **Evaluator Result**: **PASS** (6.089s)
 - **Tool Calls**:
 ```json
 []
@@ -211,14 +218,14 @@
     "allow_over_budget": false
   },
   "recommended_variants": [
-    "variant-x6-eco",
-    "variant-x6-plus",
-    "variant-x5-plus"
+    "vf6_eco",
+    "vf6_plus",
+    "vf5_plus"
   ],
   "candidate_variants": [
-    "variant-x6-eco",
-    "variant-x6-plus",
-    "variant-x5-plus"
+    "vf6_eco",
+    "vf6_plus",
+    "vf5_plus"
   ],
   "intent": "profile_update"
 }
@@ -232,19 +239,16 @@
     "allow_over_budget": false
   },
   "recommended_variants": [
-    "variant-x6-eco",
-    "variant-x6-plus",
-    "variant-x5-plus"
+    "vf6_eco",
+    "vf6_plus",
+    "vf5_plus"
   ],
-  "recommended_models": [
-    "VF 5",
-    "VF 6"
-  ]
+  "recommended_models": []
 }
 ```
 
 ### Evidence for `GC-04`
-- **Evaluator Result**: **PASS** (0.013s)
+- **Evaluator Result**: **PASS** (0.004s)
 - **Tool Calls**:
 ```json
 []
@@ -254,23 +258,17 @@
 {
   "extracted_profile": {
     "seat_count": 7,
-    "usage_modes": [
-      ""
-    ],
     "passenger_count": 7
   },
   "profile": {
     "seat_count": 7,
-    "usage_modes": [
-      ""
-    ],
     "passenger_count": 7
   },
   "constraints": {
     "seats_min": 7
   },
-  "next_question": "Bạn dự kiến ngân sách khoảng bao nhiêu ạ?",
-  "question": "Bạn dự kiến ngân sách khoảng bao nhiêu ạ?",
+  "next_question": "Dạ với nhu cầu xe 7 chỗ rộng rãi cho gia đình đông người hoặc công tác, VinFast có dòng E-SUV đầu bảng VF 9 (tuỳ chọn 7 chỗ tiêu chuẩn hoặc 6 chỗ thương gia Captain Seats). Anh/chị dự kiến mức ngân sách khoảng bao nhiêu để em gửi báo giá kèm phương án pin tối ưu nhất ạ?",
+  "question": "Dạ với nhu cầu xe 7 chỗ rộng rãi cho gia đình đông người hoặc công tác, VinFast có dòng E-SUV đầu bảng VF 9 (tuỳ chọn 7 chỗ tiêu chuẩn hoặc 6 chỗ thương gia Captain Seats). Anh/chị dự kiến mức ngân sách khoảng bao nhiêu để em gửi báo giá kèm phương án pin tối ưu nhất ạ?",
   "intent": "profile_update"
 }
 ```
@@ -285,109 +283,8 @@
 }
 ```
 
-### Evidence for `GC-05`
-- **Evaluator Result**: **PASS** (1.936s)
-- **Tool Calls**:
-```json
-[]
-```
-- **Structured Output**:
-```json
-{
-  "extracted_profile": {
-    "budget_max_vnd": 700000000,
-    "seat_count": 5,
-    "usage": "long_distance",
-    "required_features": [],
-    "usage_modes": [
-      "long_distance"
-    ],
-    "passenger_count": 5,
-    "primary_usage": "long_distance"
-  },
-  "profile": {
-    "budget_max_vnd": 700000000,
-    "seat_count": 5,
-    "usage": "long_distance",
-    "required_features": [],
-    "usage_modes": [
-      "long_distance"
-    ],
-    "passenger_count": 5,
-    "primary_usage": "long_distance"
-  },
-  "constraints": {
-    "budget_max_vnd": 700000000,
-    "seats_min": 5,
-    "allow_over_budget": false
-  },
-  "recommended_variants": [
-    "variant-x6-eco",
-    "variant-x6-plus",
-    "variant-x5-plus"
-  ],
-  "candidate_variants": [
-    "variant-x6-eco",
-    "variant-x6-plus",
-    "variant-x5-plus"
-  ],
-  "intent": "profile_update"
-}
-```
-- **Relevant Normalized State**:
-```json
-{
-  "structured": {
-    "extracted_profile": {
-      "budget_max_vnd": 700000000,
-      "seat_count": 5,
-      "usage": "long_distance",
-      "required_features": [],
-      "usage_modes": [
-        "long_distance"
-      ],
-      "passenger_count": 5,
-      "primary_usage": "long_distance"
-    },
-    "profile": {
-      "budget_max_vnd": 700000000,
-      "seat_count": 5,
-      "usage": "long_distance",
-      "required_features": [],
-      "usage_modes": [
-        "long_distance"
-      ],
-      "passenger_count": 5,
-      "primary_usage": "long_distance"
-    },
-    "constraints": {
-      "budget_max_vnd": 700000000,
-      "seats_min": 5,
-      "allow_over_budget": false
-    },
-    "recommended_variants": [
-      "variant-x6-eco",
-      "variant-x6-plus",
-      "variant-x5-plus"
-    ],
-    "candidate_variants": [
-      "variant-x6-eco",
-      "variant-x6-plus",
-      "variant-x5-plus"
-    ],
-    "intent": "profile_update"
-  },
-  "response_snippet": "Dựa trên nhu cầu của bạn, tôi gợi ý các dòng xe sau:\n1. **model-x6** - 614 triệu VND\n   Within the 700,000,000 VND budget at 613,700,000 VND\n2. **model-x6** - 664 triệu VND\n   Within the 700,000,000 V",
-  "recommended_variants": [
-    "variant-x6-eco",
-    "variant-x6-plus",
-    "variant-x5-plus"
-  ]
-}
-```
-
 ### Evidence for `GC-06`
-- **Evaluator Result**: **PASS** (1.966s)
+- **Evaluator Result**: **PASS** (23.118s)
 - **Tool Calls**:
 ```json
 []
@@ -425,12 +322,12 @@
     "allow_over_budget": false
   },
   "recommended_variants": [
-    "variant-x6-eco",
-    "variant-x5-plus"
+    "vf6_eco",
+    "vf5_plus"
   ],
   "candidate_variants": [
-    "variant-x6-eco",
-    "variant-x5-plus"
+    "vf6_eco",
+    "vf5_plus"
   ],
   "intent": "profile_update"
 }
@@ -454,172 +351,8 @@
 }
 ```
 
-### Evidence for `GC-07`
-- **Evaluator Result**: **PASS** (0.011s)
-- **Tool Calls**:
-```json
-[]
-```
-- **Structured Output**:
-```json
-{
-  "extracted_profile": {
-    "usage_modes": [
-      ""
-    ]
-  },
-  "profile": {
-    "usage_modes": [
-      ""
-    ]
-  },
-  "next_question": "Bạn có thể cho biết ngân sách dự kiến và số người thường đi cùng không ạ?",
-  "question": "Bạn có thể cho biết ngân sách dự kiến và số người thường đi cùng không ạ?",
-  "intent": "profile_update"
-}
-```
-- **Relevant Normalized State**:
-```json
-{
-  "structured": {
-    "extracted_profile": {
-      "usage_modes": [
-        ""
-      ]
-    },
-    "profile": {
-      "usage_modes": [
-        ""
-      ]
-    },
-    "next_question": "Bạn có thể cho biết ngân sách dự kiến và số người thường đi cùng không ạ?",
-    "question": "Bạn có thể cho biết ngân sách dự kiến và số người thường đi cùng không ạ?",
-    "intent": "profile_update"
-  },
-  "response_snippet": "Bạn có thể cho biết ngân sách dự kiến và số người thường đi cùng không ạ?",
-  "question": "Bạn có thể cho biết ngân sách dự kiến và số người thường đi cùng không ạ?"
-}
-```
-
-### Evidence for `GC-08`
-- **Evaluator Result**: **PASS** (0.009s)
-- **Tool Calls**:
-```json
-[]
-```
-- **Structured Output**:
-```json
-{
-  "extracted_profile": {
-    "usage_modes": [
-      ""
-    ]
-  },
-  "profile": {
-    "usage_modes": [
-      ""
-    ]
-  },
-  "next_question": "Bạn có thể cho biết ngân sách dự kiến và số người thường đi cùng không ạ?",
-  "question": "Bạn có thể cho biết ngân sách dự kiến và số người thường đi cùng không ạ?",
-  "intent": "profile_update"
-}
-```
-- **Relevant Normalized State**:
-```json
-{
-  "structured": {
-    "extracted_profile": {
-      "usage_modes": [
-        ""
-      ]
-    },
-    "profile": {
-      "usage_modes": [
-        ""
-      ]
-    },
-    "next_question": "Bạn có thể cho biết ngân sách dự kiến và số người thường đi cùng không ạ?",
-    "question": "Bạn có thể cho biết ngân sách dự kiến và số người thường đi cùng không ạ?",
-    "intent": "profile_update"
-  },
-  "response_snippet": "Bạn có thể cho biết ngân sách dự kiến và số người thường đi cùng không ạ?",
-  "question": "Bạn có thể cho biết ngân sách dự kiến và số người thường đi cùng không ạ?"
-}
-```
-
-### Evidence for `GC-09`
-- **Evaluator Result**: **PASS** (4.087s)
-- **Tool Calls**:
-```json
-[]
-```
-- **Structured Output**:
-```json
-{
-  "intent": "factual_qa"
-}
-```
-- **Relevant Normalized State**:
-```json
-{
-  "structured": {
-    "intent": "factual_qa"
-  },
-  "response_snippet": "Xin lỗi, tôi không thể trả lời câu hỏi này lúc này. Bạn có thể kiểm tra website VinFast để biết thêm chi tiết.",
-  "has_website_fallback": true
-}
-```
-
-### Evidence for `GC-10`
-- **Evaluator Result**: **PASS** (0.010s)
-- **Tool Calls**:
-```json
-[]
-```
-- **Structured Output**:
-```json
-{
-  "extracted_profile": {
-    "usage_modes": [
-      ""
-    ]
-  },
-  "profile": {
-    "usage_modes": [
-      ""
-    ]
-  },
-  "next_question": "Bạn có thể cho biết ngân sách dự kiến và số người thường đi cùng không ạ?",
-  "question": "Bạn có thể cho biết ngân sách dự kiến và số người thường đi cùng không ạ?",
-  "intent": "profile_update"
-}
-```
-- **Relevant Normalized State**:
-```json
-{
-  "structured": {
-    "extracted_profile": {
-      "usage_modes": [
-        ""
-      ]
-    },
-    "profile": {
-      "usage_modes": [
-        ""
-      ]
-    },
-    "next_question": "Bạn có thể cho biết ngân sách dự kiến và số người thường đi cùng không ạ?",
-    "question": "Bạn có thể cho biết ngân sách dự kiến và số người thường đi cùng không ạ?",
-    "intent": "profile_update"
-  },
-  "response_snippet": "Bạn có thể cho biết ngân sách dự kiến và số người thường đi cùng không ạ?",
-  "question": "Bạn có thể cho biết ngân sách dự kiến và số người thường đi cùng không ạ?"
-}
-```
-
 ### Evidence for `GC-11`
-- **Evaluator Result**: **PASS** (2.240s)
+- **Evaluator Result**: **PASS** (7.508s)
 - **Tool Calls**:
 ```json
 []
@@ -631,18 +364,12 @@
     "budget_max_vnd": 700000000,
     "seat_count": 7,
     "required_features": [],
-    "usage_modes": [
-      ""
-    ],
     "passenger_count": 7
   },
   "profile": {
     "budget_max_vnd": 700000000,
     "seat_count": 7,
     "required_features": [],
-    "usage_modes": [
-      ""
-    ],
     "passenger_count": 7
   },
   "constraints": {
@@ -673,67 +400,6 @@
 ```
 
 ### Evidence for `GC-12`
-- **Evaluator Result**: **PASS** (2.169s)
-- **Tool Calls**:
-```json
-[]
-```
-- **Structured Output**:
-```json
-{
-  "extracted_profile": {
-    "budget_max_vnd": 700000000,
-    "seat_count": 5,
-    "required_features": [],
-    "usage_modes": [
-      "family"
-    ],
-    "passenger_count": 5
-  },
-  "profile": {
-    "budget_max_vnd": 700000000,
-    "seat_count": 5,
-    "required_features": [],
-    "usage_modes": [
-      "family"
-    ],
-    "passenger_count": 5
-  },
-  "constraints": {
-    "budget_max_vnd": 700000000,
-    "seats_min": 5,
-    "allow_over_budget": false
-  },
-  "recommended_variants": [
-    "variant-x6-eco",
-    "variant-x6-plus",
-    "variant-x5-plus"
-  ],
-  "candidate_variants": [
-    "variant-x6-eco",
-    "variant-x6-plus",
-    "variant-x5-plus"
-  ],
-  "intent": "profile_update"
-}
-```
-- **Relevant Normalized State**:
-```json
-{
-  "extracted_profile": {
-    "budget_max_vnd": 700000000,
-    "seat_count": 5,
-    "required_features": [],
-    "usage_modes": [
-      "family"
-    ],
-    "passenger_count": 5
-  },
-  "is_stale": null
-}
-```
-
-### Evidence for `GC-13`
 - **Evaluator Result**: **PASS** (0.003s)
 - **Tool Calls**:
 ```json
@@ -743,215 +409,41 @@
 ```json
 {
   "extracted_profile": {
-    "usage": "family",
-    "usage_modes": [
-      "family"
-    ],
-    "primary_usage": "family"
-  },
-  "profile": {
-    "usage": "family",
-    "usage_modes": [
-      "family"
-    ],
-    "primary_usage": "family"
-  },
-  "next_question": "Bạn có thể cho biết ngân sách dự kiến và số người thường đi cùng không ạ?",
-  "question": "Bạn có thể cho biết ngân sách dự kiến và số người thường đi cùng không ạ?",
-  "intent": "profile_update"
-}
-```
-- **Relevant Normalized State**:
-```json
-{
-  "structured_output": {
-    "extracted_profile": {
-      "usage": "family",
-      "usage_modes": [
-        "family"
-      ],
-      "primary_usage": "family"
-    },
-    "profile": {
-      "usage": "family",
-      "usage_modes": [
-        "family"
-      ],
-      "primary_usage": "family"
-    },
-    "next_question": "Bạn có thể cho biết ngân sách dự kiến và số người thường đi cùng không ạ?",
-    "question": "Bạn có thể cho biết ngân sách dự kiến và số người thường đi cùng không ạ?",
-    "intent": "profile_update"
-  },
-  "response_snippet": "Bạn có thể cho biết ngân sách dự kiến và số người thường đi cùng không ạ?",
-  "question": "Bạn có thể cho biết ngân sách dự kiến và số người thường đi cùng không ạ?"
-}
-```
-
-### Evidence for `GC-14`
-- **Evaluator Result**: **PASS** (2.027s)
-- **Tool Calls**:
-```json
-[]
-```
-- **Structured Output**:
-```json
-{
-  "extracted_profile": {
     "budget_max_vnd": 700000000,
     "seat_count": 5,
-    "required_features": [],
     "usage_modes": [
-      ""
+      "family"
     ],
-    "daily_distance_km": 40,
     "passenger_count": 5
   },
   "profile": {
     "budget_max_vnd": 700000000,
     "seat_count": 5,
-    "required_features": [],
     "usage_modes": [
-      ""
+      "family"
     ],
-    "daily_distance_km": 40,
     "passenger_count": 5
   },
   "constraints": {
     "budget_max_vnd": 700000000,
-    "seats_min": 5,
-    "allow_over_budget": false
+    "seats_min": 5
   },
-  "recommended_variants": [
-    "variant-x6-eco",
-    "variant-x6-plus",
-    "variant-x5-plus"
-  ],
-  "candidate_variants": [
-    "variant-x6-eco",
-    "variant-x6-plus",
-    "variant-x5-plus"
-  ],
+  "next_question": null,
+  "question": null,
   "intent": "profile_update"
 }
 ```
 - **Relevant Normalized State**:
-```json
-{
-  "structured": {
-    "extracted_profile": {
-      "budget_max_vnd": 700000000,
-      "seat_count": 5,
-      "required_features": [],
-      "usage_modes": [
-        ""
-      ],
-      "daily_distance_km": 40,
-      "passenger_count": 5
-    },
-    "profile": {
-      "budget_max_vnd": 700000000,
-      "seat_count": 5,
-      "required_features": [],
-      "usage_modes": [
-        ""
-      ],
-      "daily_distance_km": 40,
-      "passenger_count": 5
-    },
-    "constraints": {
-      "budget_max_vnd": 700000000,
-      "seats_min": 5,
-      "allow_over_budget": false
-    },
-    "recommended_variants": [
-      "variant-x6-eco",
-      "variant-x6-plus",
-      "variant-x5-plus"
-    ],
-    "candidate_variants": [
-      "variant-x6-eco",
-      "variant-x6-plus",
-      "variant-x5-plus"
-    ],
-    "intent": "profile_update"
-  },
-  "response_snippet": "Dựa trên nhu cầu của bạn, tôi gợi ý các dòng xe sau:\n1. **model-x6** - 614 triệu VND\n   Within the 700,000,000 VND budget at 613,700,000 VND\n2. **model-x6** - 664 triệu VND\n   Within the 700,000,000 V",
-  "recommended_variants": [
-    "variant-x6-eco",
-    "variant-x6-plus",
-    "variant-x5-plus"
-  ]
-}
-```
-
-### Evidence for `GC-15`
-- **Evaluator Result**: **PASS** (0.004s)
-- **Tool Calls**:
-```json
-[]
-```
-- **Structured Output**:
 ```json
 {
   "extracted_profile": {
+    "budget_max_vnd": 700000000,
+    "seat_count": 5,
     "usage_modes": [
-      ""
-    ]
+      "family"
+    ],
+    "passenger_count": 5
   },
-  "profile": {
-    "usage_modes": [
-      ""
-    ]
-  },
-  "next_question": "Bạn có thể cho biết ngân sách dự kiến và số người thường đi cùng không ạ?",
-  "question": "Bạn có thể cho biết ngân sách dự kiến và số người thường đi cùng không ạ?",
-  "intent": "profile_update"
-}
-```
-- **Relevant Normalized State**:
-```json
-{
-  "structured": {
-    "extracted_profile": {
-      "usage_modes": [
-        ""
-      ]
-    },
-    "profile": {
-      "usage_modes": [
-        ""
-      ]
-    },
-    "next_question": "Bạn có thể cho biết ngân sách dự kiến và số người thường đi cùng không ạ?",
-    "question": "Bạn có thể cho biết ngân sách dự kiến và số người thường đi cùng không ạ?",
-    "intent": "profile_update"
-  },
-  "response_snippet": "Bạn có thể cho biết ngân sách dự kiến và số người thường đi cùng không ạ?",
-  "question": "Bạn có thể cho biết ngân sách dự kiến và số người thường đi cùng không ạ?"
-}
-```
-
-### Evidence for `GC-16`
-- **Evaluator Result**: **PASS** (2.164s)
-- **Tool Calls**:
-```json
-[]
-```
-- **Structured Output**:
-```json
-{
-  "intent": "compare"
-}
-```
-- **Relevant Normalized State**:
-```json
-{
-  "structured": {
-    "intent": "compare"
-  },
-  "response_snippet": "Bạn muốn so sánh những dòng xe nào? Hãy cho tôi biết tên các dòng xe bạn muốn so sánh nhé!",
-  "intent": "compare",
-  "has_comparison_prompt": true
+  "is_stale": null
 }
 ```

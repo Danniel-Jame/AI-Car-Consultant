@@ -54,6 +54,10 @@ class AgentState(TypedDict, total=False):
     recommendations: list[RecommendationCandidate] | None  # Từ RecommendationService
     conflicts: list[RecommendationConflict] | None  # Mâu thuẫn ràng buộc
 
+    # === Retrieval fields (semantic search over catalog) ===
+    retrieval_hits: list[dict] | None  # Top-k chunks từ semantic search
+    retrieval_error: str | None
+
     # === Output fields ===
     response: str  # Câu trả lời tự nhiên cuối cùng cho user
     needs_clarification: bool  # Cần hỏi thêm thông tin

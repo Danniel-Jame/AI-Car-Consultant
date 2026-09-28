@@ -7,13 +7,20 @@ from eval.runner.schemas import ExecutionResult, sanitize_text
 
 
 def _extract_profile_from_state(result: dict[str, Any]) -> dict[str, Any]:
-    """Extract profile fields into expected keys for ProfileEvaluator."""
+    """Extract profile fields into expected keys for ProfileEvaluator.
+
+    Priority: extracted_profile > customer_profile > current_profile.
+
+    For profile-correction cases (e.g. GC-12), the user provides an updated
+    field in the current query. That updated value lives in `extracted_profile`
+    and MUST win over the stale `current_profile` (which carries the pre-correction
+    state from conversation_state). Without this, the evaluator reads the old
+    value and fails the assertion.
+    """
     profile: dict[str, Any] = {}
 
-    # Priority: customer_profile > current_profile > extracted_profile
-    # customer_profile is the FINAL merged profile (best source for budget preservation)
-
-    # customer_profile (from recommend_node)
+    # 1. customer_profile (from recommend_node) - the FINAL merged profile
+    #    but in profile-correction cases recommend_node may not run, so this is None.
     if result.get("customer_profile"):
         cp = result["customer_profile"]
         if hasattr(cp, "model_dump"):
@@ -23,7 +30,7 @@ def _extract_profile_from_state(result: dict[str, Any]) -> dict[str, Any]:
         profile["usage"] = cp.get("usage")
         profile["required_features"] = cp.get("required_features", [])
 
-    # current_profile (from conversation state)
+    # 2. current_profile (from conversation state) - pre-existing state, may be stale
     if result.get("current_profile"):
         cp = result["current_profile"]
         if hasattr(cp, "model_dump"):
@@ -33,16 +40,18 @@ def _extract_profile_from_state(result: dict[str, Any]) -> dict[str, Any]:
         if cp.get("seat_count") and not profile.get("seat_count"):
             profile["seat_count"] = cp["seat_count"]
 
-    # extracted_profile (last priority)
+    # 3. extracted_profile (NEW info from the current user message) - HIGHEST priority
+    #    Any non-null field here overrides the values pulled from current_profile,
+    #    because the user just told us something new.
     if result.get("extracted_profile"):
         ep = result["extracted_profile"]
         if hasattr(ep, "model_dump"):
             ep = ep.model_dump()
-        if ep.get("budget_max_vnd") and not profile.get("budget_max_vnd"):
+        if ep.get("budget_max_vnd"):
             profile["budget_max_vnd"] = ep["budget_max_vnd"]
-        if ep.get("seat_count") and not profile.get("seat_count"):
+        if ep.get("seat_count"):
             profile["seat_count"] = ep["seat_count"]
-        if ep.get("usage") and not profile.get("usage"):
+        if ep.get("usage"):
             profile["usage"] = ep["usage"]
         if ep.get("usage_modes"):
             profile["usage_modes"] = ep["usage_modes"]

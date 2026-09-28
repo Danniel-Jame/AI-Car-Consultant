@@ -180,8 +180,9 @@ def build_graph() -> StateGraph:
         "current_state": "NEED_CONFIRMATION", "needs_clarification": True,
         "response": "Mình đã ghi nhận thay đổi. Bạn xác nhận cập nhật nhu cầu này chứ?",
     })
-    # Retrieval stub; full semantic retrieval node will be wired in via PR from nhatn
-    graph.add_node("retrieval", instrument_node("retrieval", lambda state: {"current_state": "RETRIEVAL"}))
+    # Real semantic retrieval node (uses BGE-M3 + Qdrant or BM25 fallback), wrapped for timing
+    from src.agents.nodes.retrieval_node import retrieval_node as _retrieval_node
+    graph.add_node("retrieval", instrument_node("retrieval", _retrieval_node))
     graph.add_node("recommend", instrument_node("recommendation", recommend))
     graph.add_node("respond", instrument_node("respond", respond))
 
