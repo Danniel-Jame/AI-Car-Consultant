@@ -1,0 +1,11 @@
+.vf-prof {
+  padding: var(--vf-space-3) var(--vf-space-4);
+  border-bottom: 1px solid var(--vf-line-soft);
+  background: linear-gradient(180deg, var(--vf-blue-50) 0%, transparent 100%);
+}
+
+.vf-prof__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}

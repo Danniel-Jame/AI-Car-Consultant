@@ -1,0 +1,90 @@
+.vf-msg {
+  display: flex;
+  gap: 10px;
+  align-items: flex-end;
+  max-width: 92%;
+}
+
+.vf-msg--user {
+  margin-left: auto;
+  flex-direction: row-reverse;
+}
+
+.vf-msg__avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--vf-radius-md);
+  background: linear-gradient(135deg, var(--vf-blue-500), var(--vf-blue-700));
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  flex-shrink: 0;
+  box-shadow: 0 4px 12px rgba(20, 108, 255, 0.25);
+}
+
+.vf-msg__bubble {
+  padding: 12px 16px;
+  border-radius: var(--vf-radius-xl);
+  font-size: var(--vf-text-base);
+  line-height: var(--vf-leading-relaxed);
+  letter-spacing: var(--vf-tracking-tight);
+}
+
+.vf-msg--ai .vf-msg__bubble {
+  background: var(--vf-surface);
+  border: 1px solid var(--vf-line);
+  border-bottom-left-radius: 4px;
+  color: var(--vf-ink);
+  box-shadow: var(--vf-shadow-1);
+}
+
+.vf-msg--user .vf-msg__bubble {
+  background: linear-gradient(135deg, var(--vf-navy-700), var(--vf-navy-800));
+  color: #fff;
+  border-bottom-right-radius: 4px;
+  box-shadow: 0 4px 16px rgba(7, 29, 63, 0.2);
+}
+
+.vf-msg__text {
+  margin: 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* === Typing indicator === */
+.vf-msg__typing {
+  display: flex;
+  gap: 4px;
+  padding: 4px 0;
+}
+
+.vf-msg__typing span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--vf-muted-soft);
+  animation: vf-msg-bounce 1.2s ease-in-out infinite;
+}
+
+.vf-msg__typing span:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.vf-msg__typing span:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+@keyframes vf-msg-bounce {
+  0%,
+  60%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.5;
+  }
+  30% {
+    transform: translateY(-6px);
+    opacity: 1;
+  }
+}
