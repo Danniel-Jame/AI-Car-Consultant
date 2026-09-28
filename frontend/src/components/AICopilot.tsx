@@ -218,7 +218,7 @@ export const AICopilot = () => {
             />
           ))}
 
-          {isTyping && <ChatMessage role="assistant" content="" isTyping />
+          {isTyping && <ChatMessage role="assistant" content="" isTyping />}
 
           {recommendations.length > 0 && !isTyping && (
             <motion.div

@@ -6,7 +6,7 @@
  */
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { submitFeedback, type FeedbackRating } from '../api/feedbackApi';
+import { submitFeedback, type FeedbackRating } from '../../api/feedbackApi';
 
 interface Props {
   sessionId: string;
