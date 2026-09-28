@@ -10,6 +10,7 @@ from src.observability import (
     configure_logging,
     request_id_var,
     session_id_var,
+    user_id_var,
 )
 
 
@@ -75,3 +76,46 @@ def test_configure_logging_is_idempotent():
     json_handlers = [h for h in logging.getLogger().handlers
                      if isinstance(h.formatter, JsonFormatter)]
     assert len(json_handlers) == 1
+
+
+def test_session_and_user_ids_propagate():
+    """When all 3 context vars are set, all 3 appear in the JSON output."""
+    formatter = JsonFormatter()
+    record = logging.LogRecord(
+        name="ctx.test", level=logging.INFO, pathname=__file__, lineno=1,
+        msg="chat turn", args=(), exc_info=None,
+    )
+    t1 = request_id_var.set("req_xyz")
+    t2 = session_id_var.set("sess-42")
+    t3 = user_id_var.set("user-7")
+    try:
+        data = json.loads(formatter.format(record))
+    finally:
+        request_id_var.reset(t1)
+        session_id_var.reset(t2)
+        user_id_var.reset(t3)
+    assert data["request_id"] == "req_xyz"
+    assert data["session_id"] == "sess-42"
+    assert data["user_id"] == "user-7"
+
+
+def test_none_context_vars_are_omitted():
+    """When context vars are unset (default), they should NOT appear as null."""
+    formatter = JsonFormatter()
+    record = logging.LogRecord(
+        name="ctx.test", level=logging.INFO, pathname=__file__, lineno=1,
+        msg="plain log", args=(), exc_info=None,
+    )
+    # Reset to defaults
+    t1 = request_id_var.set(None)
+    t2 = session_id_var.set(None)
+    t3 = user_id_var.set(None)
+    try:
+        data = json.loads(formatter.format(record))
+    finally:
+        request_id_var.reset(t1)
+        session_id_var.reset(t2)
+        user_id_var.reset(t3)
+    assert "request_id" not in data
+    assert "session_id" not in data
+    assert "user_id" not in data

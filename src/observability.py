@@ -88,7 +88,15 @@ def configure_logging(level: int = logging.INFO) -> None:
 
 
 class RequestContextMiddleware:
-    """Stamps each HTTP request with a request_id and binds session/user IDs."""
+    """Stamps each HTTP request with a ``request_id`` and binds the
+    ``session_id`` (from request body / header) plus ``user_id`` (from JWT
+    bearer) to ContextVars so every log line emitted while handling the
+    request automatically carries the correlation IDs.
+
+    Pure ASGI middleware (not BaseHTTPMiddleware) so it stays at the lowest
+    layer and is invoked even when FastAPI routes register their own HTTP
+    middleware. Non-HTTP traffic (websocket / lifespan) is gracefully skipped.
+    """
 
     def __init__(self, app):
         self.app = app
@@ -97,19 +105,46 @@ class RequestContextMiddleware:
         if scope["type"] != "http":
             await self.app(scope, receive, send)
             return
+
         import uuid
-        rid = next((v for k, v in scope.get("headers", [])
-                    if k == b"x-request-id"), None)
+        import json as _json
+
+        headers = dict(scope.get("headers") or [])
+        rid = headers.get(b"x-request-id")
         rid = rid.decode("utf-8") if rid else f"req_{uuid.uuid4().hex[:16]}"
+
+        # Try to extract session_id from header (FE can set X-Session-Id).
+        # Body extraction would require buffering the full request, which we
+        # avoid here for performance; FE is expected to send it as a header.
+        sid_header = headers.get(b"x-session-id")
+        sid = sid_header.decode("utf-8") if sid_header else None
+
+        # Extract user_id from JWT bearer (best-effort, no signature check)
+        uid = None
+        auth_header = headers.get(b"authorization")
+        if auth_header and auth_header.startswith(b"Bearer "):
+            token = auth_header[len(b"Bearer "):].decode("utf-8", errors="ignore")
+            try:
+                # Decode payload only (no verification — auth dep does that)
+                import base64
+                payload_b64 = token.split(".", 2)[1] if token.count(".") >= 2 else ""
+                # Pad base64
+                payload_b64 += "=" * (-len(payload_b64) % 4)
+                payload = _json.loads(base64.urlsafe_b64decode(payload_b64))
+                uid = payload.get("sub")
+            except Exception:
+                # Malformed token → leave uid as None
+                pass
+
         token_rid = request_id_var.set(rid)
-        token_sid = session_id_var.set(None)
-        token_uid = user_id_var.set(None)
+        token_sid = session_id_var.set(sid)
+        token_uid = user_id_var.set(uid)
         try:
             async def send_with_header(message):
                 if message["type"] == "start":
-                    headers = list(message.get("headers", []))
-                    headers.append((b"x-request-id", rid.encode("utf-8")))
-                    message["headers"] = headers
+                    out_headers = list(message.get("headers") or [])
+                    out_headers.append((b"x-request-id", rid.encode("utf-8")))
+                    message["headers"] = out_headers
                 await send(message)
             await self.app(scope, receive, send_with_header)
         finally:
