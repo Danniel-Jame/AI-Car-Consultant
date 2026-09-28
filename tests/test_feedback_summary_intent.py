@@ -140,3 +140,44 @@ def await_or_run(coro):
     if asyncio.iscoroutine(coro):
         return asyncio.run(coro)
     return coro
+
+
+def test_intent_node_feedback_marker_two_condition():
+    """Two-condition gate (aggregate term + opinion term) prevents the substring
+    ``in`` match from stealing unrelated intents.
+
+    Regression for bot review round-5 concern #3: substring match could
+    route profile_update or recommendation to feedback_summary just because
+    the phrase ``đánh giá của khách`` appeared in a longer sentence.
+    """
+    from src.agents.nodes.intent_node import intent_node
+
+    # Câu chỉ chứa 'danh gia' nhưng KHÔNG có aggregate term (ty le, moi nguoi,
+    # satisfaction, ...) — không phải feedback_summary.
+    state = {"query": "tôi đang đánh giá lại chiếc VF8 cho gia đình", "history": []}
+    result = await_or_run(intent_node(state))
+    assert result["intent"] != "feedback_summary", (
+        f"false-positive on bare 'danh gia'; got {result['intent']} "
+        f"(metadata={result.get('metadata')})"
+    )
+
+    # Clear-cut satisfaction question still matches.
+    state = {"query": "Tỷ lệ hài lòng của khách hàng bao nhiêu?", "history": []}
+    result = await_or_run(intent_node(state))
+    assert result["intent"] == "feedback_summary"
+
+    # 'moi nguoi' + 'danh gia' together is aggregate satisfaction.
+    state = {"query": "mọi người đánh giá tư vấn viên thế nào", "history": []}
+    result = await_or_run(intent_node(state))
+    assert result["intent"] == "feedback_summary"
+
+
+def test_intent_node_qa_keywords_diacritic_insensitive():
+    """ASR / transliterated input ('sac' without diacritic) still routes to factual_qa."""
+    from src.agents.nodes.intent_node import intent_node
+
+    state = {"query": "VF9 sac bao lau day pin kwh", "history": []}
+    result = await_or_run(intent_node(state))
+    assert result["intent"] == "factual_qa", (
+        f"diacritic-insensitive mismatch; got {result['intent']}"
+    )

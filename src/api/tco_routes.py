@@ -26,13 +26,16 @@ def calculate(
     resale_value_vnd: Annotated[int | None, Query(ge=0)] = None,
 ) -> dict:
     """Return charging-only or full TCO depending on which optional inputs were provided."""
-    return calculate_tco.func(  # type: ignore[attr-defined]
-        variant_id=variant_id,
-        daily_distance_km=daily_distance_km,
-        electricity_price_vnd=electricity_price_vnd,
-        assumed_kwh_per_100km=assumed_kwh_per_100km,
-        ownership_years=ownership_years,
-        annual_insurance_vnd=annual_insurance_vnd,
-        annual_maintenance_vnd=annual_maintenance_vnd,
-        resale_value_vnd=resale_value_vnd,
-    )
+    # Use .invoke() (not .func) so any future ToolValidation hook or metrics
+    # wrapper added to the @tool decorator is honoured — previously we reached
+    # into .func to dodge the decorator, which silently bypassed contract logic.
+    return calculate_tco.invoke({
+        "variant_id": variant_id,
+        "daily_distance_km": daily_distance_km,
+        "electricity_price_vnd": electricity_price_vnd,
+        "assumed_kwh_per_100km": assumed_kwh_per_100km,
+        "ownership_years": ownership_years,
+        "annual_insurance_vnd": annual_insurance_vnd,
+        "annual_maintenance_vnd": annual_maintenance_vnd,
+        "resale_value_vnd": resale_value_vnd,
+    })

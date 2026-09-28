@@ -66,12 +66,22 @@ async def intent_node(state: AgentState) -> dict:
 
     # Fast check for feedback/satisfaction summary requests — agent-level
     # telemetry questions ("đánh giá của mọi người", "khách hàng nói gì").
-    _FEEDBACK_SUMMARY_MARKERS = (
-        "đánh giá của khách", "danh gia cua khach", "mọi người đánh giá", "moi nguoi danh gia",
-        "khách hàng đánh giá", "khach hang danh gia", "tỷ lệ hài lòng", "ty le hai long",
-        "satisfaction rate", "feedback summary", "đánh giá của mọi",
+    # Two-condition gate so phrases like "đánh giá của khách" in unrelated
+    # contexts (e.g. resale value conversation) don't steal the request.
+    _FEEDBACK_AGGREGATE_TERMS = (
+        r"\bty le hai long\b", r"\bsatisfaction rate\b", r"\bfeedback summary\b",
+        r"\bmoi nguoi\b", r"\bcua khach hang\b", r"\bcua khach\b",
     )
-    if any(m in normalize_text(query) for m in _FEEDBACK_SUMMARY_MARKERS):
+    # Opinion / metric / verdict terms — at least one must appear alongside
+    # an aggregate term to qualify as feedback_summary.
+    _FEEDBACK_OPINION_TERMS = (
+        r"\bdanh gia\b", r"\bnhan xet\b", r"\bphan hoi\b", r"\bhai long\b",
+        r"\bkhong hai long\b",
+    )
+    q_norm = normalize_text(query)
+    has_aggregate = any(re.search(t, q_norm) for t in _FEEDBACK_AGGREGATE_TERMS)
+    has_opinion = any(re.search(t, q_norm) for t in _FEEDBACK_OPINION_TERMS)
+    if has_aggregate and has_opinion:
         return {
             "intent": "feedback_summary",
             "metadata": {"source": "fast_rule_feedback_summary", "confidence": 1.0},
@@ -110,8 +120,12 @@ async def intent_node(state: AgentState) -> dict:
             "metadata": {"source": "fast_rule_profile_charging", "confidence": 1.0},
         }
 
-    qa_keywords = ["sạc", "pin", "kwh", "thông số", "dung lượng", "bảo hành", "v-green", "lội nước", "ngập nước", "an toàn", "adas", "vivi"]
-    if any(k in q_lower for k in qa_keywords):
+    # Normalize qa_keywords to ASCII-folded form so ASR/transliteration input
+    # (e.g. "sac" without diacritics) still matches the "sạc" intent.
+    _QA_KEYWORDS_RAW = ["sạc", "pin", "kwh", "thông số", "dung lượng", "bảo hành", "v-green", "lội nước", "ngập nước", "an toàn", "adas", "vivi"]
+    qa_keywords = {normalize_text(k) for k in _QA_KEYWORDS_RAW}
+    q_norm_for_qa = normalize_text(query)
+    if any(k in q_norm_for_qa for k in qa_keywords):
         return {
             "intent": "factual_qa",
             "metadata": {"source": "fast_rule_factual_qa", "confidence": 1.0},
