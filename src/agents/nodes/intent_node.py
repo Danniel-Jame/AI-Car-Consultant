@@ -5,6 +5,7 @@ import re
 
 from langchain_core.messages import HumanMessage, SystemMessage
 
+from src.agents.parser import normalize_text
 from src.agents.state import AgentState
 from src.agents.timing import invoke_llm
 
@@ -81,6 +82,18 @@ async def intent_node(state: AgentState) -> dict:
         }
 
     # Fast check for factual QA (pin, trạm sạc, sạc nhanh, lội nước...)
+    # A phrase like "co sac tai nha" describes the customer, not the car, so the
+    # charging keyword must not drag it into factual_qa and skip profile capture.
+    _PROFILE_STATEMENT_MARKERS = (
+        "co sac tai nha", "sac tai nha", "sac o nha", "sac duoc o nha", "sac o cong ty",
+        "sac tai cong ty", "sac o noi lam viec", "khong co sac", "chua co sac",
+    )
+    if any(m in normalize_text(query) for m in _PROFILE_STATEMENT_MARKERS):
+        return {
+            "intent": "profile_update",
+            "metadata": {"source": "fast_rule_profile_charging", "confidence": 1.0},
+        }
+
     qa_keywords = ["sạc", "pin", "kwh", "thông số", "dung lượng", "bảo hành", "v-green", "lội nước", "ngập nước", "an toàn", "adas", "vivi"]
     if any(k in q_lower for k in qa_keywords):
         return {

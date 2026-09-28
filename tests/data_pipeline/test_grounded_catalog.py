@@ -43,7 +43,7 @@ def test_comparison_requires_two_variants_and_shows_standards():
     assert "VF6 ECO" in answer("So sánh VF 3 Eco và VF 6 Eco về quãng đường", compare=True)
     assert "NEDC" in answer("So sánh VF 3 Eco và VF 6 Eco về quãng đường", compare=True)
     assert "chuẩn đo khác nhau" not in answer("So sánh VF 3 Eco và VF 6 Eco về quãng đường", compare=True)
-    assert "đúng hai phiên bản" in answer("So sánh VF 6 và VF 8", compare=True)
+    assert "hai phiên bản" in answer("So sánh VF 6 và VF 8", compare=True)
 
 
 def test_warranty_answer_has_primary_source():

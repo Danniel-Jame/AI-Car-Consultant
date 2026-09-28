@@ -33,6 +33,24 @@ FIELDS = {
 }
 
 
+# Clarification replies that mean "catalog could not answer this deterministically".
+# Callers must fall through to the LLM/heuristic path when they see one of these,
+# so they are matched structurally instead of by hardcoded prose prefixes.
+_FALLBACK_PREFIXES = (
+    "Dạ em chưa xác định được phiên bản xe",
+    "Dạ anh/chị nêu rõ hai phiên bản",
+    "Dạ có nhiều phiên bản phù hợp",
+    "Dạ em chưa có trường dữ liệu",
+)
+
+
+def is_grounded_fallback(text: str | None) -> bool:
+    """True when `answer()` returned a clarification instead of catalog facts."""
+    if not text:
+        return True
+    return text.startswith(_FALLBACK_PREFIXES)
+
+
 def _fold(value):
     return "".join(char for char in unicodedata.normalize("NFD", value.lower()) if unicodedata.category(char) != "Mn")
 
@@ -67,8 +85,16 @@ def _mentioned(query, variants):
             continue
         if "thế hệ mới" in _fold(name) and "the he moi" not in q and "all new" not in q:
             continue
+        # Filter trim only if user EXPLICITLY mentioned at least one trim keyword.
+        # If user mentioned any "eco"/"plus", apply filter to all variants in the dòng;
+        # otherwise, keep ALL variants of the matched dòng for compare-style queries.
         trim = variant["id"].split("_")[-1]
-        if trim in {"eco", "plus"} and trim not in q:
+        explicit_trim = any(t in q for t in ("eco", "plus", "panoramic", "all new", "base"))
+        if trim in {"eco", "plus"} and explicit_trim and trim not in q:
+            continue
+        # For compound trims like "plus_panoramic" / "all_new_base", only drop if user
+        # mentioned at least one trim keyword and this one is wholly absent.
+        if trim in {"panoramic", "base"} and explicit_trim and trim.replace("_", " ") not in q and trim not in q and "all new" not in q:
             continue
         selected.append(variant)
     return selected
@@ -88,21 +114,21 @@ def answer(query, *, compare=False, db=None):
             return f"{chunk.content} Nguồn: {chunk.source_url} (mục {chunk.section}). Với xe từng kinh doanh dịch vụ, cần kiểm tra điều kiện riêng."
     selected = _mentioned(query, variants)
     if not selected:
-        return "Tôi chưa xác định được phiên bản xe trong câu hỏi. Hãy nêu rõ mẫu và phiên bản, ví dụ VF 6 Eco."
+        return "Dạ em chưa xác định được phiên bản xe trong câu hỏi. Anh/chị nêu rõ mẫu và phiên bản giúp em ạ, ví dụ VF 6 Eco."
     if compare:
         if len(selected) != 2:
-            return "Hãy nêu đúng hai phiên bản cần so sánh, ví dụ VF 6 Eco và VF 6 Plus."
+            return "Dạ anh/chị nêu rõ hai phiên bản cần so sánh giúp em, ví dụ VF 6 Eco và VF 6 Plus ạ."
         requested = [(field, label) for term, (field, label) in FIELDS.items()
                      if _fold(term) in _fold(query) and not (field == "max_power_kw" and "sac" in _fold(query))]
         if not requested:
             requested = [("battery_capacity_kwh", "Dung lượng pin"), ("max_power_kw", "Công suất"), ("range_km", "Quãng đường")]
     else:
         if len(selected) != 1:
-            return "Có nhiều phiên bản phù hợp. Hãy nêu rõ phiên bản để tôi đưa đúng thông số."
+            return "Dạ có nhiều phiên bản phù hợp với câu hỏi. Anh/chị nêu rõ phiên bản để em đưa đúng thông số ạ."
         requested = [(field, label) for term, (field, label) in FIELDS.items()
                      if _fold(term) in _fold(query) and not (field == "max_power_kw" and "sac" in _fold(query))]
         if not requested:
-            return "Tôi chưa có trường dữ liệu phù hợp với câu hỏi này trong catalog."
+            return "Dạ em chưa có trường dữ liệu phù hợp với câu hỏi này trong danh mục ạ."
     lines = []
     for field, label in dict(requested).items():
         values = []

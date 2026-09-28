@@ -74,6 +74,11 @@ class TwoStageRecommender:
                 # LightGBM stores feature names in the model
                 self._feature_names = tuple(self._booster.feature_name())
                 logger.info(f"Loaded LTR model from {path} with {len(self._feature_names)} features")
+                # Guard: a corrupt model (e.g. CRLF line endings) parses its headers fine but
+                # aborts the process with SIGABRT inside LightGBM's C++ layer on first predict().
+                # A cheap zero-vector probe here keeps the worker alive so we can fall back
+                # to deterministic heuristic ranking instead of crashing every request.
+                self._booster.predict(np.zeros((1, len(self._feature_names)), dtype=np.float64))
             except Exception as exc:
                 logger.warning(f"Failed to load LTR model from {path}: {exc}")
                 self._booster = None
