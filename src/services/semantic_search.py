@@ -23,6 +23,7 @@ import asyncio
 import hashlib
 import logging
 import os
+import threading
 from dataclasses import dataclass
 from functools import lru_cache
 from typing import Any, Iterable
@@ -156,6 +157,7 @@ class HashingEmbedder(Embedder):
     def __init__(self, ngram_range: tuple[int, int] = (2, 3)):
         self.ngram_range = ngram_range
         self._cache: dict[str, list[float]] = {}
+        self._lock = threading.Lock()
 
     def _text_to_ngrams(self, text: str) -> list[str]:
         text = text.lower().strip()
@@ -190,9 +192,11 @@ class HashingEmbedder(Embedder):
     def embed(self, texts: list[str]) -> list[list[float]]:
         out: list[list[float]] = []
         for t in texts:
-            if t not in self._cache:
-                self._cache[t] = self._embed_one(t)
-            out.append(self._cache[t])
+            with self._lock:
+                if t not in self._cache:
+                    self._cache[t] = self._embed_one(t)
+                vec = self._cache[t]
+            out.append(vec)
         return out
 
 

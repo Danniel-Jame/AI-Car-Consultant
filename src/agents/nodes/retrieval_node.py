@@ -15,17 +15,37 @@ same chunks (still better than no retrieval).
 
 from __future__ import annotations
 
+import asyncio
 import logging
-from typing import Any
 
 from src.agents.state import AgentState
-from src.repositories.catalog import CatalogRepository
 from src.database import get_session_factory
+from src.repositories.catalog import CatalogRepository
 
 logger = logging.getLogger(__name__)
 
+# Lock to ensure only one indexing task runs concurrently per process
+_ingest_lock = asyncio.Lock()
+
 # Top-k retrieval results to attach to state
 RETRIEVAL_TOP_K = 5
+
+
+async def warmup_catalog(service=None) -> None:
+    """Pre-warm and index the catalog store during application startup.
+
+    Calling this during startup prevents multiple concurrent indexing operations
+    and CPU/memory spikes when the first user requests arrive.
+    """
+    if service is None:
+        from src.services.semantic_search import get_search_service
+        service = get_search_service()
+
+    if service.store.count() == 0:
+        async with _ingest_lock:
+            if service.store.count() == 0:
+                logger.info("Pre-warming catalog vector index during startup...")
+                await _ingest_catalog(service)
 
 
 async def retrieval_node(state: AgentState) -> dict:
@@ -47,10 +67,12 @@ async def retrieval_node(state: AgentState) -> dict:
     try:
         service: SemanticSearchService = get_search_service()
 
-        # Lazy ingest on first call
+        # Lazy ingest on first call (with double-checked lock to prevent concurrent indexing)
         if service.store.count() == 0:
-            logger.info("Indexing catalog for the first time...")
-            await _ingest_catalog(service)
+            async with _ingest_lock:
+                if service.store.count() == 0:
+                    logger.info("Indexing catalog for the first time...")
+                    await _ingest_catalog(service)
 
         hits = await service.search(query, top_k=RETRIEVAL_TOP_K)
         return {

@@ -28,6 +28,15 @@ async def lifespan(app: FastAPI):
     if settings.app_env == "production" and (settings.jwt_secret_key == DEV_JWT_SECRET or len(settings.jwt_secret_key) < 32):
         raise RuntimeError("Production requires a unique JWT_SECRET_KEY of at least 32 characters")
     print(f"Starting {settings.app_name} in {settings.app_env} mode")
+
+    # Pre-warm catalog vector index on startup to avoid on-demand indexing spikes
+    try:
+        from src.agents.nodes.retrieval_node import warmup_catalog
+        await warmup_catalog()
+    except Exception as exc:
+        import logging
+        logging.getLogger(__name__).warning(f"Startup catalog warmup skipped or failed: {exc}")
+
     yield
     print("Shutting down...")
 

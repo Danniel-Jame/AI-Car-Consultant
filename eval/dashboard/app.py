@@ -17,7 +17,6 @@ from __future__ import annotations
 import json
 import subprocess
 import sys
-from datetime import datetime, timedelta
 from pathlib import Path
 
 import pandas as pd
@@ -30,11 +29,14 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-from eval.runner.regression import detect_regression, format_regression_report  # noqa: E402
+from eval.runner.regression import detect_regression  # noqa: E402
 
 REPORTS_DIR = PROJECT_ROOT / "eval/reports"
 BASELINES_DIR = PROJECT_ROOT / "eval/baselines"
 GOLDEN_DIR = PROJECT_ROOT / "eval/Golden"
+
+ALLOWED_ADAPTERS = {"direct", "api"}
+ALLOWED_GROUPS = {"all", "profile", "hard_constraint"}
 
 # Color palette (VinFast-style: deep blue + accent orange)
 PALETTE = {
@@ -236,7 +238,7 @@ def render_case_detail(case: dict) -> None:
                 st.markdown(f"- ❌ {fa}")
 
         if case.get("error_message"):
-            st.markdown(f"**Error:**")
+            st.markdown("**Error:**")
             st.code(case["error_message"], language="text")
 
     with tab2:
@@ -320,24 +322,62 @@ def render_run_panel() -> None:
     with col1:
         dataset = st.selectbox("Dataset", options=datasets)
     with col2:
-        adapter = st.selectbox("Adapter", options=["direct", "api"], index=0)
+        adapter = st.selectbox("Adapter", options=sorted(ALLOWED_ADAPTERS), index=0)
 
     col3, col4 = st.columns(2)
     with col3:
-        group = st.selectbox("Group", options=["all", "profile", "hard_constraint"], index=0)
+        group = st.selectbox("Group", options=sorted(ALLOWED_GROUPS), index=0)
     with col4:
         limit = st.number_input("Limit (cases)", min_value=1, max_value=200, value=16)
 
     if st.button("🚀 Run Eval", type="primary"):
+        # Validate inputs strictly against allowlists to prevent injection or unexpected arguments
+        if adapter not in ALLOWED_ADAPTERS:
+            st.error(f"Invalid adapter: {adapter}. Allowed: {', '.join(sorted(ALLOWED_ADAPTERS))}")
+            return
+        if group not in ALLOWED_GROUPS:
+            st.error(f"Invalid group: {group}. Allowed: {', '.join(sorted(ALLOWED_GROUPS))}")
+            return
+        if not dataset or dataset not in datasets or Path(dataset).name != dataset:
+            st.error("Invalid dataset selection.")
+            return
+
+        dataset_path = (GOLDEN_DIR / dataset).resolve()
+        if not dataset_path.is_file() or not dataset_path.is_relative_to(GOLDEN_DIR.resolve()):
+            st.error("Dataset file path is invalid or outside allowed directory.")
+            return
+
+        try:
+            val_limit = int(limit)
+            if not (1 <= val_limit <= 200):
+                st.error("Limit must be between 1 and 200.")
+                return
+        except (ValueError, TypeError):
+            st.error("Invalid limit value.")
+            return
+
+        script_path = (PROJECT_ROOT / "scripts" / "run_golden_eval.py").resolve()
+        if not script_path.is_file():
+            st.error(f"Evaluation script not found: {script_path}")
+            return
+
         with st.spinner("Running eval... this can take a few minutes."):
             cmd = [
-                sys.executable, "scripts/run_golden_eval.py",
-                "--dataset", f"eval/Golden/{dataset}",
+                sys.executable,
+                str(script_path),
+                "--dataset", str(dataset_path),
                 "--adapter", adapter,
                 "--group", group,
-                "--limit", str(limit),
+                "--limit", str(val_limit),
             ]
-            result = subprocess.run(cmd, cwd=PROJECT_ROOT, capture_output=True, text=True, timeout=900)
+            result = subprocess.run(
+                cmd,
+                cwd=str(PROJECT_ROOT),
+                capture_output=True,
+                text=True,
+                timeout=900,
+                shell=False,
+            )
             if result.returncode == 0:
                 st.success("✓ Eval completed!")
                 st.balloons()
