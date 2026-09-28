@@ -56,6 +56,7 @@ async def retrieval_node(state: AgentState) -> dict:
         return {
             "retrieval_hits": [
                 {
+                    "id": h.id,
                     "chunk_id": h.chunk_id,
                     "score": h.score,
                     "payload": h.payload,

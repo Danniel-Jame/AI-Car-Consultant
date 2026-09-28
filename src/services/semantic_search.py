@@ -34,6 +34,7 @@ logger = logging.getLogger(__name__)
 class SearchHit:
     """A single semantic search result."""
 
+    id: str
     chunk_id: str
     score: float
     payload: dict[str, Any]
@@ -274,11 +275,25 @@ class QdrantVectorStore(VectorStore):
 
     def upsert(self, ids: list[str], vectors: list[list[float]], payloads: list[dict]) -> None:
         points = [
-            self._models.PointStruct(id=hashlib.md5(i.encode()).hexdigest()[:16],
-                                     vector=v, payload={**p, "_id": i})
+            self._models.PointStruct(
+                # Qdrant requires unsigned int or UUID ids; derive a stable
+                # numeric id from the chunk_id so re-indexing is idempotent.
+                id=self._stable_point_id(i),
+                vector=v,
+                payload={**p, "_id": i},
+            )
             for i, v, p in zip(ids, vectors, payloads)
         ]
         self._client.upsert(collection_name=self._collection, points=points, wait=True)
+
+    @staticmethod
+    def _stable_point_id(chunk_id: str) -> int:
+        """Deterministic 63-bit signed int from chunk_id (CRC32, collision-resistant
+        for our ~100-chunk catalog and idempotent across re-indexing)."""
+        import zlib
+        unsigned = zlib.crc32(chunk_id.encode("utf-8"))
+        # Map to signed 63-bit range
+        return unsigned - (1 << 63) if unsigned >= (1 << 63) else unsigned
 
     def search(self, query_vec: list[float], top_k: int = 5) -> list[SearchHit]:
         results = self._client.search(
@@ -289,6 +304,7 @@ class QdrantVectorStore(VectorStore):
         )
         return [
             SearchHit(
+                id=str(r.id),
                 chunk_id=r.payload.get("_id", ""),
                 score=float(r.score),
                 payload={k: v for k, v in r.payload.items() if k != "_id"},
@@ -343,14 +359,37 @@ class BM25VectorStore(VectorStore):
         return sum(x * y for x, y in zip(a, b)) / (na * nb)
 
     def search(self, query_vec: list[float], top_k: int = 5) -> list[SearchHit]:
+        """Pure-vector search (no lexical signal). Prefer `search_with_query`."""
+        return self._search_hybrid("", query_vec, top_k)
+
+    def search_with_query(self, query: str, query_vec: list[float], top_k: int = 5) -> list[SearchHit]:
+        """Hybrid search: cosine over stored vectors + BM25 over raw query text.
+
+        Falls back to cosine-only when query text is empty.
+        """
+        return self._search_hybrid(query, query_vec, top_k)
+
+    def _search_hybrid(self, query: str, query_vec: list[float], top_k: int) -> list[SearchHit]:
         if self._bm25 is None or not self._docs:
             return []
-        # Use last query text by convention — caller must pass via payload
-        # We use cosine on stored doc vectors for the actual ranking
-        scored = [(i, self._cosine(query_vec, vec)) for i, vec in enumerate(self._doc_vectors)]
+        # Hybrid scoring: cosine (semantic) + BM25 (lexical) blended 50/50.
+        # Lexical matches help when embeddings don't differentiate short
+        # product names well; cosine still drives semantic similarity.
+        tokenized_query = self._tokenize(query) if query else []
+        bm25_scores = (
+            self._bm25.get_scores(tokenized_query) if tokenized_query else [0.0] * len(self._docs)
+        )
+        max_bm25 = max(bm25_scores) if any(bm25_scores) else 0.0
+        scored: list[tuple[int, float]] = []
+        for i, vec in enumerate(self._doc_vectors):
+            cosine = self._cosine(query_vec, vec)
+            bm25_norm = bm25_scores[i] / max_bm25 if max_bm25 > 0 else 0.0
+            hybrid = 0.5 * cosine + 0.5 * bm25_norm
+            scored.append((i, hybrid))
         scored.sort(key=lambda x: -x[1])
         return [
             SearchHit(
+                id=d["id"],
                 chunk_id=d["id"],
                 score=score,
                 payload=d["payload"],
@@ -424,12 +463,25 @@ class SemanticSearchService:
         return len(all_chunks)
 
     async def search(self, query: str, top_k: int = 5) -> list[SearchHit]:
-        """Semantic search over indexed catalog chunks."""
+        """Semantic search over indexed catalog chunks.
+
+        For BM25-backed stores, combines cosine similarity with BM25 lexical
+        matching (hybrid 50/50) so short product-name queries still surface
+        the right chunks even when embeddings don't differentiate them well.
+        For Qdrant, uses pure vector search.
+        """
         if self.store.count() == 0:
             return []
         loop = asyncio.get_event_loop()
         query_vec = (await loop.run_in_executor(None, self.embedder.embed, [query]))[0]
-        hits = await loop.run_in_executor(None, self.store.search, query_vec, top_k)
+        # Prefer hybrid search if the store supports it (BM25); otherwise fall
+        # back to pure vector search (Qdrant).
+        if isinstance(self.store, BM25VectorStore):
+            hits = await loop.run_in_executor(
+                None, self.store.search_with_query, query, query_vec, top_k
+            )
+        else:
+            hits = await loop.run_in_executor(None, self.store.search, query_vec, top_k)
         return hits
 
     def __repr__(self) -> str:
@@ -449,7 +501,21 @@ _service: SemanticSearchService | None = None
 
 
 def get_search_service() -> SemanticSearchService:
+    """Return the process-wide singleton.
+
+    IMPORTANT: the backend (Qdrant vs BM25) is captured at first call from
+    environment variables. Subsequent env-var changes will NOT take effect
+    unless `reset_search_service()` is called first (e.g. in tests). This
+    prevents accidental mode flips between calls.
+    """
     global _service
     if _service is None:
         _service = SemanticSearchService()
     return _service
+
+
+def reset_search_service() -> None:
+    """Clear the singleton. Call this in tests before re-instantiating with a
+    different `VECTOR_BACKEND` / `QDRANT_URL` / `EMBEDDER` configuration."""
+    global _service
+    _service = None
