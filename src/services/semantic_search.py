@@ -349,6 +349,7 @@ class BM25VectorStore(VectorStore):
         self._embedder = embedder or HashingEmbedder()
         self._doc_vectors: list[list[float]] = []
         self._dirty = False  # Flag: True when docs have changed and BM25 index needs rebuild
+        self._rebuild_lock = threading.Lock()  # Prevents concurrent redundant rebuilds
 
     def upsert(self, ids: list[str], vectors: list[list[float]], payloads: list[dict]) -> None:
         self._docs.extend({"id": i, "payload": p, "text": p.get("text", "")} for i, p in zip(ids, payloads))
@@ -358,13 +359,22 @@ class BM25VectorStore(VectorStore):
         self._dirty = True
 
     def _maybe_rebuild_index(self) -> None:
-        """Rebuild BM25 index if corpus has changed since last build."""
+        """Rebuild BM25 index if corpus has changed since last build.
+
+        Uses double-checked locking: the fast path (not dirty) is lock-free.
+        If dirty, acquire lock and re-check to prevent multiple concurrent
+        searches from triggering redundant expensive re-tokenizations.
+        """
         if not self._dirty:
             return
-        tokenized = [self._tokenize(d["text"]) for d in self._docs]
-        from rank_bm25 import BM25Okapi
-        self._bm25 = BM25Okapi(tokenized)
-        self._dirty = False
+        with self._rebuild_lock:
+            # Re-check after acquiring lock — another thread may have rebuilt
+            if not self._dirty:
+                return
+            tokenized = [self._tokenize(d["text"]) for d in self._docs]
+            from rank_bm25 import BM25Okapi
+            self._bm25 = BM25Okapi(tokenized)
+            self._dirty = False
 
     @staticmethod
     def _tokenize(text: str) -> list[str]:

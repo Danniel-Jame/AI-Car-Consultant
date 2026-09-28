@@ -35,6 +35,12 @@ REPORTS_DIR = PROJECT_ROOT / "eval/reports"
 BASELINES_DIR = PROJECT_ROOT / "eval/baselines"
 GOLDEN_DIR = PROJECT_ROOT / "eval/Golden"
 
+# Safety: ensure GOLDEN_DIR is always inside the project tree — prevents path
+# traversal attacks if this constant is ever refactored to read from env/config.
+assert GOLDEN_DIR.resolve().is_relative_to(PROJECT_ROOT.resolve()), (
+    f"GOLDEN_DIR ({GOLDEN_DIR}) must be inside PROJECT_ROOT ({PROJECT_ROOT})"
+)
+
 ALLOWED_ADAPTERS = {"direct", "api"}
 ALLOWED_GROUPS = {"all", "profile", "hard_constraint"}
 

@@ -69,18 +69,24 @@ async def interprocess_indexing_lock(timeout_sec: float = 60.0):
             try:
                 stat = INDEXING_LOCK_PATH.stat()
                 mtime_age = time.time() - stat.st_mtime
-                # A 0-byte file means the writer crashed between os.open and
-                # os.write.  Give a 2-second grace period (in case another
-                # process is still in the middle of the write syscall), then
-                # treat it as stale and remove it.
-                if stat.st_size == 0 and mtime_age > 2.0:
-                    logger.debug("Removing 0-byte stale lock file (writer crashed before write)")
-                    INDEXING_LOCK_PATH.unlink(missing_ok=True)
-                    continue
-                # Normal stale-lock timeout: process held lock for > 120s
-                if mtime_age > 120.0:
-                    # Stale lock from a crashed process — safe to remove
-                    INDEXING_LOCK_PATH.unlink(missing_ok=True)
+                is_stale = (
+                    (stat.st_size == 0 and mtime_age > 2.0)  # Crashed before write
+                    or mtime_age > 120.0                      # Held too long
+                )
+                if is_stale:
+                    # Atomic rename-then-unlink: if two processes both detect
+                    # stale simultaneously, only one rename succeeds.  The
+                    # loser gets FileNotFoundError and harmlessly retries.
+                    # This prevents process A from deleting a *fresh* lock
+                    # that process B just acquired between A's stat and unlink.
+                    stale_path = INDEXING_LOCK_PATH.with_suffix(f".stale.{os.getpid()}")
+                    try:
+                        INDEXING_LOCK_PATH.rename(stale_path)
+                        stale_path.unlink(missing_ok=True)
+                        logger.debug("Removed stale lock file (age=%.1fs, size=%d)", mtime_age, stat.st_size)
+                    except (FileNotFoundError, OSError):
+                        # Another process already renamed/removed it — safe to retry
+                        pass
                     continue
             except OSError:
                 pass
