@@ -1,4 +1,5 @@
 from contextlib import asynccontextmanager
+from time import perf_counter
 
 from fastapi import Depends, FastAPI, Response, status
 from fastapi.middleware.cors import CORSMiddleware
@@ -6,6 +7,9 @@ from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
+from src.agents.timing import enabled as chat_timing_enabled
+from src.agents.timing import finish as finish_chat_timing
+from src.agents.timing import start as start_chat_timing
 from src.api.auth_routes import router as auth_router
 from src.api.catalog_routes import public_router as public_catalog_router
 from src.api.catalog_routes import router as catalog_router
@@ -43,6 +47,18 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+@app.middleware("http")
+async def profile_chat_request(request, call_next):
+    if request.url.path != "/api/v1/chat" or not chat_timing_enabled():
+        return await call_next(request)
+    trace, token = start_chat_timing()
+    started = perf_counter()
+    try:
+        return await call_next(request)
+    finally:
+        finish_chat_timing(trace, token, (perf_counter() - started) * 1000)
 
 app.include_router(router, prefix="/api/v1")
 app.include_router(auth_router, prefix="/api/v1")

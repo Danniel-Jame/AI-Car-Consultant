@@ -7,6 +7,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from src.agents.graph import get_agent
+from src.agents.timing import stage
 from src.database import get_db
 from src.models.recommendation_schemas import CustomerProfile
 from src.models.schemas import ChatRequest, ChatResponse
@@ -35,14 +36,17 @@ async def chat(request: ChatRequest, user: User = Depends(require_customer), db:
     session_id = request.session_id or f"session-{uuid4()}"
     sessions = SessionService(db)
     profiles = ProfileService(db)
-    profile = profiles.get(user.id)
+    with stage("profile_load"):
+        profile = profiles.get(user.id)
     if request.session_id:
         try:
-            sessions.get(session_id, user_id=user.id)
+            with stage("session_load"):
+                sessions.get(session_id, user_id=user.id)
         except SessionNotFoundError as exc:
             raise HTTPException(status_code=404, detail="Session not found") from exc
     else:
-        sessions.save(session_id, SessionStateInput(customer_profile=profile), user_id=user.id)
+        with stage("session_create"):
+            sessions.save(session_id, SessionStateInput(customer_profile=profile), user_id=user.id)
 
     record = db.get(SessionStateRecord, session_id)
     message_folded = "".join(c for c in unicodedata.normalize("NFD", request.message.lower())
@@ -69,28 +73,30 @@ async def chat(request: ChatRequest, user: User = Depends(require_customer), db:
         profile = profiles.update(user.id, request.current_profile.model_dump(exclude_unset=True))
 
     try:
-        result = await get_agent().ainvoke({
-            "query": message,
-            "history": request.history,
-            "session_id": session_id,
-            "current_profile": profile,
-            "ui_context": request.ui_context or {},
-            "db_session": db,
-            "current_state": "START",
-        })
+        with stage("agent_total"):
+            result = await get_agent().ainvoke({
+                "query": message,
+                "history": request.history,
+                "session_id": session_id,
+                "current_profile": profile,
+                "ui_context": request.ui_context or {},
+                "db_session": db,
+                "current_state": "START",
+            })
         if result.get("current_state") == "NEED_CONFIRMATION":
             record.pending_profile = result.get("extracted_profile")
             db.commit()
         elif not result.get("guardrail_blocked") and result.get("extracted_profile"):
             profile = profiles.update(user.id, result["extracted_profile"])
-        previous = sessions.get(session_id, user_id=user.id)
-        sessions.save(session_id, SessionStateInput(
-            customer_profile=profile,
-            selected_variant_ids=previous.selected_variant_ids,
-            compare_variant_ids=previous.compare_variant_ids,
-            recommended_variant_ids=[candidate.variant_id for candidate in result.get("recommendations") or []],
-        ), user_id=user.id)
-        sessions.set_stage(session_id, user.id, result.get("current_state", "START"))
+        with stage("persistence"):
+            previous = sessions.get(session_id, user_id=user.id)
+            sessions.save(session_id, SessionStateInput(
+                customer_profile=profile,
+                selected_variant_ids=previous.selected_variant_ids,
+                compare_variant_ids=previous.compare_variant_ids,
+                recommended_variant_ids=[candidate.variant_id for candidate in result.get("recommendations") or []],
+            ), user_id=user.id)
+            sessions.set_stage(session_id, user.id, result.get("current_state", "START"))
         return ChatResponse(
             response=result.get("response", ""),
             intent=result.get("intent"),

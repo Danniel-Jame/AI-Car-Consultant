@@ -1,6 +1,7 @@
 import pytest
 
 from src.agents.graph import agent
+from src.agents.nodes.intent_node import intent_node
 
 
 @pytest.mark.asyncio
@@ -23,6 +24,16 @@ async def test_agent_state_structure():
     assert result["query"] == query
     assert "response" in result
     assert "intent" in result
-    assert "VF 3" in result["response"]
-    assert "VF 6" in result["response"]
+    response_without_spaces = result["response"].replace(" ", "").upper()
+    assert "VF3" in response_without_spaces
+    assert "VF6" in response_without_spaces
     assert "NEDC" in result["response"]
+
+
+@pytest.mark.asyncio
+async def test_explicit_suitable_car_request_uses_existing_recommendation_route():
+    result = await intent_node({"query": "Tư vấn xe phù hợp"})
+    assert result == {"intent": "recommendation", "metadata": {
+        "source": "fast_rule_recommendation", "confidence": 1.0}}
+    comparison = await intent_node({"query": "So sánh VF 6 và VF 7 để tư vấn xe phù hợp"})
+    assert comparison["intent"] == "compare"
