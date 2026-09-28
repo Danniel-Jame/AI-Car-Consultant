@@ -20,6 +20,7 @@ import { ProfileConfirmation } from './pages/ProfileConfirmation';
 import { Catalog } from './pages/Catalog';
 import { Compare } from './pages/Compare';
 import { Consultant } from './pages/Consultant';
+import { TcoPage } from './pages/Tco';
 import { fadeUp, staggerParent } from './lib/motion';
 import './styles/tokens.css';
 import './styles/base.css';
@@ -175,6 +176,7 @@ function App() {
           <Route path="/compare" element={<Compare />} />
           <Route path="/profile" element={<ProfileConfirmation />} />
           <Route path="/consultant" element={<Consultant />} />
+          <Route path="/tco" element={<TcoPage />} />
         </Routes>
       </AppShell>
     </Router>

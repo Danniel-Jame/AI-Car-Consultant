@@ -327,6 +327,21 @@ async def respond_node(state: AgentState) -> dict:
                 f"với {result['monthly_distance_km']:g} km/tháng, mức tiêu thụ {result['consumption_kwh_per_100km']:g} kWh/100 km "
                 f"(nguồn: {result['consumption_source']}). Đây là chi phí sạc, chưa gồm bảo hiểm, bảo dưỡng và khấu hao.")}
 
+    # 6b. Handle feedback summary requests (agent-level telemetry)
+    if intent == "feedback_summary":
+        from src.agents.tools.business_tools import get_feedback_summary
+        limit = 50
+        result = get_feedback_summary.invoke({"limit": limit})
+        if "error" in result:
+            return {"response": f"Chưa thể truy vấn thống kê đánh giá: {result['error']}."}
+        total = result["total"]
+        rate_pct = round(result["satisfaction_rate"] * 100, 1)
+        if total == 0:
+            return {"response": "Hiện chưa có đánh giá nào từ khách hàng."}
+        return {"response": (f"Tỷ lệ hài lòng của khách hàng với tư vấn viên AI: "
+                f"{rate_pct}% ({result['up']} lượt thích / {result['down']} lượt chưa hài lòng, "
+                f"tổng {total} lượt đánh giá gần nhất).")}
+
     # 7. Handle test-drive request
     if intent == "test_drive":
         return {"response": "Nếu bạn muốn đăng ký lái thử, vui lòng cung cấp tên, số điện thoại, phiên bản xe và ngày mong muốn để gửi yêu cầu."}

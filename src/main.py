@@ -13,13 +13,18 @@ from src.agents.timing import start as start_chat_timing
 from src.api.auth_routes import router as auth_router
 from src.api.catalog_routes import public_router as public_catalog_router
 from src.api.catalog_routes import router as catalog_router
+from src.api.feedback_routes import router as feedback_router
 from src.api.lead_routes import consultant_router, lead_router
 from src.api.part_routes import router as part_router
 from src.api.recommendation_routes import router as recommendation_router
 from src.api.routes import router
 from src.api.session_routes import router as session_router
+from src.api.tco_routes import router as tco_router
 from src.config import DEV_JWT_SECRET, get_settings
 from src.database import get_db
+from src.observability import RequestContextMiddleware, configure_logging
+
+configure_logging()
 
 
 @asynccontextmanager
@@ -47,6 +52,7 @@ app = FastAPI(
     version="1.0.0",
     lifespan=lifespan,
 )
+app.add_middleware(RequestContextMiddleware)
 
 settings = get_settings()
 app.add_middleware(
@@ -78,6 +84,8 @@ app.include_router(part_router, prefix="/api/v1")
 app.include_router(session_router, prefix="/api/v1")
 app.include_router(lead_router, prefix="/api/v1")
 app.include_router(consultant_router, prefix="/api/v1")
+app.include_router(feedback_router, prefix="/api/v1")
+app.include_router(tco_router, prefix="/api/v1")
 
 
 @app.get("/health")

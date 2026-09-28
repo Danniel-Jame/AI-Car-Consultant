@@ -9,6 +9,16 @@ from src.agents.parser import normalize_text
 from src.agents.state import AgentState
 from src.agents.timing import invoke_llm
 
+# Pre-compiled feedback-summary fast-rule patterns. Single regex per group with
+# alternation = one scan over the normalized query instead of N (was: 2×N scans
+# on every message, including the expensive LLM-fallback path).
+_FEEDBACK_AGGREGATE_RE = re.compile(
+    r"\b(?:ty le hai long|satisfaction rate|feedback summary|moi nguoi|cua khach hang|cua khach)\b"
+)
+_FEEDBACK_OPINION_RE = re.compile(
+    r"\b(?:danh gia|nhan xet|phan hoi|hai long|khong hai long)\b"
+)
+
 INTENT_SYSTEM_PROMPT = """Bạn là Chuyên viên AI phân loại ý định khách hàng cho VinFast Car Consultant.
 Dựa vào tin nhắn hiện tại và lịch sử hội thoại (nếu có), phân loại vào MỘT trong các nhóm ý định sau:
 
@@ -28,8 +38,11 @@ Dựa vào tin nhắn hiện tại và lịch sử hội thoại (nếu có), ph
 5. **recommendation** - Khách hàng nhờ tư vấn dòng xe phù hợp với nhu cầu tổng thể:
    - Ví dụ: "tư vấn giúp tôi một xe đi làm", "mình đang tìm xe gia đình", "ngân sách 700tr nên mua xe gì", "gợi ý xe phù hợp"
 
+6. **feedback_summary** - Khách hàng hỏi về mức độ hài lòng / đánh giá chung của người dùng với tư vấn viên AI:
+   - Ví dụ: "mọi người đánh giá thế nào về tư vấn viên", "khách hàng có hài lòng không", "tỷ lệ hài lòng bao nhiêu"
+
 Trả về DUY NHẤT một chuỗi JSON hợp lệ:
-{"intent": "compare|consultant_handoff|factual_qa|profile_update|recommendation", "confidence": 0.0-1.0}
+{"intent": "compare|consultant_handoff|factual_qa|profile_update|recommendation|feedback_summary", "confidence": 0.0-1.0}
 """
 
 
@@ -59,6 +72,18 @@ async def intent_node(state: AgentState) -> dict:
         return {
             "intent": "consultant_handoff",
             "metadata": {"source": "fast_rule_handoff", "confidence": 1.0},
+        }
+
+    # Fast check for feedback/satisfaction summary requests — agent-level
+    # telemetry questions ("đánh giá của mọi người", "khách hàng nói gì").
+    # Two-condition gate so phrases like "đánh giá của khách" in unrelated
+    # contexts (e.g. resale value conversation) don't steal the request.
+    # Compiled once at module import; case-insensitive whole-word alternation.
+    q_norm = normalize_text(query)
+    if _FEEDBACK_AGGREGATE_RE.search(q_norm) and _FEEDBACK_OPINION_RE.search(q_norm):
+        return {
+            "intent": "feedback_summary",
+            "metadata": {"source": "fast_rule_feedback_summary", "confidence": 1.0},
         }
 
     # Fast check for concrete budget / seat / distance update using extractor regex
@@ -94,8 +119,12 @@ async def intent_node(state: AgentState) -> dict:
             "metadata": {"source": "fast_rule_profile_charging", "confidence": 1.0},
         }
 
-    qa_keywords = ["sạc", "pin", "kwh", "thông số", "dung lượng", "bảo hành", "v-green", "lội nước", "ngập nước", "an toàn", "adas", "vivi"]
-    if any(k in q_lower for k in qa_keywords):
+    # Normalize qa_keywords to ASCII-folded form so ASR/transliteration input
+    # (e.g. "sac" without diacritics) still matches the "sạc" intent.
+    _QA_KEYWORDS_RAW = ["sạc", "pin", "kwh", "thông số", "dung lượng", "bảo hành", "v-green", "lội nước", "ngập nước", "an toàn", "adas", "vivi"]
+    qa_keywords = {normalize_text(k) for k in _QA_KEYWORDS_RAW}
+    q_norm_for_qa = normalize_text(query)
+    if any(k in q_norm_for_qa for k in qa_keywords):
         return {
             "intent": "factual_qa",
             "metadata": {"source": "fast_rule_factual_qa", "confidence": 1.0},

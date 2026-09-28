@@ -12,6 +12,7 @@ from src.models.catalog import CatalogFact, VehicleVariant
 from src.models.foundation import DocumentChunk
 from src.models.lead_schemas import LeadCreate, LeadResponse, TestDriveCreate, TestDriveResponse
 from src.models.session import SessionStateRecord
+from src.services.feedback import FeedbackService
 from src.services.lead import LeadService
 
 
@@ -33,6 +34,27 @@ def search_knowledge(query: str) -> dict:
                          "section": chunk.section, "document_id": chunk.document_id}
                         for chunk in ranked[:3] if terms & set(re.findall(
                             r"[a-z0-9]{3,}", _fold(f"{chunk.topic} {chunk.section} {chunk.content}")))]}
+
+
+@tool
+def get_feedback_summary(limit: int = 50) -> dict:
+    """Return aggregate thumbs-up/down satisfaction rate and recent feedback items.
+
+    Use this when the customer asks how other users rate the assistant, asks
+    about satisfaction with the consultation, or wants to know if the agent
+    is well-regarded. Read-only: never mutates state.
+    """
+    if limit < 1 or limit > 500:
+        return {"error": "limit must be between 1 and 500"}
+    with get_session_factory()() as db:
+        summary = FeedbackService(db).summary(limit=limit).model_dump(mode="json")
+    return {
+        "total": summary["total"],
+        "up": summary["up"],
+        "down": summary["down"],
+        "satisfaction_rate": summary["satisfaction_rate"],
+        "scope": "All customers, last N feedback items",
+    }
 
 
 @tool
