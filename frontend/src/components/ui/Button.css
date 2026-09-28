@@ -1,0 +1,183 @@
+/**
+ * Button — premium automotive button
+ * - 6 variants (primary, secondary, ghost, danger, ai)
+ * - 3 sizes (sm, md, lg)
+ * - Smooth lift on hover, depress on tap
+ * - Glow effect on primary & ai variants
+ * - Animated spinner when loading
+ */
+
+.vf-btn {
+  --btn-bg: var(--vf-surface);
+  --btn-fg: var(--vf-ink);
+  --btn-border: var(--vf-line);
+  --btn-shadow: var(--vf-shadow-1);
+  --btn-shadow-hover: var(--vf-shadow-2);
+  --btn-h: 44px;
+  --btn-px: 20px;
+  --btn-radius: var(--vf-radius-md);
+  --btn-fs: var(--vf-text-base);
+
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: var(--btn-h);
+  padding: 0 var(--btn-px);
+  border-radius: var(--btn-radius);
+  font-size: var(--btn-fs);
+  font-weight: var(--vf-weight-semibold);
+  letter-spacing: var(--vf-tracking-tight);
+  white-space: nowrap;
+  user-select: none;
+  border: 1px solid var(--btn-border);
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+  box-shadow: var(--btn-shadow), var(--vf-edge-light);
+  cursor: pointer;
+  transition: background var(--vf-dur-fast) var(--vf-ease-precision),
+    color var(--vf-dur-fast) var(--vf-ease-precision),
+    border-color var(--vf-dur-fast) var(--vf-ease-precision);
+  overflow: hidden;
+}
+
+.vf-btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.12), transparent 60%);
+  opacity: 0.6;
+  pointer-events: none;
+  transition: opacity var(--vf-dur-fast);
+}
+
+.vf-btn:hover:not(:disabled) {
+  box-shadow: var(--btn-shadow-hover);
+}
+
+.vf-btn:disabled,
+.vf-btn--loading {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+/* === Sizes === */
+.vf-btn--sm {
+  --btn-h: 34px;
+  --btn-px: 14px;
+  --btn-radius: 8px;
+  --btn-fs: var(--vf-text-sm);
+}
+
+.vf-btn--md {
+  /* default */
+}
+
+.vf-btn--lg {
+  --btn-h: 56px;
+  --btn-px: 32px;
+  --btn-radius: var(--vf-radius-lg);
+  --btn-fs: var(--vf-text-md);
+}
+
+/* === Variants === */
+
+/* Primary — solid navy, editorial feel */
+.vf-btn--primary {
+  --btn-bg: linear-gradient(180deg, var(--vf-navy-700) 0%, var(--vf-navy-800) 100%);
+  --btn-fg: #fff;
+  --btn-border: transparent;
+  --btn-shadow: 0 4px 16px rgba(7, 29, 63, 0.22);
+  --btn-shadow-hover: 0 8px 28px rgba(7, 29, 63, 0.32);
+  font-weight: var(--vf-weight-bold);
+}
+
+.vf-btn--primary:hover:not(:disabled) {
+  --btn-bg: linear-gradient(180deg, var(--vf-navy-600) 0%, var(--vf-navy-700) 100%);
+}
+
+/* Secondary — white with subtle border */
+.vf-btn--secondary {
+  --btn-bg: var(--vf-surface);
+  --btn-fg: var(--vf-ink);
+  --btn-border: var(--vf-line);
+}
+
+.vf-btn--secondary:hover:not(:disabled) {
+  --btn-border: var(--vf-blue-500);
+  --btn-fg: var(--vf-blue-600);
+  background: var(--vf-blue-50);
+}
+
+/* Ghost — transparent, minimal */
+.vf-btn--ghost {
+  --btn-bg: transparent;
+  --btn-fg: var(--vf-muted);
+  --btn-border: transparent;
+  --btn-shadow: none;
+}
+
+.vf-btn--ghost:hover:not(:disabled) {
+  --btn-fg: var(--vf-ink);
+  background: var(--vf-surface-sunken);
+}
+
+/* Danger */
+.vf-btn--danger {
+  --btn-bg: var(--vf-red-500);
+  --btn-fg: #fff;
+  --btn-border: transparent;
+  --btn-shadow: 0 4px 16px rgba(197, 57, 57, 0.22);
+}
+
+/* AI — electric blue gradient + glow */
+.vf-btn--ai {
+  --btn-bg: linear-gradient(135deg, var(--vf-blue-500) 0%, var(--vf-blue-600) 100%);
+  --btn-fg: #fff;
+  --btn-border: transparent;
+  --btn-shadow: var(--vf-shadow-glow-blue);
+  --btn-shadow-hover: var(--vf-shadow-glow-blue-strong);
+  font-weight: var(--vf-weight-bold);
+}
+
+.vf-btn--ai:hover:not(:disabled) {
+  --btn-bg: linear-gradient(135deg, var(--vf-blue-400) 0%, var(--vf-blue-500) 100%);
+}
+
+/* === Block === */
+.vf-btn--block {
+  width: 100%;
+}
+
+/* === Icons === */
+.vf-btn__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.1em;
+  height: 1.1em;
+  flex-shrink: 0;
+}
+
+.vf-btn__label {
+  display: inline-flex;
+  align-items: center;
+}
+
+/* === Spinner === */
+.vf-btn__spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  border-radius: 50%;
+  animation: vf-btn-spin 0.8s linear infinite;
+  flex-shrink: 0;
+}
+
+@keyframes vf-btn-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
