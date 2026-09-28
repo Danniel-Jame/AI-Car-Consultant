@@ -331,6 +331,9 @@ class BM25VectorStore(VectorStore):
 
     Still uses an embedder (e.g. HashingEmbedder) for query encoding. BM25
     handles the actual ranking over the document corpus.
+
+    The BM25 index is built lazily on first search after upsert, not on every
+    upsert call — preventing O(n) rebuild latency during batch ingestion.
     """
 
     def __init__(self, embedder: Embedder | None = None):
@@ -340,21 +343,30 @@ class BM25VectorStore(VectorStore):
         # We still embed for hybrid score (cosine + bm25)
         self._embedder = embedder or HashingEmbedder()
         self._doc_vectors: list[list[float]] = []
+        self._dirty = False  # Flag: True when docs have changed and BM25 index needs rebuild
 
     def upsert(self, ids: list[str], vectors: list[list[float]], payloads: list[dict]) -> None:
         self._docs.extend({"id": i, "payload": p, "text": p.get("text", "")} for i, p in zip(ids, payloads))
         self._doc_vectors.extend(vectors)
-        # Tokenize and rebuild BM25 index
+        # Mark index as dirty — rebuild will happen lazily at next search call,
+        # avoiding O(n) re-tokenization of the full corpus on every batch upsert.
+        self._dirty = True
+
+    def _maybe_rebuild_index(self) -> None:
+        """Rebuild BM25 index if corpus has changed since last build."""
+        if not self._dirty:
+            return
         tokenized = [self._tokenize(d["text"]) for d in self._docs]
         from rank_bm25 import BM25Okapi
         self._bm25 = BM25Okapi(tokenized)
+        self._dirty = False
 
     @staticmethod
     def _tokenize(text: str) -> list[str]:
         # Whitespace + lowercase tokenization (works for Vietnamese with diacritics)
         # Split on whitespace and common punctuation, keep tokens >= 2 chars
         import re
-        return [t for t in re.split(r"[\s,.;:!?()\[\]{}\"'`]+", text.lower()) if len(t) >= 2]
+        return [t for t in re.split(r"[\s,.;:!?()\[\]{}\"\\'`]+", text.lower()) if len(t) >= 2]
 
     def _cosine(self, a: list[float], b: list[float]) -> float:
         na = sum(x * x for x in a) ** 0.5
@@ -375,6 +387,7 @@ class BM25VectorStore(VectorStore):
         return self._search_hybrid(query, query_vec, top_k)
 
     def _search_hybrid(self, query: str, query_vec: list[float], top_k: int) -> list[SearchHit]:
+        self._maybe_rebuild_index()  # Lazy rebuild — only rebuilds if _dirty
         if self._bm25 is None or not self._docs:
             return []
         # Hybrid scoring: cosine (semantic) + BM25 (lexical) blended 50/50.

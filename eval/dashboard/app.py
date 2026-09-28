@@ -38,6 +38,10 @@ GOLDEN_DIR = PROJECT_ROOT / "eval/Golden"
 ALLOWED_ADAPTERS = {"direct", "api"}
 ALLOWED_GROUPS = {"all", "profile", "hard_constraint"}
 
+# Resource exhaustion guard: cap limit and prevent concurrent eval runs
+MAX_EVAL_LIMIT = 50  # Never allow more than 50 LLM calls in a single dashboard run
+_eval_running = False  # Streamlit is single-threaded per session; used as concurrency flag
+
 # Color palette (VinFast-style: deep blue + accent orange)
 PALETTE = {
     "PASS": "#10b981",     # emerald
@@ -331,6 +335,11 @@ def render_run_panel() -> None:
         limit = st.number_input("Limit (cases)", min_value=1, max_value=200, value=16)
 
     if st.button("🚀 Run Eval", type="primary"):
+        global _eval_running
+        if _eval_running:
+            st.warning("⏳ Another eval run is already in progress. Please wait.")
+            return
+
         # Validate inputs strictly against allowlists to prevent injection or unexpected arguments
         if adapter not in ALLOWED_ADAPTERS:
             st.error(f"Invalid adapter: {adapter}. Allowed: {', '.join(sorted(ALLOWED_ADAPTERS))}")
@@ -354,13 +363,14 @@ def render_run_panel() -> None:
 
         try:
             val_limit = int(limit)
-            if not (1 <= val_limit <= 200):
-                st.error("Limit must be between 1 and 200.")
+            if not (1 <= val_limit <= MAX_EVAL_LIMIT):
+                st.error(f"Limit must be between 1 and {MAX_EVAL_LIMIT} to prevent resource exhaustion.")
                 return
         except (ValueError, TypeError):
             st.error("Invalid limit value.")
             return
 
+        _eval_running = True
         with st.spinner("Running eval... this can take a few minutes."):
             try:
                 import asyncio
@@ -391,6 +401,8 @@ def render_run_panel() -> None:
                     st.error(f"Eval completed with code {exit_code}: {err_msg}")
             except Exception as exc:
                 st.error(f"Eval execution failed: {exc}")
+            finally:
+                _eval_running = False
 
 
 def render_history(reports: list[Path]) -> None:

@@ -44,14 +44,24 @@ async def interprocess_indexing_lock(timeout_sec: float = 60.0):
     """File-based async lock to prevent race conditions across multiple worker processes without blocking the event loop."""
     start_time = time.time()
     fd = None
+    _lock_acquired = False  # True only when THIS context manager holds the lock
+
     while True:
         try:
             fd = os.open(str(INDEXING_LOCK_PATH), os.O_CREAT | os.O_EXCL | os.O_WRONLY)
             try:
                 os.write(fd, f"{os.getpid()}:{time.time()}".encode())
+                _lock_acquired = True
             except BaseException:
-                os.close(fd)
-                INDEXING_LOCK_PATH.unlink(missing_ok=True)
+                # Write failed: close descriptor and unlink OUR file before re-raising
+                try:
+                    os.close(fd)
+                except OSError:
+                    pass
+                try:
+                    INDEXING_LOCK_PATH.unlink(missing_ok=True)
+                except OSError:
+                    pass
                 fd = None
                 raise
             break
@@ -59,6 +69,7 @@ async def interprocess_indexing_lock(timeout_sec: float = 60.0):
             try:
                 mtime = INDEXING_LOCK_PATH.stat().st_mtime
                 if time.time() - mtime > 120.0:
+                    # Stale lock from a crashed process — safe to remove
                     INDEXING_LOCK_PATH.unlink(missing_ok=True)
                     continue
             except OSError:
@@ -70,9 +81,10 @@ async def interprocess_indexing_lock(timeout_sec: float = 60.0):
             await asyncio.sleep(0.2)
 
     try:
-        yield fd is not None
+        yield _lock_acquired
     finally:
-        if fd is not None:
+        # Only release if WE acquired the lock — never unlink a lock created by another process/thread
+        if _lock_acquired and fd is not None:
             try:
                 os.close(fd)
             except OSError:
