@@ -172,7 +172,9 @@ def build_graph() -> StateGraph:
         "current_state": "NEED_CONFIRMATION", "needs_clarification": True,
         "response": "Mình đã ghi nhận thay đổi. Bạn xác nhận cập nhật nhu cầu này chứ?",
     })
-    graph.add_node("retrieval", lambda state: {"current_state": "RETRIEVAL"})
+    # Real semantic retrieval node (uses BGE-M3 + Qdrant or BM25 fallback)
+    from src.agents.nodes.retrieval_node import retrieval_node as _retrieval_node
+    graph.add_node("retrieval", _retrieval_node)
     graph.add_node("recommend", recommend)
     graph.add_node("respond", respond)
 

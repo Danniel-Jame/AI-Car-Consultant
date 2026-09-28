@@ -1,9 +1,21 @@
-"""Recommendation node - gọi RecommendationService để lấy gợi ý xe."""
+"""Recommendation node - gọi TwoStageRecommender (heuristic recall + LTR rerank).
+
+Architecture:
+  Stage 1 (Recall): `RecommendationService.hard_filter` - hard constraints
+                    filtering (budget, seats, required features).
+  Stage 2 (Rerank): LightGBM LambdaRank model scores each candidate using
+                    28 hand-crafted features and re-orders them.
+
+The LTR model is trained on synthetic data generated from the catalog +
+heuristic teacher (see `src/services/ltr/dataset.py`). It learns trade-offs
+the heuristic cannot capture (e.g., 7-seat with lower range vs. 5-seat with
+higher range for family + long_distance usage).
+"""
 
 from src.agents.state import AgentState, Constraints, CustomerProfile
 from src.database import get_session_factory
 from src.models.recommendation_schemas import UsageType
-from src.services.recommendation import RecommendationService
+from src.services.two_stage_recommender import TwoStageRecommender
 
 
 def _build_constraints(extracted_profile: dict | None, current_profile: CustomerProfile | None) -> Constraints:
@@ -146,8 +158,8 @@ async def recommend_node(state: AgentState) -> dict:
             # Build profile for recommendation - use current_dict
             profile = _build_customer_profile(extracted_profile, current_dict)
 
-            # Call RecommendationService
-            service = RecommendationService(db_session)
+            # Call TwoStageRecommender (heuristic recall + LTR rerank)
+            service = TwoStageRecommender(db_session)
             result = service.recommend(profile)
 
             return {

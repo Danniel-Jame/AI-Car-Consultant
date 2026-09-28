@@ -11,6 +11,11 @@ RUN pip install --no-cache-dir -r requirements.txt
 # ---- Stage 2: Production ----
 FROM python:3.11-slim
 
+# Install runtime deps for LightGBM (libgomp) and other native libs
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    libgomp1 \
+    && rm -rf /var/lib/apt/lists/*
+
 WORKDIR /app
 
 # Copy the virtual environment from builder
@@ -26,6 +31,7 @@ COPY scripts/ ./scripts/
 COPY migrations/ ./migrations/
 COPY alembic.ini .
 COPY data/ ./data/
+COPY ml/ ./ml/
 
 # Create required directories with correct ownership
 RUN mkdir -p /app/data && chown -R appuser:appuser /app

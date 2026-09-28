@@ -1,0 +1,103 @@
+"""Retrieval node - performs semantic search over the catalog.
+
+Uses the SemanticSearchService to embed the user query, search the catalog,
+and return top-k relevant chunks as part of the agent state.
+
+This complements the LTR reranker by:
+- Enriching `factual_qa` intents (e.g. "VF 8 pin bao nhiêu kWh?" needs
+  grounding in catalog specs).
+- Adding conversational context for `respond` node so the LLM can cite
+  specific variant attributes.
+
+For low-resource environments without BGE-M3, falls back to BM25 over the
+same chunks (still better than no retrieval).
+"""
+
+from __future__ import annotations
+
+import logging
+from typing import Any
+
+from src.agents.state import AgentState
+from src.repositories.catalog import CatalogRepository
+from src.database import get_session_factory
+
+logger = logging.getLogger(__name__)
+
+# Top-k retrieval results to attach to state
+RETRIEVAL_TOP_K = 5
+
+
+async def retrieval_node(state: AgentState) -> dict:
+    """Run semantic search and attach results to state.
+
+    Returns:
+        Dict with `retrieval_hits` (list of SearchHit dicts).
+    """
+    query = state.get("query", "").strip()
+    if not query:
+        return {"retrieval_hits": []}
+
+    # Lazy import to avoid loading embeddings on cold start if not needed
+    from src.services.semantic_search import (
+        SemanticSearchService,
+        get_search_service,
+    )
+
+    try:
+        service: SemanticSearchService = get_search_service()
+
+        # Lazy ingest on first call
+        if service.store.count() == 0:
+            logger.info("Indexing catalog for the first time...")
+            await _ingest_catalog(service)
+
+        hits = await service.search(query, top_k=RETRIEVAL_TOP_K)
+        return {
+            "retrieval_hits": [
+                {
+                    "chunk_id": h.chunk_id,
+                    "score": h.score,
+                    "payload": h.payload,
+                    "text": h.text,
+                }
+                for h in hits
+            ]
+        }
+    except Exception as exc:
+        logger.warning(f"Semantic search failed: {exc}; continuing without retrieval")
+        return {"retrieval_hits": [], "retrieval_error": str(exc)}
+
+
+async def _ingest_catalog(service) -> None:
+    """Load all active variants from DB and index them."""
+    from contextlib import nullcontext
+    db_session = None
+    if hasattr(service, "_db_session") and service._db_session is not None:
+        db_session = service._db_session
+
+    # Use a fresh session if none injected
+    with (nullcontext(db_session) if db_session is not None else get_session_factory()()) as session:
+        repo = CatalogRepository(session)
+        variants = repo.list_active_variants()
+        variant_dicts = []
+        for v in variants:
+            vehicle = v.vehicle
+            variant_dicts.append({
+                "id": v.id,
+                "vehicle_id": v.vehicle_id,
+                "vehicle_name": vehicle.name if vehicle else v.vehicle_id,
+                "name": v.name,
+                "slug": v.slug,
+                "description": vehicle.description if vehicle else None,
+                "price_vnd": v.price_vnd,
+                "seat_count": v.seat_count,
+                "range_km": v.range_km,
+                "battery_kwh": float(v.battery_kwh) if v.battery_kwh is not None else None,
+                "power_kw": getattr(v, "power_kw", None),
+                "features": sorted({
+                    item.feature.code for item in v.features
+                    if item.available is True or item.value == "included"
+                }),
+            })
+        await service.ingest_catalog(variant_dicts)

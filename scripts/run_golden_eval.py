@@ -84,6 +84,28 @@ def parse_arguments() -> argparse.Namespace:
         action="store_true",
         help="Output JSON report directly to stdout instead of formatted terminal table",
     )
+    parser.add_argument(
+        "--baseline",
+        type=str,
+        default=None,
+        help="Path to baseline JSON report for regression detection",
+    )
+    parser.add_argument(
+        "--fail-on-regression",
+        action="store_true",
+        help="Exit with code 2 if regression detected (vs baseline). Useful for CI.",
+    )
+    parser.add_argument(
+        "--regression-threshold",
+        type=float,
+        default=2.0,
+        help="Pass-rate drop threshold (pp) to flag overall regression (default: 2.0)",
+    )
+    parser.add_argument(
+        "--save-baseline",
+        action="store_true",
+        help="Save the current run as the new baseline (overwrites --baseline path)",
+    )
     return parser.parse_args()
 
 
@@ -188,14 +210,56 @@ async def main_async() -> int:
     json_target = PROJECT_ROOT / args.report_json
     p_md, p_json = write_reports(report, md_path=md_target, json_path=json_target)
 
-    # 7. Print output
+    # Save as new baseline if requested
+    if args.save_baseline:
+        baseline_path = Path(args.baseline) if args.baseline else (PROJECT_ROOT / "eval/baselines/latest.json")
+        if not baseline_path.is_absolute():
+            baseline_path = PROJECT_ROOT / baseline_path
+        baseline_path.parent.mkdir(parents=True, exist_ok=True)
+        with open(baseline_path, "w", encoding="utf-8") as f:
+            json.dump(report.model_dump(), f, ensure_ascii=False, indent=2)
+        try:
+            rel = baseline_path.relative_to(PROJECT_ROOT)
+        except ValueError:
+            rel = baseline_path
+        print(f"\n[INFO] Saved as new baseline: {rel}")
+
+    # 7. Regression detection
+    regression_report = None
+    if args.baseline:
+        from eval.runner.regression import detect_regression, format_regression_report
+        try:
+            regression_report = detect_regression(
+                report.model_dump(),
+                PROJECT_ROOT / args.baseline,
+                regression_threshold=args.regression_threshold,
+            )
+            print()
+            print(format_regression_report(regression_report, color=sys.stdout.isatty()))
+        except FileNotFoundError as exc:
+            print(f"\n[WARNING] {exc}")
+
+    # 8. Print output
     if args.json_output:
-        print(json.dumps(report.model_dump(), ensure_ascii=False, indent=2))
+        output = report.model_dump()
+        if regression_report:
+            output["regression"] = {
+                "is_regression": regression_report.is_regression,
+                "pass_rate_delta": regression_report.pass_rate_delta,
+                "regressions": [
+                    {"case_id": c.case_id, "from": c.baseline_status, "to": c.current_status}
+                    for c in regression_report.regressions
+                ],
+            }
+        print(json.dumps(output, ensure_ascii=False, indent=2))
     else:
         print(format_terminal_report(report))
         print(f"\n[INFO] Markdown report updated: {p_md.relative_to(PROJECT_ROOT)}")
         print(f"[INFO] JSON report updated:     {p_json.relative_to(PROJECT_ROOT)}")
 
+    # 9. Exit code for CI integration
+    if args.fail_on_regression and regression_report and regression_report.is_regression:
+        return 2
     return 0
 
 
