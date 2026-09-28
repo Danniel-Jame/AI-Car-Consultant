@@ -20,6 +20,37 @@ from src.agents.state import AgentState
 from src.agents.timing import stage
 
 
+# Questions that name a model *and* ask something concrete about it.
+# The spec words are checked as word-ish units so "co sac tai nha" (a customer
+# attribute) never gets mistaken for a question about the charging spec.
+_FACTUAL_SPEC_TERMS = (
+    "bao nhieu", "thong so", "gia bao nhieu", "kwh", "con suat", "mo men xoay",
+    "quang duong bao nhieu", "tam hoat dong", "sac bao lau", "sac nhanh",
+    "sac bao nhieu", "thoi gian sac", "pin bao nhieu", "dung luong pin",
+    "chong thuy kich", "chong nuoc", "thuy kich", "ngap nuoc", "ip67", "ip rating",
+    "bao hanh", "warranty", "mau sac", "tinh nang", "trang bi", "an toan", "adas",
+)
+
+# Phrases that signal the customer is describing their own situation, not asking
+# about the vehicle. These must reach the extractor so the profile is captured.
+_PROFILE_STATEMENT_MARKERS = (
+    "co sac tai nha", "sac tai nha", "sac o nha", "sac duoc o nha", "sac o cong ty",
+    "sac tai cong ty", "toi co", "toi muon", "toi can", "nhu cau cua toi",
+    "gia dinh toi", "nha toi", "khach hang", "cua toi",
+)
+
+
+def _looks_like_factual_qa(query: str) -> bool:
+    """True when the customer names a model and asks a concrete question about it."""
+    if not re.search(r"\bvf\s*\d+\b", query):
+        return False
+    # A profile statement wins over a spec keyword: "toi o nha rieng co sac tai nha"
+    # mentions "sac" but is telling us about the buyer, not about the car.
+    if any(marker in query for marker in _PROFILE_STATEMENT_MARKERS):
+        return False
+    return any(term in query for term in _FACTUAL_SPEC_TERMS)
+
+
 def route_after_intent(state: AgentState) -> Literal["extractor", "respond"]:
     """Route after intent classification."""
     intent = state.get("intent", "factual_qa")
@@ -67,8 +98,28 @@ def route_after_extractor(state: AgentState) -> Literal["questioner", "retrieval
         or current_dict.get("passenger_count")
     )
 
-    # Need BOTH budget and seats to skip questioning
-    if not has_budget or not has_seats:
+    def _has_usage(d: dict) -> bool:
+        modes = d.get("usage_modes")
+        if isinstance(modes, list):
+            return any(m for m in modes)
+        if isinstance(modes, str) and modes:
+            return True
+        return bool(d.get("usage"))
+
+    has_usage = _has_usage(extracted_dict) or _has_usage(current_dict)
+
+    # Decision matrix:
+    # - intent == "recommendation": need budget + seats + usage. Missing ANY -> questioner.
+    # - intent == "profile_update": only re-confirm if usage_modes still missing
+    #   (cheap slots like budget/seats are easy to update). Missing usage -> questioner.
+    # - All other intents that reach here: skip questioning.
+    intent = state.get("intent")
+    if intent == "profile_update":
+        if not has_usage:
+            return "questioner"
+        return "retrieval"
+
+    if not has_budget or not has_seats or not has_usage:
         return "questioner"
 
     return "retrieval"
@@ -129,12 +180,13 @@ def build_graph() -> StateGraph:
             return {"intent": "lead", "current_state": "LEAD"}
         if "so sanh" in query or re.search(r"\bvs\b", query):
             return {"intent": "compare", "current_state": "COMPARE"}
-        if re.search(r"\bvf\s*\d+\b", query) and any(
-            term in query for term in ("bao nhieu", "thong so", "pin", "sac", "quang duong", "tam hoat dong", "kwh")
-        ):
-            return {"intent": "factual_qa", "current_state": "RETRIEVAL"}
         if "tu van vien" in query or "gap nhan vien" in query:
             return {"intent": "consultant_handoff", "current_state": "LEAD"}
+        # A named model plus a genuine spec question is a factual lookup. Phrases that
+        # merely *mention* charging as a customer attribute ("co sac tai nha") must stay a
+        # profile update so the extractor can capture them.
+        if _looks_like_factual_qa(query):
+            return {"intent": "factual_qa", "current_state": "RETRIEVAL"}
         result = await _intent_node(state)
         result["current_state"] = "COMPARE" if result.get("intent") == "compare" else "NEED_DISCOVERY"
         return result
