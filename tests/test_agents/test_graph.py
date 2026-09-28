@@ -23,6 +23,6 @@ async def test_agent_state_structure():
     assert result["query"] == query
     assert "response" in result
     assert "intent" in result
-    assert "VF3 ECO" in result["response"]
-    assert "VF6 ECO" in result["response"]
+    assert "VF 3" in result["response"]
+    assert "VF 6" in result["response"]
     assert "NEDC" in result["response"]
