@@ -28,8 +28,11 @@ Dựa vào tin nhắn hiện tại và lịch sử hội thoại (nếu có), ph
 5. **recommendation** - Khách hàng nhờ tư vấn dòng xe phù hợp với nhu cầu tổng thể:
    - Ví dụ: "tư vấn giúp tôi một xe đi làm", "mình đang tìm xe gia đình", "ngân sách 700tr nên mua xe gì", "gợi ý xe phù hợp"
 
+6. **feedback_summary** - Khách hàng hỏi về mức độ hài lòng / đánh giá chung của người dùng với tư vấn viên AI:
+   - Ví dụ: "mọi người đánh giá thế nào về tư vấn viên", "khách hàng có hài lòng không", "tỷ lệ hài lòng bao nhiêu"
+
 Trả về DUY NHẤT một chuỗi JSON hợp lệ:
-{"intent": "compare|consultant_handoff|factual_qa|profile_update|recommendation", "confidence": 0.0-1.0}
+{"intent": "compare|consultant_handoff|factual_qa|profile_update|recommendation|feedback_summary", "confidence": 0.0-1.0}
 """
 
 
@@ -59,6 +62,19 @@ async def intent_node(state: AgentState) -> dict:
         return {
             "intent": "consultant_handoff",
             "metadata": {"source": "fast_rule_handoff", "confidence": 1.0},
+        }
+
+    # Fast check for feedback/satisfaction summary requests — agent-level
+    # telemetry questions ("đánh giá của mọi người", "khách hàng nói gì").
+    _FEEDBACK_SUMMARY_MARKERS = (
+        "đánh giá của khách", "danh gia cua khach", "mọi người đánh giá", "moi nguoi danh gia",
+        "khách hàng đánh giá", "khach hang danh gia", "tỷ lệ hài lòng", "ty le hai long",
+        "satisfaction rate", "feedback summary", "đánh giá của mọi",
+    )
+    if any(m in normalize_text(query) for m in _FEEDBACK_SUMMARY_MARKERS):
+        return {
+            "intent": "feedback_summary",
+            "metadata": {"source": "fast_rule_feedback_summary", "confidence": 1.0},
         }
 
     # Fast check for concrete budget / seat / distance update using extractor regex

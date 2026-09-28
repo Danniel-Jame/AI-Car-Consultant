@@ -7,7 +7,7 @@ from src.models.recommendation_schemas import CustomerProfile, RecommendationCan
 AgentStage = Literal[
     "START", "NEED_DISCOVERY", "NEED_CONFIRMATION", "RETRIEVAL",
     "RECOMMENDATION", "EXPLANATION", "COMPARE", "TCO", "NEXT_ACTION",
-    "LEAD", "TEST_DRIVE",
+    "LEAD", "TEST_DRIVE", "FEEDBACK_SUMMARY",
 ]
 
 class ExtractedProfile(TypedDict, total=False):

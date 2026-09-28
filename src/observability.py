@@ -107,7 +107,6 @@ class RequestContextMiddleware:
             return
 
         import uuid
-        import json as _json
 
         # ASGI headers are a list[tuple[bytes, bytes]] and may contain duplicates.
         # Build a case-insensitive lookup that retains the LAST occurrence of each
@@ -125,28 +124,14 @@ class RequestContextMiddleware:
         sid_header = headers.get(b"x-session-id")
         sid = sid_header.decode("utf-8") if sid_header else None
 
-        # user_id: extract from JWT bearer (best-effort, no signature check).
-        # SECURITY NOTE: an attacker forging the Authorization header could plant
-        # an arbitrary "sub" into log records — but the auth dependency
-        # (Depends(require_customer)) will reject the request BEFORE any handler
-        # runs, so the forged request produces no observable side effects beyond
-        # a single log line of the attacker's own request. Not worth the cost
-        # of duplicating JWT verification in the observability layer.
+        # SECURITY: we deliberately do NOT decode the Authorization JWT here.
+        # Extracting user_id from the bearer without verifying the signature would
+        # let any client forge a log record under another user's identity if the
+        # auth dependency were ever bypassed or misconfigured. Auth state belongs
+        # in the auth dependency, not the observability layer. If a downstream
+        # log line needs user correlation, the handler should set the ContextVar
+        # itself after the auth dependency has validated the token.
         uid = None
-        auth_header = headers.get(b"authorization")
-        if auth_header and auth_header.startswith(b"Bearer "):
-            token = auth_header[len(b"Bearer "):].decode("utf-8", errors="ignore")
-            try:
-                # Decode payload only (no verification — auth dep does that)
-                import base64
-                payload_b64 = token.split(".", 2)[1] if token.count(".") >= 2 else ""
-                # Pad base64
-                payload_b64 += "=" * (-len(payload_b64) % 4)
-                payload = _json.loads(base64.urlsafe_b64decode(payload_b64))
-                uid = payload.get("sub")
-            except Exception:
-                # Malformed token → leave uid as None
-                pass
 
         token_rid = request_id_var.set(rid)
         token_sid = session_id_var.set(sid)
