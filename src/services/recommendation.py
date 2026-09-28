@@ -161,7 +161,7 @@ class RecommendationService:
         profile: CustomerProfile,
     ) -> list[RecommendationConflict]:
         if not variants:
-            return [RecommendationConflict(constraint="catalog", message="The Catalog has no active variants.")]
+            return [RecommendationConflict(constraint="catalog", message="Hiện chưa có mẫu xe nào trong danh mục.")]
 
         conflicts: list[RecommendationConflict] = []
         if profile.budget_max_vnd is not None and not any(
@@ -170,7 +170,7 @@ class RecommendationService:
             conflicts.append(
                 RecommendationConflict(
                     constraint="budget_max_vnd",
-                    message="No active variant satisfies the requested budget.",
+                    message="Không có mẫu xe nào nằm trong mức ngân sách yêu cầu.",
                 )
             )
         if profile.required_seats is not None and not any(
@@ -179,7 +179,7 @@ class RecommendationService:
             conflicts.append(
                 RecommendationConflict(
                     constraint="seat_count",
-                    message="No active variant satisfies the requested seat count.",
+                    message="Không có mẫu xe nào đáp ứng số chỗ ngồi yêu cầu.",
                 )
             )
 
@@ -190,7 +190,7 @@ class RecommendationService:
                 conflicts.append(
                     RecommendationConflict(
                         constraint="required_features",
-                        message=f"Required features are unavailable: {', '.join(missing_features)}.",
+                        message=f"Trang bị bắt buộc hiện chưa có: {', '.join(missing_features)}.",
                     )
                 )
             elif not any(
@@ -199,7 +199,7 @@ class RecommendationService:
                 conflicts.append(
                     RecommendationConflict(
                         constraint="required_features",
-                        message="No active variant includes all required features together.",
+                        message="Không có mẫu xe nào trang bị đầy đủ các trang bị bắt buộc.",
                     )
                 )
 
@@ -207,7 +207,7 @@ class RecommendationService:
             conflicts.append(
                 RecommendationConflict(
                     constraint="constraint_combination",
-                    message="No active variant satisfies all hard constraints together.",
+                    message="Không có mẫu xe nào thỏa mãn đồng thời toàn bộ các yêu cầu của anh/chị.",
                 )
             )
         return conflicts

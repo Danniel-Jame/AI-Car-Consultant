@@ -1,5 +1,7 @@
 """Response node - Tạo câu trả lời thông minh, chuyên nghiệp chuẩn VinFast Smart Consultant."""
 
+import re as _re
+
 from langchain_core.messages import HumanMessage, SystemMessage
 
 from src.agents.knowledge import VINFAST_KNOWLEDGE_SUMMARY
@@ -7,6 +9,37 @@ from src.agents.llm import extract_llm_text, get_llm
 from src.agents.state import AgentState
 from src.agents.timing import invoke_llm
 from src.services.grounded_answers import answer as grounded_answer
+from src.services.grounded_answers import is_grounded_fallback
+
+
+def _sanitize_response(text: str) -> str:
+    """Post-process LLM output: strip token/template leak, collapse duplicate words,
+    trim trailing ellipsis, normalize whitespace. Returns cleaned string."""
+    if not text:
+        return text
+    s = text
+
+    # 1. Strip template tokens like <Nrecommendation-data>, <foo>, </bar>
+    s = _re.sub(r"</?[A-Za-z][\w-]*>", "", s)
+
+    # 2. Collapse common duplicate-word errors produced by LLM
+    #    e.g. "cập để cập nhật" -> "để cập nhật", "đang đang" -> "đang"
+    for dup in ("cập để cập nhật", "đang đang", "sẽ sẽ", "là là"):
+        s = s.replace(dup, dup.split(" ", 1)[1] if " " in dup else dup.split(dup[0])[1].lstrip())
+
+    # 3. Generic duplicate Vietnamese syllable: "từ từ" -> "từ"
+    s = _re.sub(r"\b(\w+)\s+\1\b", r"\1", s, flags=_re.IGNORECASE)
+
+    # 4. Trim trailing ellipsis or unfinished sentence markers (e.g. "... (504km, pin 53) ...")
+    s = _re.sub(r"\s*\.\.\.\s*", "… ", s).rstrip()
+    s = _re.sub(r"…\s*$", ".", s).rstrip()
+    # If still ends with dangling comma/space/dash, finish with period
+    if s and s[-1] in (",", " ", "-"):
+        s = s.rstrip(", -") + "."
+
+    # 5. Collapse 3+ newlines into 2
+    s = _re.sub(r"\n{3,}", "\n\n", s)
+    return s
 
 SENIOR_CONSULTANT_PERSONA = f"""Bạn là Chuyên viên tư vấn ô tô điện cao cấp của VinFast (VinFast Senior Car Consultant).
 Bạn đại diện cho thương hiệu xe điện thông minh hàng đầu Việt Nam thuộc tập đoàn Vingroup.
@@ -324,7 +357,7 @@ async def _handle_compare(state: AgentState) -> dict:
     # First check catalog-grounded answer
     try:
         grounded = grounded_answer(raw_query, compare=True, db=state.get("db_session"))
-        if grounded and not grounded.startswith("Hãy nêu đúng hai phiên bản") and not grounded.startswith("Tôi chưa xác định"):
+        if grounded and not is_grounded_fallback(grounded):
             return {"response": grounded}
     except Exception:
         pass
@@ -368,7 +401,7 @@ async def _handle_compare(state: AgentState) -> dict:
             f"{table_header}{table_content}\n\n"
             f"{advice_text}"
         )
-        return {"response": response_text}
+        return {"response": _sanitize_response(response_text)}
 
     try:
         llm = get_llm(temperature=0.3)
@@ -388,7 +421,7 @@ Nhiệm vụ của bạn:
             HumanMessage(content=prompt),
         ], "llm_compare")
 
-        return {"response": extract_llm_text(response.content)}
+        return {"response": _sanitize_response(extract_llm_text(response.content))}
 
     except Exception:
         return {
@@ -412,7 +445,7 @@ async def _handle_factual_qa(state: AgentState) -> dict:
     # 1. First check catalog-grounded answers (specs, battery capacity, warranty, etc.)
     try:
         grounded = grounded_answer(raw_query, db=state.get("db_session"))
-        if grounded and not grounded.startswith("Tôi chưa xác định") and not grounded.startswith("Tôi chưa có trường") and not grounded.startswith("Có nhiều phiên bản"):
+        if grounded and not is_grounded_fallback(grounded):
             return {"response": grounded}
     except Exception:
         pass
@@ -429,7 +462,9 @@ async def _handle_factual_qa(state: AgentState) -> dict:
             )
         }
 
-    if any(k in query for k in ["lội nước", "loi nuoc", "ngập nước", "ngap nuoc", "mưa", "mua"]):
+    if any(k in query for k in ["lội nước", "loi nuoc", "ngập nước", "ngap nuoc", "mưa", "mua",
+                                "thủy kích", "thuy kich", "chống nước", "chong nuoc",
+                                "ip67", "ip 67", "chống thủy kích", "chong thuy kich"]):
         return {
             "response": (
                 "Dạ anh/chị hoàn toàn yên tâm khi vận hành xe điện VinFast trong mùa mưa ngập ạ! 🚗💧\n\n"
@@ -467,7 +502,7 @@ Nhiệm vụ của bạn:
             HumanMessage(content=prompt),
         ], "llm_factual")
 
-        return {"response": extract_llm_text(response.content)}
+        return {"response": _sanitize_response(extract_llm_text(response.content))}
 
     except Exception:
         return {
@@ -538,7 +573,7 @@ Nhiệm vụ của bạn:
             HumanMessage(content=prompt),
         ], "llm_recommendation")
 
-        return {"response": extract_llm_text(response.content)}
+        return {"response": _sanitize_response(extract_llm_text(response.content))}
 
     except Exception:
         return _build_simple_response(rec_list, conf_list)
@@ -608,7 +643,7 @@ Nhiệm vụ: Trả lời tự nhiên, nhiệt tình, giới thiệu dải xe Vi
             HumanMessage(content=prompt),
         ], "llm_general")
 
-        return {"response": extract_llm_text(response.content)}
+        return {"response": _sanitize_response(extract_llm_text(response.content))}
 
     except Exception:
         return {

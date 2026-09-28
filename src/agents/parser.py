@@ -104,7 +104,28 @@ def extract_range(query: str) -> float | None:
     """Extract minimum required battery range in km from query."""
     q = normalize_text(query)
 
-    m = re.search(r"range\s*(?:it nhat|toi thieu|tren|cao)?\s*(\d+)\s*km", q)
+    # Daily-commute phrasing is never a range requirement - bail out early so the
+    # broad "quang duong"/"di" patterns below cannot misread a per-day distance.
+    if re.search(r"(\d+)\s*km\s*(?:/|mot|moi|per)\s*(?:ngay|ng|dong)", q) or \
+       re.search(r"(?:moi ngay|hang ngay)\s*(\d+)\s*km", q) or \
+       re.search(r"quang duong\s*(?:di\s*)?(?:moi ngay|hang ngay)", q):
+        return None
+
+    # Explicit range requirement, e.g. "range tối thiểu 500km", "tầm hoạt động 500km"
+    m = re.search(r"range\s*(?:it nhat|toi thieu|tren|cao|toi da)?\s*(\d+)\s*km", q)
+    if m:
+        return float(m.group(1))
+    m = re.search(r"(?:tam hoat dong|quang duong)\s*(?:it nhat|toi thieu|tren|toi da|can|muon|co)?\s*(\d+)\s*km", q)
+    if m:
+        return float(m.group(1))
+
+    # Natural phrasing: "cần xe chạy 500km", "xe chạy được 500km", "đi xa 500km".
+    m = re.search(r"(?:chay|chay duoc|chay xa|di xa|du|di)\s*(?:duoc|tinh tu|toi da|hang ngay|moi ngay)?\s*(\d+)\s*km", q)
+    if m:
+        return float(m.group(1))
+
+    # "500km/lần sạc" or "500 km mỗi lần sạc"
+    m = re.search(r"(\d+)\s*km\s*(?:/|mot|moi)\s*(?:lan|mot lan)\s*sac", q)
     if m:
         return float(m.group(1))
 
