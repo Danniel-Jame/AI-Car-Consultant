@@ -163,6 +163,7 @@ def build_graph() -> StateGraph:
         return result
 
     def instrument_node(name, node):
+        """Wrap a node so its execution time is recorded via timing.stage()."""
         async def measured(state):
             with stage(name):
                 return await node(state)
@@ -179,7 +180,8 @@ def build_graph() -> StateGraph:
         "current_state": "NEED_CONFIRMATION", "needs_clarification": True,
         "response": "Mình đã ghi nhận thay đổi. Bạn xác nhận cập nhật nhu cầu này chứ?",
     })
-    graph.add_node("retrieval", lambda state: {"current_state": "RETRIEVAL"})
+    # Retrieval stub; full semantic retrieval node will be wired in via PR from nhatn
+    graph.add_node("retrieval", instrument_node("retrieval", lambda state: {"current_state": "RETRIEVAL"}))
     graph.add_node("recommend", instrument_node("recommendation", recommend))
     graph.add_node("respond", instrument_node("respond", respond))
 
