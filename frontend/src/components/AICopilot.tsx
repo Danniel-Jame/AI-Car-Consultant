@@ -28,11 +28,14 @@ const QUICK_ACTIONS = [
   { id: 'feature', icon: '🔧', label: 'Tìm tính năng', prompt: 'Tôi cần xe có camera 360' },
 ];
 
-const VEHICLE_COLORS: Record<string, string> = {
-  vehicle_x3: '#4A90D9',
-  vehicle_x5: '#2ECC71',
-  vehicle_x8: '#E74C3C',
-  vehicle_x9: '#9B59B6',
+const VEHICLE_ACCENTS: Record<string, string> = {
+  vf3: '#4A90D9',
+  vf5: '#2ECC71',
+  vf6: '#3498DB',
+  vf7: '#9B59B6',
+  vf8: '#E74C3C',
+  vf9: '#1ABC9C',
+  e34: '#F39C12',
 };
 
 const formatPrice = (price: number) => {
@@ -226,7 +229,7 @@ export const AICopilot = () => {
               </header>
               <div className="copilot__recs-list">
                 {recommendations.slice(0, 3).map((rec, idx) => (
-                  <div key={idx} style={{ '--rec-accent': VEHICLE_COLORS[rec.vehicle_id] || 'var(--vf-blue-500)' } as React.CSSProperties}>
+                  <div key={idx} style={{ '--rec-accent': VEHICLE_ACCENTS[rec.vehicle_id] || 'var(--vf-blue-500)' } as React.CSSProperties}>
                     <RecommendationCard
                       rec={{
                         ...rec,

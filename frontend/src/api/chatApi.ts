@@ -34,6 +34,32 @@ export interface Conflict {
   message: string;
 }
 
+// === Raw BE shapes (defensive) ===============================================
+
+interface RawRec {
+  vehicle_id?: string;
+  variant_id?: string;
+  score?: number;
+  price_vnd?: number | string;
+  seat_count?: number;
+  range_km?: number | null;
+  features?: unknown;
+  match_reasons?: string[];
+  trade_offs?: string[];
+}
+
+const adaptChatRec = (r: RawRec): Recommendation => ({
+  vehicle_id: r.vehicle_id ?? '',
+  variant_id: r.variant_id ?? '',
+  score: r.score ?? 0,
+  price_vnd:
+    typeof r.price_vnd === 'string' ? Number(r.price_vnd) : r.price_vnd ?? 0,
+  seat_count: r.seat_count ?? 5,
+  range_km: typeof r.range_km === 'string' ? Number(r.range_km) : r.range_km ?? null,
+  match_reasons: r.match_reasons ?? [],
+  trade_offs: r.trade_offs ?? [],
+});
+
 let cachedToken: string | null = null;
 
 async function getAuthToken(): Promise<string | null> {
@@ -160,12 +186,14 @@ export async function sendChatMessage(
 
     const data = await response.json();
 
-    // Convert API response to app format
+    // Convert API response to app format (defensive against BE schema drift)
     return {
-      response: data.response,
+      response: data.response ?? '',
       intent: data.intent,
       extracted_profile: apiProfileToAppFormat(data.extracted_profile),
-      recommendations: data.recommendations,
+      recommendations: Array.isArray(data.recommendations)
+        ? data.recommendations.map(adaptChatRec)
+        : undefined,
       conflicts: data.conflicts,
       needs_clarification: data.needs_clarification,
       guardrail_blocked: data.guardrail_blocked,

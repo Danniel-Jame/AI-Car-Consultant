@@ -1,6 +1,10 @@
 /**
  * Catalog API Client
  * Handles all catalog-related API calls to the backend
+ *
+ * Adapter layer: BE returns {id, slug, name, price_vnd, ...}
+ * but legacy FE uses {variant_id, vehicle_id, features: string[]}.
+ * We coerce once here so pages stay simple.
  */
 
 export interface VehicleVariant {
@@ -29,7 +33,88 @@ export interface CatalogFilters {
   features?: string[];
 }
 
-// API Base URL - use Vite proxy in dev (see vite.config.ts), absolute in prod
+// === BE raw shapes ============================================================
+
+interface RawVariant {
+  id: string;
+  slug?: string;
+  name: string;
+  price_vnd: number | string;
+  seat_count: number;
+  range_km: number | null;
+  battery_kwh: number | string | null;
+  active?: boolean;
+  vehicle_id?: string;
+  features?: Array<{ code?: string; name?: string } | string> | null;
+}
+
+interface RawVehicle {
+  id: string;
+  name: string;
+  segment?: string;
+  variants?: RawVariant[];
+}
+
+interface RawCatalogResponse {
+  items?: RawVehicle[];
+  page?: number;
+  page_size?: number;
+  total?: number;
+}
+
+// === Adapters ================================================================
+
+const coercePrice = (v: number | string): number =>
+  typeof v === 'string' ? Number(v) : v;
+
+const coerceBattery = (v: number | string | null | undefined): number | null => {
+  if (v === null || v === undefined) return null;
+  const n = typeof v === 'string' ? Number(v) : v;
+  return Number.isFinite(n) ? n : null;
+};
+
+const coerceRange = (v: number | null | undefined): number | null => {
+  if (v === null || v === undefined) return null;
+  const n = typeof v === 'string' ? Number(v) : v;
+  return Number.isFinite(n) ? n : null;
+};
+
+/** BE returns features as [{code, name}, ...] or string[]; flatten to string[] */
+const coerceFeatures = (
+  raw: Array<{ code?: string; name?: string } | string> | null | undefined,
+): string[] => {
+  if (!raw || raw.length === 0) return [];
+  return raw.map((f) => {
+    if (typeof f === 'string') return f;
+    return f.name ?? f.code ?? '';
+  }).filter(Boolean);
+};
+
+const adaptVariant = (raw: RawVariant, parentVehicleId: string): VehicleVariant => ({
+  variant_id: raw.id,
+  vehicle_id: raw.vehicle_id ?? parentVehicleId,
+  name: raw.name,
+  price_vnd: coercePrice(raw.price_vnd),
+  seat_count: raw.seat_count ?? 5,
+  range_km: coerceRange(raw.range_km),
+  battery_kwh: coerceBattery(raw.battery_kwh),
+  features: coerceFeatures(raw.features),
+});
+
+const adaptVehicle = (raw: RawVehicle): Vehicle => ({
+  id: raw.id,
+  name: raw.name,
+  segment: raw.segment ?? '',
+  variants: (raw.variants ?? []).map((v) => adaptVariant(v, raw.id)),
+});
+
+const adaptList = (data: RawCatalogResponse | RawVehicle[]): Vehicle[] => {
+  const items = Array.isArray(data) ? data : (data.items ?? []);
+  return items.map(adaptVehicle);
+};
+
+// === API =====================================================================
+
 const API_BASE = import.meta.env.VITE_API_URL || '/api/v1';
 
 /**
@@ -38,14 +123,11 @@ const API_BASE = import.meta.env.VITE_API_URL || '/api/v1';
  */
 export async function fetchCatalog(): Promise<Vehicle[]> {
   const response = await fetch(`${API_BASE}/catalog/vehicles?page=1&page_size=100`);
-
   if (!response.ok) {
     throw new Error(`Failed to fetch catalog: ${response.status}`);
   }
-
   const data = await response.json();
-  // Unwrap paginated response {items, ...} -> Vehicle[]
-  return Array.isArray(data) ? data : (data.items ?? []);
+  return adaptList(data);
 }
 
 /**
@@ -66,13 +148,11 @@ export async function fetchFilteredCatalog(filters: CatalogFilters): Promise<Veh
 
   const url = `${API_BASE}/catalog/vehicles?${params.toString()}`;
   const response = await fetch(url);
-
   if (!response.ok) {
     throw new Error(`Failed to fetch filtered catalog: ${response.status}`);
   }
-
   const data = await response.json();
-  return Array.isArray(data) ? data : (data.items ?? []);
+  return adaptList(data);
 }
 
 /**
@@ -80,16 +160,12 @@ export async function fetchFilteredCatalog(filters: CatalogFilters): Promise<Veh
  */
 export async function fetchVehicle(vehicleId: string): Promise<Vehicle | null> {
   const response = await fetch(`${API_BASE}/catalog/vehicles/${vehicleId}`);
-
-  if (response.status === 404) {
-    return null;
-  }
-
+  if (response.status === 404) return null;
   if (!response.ok) {
     throw new Error(`Failed to fetch vehicle: ${response.status}`);
   }
-
-  return response.json();
+  const data = await response.json();
+  return adaptVehicle(data);
 }
 
 /**
@@ -97,16 +173,13 @@ export async function fetchVehicle(vehicleId: string): Promise<Vehicle | null> {
  */
 export async function fetchVariant(variantId: string): Promise<VehicleVariant | null> {
   const response = await fetch(`${API_BASE}/catalog/variants/${variantId}`);
-
-  if (response.status === 404) {
-    return null;
-  }
-
+  if (response.status === 404) return null;
   if (!response.ok) {
     throw new Error(`Failed to fetch variant: ${response.status}`);
   }
-
-  return response.json();
+  const data = await response.json();
+  const parentId: string = data.vehicle_id ?? '';
+  return adaptVariant(data, parentId);
 }
 
 /**

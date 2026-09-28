@@ -24,12 +24,18 @@ import { EmptyState } from '../components/ui/EmptyState';
 import { VehicleCard } from '../components/features/VehicleCard';
 import { fadeUp, staggerParent } from '../lib/motion';
 
-const VEHICLE_COLORS: Record<string, string> = {
-  'vehicle-x3': '#4A90D9',
-  'vehicle-x5': '#2ECC71',
-  'vehicle-x8': '#E74C3C',
-  'vehicle-x9': '#9B59B6',
+const VEHICLE_ACCENTS: Record<string, string> = {
+  vf3: '#4A90D9',
+  vf5: '#2ECC71',
+  vf6: '#3498DB',
+  vf7: '#9B59B6',
+  vf8: '#E74C3C',
+  vf9: '#1ABC9C',
+  e34: '#F39C12',
 };
+
+const resolveAccent = (id: string): string =>
+  VEHICLE_ACCENTS[id] ?? 'var(--vf-blue-500)';
 
 export const Catalog = () => {
   const { toggleAiDrawer, updateUiContext, setStage } = useAppStore();
@@ -305,7 +311,7 @@ export const Catalog = () => {
                     id: v.id,
                     name: v.name,
                     segment: v.segment,
-                    accentColor: VEHICLE_COLORS[v.id],
+                    accentColor: resolveAccent(v.id),
                     minPrice: Math.min(...prices),
                     maxPrice: Math.max(...prices),
                     seatCount: v.variants[0]?.seat_count ?? 5,
