@@ -1,93 +1,84 @@
 /**
- * VinFast AI Copilot - Premium Car Consultant
- * Enhanced version with smart recommendations, quick actions, and context awareness
+ * VinFast AI Copilot — Premium Car Consultant
+ * Refactored: uses Drawer primitive, ChatMessage, ChatInput,
+ * ProfileSummary, RecommendationCard.
+ *
+ * Zero business-logic changes — all flows preserved.
  */
 
-import React, { useState, useRef, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { useEffect, useRef, useState } from 'react';
+import { motion } from 'framer-motion';
 import { useAppStore } from '../store/useAppStore';
 import { sendChatMessage, type Recommendation } from '../api/chatApi';
-import './AICopilot.css';
+import { Drawer } from './ui/Drawer';
+import { Button } from './ui/Button';
+import { Pill } from './ui/Pill';
+import { ChatMessage } from './features/ChatMessage';
+import { ChatInput } from './features/ChatInput';
+import { ProfileSummary } from './features/ProfileSummary';
+import { RecommendationCard } from './features/RecommendationCard';
+import { fadeUp } from '../lib/motion';
 
-interface QuickAction {
-  id: string;
-  label: string;
-  icon: string;
-  prompt: string;
-}
-
-const QUICK_ACTIONS: QuickAction[] = [
-  { id: 'budget', label: 'Ngân sách bao nhiêu?', icon: '💰', prompt: 'Tôi có ngân sách khoảng 700 triệu' },
-  { id: 'family', label: 'Gia đình 4-5 người', icon: '👨‍👩‍👧‍👦', prompt: 'Gia đình tôi 5 người' },
-  { id: 'commute', label: 'Đi làm hàng ngày', icon: '🏢', prompt: 'Tôi cần xe đi làm trong thành phố' },
-  { id: 'weekend', label: 'Cuối tuần về quê', icon: '🏡', prompt: 'Cuối tuần tôi hay về quê cách 200km' },
-  { id: 'compare', label: 'So sánh 2 xe', icon: '⚖️', prompt: 'So sánh VF5 và VF6' },
-  { id: 'feature', label: 'Tìm tính năng', icon: '🔧', prompt: 'Tôi cần xe có camera 360' },
+const QUICK_ACTIONS = [
+  { id: 'budget', icon: '💰', label: 'Ngân sách bao nhiêu?', prompt: 'Tôi có ngân sách khoảng 700 triệu' },
+  { id: 'family', icon: '👨‍👩‍👧‍👦', label: 'Gia đình 4-5 người', prompt: 'Gia đình tôi 5 người' },
+  { id: 'commute', icon: '🏢', label: 'Đi làm hàng ngày', prompt: 'Tôi cần xe đi làm trong thành phố' },
+  { id: 'weekend', icon: '🏡', label: 'Cuối tuần về quê', prompt: 'Cuối tuần tôi hay về quê cách 200km' },
+  { id: 'compare', icon: '⚖️', label: 'So sánh 2 xe', prompt: 'So sánh VF5 và VF6' },
+  { id: 'feature', icon: '🔧', label: 'Tìm tính năng', prompt: 'Tôi cần xe có camera 360' },
 ];
 
-const USAGE_LABELS: Record<string, string> = {
-  city: 'Đô thị',
-  family: 'Gia đình',
-  long_distance: 'Đường dài',
-  mixed: 'Đa dụng',
-  weekend_trip: 'Cuối tuần',
+const VEHICLE_ACCENTS: Record<string, string> = {
+  vf3: '#4A90D9',
+  vf5: '#2ECC71',
+  vf6: '#3498DB',
+  vf7: '#9B59B6',
+  vf8: '#E74C3C',
+  vf9: '#1ABC9C',
+  e34: '#F39C12',
 };
 
-const VEHICLE_COLORS: Record<string, string> = {
-  vehicle_x3: '#4A90D9',
-  vehicle_x5: '#2ECC71',
-  vehicle_x8: '#E74C3C',
-  vehicle_x9: '#9B59B6',
+const formatPrice = (price: number) => {
+  if (price >= 1_000_000_000) return `${(price / 1_000_000_000).toFixed(1)} tỷ`;
+  return `${(price / 1_000_000).toFixed(0)} triệu`;
 };
 
-export const AICopilot: React.FC = () => {
-  const { 
-    isAiDrawerOpen, 
-    toggleAiDrawer, 
-    messages, 
-    addMessage, 
-    customerProfile, 
+export const AICopilot = () => {
+  const {
+    isAiDrawerOpen,
+    toggleAiDrawer,
+    messages,
+    addMessage,
+    customerProfile,
     updateProfile,
     updateUiContext,
     resetAll,
   } = useAppStore();
-  
+
   const [inputText, setInputText] = useState('');
   const [isTyping, setIsTyping] = useState(false);
   const [showQuickActions, setShowQuickActions] = useState(true);
   const [recommendations, setRecommendations] = useState<Recommendation[]>([]);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
-  // Auto-scroll to bottom
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages, isTyping]);
 
-  // Determine context string
   const getContextLabel = () => {
     const { uiContext } = useAppStore.getState();
-    if (uiContext.page === 'detail') return `Chi tiết xe`;
+    if (uiContext.page === 'detail') return 'Chi tiết xe';
     if (uiContext.page === 'catalog') return 'Danh mục xe';
     if (uiContext.page === 'profile') return 'Xác nhận hồ sơ';
     return 'Trang chủ';
   };
 
-  // Format price
-  const formatPrice = (price: number) => {
-    if (price >= 1_000_000_000) {
-      return `${(price / 1_000_000_000).toFixed(1)} tỷ`;
-    }
-    return `${(price / 1_000_000).toFixed(0)} triệu`;
-  };
-
-  // Handle quick action
-  const handleQuickAction = async (action: QuickAction) => {
+  const handleQuickAction = async (action: typeof QUICK_ACTIONS[number]) => {
     setInputText(action.prompt);
     setShowQuickActions(false);
     await handleSend(action.prompt);
   };
 
-  // Handle recommendation click
   const handleRecommendationClick = (rec: Recommendation) => {
     updateUiContext({
       page: 'detail',
@@ -104,7 +95,6 @@ export const AICopilot: React.FC = () => {
     setInputText('');
   };
 
-  // Send message
   const handleSend = async (text?: string) => {
     const userMsgText = text || inputText.trim();
     if (!userMsgText) return;
@@ -112,7 +102,6 @@ export const AICopilot: React.FC = () => {
     setInputText('');
     setShowQuickActions(false);
 
-    // Add User Message
     addMessage({
       id: Date.now().toString(),
       role: 'user',
@@ -123,7 +112,7 @@ export const AICopilot: React.FC = () => {
     setIsTyping(true);
 
     try {
-      const chatHistory = useAppStore.getState().messages.slice(-8).map(m => ({
+      const chatHistory = useAppStore.getState().messages.slice(-8).map((m) => ({
         role: m.role,
         content: m.content,
       }));
@@ -134,24 +123,19 @@ export const AICopilot: React.FC = () => {
         history: chatHistory,
       });
 
-      // Update profile if extracted
       if (response.extracted_profile) {
         updateProfile(response.extracted_profile);
       }
-
-      // Store recommendations for display
       if (response.recommendations && response.recommendations.length > 0) {
         setRecommendations(response.recommendations);
       }
 
-      // Add AI Message
       addMessage({
         id: (Date.now() + 1).toString(),
         role: 'assistant',
         content: response.response,
         timestamp: new Date().toISOString(),
       });
-
     } catch (error) {
       console.error('Chat error:', error);
       addMessage({
@@ -165,221 +149,274 @@ export const AICopilot: React.FC = () => {
     }
   };
 
-  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'Enter' && !e.shiftKey) {
-      e.preventDefault();
-      handleSend();
-    }
-  };
-
-  if (!isAiDrawerOpen) return null;
-
   return (
-    <div className="copilot-backdrop" onClick={(e) => {
-      if (e.target === e.currentTarget) toggleAiDrawer(false);
-    }}>
-      <aside className="copilot-panel">
-        {/* Header */}
-        <header className="copilot-header">
-          <div className="copilot-brand">
-            <div className="copilot-orb">
-              <span className="orb-inner">✦</span>
-            </div>
-            <div className="copilot-title">
-              <h2>VinFast Assistant</h2>
-              <span className="copilot-context">{getContextLabel()}</span>
-            </div>
+    <Drawer
+      isOpen={isAiDrawerOpen}
+      onClose={() => toggleAiDrawer(false)}
+      side="right"
+      width={460}
+      closeOnEsc
+      title={
+        <div className="copilot-brand">
+          <div className="copilot-brand__orb">✦</div>
+          <div>
+            <div className="copilot-brand__name">VinFast Assistant</div>
+            <div className="copilot-brand__ctx">{getContextLabel()}</div>
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <button 
-              className="copilot-close" 
-              title="Làm mới / Bắt đầu cuộc trò chuyện mới"
-              onClick={handleReset}
-              style={{ fontSize: '13px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
-            >
-              🔄
-            </button>
-            <button className="copilot-close" title="Đóng" onClick={() => toggleAiDrawer(false)}>
-              <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-                <path d="M12 4L4 12M4 4L12 12" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
-              </svg>
-            </button>
-          </div>
-        </header>
+        </div>
+      }
+    >
+      <div className="copilot">
+        <ProfileSummary profile={customerProfile} formatPrice={formatPrice} />
 
-        {/* Profile Summary (if any) */}
-        {(customerProfile.budgetMaxVND || customerProfile.passengerCount || customerProfile.usageModes.length > 0) && (
-          <div className="profile-summary">
-            <div className="profile-chips">
-              {customerProfile.budgetMaxVND && (
-                <span className="chip budget">
-                  <span className="chip-icon">💰</span>
-                  {formatPrice(customerProfile.budgetMaxVND)}
-                </span>
-              )}
-              {customerProfile.passengerCount && (
-                <span className="chip seats">
-                  <span className="chip-icon">👥</span>
-                  {customerProfile.passengerCount} chỗ
-                </span>
-              )}
-              {customerProfile.usageModes.map(usage => (
-                <span key={usage} className="chip usage">
-                  {USAGE_LABELS[usage] || usage}
-                </span>
-              ))}
-            </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-              <Link to="/profile" className="profile-edit-link" onClick={() => toggleAiDrawer(false)}>
-                Chỉnh sửa hồ sơ
-              </Link>
-              <button 
-                onClick={handleReset}
-                style={{ 
-                  background: 'none', 
-                  border: 'none', 
-                  color: '#94a3b8', 
-                  fontSize: '11px', 
-                  cursor: 'pointer',
-                  padding: '2px 4px',
-                  textDecoration: 'underline'
-                }}
-              >
-                Xóa hồ sơ
-              </button>
-            </div>
-          </div>
-        )}
-
-        {/* Messages */}
-        <div className="copilot-messages">
-          {/* Welcome */}
+        <div className="copilot__messages">
           {messages.length === 0 && (
-            <div className="welcome-state">
-              <div className="welcome-avatar">
+            <motion.div
+              className="copilot__welcome"
+              variants={fadeUp}
+              initial="hidden"
+              animate="show"
+            >
+              <div className="copilot__welcome-avatar">
                 <span>✦</span>
               </div>
               <h3>Xin chào! Tôi là VinFast Assistant</h3>
-              <p>Tôi sẽ giúp bạn tìm chiếc xe phù hợp nhất với nhu cầu của gia đình bạn.</p>
-              
-              {/* Quick Actions */}
+              <p>
+                Tôi sẽ giúp bạn tìm chiếc xe phù hợp nhất với nhu cầu của gia
+                đình bạn.
+              </p>
+
               {showQuickActions && (
-                <div className="quick-actions">
-                  <p className="quick-label">Bạn cần tìm xe như thế nào?</p>
-                  <div className="quick-grid">
-                    {QUICK_ACTIONS.map(action => (
-                      <button 
-                        key={action.id} 
-                        className="quick-btn"
-                        onClick={() => handleQuickAction(action)}
+                <div className="copilot__quick">
+                  <p className="copilot__quick-label">Bạn cần tìm xe như thế nào?</p>
+                  <div className="copilot__quick-grid">
+                    {QUICK_ACTIONS.map((a) => (
+                      <motion.button
+                        key={a.id}
+                        className="copilot__quick-btn"
+                        onClick={() => handleQuickAction(a)}
+                        whileHover={{ y: -2 }}
+                        whileTap={{ scale: 0.97 }}
                       >
-                        <span className="quick-icon">{action.icon}</span>
-                        <span className="quick-text">{action.label}</span>
-                      </button>
+                        <span className="copilot__quick-icon">{a.icon}</span>
+                        <span className="copilot__quick-text">{a.label}</span>
+                      </motion.button>
                     ))}
                   </div>
                 </div>
               )}
-            </div>
+            </motion.div>
           )}
 
-          {/* Chat History */}
-          {messages.map((msg) => (
-            <div key={msg.id} className={`message ${msg.role === 'assistant' ? 'ai' : 'user'}`}>
-              {msg.role === 'assistant' && (
-                <div className="message-avatar">
-                  <span>✦</span>
-                </div>
-              )}
-              <div className="message-content">
-                <div className="message-text">{msg.content}</div>
-              </div>
-            </div>
+          {messages.map((m) => (
+            <ChatMessage key={m.id} role={m.role} content={m.content} />
           ))}
 
-          {/* Typing Indicator */}
-          {isTyping && (
-            <div className="message ai typing">
-              <div className="message-avatar">
-                <span>✦</span>
-              </div>
-              <div className="message-content">
-                <div className="typing-dots">
-                  <span></span><span></span><span></span>
-                </div>
-              </div>
-            </div>
-          )}
+          {isTyping && <ChatMessage role="assistant" content="" isTyping />}
 
-          {/* Recommendations Display */}
           {recommendations.length > 0 && !isTyping && (
-            <div className="recommendations-display">
-              <h4>Gợi ý cho bạn</h4>
-              <div className="rec-cards">
+            <motion.div
+              className="copilot__recs"
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.36 }}
+            >
+              <header className="copilot__recs-head">
+                <h4>Gợi ý cho bạn</h4>
+                <Pill variant="blue" size="sm" icon={<span>✦</span>}>
+                  {recommendations.length} xe phù hợp
+                </Pill>
+              </header>
+              <div className="copilot__recs-list">
                 {recommendations.slice(0, 3).map((rec, idx) => (
-                  <div 
-                    key={idx} 
-                    className="rec-card"
-                    onClick={() => handleRecommendationClick(rec)}
-                  >
-                    <div className="rec-header">
-                      <div 
-                        className="rec-badge"
-                        style={{ background: VEHICLE_COLORS[rec.vehicle_id] || '#146cff' }}
-                      >
-                        {idx + 1}
-                      </div>
-                      <div className="rec-info">
-                        <span className="rec-name">{rec.vehicle_id.replace('vehicle_', 'VF').toUpperCase()}</span>
-                        <span className="rec-price">{formatPrice(rec.price_vnd)}</span>
-                      </div>
-                    </div>
-                    <div className="rec-specs">
-                      <span>👥 {rec.seat_count} chỗ</span>
-                      {rec.range_km && <span>⚡ {rec.range_km} km</span>}
-                    </div>
-                    {rec.match_reasons && rec.match_reasons.length > 0 && (
-                      <div className="rec-reasons">
-                        {rec.match_reasons.slice(0, 2).map((reason, i) => (
-                          <span key={i} className="reason-tag">✓ {reason}</span>
-                        ))}
-                      </div>
-                    )}
-                    {rec.trade_offs && rec.trade_offs.length > 0 && (
-                      <div className="rec-tradeoffs">
-                        {rec.trade_offs[0]}
-                      </div>
-                    )}
-                    <button className="rec-cta">Xem chi tiết →</button>
+                  <div key={idx} style={{ '--rec-accent': VEHICLE_ACCENTS[rec.vehicle_id] || 'var(--vf-blue-500)' } as React.CSSProperties}>
+                    <RecommendationCard
+                      rec={{
+                        ...rec,
+                        range_km: rec.range_km ?? undefined,
+                      }}
+                      index={idx}
+                      onClick={() => handleRecommendationClick(rec)}
+                      formatPrice={formatPrice}
+                    />
                   </div>
                 ))}
               </div>
-            </div>
+            </motion.div>
           )}
 
           <div ref={messagesEndRef} />
         </div>
 
-        {/* Compose */}
-        <div className="copilot-compose">
-          <input 
-            type="text"
-            placeholder="Hỏi về xe VinFast..."
+        <footer className="copilot__compose">
+          <ChatInput
             value={inputText}
-            onChange={(e) => setInputText(e.target.value)}
-            onKeyDown={handleKeyDown}
+            onChange={setInputText}
+            onSend={() => handleSend()}
           />
-          <button 
-            className="send-btn" 
-            onClick={() => handleSend()}
-            disabled={!inputText.trim()}
-          >
-            <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
-              <path d="M18 2L9 11M18 2L12 18L9 11M18 2L2 8L9 11" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-            </svg>
-          </button>
-        </div>
-      </aside>
-    </div>
+          <div className="copilot__compose-actions">
+            <Button variant="ghost" size="sm" onClick={handleReset}>
+              🔄 Cuộc trò chuyện mới
+            </Button>
+          </div>
+        </footer>
+      </div>
+
+      {/* All the original CSS for copilot UI */}
+      <style>{`
+        .copilot {
+          display: flex;
+          flex-direction: column;
+          height: 100%;
+        }
+        .copilot-brand {
+          display: flex;
+          align-items: center;
+          gap: 12px;
+        }
+        .copilot-brand__orb {
+          width: 36px;
+          height: 36px;
+          border-radius: 10px;
+          background: linear-gradient(135deg, var(--vf-blue-500) 0%, var(--vf-blue-700) 100%);
+          color: #fff;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          font-size: 16px;
+          box-shadow: 0 6px 20px rgba(20, 108, 255, 0.35);
+        }
+        .copilot-brand__name {
+          font-size: var(--vf-text-md);
+          font-weight: var(--vf-weight-bold);
+          letter-spacing: var(--vf-tracking-tight);
+          color: var(--vf-ink);
+        }
+        .copilot-brand__ctx {
+          font-size: var(--vf-text-xs);
+          color: var(--vf-muted);
+          margin-top: 2px;
+        }
+        .copilot__messages {
+          flex: 1;
+          overflow-y: auto;
+          padding: var(--vf-space-4);
+          display: flex;
+          flex-direction: column;
+          gap: var(--vf-space-3);
+        }
+        .copilot__welcome {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          text-align: center;
+          padding: var(--vf-space-6) var(--vf-space-3);
+        }
+        .copilot__welcome-avatar {
+          width: 56px;
+          height: 56px;
+          border-radius: 50%;
+          background: linear-gradient(135deg, var(--vf-blue-500) 0%, var(--vf-blue-700) 100%);
+          color: #fff;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          font-size: 24px;
+          box-shadow: 0 12px 32px rgba(20, 108, 255, 0.4);
+          margin-bottom: var(--vf-space-3);
+        }
+        .copilot__welcome h3 {
+          margin: 0 0 8px;
+          font-size: var(--vf-text-lg);
+          font-weight: var(--vf-weight-bold);
+        }
+        .copilot__welcome p {
+          margin: 0;
+          color: var(--vf-muted);
+          font-size: var(--vf-text-sm);
+          line-height: var(--vf-leading-relaxed);
+          max-width: 320px;
+        }
+        .copilot__quick {
+          margin-top: var(--vf-space-5);
+          width: 100%;
+        }
+        .copilot__quick-label {
+          font-size: var(--vf-text-xs);
+          font-weight: var(--vf-weight-semibold);
+          color: var(--vf-muted);
+          text-transform: uppercase;
+          letter-spacing: var(--vf-tracking-widest);
+          margin: 0 0 var(--vf-space-3);
+        }
+        .copilot__quick-grid {
+          display: grid;
+          grid-template-columns: repeat(2, 1fr);
+          gap: 10px;
+        }
+        .copilot__quick-btn {
+          display: flex;
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 6px;
+          padding: 14px;
+          background: var(--vf-surface);
+          border: 1px solid var(--vf-line);
+          border-radius: var(--vf-radius-md);
+          text-align: left;
+          cursor: pointer;
+          transition: all var(--vf-dur-fast);
+        }
+        .copilot__quick-btn:hover {
+          border-color: var(--vf-blue-500);
+          background: var(--vf-blue-50);
+        }
+        .copilot__quick-icon {
+          font-size: 20px;
+        }
+        .copilot__quick-text {
+          font-size: var(--vf-text-sm);
+          font-weight: var(--vf-weight-semibold);
+          color: var(--vf-ink);
+          line-height: var(--vf-leading-snug);
+        }
+        .copilot__recs {
+          display: flex;
+          flex-direction: column;
+          gap: var(--vf-space-3);
+          margin-top: var(--vf-space-3);
+        }
+        .copilot__recs-head {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+        }
+        .copilot__recs-head h4 {
+          margin: 0;
+          font-size: var(--vf-text-sm);
+          font-weight: var(--vf-weight-bold);
+          text-transform: uppercase;
+          letter-spacing: var(--vf-tracking-widest);
+          color: var(--vf-muted);
+        }
+        .copilot__recs-list {
+          display: flex;
+          flex-direction: column;
+          gap: 10px;
+        }
+        .copilot__compose {
+          padding: var(--vf-space-3) var(--vf-space-4) var(--vf-space-4);
+          border-top: 1px solid var(--vf-line-soft);
+          background: var(--vf-surface);
+          display: flex;
+          flex-direction: column;
+          gap: var(--vf-space-2);
+        }
+        .copilot__compose-actions {
+          display: flex;
+          justify-content: center;
+        }
+      `}</style>
+    </Drawer>
   );
 };

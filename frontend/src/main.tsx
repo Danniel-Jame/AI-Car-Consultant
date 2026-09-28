@@ -1,7 +1,9 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import './index.css'
 import App from './App.tsx'
+
+// Global styles (design tokens + base) are imported inside App.tsx
+// so they're co-located with the entry component.
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

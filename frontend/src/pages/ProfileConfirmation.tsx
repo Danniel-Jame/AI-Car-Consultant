@@ -1,13 +1,19 @@
 /**
- * Profile Confirmation Page - Premium UI
- * Xác nhận và quản lý hồ sơ nhu cầu khách hàng
+ * ProfileConfirmation — Premium profile confirmation
+ * Refactored: uses PageHead, Card, Button, Pill, EmptyState, Modal.
+ * Zero business-logic changes.
  */
 
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import { useAppStore } from '../store/useAppStore';
 import { HandoffModal } from '../components/HandoffModal';
-import './ProfileConfirmation.css';
+import { PageHead } from '../components/layout/PageHead';
+import { Button } from '../components/ui/Button';
+import { Pill } from '../components/ui/Pill';
+import { Card } from '../components/ui/Card';
+import { fadeUp, staggerParent } from '../lib/motion';
 
 const USAGE_LABELS: Record<string, string> = {
   city: 'Đô thị',
@@ -17,233 +23,361 @@ const USAGE_LABELS: Record<string, string> = {
   weekend_trip: 'Cuối tuần',
 };
 
-export const ProfileConfirmation: React.FC = () => {
+const FIELDS_META: Array<{
+  key: keyof ReturnType<typeof useAppStore.getState>['customerProfile'];
+  label: string;
+  icon: string;
+  getValue: (cp: any) => string;
+  isSet: (cp: any) => boolean;
+}> = [
+  {
+    key: 'budgetMaxVND',
+    label: 'Ngân sách',
+    icon: '💰',
+    getValue: (cp) => (cp.budgetMaxVND ? `Tối đa ${(cp.budgetMaxVND / 1_000_000).toLocaleString('vi-VN')} triệu` : 'Chưa xác định'),
+    isSet: (cp) => !!cp.budgetMaxVND,
+  },
+  {
+    key: 'passengerCount',
+    label: 'Hành khách',
+    icon: '👥',
+    getValue: (cp) => (cp.passengerCount ? `${cp.passengerCount} người` : 'Chưa xác định'),
+    isSet: (cp) => !!cp.passengerCount,
+  },
+  {
+    key: 'usageModes',
+    label: 'Mục đích sử dụng',
+    icon: '🚗',
+    getValue: (cp) =>
+      cp.usageModes.length > 0
+        ? cp.usageModes.map((u: string) => USAGE_LABELS[u] || u).join(', ')
+        : 'Chưa xác định',
+    isSet: (cp: any) => cp.usageModes.length > 0,
+  },
+  {
+    key: 'dailyDistanceKm',
+    label: 'Quãng đường/ngày',
+    icon: '📏',
+    getValue: (cp) => (cp.dailyDistanceKm ? `Khoảng ${cp.dailyDistanceKm} km` : 'Chưa xác định'),
+    isSet: (cp: any) => !!cp.dailyDistanceKm,
+  },
+];
+
+export const ProfileConfirmation = () => {
   const { customerProfile, toggleAiDrawer } = useAppStore();
   const [showHandoff, setShowHandoff] = useState(false);
 
-  const formatCurrency = (val: number | null) => {
-    if (!val) return null;
-    return `Tối đa ${(val / 1_000_000).toLocaleString('vi-VN')} triệu`;
-  };
+  const fields = FIELDS_META.map((m) => ({
+    ...m,
+    value: m.getValue(customerProfile),
+    isSet: m.isSet(customerProfile),
+  }));
 
-  const fields = [
-    {
-      key: 'budgetMaxVND',
-      label: 'Ngân sách',
-      value: customerProfile.budgetMaxVND 
-        ? formatCurrency(customerProfile.budgetMaxVND)
-        : 'Chưa xác định',
-      icon: '💰',
-      status: customerProfile.budgetMaxVND ? 'Confirmed' : 'Missing',
-      editable: true,
-    },
-    {
-      key: 'passengerCount',
-      label: 'Hành khách',
-      value: customerProfile.passengerCount 
-        ? `${customerProfile.passengerCount} người`
-        : 'Chưa xác định',
-      icon: '👥',
-      status: customerProfile.passengerCount ? 'Confirmed' : 'Missing',
-      editable: true,
-    },
-    {
-      key: 'usageModes',
-      label: 'Mục đích sử dụng',
-      value: customerProfile.usageModes.length > 0 
-        ? customerProfile.usageModes.map(u => USAGE_LABELS[u] || u).join(', ')
-        : 'Chưa xác định',
-      icon: '🚗',
-      status: customerProfile.usageModes.length > 0 ? 'Confirmed' : 'Missing',
-      editable: true,
-    },
-    {
-      key: 'dailyDistanceKm',
-      label: 'Quãng đường/ngày',
-      value: customerProfile.dailyDistanceKm 
-        ? `Khoảng ${customerProfile.dailyDistanceKm} km`
-        : 'Chưa xác định',
-      icon: '📏',
-      status: customerProfile.dailyDistanceKm ? 'Confirmed' : 'Missing',
-      editable: true,
-    },
-  ];
-
-  const confirmedCount = fields.filter(f => f.status === 'Confirmed').length;
-  const readiness = Math.round((confirmedCount / fields.length) * 100);
-
-  const getReadinessMessage = () => {
-    if (readiness === 100) {
-      return "Hồ sơ của bạn đã đầy đủ! Chúng tôi có thể tìm xe chính xác nhất.";
-    }
-    if (readiness >= 50) {
-      return "Hồ sơ đã tốt. Bạn có thể tiếp tục hoặc bổ sung thêm thông tin.";
-    }
-    return "Một số trường chưa xác định. AI sẽ hỏi thêm khi tư vấn.";
-  };
+  const confirmed = fields.filter((f) => f.isSet).length;
+  const readiness = Math.round((confirmed / fields.length) * 100);
 
   const getReadinessColor = () => {
-    if (readiness === 100) return '#16864b';
-    if (readiness >= 50) return '#f59e0b';
-    return '#657184';
+    if (readiness === 100) return 'var(--vf-green-500)';
+    if (readiness >= 50) return 'var(--vf-amber-500)';
+    return 'var(--vf-muted)';
+  };
+
+  const getReadinessMessage = () => {
+    if (readiness === 100)
+      return 'Hồ sơ của bạn đã đầy đủ! Chúng tôi có thể tìm xe chính xác nhất.';
+    if (readiness >= 50)
+      return 'Hồ sơ đã tốt. Bạn có thể tiếp tục hoặc bổ sung thêm thông tin.';
+    return 'Một số trường chưa xác định. AI sẽ hỏi thêm khi tư vấn.';
   };
 
   return (
     <div className="profile-page">
-      {/* Header */}
-      <header className="profile-header">
-        <div className="breadcrumbs">
-          <Link to="/">Trang chủ</Link> › <span>Tư vấn của tôi</span>
-        </div>
-        <h1>Xác nhận nhu cầu</h1>
-        <p>Xem lại thông tin để chúng tôi tìm xe phù hợp nhất cho bạn</p>
-      </header>
+      {/* Breadcrumbs */}
+      <nav className="profile-page__crumbs">
+        <Link to="/">Trang chủ</Link>
+        <span>/</span>
+        <span className="profile-page__crumbs-current">Tư vấn của tôi</span>
+      </nav>
 
-      <div className="profile-layout">
-        {/* Main Content */}
-        <div className="profile-main">
-          {/* Profile Card */}
-          <div className="profile-card">
-            <div className="card-header">
-              <h2>Hồ sơ của bạn</h2>
-              <span 
-                className="readiness-badge"
-                style={{ color: getReadinessColor() }}
-              >
-                {readiness}% hoàn thiện
-              </span>
-            </div>
+      <PageHead
+        eyebrow={`Sẵn sàng ${readiness}%`}
+        title="Xác nhận nhu cầu"
+        subtitle="Xem lại thông tin để chúng tôi tìm xe phù hợp nhất cho bạn"
+      />
 
-            <div className="readiness-bar">
-              <div 
-                className="readiness-fill"
-                style={{ 
-                  width: `${readiness}%`,
-                  background: getReadinessColor(),
-                }}
-              ></div>
-            </div>
+      <div className="profile-page__layout">
+        <motion.div
+          className="profile-page__main"
+          variants={staggerParent(0.08, 0.05)}
+          initial="hidden"
+          animate="show"
+        >
+          {/* Profile card */}
+          <motion.div variants={fadeUp}>
+            <Card variant="elevated" padding="lg" className="profile-page__card">
+              <div className="profile-page__card-head">
+                <h2>Hồ sơ của bạn</h2>
+                <span className="profile-page__readiness" style={{ color: getReadinessColor() }}>
+                  {readiness}% hoàn thiện
+                </span>
+              </div>
 
-            <div className="fields-list">
-              {fields.map((field) => (
-                <div key={field.key} className="field-row">
-                  <div className="field-icon">{field.icon}</div>
-                  <div className="field-content">
-                    <span className="field-label">{field.label}</span>
-                    <span className="field-value">{field.value}</span>
-                  </div>
-                  <span className={`status-pill ${field.status.toLowerCase()}`}>
-                    {field.status === 'Confirmed' ? '✓ Đã xác nhận' : 'Cần bổ sung'}
-                  </span>
-                  {field.editable && (
-                    <button 
-                      className="edit-btn"
+              <div className="profile-page__readiness-bar">
+                <motion.div
+                  className="profile-page__readiness-fill"
+                  initial={{ width: 0 }}
+                  animate={{ width: `${readiness}%` }}
+                  transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
+                  style={{ background: getReadinessColor() }}
+                />
+              </div>
+
+              <div className="profile-page__fields">
+                {fields.map((field) => (
+                  <div
+                    key={field.key}
+                    className={`profile-page__field ${field.isSet ? 'is-set' : ''}`}
+                  >
+                    <span className="profile-page__field-icon">{field.icon}</span>
+                    <div className="profile-page__field-body">
+                      <span className="profile-page__field-label">{field.label}</span>
+                      <span className="profile-page__field-value">{field.value}</span>
+                    </div>
+                    <Pill variant={field.isSet ? 'green' : 'amber'} size="sm">
+                      {field.isSet ? '✓ Đã xác nhận' : 'Cần bổ sung'}
+                    </Pill>
+                    <Button
+                      variant="ghost"
+                      size="sm"
                       onClick={() => toggleAiDrawer(true)}
                     >
                       Sửa
-                    </button>
-                  )}
-                </div>
-              ))}
-            </div>
+                    </Button>
+                  </div>
+                ))}
+              </div>
 
-            <p className="profile-note">
-              💡 Thay đổi thông tin sẽ cập nhật kết quả gợi ý ngay lập tức.
-            </p>
-          </div>
+              <p className="profile-page__note">
+                💡 Thay đổi thông tin sẽ cập nhật kết quả gợi ý ngay lập tức.
+              </p>
+            </Card>
+          </motion.div>
 
           {/* Actions */}
-          <div className="profile-actions">
-            <button 
-              className="btn primary btn-lg"
+          <motion.div className="profile-page__actions" variants={fadeUp}>
+            <Button
+              variant="primary"
+              size="lg"
               onClick={() => setShowHandoff(true)}
+              leadingIcon={<span>📞</span>}
             >
-              <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
-                <path d="M16 8V5a4 4 0 10-8 0v1M8 14v-1a4 4 0 118 0v4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
-                <circle cx="12" cy="9" r="2" fill="currentColor"/>
-              </svg>
               Kết nối với Tư vấn viên
-            </button>
-            <button 
-              className="btn blue btn-lg"
+            </Button>
+            <Button
+              variant="ai"
+              size="lg"
               onClick={() => toggleAiDrawer(true)}
+              leadingIcon={<span>✦</span>}
             >
-              <span className="ai-icon">✦</span>
               Tiếp tục tư vấn với AI
-            </button>
-            <Link to="/catalog" className="btn outline btn-lg">
-              Xem danh mục xe
+            </Button>
+            <Link to="/catalog" style={{ width: '100%' }}>
+              <Button variant="secondary" size="lg" fullWidth>
+                Xem danh mục xe
+              </Button>
             </Link>
-          </div>
-        </div>
+          </motion.div>
+        </motion.div>
 
         {/* Sidebar */}
-        <aside className="profile-sidebar">
-          {/* Readiness Card */}
-          <div className="sidebar-card readiness-card">
+        <aside className="profile-page__sidebar">
+          <Card variant="elevated" padding="lg" className="profile-page__ready-card">
             <h3>Sẵn sàng {readiness}%</h3>
-            <p className="readiness-message">{getReadinessMessage()}</p>
-            <div className="readiness-visual">
-              <div className="readiness-circle">
-                <span className="percentage">{readiness}</span>
-                <span className="percent-sign">%</span>
-              </div>
+            <p>{getReadinessMessage()}</p>
+            <div className="profile-page__ready-ring">
+              <svg viewBox="0 0 120 120" width="120" height="120">
+                <circle cx="60" cy="60" r="52" stroke="var(--vf-line)" strokeWidth="8" fill="none" />
+                <motion.circle
+                  cx="60"
+                  cy="60"
+                  r="52"
+                  stroke={getReadinessColor()}
+                  strokeWidth="8"
+                  fill="none"
+                  strokeLinecap="round"
+                  strokeDasharray={2 * Math.PI * 52}
+                  initial={{ strokeDashoffset: 2 * Math.PI * 52 }}
+                  animate={{ strokeDashoffset: 2 * Math.PI * 52 * (1 - readiness / 100) }}
+                  transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }}
+                  transform="rotate(-90 60 60)"
+                />
+                <text
+                  x="60"
+                  y="68"
+                  textAnchor="middle"
+                  fontSize="32"
+                  fontWeight="800"
+                  fill="var(--vf-ink)"
+                >
+                  {readiness}
+                </text>
+              </svg>
+              <span>%</span>
             </div>
-          </div>
+          </Card>
 
-          {/* Tips Card */}
-          <div className="sidebar-card tips-card">
+          <Card variant="outlined" padding="lg" className="profile-page__tips">
             <h3>Mẹo để hồ sơ tốt hơn</h3>
-            <ul className="tips-list">
-              <li>
-                <span className="tip-icon">💰</span>
-                <span>Xác định ngân sách rõ ràng giúp lọc xe nhanh hơn</span>
-              </li>
-              <li>
-                <span className="tip-icon">👨‍👩‍👧</span>
-                <span>Đi cùng gia đình? Cho biết số người thường xuyên</span>
-              </li>
-              <li>
-                <span className="tip-icon">🛣️</span>
-                <span>Quãng đường di chuyển giúp tính toán chi phí</span>
-              </li>
-              <li>
-                <span className="tip-icon">⚡</span>
-                <span>Sạc tại nhà hay trạm sạc công cộng?</span>
-              </li>
+            <ul>
+              <li><span>💰</span> Xác định ngân sách rõ ràng giúp lọc xe nhanh hơn</li>
+              <li><span>👨‍👩‍👧</span> Đi cùng gia đình? Cho biết số người thường xuyên</li>
+              <li><span>🛣️</span> Quãng đường di chuyển giúp tính toán chi phí</li>
+              <li><span>⚡</span> Sạc tại nhà hay trạm sạc công cộng?</li>
             </ul>
-          </div>
+          </Card>
 
-          {/* Info Card */}
-          <div className="sidebar-card info-card">
-            <div className="info-item">
-              <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
-                <path d="M9 12l2 2 4-4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-                <circle cx="10" cy="10" r="8" stroke="currentColor" strokeWidth="1.5"/>
-              </svg>
-              <span>Thông tin được bảo mật</span>
-            </div>
-            <div className="info-item">
-              <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
-                <path d="M12 8V5M12 11v.01M10 3l-7 7 7 7" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-              </svg>
-              <span>Phản hồi trong 24 giờ</span>
-            </div>
-          </div>
+          <Card variant="outlined" padding="md" className="profile-page__trust">
+            <div><span>🔒</span> Thông tin được bảo mật</div>
+            <div><span>🕐</span> Phản hồi trong 24 giờ</div>
+          </Card>
         </aside>
       </div>
 
-      {/* Handoff Modal */}
-      <HandoffModal 
+      <HandoffModal
         isOpen={showHandoff}
         onClose={() => setShowHandoff(false)}
         onSuccess={() => setShowHandoff(false)}
       />
 
-      {/* Back Link */}
-      <div className="back-link">
-        <Link to="/" className="btn-link">← Về trang chủ</Link>
+      <div className="profile-page__back">
+        <Link to="/">← Về trang chủ</Link>
       </div>
+
+      <style>{`
+        .profile-page { display: flex; flex-direction: column; gap: var(--vf-space-6); }
+        .profile-page__crumbs {
+          display: flex; gap: 8px; align-items: center;
+          font-size: var(--vf-text-sm); color: var(--vf-muted);
+        }
+        .profile-page__crumbs a {
+          color: var(--vf-blue-600); font-weight: var(--vf-weight-semibold);
+        }
+        .profile-page__crumbs a:hover { text-decoration: underline; }
+        .profile-page__crumbs-current {
+          color: var(--vf-ink); font-weight: var(--vf-weight-semibold);
+        }
+        .profile-page__layout {
+          display: grid;
+          grid-template-columns: 1fr 360px;
+          gap: var(--vf-space-6);
+          align-items: flex-start;
+        }
+        @media (max-width: 1024px) {
+          .profile-page__layout { grid-template-columns: 1fr; }
+        }
+        .profile-page__main { display: flex; flex-direction: column; gap: var(--vf-space-5); }
+        .profile-page__card { display: flex; flex-direction: column; gap: var(--vf-space-5); }
+        .profile-page__card-head {
+          display: flex; align-items: center; justify-content: space-between; gap: var(--vf-space-3);
+        }
+        .profile-page__card-head h2 {
+          margin: 0; font-size: var(--vf-text-lg); font-weight: var(--vf-weight-bold);
+        }
+        .profile-page__readiness {
+          font-size: var(--vf-text-sm); font-weight: var(--vf-weight-bold);
+        }
+        .profile-page__readiness-bar {
+          height: 8px; background: var(--vf-line-soft); border-radius: 4px; overflow: hidden;
+        }
+        .profile-page__readiness-fill {
+          height: 100%; border-radius: 4px;
+        }
+        .profile-page__fields {
+          display: flex; flex-direction: column; gap: 10px;
+        }
+        .profile-page__field {
+          display: flex; align-items: center; gap: var(--vf-space-3);
+          padding: var(--vf-space-3) var(--vf-space-4);
+          background: var(--vf-surface);
+          border: 1px solid var(--vf-line);
+          border-radius: var(--vf-radius-md);
+          transition: border-color var(--vf-dur-fast), background var(--vf-dur-fast);
+        }
+        .profile-page__field.is-set {
+          background: linear-gradient(180deg, var(--vf-surface) 0%, var(--vf-green-50) 100%);
+          border-color: rgba(22, 134, 75, 0.2);
+        }
+        .profile-page__field-icon { font-size: 22px; flex-shrink: 0; }
+        .profile-page__field-body {
+          flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0;
+        }
+        .profile-page__field-label {
+          font-size: var(--vf-text-xs); color: var(--vf-muted);
+          text-transform: uppercase; letter-spacing: var(--vf-tracking-wide);
+          font-weight: var(--vf-weight-semibold);
+        }
+        .profile-page__field-value {
+          font-size: var(--vf-text-base); color: var(--vf-ink);
+          font-weight: var(--vf-weight-semibold);
+        }
+        .profile-page__note {
+          margin: 0; font-size: var(--vf-text-sm); color: var(--vf-muted);
+          font-style: italic;
+        }
+        .profile-page__actions {
+          display: grid; grid-template-columns: 1fr 1fr 1fr; gap: var(--vf-space-3);
+        }
+        @media (max-width: 720px) {
+          .profile-page__actions { grid-template-columns: 1fr; }
+        }
+        .profile-page__sidebar {
+          display: flex; flex-direction: column; gap: var(--vf-space-4);
+        }
+        .profile-page__ready-card { text-align: center; }
+        .profile-page__ready-card h3 {
+          margin: 0 0 var(--vf-space-2);
+          font-size: var(--vf-text-lg); font-weight: var(--vf-weight-bold);
+        }
+        .profile-page__ready-card p {
+          margin: 0; color: var(--vf-muted); font-size: var(--vf-text-sm);
+          line-height: var(--vf-leading-relaxed);
+        }
+        .profile-page__ready-ring {
+          position: relative; display: inline-flex; align-items: flex-start;
+          margin-top: var(--vf-space-4);
+        }
+        .profile-page__ready-ring span {
+          font-size: var(--vf-text-lg); color: var(--vf-muted); margin-top: 22px;
+        }
+        .profile-page__tips h3 {
+          margin: 0 0 var(--vf-space-3);
+          font-size: var(--vf-text-md); font-weight: var(--vf-weight-bold);
+        }
+        .profile-page__tips ul {
+          display: flex; flex-direction: column; gap: var(--vf-space-3);
+        }
+        .profile-page__tips li {
+          display: flex; gap: var(--vf-space-3); align-items: flex-start;
+          font-size: var(--vf-text-sm); color: var(--vf-muted); line-height: var(--vf-leading-relaxed);
+        }
+        .profile-page__tips li span {
+          font-size: 18px; flex-shrink: 0;
+        }
+        .profile-page__trust {
+          display: flex; flex-direction: column; gap: var(--vf-space-2);
+        }
+        .profile-page__trust div {
+          display: flex; gap: 8px; align-items: center;
+          font-size: var(--vf-text-sm); color: var(--vf-muted);
+        }
+        .profile-page__trust span { font-size: 16px; }
+        .profile-page__back { text-align: center; padding-top: var(--vf-space-4); }
+        .profile-page__back a {
+          color: var(--vf-blue-600); font-weight: var(--vf-weight-semibold);
+          font-size: var(--vf-text-sm);
+        }
+        .profile-page__back a:hover { text-decoration: underline; }
+      `}</style>
     </div>
   );
 };

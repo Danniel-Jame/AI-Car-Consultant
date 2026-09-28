@@ -18,6 +18,52 @@ export interface RecommendationCandidate {
   trade_offs: string[];
 }
 
+// === Raw BE shapes (defensive) ===============================================
+
+interface RawRecommendationCandidate {
+  vehicle_id?: string;
+  variant_id?: string;
+  vehicleId?: string;
+  variantId?: string;
+  score?: number;
+  price_vnd?: number | string;
+  priceVnd?: number;
+  seat_count?: number;
+  range_km?: number | null;
+  battery_kwh?: number | string | null;
+  features?: Array<{ code?: string; name?: string } | string> | null;
+  match_reasons?: string[];
+  trade_offs?: string[];
+}
+
+const coerceNumber = (v: unknown): number | null => {
+  if (v === null || v === undefined) return null;
+  const n = typeof v === 'string' ? Number(v) : (v as number);
+  return Number.isFinite(n) ? n : null;
+};
+
+const coerceFeatures = (
+  raw: Array<{ code?: string; name?: string } | string> | null | undefined,
+): string[] => {
+  if (!raw) return [];
+  return raw.map((f) =>
+    typeof f === 'string' ? f : (f.name ?? f.code ?? ''),
+  ).filter(Boolean);
+};
+
+const adaptRecCandidate = (raw: RawRecommendationCandidate): RecommendationCandidate => ({
+  vehicle_id: raw.vehicle_id ?? raw.vehicleId ?? '',
+  variant_id: raw.variant_id ?? raw.variantId ?? '',
+  score: raw.score ?? 0,
+  price_vnd: coerceNumber(raw.price_vnd) ?? coerceNumber(raw.priceVnd) ?? 0,
+  seat_count: raw.seat_count ?? 5,
+  range_km: coerceNumber(raw.range_km),
+  battery_kwh: coerceNumber(raw.battery_kwh),
+  features: coerceFeatures(raw.features),
+  match_reasons: raw.match_reasons ?? [],
+  trade_offs: raw.trade_offs ?? [],
+});
+
 export interface RecommendationConflict {
   constraint: string;
   message: string;
@@ -52,7 +98,12 @@ export async function fetchRecommendations(profile: CustomerProfile): Promise<Re
     throw new Error(`Failed to fetch recommendations: ${response.status}`);
   }
 
-  return response.json();
+  const data = await response.json();
+  const raw = Array.isArray(data?.candidates) ? data.candidates : (Array.isArray(data) ? data : []);
+  return {
+    candidates: raw.map((c: RawRecommendationCandidate) => adaptRecCandidate(c)),
+    conflicts: data?.conflicts ?? [],
+  };
 }
 
 /**

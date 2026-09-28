@@ -1,0 +1,31 @@
+.vf-chat-input {
+  display: flex;
+  align-items: center;
+  gap: var(--vf-space-3);
+  padding: 8px 8px 8px 16px;
+  background: var(--vf-surface);
+  border: 1px solid var(--vf-line);
+  border-radius: var(--vf-radius-full);
+  transition: border-color var(--vf-dur-fast), box-shadow var(--vf-dur-fast);
+}
+
+.vf-chat-input.is-focused {
+  border-color: var(--vf-blue-500);
+  box-shadow: 0 0 0 4px rgba(20, 108, 255, 0.12);
+}
+
+.vf-chat-input input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  font-size: var(--vf-text-base);
+  color: var(--vf-ink);
+  height: 40px;
+  letter-spacing: var(--vf-tracking-tight);
+}
+
+.vf-chat-input input::placeholder {
+  color: var(--vf-muted-soft);
+}

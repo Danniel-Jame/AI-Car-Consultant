@@ -1,0 +1,90 @@
+/**
+ * Card — premium surface, multiple variants
+ * Inspired by Material 3 + editorial magazine cards
+ */
+
+.vf-card {
+  position: relative;
+  border-radius: var(--vf-radius-xl);
+  background: var(--vf-surface);
+  border: 1px solid transparent;
+  transition:
+    transform var(--vf-dur-base) var(--vf-ease-precision),
+    box-shadow var(--vf-dur-base) var(--vf-ease-precision),
+    border-color var(--vf-dur-base) var(--vf-ease-precision);
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.vf-card__inner {
+  position: relative;
+  z-index: 1;
+  height: 100%;
+}
+
+/* === Variants === */
+.vf-card--flat {
+  box-shadow: var(--vf-shadow-1);
+}
+
+.vf-card--elevated {
+  box-shadow: var(--vf-shadow-3);
+}
+
+.vf-card--outlined {
+  border-color: var(--vf-line);
+  box-shadow: none;
+  background: var(--vf-surface);
+}
+
+.vf-card--glass {
+  background: var(--vf-glass-bg);
+  backdrop-filter: var(--vf-glass-blur);
+  -webkit-backdrop-filter: var(--vf-glass-blur);
+  border-color: var(--vf-glass-border);
+  box-shadow: var(--vf-shadow-2);
+}
+
+.vf-card--gradient {
+  background: linear-gradient(135deg, #ffffff 0%, #f6f8fb 100%);
+  border-color: var(--vf-line);
+  box-shadow: var(--vf-shadow-2);
+}
+
+/* === Padding === */
+.vf-card--p-none .vf-card__inner {
+  padding: 0;
+}
+
+.vf-card--p-sm .vf-card__inner {
+  padding: var(--vf-space-4);
+}
+
+.vf-card--p-md .vf-card__inner {
+  padding: var(--vf-space-6);
+}
+
+.vf-card--p-lg .vf-card__inner {
+  padding: var(--vf-space-8);
+}
+
+/* === Interactive === */
+.vf-card--interactive {
+  cursor: pointer;
+}
+
+.vf-card--interactive:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--vf-shadow-4);
+}
+
+/* === Accent stripe === */
+.vf-card__accent {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: var(--vf-card-accent, var(--vf-blue-500));
+  z-index: 2;
+}
