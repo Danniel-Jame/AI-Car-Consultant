@@ -3,6 +3,10 @@
  * - Variants: ai | user
  * - Streaming/typing indicator built-in
  * - When sessionId is provided, renders FeedbackButtons under assistant bubbles
+ *
+ * `messageId` should be passed in by the parent (typically the message.id
+ * from the store). We do NOT derive it from content here because two
+ * different assistant messages can legitimately share a content prefix.
  */
 
 import { motion } from 'framer-motion';
@@ -15,11 +19,15 @@ export interface ChatMessageProps {
   content: string;
   isTyping?: boolean;
   sessionId?: string;
+  messageId?: string;
 }
 
-export const ChatMessage = ({ role, content, isTyping, sessionId }: ChatMessageProps) => {
+export const ChatMessage = ({ role, content, isTyping, sessionId, messageId: externalMessageId }: ChatMessageProps) => {
   const isAi = role === 'assistant';
-  const messageId = `msg-${role}-${content.slice(0, 40)}`;
+  // Fall back to a content-based ID only if the parent didn't provide one.
+  // We still prefer the stable id when available.
+  const fallbackId = `msg-${role}-${content.slice(0, 40)}`;
+  const messageId = externalMessageId ?? fallbackId;
   return (
     <motion.div
       className={cn('vf-msg', isAi ? 'vf-msg--ai' : 'vf-msg--user')}

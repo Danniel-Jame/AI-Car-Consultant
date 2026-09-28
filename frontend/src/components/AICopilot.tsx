@@ -213,6 +213,7 @@ export const AICopilot = () => {
               key={m.id}
               role={m.role}
               content={m.content}
+              messageId={m.id}
               sessionId={useAppStore.getState().sessionId || undefined}
             />
           ))}

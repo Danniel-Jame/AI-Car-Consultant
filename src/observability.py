@@ -109,17 +109,29 @@ class RequestContextMiddleware:
         import uuid
         import json as _json
 
-        headers = dict(scope.get("headers") or [])
+        # ASGI headers are a list[tuple[bytes, bytes]] and may contain duplicates.
+        # Build a case-insensitive lookup that retains the LAST occurrence of each
+        # key — matching the behaviour the prior dict(...) coercion gave us, but
+        # without relying on dict() overwriting behaviour.
+        raw_headers = scope.get("headers") or []
+        headers: dict[bytes, bytes] = {}
+        for key, value in raw_headers:
+            headers[key.lower()] = value
+
         rid = headers.get(b"x-request-id")
         rid = rid.decode("utf-8") if rid else f"req_{uuid.uuid4().hex[:16]}"
 
-        # Try to extract session_id from header (FE can set X-Session-Id).
-        # Body extraction would require buffering the full request, which we
-        # avoid here for performance; FE is expected to send it as a header.
+        # session_id: prefer the last X-Session-Id header sent by the FE.
         sid_header = headers.get(b"x-session-id")
         sid = sid_header.decode("utf-8") if sid_header else None
 
-        # Extract user_id from JWT bearer (best-effort, no signature check)
+        # user_id: extract from JWT bearer (best-effort, no signature check).
+        # SECURITY NOTE: an attacker forging the Authorization header could plant
+        # an arbitrary "sub" into log records — but the auth dependency
+        # (Depends(require_customer)) will reject the request BEFORE any handler
+        # runs, so the forged request produces no observable side effects beyond
+        # a single log line of the attacker's own request. Not worth the cost
+        # of duplicating JWT verification in the observability layer.
         uid = None
         auth_header = headers.get(b"authorization")
         if auth_header and auth_header.startswith(b"Bearer "):
@@ -141,7 +153,7 @@ class RequestContextMiddleware:
         token_uid = user_id_var.set(uid)
         try:
             async def send_with_header(message):
-                if message["type"] == "start":
+                if message["type"] == "http.response.start":
                     out_headers = list(message.get("headers") or [])
                     out_headers.append((b"x-request-id", rid.encode("utf-8")))
                     message["headers"] = out_headers

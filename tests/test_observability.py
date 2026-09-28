@@ -119,3 +119,52 @@ def test_none_context_vars_are_omitted():
     assert "request_id" not in data
     assert "session_id" not in data
     assert "user_id" not in data
+
+
+def test_middleware_handles_duplicate_headers():
+    """ASGI headers can be a list with duplicate keys. Middleware must use last-wins
+    (matching the behaviour dict() previously gave) instead of crashing or losing
+    values silently on a different branch."""
+    import asyncio
+    from src.observability import RequestContextMiddleware
+
+    captured_session_id = {}
+    captured_user_id = {}
+    response_headers = []
+
+    async def fake_app(scope, receive, send):
+        # Capture the context that was active while the app ran
+        captured_session_id["value"] = session_id_var.get()
+        captured_user_id["value"] = user_id_var.get()
+        # Emit a valid 2-message ASGI response: start + body.
+        await send({"type": "http.response.start", "status": 200, "headers": []})
+        await send({"type": "http.response.body", "body": b""})
+
+    middleware = RequestContextMiddleware(fake_app)
+    scope = {
+        "type": "http",
+        "method": "GET",
+        "path": "/test",
+        "headers": [
+            (b"x-session-id", b"first-session"),
+            (b"x-session-id", b"second-session"),  # duplicate
+        ],
+    }
+
+    async def receive():
+        return {"type": "http.request", "body": b""}
+
+    sent = []
+    async def send(msg):
+        sent.append(msg)
+
+    asyncio.run(middleware(scope, receive, send))
+    # The second X-Session-Id value should win
+    assert captured_session_id["value"] == "second-session", \
+        f"Expected 'second-session', got {captured_session_id['value']!r}"
+    # The x-request-id we generated should have been added to the http.response.start
+    # headers (find the start message and inspect its headers list).
+    start_msg = next((m for m in sent if m.get("type") == "http.response.start"), None)
+    assert start_msg is not None, f"No http.response.start in sent: {sent!r}"
+    assert any(k == b"x-request-id" for k, _ in start_msg.get("headers", [])), \
+        f"x-request-id missing from response start headers: {start_msg!r}"
