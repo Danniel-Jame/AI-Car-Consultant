@@ -47,7 +47,13 @@ async def interprocess_indexing_lock(timeout_sec: float = 60.0):
     while True:
         try:
             fd = os.open(str(INDEXING_LOCK_PATH), os.O_CREAT | os.O_EXCL | os.O_WRONLY)
-            os.write(fd, f"{os.getpid()}:{time.time()}".encode())
+            try:
+                os.write(fd, f"{os.getpid()}:{time.time()}".encode())
+            except BaseException:
+                os.close(fd)
+                INDEXING_LOCK_PATH.unlink(missing_ok=True)
+                fd = None
+                raise
             break
         except FileExistsError:
             try:

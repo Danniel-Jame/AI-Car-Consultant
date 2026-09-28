@@ -24,6 +24,7 @@ import hashlib
 import logging
 import os
 import threading
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from typing import Any
 
@@ -445,6 +446,12 @@ class SemanticSearchService:
             logger.info("Using BM25 fallback (set QDRANT_URL or VECTOR_BACKEND=qdrant for Qdrant)")
             self.store = BM25VectorStore(embedder=self.embedder)
 
+        # Dedicated worker pool for CPU-bound embedding computation to isolate embedding queue
+        self._embed_executor = ThreadPoolExecutor(
+            max_workers=min(4, os.cpu_count() or 2),
+            thread_name_prefix="embed_worker",
+        )
+
     async def ingest_catalog(self, variants: list[dict[str, Any]]) -> int:
         """Index all variants. Returns number of chunks indexed."""
         all_chunks: list[dict] = []
@@ -458,9 +465,9 @@ class SemanticSearchService:
         texts = [c["text"] for c in all_chunks]
         payloads = [{**c, "text": c["text"]} for c in all_chunks]
 
-        # Run embedding in threadpool to avoid blocking event loop
+        # Run embedding in dedicated threadpool to avoid blocking event loop or default executor
         loop = asyncio.get_event_loop()
-        vectors = await loop.run_in_executor(None, self.embedder.embed, texts)
+        vectors = await loop.run_in_executor(self._embed_executor, self.embedder.embed, texts)
 
         await loop.run_in_executor(None, self.store.upsert, ids, vectors, payloads)
         logger.info(f"Indexed {len(all_chunks)} chunks into {type(self.store).__name__}")
@@ -477,7 +484,7 @@ class SemanticSearchService:
         if self.store.count() == 0:
             return []
         loop = asyncio.get_event_loop()
-        query_vec = (await loop.run_in_executor(None, self.embedder.embed, [query]))[0]
+        query_vec = (await loop.run_in_executor(self._embed_executor, self.embedder.embed, [query]))[0]
         # Prefer hybrid search if the store supports it (BM25); otherwise fall
         # back to pure vector search (Qdrant).
         if isinstance(self.store, BM25VectorStore):
