@@ -34,6 +34,28 @@ def test_json_formatter_emits_parseable_line():
     assert "ts" in data
 
 
+def test_json_formatter_escapes_non_ascii():
+    """ensure_ascii=True: Vietnamese text must be escaped to ASCII-safe \\uXXXX."""
+    formatter = JsonFormatter()
+    record = logging.LogRecord(
+        name="vietnamese.logger",
+        level=logging.INFO,
+        pathname=__file__,
+        lineno=1,
+        msg="Chi phí sạc pin: mức giá VND",
+        args=(),
+        exc_info=None,
+    )
+    line = formatter.format(record)
+    # Must not raise on decode — output must be valid ASCII
+    line.encode("ascii", errors="strict")
+    # json.loads should reconstruct the original Unicode
+    data = json.loads(line)
+    assert data["msg"] == "Chi phí sạc pin: mức giá VND"
+    # The line itself contains \u escapes, not raw UTF-8 bytes
+    assert "mức" not in line
+
+
 def test_context_vars_appear_in_output():
     """When a request_id is set, the JSON record should include it."""
     formatter = JsonFormatter()

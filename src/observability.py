@@ -67,7 +67,7 @@ class JsonFormatter(logging.Formatter):
                     payload[k] = v
                 except (TypeError, ValueError):
                     payload[k] = repr(v)
-        return json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
+        return json.dumps(payload, ensure_ascii=True, separators=(",", ":"))
 
 
 _configured = False
@@ -89,9 +89,12 @@ def configure_logging(level: int = logging.INFO) -> None:
 
 class RequestContextMiddleware:
     """Stamps each HTTP request with a ``request_id`` and binds the
-    ``session_id`` (from request body / header) plus ``user_id`` (from JWT
-    bearer) to ContextVars so every log line emitted while handling the
-    request automatically carries the correlation IDs.
+    ``session_id`` (from X-Session-Id header) to a ContextVar so every log
+    line emitted while handling the request automatically carries correlation
+    IDs. ``user_id`` is intentionally left as None here — the auth dependency
+    (Depends(require_customer)) has already verified the bearer token; handlers
+    that need user correlation should set ``user_id_var`` explicitly after
+    that validation so the observability layer never trusts unverified tokens.
 
     Pure ASGI middleware (not BaseHTTPMiddleware) so it stays at the lowest
     layer and is invoked even when FastAPI routes register their own HTTP
