@@ -16,6 +16,7 @@ from __future__ import annotations
 import json
 import logging
 import sys
+import threading
 import time
 from contextvars import ContextVar
 from typing import Any
@@ -71,20 +72,27 @@ class JsonFormatter(logging.Formatter):
 
 
 _configured = False
+_configure_lock = threading.Lock()
 
 
 def configure_logging(level: int = logging.INFO) -> None:
-    """Install the JSON formatter on the root logger. Idempotent."""
+    """Install the JSON formatter on the root logger. Idempotent + thread-safe."""
     global _configured
     if _configured:
         return
-    handler = logging.StreamHandler(sys.stdout)
-    handler.setFormatter(JsonFormatter())
-    root = logging.getLogger()
-    # Replace existing handlers so we don't double-emit
-    root.handlers = [handler]
-    root.setLevel(level)
-    _configured = True
+    # Double-checked locking: cheap fast path without the lock, then re-check
+    # under the lock to avoid two concurrent startup threads installing two
+    # handlers on the root logger (which would double-emit every log line).
+    with _configure_lock:
+        if _configured:
+            return
+        handler = logging.StreamHandler(sys.stdout)
+        handler.setFormatter(JsonFormatter())
+        root = logging.getLogger()
+        # Replace existing handlers so we don't double-emit
+        root.handlers = [handler]
+        root.setLevel(level)
+        _configured = True
 
 
 class RequestContextMiddleware:
@@ -139,6 +147,17 @@ class RequestContextMiddleware:
         token_rid = request_id_var.set(rid)
         token_sid = session_id_var.set(sid)
         token_uid = user_id_var.set(uid)
+        # Bind every successfully-acquired token into a list so the `finally`
+        # below only resets what we actually own. If `session_id_var.set(sid)`
+        # (or `user_id_var.set(uid)`) raises — e.g. due to a C-level callback
+        # while the asyncio loop is being torn down — we must not try to reset
+        # a token that was never returned, or we'll get UnboundLocalError here
+        # and leak `token_rid` for the rest of the task lifetime.
+        acquired: list[tuple[ContextVar, Any]] = [
+            (request_id_var, token_rid),
+            (session_id_var, token_sid),
+            (user_id_var, token_uid),
+        ]
         try:
             # Early-bind `rid` into the closure (already a local str), so even if
             # another middleware later overwrites the ContextVar in a shared
@@ -151,22 +170,16 @@ class RequestContextMiddleware:
                 await send(message)
             await self.app(scope, receive, send_with_header)
         finally:
-            # Always reset all three ContextVars. If reset() is called more times
-            # than set() (which would raise LookupError and leak the token), the
-            # except branch catches it, logs once, and prevents token accumulation
-            # that would otherwise pin the ContextVar copy in memory for the
-            # lifetime of the asyncio task.
-            for var, token in (
-                (request_id_var, token_rid),
-                (session_id_var, token_sid),
-                (user_id_var, token_uid),
-            ):
+            # Reset only the tokens we actually own, in reverse order (LIFO so
+            # nested set()s by other layers stay consistent). Each reset is
+            # guarded individually — a LookupError/ValueError means another
+            # middleware consumed our token; log once and move on rather than
+            # letting the exception escape and pin the ContextVar copy in
+            # memory for the lifetime of the asyncio task.
+            for var, token in reversed(acquired):
                 try:
                     var.reset(token)
                 except (LookupError, ValueError):
-                    # Token already consumed — most likely another layer re-set the
-                    # var without preserving ours. Log once and move on rather than
-                    # leaking the reference for the rest of the task lifetime.
                     logging.getLogger(__name__).warning(
                         "ContextVar token already consumed; possible mis-wrapped middleware",
                         exc_info=sys.exc_info(),
