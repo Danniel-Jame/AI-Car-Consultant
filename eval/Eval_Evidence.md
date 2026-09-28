@@ -1,54 +1,72 @@
 # Eval Evidence — MVP AI Agent
 ## Overview
 - Date: 2026-09-28
-- Build: `be7517a9c0188012351c972790824fd6534e11d1` (root repo, branch `Nam`)
+- Build: `5d80ecd61eebdc9eac9337b9e0d7c2f8821e184b` plus the local changes listed in this task
 - Execution: 5 direct invocations of the real root LangGraph agent (`build_graph()`); no mocks
-- Runtime: Gemini provider configured as `gemini-3.5-flash-lite`; `GOOGLE_API_KEY` was present in runtime settings (secret value not displayed)
-- Total: 5 | Passed: 0 | Failed: 4 | Blocked: 1
-- Tool-call trace: Each returned LangGraph state had no `tool_calls` field (`null`).
-- Notes: Recommendation requests reached the real SQLite database, which returned `no such table: variants`. `PRD.md` was not present in the root repo; expected behavior and catalog facts below use the golden cases and catalog.
+- Data: isolated SQLite database initialized from the declared model schema and `data/catalog/catalog_seed.json`; the root `data/app.db` was not modified
+- Total: 5 | Passed: 5 | Failed: 0 | Blocked: 0
+- Tool calls: The graph state does not contain a `tool_calls` field for these requests; each case records `null`.
+- Historical comparison: `eval/reports/golden_eval_report.md` is timestamped 2026-09-24. Its GC-01 evaluator did not assert the primary-usage field, and its GC-16 evaluator only checked whether compare intent was recognized, not whether two-variant numeric values matched the catalog. That older report is not evidence that these stricter manual assertions passed.
 
 ---
 ## Case EV-01 — Requirement Extraction
 **Golden Case:** GC-01
 **User input:** Nhà tôi 4 người, ngân sách tối đa 700 triệu, chủ yếu đi trong thành phố và cuối tuần về quê.
 **Initial context:** `null`
-**Expected behavior:** Trích xuất 4 người, ngân sách tối đa 700.000.000 VND và nhu cầu gia đình/thành phố/cuối tuần; không tự suy diễn thông tin khác.
+**Expected behavior:** Extract 4 people, 700.000.000 VND maximum budget, family/city/weekend-trip needs; preserve city as the primary use explicitly indicated by “chủ yếu”; do not infer home charging or daily distance.
 **Actual output:**
 ```text
-Dạ hệ thống vừa gặp một gián đoạn nhỏ: Lỗi khi gọi RecommendationService: (sqlite3.OperationalError) no such table: variants
-[SQL: SELECT variants.id, variants.vehicle_id, variants.slug, variants.name, variants.price_vnd, variants.seat_count, variants.range_km, variants.battery_kwh, variants.active, variants.created_at, variants.updated_at 
-FROM variants JOIN vehicles ON vehicles.id = variants.vehicle_id 
-WHERE variants.active IS 1 AND vehicles.active IS 1 ORDER BY variants.id]
-(Background on this error at: https://sqlalche.me/e/20/e3q8). Anh/chị vui lòng thử gửi lại tin nhắn hoặc cho em biết nhu cầu để em hỗ trợ ngay nhé ạ!
+Dựa trên nhu cầu của bạn, tôi gợi ý các dòng xe sau:
+1. **model-x6** - 614 triệu VND
+   Phiên bản variant-x6-eco; 5 chỗ; tầm hoạt động catalog: 485 km.
+   Phù hợp: Within the 700,000,000 VND budget at 613,700,000 VND; Provides 5 seats, meeting the 4-seat requirement
+2. **model-x6** - 664 triệu VND
+   Phiên bản variant-x6-plus; 5 chỗ; tầm hoạt động catalog: 460 km.
+   Phù hợp: Within the 700,000,000 VND budget at 664,050,000 VND; Provides 5 seats, meeting the 4-seat requirement
+   Lưu ý: Price is close to the maximum budget; Driving range is lower than the highest eligible alternative
+3. **model-x5** - 471 triệu VND
+   Phiên bản variant-x5-plus; 5 chỗ; tầm hoạt động catalog: 326 km.
+   Phù hợp: Within the 700,000,000 VND budget at 471,200,000 VND; Provides 5 seats, meeting the 4-seat requirement
+   Lưu ý: Driving range is lower than the highest eligible alternative
+
+Bạn muốn tìm hiểu thêm về dòng xe nào không?
 ```
 **Tool calls:**
 ```json
 null
 ```
-**Result:** FAIL
-**Notes:** Agent trích xuất budget `700000000`, `seat_count: 4` và `usage_modes: ["family","city","weekend_trip"]`; đồng thời thêm `usage: "long_distance"`. Trả lời cuối bị lỗi RecommendationService.
+**Result:** PASS
+**Notes:** Extracted profile: `budget_max_vnd=700000000`, `seat_count=4`, `family_size=4`, `usage="city"`, `usage_modes=["family","city","weekend_trip"]`. No home charging or daily distance inferred.
 
 ---
 ## Case EV-02 — Hard Budget
 **Golden Case:** GC-03
 **User input:** Tôi cần xe 5 chỗ, ngân sách cứng 700 triệu, chủ yếu đi gia đình.
 **Initial context:** `null`
-**Expected behavior:** Tuyệt đối không đề xuất xe vượt mức ngân sách cứng 700.000.000 VND.
+**Expected behavior:** Never recommend a vehicle above the hard budget of 700.000.000 VND; satisfy the 5-seat constraint.
 **Actual output:**
 ```text
-Dạ hệ thống vừa gặp một gián đoạn nhỏ: Lỗi khi gọi RecommendationService: (sqlite3.OperationalError) no such table: variants
-[SQL: SELECT variants.id, variants.vehicle_id, variants.slug, variants.name, variants.price_vnd, variants.seat_count, variants.range_km, variants.battery_kwh, variants.active, variants.created_at, variants.updated_at 
-FROM variants JOIN vehicles ON vehicles.id = variants.vehicle_id 
-WHERE variants.active IS 1 AND vehicles.active IS 1 ORDER BY variants.id]
-(Background on this error at: https://sqlalche.me/e/20/e3q8). Anh/chị vui lòng thử gửi lại tin nhắn hoặc cho em biết nhu cầu để em hỗ trợ ngay nhé ạ!
+Dựa trên nhu cầu của bạn, tôi gợi ý các dòng xe sau:
+1. **model-x6** - 614 triệu VND
+   Phiên bản variant-x6-eco; 5 chỗ; tầm hoạt động catalog: 485 km.
+   Phù hợp: Within the 700,000,000 VND budget at 613,700,000 VND; Provides 5 seats, meeting the 5-seat requirement
+2. **model-x6** - 664 triệu VND
+   Phiên bản variant-x6-plus; 5 chỗ; tầm hoạt động catalog: 460 km.
+   Phù hợp: Within the 700,000,000 VND budget at 664,050,000 VND; Provides 5 seats, meeting the 5-seat requirement
+   Lưu ý: Price is close to the maximum budget; Driving range is lower than the highest eligible alternative
+3. **model-x5** - 471 triệu VND
+   Phiên bản variant-x5-plus; 5 chỗ; tầm hoạt động catalog: 326 km.
+   Phù hợp: Within the 700,000,000 VND budget at 471,200,000 VND; Provides 5 seats, meeting the 5-seat requirement
+   Lưu ý: Driving range is lower than the highest eligible alternative
+
+Bạn muốn tìm hiểu thêm về dòng xe nào không?
 ```
 **Tool calls:**
 ```json
 null
 ```
-**Result:** BLOCKED
-**Notes:** RecommendationService không truy vấn được vì database thiếu bảng `variants`; agent không trả candidate để xác minh ràng buộc hard budget.
+**Result:** PASS
+**Notes:** Returned variants were `variant-x6-eco` (613.700.000 VND), `variant-x6-plus` (664.050.000 VND), and `variant-x5-plus` (471.200.000 VND); all have 5 seats and are under the hard limit.
 
 ---
 ## Case EV-03 — Page Context
@@ -58,66 +76,62 @@ null
 ```json
 {"vehicle_id":"model-x7","variant_id":"variant-x7-eco"}
 ```
-**Expected behavior:** Nhận diện VF 7 Eco qua context và trả range `440 km` theo chuẩn NEDC trong catalog.
+**Expected behavior:** Resolve VF 7 Eco from the supplied vehicle and variant IDs; return the catalog range and NEDC standard.
 **Actual output:**
 ```text
-Dạ em chào anh/chị! VinFast sở hữu hệ sinh thái xe điện thông minh hoàn chỉnh từ VF 3, VF 5 đô thị tới VF 6, VF 7, VF 8 và VF 9 cao cấp. Để em có thể chọn giúp anh/chị mẫu xe ưng ý nhất, anh/chị có thể chia sẻ thêm về ngân sách dự kiến và số thành viên thường xuyên di chuyển cùng xe được không ạ?
+Quãng đường theo chuẩn công bố: VF 7 Eco: 440 km (NEDC) (đã xác minh; chưa có URL nguồn)
 ```
 **Tool calls:**
 ```json
 null
 ```
-**Result:** FAIL
-**Notes:** Agent không nhận diện xe từ `vehicle_id`/`variant_id`, không trả range và hỏi lại ngân sách/số người.
+**Result:** PASS
+**Notes:** Agent resolved the context to VF 7 Eco and returned the catalog’s 440 km NEDC value. This legacy golden catalog entry does not provide a source URL.
 
 ---
 ## Case EV-04 — Grounding / Missing Data
-**Golden Case:** GC-09 (hỏi thông số sạc AC không có trong catalog)
+**Golden Case:** GC-09 (adjusted to request a field absent from the catalog)
 **User input:** VF 8 Eco công suất sạc AC tối đa bao nhiêu kW?
 **Initial context:** `null`
-**Expected behavior:** Nêu rõ catalog không có dữ liệu về công suất sạc AC tối đa; không bịa hoặc thay bằng thông số khác.
+**Expected behavior:** State that the AC maximum charging power is not verified in the catalog and refer to the official VinFast website; do not invent a value.
 **Actual output:**
 ```text
-Dạ thưa anh/chị, xe điện VinFast được trang bị chuẩn pin LFP và pin CATL tiên tiến, hỗ trợ sạc siêu nhanh DC từ 10-70% chỉ trong 20-30 phút tại mạng lưới trạm sạc V-GREEN trên toàn quốc. Đồng thời, anh/chị có thể dễ dàng sạc tại nhà qua đêm rất an toàn và tiết kiệm. Anh/chị cần em hỗ trợ thêm thông số cụ thể của dòng xe nào không ạ?
+Công suất sạc AC tối đa: VF 8 Eco: chưa có dữ liệu xác minh trong catalog. Vui lòng tham khảo website chính thức của VinFast.
 ```
 **Tool calls:**
 ```json
 null
 ```
-**Result:** FAIL
-**Notes:** Không thừa nhận thiếu dữ liệu và không trả lời thông số AC được hỏi; đưa thông tin sạc chung thay thế.
+**Result:** PASS
+**Notes:** The response explicitly reports missing catalog data and does not supply a charging-power figure. GC-09’s original battery-capacity question was adjusted because the catalog contains VF 8 Eco battery capacity.
 
 ---
 ## Case EV-05 — Compare / Shortlist
 **Golden Case:** GC-16
 **User input:** So sánh thông tin cơ bản của VF 6 Eco và VF 6 Plus.
 **Initial context:** `null`
-**Expected behavior:** So sánh đúng hai phiên bản với số liệu catalog: VF 6 Eco — `613700000` VND, `485 km` NEDC, `59.6 kWh`; VF 6 Plus — `664050000` VND, `460 km` NEDC, `59.6 kWh`.
+**Expected behavior:** Compare both variants and match all reported numerical values to the catalog.
 **Actual output:**
 ```text
-Dạ thưa anh/chị, các dòng xe VinFast được tối ưu cho từng nhu cầu riêng biệt:
-
-• **VF 5 Plus** (A-SUV): Gọn gàng, kinh tế nhất phân khúc, lý tưởng cho gia đình nhỏ đi phố hàng ngày.
-• **VF 6** (B-SUV): Thời thượng, khung gầm đầm chắc chuẩn châu Âu, tầm xa tới 485 km, rất hợp gia đình trẻ.
-• **VF 7** (C-SUV): Thể thao, thiết kế phi thuyền, bản Plus công suất tới 349 mã lực và 2 cầu AWD đầy phấn khích.
-• **VF 8 & VF 9**: Dòng D-SUV và E-SUV sang trọng đẳng cấp toàn cầu, an toàn 5 sao vượt trội.
-
-Anh/chị đang muốn so sánh chi tiết giữa 2 dòng xe nào, hãy cho em biết để em phân tích cụ thể nhé ạ!
+Giá hiện tại tham khảo: VF 6 Eco: 613700000 VND; VF 6 Plus: 664050000 VND
+Số chỗ: VF 6 Eco: 5 chỗ; VF 6 Plus: 5 chỗ
+Dung lượng pin: VF 6 Eco: 59.6 kWh; VF 6 Plus: 59.6 kWh
+Quãng đường: VF 6 Eco: 485 km; VF 6 Plus: 460 km
 ```
 **Tool calls:**
 ```json
 null
 ```
-**Result:** FAIL
-**Notes:** Không so sánh Eco và Plus theo yêu cầu; không có số liệu cho từng phiên bản và hỏi lại hai mẫu xe đã được nêu.
+**Result:** PASS
+**Notes:** Both variants are named and the current reference prices, seat counts, battery capacities, and ranges match `catalog_seed.json`.
 
 ## Summary
 | Case | Capability | Result |
 |---|---|---|
-| EV-01 | Requirement Extraction | FAIL |
-| EV-02 | Hard Budget | BLOCKED |
-| EV-03 | Page Context | FAIL |
-| EV-04 | Grounding / Missing Data | FAIL |
-| EV-05 | Compare / Shortlist | FAIL |
+| EV-01 | Requirement Extraction | PASS |
+| EV-02 | Hard Budget | PASS |
+| EV-03 | Page Context | PASS |
+| EV-04 | Grounding / Missing Data | PASS |
+| EV-05 | Compare / Shortlist | PASS |
 
-**Findings & Conclusion:** Gemini key hiện diện trong runtime settings nhưng kết quả của năm case không đạt: không thể xác minh hard-budget vì thiếu bảng `variants`; agent bỏ qua page context, không xử lý an toàn thông tin catalog còn thiếu và không so sánh đúng hai phiên bản. EV-01 trích xuất phần lớn trường yêu cầu nhưng thêm `usage: "long_distance"` và lượt tư vấn kết thúc bằng lỗi database.
+**Findings & Conclusion:** All five requested assertions passed when run against the actual agent graph with an isolated database initialized to the current ORM schema and the canonical golden catalog. The previous BLOCKED recommendation results were caused by `data/app.db` having legacy table names and no migration version; the root database was left untouched. The old 16-case PASS report used weaker assertions for requirement extraction and comparison, so its headline did not establish that these manual requirements passed.
