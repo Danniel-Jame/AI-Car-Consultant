@@ -2,20 +2,24 @@
  * ChatMessage — message bubble in AI copilot
  * - Variants: ai | user
  * - Streaming/typing indicator built-in
+ * - When sessionId is provided, renders FeedbackButtons under assistant bubbles
  */
 
 import { motion } from 'framer-motion';
 import { cn } from '../../lib/cn';
+import { FeedbackButtons } from '../chat/FeedbackButtons';
 import './ChatMessage.css';
 
 export interface ChatMessageProps {
   role: 'user' | 'assistant';
   content: string;
   isTyping?: boolean;
+  sessionId?: string;
 }
 
-export const ChatMessage = ({ role, content, isTyping }: ChatMessageProps) => {
+export const ChatMessage = ({ role, content, isTyping, sessionId }: ChatMessageProps) => {
   const isAi = role === 'assistant';
+  const messageId = `msg-${role}-${content.slice(0, 40)}`;
   return (
     <motion.div
       className={cn('vf-msg', isAi ? 'vf-msg--ai' : 'vf-msg--user')}
@@ -37,6 +41,9 @@ export const ChatMessage = ({ role, content, isTyping }: ChatMessageProps) => {
           </div>
         ) : (
           <p className="vf-msg__text">{content}</p>
+        )}
+        {isAi && !isTyping && sessionId && (
+          <FeedbackButtons sessionId={sessionId} messageId={messageId} />
         )}
       </div>
     </motion.div>

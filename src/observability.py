@@ -1,0 +1,118 @@
+"""Structured JSON logging for observability.
+
+Swaps the root logger formatter to emit one-line JSON per record, including
+``request_id``, ``session_id``, ``user_id`` (when available in ContextVar).
+
+This is the lightweight precursor to OpenTelemetry: it gives us
+machine-parseable logs that can later be shipped to Loki/Datadog/CloudWatch
+without rewriting the call sites.
+
+Usage:
+    from src.observability import configure_logging
+    configure_logging()  # call once at app startup
+"""
+from __future__ import annotations
+
+import json
+import logging
+import sys
+import time
+from contextvars import ContextVar
+from typing import Any
+
+# ContextVars are propagated across async boundaries for free
+request_id_var: ContextVar[str | None] = ContextVar("request_id", default=None)
+session_id_var: ContextVar[str | None] = ContextVar("session_id", default=None)
+user_id_var: ContextVar[str | None] = ContextVar("user_id", default=None)
+
+_STANDARD_RECORD_ATTRS = {
+    "name", "msg", "args", "levelname", "levelno", "pathname", "filename",
+    "module", "exc_info", "exc_text", "stack_info", "lineno", "funcName",
+    "created", "msecs", "relativeCreated", "thread", "threadName",
+    "processName", "process", "message", "asctime", "taskName",
+}
+
+
+class JsonFormatter(logging.Formatter):
+    """Emit one JSON object per log line. Compatible with any log shipper."""
+
+    def format(self, record: logging.LogRecord) -> str:
+        # Base payload = all stdlib attrs as scalars
+        payload: dict[str, Any] = {
+            "ts": time.strftime("%Y-%m-%dT%H:%M:%S", time.gmtime(record.created))
+                  + f".{int(record.msecs):03d}Z",
+            "level": record.levelname,
+            "logger": record.name,
+            "msg": record.getMessage(),
+        }
+        if record.exc_info:
+            payload["exc"] = self.formatException(record.exc_info)
+
+        # Propagate context IDs (cheap; one dict lookup)
+        rid = request_id_var.get()
+        sid = session_id_var.get()
+        uid = user_id_var.get()
+        if rid:
+            payload["request_id"] = rid
+        if sid:
+            payload["session_id"] = sid
+        if uid:
+            payload["user_id"] = uid
+
+        # Carry over any custom extras (e.g. logger.info("...", extra={"duration_ms": 12}))
+        for k, v in record.__dict__.items():
+            if k not in _STANDARD_RECORD_ATTRS and not k.startswith("_"):
+                try:
+                    json.dumps(v)
+                    payload[k] = v
+                except (TypeError, ValueError):
+                    payload[k] = repr(v)
+        return json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
+
+
+_configured = False
+
+
+def configure_logging(level: int = logging.INFO) -> None:
+    """Install the JSON formatter on the root logger. Idempotent."""
+    global _configured
+    if _configured:
+        return
+    handler = logging.StreamHandler(sys.stdout)
+    handler.setFormatter(JsonFormatter())
+    root = logging.getLogger()
+    # Replace existing handlers so we don't double-emit
+    root.handlers = [handler]
+    root.setLevel(level)
+    _configured = True
+
+
+class RequestContextMiddleware:
+    """Stamps each HTTP request with a request_id and binds session/user IDs."""
+
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] != "http":
+            await self.app(scope, receive, send)
+            return
+        import uuid
+        rid = next((v for k, v in scope.get("headers", [])
+                    if k == b"x-request-id"), None)
+        rid = rid.decode("utf-8") if rid else f"req_{uuid.uuid4().hex[:16]}"
+        token_rid = request_id_var.set(rid)
+        token_sid = session_id_var.set(None)
+        token_uid = user_id_var.set(None)
+        try:
+            async def send_with_header(message):
+                if message["type"] == "start":
+                    headers = list(message.get("headers", []))
+                    headers.append((b"x-request-id", rid.encode("utf-8")))
+                    message["headers"] = headers
+                await send(message)
+            await self.app(scope, receive, send_with_header)
+        finally:
+            request_id_var.reset(token_rid)
+            session_id_var.reset(token_sid)
+            user_id_var.reset(token_uid)

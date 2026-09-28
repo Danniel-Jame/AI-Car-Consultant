@@ -43,3 +43,16 @@ frontend/public/models/<vehicle_id>/
 ## Fallback
 Until 3D models are available, use `image_gallery` fallback viewer.
 See `data/processed/3d_asset_registry.json` for current status.
+
+## Demo Note (Mục 7)
+
+> ⚠️ **3D Showroom is currently at 5% — research/prototype only.**
+> The catalog uses the `image_gallery` fallback viewer (high-quality 2D photos
+> with hotspots for click-to-inspect parts). 3D GLB models and the interactive
+> showroom were scoped in research and listed as a future workstream pending
+> licensed asset acquisition. Do **not** demo 3D as a working feature.
+
+If asked during the demo, say: *"The 3D showroom is on the roadmap. Today's
+demo focuses on the working AI agent, catalog, and TCO calculator. We use
+the high-resolution image gallery with hotspot navigation as the current
+visual interface."*

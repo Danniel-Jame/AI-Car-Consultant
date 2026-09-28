@@ -1,5 +1,5 @@
 from pathlib import Path
-from unittest.mock import AsyncMock
+from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 import pytest_asyncio
@@ -11,6 +11,37 @@ from sqlalchemy.pool import StaticPool
 from src.database import Base, get_db
 from src.main import app
 from src.services.catalog_loader import load_catalog_document, read_catalog_document
+
+
+@pytest.fixture(autouse=True)
+def mock_external_dependencies():
+    """Auto-mock LLM and external HTTP calls so pytest runs offline + fast.
+
+    Without this, tests that hit ``/api/v1/chat`` or any agent node wait on
+    real Gemini/OpenAI API calls (50-100s each), pushing full-suite runtime
+    over 4 minutes. See Mục 3 in WORKLOG-2026-09-29.
+
+    Individual tests can override by passing ``mock_llm`` and patching
+    ``src.agents.llm.get_llm`` themselves.
+    """
+    mock_response = MagicMock()
+    mock_response.content = "Mocked LLM response"
+    async_mock = AsyncMock()
+    async_mock.ainvoke.return_value = mock_response
+    async_mock.invoke.return_value = mock_response
+
+    with patch("src.agents.llm.get_llm", return_value=async_mock), \
+         patch("src.services.llm.get_llm", return_value=async_mock), \
+         patch("src.agents.nodes.respond_node.get_llm", return_value=async_mock), \
+         patch("src.agents.timing.invoke_llm", new=AsyncMock(return_value=mock_response)), \
+         patch.dict("os.environ", {
+             # OpenBLAS crashes silently on Windows when memory is fragmented
+             # in the test process. Force single-threaded mode.
+             "OPENBLAS_NUM_THREADS": "1",
+             "OMP_NUM_THREADS": "1",
+             "MKL_NUM_THREADS": "1",
+         }):
+        yield async_mock
 
 
 @pytest.fixture

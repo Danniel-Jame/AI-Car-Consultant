@@ -8,6 +8,7 @@ from src.models.catalog import (
     VehicleAsset,
     VehicleVariant,
 )
+from src.models.feedback import MessageFeedback
 from src.models.foundation import (
     Color,
     ColorVariant,
@@ -32,6 +33,7 @@ __all__ = [
     "Vehicle",
     "VehicleAsset",
     "VehicleVariant",
+    "MessageFeedback",
     "Color", "ColorVariant", "Document", "DocumentChunk", "Part", "PartFeature", "PartVehicle", "Price", "Warranty",
     "Lead", "LeadVehicle", "TestDriveRequest", "SessionStateRecord", "SessionVariant", "User", "CustomerProfileRecord",
 ]

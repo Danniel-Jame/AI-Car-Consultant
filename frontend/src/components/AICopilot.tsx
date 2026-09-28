@@ -209,10 +209,15 @@ export const AICopilot = () => {
           )}
 
           {messages.map((m) => (
-            <ChatMessage key={m.id} role={m.role} content={m.content} />
+            <ChatMessage
+              key={m.id}
+              role={m.role}
+              content={m.content}
+              sessionId={useAppStore.getState().sessionId || undefined}
+            />
           ))}
 
-          {isTyping && <ChatMessage role="assistant" content="" isTyping />}
+          {isTyping && <ChatMessage role="assistant" content="" isTyping />
 
           {recommendations.length > 0 && !isTyping && (
             <motion.div
