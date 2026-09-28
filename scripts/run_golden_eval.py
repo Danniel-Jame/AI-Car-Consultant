@@ -123,7 +123,6 @@ async def run_evaluation(
     fail_on_regression: bool = False,
     regression_threshold: float = 2.0,
     save_baseline: bool = False,
-    command_str: str | None = None,
 ) -> dict:
     """Execute evaluation pipeline directly in Python."""
     resolved_path = Path(dataset_path)
@@ -213,12 +212,19 @@ async def run_evaluation(
         eval_results.append(evaluation)
 
     # 5. Compute metrics report
-    cmd_str = command_str or f"python scripts/run_golden_eval.py --dataset {dataset_path}"
+    # Build a safe, sanitized command label from individually validated
+    # parameters only — never embed any user-supplied free-form string in the
+    # report, which could be stored and later executed by other scripts.
+    _ds_name = Path(dataset_path).name  # filename only, no directory traversal
+    _grp = group if group in {"all", "profile", "hard_constraint"} else "all"
+    _adp = adapter if adapter in {"direct", "api"} else "direct"
+    _lim = f" --limit {int(limit)}" if limit is not None else ""
+    safe_label = f"run_evaluation --dataset {_ds_name} --adapter {_adp} --group {_grp}{_lim}"
     report = compute_metrics(
         eval_results,
         dataset_path=str(resolved_path),
         dataset_version=dataset.dataset_version,
-        command=cmd_str,
+        command=safe_label,
     )
 
     # 6. Save Markdown and JSON reports (automatically overwriting canonical paths)

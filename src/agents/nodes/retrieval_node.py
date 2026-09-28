@@ -67,8 +67,18 @@ async def interprocess_indexing_lock(timeout_sec: float = 60.0):
             break
         except FileExistsError:
             try:
-                mtime = INDEXING_LOCK_PATH.stat().st_mtime
-                if time.time() - mtime > 120.0:
+                stat = INDEXING_LOCK_PATH.stat()
+                mtime_age = time.time() - stat.st_mtime
+                # A 0-byte file means the writer crashed between os.open and
+                # os.write.  Give a 2-second grace period (in case another
+                # process is still in the middle of the write syscall), then
+                # treat it as stale and remove it.
+                if stat.st_size == 0 and mtime_age > 2.0:
+                    logger.debug("Removing 0-byte stale lock file (writer crashed before write)")
+                    INDEXING_LOCK_PATH.unlink(missing_ok=True)
+                    continue
+                # Normal stale-lock timeout: process held lock for > 120s
+                if mtime_age > 120.0:
                     # Stale lock from a crashed process — safe to remove
                     INDEXING_LOCK_PATH.unlink(missing_ok=True)
                     continue

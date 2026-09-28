@@ -292,13 +292,18 @@ class QdrantVectorStore(VectorStore):
         self._client.upsert(collection_name=self._collection, points=points, wait=True)
 
     @staticmethod
-    def _stable_point_id(chunk_id: str) -> int:
-        """Deterministic 63-bit signed int from chunk_id (CRC32, collision-resistant
-        for our ~100-chunk catalog and idempotent across re-indexing)."""
-        import zlib
-        unsigned = zlib.crc32(chunk_id.encode("utf-8"))
-        # Map to signed 63-bit range
-        return unsigned - (1 << 63) if unsigned >= (1 << 63) else unsigned
+    def _stable_point_id(chunk_id: str) -> str:
+        """Deterministic UUID from chunk_id using UUID5 (SHA-1 namespace hash).
+
+        UUID5 gives a proper 128-bit collision-resistant identifier from any
+        string input, and Qdrant accepts UUIDs natively. This replaces the
+        previous CRC32-based approach which: (a) only produced 32 bits of
+        entropy, and (b) had a mathematically incorrect signed-63-bit mapping
+        (`unsigned - (1 << 63)` is wrong for 32-bit CRC values that never
+        reach the 63rd bit).
+        """
+        import uuid
+        return str(uuid.uuid5(uuid.NAMESPACE_DNS, chunk_id))
 
     def search(self, query_vec: list[float], top_k: int = 5) -> list[SearchHit]:
         results = self._client.search(
