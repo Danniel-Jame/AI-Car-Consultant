@@ -9,6 +9,16 @@ from src.agents.parser import normalize_text
 from src.agents.state import AgentState
 from src.agents.timing import invoke_llm
 
+# Pre-compiled feedback-summary fast-rule patterns. Single regex per group with
+# alternation = one scan over the normalized query instead of N (was: 2×N scans
+# on every message, including the expensive LLM-fallback path).
+_FEEDBACK_AGGREGATE_RE = re.compile(
+    r"\b(?:ty le hai long|satisfaction rate|feedback summary|moi nguoi|cua khach hang|cua khach)\b"
+)
+_FEEDBACK_OPINION_RE = re.compile(
+    r"\b(?:danh gia|nhan xet|phan hoi|hai long|khong hai long)\b"
+)
+
 INTENT_SYSTEM_PROMPT = """Bạn là Chuyên viên AI phân loại ý định khách hàng cho VinFast Car Consultant.
 Dựa vào tin nhắn hiện tại và lịch sử hội thoại (nếu có), phân loại vào MỘT trong các nhóm ý định sau:
 
@@ -68,20 +78,9 @@ async def intent_node(state: AgentState) -> dict:
     # telemetry questions ("đánh giá của mọi người", "khách hàng nói gì").
     # Two-condition gate so phrases like "đánh giá của khách" in unrelated
     # contexts (e.g. resale value conversation) don't steal the request.
-    _FEEDBACK_AGGREGATE_TERMS = (
-        r"\bty le hai long\b", r"\bsatisfaction rate\b", r"\bfeedback summary\b",
-        r"\bmoi nguoi\b", r"\bcua khach hang\b", r"\bcua khach\b",
-    )
-    # Opinion / metric / verdict terms — at least one must appear alongside
-    # an aggregate term to qualify as feedback_summary.
-    _FEEDBACK_OPINION_TERMS = (
-        r"\bdanh gia\b", r"\bnhan xet\b", r"\bphan hoi\b", r"\bhai long\b",
-        r"\bkhong hai long\b",
-    )
+    # Compiled once at module import; case-insensitive whole-word alternation.
     q_norm = normalize_text(query)
-    has_aggregate = any(re.search(t, q_norm) for t in _FEEDBACK_AGGREGATE_TERMS)
-    has_opinion = any(re.search(t, q_norm) for t in _FEEDBACK_OPINION_TERMS)
-    if has_aggregate and has_opinion:
+    if _FEEDBACK_AGGREGATE_RE.search(q_norm) and _FEEDBACK_OPINION_RE.search(q_norm):
         return {
             "intent": "feedback_summary",
             "metadata": {"source": "fast_rule_feedback_summary", "confidence": 1.0},

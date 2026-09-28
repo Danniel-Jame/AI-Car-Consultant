@@ -140,14 +140,34 @@ class RequestContextMiddleware:
         token_sid = session_id_var.set(sid)
         token_uid = user_id_var.set(uid)
         try:
-            async def send_with_header(message):
+            # Early-bind `rid` into the closure (already a local str), so even if
+            # another middleware later overwrites the ContextVar in a shared
+            # thread/task we still emit the original request's correlation id.
+            async def send_with_header(message, _rid=rid):
                 if message["type"] == "http.response.start":
                     out_headers = list(message.get("headers") or [])
-                    out_headers.append((b"x-request-id", rid.encode("utf-8")))
+                    out_headers.append((b"x-request-id", _rid.encode("utf-8")))
                     message["headers"] = out_headers
                 await send(message)
             await self.app(scope, receive, send_with_header)
         finally:
-            request_id_var.reset(token_rid)
-            session_id_var.reset(token_sid)
-            user_id_var.reset(token_uid)
+            # Always reset all three ContextVars. If reset() is called more times
+            # than set() (which would raise LookupError and leak the token), the
+            # except branch catches it, logs once, and prevents token accumulation
+            # that would otherwise pin the ContextVar copy in memory for the
+            # lifetime of the asyncio task.
+            for var, token in (
+                (request_id_var, token_rid),
+                (session_id_var, token_sid),
+                (user_id_var, token_uid),
+            ):
+                try:
+                    var.reset(token)
+                except (LookupError, ValueError):
+                    # Token already consumed — most likely another layer re-set the
+                    # var without preserving ours. Log once and move on rather than
+                    # leaking the reference for the rest of the task lifetime.
+                    logging.getLogger(__name__).warning(
+                        "ContextVar token already consumed; possible mis-wrapped middleware",
+                        exc_info=sys.exc_info(),
+                    )
