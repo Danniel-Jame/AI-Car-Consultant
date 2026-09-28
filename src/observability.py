@@ -75,6 +75,25 @@ _configured = False
 _configure_lock = threading.Lock()
 
 
+def _safe_reset(var: ContextVar, token: Any) -> None:
+    """Reset a ContextVar token, swallowing LookupError/ValueError.
+
+    LookupError means another layer already consumed our token (token was
+    popped by someone else's reset()). ValueError can be raised by some
+    custom ContextVar subclasses if the token was never valid for the
+    current context. In both cases the safe thing is to log once and move
+    on — never let the exception escape, because we don't want a token
+    bookkeeping error to mask the original request exception in callers.
+    """
+    try:
+        var.reset(token)
+    except (LookupError, ValueError):
+        logging.getLogger(__name__).warning(
+            "ContextVar token already consumed; possible mis-wrapped middleware",
+            exc_info=sys.exc_info(),
+        )
+
+
 def configure_logging(level: int = logging.INFO) -> None:
     """Install the JSON formatter on the root logger. Idempotent + thread-safe."""
     global _configured
@@ -144,43 +163,33 @@ class RequestContextMiddleware:
         # itself after the auth dependency has validated the token.
         uid = None
 
+        # Bind each ContextVar set() inside its own try/finally so an exception
+        # while setting the SECOND or THIRD var cannot leak the FIRST var's
+        # token for the rest of the asyncio task lifetime. Previously the
+        # tokens were collected into a list outside the try, which meant that
+        # if `session_id_var.set(sid)` raised (e.g. OOM, a C-level callback
+        # while the loop is being torn down), `token_rid` was already bound
+        # in the ContextVar but never reached the reset() loop in `finally`.
         token_rid = request_id_var.set(rid)
-        token_sid = session_id_var.set(sid)
-        token_uid = user_id_var.set(uid)
-        # Bind every successfully-acquired token into a list so the `finally`
-        # below only resets what we actually own. If `session_id_var.set(sid)`
-        # (or `user_id_var.set(uid)`) raises — e.g. due to a C-level callback
-        # while the asyncio loop is being torn down — we must not try to reset
-        # a token that was never returned, or we'll get UnboundLocalError here
-        # and leak `token_rid` for the rest of the task lifetime.
-        acquired: list[tuple[ContextVar, Any]] = [
-            (request_id_var, token_rid),
-            (session_id_var, token_sid),
-            (user_id_var, token_uid),
-        ]
         try:
-            # Early-bind `rid` into the closure (already a local str), so even if
-            # another middleware later overwrites the ContextVar in a shared
-            # thread/task we still emit the original request's correlation id.
-            async def send_with_header(message, _rid=rid):
-                if message["type"] == "http.response.start":
-                    out_headers = list(message.get("headers") or [])
-                    out_headers.append((b"x-request-id", _rid.encode("utf-8")))
-                    message["headers"] = out_headers
-                await send(message)
-            await self.app(scope, receive, send_with_header)
-        finally:
-            # Reset only the tokens we actually own, in reverse order (LIFO so
-            # nested set()s by other layers stay consistent). Each reset is
-            # guarded individually — a LookupError/ValueError means another
-            # middleware consumed our token; log once and move on rather than
-            # letting the exception escape and pin the ContextVar copy in
-            # memory for the lifetime of the asyncio task.
-            for var, token in reversed(acquired):
+            token_sid = session_id_var.set(sid)
+            try:
+                token_uid = user_id_var.set(uid)
                 try:
-                    var.reset(token)
-                except (LookupError, ValueError):
-                    logging.getLogger(__name__).warning(
-                        "ContextVar token already consumed; possible mis-wrapped middleware",
-                        exc_info=sys.exc_info(),
-                    )
+                    # Early-bind `rid` into the closure (already a local str),
+                    # so even if another middleware later overwrites the
+                    # ContextVar in a shared thread/task we still emit the
+                    # original request's correlation id.
+                    async def send_with_header(message, _rid=rid):
+                        if message["type"] == "http.response.start":
+                            out_headers = list(message.get("headers") or [])
+                            out_headers.append((b"x-request-id", _rid.encode("utf-8")))
+                            message["headers"] = out_headers
+                        await send(message)
+                    await self.app(scope, receive, send_with_header)
+                finally:
+                    _safe_reset(user_id_var, token_uid)
+            finally:
+                _safe_reset(session_id_var, token_sid)
+        finally:
+            _safe_reset(request_id_var, token_rid)
