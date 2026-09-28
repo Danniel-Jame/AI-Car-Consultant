@@ -46,7 +46,13 @@ export const Consultant = () => {
       try {
         const data = await getLeads();
         setLeads(data);
-        calculateStats(data);
+        setStats({
+          total: data.length,
+          new: data.filter((l) => l.status === 'new').length,
+          contacted: data.filter((l) => l.status === 'contacted').length,
+          qualified: data.filter((l) => l.status === 'qualified').length,
+          converted: data.filter((l) => l.status === 'converted').length,
+        });
       } catch (error) {
         console.error('Failed to load leads:', error);
       } finally {
