@@ -85,6 +85,10 @@ out/
 # PM local scratch / notes
 NhatPM/
 scripts/create_task_list_excel.py
+scripts/update_excel_task_list.py
 Task_List*_v2.xlsx
 ~$*
+
+# Runtime scratch dirs
+cache/
 
