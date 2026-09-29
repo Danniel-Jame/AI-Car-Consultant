@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from typing import Annotated
 
-from fastapi import APIRouter, Query
+from fastapi import APIRouter, HTTPException, Query
 
 from src.agents.tools.business_tools import calculate_tco
 
@@ -17,8 +17,8 @@ router = APIRouter(prefix="/tco", tags=["tco"])
 @router.get("/calculate")
 def calculate(
     variant_id: Annotated[str, Query(min_length=1, max_length=100, description="Variant ID, e.g. variant-x5-plus")],
-    daily_distance_km: Annotated[float, Query(ge=1, le=500)] = 40.0,
-    electricity_price_vnd: Annotated[float, Query(ge=500, le=10000)] = 3000.0,
+    daily_distance_km: Annotated[float, Query(ge=1, le=500)],
+    electricity_price_vnd: Annotated[float, Query(ge=500, le=10000)],
     ownership_years: Annotated[int, Query(ge=1, le=15)] = 5,
     assumed_kwh_per_100km: Annotated[float | None, Query(ge=5, le=40)] = None,
     annual_insurance_vnd: Annotated[int | None, Query(ge=0)] = None,
@@ -29,7 +29,7 @@ def calculate(
     # Use .invoke() (not .func) so any future ToolValidation hook or metrics
     # wrapper added to the @tool decorator is honoured — previously we reached
     # into .func to dodge the decorator, which silently bypassed contract logic.
-    return calculate_tco.invoke({
+    result = calculate_tco.invoke({
         "variant_id": variant_id,
         "daily_distance_km": daily_distance_km,
         "electricity_price_vnd": electricity_price_vnd,
@@ -39,3 +39,8 @@ def calculate(
         "annual_maintenance_vnd": annual_maintenance_vnd,
         "resale_value_vnd": resale_value_vnd,
     })
+    if result.get("error") == "Variant not found":
+        raise HTTPException(status_code=404, detail=result["error"])
+    if "error" in result:
+        raise HTTPException(status_code=422, detail=result["error"])
+    return result

@@ -19,7 +19,6 @@ from src.agents.guardrails import check_guardrails
 from src.agents.state import AgentState
 from src.agents.timing import stage
 
-
 # Questions that name a model *and* ask something concrete about it.
 # The spec words are checked as word-ish units so "co sac tai nha" (a customer
 # attribute) never gets mistaken for a question about the charging spec.

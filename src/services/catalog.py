@@ -16,6 +16,7 @@ from src.models.catalog_schemas import (
     VehicleListResponse,
     VehicleSummary,
 )
+from src.models.recommendation_schemas import ChargingAvailability, CustomerProfile
 from src.repositories.catalog import CatalogRepository
 
 
@@ -162,7 +163,7 @@ class CatalogService:
             return float(fact.value_numeric)
         return fact.value_text
 
-    def compare(self, identifiers: list[str]) -> CompareResponse:
+    def compare(self, identifiers: list[str], profile: CustomerProfile | None = None) -> CompareResponse:
         if len(identifiers) < 2 or len(identifiers) > 3:
             raise CatalogValidationError("compare requires between 2 and 3 variant_ids")
         if len(set(identifiers)) != len(identifiers):
@@ -204,15 +205,23 @@ class CatalogService:
         # --- Fact-based criteria (dimensions, power, charging, ...) ---
         facts_by_variant: dict[str, dict[str, object]] = {}
         standards_by_variant: dict[str, dict[str, str | None]] = {}
+        provenance_by_variant: dict[str, dict[str, dict]] = {}
         for variant in ordered:
             variant_facts = self.repository.get_variant_facts(variant.id, self.COMPARE_FACT_ATTRS)
             attr_map = {}
             std_map = {}
+            provenance_map = {}
             for fact in variant_facts:
                 attr_map[fact.attribute] = self._fact_value(fact)
                 std_map[fact.attribute] = fact.measurement_standard
+                provenance_map[fact.attribute] = {
+                    "source_id": fact.source_id,
+                    "verification_status": fact.verification_status,
+                    "measurement_standard": fact.measurement_standard,
+                }
             facts_by_variant[variant.id] = attr_map
             standards_by_variant[variant.id] = std_map
+            provenance_by_variant[variant.id] = provenance_map
 
         for attr in self.COMPARE_FACT_ATTRS:
             label, unit = self.COMPARE_LABELS[attr]
@@ -225,6 +234,8 @@ class CatalogService:
                 code=attr, label=label, unit=unit,
                 values=values,
                 differs=len(set(non_null)) > 1,
+                sources={v.id: provenance_by_variant.get(v.id, {}).get(attr, {"verification_status": "MISSING"})
+                         for v in ordered},
             )
 
             # NEDC vs WLTP guard for range_km
@@ -264,7 +275,20 @@ class CatalogService:
                     differs=True,
                 ))
 
-        return CompareResponse(variants=[self._variant_summary(variant) for variant in ordered], criteria=criteria)
+        insights = []
+        if profile is not None:
+            if profile.budget_max_vnd is not None:
+                within = [v.name for v in ordered if v.price_vnd <= profile.budget_max_vnd]
+                insights.append(f"Within your budget: {', '.join(within)}" if within else
+                                "None of these variants is within your stated budget")
+            if profile.required_seats is not None:
+                seats = [v.name for v in ordered if v.seat_count >= profile.required_seats]
+                insights.append(f"Meets your seat need: {', '.join(seats)}" if seats else
+                                "None of these variants meets your seat need")
+            if profile.charging_availability == ChargingAvailability.PUBLIC_ONLY:
+                insights.append("Public-only charging: compare the verified charging facts and driving-range measurement standards")
+        return CompareResponse(variants=[self._variant_summary(variant) for variant in ordered],
+                               criteria=criteria, insights=insights)
 
     def get_experience(self, identifier: str) -> ExperienceResponse:
         variant = self.repository.get_variant(identifier)

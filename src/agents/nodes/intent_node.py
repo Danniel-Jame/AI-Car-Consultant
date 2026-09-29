@@ -109,11 +109,11 @@ async def intent_node(state: AgentState) -> dict:
     # Fast check for factual QA (pin, trạm sạc, sạc nhanh, lội nước...)
     # A phrase like "co sac tai nha" describes the customer, not the car, so the
     # charging keyword must not drag it into factual_qa and skip profile capture.
-    _PROFILE_STATEMENT_MARKERS = (
+    profile_statement_markers = (
         "co sac tai nha", "sac tai nha", "sac o nha", "sac duoc o nha", "sac o cong ty",
         "sac tai cong ty", "sac o noi lam viec", "khong co sac", "chua co sac",
     )
-    if any(m in normalize_text(query) for m in _PROFILE_STATEMENT_MARKERS):
+    if any(m in normalize_text(query) for m in profile_statement_markers):
         return {
             "intent": "profile_update",
             "metadata": {"source": "fast_rule_profile_charging", "confidence": 1.0},
@@ -121,8 +121,8 @@ async def intent_node(state: AgentState) -> dict:
 
     # Normalize qa_keywords to ASCII-folded form so ASR/transliteration input
     # (e.g. "sac" without diacritics) still matches the "sạc" intent.
-    _QA_KEYWORDS_RAW = ["sạc", "pin", "kwh", "thông số", "dung lượng", "bảo hành", "v-green", "lội nước", "ngập nước", "an toàn", "adas", "vivi"]
-    qa_keywords = {normalize_text(k) for k in _QA_KEYWORDS_RAW}
+    qa_keywords_raw = ["sạc", "pin", "kwh", "thông số", "dung lượng", "bảo hành", "v-green", "lội nước", "ngập nước", "an toàn", "adas", "vivi"]
+    qa_keywords = {normalize_text(k) for k in qa_keywords_raw}
     q_norm_for_qa = normalize_text(query)
     if any(k in q_norm_for_qa for k in qa_keywords):
         return {

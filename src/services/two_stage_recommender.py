@@ -20,7 +20,6 @@ If the model is unavailable (file missing), falls back to heuristic ranking.
 from __future__ import annotations
 
 import logging
-from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
@@ -30,7 +29,6 @@ from src.models.catalog import VehicleVariant
 from src.models.recommendation_schemas import (
     CustomerProfile,
     RecommendationCandidate,
-    RecommendationConflict,
     RecommendationResponse,
 )
 from src.repositories.catalog import CatalogRepository
@@ -130,12 +128,12 @@ class TwoStageRecommender:
     ) -> list[RecommendationCandidate]:
         """Rerank eligible variants using LightGBM model."""
         # Extract features for all candidates
-        X = np.array(
+        x = np.array(
             [features_to_array(extract_features(v, profile, stats)) for v in eligible],
             dtype=np.float64,
         )
         # Predict scores
-        scores = self._booster.predict(X)
+        scores = self._booster.predict(x)
 
         # Sort by predicted score (descending)
         order = np.argsort(-scores)

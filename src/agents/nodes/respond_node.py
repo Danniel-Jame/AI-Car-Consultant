@@ -4,7 +4,6 @@ import re as _re
 
 from langchain_core.messages import HumanMessage, SystemMessage
 
-from src.agents.knowledge import VINFAST_KNOWLEDGE_SUMMARY
 from src.agents.llm import extract_llm_text, get_llm
 from src.agents.state import AgentState
 from src.agents.timing import invoke_llm
@@ -41,25 +40,7 @@ def _sanitize_response(text: str) -> str:
     s = _re.sub(r"\n{3,}", "\n\n", s)
     return s
 
-SENIOR_CONSULTANT_PERSONA = f"""Bạn là Chuyên viên tư vấn ô tô điện cao cấp của VinFast (VinFast Senior Car Consultant).
-Bạn đại diện cho thương hiệu xe điện thông minh hàng đầu Việt Nam thuộc tập đoàn Vingroup.
-
-## PHONG CÁCH TƯ VẤN ĐỈNH CAO:
-1. **Lịch thiệp, tận tâm, chuyên nghiệp**:
-   - Mở đầu lịch sự: "Dạ em chào anh/chị!", "Dạ thưa anh/chị..."
-   - Luôn đặt lợi ích, sự an toàn và hiệu quả tài chính của khách hàng lên hàng đầu.
-2. **Am hiểu sâu sắc về sản phẩm và công nghệ VinFast**:
-   - Sử dụng chính xác thông số dải xe VinFast (VF 3, VF 5 Plus, VF 6, VF 7, VF 8, VF 9).
-   - Nắm vững bài toán kinh tế: Xe điện tiết kiệm 60-70% chi phí nhiên liệu so với xe xăng (chỉ ~400-500đ/km), bảo dưỡng ít tốn kém, miễn 100% lệ phí trước bạ.
-   - Nắm vững hệ sinh thái sạc V-GREEN phủ khắp 63 tỉnh thành, sạc siêu nhanh DC 10-70% trong 20-30 phút, sạc tại nhà qua đêm.
-   - Nổi bật các giá trị công nghệ: Trợ lý ảo Vivi bằng giọng nói tiếng Việt tự nhiên, hệ thống hỗ trợ lái ADAS cấp độ 2, an toàn chuẩn quốc tế.
-3. **Trình bày trực quan, thuyết phục**:
-   - Sử dụng bullet points, cấu trúc mạch lạc, emoji tinh tế để khách hàng dễ đọc, dễ nhớ.
-   - Phân tích ưu điểm và điểm cần lưu ý (trade-offs) khách quan, trung thực để tạo niềm tin tuyệt đối.
-
-## TÀI LIỆU DỮ LIỆU CHUẨN XÁC VINFAST:
-{VINFAST_KNOWLEDGE_SUMMARY}
-"""
+SENIOR_CONSULTANT_PERSONA = "Chỉ trả lời bằng dữ liệu được truy xuất từ catalog và nguồn đã duyệt. Nếu thiếu nguồn, hãy nói chưa thể xác minh."
 
 RECOMMENDATION_PERSONA = """Bạn là tư vấn viên VinFast lịch thiệp. Chỉ dùng dữ liệu xe, giá, tầm hoạt động,
 lý do phù hợp và điểm cần cân nhắc được cung cấp trong yêu cầu. Không tự thêm thông số hay chính sách chưa được xác minh.
@@ -267,29 +248,7 @@ async def respond_node(state: AgentState) -> dict:
 
     # 3. Handle clarification questions
     if needs_clarification and clarification_question:
-        q_lower = (state.get("query") or "").lower()
-        factual_answer = ""
-        if "sạc" in q_lower or "pin" in q_lower:
-            # Dynamically derive battery/charging facts from VINFAST_MODEL_SPECS without hardcoded duplicates
-            for key, spec in VINFAST_MODEL_SPECS.items():
-                compact_key = key.replace(" ", "")
-                if key in q_lower or compact_key in q_lower:
-                    factual_answer = (
-                        f"Dạ về thông số sạc & pin của **{spec['name']}**: Xe trang bị pin {spec['battery']}, "
-                        f"tầm hoạt động {spec['range']}, {spec['features']}.\n\n"
-                    )
-                    break
-
-            if not factual_answer:
-                factual_answer = (
-                    "Dạ về hệ sinh thái sạc: VinFast có mạng lưới trạm sạc V-GREEN phủ khắp 63 tỉnh thành, "
-                    "hỗ trợ sạc siêu nhanh 10-70% chỉ từ 20-30 phút, hoặc sạc tiện lợi tại nhà qua đêm.\n\n"
-                )
-
-        full_resp = f"{factual_answer}{clarification_question}" if factual_answer else clarification_question
-        return {
-            "response": full_resp
-        }
+        return {"response": clarification_question}
 
     # 4. Handle comparison requests (So sánh chi tiết các mẫu xe)
     if intent == "compare":
@@ -368,6 +327,7 @@ async def respond_node(state: AgentState) -> dict:
 async def _handle_compare(state: AgentState) -> dict:
     """So sánh xe chi tiết, chuyên sâu, hỗ trợ linh hoạt toàn bộ dải xe VinFast."""
     raw_query = state.get("query") or ""
+    return {"response": grounded_answer(raw_query, compare=True, db=state.get("db_session"))}
 
     # First check catalog-grounded answer
     try:
@@ -454,6 +414,7 @@ Nhiệm vụ của bạn:
 async def _handle_factual_qa(state: AgentState) -> dict:
     """Trả lời câu hỏi kỹ thuật, trạm sạc, chi phí, chính sách chuẩn xác."""
     raw_query = state.get("query", "")
+    return {"response": grounded_answer(raw_query, db=state.get("db_session"))}
     query = raw_query.lower()
     history = state.get("history")
 
@@ -557,6 +518,8 @@ async def _handle_recommendation(state: AgentState) -> dict:
         else:
             conf_list.append(c)
 
+    return _build_simple_response(rec_list, conf_list)
+
     try:
         llm = get_llm(temperature=0.3)
 
@@ -641,6 +604,7 @@ async def _handle_consultant_handoff(state: AgentState) -> dict:
 
 async def _handle_general_consultation(state: AgentState) -> dict:
     """Tư vấn tổng quan khi khách hàng hỏi chung chung."""
+    return {"response": "Tôi có thể giúp bạn tìm xe phù hợp. Bạn cho biết ngân sách, số người thường đi cùng và mục đích sử dụng nhé."}
     query = state.get("query", "")
     history = state.get("history")
 

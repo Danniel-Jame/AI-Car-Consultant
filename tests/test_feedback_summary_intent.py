@@ -60,11 +60,13 @@ def _temp_session(db):
 
 def test_feedback_summary_tool_returns_aggregate(db_session):
     """get_feedback_summary should return {total, up, down, satisfaction_rate}."""
-    from src.services.feedback import FeedbackService
     from src.models.feedback_schemas import FeedbackCreate
     from src.models.session import SessionStateRecord
+    from src.models.user import User, UserRole
+    from src.services.feedback import FeedbackService
 
     # message_feedback.session_id FK → sessions.session_id
+    db_session.add(User(id="seed-user", username="seed-user", password_hash="unused", role=UserRole.CUSTOMER))
     db_session.add(SessionStateRecord(session_id="seed-fb", user_id="seed-user"))
     db_session.commit()
 
@@ -72,9 +74,9 @@ def test_feedback_summary_tool_returns_aggregate(db_session):
     # Seed: 3 up + 1 down = 0.75 satisfaction
     for i in range(3):
         svc.create(FeedbackCreate(session_id="seed-fb", message_id=f"m{i}", rating="up"),
-                   user_id=f"u{i}")
+                   user_id="seed-user")
     svc.create(FeedbackCreate(session_id="seed-fb", message_id="m3", rating="down"),
-               user_id="u3")
+               user_id="seed-user")
 
     with _temp_session(db_session):
         result = business_tools.get_feedback_summary.invoke({"limit": 50})

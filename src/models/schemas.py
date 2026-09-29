@@ -26,5 +26,6 @@ class ChatResponse(BaseModel):
     needs_clarification: bool = Field(default=False, description="Cần hỏi thêm thông tin")
     guardrail_blocked: bool = Field(default=False, description="Query bị guardrails chặn")
     session_id: str | None = None
+    message_id: str | None = None
     customer_profile: CustomerProfile | None = None
     current_state: str = "START"

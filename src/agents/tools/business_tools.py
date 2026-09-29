@@ -5,7 +5,7 @@ import unicodedata
 from datetime import date
 
 from langchain_core.tools import tool
-from sqlalchemy import select
+from sqlalchemy import func, select
 
 from src.database import get_session_factory
 from src.models.catalog import CatalogFact, VehicleVariant
@@ -74,15 +74,37 @@ def calculate_tco(variant_id: str, daily_distance_km: float, electricity_price_v
             return {"error": "Variant not found"}
         fact = db.scalar(select(CatalogFact).where(
             CatalogFact.vehicle_variant_id == variant_id,
-            CatalogFact.attribute == "energy_consumption_kwh_per_100km"))
-        consumption = float(fact.value_numeric) if fact and fact.value_numeric is not None else assumed_kwh_per_100km
+            CatalogFact.attribute == "energy_consumption_kwh_per_100km",
+            func.lower(CatalogFact.verification_status) == "verified",
+        ).order_by(CatalogFact.effective_from.desc()))
+        verified_fact = fact if fact and fact.value_numeric is not None else None
+        consumption = float(verified_fact.value_numeric) if verified_fact else assumed_kwh_per_100km
         if consumption is None or consumption <= 0:
             return {"error": "Consumption unavailable; provide assumed_kwh_per_100km"}
+        if resale_value_vnd is not None and resale_value_vnd > variant.price_vnd:
+            return {"error": "Resale value cannot exceed catalog purchase price"}
+        price_fact = db.scalar(select(CatalogFact).where(
+            CatalogFact.vehicle_variant_id == variant_id,
+            CatalogFact.attribute == "list_price_vnd",
+            func.lower(CatalogFact.verification_status) == "verified",
+        ).order_by(CatalogFact.effective_from.desc()))
+        verified_price = bool(price_fact and price_fact.value_numeric == variant.price_vnd)
         monthly_km = daily_distance_km * 30
         result = {"variant_id": variant_id, "purchase_price_vnd": variant.price_vnd,
+                "purchase_price_basis": "verified_catalog_fact" if verified_price else "catalog_variant_unverified",
+                "purchase_price_source_id": price_fact.source_id if verified_price else None,
+                "estimate": True,
+                "assumptions": {"daily_distance_km": daily_distance_km,
+                                "electricity_price_vnd": electricity_price_vnd,
+                                "ownership_years": ownership_years,
+                                "monthly_days": 30, "annual_days": 365,
+                                "annual_insurance_vnd": annual_insurance_vnd,
+                                "annual_maintenance_vnd": annual_maintenance_vnd,
+                                "resale_value_vnd": resale_value_vnd,
+                                "assumed_kwh_per_100km": assumed_kwh_per_100km},
                 "monthly_distance_km": monthly_km,
                 "consumption_kwh_per_100km": consumption,
-                "consumption_source": fact.source_id if fact else "user_assumption",
+                "consumption_source": verified_fact.source_id if verified_fact else "user_assumption",
                 "monthly_charging_cost_vnd": round(monthly_km * consumption / 100 * electricity_price_vnd),
                 "scope": "Charging only; insurance, maintenance and depreciation are not included"}
         missing = [name for name, value in (("annual_insurance_vnd", annual_insurance_vnd),

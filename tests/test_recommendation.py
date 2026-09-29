@@ -85,6 +85,7 @@ def test_missing_optional_preferences_still_returns_ranked_catalog_candidates(se
 
 @pytest.mark.asyncio
 async def test_recommendation_endpoint_and_input_validation(client, seeded_catalog):
+    authorize_customer(client, seeded_catalog)
     response = await client.post(
         "/api/v1/recommendations",
         json={

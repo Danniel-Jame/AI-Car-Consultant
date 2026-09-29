@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 from src.agents.timing import enabled as chat_timing_enabled
 from src.agents.timing import finish as finish_chat_timing
 from src.agents.timing import start as start_chat_timing
+from src.api.analytics_routes import router as analytics_router
 from src.api.auth_routes import router as auth_router
 from src.api.catalog_routes import public_router as public_catalog_router
 from src.api.catalog_routes import router as catalog_router
@@ -77,6 +78,7 @@ async def profile_chat_request(request, call_next):
 
 app.include_router(router, prefix="/api/v1")
 app.include_router(auth_router, prefix="/api/v1")
+app.include_router(analytics_router, prefix="/api/v1")
 app.include_router(catalog_router, prefix="/api/v1")
 app.include_router(public_catalog_router, prefix="/api/v1")
 app.include_router(recommendation_router, prefix="/api/v1")

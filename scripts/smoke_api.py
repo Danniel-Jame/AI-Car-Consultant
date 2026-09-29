@@ -60,15 +60,36 @@ def main() -> None:
         customer = {"Authorization": f"Bearer {token}"}
         check("catalog", "GET", "/api/v1/vehicles", samples=5, warmup=True)
         check("recommendation", "POST", "/api/v1/recommendations", samples=5, warmup=True,
-              json={"budget_max_vnd": 900000000, "seat_count": 5})
+              headers=customer, json={"budget_max_vnd": 900000000, "seat_count": 5})
         session_id = f"session-{uuid4()}"
         check("session create", "PUT", f"/api/v1/sessions/{session_id}", headers=customer,
               json={"customer_profile": {"budget_max_vnd": 900000000, "seat_count": 5}})
-        chat = check("chat", "POST", "/api/v1/chat", headers=customer, samples=5, warmup=True,
+        # Multi-turn discovery: feed one profile slot per turn like a real
+        # customer. Intermediate turns may legitimately ask clarifying
+        # questions while the profile is incomplete, so only HTTP 200 is
+        # required here; the business outcome is asserted on the final turn.
+        for turn in ("Ngân sách tối đa 900 triệu",
+                     "Gia đình 4 người, cần 5 chỗ",
+                     "Chủ yếu đi trong thành phố",
+                     "Mỗi ngày đi 40 km",
+                     "Chỉ sạc trạm công cộng"):
+            turn_response = client.post("/api/v1/chat", headers=customer,
+                                        json={"message": turn, "session_id": session_id})
+            if turn_response.status_code != 200:
+                raise RuntimeError(f"chat turn failed: {turn_response.status_code}: "
+                                   f"{turn_response.text[:300]}")
+        chat = check("chat recommendation", "POST", "/api/v1/chat", headers=customer,
                      json={"message": "Tư vấn xe phù hợp", "session_id": session_id})
-        if not chat.get("recommendations") or "vf" not in chat.get("response", "").lower():
-            raise RuntimeError("chat did not return a vehicle recommendation")
-        check("persisted profile", "GET", "/api/v1/profile", headers=customer)
+        candidates = chat.get("recommendations") or []
+        if not candidates:
+            persisted = client.get(f"/api/v1/sessions/{session_id}", headers=customer)
+            candidates = [{"variant_id": variant_id} for variant_id in
+                          persisted.json().get("recommended_variant_ids", [])]
+        if not (1 <= len(candidates) <= 3) or not all(item.get("variant_id") for item in candidates):
+            raise RuntimeError("chat did not reach a 1-3 vehicle recommendation state")
+        profile = check("persisted profile", "GET", "/api/v1/profile", headers=customer)
+        if profile.get("budget_max_vnd") != 900000000:
+            raise RuntimeError(f"multi-turn profile did not persist budget: {profile}")
         lead_id = check("lead create", "POST", "/api/v1/leads", expected=201, headers=customer,
                         json={"name": "Smoke Demo", "phone": "0900000198", "session_id": session_id,
                               "interested_vehicle_ids": ["vf8"]})["lead_id"]

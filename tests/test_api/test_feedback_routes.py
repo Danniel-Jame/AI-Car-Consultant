@@ -1,5 +1,4 @@
 """Smoke tests for the /feedback endpoint (Mục 5)."""
-from uuid import uuid4
 
 import pytest
 import pytest_asyncio
@@ -15,6 +14,7 @@ from src.services.auth import create_access_token, get_password_hash
 async def auth_context(client, db_session):
     db_session.add_all([
         User(id="fb-customer", username="fb-customer", password_hash=get_password_hash("test"), role=UserRole.CUSTOMER),
+        User(id="fb-consultant", username="fb-consultant", password_hash=get_password_hash("test"), role=UserRole.CONSULTANT),
     ])
     # Need a session row because message_feedback.session_id FK → sessions.session_id
     db_session.add(SessionStateRecord(session_id="s-fb-1", user_id="fb-customer"))
@@ -74,6 +74,7 @@ async def test_summary_aggregates(client):
             "/api/v1/feedback",
             json={"session_id": "s-fb-1", "message_id": f"m-{i}", "rating": rating},
         )
+    client.headers["Authorization"] = f"Bearer {create_access_token({'sub': 'fb-consultant'})}"
     r = await client.get("/api/v1/feedback/summary")
     assert r.status_code == 200
     body = r.json()
@@ -81,3 +82,4 @@ async def test_summary_aggregates(client):
     assert body["up"] == 3
     assert body["down"] == 1
     assert body["satisfaction_rate"] == 0.75
+    assert body["recent"] == []

@@ -4,14 +4,16 @@ import unicodedata
 from uuid import uuid4
 
 from fastapi import APIRouter, Depends, HTTPException
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from src.agents.graph import get_agent
+from src.agents.nodes.extractor_node import _rule_based_extraction
 from src.agents.timing import stage
 from src.database import get_db
 from src.models.recommendation_schemas import CustomerProfile
 from src.models.schemas import ChatRequest, ChatResponse
-from src.models.session import SessionStateRecord
+from src.models.session import ConversationMessage, SessionStateRecord
 from src.models.session_schemas import SessionStateInput
 from src.models.user import User
 from src.services.auth import require_customer
@@ -72,40 +74,67 @@ async def chat(request: ChatRequest, user: User = Depends(require_customer), db:
     if request.current_profile:
         profile = profiles.update(user.id, request.current_profile.model_dump(exclude_unset=True))
 
+    history = [
+        {"role": item.role, "content": item.content}
+        for item in db.scalars(
+            select(ConversationMessage)
+            .where(ConversationMessage.session_id == session_id)
+            .order_by(ConversationMessage.created_at, ConversationMessage.id)
+        )
+    ][-12:]
+
     try:
         with stage("agent_total"):
             result = await get_agent().ainvoke({
                 "query": message,
-                "history": request.history,
+                "history": history,
                 "session_id": session_id,
                 "current_profile": profile,
                 "ui_context": request.ui_context or {},
                 "db_session": db,
                 "current_state": "START",
             })
+        extracted = result.get("extracted_profile") or {}
         if result.get("current_state") == "NEED_CONFIRMATION":
             record.pending_profile = result.get("extracted_profile")
             db.commit()
-        elif not result.get("guardrail_blocked") and result.get("extracted_profile"):
-            profile = profiles.update(user.id, result["extracted_profile"])
+        elif not result.get("guardrail_blocked"):
+            extracted = extracted or _rule_based_extraction(request.message)
+            changes = {key: value for key, value in extracted.items()
+                       if value is not None and value != []}
+            if changes:
+                profile = profiles.update(user.id, changes)
         with stage("persistence"):
             previous = sessions.get(session_id, user_id=user.id)
             sessions.save(session_id, SessionStateInput(
                 customer_profile=profile,
                 selected_variant_ids=previous.selected_variant_ids,
                 compare_variant_ids=previous.compare_variant_ids,
-                recommended_variant_ids=[candidate.variant_id for candidate in result.get("recommendations") or []],
+                recommended_variant_ids=([candidate.variant_id for candidate in result["recommendations"]]
+                                         if result.get("recommendations") is not None
+                                         else previous.recommended_variant_ids),
             ), user_id=user.id)
             sessions.set_stage(session_id, user.id, result.get("current_state", "START"))
+            if result.get("recommendations") is not None:
+                record.recommendation_snapshot = [
+                    candidate.model_dump(mode="json") for candidate in result.get("recommendations") or []
+                ]
+            db.add(ConversationMessage(id=f"msg-{uuid4()}", session_id=session_id,
+                                       role="user", content=request.message))
+            message_id = f"msg-{uuid4()}"
+            db.add(ConversationMessage(id=message_id, session_id=session_id,
+                                       role="assistant", content=result.get("response", "")))
+            db.commit()
         return ChatResponse(
             response=result.get("response", ""),
             intent=result.get("intent"),
-            extracted_profile=result.get("extracted_profile"),
+            extracted_profile=extracted if not result.get("guardrail_blocked") else None,
             recommendations=result.get("recommendations"),
             conflicts=result.get("conflicts"),
             needs_clarification=result.get("needs_clarification", False),
             guardrail_blocked=result.get("guardrail_blocked", False),
             session_id=session_id,
+            message_id=message_id,
             customer_profile=profile,
             current_state=result.get("current_state", "START"),
         )

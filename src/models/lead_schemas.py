@@ -53,6 +53,7 @@ class TestDriveCreate(BaseModel):
     session_id: SessionId
     variant_id: VehicleId
     requested_date: date
+    lead_id: str | None = None
 
 
 class TestDriveResponse(BaseModel):
@@ -60,3 +61,30 @@ class TestDriveResponse(BaseModel):
     lead_id: str
     variant_id: str
     requested_date: date
+
+
+class ReviewStatus(StrEnum):
+    PENDING = "pending"
+    APPROVED = "approved"
+    ADJUSTED = "adjusted"
+    REJECTED = "rejected"
+
+
+class ReviewUpdate(BaseModel):
+    status: ReviewStatus
+    approved_variant_ids: list[VehicleId] = Field(default_factory=list, max_length=3)
+    consultant_note: str | None = Field(default=None, max_length=2000)
+
+
+class ReviewResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    lead_id: str
+    consultant_id: str | None
+    ai_variant_ids: list[str]
+    ai_recommendations: list[dict]
+    approved_variant_ids: list[str]
+    status: ReviewStatus
+    consultant_note: str | None
+    created_at: datetime
+    reviewed_at: datetime | None

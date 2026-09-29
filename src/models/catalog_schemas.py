@@ -117,11 +117,13 @@ class CompareCriterion(BaseModel):
     unit: str | None
     values: dict[str, str | int | float | list[str] | None]
     differs: bool
+    sources: dict[str, dict] = Field(default_factory=dict)
 
 
 class CompareResponse(BaseModel):
     variants: list[VariantSummary]
     criteria: list[CompareCriterion]
+    insights: list[str] = Field(default_factory=list)
 
 
 class CompareRequest(BaseModel):

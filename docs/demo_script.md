@@ -12,7 +12,7 @@
 | API health | `curl http://localhost:8000/health` | `{"status":"ok","database":"ok"}` |
 | FE | open `http://localhost:5173` | Home with "Chat với AI" button |
 | Catalog API | `curl localhost:8000/api/v1/catalog/vehicles?page_size=2` | 7 vehicles |
-| Pytest | `pytest tests/ -q` | 135+ passed in <30s |
+| Pytest | `pytest tests/ -q` | 157 passed (156 + 1 PostgreSQL E2E) in <60s |
 
 ---
 
@@ -79,7 +79,7 @@
 |---|---|---|
 | **3D Showroom** | 5% — research only | "3D GLB showroom is on the roadmap pending licensed asset acquisition. Today's viewer is the high-res image gallery with hotspot navigation." (see `docs/3d_asset_pipeline.md`) |
 | **Live cloud URL** | Local only | "We have docker-compose working locally. Cloud deploy (Railway/Render) is on the punch-list for next week." |
-| **9/16 golden cases** | 5 SKIP, 4 PASS | "We pass the 5 P0 cases plus the LTR-driven ranking cases. The remaining 9 are evaluator gaps; we have 4 hours of work scheduled to close them." |
+| **Factual grounding** | 52/52 deterministic PASS | "50 catalog facts plus 2 supported legacy claims run green on every E2E (`python -m scripts.run_factual_eval`). Legacy-200 audit shows only gc012/gc022 currently resolvable to exact catalog claims; the rest need review or new evaluators." |
 | **OpenTelemetry** | Structured JSON logs | "We emit structured JSON logs with `request_id` and `session_id` for every chat. Full OTel spans are next sprint." |
 
 ---

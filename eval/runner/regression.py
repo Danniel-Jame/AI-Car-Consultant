@@ -141,16 +141,15 @@ def format_regression_report(report: RegressionReport, *, color: bool = True) ->
         report: the RegressionReport
         color: if True, use ANSI colors (auto-disabled on Windows legacy console)
     """
-    RED = "\033[91m" if color else ""
-    GREEN = "\033[92m" if color else ""
-    YELLOW = "\033[93m" if color else ""
-    CYAN = "\033[96m" if color else ""
-    RESET = "\033[0m" if color else ""
-    BOLD = "\033[1m" if color else ""
+    red = "\033[91m" if color else ""
+    green = "\033[92m" if color else ""
+    cyan = "\033[96m" if color else ""
+    reset = "\033[0m" if color else ""
+    bold = "\033[1m" if color else ""
 
     lines: list[str] = [
         "=" * 80,
-        f"{BOLD}REGRESSION ANALYSIS{RESET}",
+        f"{bold}REGRESSION ANALYSIS{reset}",
         f"Baseline: {report.baseline_path}",
         f"Baseline pass rate: {report.baseline_pass_rate:.1f}%",
         f"Current pass rate:  {report.current_pass_rate:.1f}%",
@@ -159,25 +158,25 @@ def format_regression_report(report: RegressionReport, *, color: bool = True) ->
     ]
 
     if report.regressions:
-        lines.append(f"\n{RED}{BOLD}REGRESSIONS ({len(report.regressions)}):{RESET}")
+        lines.append(f"\n{red}{bold}REGRESSIONS ({len(report.regressions)}):{reset}")
         for change in report.regressions:
             lines.append(
-                f"  {RED}✗ {change.case_id}{RESET}: {change.baseline_status} → {change.current_status}"
+                f"  {red}✗ {change.case_id}{reset}: {change.baseline_status} → {change.current_status}"
             )
             for assertion in change.current_failed:
-                lines.append(f"    {RED}  - {assertion}{RESET}")
+                lines.append(f"    {red}  - {assertion}{reset}")
     else:
-        lines.append(f"\n{GREEN}No regressions detected.{RESET}")
+        lines.append(f"\n{green}No regressions detected.{reset}")
 
     if report.improvements:
-        lines.append(f"\n{GREEN}{BOLD}IMPROVEMENTS ({len(report.improvements)}):{RESET}")
+        lines.append(f"\n{green}{bold}IMPROVEMENTS ({len(report.improvements)}):{reset}")
         for change in report.improvements:
             lines.append(
-                f"  {GREEN}✓ {change.case_id}{RESET}: {change.baseline_status} → {change.current_status}"
+                f"  {green}✓ {change.case_id}{reset}: {change.baseline_status} → {change.current_status}"
             )
 
-    lines.append(f"\n{CYAN}Unchanged: {report.unchanged}{RESET}")
-    lines.append(f"\n{BOLD}Verdict: {report.summary}{RESET}")
+    lines.append(f"\n{cyan}Unchanged: {report.unchanged}{reset}")
+    lines.append(f"\n{bold}Verdict: {report.summary}{reset}")
     lines.append("=" * 80)
 
     return "\n".join(lines)

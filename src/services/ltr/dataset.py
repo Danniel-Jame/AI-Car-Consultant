@@ -22,9 +22,7 @@ from __future__ import annotations
 
 import json
 import random
-from dataclasses import asdict
 from pathlib import Path
-from typing import Iterator
 
 from src.models.catalog import VehicleVariant
 from src.models.recommendation_schemas import (
@@ -300,12 +298,12 @@ def save_dataset(rows: list[dict], group_sizes: list[int], output_dir: Path) -> 
 def load_dataset(data_path: Path) -> tuple[list[dict], list[int]]:
     """Load dataset from JSONL + metadata."""
     rows: list[dict] = []
-    with open(data_path, "r", encoding="utf-8") as f:
+    with open(data_path, encoding="utf-8") as f:
         for line in f:
             rows.append(json.loads(line))
 
     meta_path = data_path.with_name("ltr_metadata.json")
-    with open(meta_path, "r", encoding="utf-8") as f:
+    with open(meta_path, encoding="utf-8") as f:
         metadata = json.load(f)
 
     return rows, metadata["group_sizes"]
@@ -318,6 +316,7 @@ def load_dataset(data_path: Path) -> tuple[list[dict], list[int]]:
 def main():
     """CLI: generate synthetic training data from catalog."""
     import argparse
+
     from sqlalchemy import create_engine
     from sqlalchemy.orm import sessionmaker
 
@@ -332,9 +331,9 @@ def main():
 
     settings = get_settings()
     engine = create_engine(settings.database_url)
-    SessionLocal = sessionmaker(bind=engine)
+    session_local = sessionmaker(bind=engine)
 
-    with SessionLocal() as session:
+    with session_local() as session:
         repo = CatalogRepository(session)
         variants = repo.list_active_variants()
         print(f"Loaded {len(variants)} active variants from catalog")

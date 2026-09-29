@@ -54,7 +54,11 @@ def extract_seats(query: str) -> int | None:
     """Extract seat count requirement from natural language query."""
     q = normalize_text(query)
 
-    m = re.search(r"(\d+)\s*(?:cho|nguoi)", q)
+    m = re.search(r"(\d+)\s*cho", q)
+    if m:
+        return int(m.group(1))
+
+    m = re.search(r"(\d+)\s*nguoi", q)
     if m:
         return int(m.group(1))
 
@@ -69,7 +73,7 @@ def extract_usage(query: str) -> UsageType | None:
     """Extract primary usage type from natural language query."""
     q = normalize_text(query)
 
-    if re.search(r"(?:di|di)\s*(?:pho|thanh pho)\s*(?:hang ngay)?", q):
+    if re.search(r"di\s*(?:trong\s*)?(?:pho|thanh pho)\s*(?:hang ngay)?", q):
         return UsageType.CITY
     if re.search(r"di\s*lam", q):
         return UsageType.CITY
@@ -97,6 +101,10 @@ def extract_distance(query: str) -> float | None:
     if m:
         return float(m.group(1))
 
+    m = re.search(r"(?:moi|hang) ngay\s*(?:di\s*)?(\d+)\s*km", q)
+    if m:
+        return float(m.group(1))
+
     return None
 
 
@@ -108,6 +116,7 @@ def extract_range(query: str) -> float | None:
     # broad "quang duong"/"di" patterns below cannot misread a per-day distance.
     if re.search(r"(\d+)\s*km\s*(?:/|mot|moi|per)\s*(?:ngay|ng|dong)", q) or \
        re.search(r"(?:moi ngay|hang ngay)\s*(\d+)\s*km", q) or \
+       re.search(r"(?:moi ngay|hang ngay)\s*di\s*(\d+)\s*km", q) or \
        re.search(r"quang duong\s*(?:di\s*)?(?:moi ngay|hang ngay)", q):
         return None
 

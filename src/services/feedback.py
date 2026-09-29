@@ -3,13 +3,13 @@ from __future__ import annotations
 
 import uuid
 from collections import Counter
-from datetime import datetime
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from src.models.feedback import MessageFeedback
 from src.models.feedback_schemas import FeedbackCreate, FeedbackRead, FeedbackSummary
+from src.models.session import SessionStateRecord
 
 # Valid rating values — keep in sync with FeedbackCreate.rating (Literal["up","down"])
 _VALID_RATINGS: frozenset[str] = frozenset({"up", "down"})
@@ -36,6 +36,9 @@ class FeedbackService:
         self.db = db
 
     def create(self, payload: FeedbackCreate, user_id: str | None) -> FeedbackRead:
+        session = self.db.get(SessionStateRecord, payload.session_id)
+        if session is None or session.user_id != user_id:
+            raise LookupError("Session not found")
         record = MessageFeedback(
             id=f"fb_{uuid.uuid4().hex[:16]}",
             session_id=payload.session_id,

@@ -14,9 +14,9 @@ Total: 28 features across 7 categories.
 from __future__ import annotations
 
 import math
+from collections.abc import Iterable
 from dataclasses import dataclass
 from decimal import Decimal
-from typing import Iterable
 
 from src.models.catalog import VehicleVariant
 from src.models.recommendation_schemas import (

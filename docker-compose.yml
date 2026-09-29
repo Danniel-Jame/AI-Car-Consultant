@@ -64,6 +64,20 @@ services:
         condition: service_completed_successfully
     restart: "no"
 
+  seed-demo-users:
+    image: p088-backend:local
+    command: ["python", "-m", "scripts.seed_demo_users"]
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql+psycopg2://${POSTGRES_USER:-p088}:${POSTGRES_PASSWORD:-p088_local_password}@postgres:5432/${POSTGRES_DB:-p088}
+    networks:
+      - backend-net
+    depends_on:
+      seed:
+        condition: service_completed_successfully
+    restart: "no"
+
   # Optional synthetic leads for local demos; never runs on normal backend startup.
   seed-leads:
     profiles: ["demo"]
@@ -102,7 +116,7 @@ services:
     networks:
       - backend-net
     depends_on:
-      seed:
+      seed-demo-users:
         condition: service_completed_successfully
     restart: unless-stopped
     healthcheck:
@@ -129,7 +143,7 @@ services:
         condition: service_healthy
     restart: unless-stopped
     healthcheck:
-      test: ["CMD", "wget", "-qO-", "http://localhost:80/"]
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:80/"]
       interval: 30s
       timeout: 5s
       retries: 3

@@ -112,22 +112,22 @@ def train_model(
     )
 
     # Prepare arrays
-    X_train = np.array([row["features"] for row in train_rows], dtype=np.float64)
+    x_train = np.array([row["features"] for row in train_rows], dtype=np.float64)
     y_train = np.array([row["label"] for row in train_rows], dtype=np.int32)
 
-    X_val = np.array([row["features"] for row in val_rows], dtype=np.float64) if val_rows else None
+    x_val = np.array([row["features"] for row in val_rows], dtype=np.float64) if val_rows else None
     y_val = np.array([row["label"] for row in val_rows], dtype=np.int32) if val_rows else None
 
     # Train
     train_data = lgb.Dataset(
-        X_train, label=y_train, group=train_groups, feature_name=list(FEATURE_NAMES)
+        x_train, label=y_train, group=train_groups, feature_name=list(FEATURE_NAMES)
     )
 
     valid_sets: list = [train_data]
     valid_names: list[str] = ["train"]
-    if X_val is not None and len(val_groups) > 0:
+    if x_val is not None and len(val_groups) > 0:
         val_data = lgb.Dataset(
-            X_val, label=y_val, group=val_groups,
+            x_val, label=y_val, group=val_groups,
             feature_name=list(FEATURE_NAMES), reference=train_data,
         )
         valid_sets.append(val_data)
@@ -175,8 +175,8 @@ def train_model(
     else:
         best_ndcg_at_3 = float(best_score)
 
-    train_pred = booster.predict(X_train, num_iteration=best_iter)
-    val_pred = booster.predict(X_val, num_iteration=best_iter) if X_val is not None else None
+    train_pred = booster.predict(x_train, num_iteration=best_iter)
+    val_pred = booster.predict(x_val, num_iteration=best_iter) if x_val is not None else None
 
     train_ndcg = _compute_ndcg_at_k(train_rows, train_pred, 3)
     val_ndcg = {}
@@ -292,15 +292,15 @@ def main():
 
         settings = get_settings()
         engine = create_engine(settings.database_url)
-        SessionLocal = sessionmaker(bind=engine)
+        session_local = sessionmaker(bind=engine)
 
-        with SessionLocal() as session:
+        with session_local() as session:
             repo = CatalogRepository(session)
             variants = repo.list_active_variants()
             print(f"Generating {args.queries} queries from {len(variants)} variants...")
             rows, groups = generate_dataset(variants, n_queries=args.queries)
             save_dataset(rows, groups, Path(args.dataset).parent)
-            print(f"Dataset regenerated.")
+            print("Dataset regenerated.")
 
     print(f"Loading dataset {args.dataset}...")
     rows, group_sizes = load_dataset(Path(args.dataset))

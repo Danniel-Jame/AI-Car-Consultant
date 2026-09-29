@@ -15,7 +15,6 @@ from src.agents.guardrails import check_guardrails
 from src.agents.parser import extract_distance, extract_range
 from src.services.grounded_answers import _mentioned, is_grounded_fallback
 
-
 # ---------------------------------------------------------------------------
 # extract_range
 # ---------------------------------------------------------------------------

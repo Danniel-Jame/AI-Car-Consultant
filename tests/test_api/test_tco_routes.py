@@ -1,4 +1,5 @@
 """Smoke tests for the /tco/calculate endpoint (Mục 6)."""
+from pathlib import Path
 from unittest.mock import patch
 
 import pytest
@@ -8,7 +9,6 @@ from sqlalchemy.pool import StaticPool
 
 from src.database import Base
 from src.services.catalog_loader import load_catalog_document, read_catalog_document
-from pathlib import Path
 
 
 @pytest.fixture
@@ -32,8 +32,9 @@ def tco_db():
 async def test_tco_charging_only(tco_db):
     """When only mandatory inputs are provided, scope is 'Charging only'."""
     with patch("src.agents.tools.business_tools.get_session_factory", lambda: tco_db):
-        from src.main import app
         from httpx import ASGITransport, AsyncClient
+
+        from src.main import app
 
         transport = ASGITransport(app=app)
         async with AsyncClient(transport=transport, base_url="http://test") as ac:
@@ -56,8 +57,9 @@ async def test_tco_charging_only(tco_db):
 @pytest.mark.asyncio
 async def test_tco_full_with_optional(tco_db):
     with patch("src.agents.tools.business_tools.get_session_factory", lambda: tco_db):
-        from src.main import app
         from httpx import ASGITransport, AsyncClient
+
+        from src.main import app
 
         transport = ASGITransport(app=app)
         async with AsyncClient(transport=transport, base_url="http://test") as ac:
@@ -83,8 +85,9 @@ async def test_tco_full_with_optional(tco_db):
 
 @pytest.mark.asyncio
 async def test_tco_invalid_distance_rejected():
-    from src.main import app
     from httpx import ASGITransport, AsyncClient
+
+    from src.main import app
 
     transport = ASGITransport(app=app)
     async with AsyncClient(transport=transport, base_url="http://test") as ac:
@@ -98,8 +101,9 @@ async def test_tco_invalid_distance_rejected():
 @pytest.mark.asyncio
 async def test_tco_unknown_variant_returns_error(tco_db):
     with patch("src.agents.tools.business_tools.get_session_factory", lambda: tco_db):
-        from src.main import app
         from httpx import ASGITransport, AsyncClient
+
+        from src.main import app
 
         transport = ASGITransport(app=app)
         async with AsyncClient(transport=transport, base_url="http://test") as ac:
@@ -107,5 +111,5 @@ async def test_tco_unknown_variant_returns_error(tco_db):
                 "/api/v1/tco/calculate",
                 params={"variant_id": "variant-does-not-exist", "daily_distance_km": 40, "electricity_price_vnd": 3000},
             )
-    assert r.status_code == 200
-    assert "error" in r.json()
+    assert r.status_code == 404
+    assert r.json()["detail"] == "Variant not found"

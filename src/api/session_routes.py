@@ -4,10 +4,12 @@ from fastapi import APIRouter, Depends, HTTPException, Path
 from sqlalchemy.orm import Session
 
 from src.database import get_db
+from src.models.catalog_schemas import CompareRequest, CompareResponse
 from src.models.session import SessionStateRecord
 from src.models.session_schemas import SessionState, SessionStateInput
 from src.models.user import User
 from src.services.auth import require_customer
+from src.services.catalog import CatalogNotFoundError, CatalogService, CatalogValidationError
 from src.services.profile import ProfileService
 from src.services.session import SessionNotFoundError, SessionService, SessionVariantNotFoundError
 
@@ -54,3 +56,17 @@ def get_session(
         return result.model_copy(update={"customer_profile": ProfileService(db).get(current_user.id)})
     except SessionNotFoundError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+
+@router.post("/{session_id}/compare", response_model=CompareResponse)
+def compare_for_session(session_id: str, request: CompareRequest,
+                        user: User = Depends(require_customer), db: Session = Depends(get_db)) -> CompareResponse:
+    try:
+        SessionService(db).get(session_id, user_id=user.id)
+        return CatalogService(db).compare(request.variant_ids, ProfileService(db).get(user.id))
+    except SessionNotFoundError as exc:
+        raise HTTPException(status_code=404, detail="Session not found") from exc
+    except CatalogNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except CatalogValidationError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc

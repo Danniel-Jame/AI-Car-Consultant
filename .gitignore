@@ -92,3 +92,6 @@ Task_List*_v2.xlsx
 # Runtime scratch dirs
 cache/
 
+# Harness core maintenance binary
+scripts/bin/harness
+scripts/bin/harness.exe

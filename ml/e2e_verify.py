@@ -2,7 +2,13 @@
 
 Run from the repo root with the backend already serving on :8000.
 """
-import json, urllib.request, urllib.parse, urllib.error, random, sys, time
+import json
+import random
+import sys
+import urllib.error
+import urllib.parse
+import urllib.request
+
 sys.stdout.reconfigure(encoding="utf-8")
 
 BASE = "http://127.0.0.1:8000"

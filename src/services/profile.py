@@ -2,9 +2,11 @@
 
 from datetime import UTC, datetime
 
+from sqlalchemy import delete, select, update
 from sqlalchemy.orm import Session
 
 from src.models.recommendation_schemas import CustomerProfile
+from src.models.session import SessionStateRecord, SessionVariant
 from src.models.user import CustomerProfileRecord
 
 
@@ -25,7 +27,8 @@ class ProfileService:
         return CustomerProfile.model_validate(record.data if record else {})
 
     def update(self, user_id: str, changes: dict) -> CustomerProfile:
-        profile = merge_profile(self.get(user_id), changes)
+        previous = self.get(user_id)
+        profile = merge_profile(previous, changes)
         record = self.db.get(CustomerProfileRecord, user_id)
         if record is None:
             record = CustomerProfileRecord(user_id=user_id, data=profile.model_dump(mode="json"))
@@ -33,5 +36,12 @@ class ProfileService:
         else:
             record.data = profile.model_dump(mode="json")
             record.updated_at = datetime.now(UTC)
+        if profile != previous:
+            session_ids = select(SessionStateRecord.session_id).where(SessionStateRecord.user_id == user_id)
+            self.db.execute(delete(SessionVariant).where(SessionVariant.session_id.in_(session_ids),
+                                                         SessionVariant.role == "recommended"))
+            self.db.execute(update(SessionStateRecord).where(SessionStateRecord.user_id == user_id).values(
+                customer_profile=profile.model_dump(mode="json"),
+                recommended_variant_ids=[], recommendation_snapshot=[]))
         self.db.commit()
         return profile
