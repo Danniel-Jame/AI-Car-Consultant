@@ -8,7 +8,8 @@
  */
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { calculateTco, type TcoResponse } from '../../api/tcoApi';
+import { calculateTco, type TcoResult } from '../../api/tcoApi';
+import { apiErrorMessage } from '../../lib/api';
 
 interface Props {
   variantId: string;
@@ -18,6 +19,62 @@ interface Props {
 const fmtVnd = (n: number) =>
   new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND', maximumFractionDigits: 0 }).format(n);
 
+function num(v: unknown): number | null {
+  return typeof v === 'number' && Number.isFinite(v) ? v : null;
+}
+
+function str(v: unknown): string | null {
+  return typeof v === 'string' && v !== '' ? v : null;
+}
+
+/**
+ * Backend TCO result with explicit OFFICIAL / ESTIMATE / ASSUMPTION labels.
+ * Unknown fields render as Unknown — never invented.
+ */
+function TcoResultView({ result, years, fmt }: { result: TcoResult; years: number; fmt: (n: number) => string }) {
+  const monthly = num(result.monthly_charging_cost_vnd);
+  const avg = num(result.average_monthly_tco_vnd);
+  const total = num(result.total_ownership_cost_vnd);
+  const price = num(result.purchase_price_vnd);
+  const basis = str(result.purchase_price_basis);
+  const estimate = result.estimate === true;
+  const scope = str(result.scope);
+  const missing = Array.isArray(result.missing_inputs_for_full_tco)
+    ? (result.missing_inputs_for_full_tco as unknown[]).map(String)
+    : [];
+  return (
+    <>
+      {price !== null && (
+        <div className="tco-calc__row">
+          <span>Giá xe {basis ? <em>({basis})</em> : null}</span>
+          <strong>{fmt(price)}</strong>
+        </div>
+      )}
+      <div className="tco-calc__row">
+        <span>Chi phí sạc mỗi tháng <em>(ước tính)</em></span>
+        <strong>{monthly !== null ? fmt(monthly) : 'Chưa công bố'}</strong>
+      </div>
+      {avg !== undefined && avg !== null && (
+        <div className="tco-calc__row tco-calc__row--primary">
+          <span>Tổng chi phí sở hữu trung bình/tháng <em>(ước tính)</em></span>
+          <strong>{fmt(avg)}</strong>
+        </div>
+      )}
+      {total !== null && (
+        <div className="tco-calc__row">
+          <span>Tổng chi phí sau {years} năm <em>(ước tính)</em></span>
+          <strong>{fmt(total)}</strong>
+        </div>
+      )}
+      {estimate && <p className="tco-calc__scope">Kết quả là ƯỚC TÍNH dựa trên giả định bạn nhập — không phải giá chính thức.</p>}
+      {missing.length > 0 && (
+        <p className="tco-calc__scope">Thiếu đầu vào cho TCO đầy đủ: {missing.join(', ')}.</p>
+      )}
+      {scope && <p className="tco-calc__scope">{scope}</p>}
+    </>
+  );
+}
+
 export const TcoCalculator = ({ variantId, defaultPriceVnd }: Props) => {
   const [dailyKm, setDailyKm] = useState(40);
   const [priceKwh, setPriceKwh] = useState(3000);
@@ -25,7 +82,8 @@ export const TcoCalculator = ({ variantId, defaultPriceVnd }: Props) => {
   const [insurance, setInsurance] = useState(15_000_000);
   const [maintenance, setMaintenance] = useState(5_000_000);
   const [resale, setResale] = useState(Math.round(defaultPriceVnd * 0.4));
-  const [result, setResult] = useState<TcoResponse | null>(null);
+  const [consumption, setConsumption] = useState('');
+  const [result, setResult] = useState<TcoResult | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -41,10 +99,11 @@ export const TcoCalculator = ({ variantId, defaultPriceVnd }: Props) => {
         annual_insurance_vnd: insurance,
         annual_maintenance_vnd: maintenance,
         resale_value_vnd: resale,
+        ...(consumption ? { assumed_kwh_per_100km: Number(consumption) } : {}),
       });
       setResult(r);
     } catch (e) {
-      setError((e as Error).message);
+      setError(apiErrorMessage(e));
     } finally {
       setLoading(false);
     }
@@ -119,6 +178,18 @@ export const TcoCalculator = ({ variantId, defaultPriceVnd }: Props) => {
             onChange={(e) => setResale(Number(e.target.value) || 0)}
           />
         </label>
+        <label>
+          <span>Mức tiêu thụ (kWh/100km, tùy chọn)</span>
+          <input
+            type="number"
+            min={5}
+            max={40}
+            step={0.1}
+            placeholder="Để trống nếu catalog đã có"
+            value={consumption}
+            onChange={(e) => setConsumption(e.target.value)}
+          />
+        </label>
       </div>
 
       <button
@@ -138,29 +209,7 @@ export const TcoCalculator = ({ variantId, defaultPriceVnd }: Props) => {
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
         >
-          {result.error ? (
-            <p className="tco-calc__error">⚠️ {result.error}</p>
-          ) : (
-            <>
-              <div className="tco-calc__row">
-                <span>Chi phí sạc mỗi tháng</span>
-                <strong>{fmtVnd(result.monthly_charging_cost_vnd)}</strong>
-              </div>
-              {result.average_monthly_tco_vnd !== undefined && (
-                <div className="tco-calc__row tco-calc__row--primary">
-                  <span>Tổng chi phí sở hữu trung bình/tháng</span>
-                  <strong>{fmtVnd(result.average_monthly_tco_vnd)}</strong>
-                </div>
-              )}
-              {result.total_ownership_cost_vnd !== undefined && (
-                <div className="tco-calc__row">
-                  <span>Tổng chi phí sau {years} năm</span>
-                  <strong>{fmtVnd(result.total_ownership_cost_vnd)}</strong>
-                </div>
-              )}
-              <p className="tco-calc__scope">{result.scope}</p>
-            </>
-          )}
+          <TcoResultView result={result} years={years} fmt={fmtVnd} />
         </motion.div>
       )}
 

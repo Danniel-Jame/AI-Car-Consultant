@@ -10,12 +10,13 @@ import { Card } from '../ui/Card';
 import { Button } from '../ui/Button';
 import { Pill } from '../ui/Pill';
 import { cn } from '../../lib/cn';
+import { VehicleImage } from '../vehicle/VehicleImage';
 import './VehicleCard.css';
 
 export interface VehicleCardData {
   id: string;
   name: string;
-  segment: string;
+  segment?: string;
   accentColor?: string;
   minPrice: number;
   maxPrice: number;
@@ -53,13 +54,9 @@ export const VehicleCard = ({
       className={cn('vf-vcard', compareMode && 'vf-vcard--compare', isSelected && 'is-selected', className)}
       onClick={compareMode ? onToggleCompare : onClick}
     >
-      {/* Visual area — abstract automotive silhouette */}
+      {/* Visual area — real vehicle image with abstract fallback */}
       <div className="vf-vcard__visual" style={{ '--vf-vcard-accent': accent } as React.CSSProperties}>
-        <div className="vf-vcard__stage">
-          <div className="vf-vcard__car">
-            <span className="vf-vcard__badge">{vehicle.name.split(' ').pop()}</span>
-          </div>
-        </div>
+        <VehicleImage vehicleId={vehicle.id} name={vehicle.name} className="vf-vcard__photo" />
         <div className="vf-vcard__floor"></div>
         {compareMode && (
           <div className={cn('vf-vcard__check', isSelected && 'is-checked')}>
@@ -82,9 +79,11 @@ export const VehicleCard = ({
       <div className="vf-vcard__body">
         <div className="vf-vcard__head">
           <h3 className="vf-vcard__name">{vehicle.name}</h3>
-          <Pill variant="neutral" size="sm">
-            {vehicle.segment}
-          </Pill>
+          {vehicle.segment && (
+            <Pill variant="neutral" size="sm">
+              {vehicle.segment}
+            </Pill>
+          )}
         </div>
 
         <div className="vf-vcard__specs">
@@ -92,28 +91,21 @@ export const VehicleCard = ({
             <span className="vf-vcard__spec-label">Giá từ</span>
             <div className="vf-vcard__spec-value">
               <span className="vf-vcard__price">{formatPrice(vehicle.minPrice)}</span>
-              {vehicle.minPrice !== vehicle.maxPrice && (
-                <span className="vf-vcard__price-tail">— {formatPrice(vehicle.maxPrice)}</span>
-              )}
             </div>
           </div>
           <div className="vf-vcard__spec">
             <span className="vf-vcard__spec-label">Số chỗ</span>
             <span className="vf-vcard__spec-value">{vehicle.seatCount}</span>
           </div>
-          {vehicle.rangeKm && (
-            <div className="vf-vcard__spec">
-              <span className="vf-vcard__spec-label">Tầm hoạt động</span>
-              <span className="vf-vcard__spec-value">{vehicle.rangeKm} km</span>
-            </div>
-          )}
+          <div className="vf-vcard__spec">
+            <span className="vf-vcard__spec-label">Tầm hoạt động</span>
+            <span className="vf-vcard__spec-value">{vehicle.rangeKm ? `${vehicle.rangeKm} km` : 'Chưa công bố'}</span>
+          </div>
         </div>
 
-        {vehicle.variantCount > 1 && (
-          <div className="vf-vcard__meta">
-            <span className="vf-vcard__variants">{vehicle.variantCount} phiên bản</span>
-          </div>
-        )}
+        <div className="vf-vcard__meta">
+          <span className="vf-vcard__variants">{vehicle.variantCount} phiên bản</span>
+        </div>
 
         <div className="vf-vcard__actions">
           {compareMode ? (

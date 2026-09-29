@@ -4,24 +4,24 @@
  * EmptyState. Zero business-logic changes.
  */
 
-import { useEffect, useMemo, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { useAppStore } from '../store/useAppStore';
 import {
-  fetchCatalog,
-  fetchFilteredCatalog,
-  formatPrice as fmt,
-  type Vehicle,
+  getFilters,
+  listVehicles,
   type CatalogFilters,
-} from '../services/catalogApi';
+} from '../api/catalogApi';
+import type { FilterOptions, VehicleSummary } from '../types/api';
+import { formatVND } from '../lib/media';
 import { PageHead } from '../components/layout/PageHead';
 import { Button } from '../components/ui/Button';
 import { Pill } from '../components/ui/Pill';
-import { Card } from '../components/ui/Card';
 import { Spinner } from '../components/ui/Spinner';
 import { EmptyState } from '../components/ui/EmptyState';
 import { VehicleCard } from '../components/features/VehicleCard';
+import { FilterBar } from '../components/catalog/FilterBar';
 import { fadeUp, staggerParent } from '../lib/motion';
 
 const VEHICLE_ACCENTS: Record<string, string> = {
@@ -30,8 +30,8 @@ const VEHICLE_ACCENTS: Record<string, string> = {
   vf6: '#3498DB',
   vf7: '#9B59B6',
   vf8: '#E74C3C',
+  vf8_all_new: '#E74C3C',
   vf9: '#1ABC9C',
-  e34: '#F39C12',
 };
 
 const resolveAccent = (id: string): string =>
@@ -39,11 +39,17 @@ const resolveAccent = (id: string): string =>
 
 export const Catalog = () => {
   const { toggleAiDrawer, updateUiContext, setStage } = useAppStore();
-  const [vehicles, setVehicles] = useState<Vehicle[]>([]);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [vehicles, setVehicles] = useState<VehicleSummary[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [filters, setFilters] = useState<CatalogFilters>({});
-  const [showFilters, setShowFilters] = useState(false);
+  const [bounds, setBounds] = useState<FilterOptions | null>(null);
+  const [filters, setFilters] = useState<CatalogFilters>(() => ({
+    max_price: searchParams.get('max_price') ? Number(searchParams.get('max_price')) : undefined,
+    min_seats: searchParams.get('min_seats') ? Number(searchParams.get('min_seats')) : undefined,
+    min_range_km: searchParams.get('min_range_km') ? Number(searchParams.get('min_range_km')) : undefined,
+    feature: searchParams.get('feature') ?? undefined,
+  }));
   const [compareMode, setCompareMode] = useState(false);
   const [selectedForCompare, setSelectedForCompare] = useState<string[]>([]);
   const navigate = useNavigate();
@@ -54,15 +60,26 @@ export const Catalog = () => {
   }, [updateUiContext, setStage]);
 
   useEffect(() => {
+    let cancelled = false;
+    getFilters()
+      .then((b) => {
+        if (!cancelled) setBounds(b);
+      })
+      .catch(() => {
+        // bounds are progressive enhancement; filters still work
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
     const load = async () => {
       setLoading(true);
       setError(null);
       try {
-        const data =
-          Object.keys(filters).length > 0
-            ? await fetchFilteredCatalog(filters)
-            : await fetchCatalog();
-        setVehicles(data);
+        const data = await listVehicles({ page_size: 50, ...filters });
+        setVehicles(data.items);
       } catch (err) {
         console.error('Failed to load catalog:', err);
         setError('Không thể tải danh sách xe. Vui lòng thử lại.');
@@ -74,11 +91,15 @@ export const Catalog = () => {
     load();
   }, [filters]);
 
-  const handleFilterChange = (newFilters: Partial<CatalogFilters>) => {
-    setFilters((prev) => ({ ...prev, ...newFilters }));
+  const applyFilters = (next: CatalogFilters) => {
+    const clean = Object.fromEntries(
+      Object.entries(next).filter(([, v]) => v !== undefined),
+    ) as Record<string, string>;
+    setSearchParams(clean, { replace: true });
+    setFilters(next);
   };
 
-  const clearFilters = () => setFilters({});
+  const clearFilters = () => applyFilters({});
 
   const toggleCompareMode = () => {
     setCompareMode((v) => !v);
@@ -101,34 +122,18 @@ export const Catalog = () => {
     }
   };
 
-  const activeFilterCount = useMemo(
-    () =>
-      Object.keys(filters).filter(
-        (k) => filters[k as keyof CatalogFilters] !== undefined,
-      ).length,
-    [filters],
-  );
-
-  if (loading) {
-    return (
-      <div className="catalog-loading">
-        <Spinner size={40} />
-        <h2>Đang tải danh sách xe...</h2>
-        <p>Vui lòng chờ trong giây lát</p>
-      </div>
-    );
-  }
-
   if (error) {
     return (
       <EmptyState
         icon="⚠️"
         title="Đã xảy ra lỗi"
         description={error}
-        action={<Button variant="primary" onClick={() => setFilters({})}>Thử lại</Button>}
+        action={<Button variant="primary" onClick={() => applyFilters({})}>Thử lại</Button>}
       />
     );
   }
+
+  const firstLoad = loading && vehicles.length === 0;
 
   return (
     <div className="catalog">
@@ -154,18 +159,6 @@ export const Catalog = () => {
               {compareMode ? 'Hủy so sánh' : 'So sánh'}
             </Button>
             <Button
-              variant="secondary"
-              onClick={() => setShowFilters((v) => !v)}
-              leadingIcon={<span>⚙</span>}
-            >
-              Bộ lọc
-              {activeFilterCount > 0 && (
-                <Pill variant="blue" size="sm" className="catalog__filter-pill">
-                  {activeFilterCount}
-                </Pill>
-              )}
-            </Button>
-            <Button
               variant="ai"
               onClick={() => toggleAiDrawer(true)}
               leadingIcon={<span>✦</span>}
@@ -175,6 +168,9 @@ export const Catalog = () => {
           </>
         }
       />
+
+      {/* Filter toolbar: dropdowns + slider + chips, backend-backed only */}
+      <FilterBar filters={filters} bounds={bounds} onChange={applyFilters} onClear={clearFilters} />
 
       {/* Compare bar */}
       {compareMode && (
@@ -212,79 +208,14 @@ export const Catalog = () => {
         </motion.div>
       )}
 
-      {/* Filter panel */}
-      {showFilters && (
-        <motion.div
-          className="catalog__filters"
-          initial={{ opacity: 0, height: 0 }}
-          animate={{ opacity: 1, height: 'auto' }}
-          exit={{ opacity: 0, height: 0 }}
-        >
-          <Card variant="outlined" padding="lg">
-            <div className="catalog__filter-grid">
-              <label className="catalog__filter">
-                <span>Ngân sách tối đa</span>
-                <select
-                  value={filters.maxPrice ? filters.maxPrice.toString() : ''}
-                  onChange={(e) =>
-                    handleFilterChange({
-                      maxPrice: e.target.value ? parseInt(e.target.value) : undefined,
-                    })
-                  }
-                >
-                  <option value="">Không giới hạn</option>
-                  <option value="500000000">500 triệu</option>
-                  <option value="700000000">700 triệu</option>
-                  <option value="800000000">800 triệu</option>
-                  <option value="1000000000">1 tỷ</option>
-                  <option value="1500000000">1.5 tỷ</option>
-                </select>
-              </label>
-              <label className="catalog__filter">
-                <span>Số chỗ tối thiểu</span>
-                <select
-                  value={filters.minSeats ? filters.minSeats.toString() : ''}
-                  onChange={(e) =>
-                    handleFilterChange({
-                      minSeats: e.target.value ? parseInt(e.target.value) : undefined,
-                    })
-                  }
-                >
-                  <option value="">Tất cả</option>
-                  <option value="4">4 chỗ trở lên</option>
-                  <option value="5">5 chỗ trở lên</option>
-                  <option value="7">7 chỗ trở lên</option>
-                </select>
-              </label>
-              <label className="catalog__filter">
-                <span>Mục đích sử dụng</span>
-                <select
-                  value={filters.usage ?? ''}
-                  onChange={(e) =>
-                    handleFilterChange({
-                      usage: (e.target.value as CatalogFilters['usage']) || undefined,
-                    })
-                  }
-                >
-                  <option value="">Tất cả</option>
-                  <option value="family">Gia đình</option>
-                  <option value="urban">Đô thị</option>
-                  <option value="long_distance">Đường dài</option>
-                  <option value="mixed">Đa dụng</option>
-                </select>
-              </label>
-            </div>
-            {activeFilterCount > 0 && (
-              <button className="catalog__clear-filters" onClick={clearFilters}>
-                Xóa tất cả bộ lọc
-              </button>
-            )}
-          </Card>
-        </motion.div>
-      )}
-
       {/* Vehicle grid */}
-      {vehicles.length === 0 ? (
+      {firstLoad ? (
+        <div className="catalog-loading">
+          <Spinner size={40} />
+          <h2>Đang tải danh sách xe...</h2>
+          <p>Vui lòng chờ trong giây lát</p>
+        </div>
+      ) : vehicles.length === 0 ? (
         <EmptyState
           icon="🔍"
           title="Không có xe phù hợp"
@@ -304,30 +235,32 @@ export const Catalog = () => {
         >
           {vehicles.map((v) => {
             const prices = v.variants.map((x) => x.price_vnd);
+            const seats = v.variants.map((x) => x.seat_count);
+            const ranges = v.variants.map((x) => x.range_km).filter((r): r is number => r !== null);
             return (
               <motion.div key={v.id} variants={fadeUp}>
                 <VehicleCard
                   vehicle={{
                     id: v.id,
                     name: v.name,
-                    segment: v.segment,
                     accentColor: resolveAccent(v.id),
                     minPrice: Math.min(...prices),
                     maxPrice: Math.max(...prices),
-                    seatCount: v.variants[0]?.seat_count ?? 5,
-                    rangeKm: v.variants[0]?.range_km ?? undefined,
+                    seatCount: Math.max(...seats),
+                    rangeKm: ranges.length > 0 ? Math.max(...ranges) : undefined,
                     variantCount: v.variants.length,
                   }}
-                  formatPrice={fmt}
+                  formatPrice={formatVND}
                   compareMode={compareMode}
                   isSelected={selectedForCompare.includes(v.id)}
-                  onClick={() =>
+                  onClick={() => {
                     updateUiContext({
                       page: 'detail',
                       vehicleId: v.id,
-                      variantId: v.variants[0]?.variant_id ?? null,
-                    })
-                  }
+                      variantId: v.variants[0]?.id ?? null,
+                    });
+                    navigate(`/vehicles/${v.id}`);
+                  }}
                   onToggleCompare={() => toggleVehicleForCompare(v.id)}
                 />
               </motion.div>
@@ -406,6 +339,10 @@ export const Catalog = () => {
           display: grid;
           grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
           gap: var(--vf-space-5);
+          align-items: stretch;
+        }
+        .catalog__grid > div {
+          height: 100%;
         }
         @media (max-width: 640px) { .catalog__grid { grid-template-columns: 1fr; } }
         .catalog__back { text-align: center; padding-top: var(--vf-space-4); }

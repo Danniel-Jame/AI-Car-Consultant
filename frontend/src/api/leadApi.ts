@@ -1,120 +1,57 @@
 /**
- * Lead API Client
- * Handles lead submission and retrieval
+ * Customer lead handoff + test-drive (customer JWT) and consultant
+ * lead/HITL workflow (consultant JWT). Field names match LeadCreate/
+ * TestDriveCreate/ReviewUpdate exactly — backend wins.
  */
+import { request } from '../lib/api';
+import type {
+  ConsultantLeadContext,
+  LeadCreate,
+  LeadResponse,
+  LeadStatus,
+  ReviewResponse,
+  ReviewStatus,
+  TestDriveCreate,
+  TestDriveResponse,
+} from '../types/api';
 
-const API_BASE = import.meta.env.VITE_API_URL || '/api/v1';
-
-export interface LeadData {
-  name: string;
-  phone: string;
-  email?: string;
-  consent_given: boolean;
-  budget_max_vnd?: number;
-  passenger_count?: number;
-  usage_modes?: string[];
-  daily_distance_km?: number;
-  shortlisted_vehicle_ids?: string[];
-  preferred_contact_time?: string;
-  notes?: string;
+export function createLead(payload: LeadCreate): Promise<LeadResponse> {
+  return request<LeadResponse>('/leads', { method: 'POST', body: payload });
 }
 
-export interface Lead {
-  id: string;
-  name: string;
-  phone: string;
-  email?: string;
-  consent_given: boolean;
-  budget_max_vnd?: number;
-  passenger_count?: number;
-  usage_modes?: string[];
-  daily_distance_km?: number;
-  shortlisted_vehicle_ids?: string[];
-  preferred_contact_time?: string;
-  notes?: string;
-  status: string;
-  created_at: string;
-  updated_at: string;
-  session_id?: string;
-  source?: string;
-  assigned_to?: string;
+export function createTestDrive(payload: TestDriveCreate): Promise<TestDriveResponse> {
+  return request<TestDriveResponse>('/test-drive-requests', { method: 'POST', body: payload });
 }
 
-/**
- * Submit a new lead
- */
-export async function submitLead(data: LeadData): Promise<Lead> {
-  const response = await fetch(`${API_BASE}/leads`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify(data),
-  });
+// --- Consultant ---
 
-  if (!response.ok) {
-    throw new Error(`Failed to submit lead: ${response.status}`);
-  }
-
-  return response.json();
+export function listAssignedLeads(status?: LeadStatus): Promise<LeadResponse[]> {
+  return request<LeadResponse[]>('/consultant/leads', { query: { status: status ?? undefined } });
 }
 
-/**
- * Get lead by ID
- */
-export async function getLead(leadId: string): Promise<Lead> {
-  const response = await fetch(`${API_BASE}/leads/${leadId}`);
-
-  if (!response.ok) {
-    throw new Error(`Failed to get lead: ${response.status}`);
-  }
-
-  return response.json();
-}
-
-/**
- * Update lead status (for consultant)
- */
-export async function updateLeadStatus(
-  leadId: string,
-  status: string,
-  assignedTo?: string
-): Promise<Lead> {
-  const response = await fetch(`${API_BASE}/leads/${leadId}`, {
+export function updateLeadStatus(leadId: string, status: LeadStatus): Promise<LeadResponse> {
+  return request<LeadResponse>(`/consultant/leads/${encodeURIComponent(leadId)}`, {
     method: 'PATCH',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({
-      status,
-      assigned_to: assignedTo,
-    }),
+    body: { status },
   });
-
-  if (!response.ok) {
-    throw new Error(`Failed to update lead: ${response.status}`);
-  }
-
-  return response.json();
 }
 
-/**
- * Get all leads (for consultant dashboard)
- */
-export async function getLeads(filters?: {
-  status?: string;
-  assigned_to?: string;
-}): Promise<Lead[]> {
-  const params = new URLSearchParams();
-  if (filters?.status) params.append('status', filters.status);
-  if (filters?.assigned_to) params.append('assigned_to', filters.assigned_to);
-
-  const url = `${API_BASE}/leads${params.toString() ? `?${params.toString()}` : ''}`;
-  const response = await fetch(url);
-
-  if (!response.ok) {
-    throw new Error(`Failed to get leads: ${response.status}`);
-  }
-
-  return response.json();
+export function getLeadContext(leadId: string): Promise<ConsultantLeadContext> {
+  return request<ConsultantLeadContext>(`/consultant/leads/${encodeURIComponent(leadId)}/customer`);
 }
+
+export function getReview(leadId: string): Promise<ReviewResponse> {
+  return request<ReviewResponse>(`/consultant/leads/${encodeURIComponent(leadId)}/review`);
+}
+
+export function submitReview(
+  leadId: string,
+  payload: { status: ReviewStatus; approved_variant_ids?: string[]; consultant_note?: string },
+): Promise<ReviewResponse> {
+  return request<ReviewResponse>(`/consultant/leads/${encodeURIComponent(leadId)}/review`, {
+    method: 'PATCH',
+    body: payload,
+  });
+}
+
+export type { LeadCreate, LeadResponse, LeadStatus, ReviewResponse, TestDriveCreate, TestDriveResponse };

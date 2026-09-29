@@ -1,0 +1,239 @@
+/* === Closed: floating bot button, bottom-right === */
+.fchat-fab {
+  position: fixed;
+  right: 22px;
+  bottom: calc(22px + env(safe-area-inset-bottom, 0px));
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  border: 0;
+  background: linear-gradient(135deg, var(--vf-blue-500), var(--vf-navy-800));
+  color: #fff;
+  font-size: 24px;
+  cursor: pointer;
+  z-index: var(--vf-z-chat);
+  box-shadow: var(--vf-shadow-glow-blue), var(--vf-shadow-3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.fchat-fab__badge {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #d92d20;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #fff;
+}
+
+/* === Open: compact chat box === */
+.fchat {
+  position: fixed;
+  right: 22px;
+  bottom: calc(22px + env(safe-area-inset-bottom, 0px));
+  width: min(400px, calc(100vw - 32px));
+  height: min(620px, calc(100dvh - 110px));
+  display: flex;
+  flex-direction: column;
+  background: var(--vf-surface);
+  border: 1px solid var(--vf-line);
+  border-radius: 18px;
+  box-shadow: var(--vf-shadow-5);
+  z-index: var(--vf-z-chat);
+  overflow: hidden;
+}
+
+.fchat__head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 12px 12px 14px;
+  background: var(--vf-navy-900);
+  color: #fff;
+  flex-shrink: 0;
+}
+
+.fchat__avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--vf-blue-500), var(--vf-blue-700));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  flex-shrink: 0;
+}
+
+.fchat__title {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+  min-width: 0;
+  flex: 1;
+}
+
+.fchat__title strong {
+  font-size: 14px;
+}
+
+.fchat__title small {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.72);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.fchat__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #32d583;
+  display: inline-block;
+}
+
+.fchat__controls {
+  display: flex;
+  gap: 2px;
+}
+
+.fchat__controls button {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: 0;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 18px;
+  cursor: pointer;
+  line-height: 1;
+}
+
+.fchat__controls button:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.fchat__gate {
+  padding: 24px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.fchat__body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overscroll-behavior: contain;
+}
+
+.fchat__welcome {
+  color: var(--vf-muted);
+  font-size: 14px;
+}
+
+.fchat__welcome p {
+  margin: 0 0 10px;
+}
+
+.fchat__quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.fchat__chip {
+  padding: 8px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--vf-blue-200);
+  background: var(--vf-blue-50);
+  color: var(--vf-blue-700);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  min-height: 36px;
+}
+
+.fchat__chip:hover {
+  border-color: var(--vf-blue-500);
+}
+
+.fchat__recs {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.fchat__recs-head {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--vf-muted);
+}
+
+.fchat__error {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #991b1b;
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 13px;
+  margin: 0;
+}
+
+.fchat__compose {
+  padding: 10px 12px calc(12px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--vf-line-soft);
+  background: var(--vf-surface);
+  flex-shrink: 0;
+}
+
+.fchat__reset {
+  background: none;
+  border: 0;
+  color: var(--vf-muted);
+  font-size: 12px;
+  cursor: pointer;
+  margin-top: 6px;
+  padding: 4px;
+}
+
+/* === Mobile: nearly full-screen sheet === */
+@media (max-width: 640px) {
+  .fchat {
+    right: 0;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    height: 92dvh;
+    border-radius: 18px 18px 0 0;
+  }
+  .fchat-fab {
+    right: 16px;
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fchat-fab,
+  .fchat {
+    animation: none;
+  }
+}

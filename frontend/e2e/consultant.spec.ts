@@ -1,0 +1,129 @@
+/**
+ * CONSULTANT browser E2E — API builds the customer context (consultation,
+ * lead, test drive); the BROWSER proves dashboard → lead detail → HITL →
+ * analytics against the real backend.
+ */
+import { test, expect, request as baseRequest } from '@playwright/test';
+
+const BACKEND = 'http://127.0.0.1:8000';
+const CONSULTANT = {
+  username: process.env.PLAYWRIGHT_CONSULTANT_USERNAME ?? 'pw_consultant',
+  password: process.env.PLAYWRIGHT_CONSULTANT_PASSWORD ?? 'pw-consultant-local-dev-only',
+};
+const STAMP = Date.now().toString(36);
+const CUSTOMER = { username: `pw_ctx_${STAMP}`, password: `pw-${STAMP}secret` };
+const LEAD_NAME = `PW CTX ${STAMP}`;
+
+test.setTimeout(600_000);
+
+test('consultant: dashboard → lead → HITL approve → analytics', async ({ page }) => {
+  // --- Setup via backend API: consultation + lead + test drive ---
+  const api = await baseRequest.newContext({ baseURL: BACKEND });
+  await api.post('/api/v1/auth/register/customer', { data: CUSTOMER });
+  const login = await api.post('/api/v1/auth/token', {
+    form: { username: CUSTOMER.username, password: CUSTOMER.password },
+  });
+  expect(login.ok()).toBeTruthy();
+  const token = (await login.json()).access_token as string;
+  const auth = { Authorization: `Bearer ${token}` };
+  const turns = [
+    'Ngân sách tối đa 900 triệu',
+    'Gia đình 4 người, cần 5 chỗ',
+    'Chủ yếu đi trong thành phố',
+    'Mỗi ngày đi 40 km',
+    'Chỉ sạc trạm công cộng',
+    'Tư vấn xe phù hợp',
+  ];
+  let sid: string | undefined;
+  for (const turn of turns) {
+    const chat = await api.post('/api/v1/chat', {
+      headers: { ...auth, 'Content-Type': 'application/json' },
+      data: sid ? { message: turn, session_id: sid } : { message: turn },
+      timeout: 180_000,
+    });
+    expect(chat.ok()).toBeTruthy();
+    const body = (await chat.json()) as { session_id?: string };
+    if (body.session_id) sid = body.session_id;
+  }
+  expect(sid).toBeTruthy();
+  const final = await (
+    await api.post('/api/v1/chat', {
+      headers: { ...auth, 'Content-Type': 'application/json' },
+      data: { message: 'Tư vấn xe phù hợp', session_id: sid },
+      timeout: 180_000,
+    })
+  ).json();
+  expect(final.recommendations?.length ?? 0).toBeGreaterThan(0);
+  const leadRes = await api.post('/api/v1/leads', {
+    headers: { ...auth, 'Content-Type': 'application/json' },
+    data: {
+      name: LEAD_NAME,
+      phone: '0900000222',
+      session_id: sid,
+      interested_vehicle_ids: ['vf8'],
+    },
+  });
+  expect(leadRes.status()).toBe(201);
+  const lead = (await leadRes.json()) as { lead_id: string };
+  const future = new Date(Date.now() + 14 * 86400_000).toISOString().slice(0, 10);
+  const driveRes = await api.post('/api/v1/test-drive-requests', {
+    headers: { ...auth, 'Content-Type': 'application/json' },
+    data: {
+      name: LEAD_NAME,
+      phone: '0900000222',
+      session_id: sid,
+      variant_id: 'vf8_eco',
+      requested_date: future,
+      lead_id: lead.lead_id,
+    },
+  });
+  expect(driveRes.status()).toBe(201);
+  await api.dispose();
+
+  // --- Browser: consultant login ---
+  await page.goto('/consultant/login');
+  await page.getByLabel('Tên đăng nhập').fill(CONSULTANT.username);
+  await page.getByLabel('Mật khẩu').fill(CONSULTANT.password);
+  await page.getByRole('main').getByRole('button', { name: 'Đăng nhập', exact: true }).click();
+  await expect(page).toHaveURL(/\/consultant$/, { timeout: 15_000 });
+
+  // --- Dashboard: KPIs + assigned lead ---
+  await expect(page.getByRole('heading', { name: 'Tổng quan' })).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByRole('main').getByText('Leads được giao')).toBeVisible();
+  await expect(page.getByText(LEAD_NAME)).toBeVisible({ timeout: 20_000 });
+  await page.screenshot({ path: 'test-results/consultant-dashboard.png' });
+
+  // --- Leads list ---
+  await page.goto('/consultant/leads');
+  await expect(page.getByRole('heading', { name: /Leads được giao/ })).toBeVisible();
+  await page.getByLabel(/Tìm kiếm/).fill(LEAD_NAME);
+  await expect(page.getByText('0900000222')).toBeVisible({ timeout: 15_000 });
+  await page.screenshot({ path: 'test-results/consultant-leads.png' });
+
+  // --- Lead detail: context + HITL approve ---
+  await page.getByRole('link', { name: 'Chi tiết' }).first().click();
+  await expect(page).toHaveURL(new RegExp(`/consultant/leads/${lead.lead_id}`));
+  await expect(page.getByText('Hồ sơ khách hàng')).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText('900 triệu', { exact: true })).toBeVisible();
+  await expect(page.getByText('AI tư vấn', { exact: false })).toBeVisible();
+  await expect(page.getByText('AI đề xuất')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Duyệt đề xuất (HITL)' })).toBeVisible();
+  await page.screenshot({ path: 'test-results/consultant-lead.png' });
+
+  await page.getByPlaceholder(/Nhận xét/).fill('Xe phù hợp, đã xác nhận qua E2E');
+  await page.getByRole('button', { name: 'Phê duyệt AI' }).click();
+  await expect(page.getByText('approved').first()).toBeVisible({ timeout: 20_000 });
+
+  // --- Reload: review persists (PostgreSQL truth) ---
+  await page.reload();
+  await expect(page.getByText('approved').first()).toBeVisible({ timeout: 20_000 });
+
+  // --- Test-drive context visible ---
+  await expect(page.getByText(`vf8_eco · ${future}`).first()).toBeVisible();
+
+  // --- Analytics renders backend metrics ---
+  await page.goto('/consultant/analytics');
+  await expect(page.getByRole('heading', { name: /Phân tích/ })).toBeVisible();
+  await expect(page.getByText('Hội thoại → Lead')).toBeVisible({ timeout: 20_000 });
+  await page.screenshot({ path: 'test-results/consultant-analytics.png' });
+});

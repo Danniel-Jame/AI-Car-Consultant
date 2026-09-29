@@ -1,0 +1,153 @@
+.consult {
+  display: flex;
+  min-height: 100vh;
+  background: #f2f4f8;
+  color: #16233a;
+}
+
+.consult__sidebar {
+  width: 248px;
+  flex-shrink: 0;
+  background: #0b1b33;
+  color: #dbe4f2;
+  display: flex;
+  flex-direction: column;
+  padding: 20px 14px;
+  gap: 20px;
+}
+
+.consult__brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 6px;
+}
+
+.consult__brand-mark {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: #146cff;
+  color: #fff;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.consult__brand small {
+  display: block;
+  color: #8ea2c0;
+}
+
+.consult__nav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.consult__link {
+  padding: 10px 12px;
+  border-radius: 8px;
+  color: #dbe4f2;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.consult__link.is-active,
+.consult__link:hover {
+  background: rgba(20, 108, 255, 0.22);
+  color: #fff;
+}
+
+.consult__logout {
+  margin-top: auto;
+  background: transparent;
+  border: 1px solid #33475f;
+  color: #dbe4f2;
+  border-radius: 8px;
+  padding: 10px;
+  cursor: pointer;
+}
+
+.consult__main {
+  flex: 1;
+  min-width: 0;
+  padding: 24px;
+  max-width: 1180px;
+}
+
+.consult__cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+  margin: 16px 0 24px;
+}
+
+.consult__card {
+  background: #fff;
+  border: 1px solid #e2e8f2;
+  border-radius: 12px;
+  padding: 14px 16px;
+}
+
+.consult__card small {
+  color: #64748b;
+}
+
+.consult__card strong {
+  display: block;
+  font-size: 26px;
+  margin-top: 4px;
+}
+
+.consult__table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #fff;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.consult__table th,
+.consult__table td {
+  text-align: left;
+  padding: 10px 12px;
+  border-bottom: 1px solid #eef1f6;
+  font-size: 14px;
+}
+
+.consult__table th {
+  background: #f7f9fc;
+  color: #55677f;
+}
+
+.status-pill {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.status-pill--new { background: #e8f0ff; color: #1450c8; }
+.status-pill--contacted { background: #fff4d6; color: #926100; }
+.status-pill--scheduled { background: #dcf5e5; color: #0c6b3c; }
+.status-pill--pending { background: #e8f0ff; color: #1450c8; }
+.status-pill--approved { background: #dcf5e5; color: #0c6b3c; }
+.status-pill--adjusted { background: #f0e6ff; color: #5b21b6; }
+.status-pill--rejected { background: #ffe1e1; color: #a12020; }
+
+@media (max-width: 860px) {
+  .consult { flex-direction: column; }
+  .consult__sidebar {
+    width: 100%;
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .consult__nav { flex-direction: row; flex-wrap: wrap; }
+  .consult__logout { margin: 0 0 0 auto; }
+  .consult__main { padding: 16px; }
+  .consult__table-wrapper { overflow-x: auto; }
+}

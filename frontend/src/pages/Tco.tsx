@@ -5,7 +5,11 @@
  * having to log in. This is the user-facing TCO tool.
  */
 import { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
+import { listVehicles } from '../api/catalogApi';
+import { useAppStore } from '../store/useAppStore';
+import { apiErrorMessage } from '../lib/api';
 import { PageHead } from '../components/layout/PageHead';
 import { Card } from '../components/ui/Card';
 import { TcoCalculator } from '../components/features/TcoCalculator';
@@ -23,16 +27,17 @@ export const TcoPage = () => {
   const [selected, setSelected] = useState<string>('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [searchParams] = useSearchParams();
+  const updateUiContext = useAppStore((s) => s.updateUiContext);
 
   useEffect(() => {
     let mounted = true;
     (async () => {
       try {
-        const r = await fetch('/api/v1/catalog/vehicles?page_size=100');
-        const data = await r.json();
+        const data = await listVehicles({ page_size: 50 });
         if (!mounted) return;
         const flat: VariantOption[] = [];
-        for (const veh of data.vehicles || []) {
+        for (const veh of data.items || []) {
           for (const v of veh.variants || []) {
             flat.push({
               id: v.id,
@@ -43,9 +48,10 @@ export const TcoPage = () => {
           }
         }
         setVariants(flat);
-        if (flat.length) setSelected(flat[0].id);
+        const preselect = searchParams.get('variant');
+        setSelected(preselect && flat.some((v) => v.id === preselect) ? preselect : flat[0]?.id ?? '');
       } catch (e) {
-        setError((e as Error).message);
+        if (mounted) setError(apiErrorMessage(e));
       } finally {
         if (mounted) setLoading(false);
       }
@@ -53,7 +59,11 @@ export const TcoPage = () => {
     return () => {
       mounted = false;
     };
-  }, []);
+  }, [searchParams]);
+
+  useEffect(() => {
+    updateUiContext({ page: 'tco', vehicleId: null, variantId: selected || null });
+  }, [selected, updateUiContext]);
 
   const current = variants.find((v) => v.id === selected);
 

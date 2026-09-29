@@ -1,147 +1,163 @@
 /**
- * Compare — So sánh chi tiết 2-3 dòng xe VinFast
- * Refactored: uses PageHead, Button, Card, Pill, EmptyState.
- * Zero business-logic changes.
+ * Compare — 2–3 variants side-by-side, backend compare API only.
+ * Unknown/unverified values render explicitly; never zero-filled.
  */
-
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import {
-  fetchVehicle,
-  formatPrice as fmt,
-  formatRange,
-  type Vehicle,
-  type VehicleVariant,
-} from '../services/catalogApi';
+import { useAsync, useLocalStorage } from 'react-use';
+import { compareForSession, compareVariants } from '../api/compareApi';
+import { getVariant } from '../api/catalogApi';
+import { listVehicles } from '../api/catalogApi';
 import { useAppStore } from '../store/useAppStore';
+import { useAuthStore } from '../store/authStore';
+import { apiErrorMessage } from '../lib/api';
 import { PageHead } from '../components/layout/PageHead';
 import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
 import { Pill } from '../components/ui/Pill';
 import { EmptyState } from '../components/ui/EmptyState';
 import { Spinner } from '../components/ui/Spinner';
+import { VehicleImage } from '../components/vehicle/VehicleImage';
 import { fadeUp, staggerParent } from '../lib/motion';
+import type { VariantDetail } from '../types/api';
 
-interface CompareVehicle {
-  vehicle: Vehicle;
-  selectedVariant: VehicleVariant;
+function cellValue(v: number | string | string[] | null | undefined, unit?: string | null): string {
+  if (v === null || v === undefined) return 'Chưa công bố';
+  if (Array.isArray(v)) return v.length > 0 ? v.join(', ') : '—';
+  if (typeof v === 'number') return `${v.toLocaleString('vi-VN')}${unit ? ` ${unit}` : ''}`;
+  return v === '' ? 'Chưa công bố' : unit ? `${v} ${unit}` : v;
 }
-
-interface SpecComparison {
-  label: string;
-  values: (string | number | null)[];
-  better: number[];
-  unit?: string;
-}
-
-const VEHICLE_COLORS = ['#4A90D9', '#2ECC71', '#E74C3C'];
 
 export const Compare = () => {
   const [searchParams, setSearchParams] = useSearchParams();
-  const [vehicles, setVehicles] = useState<CompareVehicle[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [activeSpecTab, setActiveSpecTab] = useState('overview');
-  const { toggleAiDrawer } = useAppStore();
+  const toggleAiDrawer = useAppStore((s) => s.toggleAiDrawer);
+  const updateUiContext = useAppStore((s) => s.updateUiContext);
+  const user = useAuthStore((s) => s.user);
+  const [persistedIds, setPersistedIds] = useLocalStorage<string[]>('p088_compare_ids', []);
 
-  const vehicleIds = searchParams.get('ids')?.split(',').filter(Boolean) ?? [];
+  const ids = useMemo(
+    () => (searchParams.get('ids')?.split(',').map((s) => s.trim()).filter(Boolean) ?? []).slice(0, 3),
+    [searchParams],
+  );
+  const idsKey = ids.join(',');
+
+  const catalog = useAsync(() => listVehicles({ page_size: 50 }), []);
+  const backendSessionId = useAppStore((s) => s.sessionId);
+  // Logged-in customers get profile-aware insights via their persisted
+  // session; everyone else (and stale sessions) use the public compare.
+  const result = useAsync(async () => {
+    if (ids.length < 2) return null;
+    if (user && backendSessionId) {
+      try {
+        return await compareForSession(backendSessionId, ids);
+      } catch {
+        // stale/foreign session id — fall through to public compare
+      }
+    }
+    return compareVariants(ids);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [idsKey, user?.id, backendSessionId]);
+  const [details, setDetails] = useState<Record<string, VariantDetail>>({});
 
   useEffect(() => {
-    const loadVehicles = async () => {
-      if (vehicleIds.length === 0) {
-        setLoading(false);
-        return;
+    updateUiContext({ page: 'compare', vehicleId: null, variantId: null });
+  }, [updateUiContext]);
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      if (ids.length < 2) return;
+      const entries = await Promise.all(
+        ids.map(async (id) => {
+          try {
+            return [id, await getVariant(id)] as const;
+          } catch {
+            return null;
+          }
+        }),
+      );
+      if (!cancelled) {
+        const map: Record<string, VariantDetail> = {};
+        for (const e of entries) if (e) map[e[0]] = e[1];
+        setDetails(map);
       }
-      setLoading(true);
-      const loaded: CompareVehicle[] = [];
-      for (const id of vehicleIds) {
-        const vehicle = await fetchVehicle(id);
-        if (vehicle && vehicle.variants.length > 0) {
-          loaded.push({ vehicle, selectedVariant: vehicle.variants[0] });
-        }
-      }
-      setVehicles(loaded);
-      setLoading(false);
+    })();
+    return () => {
+      cancelled = true;
     };
-    loadVehicles();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [vehicleIds.join(',')]);
+  }, [idsKey]);
 
-  const handleVariantChange = (vehicleIndex: number, variantId: string) => {
-    const vehicle = vehicles[vehicleIndex].vehicle;
-    const variant = vehicle.variants.find((v) => v.variant_id === variantId);
-    if (variant) {
-      const next = [...vehicles];
-      next[vehicleIndex] = { ...next[vehicleIndex], selectedVariant: variant };
-      setVehicles(next);
-    }
-  };
+  useEffect(() => {
+    if (ids.length > 0) setPersistedIds(ids);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [idsKey]);
 
-  const updateCompare = (addId?: string, removeId?: string) => {
-    let newIds = [...vehicleIds];
-    if (removeId) newIds = newIds.filter((id) => id !== removeId);
-    if (addId && !newIds.includes(addId) && newIds.length < 3) newIds.push(addId);
-    setSearchParams({ ids: newIds.join(',') });
-  };
+  const [addId, setAddId] = useState('');
+  const allVariants = useMemo(() => {
+    const items = catalog.value?.items ?? [];
+    return items.flatMap((v) => v.variants.map((x) => ({ ...x, vehicleName: v.name })));
+  }, [catalog.value]);
 
-  const getSpecComparisons = (): SpecComparison[] => {
-    if (vehicles.length < 2) return [];
-    return [
-      {
-        label: 'Giá',
-        values: vehicles.map((v) => fmt(v.selectedVariant.price_vnd)),
-        better: [vehicles.reduce((min, v, i, arr) => (v.selectedVariant.price_vnd < arr[min].selectedVariant.price_vnd ? i : min), 0)],
-        unit: 'VND',
-      },
-      {
-        label: 'Số chỗ',
-        values: vehicles.map((v) => v.selectedVariant.seat_count),
-        better: [vehicles.reduce((max, v, i, arr) => (v.selectedVariant.seat_count > arr[max].selectedVariant.seat_count ? i : max), 0)],
-      },
-      {
-        label: 'Tầm hoạt động',
-        values: vehicles.map((v) => (v.selectedVariant.range_km ? `${v.selectedVariant.range_km} km` : 'N/A')),
-        better: [vehicles.reduce((max, v, i, arr) => ((v.selectedVariant.range_km ?? 0) > (arr[max].selectedVariant.range_km ?? 0) ? i : max), 0)],
-        unit: 'km',
-      },
-      {
-        label: 'Dung lượng pin',
-        values: vehicles.map((v) => (v.selectedVariant.battery_kwh ? `${v.selectedVariant.battery_kwh} kWh` : 'N/A')),
-        better: [vehicles.reduce((max, v, i, arr) => ((v.selectedVariant.battery_kwh ?? 0) > (arr[max].selectedVariant.battery_kwh ?? 0) ? i : max), 0)],
-        unit: 'kWh',
-      },
-    ];
-  };
-
-  if (loading) {
-    return (
-      <div className="compare-loading">
-        <Spinner size={40} />
-        <p>Đang tải thông tin xe...</p>
-      </div>
-    );
+  function setIds(next: string[]) {
+    setSearchParams(next.length > 0 ? { ids: next.slice(0, 3).join(',') } : {});
   }
 
-  if (vehicles.length < 2) {
+  if (ids.length < 2) {
+    const suggestions = persistedIds && persistedIds.length >= 2 ? persistedIds : ['vf8_eco', 'vf6_plus'];
     return (
       <EmptyState
         icon="⚖️"
         title="So sánh xe VinFast"
-        description="Chọn ít nhất 2 dòng xe để so sánh"
+        description="Chọn 2–3 phiên bản để so sánh side-by-side từ dữ liệu catalog chính thức"
         action={
-          <Link to="/catalog">
-            <Button variant="primary">Khám phá danh mục xe</Button>
-          </Link>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'center' }}>
+            <Button variant="primary" onClick={() => setIds(suggestions.slice(0, 3))}>
+              So sánh gợi ý ({suggestions.slice(0, 3).join(' · ')})
+            </Button>
+            <Link to="/catalog">
+              <Button variant="secondary">Khám phá danh mục xe</Button>
+            </Link>
+          </div>
         }
       />
     );
   }
 
-  const specComparisons = getSpecComparisons();
+  if (result.loading || catalog.loading) {
+    return (
+      <div className="compare-loading">
+        <Spinner size={40} label="Đang tải so sánh…" />
+      </div>
+    );
+  }
+
+  if (result.error || !result.value) {
+    return (
+      <EmptyState
+        icon="⚠️"
+        title="Không thể so sánh"
+        description={result.error ? apiErrorMessage(result.error) : undefined}
+        action={
+          <div style={{ display: 'flex', gap: 8 }}>
+            <Button variant="secondary" onClick={() => setIds([])}>
+              Chọn lại
+            </Button>
+            <Link to="/catalog">
+              <Button variant="primary">Danh mục xe</Button>
+            </Link>
+          </div>
+        }
+      />
+    );
+  }
+
+  const cmp = result.value;
 
   return (
     <div className="compare">
-      <nav className="compare__crumbs">
+      <nav className="compare__crumbs" aria-label="Breadcrumb">
         <Link to="/">Trang chủ</Link>
         <span>/</span>
         <Link to="/catalog">Danh mục xe</Link>
@@ -150,8 +166,9 @@ export const Compare = () => {
       </nav>
 
       <PageHead
-        eyebrow={`${vehicles.length} dòng xe`}
-        title={`So sánh ${vehicles.length} dòng xe`}
+        eyebrow={`So sánh ${cmp.variants.length} phiên bản`}
+        title="So sánh chi tiết"
+        subtitle={user ? undefined : 'Đăng nhập để so sánh theo hồ sơ nhu cầu của bạn'}
         actions={
           <Button variant="ai" onClick={() => toggleAiDrawer(true)} leadingIcon={<span>✦</span>}>
             Hỏi AI về sự khác biệt
@@ -159,185 +176,94 @@ export const Compare = () => {
         }
       />
 
-      {/* Vehicle cards */}
+      {/* Variant headers with real images */}
       <motion.div className="compare__vehicles" variants={staggerParent(0.08, 0.05)} initial="hidden" animate="show">
-        {vehicles.map((item, idx) => (
-          <motion.div key={item.vehicle.id} variants={fadeUp}>
-            <Card variant="elevated" padding="none" className="compare__card">
-              <div className="compare__card-visual" style={{ '--accent': VEHICLE_COLORS[idx] } as React.CSSProperties}>
-                <div className="compare__card-stripe" />
-                <div className="compare__card-car">
-                  <span>{item.vehicle.name.charAt(0)}</span>
+        {cmp.variants.map((v) => {
+          const d = details[v.id];
+          return (
+            <motion.div key={v.id} variants={fadeUp}>
+              <Card variant="elevated" padding="none" className="compare__card">
+                <div className="compare__card-visual">
+                  <VehicleImage vehicleId={d?.vehicle_id ?? v.id} name={v.name} />
+                  <button
+                    className="compare__card-remove"
+                    aria-label={`Bỏ ${v.name} khỏi so sánh`}
+                    onClick={() => setIds(ids.filter((x) => x !== v.id))}
+                  >
+                    ×
+                  </button>
                 </div>
-                <button className="compare__card-remove" onClick={() => updateCompare(undefined, item.vehicle.id)}>
-                  ×
-                </button>
-              </div>
-              <div className="compare__card-body">
-                <h3>{item.vehicle.name}</h3>
-                <Pill variant="neutral" size="sm">{item.vehicle.segment}</Pill>
-
-                {item.vehicle.variants.length > 1 && (
-                  <label className="compare__variant">
-                    <span>Phiên bản:</span>
-                    <select
-                      value={item.selectedVariant.variant_id}
-                      onChange={(e) => handleVariantChange(idx, e.target.value)}
-                    >
-                      {item.vehicle.variants.map((v) => (
-                        <option key={v.variant_id} value={v.variant_id}>{v.name}</option>
-                      ))}
-                    </select>
-                  </label>
-                )}
-
-                <div className="compare__price">
-                  <span className="compare__price-label">Giá</span>
-                  <span className="compare__price-value">{fmt(item.selectedVariant.price_vnd)}</span>
+                <div className="compare__card-body">
+                  <h3>{v.name}</h3>
+                  <div className="compare__price">
+                    <span className="compare__price-label">Giá</span>
+                    <span className="compare__price-value">{v.price_vnd.toLocaleString('vi-VN')} ₫</span>
+                  </div>
                 </div>
-              </div>
-            </Card>
-          </motion.div>
-        ))}
-
-        {vehicles.length < 3 && (
-          <Link to="/catalog" className="compare__add">
-            <Card variant="outlined" padding="lg" interactive className="compare__add-card">
-              <div className="compare__add-icon">+</div>
-              <p>Thêm xe để so sánh</p>
-            </Card>
-          </Link>
+              </Card>
+            </motion.div>
+          );
+        })}
+        {ids.length < 3 && (
+          <Card variant="outlined" padding="lg" className="compare__add-card">
+            <label className="compare__variant">
+              <span>Thêm phiên bản:</span>
+              <select value={addId} onChange={(e) => setAddId(e.target.value)} aria-label="Thêm phiên bản">
+                <option value="">— Chọn —</option>
+                {allVariants
+                  .filter((x) => !ids.includes(x.id))
+                  .map((x) => (
+                    <option key={x.id} value={x.id}>
+                      {x.vehicleName} {x.name}
+                    </option>
+                  ))}
+              </select>
+            </label>
+            <Button variant="secondary" disabled={!addId} onClick={() => addId && setIds([...ids, addId])}>
+              Thêm vào so sánh
+            </Button>
+          </Card>
         )}
       </motion.div>
 
-      {/* Spec tabs */}
-      <div className="compare__tabs">
-        {[
-          { key: 'overview', label: 'Tổng quan' },
-          { key: 'performance', label: 'Vận hành' },
-          { key: 'features', label: 'Tính năng' },
-          { key: 'safety', label: 'An toàn' },
-        ].map((t) => (
-          <button
-            key={t.key}
-            className={`compare__tab ${activeSpecTab === t.key ? 'is-active' : ''}`}
-            onClick={() => setActiveSpecTab(t.key)}
-          >
-            {t.label}
-          </button>
-        ))}
-      </div>
-
-      {/* Spec table */}
+      {/* Backend criteria table */}
       <Card variant="elevated" padding="none" className="compare__spec-card">
         <table className="compare__spec-table">
           <tbody>
-            {activeSpecTab === 'overview' &&
-              specComparisons.map((spec, idx) => (
-                <tr key={idx}>
-                  <th>{spec.label}</th>
-                  {spec.values.map((val, vIdx) => (
-                    <td key={vIdx} className={spec.better.includes(vIdx) ? 'is-better' : ''}>
-                      {val}
-                      {spec.better.includes(vIdx) && <Pill variant="green" size="sm">✓ Tốt nhất</Pill>}
-                    </td>
-                  ))}
-                  {vehicles.length < 3 && <td />}
-                </tr>
-              ))}
-
-            {activeSpecTab === 'performance' && (
-              <>
-                <tr>
-                  <th>Loại nhiên liệu</th>
-                  {vehicles.map(() => <td>Điện hoàn toàn 🔋</td>)}
-                  {vehicles.length < 3 && <td />}
-                </tr>
-                <tr>
-                  <th>Công suất</th>
-                  {vehicles.map((v) => (
-                    <td key={v.vehicle.id}>
-                      {v.selectedVariant.range_km && v.selectedVariant.range_km > 500 ? '~150 kW' : '~100-130 kW'}
-                    </td>
-                  ))}
-                  {vehicles.length < 3 && <td />}
-                </tr>
-                <tr>
-                  <th>Quãng đường sau 1 đêm sạc</th>
-                  {vehicles.map((v) => (
-                    <td key={v.vehicle.id}>{formatRange(v.selectedVariant.range_km)}</td>
-                  ))}
-                  {vehicles.length < 3 && <td />}
-                </tr>
-              </>
-            )}
-
-            {activeSpecTab === 'features' && (
-              <>
-                {Array.from(new Set(vehicles.flatMap((v) => v.selectedVariant.features))).map(
-                  (feature) => (
-                    <tr key={feature}>
-                      <th>{feature}</th>
-                      {vehicles.map((v) => (
-                        <td key={v.vehicle.id}>
-                          {v.selectedVariant.features.includes(feature) ? (
-                            <span className="compare__check">✓</span>
-                          ) : (
-                            <span className="compare__dash">—</span>
-                          )}
-                        </td>
-                      ))}
-                      {vehicles.length < 3 && <td />}
-                    </tr>
-                  ),
-                )}
-              </>
-            )}
-
-            {activeSpecTab === 'safety' && (
-              <>
-                <tr>
-                  <th>Camera 360°</th>
-                  {vehicles.map((v) => (
-                    <td key={v.vehicle.id}>
-                      {v.selectedVariant.features.includes('camera-360') ? (
-                        <span className="compare__check">✓</span>
-                      ) : (
-                        <span className="compare__dash">—</span>
-                      )}
-                    </td>
-                  ))}
-                  {vehicles.length < 3 && <td />}
-                </tr>
-                <tr>
-                  <th>Cảnh báo lệch làn</th>
-                  <td colSpan={vehicles.length}>✓ Trang bị tiêu chuẩn</td>
-                  {vehicles.length < 3 && <td />}
-                </tr>
-                <tr>
-                  <th>Hỗ trợ đỗ xe tự động</th>
-                  <td colSpan={vehicles.length}>✓ Trang bị tiêu chuẩn</td>
-                  {vehicles.length < 3 && <td />}
-                </tr>
-              </>
-            )}
+            {cmp.criteria.map((c) => (
+              <tr key={c.code}>
+                <th>
+                  {c.label}
+                  {c.unit ? ` (${c.unit})` : ''}
+                </th>
+                {cmp.variants.map((v) => (
+                  <td key={v.id} className={c.differs ? 'is-better' : ''}>
+                    {cellValue(c.values[v.id], null)}
+                    {c.differs && <Pill variant="green" size="sm">Khác biệt</Pill>}
+                  </td>
+                ))}
+              </tr>
+            ))}
           </tbody>
         </table>
       </Card>
 
-      {/* AI Insight */}
-      <Card variant="gradient" padding="lg" className="compare__insight">
-        <div className="compare__insight-icon">✦</div>
-        <div className="compare__insight-body">
-          <h4>Bạn vẫn phân vân?</h4>
-          <p>Hỏi AI VinFast để được tư vấn riêng dựa trên nhu cầu thực tế của bạn</p>
-        </div>
-        <Button variant="primary" onClick={() => toggleAiDrawer(true)}>
-          Tư vấn ngay
-        </Button>
-      </Card>
+      {/* Personalized insights from backend */}
+      {cmp.insights.length > 0 && (
+        <Card variant="gradient" padding="lg" className="compare__insight">
+          <div className="compare__insight-icon">✦</div>
+          <div className="compare__insight-body">
+            <h4>Nhận xét theo nhu cầu của bạn</h4>
+            {cmp.insights.map((insight, i) => (
+              <p key={i}>{insight}</p>
+            ))}
+          </div>
+          <Button variant="primary" onClick={() => toggleAiDrawer(true)}>
+            Tư vấn ngay
+          </Button>
+        </Card>
+      )}
 
-      {/* Nav */}
       <div className="compare__nav">
         <Link to="/catalog">
           <Button variant="secondary">← Quay lại danh mục</Button>
@@ -349,138 +275,34 @@ export const Compare = () => {
 
       <style>{`
         .compare { display: flex; flex-direction: column; gap: var(--vf-space-6); }
-        .compare-loading {
-          display: flex; flex-direction: column; align-items: center; gap: var(--vf-space-3);
-          padding: var(--vf-space-16) 0; color: var(--vf-muted);
-        }
+        .compare-loading { display: flex; justify-content: center; padding: 80px 0; }
         .compare__crumbs { display: flex; gap: 8px; align-items: center; font-size: var(--vf-text-sm); color: var(--vf-muted); }
         .compare__crumbs a { color: var(--vf-blue-600); font-weight: var(--vf-weight-semibold); }
-        .compare__crumbs a:hover { text-decoration: underline; }
         .compare__crumbs-current { color: var(--vf-ink); font-weight: var(--vf-weight-semibold); }
-        .compare__vehicles {
-          display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-          gap: var(--vf-space-4);
-        }
-        .compare__card {
-          overflow: hidden; display: flex; flex-direction: column;
-        }
-        .compare__card-visual {
-          position: relative; aspect-ratio: 16 / 9;
-          background:
-            radial-gradient(ellipse at 50% 0%, rgba(255,255,255,0.7), transparent 60%),
-            linear-gradient(160deg, #f4f7fb 0%, #e6ecf4 100%);
-          display: flex; align-items: center; justify-content: center;
-        }
-        .compare__card-stripe {
-          position: absolute; top: 0; left: 0; right: 0; height: 4px;
-          background: var(--accent, var(--vf-blue-500));
-        }
-        .compare__card-car {
-          width: 70%; max-width: 220px; aspect-ratio: 16 / 7;
-          background: linear-gradient(135deg, var(--accent, var(--vf-blue-500)) 0%, rgba(7, 21, 46, 0.85) 100%);
-          border-radius: 38% 38% 18% 18% / 60% 60% 12% 12%;
-          display: flex; align-items: center; justify-content: center;
-          color: rgba(255,255,255,0.95); font-size: 64px; font-weight: var(--vf-weight-black);
-          box-shadow: 0 24px 48px rgba(7, 29, 63, 0.22);
-        }
-        .compare__card-remove {
-          position: absolute; top: 12px; right: 12px;
-          width: 28px; height: 28px; border-radius: 50%;
-          background: var(--vf-surface); border: 1px solid var(--vf-line);
-          display: flex; align-items: center; justify-content: center;
-          color: var(--vf-muted); font-size: 18px; cursor: pointer;
-          transition: all var(--vf-dur-fast);
-        }
-        .compare__card-remove:hover { background: var(--vf-red-50); color: var(--vf-red-500); border-color: var(--vf-red-500); }
-        .compare__card-body {
-          padding: var(--vf-space-5); display: flex; flex-direction: column; gap: var(--vf-space-3);
-        }
-        .compare__card-body h3 { margin: 0; font-size: var(--vf-text-lg); font-weight: var(--vf-weight-bold); }
-        .compare__variant {
-          display: flex; flex-direction: column; gap: 4px;
-          font-size: var(--vf-text-sm); font-weight: var(--vf-weight-semibold); color: var(--vf-muted);
-        }
-        .compare__variant select {
-          padding: 10px 12px; border: 1px solid var(--vf-line);
-          border-radius: var(--vf-radius-md); background: var(--vf-surface);
-          color: var(--vf-ink); font-size: var(--vf-text-base);
-        }
-        .compare__price {
-          display: flex; flex-direction: column; gap: 4px; padding-top: var(--vf-space-2);
-          border-top: 1px solid var(--vf-line-soft);
-        }
-        .compare__price-label { font-size: var(--vf-text-xs); color: var(--vf-muted); text-transform: uppercase; letter-spacing: var(--vf-tracking-wide); }
-        .compare__price-value {
-          font-size: var(--vf-text-xl); font-weight: var(--vf-weight-bold);
-          background: linear-gradient(135deg, var(--vf-navy-800), var(--vf-blue-600));
-          -webkit-background-clip: text; background-clip: text; color: transparent;
-        }
-        .compare__add { display: block; }
-        .compare__add-card {
-          display: flex; flex-direction: column; align-items: center; justify-content: center;
-          min-height: 280px; text-align: center; color: var(--vf-muted);
-          border-style: dashed; border-width: 2px;
-        }
-        .compare__add-icon {
-          width: 64px; height: 64px; border-radius: 50%;
-          background: var(--vf-blue-50); color: var(--vf-blue-500);
-          display: flex; align-items: center; justify-content: center;
-          font-size: 32px; font-weight: 200; margin-bottom: var(--vf-space-3);
-        }
-        .compare__tabs {
-          display: flex; gap: 4px; padding: 4px;
-          background: var(--vf-surface); border: 1px solid var(--vf-line);
-          border-radius: var(--vf-radius-full); align-self: flex-start;
-        }
-        .compare__tab {
-          padding: 10px 18px; border-radius: var(--vf-radius-full);
-          font-size: var(--vf-text-sm); font-weight: var(--vf-weight-semibold);
-          color: var(--vf-muted); background: transparent; cursor: pointer;
-          transition: all var(--vf-dur-fast);
-        }
-        .compare__tab:hover { color: var(--vf-ink); }
-        .compare__tab.is-active {
-          background: var(--vf-navy-800); color: #fff;
-          box-shadow: 0 4px 12px rgba(7, 29, 63, 0.18);
-        }
+        .compare__vehicles { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--vf-space-4); }
+        .compare__card { overflow: hidden; }
+        .compare__card-visual { position: relative; aspect-ratio: 16 / 9; background: linear-gradient(160deg, #f4f7fb 0%, #e6ecf4 100%); }
+        .compare__card-visual .vehicle-image { position: absolute; inset: 4%; width: 92%; height: 92%; object-fit: contain; }
+        .compare__card-remove { position: absolute; top: 12px; right: 12px; width: 28px; height: 28px; border-radius: 50%; background: var(--vf-surface); border: 1px solid var(--vf-line); cursor: pointer; z-index: 2; }
+        .compare__card-body { padding: var(--vf-space-5); display: flex; flex-direction: column; gap: var(--vf-space-2); }
+        .compare__card-body h3 { margin: 0; }
+        .compare__price-value { font-size: var(--vf-text-xl); font-weight: 800; }
+        .compare__add-card { display: flex; flex-direction: column; gap: 12px; justify-content: center; }
+        .compare__variant { display: flex; flex-direction: column; gap: 6px; font-weight: 600; }
+        .compare__variant select { padding: 10px 12px; border: 1px solid var(--vf-line); border-radius: 8px; background: var(--vf-surface); }
         .compare__spec-card { overflow-x: auto; }
-        .compare__spec-table {
-          width: 100%; border-collapse: collapse; min-width: 600px;
-        }
+        .compare__spec-table { width: 100%; border-collapse: collapse; min-width: 600px; }
         .compare__spec-table tr { border-bottom: 1px solid var(--vf-line-soft); }
-        .compare__spec-table th {
-          text-align: left; padding: var(--vf-space-4) var(--vf-space-5);
-          font-size: var(--vf-text-sm); font-weight: var(--vf-weight-semibold);
-          color: var(--vf-muted); width: 200px;
-        }
-        .compare__spec-table td {
-          padding: var(--vf-space-4) var(--vf-space-5);
-          font-size: var(--vf-text-base); color: var(--vf-ink); font-weight: var(--vf-weight-semibold);
-        }
-        .compare__spec-table td.is-better {
-          background: linear-gradient(180deg, var(--vf-green-50) 0%, transparent 100%);
-          color: var(--vf-green-500);
-          display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
-        }
-        .compare__check { color: var(--vf-green-500); font-weight: 800; font-size: var(--vf-text-lg); }
-        .compare__dash { color: var(--vf-muted-soft); }
-        .compare__insight {
-          display: flex; align-items: center; gap: var(--vf-space-4);
-        }
-        @media (max-width: 640px) {
-          .compare__insight { flex-direction: column; text-align: center; }
-        }
-        .compare__insight-icon {
-          width: 48px; height: 48px; border-radius: var(--vf-radius-lg);
-          background: linear-gradient(135deg, var(--vf-blue-500), var(--vf-blue-700));
-          color: #fff; display: flex; align-items: center; justify-content: center;
-          font-size: 24px; box-shadow: 0 8px 24px rgba(20, 108, 255, 0.35);
-          flex-shrink: 0;
-        }
+        .compare__spec-table th { text-align: left; padding: 14px 18px; color: var(--vf-muted); width: 220px; }
+        .compare__spec-table td { padding: 14px 18px; font-weight: 600; }
+        .compare__spec-table td.is-better { background: linear-gradient(180deg, var(--vf-green-50) 0%, transparent 100%); }
+        .compare__insight { display: flex; align-items: center; gap: 16px; }
+        .compare__insight-icon { width: 48px; height: 48px; border-radius: 12px; background: linear-gradient(135deg, var(--vf-blue-500), var(--vf-blue-700)); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 24px; flex-shrink: 0; }
         .compare__insight-body { flex: 1; }
-        .compare__insight-body h4 { margin: 0; font-size: var(--vf-text-md); font-weight: var(--vf-weight-bold); }
-        .compare__insight-body p { margin: 4px 0 0; font-size: var(--vf-text-sm); color: var(--vf-muted); }
-        .compare__nav { display: flex; justify-content: space-between; gap: var(--vf-space-3); flex-wrap: wrap; }
+        .compare__insight-body h4 { margin: 0 0 6px; }
+        .compare__insight-body p { margin: 2px 0; font-size: 14px; }
+        .compare__nav { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+        @media (max-width: 640px) { .compare__insight { flex-direction: column; text-align: center; } }
       `}</style>
     </div>
   );

@@ -214,6 +214,47 @@ h3 {
   padding: var(--vf-shell-pad-y) var(--vf-shell-pad-x);
 }
 
+/* Narrower reading container for text-heavy pages */
+.shell--content {
+  max-width: var(--vf-content-max);
+}
+
+/* ============================================================
+   TYPE UTILITIES
+   ============================================================ */
+.tnum {
+  font-variant-numeric: tabular-nums;
+}
+
+h1,
+h2 {
+  text-wrap: balance;
+}
+
+/* ============================================================
+   TOUCH / SAFE-AREA / OVERLAY HYGIENE
+   ============================================================ */
+button,
+a,
+input,
+select {
+  touch-action: manipulation;
+}
+
+[id] {
+  scroll-margin-top: calc(var(--vf-topbar-h) + 12px);
+}
+
+.vf-drawer__backdrop,
+.vf-modal__backdrop {
+  overscroll-behavior: contain;
+}
+
+select {
+  background-color: var(--vf-surface);
+  color: var(--vf-ink);
+}
+
 /* ============================================================
    LOADING skeleton & state primitives
    ============================================================ */

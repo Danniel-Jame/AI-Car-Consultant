@@ -1,0 +1,240 @@
+.vdetail {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.vdetail-loading {
+  display: flex;
+  justify-content: center;
+  padding: 80px 0;
+}
+
+.vdetail__crumbs {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 14px;
+  color: var(--vf-muted);
+}
+
+.vdetail__crumbs a {
+  color: var(--vf-blue-600);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.vdetail__variants {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.vdetail__variant {
+  padding: 10px 18px;
+  border-radius: 999px;
+  border: 1px solid var(--vf-line);
+  background: var(--vf-surface);
+  font-weight: 700;
+  cursor: pointer;
+  color: var(--vf-ink);
+}
+
+.vdetail__variant.is-active {
+  background: var(--vf-navy-800);
+  color: #fff;
+  border-color: var(--vf-navy-800);
+}
+
+/* Media stage — large plane, full car, no crop */
+.vdetail__stage {
+  position: relative;
+  border-radius: 20px;
+  overflow: hidden;
+  background: linear-gradient(160deg, #0b1b33 0%, #27436e 100%);
+  aspect-ratio: 21 / 9;
+  min-height: 280px;
+}
+
+.vdetail__photo {
+  position: absolute;
+  inset: 4% 2%;
+  width: 96%;
+  height: 92%;
+  object-fit: contain;
+}
+
+.vdetail__stage-caption {
+  position: absolute;
+  left: 20px;
+  bottom: 16px;
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.5);
+}
+
+.vdetail__stage-caption strong {
+  font-size: 20px;
+}
+
+.vdetail__specs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 12px;
+}
+
+.vdetail__spec {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.vdetail__spec-value {
+  font-size: var(--vf-text-2xl);
+  font-weight: var(--vf-weight-extrabold);
+  letter-spacing: var(--vf-tracking-tight);
+  font-variant-numeric: tabular-nums;
+}
+
+.vdetail__spec-label {
+  font-weight: var(--vf-weight-bold);
+}
+
+.vdetail__spec-hint {
+  color: var(--vf-muted);
+  font-size: var(--vf-text-sm);
+}
+
+.vdetail__actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* === Feature groups: 2-col cards, names only === */
+.vdetail__fgroup {
+  margin-bottom: 20px;
+}
+
+.vdetail__fgroup h3 {
+  font-size: var(--vf-text-md);
+  text-transform: uppercase;
+  letter-spacing: var(--vf-tracking-wide);
+  color: var(--vf-muted);
+  margin: 0 0 10px;
+}
+
+.vdetail__fcards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+@media (max-width: 640px) {
+  .vdetail__fcards {
+    grid-template-columns: 1fr;
+  }
+}
+
+.vdetail__fcard {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  background: var(--vf-surface);
+  border: 1px solid var(--vf-line);
+  border-radius: var(--vf-radius-md);
+  padding: 12px 14px;
+}
+
+.vdetail__ficon {
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  border-radius: 8px;
+  background: var(--vf-blue-50);
+  color: var(--vf-blue-600);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+}
+
+.vdetail__fcard strong {
+  display: block;
+  font-size: var(--vf-text-base);
+}
+
+.vdetail__fcard p {
+  margin: 2px 0 0;
+  font-size: var(--vf-text-sm);
+  color: var(--vf-muted);
+}
+
+/* === Semantic spec groups: aligned label/value rows === */
+.vdetail__specgroups {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 16px;
+}
+
+.vdetail__specgroup {
+  background: var(--vf-surface);
+  border: 1px solid var(--vf-line);
+  border-radius: var(--vf-radius-lg);
+  padding: 16px 18px;
+}
+
+.vdetail__specgroup h3 {
+  font-size: var(--vf-text-sm);
+  text-transform: uppercase;
+  letter-spacing: var(--vf-tracking-wide);
+  color: var(--vf-muted);
+  margin: 0 0 8px;
+}
+
+.vdetail__specgroup dl {
+  margin: 0;
+}
+
+.vdetail__row {
+  display: grid;
+  grid-template-columns: minmax(140px, 1fr) minmax(110px, auto);
+  gap: 12px;
+  align-items: baseline;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--vf-line-soft);
+}
+
+.vdetail__row:last-child {
+  border-bottom: 0;
+}
+
+.vdetail__row dt {
+  color: var(--vf-muted);
+  font-size: var(--vf-text-base);
+}
+
+.vdetail__row dd {
+  margin: 0;
+  font-weight: var(--vf-weight-bold);
+  text-align: right;
+}
+
+@media (max-width: 640px) {
+  .vdetail__row {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+  .vdetail__row dd {
+    text-align: left;
+  }
+}
+
+@media (max-width: 640px) {
+  .vdetail__stage {
+    aspect-ratio: 16 / 10;
+    min-height: 220px;
+  }
+}

@@ -175,6 +175,9 @@
      LAYOUT
      ============================================================ */
   --vf-shell-max: 1440px;
+  --vf-page-max: 1320px;
+  --vf-content-max: 1200px;
+  --vf-showroom-max: 1440px;
   --vf-shell-pad-x: clamp(16px, 4vw, 40px);
   --vf-shell-pad-y: clamp(24px, 5vh, 56px);
   --vf-topbar-h: 72px;
@@ -184,6 +187,7 @@
   --vf-z-elevated: 10;
   --vf-z-sticky: 50;
   --vf-z-overlay: 80;
+  --vf-z-chat: 85;
   --vf-z-modal: 90;
   --vf-z-toast: 100;
   --vf-z-copilot: 95;
