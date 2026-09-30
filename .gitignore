@@ -109,6 +109,5 @@ frontend/playwright-report/
 note.md
 
 # Temporary visual references / captures
-screenshots/.ai-log/codex-sync-state.json
 .ai-log/codex-sync-state.json
 screenshots/
