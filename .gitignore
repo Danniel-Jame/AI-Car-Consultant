@@ -95,3 +95,20 @@ cache/
 # Harness core maintenance binary
 scripts/bin/harness
 scripts/bin/harness.exe
+
+
+# Local agent state
+.playwright-cli/
+
+# Test / browser artifacts
+output/
+frontend/test-results/
+frontend/playwright-report/
+
+# Local working notes
+note.md
+
+# Temporary visual references / captures
+screenshots/.ai-log/codex-sync-state.json
+.ai-log/codex-sync-state.json
+screenshots/

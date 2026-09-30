@@ -1,6 +1,7 @@
 /** Shared chrome for public + customer pages. */
 import { Outlet } from 'react-router-dom';
 import { TopBar } from '../components/layout/TopBar';
+import { SiteFooter } from '../components/layout/SiteFooter';
 import { FloatingChat } from '../components/ai/FloatingChat';
 
 export function PublicLayout() {
@@ -10,6 +11,7 @@ export function PublicLayout() {
       <main className="shell">
         <Outlet />
       </main>
+      <SiteFooter />
       <FloatingChat />
     </div>
   );

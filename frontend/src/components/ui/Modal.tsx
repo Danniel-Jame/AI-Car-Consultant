@@ -6,7 +6,7 @@
  * - Staggered entrance for header/body/footer
  */
 
-import { useCallback, useEffect, type MouseEvent as ReactMouseEvent, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, type MouseEvent as ReactMouseEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { cn } from '../../lib/cn';
@@ -48,6 +48,44 @@ export const Modal = ({
     [onClose, closeOnEsc],
   );
 
+  const panelRef = useRef<HTMLDivElement>(null);
+  const openerRef = useRef<Element | null>(null);
+
+  // Focus trap + restore: focus first control on open, cycle Tab inside,
+  // return focus to the opener on close.
+  useEffect(() => {
+    if (!isOpen) return;
+    openerRef.current = document.activeElement;
+    const panel = panelRef.current;
+    const focusables = () =>
+      panel
+        ? [...panel.querySelectorAll<HTMLElement>(
+            'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+          )].filter((el) => el.offsetParent !== null)
+        : [];
+    const timer = setTimeout(() => focusables()[0]?.focus(), 60);
+    const onTab = (e: KeyboardEvent) => {
+      if (e.key !== 'Tab') return;
+      const items = focusables();
+      if (items.length === 0) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
+    document.addEventListener('keydown', onTab);
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener('keydown', onTab);
+      (openerRef.current as HTMLElement | null)?.focus?.();
+    };
+  }, [isOpen]);
+
   useEffect(() => {
     if (!isOpen) return;
     document.addEventListener('keydown', handleEsc);
@@ -75,6 +113,7 @@ export const Modal = ({
           <motion.div
             role="dialog"
             aria-modal="true"
+            ref={panelRef}
             className={cn('vf-modal', `vf-modal--${size}`, className)}
             variants={modalPanel}
             initial="hidden"

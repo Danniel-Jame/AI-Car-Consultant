@@ -10,7 +10,7 @@ import { useAsync } from 'react-use';
 import { getVehicle, listVehicleVariants } from '../api/catalogApi';
 import { useAppStore } from '../store/useAppStore';
 import { useAuthStore } from '../store/authStore';
-import { formatRange, formatSeats, formatVND, vehicleImageFor } from '../lib/media';
+import { formatSeats, vehicleImageFor } from '../lib/media';
 import {
   factLabel,
   formatBatteryKwh,
@@ -20,16 +20,54 @@ import {
   formatSeats as formatSeatsNew,
 } from '../lib/format';
 import { apiErrorMessage } from '../lib/api';
-import { PageHead } from '../components/layout/PageHead';
 import { Button } from '../components/ui/Button';
-import { Card } from '../components/ui/Card';
 import { Spinner } from '../components/ui/Spinner';
 import { EmptyState } from '../components/ui/EmptyState';
 import { LeadHandoffModal } from '../components/lead/LeadHandoffModal';
 import { TestDriveModal } from '../components/lead/TestDriveModal';
 import { fadeUp } from '../lib/motion';
 import type { VariantDetail } from '../types/api';
+import { Accordion } from '../components/ui/Accordion';
+import { ShowcaseCard } from '../components/vehicle/ShowcaseCard';
+import { listVehicles } from '../api/catalogApi';
 import './VehicleDetail.css';
+
+/**
+ * Related vehicles: presentational proximity only (same seats, then
+ * nearest price) — NOT a recommendation ranking; the engine owns ranking.
+ */
+function RelatedVehicles({ currentId, seatCount, price }: { currentId: string; seatCount: number | null; price: number }) {
+  const catalog = useAsync(() => listVehicles({ page_size: 20 }), []);
+  const items = useMemo(() => {
+    const all = (catalog.value?.items ?? []).filter((v) => v.id !== currentId);
+    const sameSeat = all.filter((v) => v.variants.some((x) => x.seat_count === seatCount));
+    const rest = all.filter((v) => !v.variants.some((x) => x.seat_count === seatCount));
+    const byPrice = (a: (typeof all)[number], b: (typeof all)[number]) =>
+      Math.abs(Math.min(...a.variants.map((x) => x.price_vnd)) - price) -
+      Math.abs(Math.min(...b.variants.map((x) => x.price_vnd)) - price);
+    return [...sameSeat.sort(byPrice), ...rest.sort(byPrice)].slice(0, 3);
+  }, [catalog.value, currentId, seatCount, price]);
+  if (catalog.loading || items.length === 0) return null;
+  return (
+    <section aria-label="Có thể bạn cũng quan tâm">
+      <h2>Có thể bạn cũng quan tâm</h2>
+      <div className="vdetail__related">
+        {items.map((v) => {
+          const prices = v.variants.map((x) => x.price_vnd);
+          return (
+            <ShowcaseCard
+              key={v.id}
+              vehicleId={v.id}
+              name={v.name}
+              variantCount={v.variants.length}
+              minPrice={Math.min(...prices)}
+            />
+          );
+        })}
+      </div>
+    </section>
+  );
+}
 
 /** Restrained geometric marker per feature group (no emoji soup). */
 function groupIcon(title: string): string {
@@ -138,15 +176,36 @@ export function VehicleDetail() {
 
   return (
     <motion.div className="vdetail" variants={fadeUp} initial="hidden" animate="show">
-      <nav className="vdetail__crumbs" aria-label="Breadcrumb">
-        <Link to="/">Trang chủ</Link>
-        <span>/</span>
-        <Link to="/catalog">Danh mục xe</Link>
-        <span>/</span>
-        <span>{vehicle.name}</span>
-      </nav>
-
-      <PageHead eyebrow={vehicle.brand} title={vehicle.name} subtitle={vehicle.description} />
+      {/* Editorial intro */}
+      <p className="v-eyebrow">Danh mục xe / {vehicle.name}</p>
+      <div className="vdetail__intro">
+        <div>
+          <h1 className="v-h1">{vehicle.name}</h1>
+          {vehicle.description && <p className="v-lede">{vehicle.description}</p>}
+        </div>
+        <div className="vdetail__intro-actions">
+          <button type="button" className="v-btn" onClick={() => toggleAiDrawer(true)}>
+            Tư vấn AI
+            <span className="v-btn__arrow" aria-hidden="true">✦</span>
+          </button>
+          <Link to={`/compare?ids=${variant.id}`} className="v-pillbtn">So sánh</Link>
+          <Link to={`/tco?variant=${variant.id}`} className="v-pillbtn">TCO</Link>
+          <button
+            type="button"
+            className="v-pillbtn"
+            onClick={() => (user ? setDriveOpen(true) : navigate('/login'))}
+          >
+            Lái thử
+          </button>
+          <button
+            type="button"
+            className="v-pillbtn"
+            onClick={() => (user ? setLeadOpen(true) : navigate('/login'))}
+          >
+            Liên hệ tư vấn
+          </button>
+        </div>
+      </div>
 
       {/* Variant selector */}
       {vehicle.variants.length > 1 && (
@@ -165,7 +224,7 @@ export function VehicleDetail() {
         </div>
       )}
 
-      {/* Media stage */}
+      {/* Media stage with floating verified metrics */}
       <section className="vdetail__stage" aria-label={`Hình ảnh ${variant.name}`}>
         <img
           src={vehicleImageFor(vehicle.id) ?? ''}
@@ -175,47 +234,19 @@ export function VehicleDetail() {
             (e.target as HTMLImageElement).style.display = 'none';
           }}
         />
-        <div className="vdetail__stage-caption">
-          <strong>{variant.name}</strong>
-          <span>
-            {formatVND(variant.price_vnd)} · {formatSeats(variant.seat_count)} · {formatRange(variant.range_km)}
-          </span>
-        </div>
-      </section>
-
-      {/* Key metrics — large human-readable values, data-backed only */}
-      <section className="vdetail__specs" aria-label="Thông số chính">
-        {[
-          { label: 'Giá niêm yết', value: formatPriceVnd(variant.price_vnd), hint: 'Giá catalog' },
-          { label: 'Số chỗ ngồi', value: formatSeats(variant.seat_count), hint: 'Không gian' },
-          { label: 'Tầm hoạt động', value: formatDistanceKm(variant.range_km), hint: 'Một lần sạc' },
-          { label: 'Dung lượng pin', value: formatBatteryKwh(variant.battery_kwh), hint: 'Pin cao áp' },
-        ].map((s) => (
-          <Card key={s.label} variant="outlined" padding="md" className="vdetail__spec">
-            <strong className="vdetail__spec-value">{s.value}</strong>
-            <span className="vdetail__spec-label">{s.label}</span>
-            <small className="vdetail__spec-hint">{s.hint}</small>
-          </Card>
-        ))}
-      </section>
-
-      {/* Actions */}
-      <section className="vdetail__actions">
-        <Button variant="ai" onClick={() => toggleAiDrawer(true)} leadingIcon={<span>✦</span>}>
-          Hỏi AI về xe này
-        </Button>
-        <Button variant="secondary" onClick={() => navigate(`/compare?ids=${variant.id}`)}>
-          So sánh
-        </Button>
-        <Button variant="secondary" onClick={() => navigate(`/tco?variant=${variant.id}`)}>
-          Tính chi phí (TCO)
-        </Button>
-        <Button variant="primary" onClick={() => (user ? setLeadOpen(true) : navigate('/login'))}>
-          Liên hệ tư vấn
-        </Button>
-        <Button variant="secondary" onClick={() => (user ? setDriveOpen(true) : navigate('/login'))}>
-          Đặt lái thử
-        </Button>
+        <dl className="vdetail__float" aria-label="Thông số chính đã xác minh">
+          {[
+            { label: 'Giá từ', value: formatPriceVnd(variant.price_vnd) },
+            { label: 'Số chỗ', value: formatSeats(variant.seat_count) },
+            { label: 'Tầm hoạt động', value: formatDistanceKm(variant.range_km) },
+            { label: 'Dung lượng pin', value: formatBatteryKwh(variant.battery_kwh) },
+          ].map((m) => (
+            <div key={m.label} className="vdetail__float-item">
+              <dd className="tnum">{m.value}</dd>
+              <dt>{m.label}</dt>
+            </div>
+          ))}
+        </dl>
       </section>
 
       {/* Features grouped by category — names only, no invented copy */}
@@ -241,15 +272,14 @@ export function VehicleDetail() {
         </section>
       )}
 
-      {/* Semantic spec groups with aligned rows */}
+      {/* Semantic spec groups as accordions */}
       {specGroups.length > 0 && (
         <section aria-label="Thông số kỹ thuật chi tiết">
           <h2>Thông số kỹ thuật</h2>
-          <div className="vdetail__specgroups">
-            {specGroups.map((g) => (
-              <div key={g.title} className="vdetail__specgroup">
-                <h3>{g.title}</h3>
-                <dl>
+          <div>
+            {specGroups.map((g, i) => (
+              <Accordion key={g.title} title={g.title} defaultOpen={i === 0}>
+                <dl className="vdetail__rows">
                   {g.rows.map((r) => (
                     <div key={r.label} className="vdetail__row">
                       <dt>{r.label}</dt>
@@ -257,11 +287,36 @@ export function VehicleDetail() {
                     </div>
                   ))}
                 </dl>
-              </div>
+              </Accordion>
             ))}
           </div>
         </section>
       )}
+
+      {/* Related vehicles — presentational proximity, not a ranking */}
+      <RelatedVehicles currentId={vehicle.id} seatCount={variant.seat_count} price={variant.price_vnd} />
+
+      {/* Cinematic test-drive CTA */}
+      <section className="v-cta-banner" aria-label="Đặt lịch lái thử">
+        <img src={vehicleImageFor(vehicle.id) ?? ''} alt="" aria-hidden="true" className="v-cta-banner__bg" loading="lazy" />
+        <span className="v-cta-banner__shade" aria-hidden="true" />
+        <h2 className="v-h2" style={{ color: '#fff' }}>
+          Sẵn sàng trải nghiệm {vehicle.name}?
+        </h2>
+        <p className="v-lede" style={{ color: 'rgba(255,255,255,0.8)', textAlign: 'center', margin: '0 auto' }}>
+          Đặt lịch lái thử để cảm nhận thực tế.
+        </p>
+        <div>
+          <button
+            type="button"
+            className="v-btn v-btn--light"
+            onClick={() => (user ? setDriveOpen(true) : navigate('/login'))}
+          >
+            Đặt lịch lái thử
+            <span className="v-btn__arrow" aria-hidden="true">→</span>
+          </button>
+        </div>
+      </section>
 
       <LeadHandoffModal
         open={leadOpen}

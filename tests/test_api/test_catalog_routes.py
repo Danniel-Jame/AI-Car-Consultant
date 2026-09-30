@@ -48,6 +48,21 @@ async def test_vehicle_not_found(client):
 
 
 @pytest.mark.asyncio
+async def test_list_catalog_sorts_return_ordered_unique_vehicles(client, seeded_catalog):
+    """Regression: price/range sorts must not 500 (DISTINCT + aggregate
+    ORDER BY is rejected by PostgreSQL) and must not duplicate vehicles."""
+    first_prices: dict[str, int] = {}
+    for sort in ("name_asc", "price_asc", "price_desc", "range_desc"):
+        response = await client.get("/api/v1/catalog/vehicles", params={"sort": sort, "page_size": 50})
+        assert response.status_code == 200, sort
+        data = response.json()
+        ids = [item["id"] for item in data["items"]]
+        assert len(ids) == len(set(ids)) == data["total"], sort
+        first_prices[sort] = min(v["price_vnd"] for v in data["items"][0]["variants"])
+    assert first_prices["price_asc"] <= first_prices["price_desc"]
+
+
+@pytest.mark.asyncio
 async def test_compare_vf8_eco_and_vf6_plus_accepts_comma_separated_ids(client, seeded_catalog):
     response = await client.get("/api/v1/catalog/compare", params={"variant_ids": f"{VF8_ECO_ID},{VF6_PLUS_ID}"})
 

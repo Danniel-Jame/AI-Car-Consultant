@@ -1,0 +1,137 @@
+.inv-item {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.inv-item__media {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  border-radius: 14px;
+  overflow: visible;
+  background: var(--v-surface-muted);
+}
+
+.inv-item__media > a:first-child {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.inv-item__photo {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transition: transform 400ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.inv-item:hover .inv-item__photo {
+  transform: scale(1.04);
+}
+
+/* Arrow CTA overlapping lower-right media edge */
+.inv-item__arrow {
+  position: absolute;
+  right: 14px;
+  bottom: -18px;
+  width: 42px;
+  height: 42px;
+  border-radius: 11px;
+  background: var(--v-accent);
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 17px;
+  text-decoration: none;
+  border: 3px solid var(--v-bg, #fafafa);
+  z-index: 2;
+  transition: transform 220ms cubic-bezier(0.2, 0, 0, 1), background-color 180ms ease-out;
+}
+
+.inv-item:hover .inv-item__arrow {
+  transform: translateX(4px);
+}
+
+.inv-item__arrow:active {
+  transform: scale(0.96);
+}
+
+.inv-item__check {
+  position: absolute;
+  right: 14px;
+  bottom: -18px;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: var(--v-surface);
+  border: 2px solid var(--v-line);
+  color: #fff;
+  cursor: pointer;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.inv-item__check.is-checked {
+  background: var(--v-accent);
+  border-color: var(--v-accent);
+}
+
+.inv-item__check svg {
+  width: 18px;
+  height: 18px;
+}
+
+.inv-item__rows {
+  padding: 26px 4px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.inv-item__row1 {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.inv-item__name {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  min-height: 1.4em;
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.inv-item__price {
+  font-weight: 800;
+  font-size: 17px;
+  white-space: nowrap;
+}
+
+.inv-item__meta {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--v-text-muted);
+  min-height: 1.5em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .inv-item__photo,
+  .inv-item__arrow {
+    transition: none;
+  }
+  .inv-item:hover .inv-item__photo,
+  .inv-item:hover .inv-item__arrow {
+    transform: none;
+  }
+}

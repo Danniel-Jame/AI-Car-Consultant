@@ -54,20 +54,20 @@ export function FloatingChat() {
 
   return (
     <>
-      {/* Closed state: floating bot button */}
+      {/* Closed state: floating V button */}
       {!isOpen && (
         <motion.button
           type="button"
           className="fchat-fab"
           onClick={copilot.open}
-          aria-label="Mở trợ lý tư vấn VinFast"
-          title="Trợ lý tư vấn VinFast"
+          aria-label="Mở trợ lý V Showroom"
+          title="Trợ lý V Showroom"
           initial={{ opacity: 0, scale: 0.8 }}
           animate={{ opacity: 1, scale: 1 }}
           whileHover={{ scale: 1.06 }}
           whileTap={{ scale: 0.94 }}
         >
-          <span aria-hidden="true">✦</span>
+          <span aria-hidden="true" className="fchat-fab__mark">V</span>
           {unread > 0 && (
             <span className="fchat-fab__badge" aria-label={`${unread} tin nhắn mới`}>
               {unread > 9 ? '9+' : unread}
@@ -90,12 +90,12 @@ export function FloatingChat() {
             transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
           >
             <header className="fchat__head">
-              <span className="fchat__avatar" aria-hidden="true">✦</span>
+              <span className="fchat__avatar" aria-hidden="true">V</span>
               <div className="fchat__title">
-                <strong>Trợ lý tư vấn VinFast</strong>
+                <strong>Trợ lý V Showroom</strong>
                 <small>
                   <span className="fchat__dot" aria-hidden="true" />
-                  Đang sẵn sàng hỗ trợ
+                  AI tư vấn xe VinFast
                 </small>
               </div>
               <div className="fchat__controls">

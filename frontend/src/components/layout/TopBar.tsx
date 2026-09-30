@@ -1,24 +1,19 @@
 /**
- * TopBar — sticky app navigation
- * - Glass blur on scroll
- * - Active link detection
- * - Animated brand mark
+ * V SHOWROOM header — sticky minimal navigation.
+ * Transparent at top; blurred surface + hairline border after scroll.
  */
-
 import { useEffect, useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
-import { motion, useScroll, useTransform } from 'framer-motion';
+import { useScroll } from 'framer-motion';
 import { useAppStore } from '../../store/useAppStore';
 import { useAuthStore } from '../../store/authStore';
-import { Button } from '../ui/Button';
 import { IconButton } from '../ui/IconButton';
 import './TopBar.css';
 
 const NAV_ITEMS = [
-  { to: '/', label: 'Trang chủ', end: true },
-  { to: '/catalog', label: 'Danh mục xe' },
+  { to: '/catalog', label: 'Khám phá xe' },
   { to: '/compare', label: 'So sánh' },
-  { to: '/tco', label: 'Chi phí (TCO)' },
+  { to: '/tco', label: 'Chi phí sở hữu' },
   { to: '/recommendations', label: 'Gợi ý cho bạn' },
 ];
 
@@ -29,90 +24,60 @@ export const TopBar = () => {
   const [navOpen, setNavOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const { scrollY } = useScroll();
-  const shadowOpacity = useTransform(scrollY, [0, 80], [0, 0.08]);
 
   useEffect(() => {
     const unsub = scrollY.on('change', (v) => setScrolled(v > 12));
     return () => unsub();
   }, [scrollY]);
 
+  useEffect(() => {
+    if (!navOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setNavOpen(false);
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [navOpen]);
+
   return (
-    <motion.header
-      className={`vf-topbar ${scrolled ? 'vf-topbar--scrolled' : ''}`}
-      style={{ boxShadow: useTransform(shadowOpacity, (v) => `0 1px ${v * 100}px rgba(7,29,63,${v})`) }}
-    >
-      <div className="vf-topbar__inner">
-        <Link to="/" className="vf-topbar__brand" aria-label="VinFast AI Showroom — trang chủ">
-          <span className="vf-topbar__wordmark" translate="no">
-            VinFast
-            <span className="vf-topbar__wordmark-sub">AI Showroom</span>
+    <header className={`v-header${scrolled ? ' is-scrolled' : ''}`}>
+      <div className="v-header__inner">
+        <Link to="/" className="v-header__brand" aria-label="V Showroom — trang chủ">
+          <span className="v-header__mark" aria-hidden="true">V</span>
+          <span className="v-header__word" translate="no">
+            V SHOWROOM
+            <span className="v-header__sub">AI-Powered VinFast Showroom</span>
           </span>
         </Link>
 
-        <nav className="vf-topbar__nav" aria-label="Điều hướng chính">
+        <nav className="v-header__nav" aria-label="Điều hướng chính">
           {NAV_ITEMS.map((item) => (
             <NavLink
               key={item.to}
               to={item.to}
-              end={item.end}
-              className={({ isActive }) =>
-                `vf-topbar__nav-link ${isActive ? 'is-active' : ''}`
-              }
+              className={({ isActive }) => `v-header__link${isActive ? ' is-active' : ''}`}
             >
               {item.label}
             </NavLink>
           ))}
         </nav>
 
-        <div className="vf-topbar__mobile-nav">
-          <IconButton
-            variant="ghost"
-            size="md"
-            label={navOpen ? 'Đóng menu' : 'Mở menu'}
-            onClick={() => setNavOpen((v) => !v)}
-            aria-expanded={navOpen}
-          >
-            <span aria-hidden="true" style={{ fontSize: 18 }}>☰</span>
-          </IconButton>
-          {navOpen && (
-            <nav className="vf-topbar__mobile-menu" aria-label="Điều hướng di động">
-              {NAV_ITEMS.map((item) => (
-                <NavLink
-                  key={item.to}
-                  to={item.to}
-                  end={item.end}
-                  onClick={() => setNavOpen(false)}
-                  className={({ isActive }) =>
-                    `vf-topbar__mobile-link ${isActive ? 'is-active' : ''}`
-                  }
-                >
-                  {item.label}
-                </NavLink>
-              ))}
-            </nav>
-          )}
-        </div>
-
-        <div className="vf-topbar__actions">
-          <Button
-            variant="ai"
-            size="sm"
-            onClick={() => toggleAiDrawer(true)}
-            leadingIcon={<span style={{ fontSize: 14 }}>✦</span>}
-          >
-            AI Assistant
-          </Button>
+        <div className="v-header__actions">
+          <button type="button" className="v-btn v-btn--sm" onClick={() => toggleAiDrawer(true)}>
+            Tư vấn AI
+            <span className="v-btn__arrow" aria-hidden="true">→</span>
+          </button>
           {user?.role === 'consultant' ? (
-            <Link to="/consultant" className="vf-topbar__advisor">
+            <Link to="/consultant" className="v-header__crm">
               Consultant CRM
             </Link>
           ) : (
-            <Link to="/consultant/login" className="vf-topbar__advisor">
+            <Link to="/consultant/login" className="v-header__crm">
               Dành cho tư vấn viên
             </Link>
           )}
           {user ? (
-            <div className="vf-topbar__account">
+            <div className="v-header__account">
               <IconButton
                 variant="solid"
                 size="md"
@@ -124,8 +89,8 @@ export const TopBar = () => {
                 </span>
               </IconButton>
               {menuOpen && (
-                <div className="vf-topbar__menu" role="menu">
-                  <span className="vf-topbar__menu-user">{user.username}</span>
+                <div className="v-header__menu" role="menu">
+                  <span className="v-header__menu-user">{user.username}</span>
                   {user.role === 'customer' && (
                     <>
                       <Link to="/profile" role="menuitem" onClick={() => setMenuOpen(false)}>
@@ -150,14 +115,38 @@ export const TopBar = () => {
               )}
             </div>
           ) : (
-            <Link to="/login">
-              <Button variant="secondary" size="sm">
-                Đăng nhập
-              </Button>
+            <Link to="/login" className="v-pillbtn">
+              Đăng nhập
             </Link>
           )}
+          <button
+            type="button"
+            className={`v-header__burger${navOpen ? ' is-open' : ''}`}
+            aria-label={navOpen ? 'Đóng menu' : 'Mở menu'}
+            aria-expanded={navOpen}
+            onClick={() => setNavOpen((v) => !v)}
+          >
+            <span aria-hidden="true" />
+            <span aria-hidden="true" />
+            <span aria-hidden="true" />
+          </button>
         </div>
       </div>
-    </motion.header>
+
+      {navOpen && (
+        <nav className="v-header__mobile" aria-label="Điều hướng di động">
+          {NAV_ITEMS.map((item) => (
+            <NavLink
+              key={item.to}
+              to={item.to}
+              onClick={() => setNavOpen(false)}
+              className={({ isActive }) => `v-header__mobile-link${isActive ? ' is-active' : ''}`}
+            >
+              {item.label}
+            </NavLink>
+          ))}
+        </nav>
+      )}
+    </header>
   );
 };

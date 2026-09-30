@@ -5,17 +5,22 @@
   bottom: calc(22px + env(safe-area-inset-bottom, 0px));
   width: 58px;
   height: 58px;
-  border-radius: 50%;
+  border-radius: 18px;
   border: 0;
-  background: linear-gradient(135deg, var(--vf-blue-500), var(--vf-navy-800));
+  background: var(--v-accent);
   color: #fff;
-  font-size: 24px;
   cursor: pointer;
-  z-index: var(--vf-z-chat);
-  box-shadow: var(--vf-shadow-glow-blue), var(--vf-shadow-3);
+  z-index: var(--v-z-chat);
+  box-shadow: var(--v-shadow-soft);
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+.fchat-fab__mark {
+  font-weight: 900;
+  font-size: 26px;
+  letter-spacing: -0.02em;
 }
 
 .fchat-fab__badge {
@@ -66,12 +71,14 @@
 .fchat__avatar {
   width: 34px;
   height: 34px;
-  border-radius: 10px;
-  background: linear-gradient(135deg, var(--vf-blue-500), var(--vf-blue-700));
+  border-radius: 9px;
+  background: #fff;
+  color: var(--v-accent);
+  font-weight: 900;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 15px;
+  font-size: 17px;
   flex-shrink: 0;
 }
 

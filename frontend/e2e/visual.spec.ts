@@ -31,23 +31,55 @@ test.describe('card alignment (fixture torture set)', () => {
   test('equal heights + CTA baseline + honest unknown', async ({ page }) => {
     await page.goto('/catalog');
     await expect(page.getByText('VF 7 Plus Trần Kính')).toBeVisible({ timeout: 15_000 });
-    // Missing range renders honestly, never "0 km".
-    await expect(page.getByText('Chưa công bố').first()).toBeVisible();
+    // Missing range is honestly omitted from meta (never "0 km").
+    const vf5meta = page.locator('.inv-item', { hasText: 'VF 5' }).locator('.inv-item__meta');
+    await expect(vf5meta).toBeVisible();
+    expect(await vf5meta.innerText()).not.toContain('km');
 
-    const cards = page.locator('.vf-vcard');
+    const cards = page.locator('.inv-item');
     await expect(cards).toHaveCount(3);
     const boxes = await cards.evaluateAll((els) => els.map((e) => e.getBoundingClientRect()));
-    const heights = boxes.map((b) => b.height);
-    expect(Math.max(...heights) - Math.min(...heights)).toBeLessThanOrEqual(2);
+    // Items sharing a visual row share geometry (2-col grid wraps).
+    const rows = new Map<number, DOMRect[]>();
+    for (const b of boxes) {
+      const key = Math.round(b.top / 8);
+      if (!rows.has(key)) rows.set(key, []);
+      rows.get(key)!.push(b);
+    }
+    for (const group of rows.values()) {
+      const heights = group.map((b) => b.height);
+      expect(Math.max(...heights) - Math.min(...heights)).toBeLessThanOrEqual(2);
+    }
 
-    // CTA buttons share one baseline.
-    const ctas = page.getByRole('button', { name: /Khám phá chi tiết/ });
+    // Arrow CTAs share one baseline per row. Entrance animations shift
+    // geometry mid-flight, so wait until baselines settle.
+    const ctas = page.locator('.inv-item__arrow');
     await expect(ctas).toHaveCount(3);
-    const bottoms = await ctas.evaluateAll((els) => els.map((e) => e.getBoundingClientRect().bottom));
-    expect(Math.max(...bottoms) - Math.min(...bottoms)).toBeLessThanOrEqual(2);
+    const bottomsByRow = () =>
+      ctas.evaluateAll((els) => {
+        const m = new Map<number, number[]>();
+        for (const e of els) {
+          const r = e.getBoundingClientRect();
+          const key = Math.round(r.top / 8);
+          if (!m.has(key)) m.set(key, []);
+          m.get(key)!.push(Math.round(r.bottom));
+        }
+        return [...m.values()];
+      });
+    await expect
+      .poll(async () => {
+        const a = await bottomsByRow();
+        await page.waitForTimeout(500);
+        const b = await bottomsByRow();
+        if (a.length === 0 || a.length !== b.length) return 999;
+        const settled = a.every((g, i) => g.length === b[i].length && g.every((v, j) => Math.abs(v - b[i][j]) < 0.5));
+        if (!settled) return 999;
+        return Math.max(...b.flatMap((g) => (g.length > 1 ? [Math.max(...g) - Math.min(...g)] : [0])));
+      }, { timeout: 20_000 })
+      .toBeLessThanOrEqual(2);
 
     // Long name clamps instead of pushing layout.
-    const nameBox = await page.getByRole('heading', { name: /VF 7 Plus/ }).boundingBox();
+    const nameBox = await page.locator('.inv-item__name', { hasText: /VF 7 Plus/ }).boundingBox();
     expect(nameBox!.height).toBeLessThanOrEqual(70);
     await page.screenshot({ path: 'test-results/visual-align.png' });
   });
@@ -81,7 +113,7 @@ test.describe('long chat reply (fixture)', () => {
     await page.route('**/api/v1/chat', (route) =>
       route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(mockLongChatReply) }),
     );
-    await page.getByRole('button', { name: /AI Assistant/ }).first().click();
+    await page.getByRole('button', { name: 'Tư vấn AI' }).first().click();
     const input = page.getByPlaceholder('Hỏi về xe VinFast…');
     await input.fill('Tư vấn giúp tôi');
     await input.press('Enter');

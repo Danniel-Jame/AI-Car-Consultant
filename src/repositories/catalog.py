@@ -36,10 +36,16 @@ class CatalogRepository:
                 .join(Feature, Feature.id == VariantFeature.feature_id)
                 .where(Feature.code == feature, VariantFeature.available.is_(True))
             )
-        return query.distinct()
+        # No DISTINCT here: list_vehicles() groups by Vehicle.id, which
+        # deduplicates for every sort. DISTINCT + GROUP BY + ORDER BY an
+        # aggregate is rejected by PostgreSQL ("ORDER BY expressions must
+        # appear in select list") and broke price/range sorts (HTTP 500).
+        return query
 
     def list_vehicles(self, *, page: int, page_size: int, sort: str, **filters) -> tuple[list[Vehicle], int]:
         base = self._vehicle_filter_query(**filters)
+        # Group first: total must count vehicles, not joined variant rows.
+        base = base.group_by(Vehicle.id)
         total = self.session.scalar(select(func.count()).select_from(base.subquery())) or 0
 
         order = Vehicle.name.asc()
@@ -49,7 +55,7 @@ class CatalogRepository:
                 "price_desc": func.max(VehicleVariant.price_vnd).desc(),
                 "range_desc": func.max(VehicleVariant.range_km).desc(),
             }[sort]
-            base = base.group_by(Vehicle.id).order_by(aggregate)
+            base = base.order_by(aggregate)
         else:
             base = base.order_by(order)
 

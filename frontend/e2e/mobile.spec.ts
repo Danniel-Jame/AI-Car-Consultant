@@ -6,7 +6,7 @@ import { test, expect } from '@playwright/test';
 
 test('mobile: home → catalog → vehicle → compare have no overflow', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: /phù hợp với bạn/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Tìm chiếc VinFast phù hợp với' })).toBeVisible();
   await expect(page).toHaveURL(/\//);
   for (const url of ['/', '/catalog', '/vehicles/vf6', '/compare?ids=vf8_eco,vf6_plus', '/tco']) {
     await page.goto(url);

@@ -102,6 +102,7 @@ export const mockCatalogAlign: VehicleListResponse = {
       variants: [
         // Missing optional range → must render honest unknown, never 0 km.
         { id: 'vf5_plus', slug: 'vf5-plus', name: 'VF5 PLUS', price_vnd: 496_000_000, seat_count: 5, range_km: null, battery_kwh: null, active: true },
+        { id: 'vf5_eco_extra_long_variant_name', slug: 'vf5-eco', name: 'VF5 ECO PHIÊN BẢN TIÊU CHUẨN MỞ RỘNG RẤT DÀI', price_vnd: 480_000_000, seat_count: 5, range_km: null, battery_kwh: 35.0, active: true },
       ],
     },
   ],

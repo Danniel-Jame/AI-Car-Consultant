@@ -8,19 +8,17 @@
  *   AICopilot (portal drawer)
  */
 
-import { BrowserRouter as Router, Routes, Route, Link, Navigate } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { BrowserRouter as Router, Routes, Route, Link, Navigate, useNavigate } from 'react-router-dom';
+import { useState } from 'react';
+import { motion, MotionConfig } from 'framer-motion';
 import { useAsync } from 'react-use';
 import { useAppStore } from './store/useAppStore';
 import { initAuth } from './store/authStore';
 import { listVehicles } from './api/catalogApi';
-import { formatVND } from './lib/media';
 import { Button } from './components/ui/Button';
-import { Card } from './components/ui/Card';
 import { Pill } from './components/ui/Pill';
 import { Spinner } from './components/ui/Spinner';
-import { VehicleCard } from './components/features/VehicleCard';
-import { VehicleImage } from './components/vehicle/VehicleImage';
+import { ShowcaseCard } from './components/vehicle/ShowcaseCard';
 import { RequireConsultant, RequireCustomer } from './auth/RequireAuth';
 import { PublicLayout } from './layouts/PublicLayout';
 import { ConsultantLayout } from './layouts/ConsultantLayout';
@@ -41,6 +39,7 @@ import { TcoPage } from './pages/Tco';
 import { fadeUp, staggerParent } from './lib/motion';
 import './styles/tokens.css';
 import './styles/base.css';
+import './styles/v-showroom.css';
 import './App.css';
 
 initAuth();
@@ -50,12 +49,27 @@ initAuth();
 const Home = () => {
   const toggleAiDrawer = useAppStore((s) => s.toggleAiDrawer);
   const customerProfile = useAppStore((s) => s.customerProfile);
-  // NOTE: no `sort` param — backend price_asc/price_desc sorts 500
-  // (SELECT DISTINCT + ORDER BY aggregate); reported as backend P1.
-  const featured = useAsync(() => listVehicles({ page_size: 6 }), []);
+  const navigate = useNavigate();
+  const featured = useAsync(() => listVehicles({ page_size: 20 }), []);
+  const [query, setQuery] = useState('');
 
   const hasProfile =
     customerProfile.budgetMaxVND || customerProfile.passengerCount;
+
+  const vehicles = featured.value?.items ?? [];
+
+  function searchModel(e: React.FormEvent) {
+    e.preventDefault();
+    const q = query.trim().toLowerCase().replace(/\s+/g, '');
+    if (!q) return;
+    const hit = vehicles.find(
+      (v) =>
+        v.id.toLowerCase().replace(/_/g, '') === q ||
+        v.name.toLowerCase().replace(/\s+/g, '') === q ||
+        v.name.toLowerCase().replace(/\s+/g, '').includes(q),
+    );
+    navigate(hit ? `/vehicles/${hit.id}` : '/catalog');
+  }
 
   return (
     <motion.div
@@ -64,164 +78,166 @@ const Home = () => {
       initial="hidden"
       animate="show"
     >
-      {/* Hero */}
-      <section className="home-hero">
-        <motion.div className="home-hero__copy" variants={fadeUp}>
-          <span className="home-hero__eyebrow">VinFast · AI Digital Showroom</span>
-          <h1 className="home-hero__title">
+      {/* Cinematic hero */}
+      <section className="home-cine">
+        <img
+          src="/vehicles/vf9.webp"
+          alt="VinFast VF 9"
+          width={2544}
+          height={1500}
+          className="home-cine__bg"
+          fetchPriority="high"
+        />
+        <div className="home-cine__shade" aria-hidden="true" />
+        <motion.div className="home-cine__copy" variants={fadeUp}>
+          <h1 className="v-display">
             Tìm chiếc VinFast
             <br />
-            <span className="home-hero__title-grad">phù hợp với bạn</span>
+            phù hợp với bạn.
           </h1>
-          <p className="home-hero__sub">
-            Trợ lý AI hiểu nhu cầu, ngân sách và thói quen di chuyển của bạn —
-            rồi gợi ý 1–3 dòng xe đáng cân nhắc nhất.
-          </p>
-          <div className="home-hero__actions">
-            <Link to="/catalog">
-              <Button variant="primary" size="lg" trailingIcon={<span>→</span>}>
-                Khám phá xe
-              </Button>
-            </Link>
-            <Button
-              variant="ai"
-              size="lg"
-              onClick={() => toggleAiDrawer(true)}
-              leadingIcon={<span>✦</span>}
-            >
-              Tư vấn cùng AI
-            </Button>
-            <Link to="/catalog">
-              <Button variant="secondary" size="lg">
-                Đặt lịch lái thử
-              </Button>
+        </motion.div>
+        <motion.form className="home-search" variants={fadeUp} onSubmit={searchModel} role="search">
+          <input type="search" name="model" value={query} onChange={(e) => setQuery(e.target.value)}
+            placeholder="Tìm mẫu xe…" aria-label="Tìm mẫu xe theo tên" autoComplete="off" />
+          <button type="submit" aria-label="Tìm mẫu xe">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+              <circle cx="10.5" cy="10.5" r="6.5" /><path d="m16 16 5 5" />
+            </svg>
+          </button>
+        </motion.form>
+        <motion.div className="home-cine__bottom" variants={fadeUp}>
+          <p className="home-cine__sub">Khám phá xe điện VinFast.<br />Chọn cùng trợ lý AI của bạn.</p>
+          <div className="home-cine__actions">
+            <Link to="/catalog" className="v-btn v-btn--light">
+              Khám phá xe
+              <span className="v-btn__arrow" aria-hidden="true">→</span>
             </Link>
           </div>
         </motion.div>
-
-        <motion.div className="home-hero__visual" variants={fadeUp}>
-          <div className="home-hero__stage">
-            <VehicleImage vehicleId="vf8_all_new" name="VinFast VF 8 Thế Hệ Mới" className="home-hero__photo" />
-            <div className="home-hero__floor" />
+        <motion.div className="home-cine__badges" variants={fadeUp} aria-label="Điểm nổi bật">
+          <div className="home-cine__badge">
+            <strong className="tnum">{featured.value?.total ?? '–'}</strong>
+            <span>Mẫu xe điện</span>
+          </div>
+          <div className="home-cine__badge">
+            <strong>AI</strong>
+            <span>Tư vấn cá nhân hóa</span>
           </div>
         </motion.div>
       </section>
 
-      {/* Quick discovery → catalog filters */}
-      <motion.section className="home-discover" variants={fadeUp} aria-label="Tìm nhanh theo nhu cầu">
-        <h2>Bắt đầu từ nhu cầu của bạn</h2>
-        <div className="home-discover__grid">
-          {[
-            { icon: '💰', label: 'Dưới 700 triệu', to: '/catalog?max_price=700000000' },
-            { icon: '👥', label: 'Xe 7 chỗ', to: '/catalog?min_seats=7' },
-            { icon: '🛣️', label: 'Đi xa 500 km+', to: '/catalog?min_range_km=500' },
-            { icon: '⚡', label: 'Đầy đủ phân khúc', to: '/catalog' },
-          ].map((d) => (
-            <Link key={d.label} to={d.to} className="home-discover__card">
-              <span aria-hidden="true" className="home-discover__icon">{d.icon}</span>
-              <span>{d.label}</span>
-            </Link>
-          ))}
-        </div>
-      </motion.section>
-
       {/* Featured Vehicles — live backend catalog */}
       <motion.section className="home-featured" variants={fadeUp}>
         <header className="home-featured__head">
-          <h2>Các dòng xe nổi bật</h2>
-          <Link to="/catalog">
-            <Button variant="secondary" size="sm">
-              Xem tất cả →
-            </Button>
+          <div>
+            <span className="v-eyebrow">Xe nổi bật</span>
+            <h2 className="v-h2">Dấu ấn riêng.<br />Chuyển động mới.</h2>
+          </div>
+          <div className="home-featured__aside">
+          <Link to="/catalog" className="v-btn">
+            Xem tất cả
+            <span className="v-btn__arrow" aria-hidden="true">→</span>
           </Link>
+          <p>Khám phá các mẫu xe điện VinFast cho hành trình của bạn.</p>
+          </div>
         </header>
         {featured.loading ? (
           <Spinner label="Đang tải xe nổi bật…" />
         ) : (
           <div className="home-featured__grid">
-            {(featured.value?.items ?? []).slice(0, 3).map((v) => {
+            {vehicles.slice(0, 3).map((v) => {
               const prices = v.variants.map((x) => x.price_vnd);
               const ranges = v.variants.map((x) => x.range_km).filter((r): r is number => r !== null);
               return (
-                <Link key={v.id} to={`/vehicles/${v.id}`} className="home-featured__link">
-                  <VehicleCard
-                    vehicle={{
-                      id: v.id,
-                      name: v.name,
-                      minPrice: Math.min(...prices),
-                      maxPrice: Math.max(...prices),
-                      seatCount: Math.max(...v.variants.map((x) => x.seat_count)),
-                      rangeKm: ranges.length > 0 ? Math.max(...ranges) : undefined,
-                      variantCount: v.variants.length,
-                    }}
-                    formatPrice={formatVND}
-                  />
-                </Link>
+                <ShowcaseCard
+                  key={v.id}
+                  vehicleId={v.id}
+                  name={v.name}
+                  variantCount={v.variants.length}
+                  minPrice={Math.min(...prices)}
+                  rangeKm={ranges.length > 0 ? Math.max(...ranges) : null}
+                />
               );
             })}
           </div>
         )}
       </motion.section>
 
-      {/* Features */}
-      <motion.section className="home-features" variants={fadeUp}>
-        {[
-          {
-            icon: '💡',
-            tone: 'blue' as const,
-            title: 'AI Thông minh',
-            desc: 'Hỏi đáp tự nhiên, hiểu nhu cầu và gợi ý xe phù hợp nhất',
-          },
-          {
-            icon: '⚖️',
-            tone: 'green' as const,
-            title: 'So sánh chi tiết',
-            desc: 'Xem side-by-side thông số kỹ thuật, giá cả và tính năng',
-          },
-          {
-            icon: '👥',
-            tone: 'purple' as const,
-            title: 'Tư vấn 1-1',
-            desc: 'Kết nối trực tiếp với đội ngũ tư vấn VinFast',
-          },
-        ].map((f) => (
-          <Card key={f.title} variant="elevated" padding="lg" className="home-feature">
-            <div className={`home-feature__icon home-feature__icon--${f.tone}`}>
-              <span>{f.icon}</span>
-            </div>
-            <h3>{f.title}</h3>
-            <p>{f.desc}</p>
-          </Card>
-        ))}
+      {/* Bento: P-088 strengths */}
+      <motion.section className="home-bento" variants={fadeUp} aria-label="Vì sao V Showroom">
+        <div className="home-bento__intro">
+          <span className="v-eyebrow">Vì sao V Showroom</span>
+          <h2 className="v-h2">Hiểu chiếc xe.<br />Hiểu điều bạn cần.</h2>
+          <div className="home-bento__bottom">
+            <p>Từ lựa chọn đầu tiên<br />đến hành trình sở hữu.</p>
+            <button type="button" className="v-btn" onClick={() => toggleAiDrawer(true)}>
+              Tư vấn cùng AI <span className="v-btn__arrow" aria-hidden="true">→</span>
+            </button>
+          </div>
+        </div>
+        <div className="home-bento__grid">
+          <Link to="/recommendations" className="home-bento__tile home-bento__tile--tall">
+            <img src="/vehicles/vf9.webp" alt="" aria-hidden="true" loading="lazy" />
+            <span className="home-bento__shade" aria-hidden="true" />
+            <span className="home-bento__text">
+              <strong>AI tư vấn cá nhân hóa</strong>
+            </span>
+          </Link>
+          <Link to="/compare" className="home-bento__tile">
+            <img src="/vehicles/vf7.webp" alt="" loading="lazy" width={2544} height={1500} />
+            <span className="home-bento__shade" aria-hidden="true" />
+            <span className="home-bento__text">
+              <strong>So sánh xe</strong>
+            </span>
+          </Link>
+          <Link to="/tco" className="home-bento__tile">
+            <span className="home-bento__brand" aria-hidden="true">V</span>
+            <span className="home-bento__text">
+              <strong>Tính chi phí sở hữu</strong>
+            </span>
+          </Link>
+          <Link to="/catalog" className="home-bento__tile">
+            <img src="/vehicles/vf3.webp" alt="" aria-hidden="true" loading="lazy" />
+            <span className="home-bento__shade" aria-hidden="true" />
+            <span className="home-bento__text">
+              <strong>Thông tin kỹ thuật</strong>
+            </span>
+          </Link>
+          <button type="button" className="home-bento__tile" onClick={() => toggleAiDrawer(true)}>
+            <img src="/vehicles/vf6.webp" alt="" loading="lazy" width={2544} height={1500} />
+            <span className="home-bento__shade" aria-hidden="true" />
+            <span className="home-bento__text">
+              <strong>Kết nối tư vấn viên</strong>
+            </span>
+          </button>
+        </div>
       </motion.section>
 
-      {/* AI consultant story */}
-      <motion.section className="home-story" variants={fadeUp} aria-label="Tư vấn AI hoạt động thế nào">
-        <h2>Tư vấn cùng AI, chỉ 5 bước</h2>
-        <ol className="home-story__steps">
-          {[
-            ['1', 'Chia sẻ nhu cầu', 'Ngân sách, số chỗ, quãng đường mỗi ngày'],
-            ['2', 'AI hiểu hồ sơ', 'Hồ sơ được lưu và dùng xuyên suốt'],
-            ['3', 'Nhận 1–3 đề xuất', 'Xếp hạng bởi engine tư vấn'],
-            ['4', 'So sánh & TCO', 'Thông số grounded, chi phí ước tính'],
-            ['5', 'Gặp tư vấn viên', 'Chốt lead, duyệt và lái thử'],
-          ].map(([n, title, desc]) => (
-            <li key={n} className="home-story__step">
-              <span className="home-story__num" aria-hidden="true">{n}</span>
-              <div>
-                <strong>{title}</strong>
-                <p>{desc}</p>
-              </div>
-            </li>
-          ))}
-        </ol>
-        <div className="home-story__cta">
-          <Button variant="ai" size="lg" onClick={() => toggleAiDrawer(true)} leadingIcon={<span>✦</span>}>
-            Bắt đầu trò chuyện
-          </Button>
-          <Link to="/catalog">
-            <Button variant="secondary" size="lg">Đặt lịch lái thử</Button>
+      {/* Cinematic CTA */}
+      <motion.section
+        className="v-cta-banner"
+        variants={fadeUp}
+        aria-label="Đặt lịch lái thử"
+      >
+        <img src="/vehicles/vf8.webp" alt="" aria-hidden="true" className="v-cta-banner__bg" loading="lazy" />
+        <span className="v-cta-banner__shade" aria-hidden="true" />
+        <h2 className="v-h2" style={{ color: '#fff' }}>
+          Sẵn sàng trải nghiệm
+          <br />
+          chiếc xe phù hợp với bạn?
+        </h2>
+        <p className="v-lede" style={{ color: 'rgba(255,255,255,0.8)', textAlign: 'center', margin: '0 auto' }}>
+          Đặt lịch lái thử hoặc trò chuyện với AI ngay hôm nay.
+        </p>
+        <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
+          <Link to="/catalog" className="v-btn v-btn--light">
+            Đặt lịch lái thử
+            <span className="v-btn__arrow" aria-hidden="true">→</span>
           </Link>
+          <button type="button" className="v-btn" onClick={() => toggleAiDrawer(true)}>
+            Tư vấn cùng AI
+            <span className="v-btn__arrow" aria-hidden="true">✦</span>
+          </button>
         </div>
       </motion.section>
 
@@ -263,6 +279,7 @@ const Home = () => {
 
 function App() {
   return (
+    <MotionConfig reducedMotion="user">
     <Router>
       <Routes>
         {/* Public + customer */}
@@ -295,6 +312,7 @@ function App() {
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </Router>
+    </MotionConfig>
   );
 }
 
