@@ -327,13 +327,16 @@ async def respond_node(state: AgentState) -> dict:
 async def _handle_compare(state: AgentState) -> dict:
     """So sánh xe chi tiết, chuyên sâu, hỗ trợ linh hoạt toàn bộ dải xe VinFast."""
     raw_query = state.get("query") or ""
-    return {"response": grounded_answer(raw_query, compare=True, db=state.get("db_session"))}
 
-    # First check catalog-grounded answer
+    # First check catalog-grounded answer. Grounded evidence wins, but the
+    # profile-clarification prompt is appended (not a separate early exit)
+    # so downstream fallbacks stay reachable: no business logic may sit
+    # below an unconditional return.
     try:
         grounded = grounded_answer(raw_query, compare=True, db=state.get("db_session"))
         if grounded and not is_grounded_fallback(grounded):
-            return {"response": grounded}
+            clarification = "\n\nDạ bạn có thể cho biết thêm về ngân sách dự kiến hoặc số người để em tư vấn phiên bản phù hợp nhất ạ!"
+            return {"response": f"{grounded}{clarification}"}
     except Exception:
         pass
 
@@ -414,17 +417,20 @@ Nhiệm vụ của bạn:
 async def _handle_factual_qa(state: AgentState) -> dict:
     """Trả lời câu hỏi kỹ thuật, trạm sạc, chi phí, chính sách chuẩn xác."""
     raw_query = state.get("query", "")
-    return {"response": grounded_answer(raw_query, db=state.get("db_session"))}
-    query = raw_query.lower()
-    history = state.get("history")
 
-    # 1. First check catalog-grounded answers (specs, battery capacity, warranty, etc.)
+    # Catalog-grounded answers win, with the official reference link and
+    # profile-clarification prompt attached. Fallbacks below stay reachable.
     try:
         grounded = grounded_answer(raw_query, db=state.get("db_session"))
         if grounded and not is_grounded_fallback(grounded):
-            return {"response": grounded}
+            clarification = "\n\nDạ bạn có thể cho biết thêm về ngân sách dự kiến hoặc số người để em tư vấn chi tiết hơn nhé ạ!"
+            website_ref = "\n(Quý khách có thể tham khảo thêm tại website chính thức vinfastauto.com)"
+            return {"response": f"{grounded}{website_ref}{clarification}"}
     except Exception:
         pass
+
+    query = raw_query.lower()
+    history = state.get("history")
 
     # Fast Instant Expert Answers for common factual questions (0.001s response)
     if any(k in query for k in ["trạm sạc", "tram sac", "v-green", "vgreen", "sạc ở đâu", "sac o dau"]):

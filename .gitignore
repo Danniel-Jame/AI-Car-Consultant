@@ -111,3 +111,6 @@ note.md
 # Temporary visual references / captures
 .ai-log/codex-sync-state.json
 screenshots/
+
+# Local demo credentials (never commit)
+.local/demo-accounts.json
