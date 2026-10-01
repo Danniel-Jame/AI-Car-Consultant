@@ -4,16 +4,10 @@
  */
 
 import { motion } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
 import { Pill } from '../ui/Pill';
+import { usageLabelT } from '../../lib/format';
 import './ProfileSummary.css';
-
-const USAGE_LABELS: Record<string, string> = {
-  city: 'Đô thị',
-  family: 'Gia đình',
-  long_distance: 'Đường dài',
-  mixed: 'Đa dụng',
-  weekend_trip: 'Cuối tuần',
-};
 
 export interface ProfileSummaryProps {
   profile: {
@@ -25,6 +19,7 @@ export interface ProfileSummaryProps {
 }
 
 export const ProfileSummary = ({ profile, formatPrice }: ProfileSummaryProps) => {
+  const { t } = useTranslation();
   const hasAny =
     profile.budgetMaxVND ||
     profile.passengerCount ||
@@ -47,12 +42,12 @@ export const ProfileSummary = ({ profile, formatPrice }: ProfileSummaryProps) =>
         )}
         {profile.passengerCount && (
           <Pill variant="purple" icon={<span>👥</span>}>
-            {profile.passengerCount} chỗ
+            {t('profile.seatsValue', { v: profile.passengerCount })}
           </Pill>
         )}
         {profile.usageModes.map((u) => (
           <Pill key={u} variant="neutral">
-            {USAGE_LABELS[u] ?? u}
+            {usageLabelT(u, t)}
           </Pill>
         ))}
       </div>

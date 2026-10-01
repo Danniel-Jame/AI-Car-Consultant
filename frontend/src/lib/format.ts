@@ -116,6 +116,25 @@ export function chargingLabel(v: string | null | undefined): string {
   return CHARGING_LABELS[v as string] ?? (v as string);
 }
 
+type TFn = (key: string, opts?: Record<string, unknown>) => string;
+
+/** Locale-aware wrappers — pass the `t` from useTranslation. */
+export function usageLabelT(v: string | string[] | null | undefined, t: TFn): string {
+  if (Array.isArray(v)) {
+    const items = v.map((x) => usageLabelT(x, t)).filter(Boolean);
+    return items.length > 0 ? items.join(', ') : t('profile.unknown');
+  }
+  if (!isKnown(v)) return t('profile.unknown');
+  const key = v as string;
+  return t(`usage.${key}`, { defaultValue: USAGE_LABELS[key] ?? key });
+}
+
+export function chargingLabelT(v: string | null | undefined, t: TFn): string {
+  if (!isKnown(v)) return t('profile.unknown');
+  const key = v as string;
+  return t(`charging.${key}`, { defaultValue: CHARGING_LABELS[key] ?? key });
+}
+
 /** Vietnamese labels for catalog fact attributes (never raw snake_case). */
 const FACT_LABELS: Record<string, string> = {
   list_price_vnd: 'Giá niêm yết',

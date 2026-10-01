@@ -1,15 +1,16 @@
 .consult {
   display: flex;
   min-height: 100vh;
-  background: #f2f4f8;
-  color: #16233a;
+  background: var(--v-bg, #f4f2ed);
+  color: var(--v-text, #0a0a0a);
 }
 
 .consult__sidebar {
-  width: 248px;
+  width: 264px;
   flex-shrink: 0;
-  background: #0b1b33;
-  color: #dbe4f2;
+  background: var(--v-surface, #ffffff);
+  color: var(--v-text, #0a0a0a);
+  border-right: 1px solid var(--v-line, rgba(10,10,10,0.1));
   display: flex;
   flex-direction: column;
   padding: 20px 14px;
@@ -27,7 +28,7 @@
   width: 38px;
   height: 38px;
   border-radius: 10px;
-  background: #146cff;
+  background: var(--v-accent, #0a0a0a);
   color: #fff;
   font-weight: 800;
   display: flex;
@@ -37,7 +38,7 @@
 
 .consult__brand small {
   display: block;
-  color: #8ea2c0;
+  color: var(--v-text-muted, #52525b);
 }
 
 .consult__nav {
@@ -48,32 +49,34 @@
 
 .consult__link {
   padding: 10px 12px;
-  border-radius: 8px;
-  color: #dbe4f2;
+  border-radius: 12px;
+  color: var(--v-text, #0a0a0a);
+  background: transparent;
   text-decoration: none;
   font-weight: 600;
 }
 
 .consult__link.is-active,
 .consult__link:hover {
-  background: rgba(20, 108, 255, 0.22);
-  color: #fff;
+  background: var(--v-surface-muted, #f4f4f5);
+  color: var(--v-text, #0a0a0a);
 }
 
 .consult__logout {
   margin-top: auto;
-  background: transparent;
-  border: 1px solid #33475f;
-  color: #dbe4f2;
-  border-radius: 8px;
+  background: var(--v-accent, #0a0a0a);
+  border: 1px solid var(--v-accent, #0a0a0a);
+  color: #fff;
+  border-radius: 12px;
   padding: 10px;
   cursor: pointer;
+  font-weight: 700;
 }
 
 .consult__main {
   flex: 1;
   min-width: 0;
-  padding: 24px;
+  padding: 24px clamp(16px, 3vw, 40px);
   max-width: 1180px;
 }
 
@@ -85,14 +88,15 @@
 }
 
 .consult__card {
-  background: #fff;
-  border: 1px solid #e2e8f2;
-  border-radius: 12px;
+  background: var(--v-surface, #fff);
+  border: 1px solid var(--v-line, rgba(10,10,10,0.1));
+  border-radius: 14px;
   padding: 14px 16px;
+  box-shadow: var(--v-shadow-soft, 0 1px 2px rgba(10,10,10,0.05));
 }
 
 .consult__card small {
-  color: #64748b;
+  color: var(--v-text-muted, #52525b);
 }
 
 .consult__card strong {
@@ -104,7 +108,7 @@
 .consult__table {
   width: 100%;
   border-collapse: collapse;
-  background: #fff;
+  background: var(--v-surface, #fff);
   border-radius: 12px;
   overflow: hidden;
 }
@@ -113,13 +117,13 @@
 .consult__table td {
   text-align: left;
   padding: 10px 12px;
-  border-bottom: 1px solid #eef1f6;
+  border-bottom: 1px solid var(--v-line, rgba(10,10,10,0.1));
   font-size: 14px;
 }
 
 .consult__table th {
-  background: #f7f9fc;
-  color: #55677f;
+  background: var(--v-surface-muted, #f4f4f5);
+  color: var(--v-text-muted, #52525b);
 }
 
 .status-pill {

@@ -6,13 +6,16 @@
 import { request } from '../lib/api';
 import type {
   ConsultantLeadContext,
+  CustomerLeadItem,
   LeadCreate,
+  LeadHistoryItem,
   LeadResponse,
   LeadStatus,
   ReviewResponse,
   ReviewStatus,
   TestDriveCreate,
   TestDriveResponse,
+  TestDriveStatus,
 } from '../types/api';
 
 export function createLead(payload: LeadCreate): Promise<LeadResponse> {
@@ -21,6 +24,10 @@ export function createLead(payload: LeadCreate): Promise<LeadResponse> {
 
 export function createTestDrive(payload: TestDriveCreate): Promise<TestDriveResponse> {
   return request<TestDriveResponse>('/test-drive-requests', { method: 'POST', body: payload });
+}
+
+export function myLeads(): Promise<CustomerLeadItem[]> {
+  return request<CustomerLeadItem[]>('/leads/mine');
 }
 
 // --- Consultant ---
@@ -33,6 +40,23 @@ export function updateLeadStatus(leadId: string, status: LeadStatus): Promise<Le
   return request<LeadResponse>(`/consultant/leads/${encodeURIComponent(leadId)}`, {
     method: 'PATCH',
     body: { status },
+  });
+}
+
+export function getLeadHistory(leadId: string): Promise<LeadHistoryItem[]> {
+  return request<LeadHistoryItem[]>(`/consultant/leads/${encodeURIComponent(leadId)}/history`);
+}
+
+export function updateTestDriveStatus(driveId: string, status: TestDriveStatus): Promise<TestDriveResponse> {
+  return request<TestDriveResponse>(`/consultant/leads/test-drives/${encodeURIComponent(driveId)}`, {
+    method: 'PATCH',
+    body: { status },
+  });
+}
+
+export function scheduleTestDrive(driveId: string): Promise<TestDriveResponse> {
+  return request<TestDriveResponse>(`/consultant/leads/test-drives/${encodeURIComponent(driveId)}/schedule`, {
+    method: 'POST',
   });
 }
 

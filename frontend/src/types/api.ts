@@ -31,18 +31,30 @@ export interface CustomerProfile {
   priorities?: Priority[];
 }
 
+export interface ChatAction {
+  type: 'handoff_lead' | 'handoff_test_drive' | 'open_tco' | 'open_compare' | 'open_vehicle' | 'login_gate';
+  label?: string;
+  payload?: Record<string, unknown> | null;
+}
+
 export interface ChatResponse {
   response: string;
   intent?: string | null;
+  response_mode?: 'recommendation' | 'compare' | 'tco' | 'factual' | 'handoff' | 'general_help';
+  actions?: ChatAction[];
   extracted_profile?: Partial<CustomerProfile> | null;
   recommendations?: RecommendationCandidate[] | null;
   conflicts?: Array<{ constraint: string; message: string }> | null;
   needs_clarification?: boolean;
   guardrail_blocked?: boolean;
-  session_id: string;
+  session_id: string | null;
   message_id?: string | null;
   customer_profile?: CustomerProfile | null;
   current_state?: string | null;
+  guest_remaining_turns?: number | null;
+  guest_client_id?: string | null;
+  tco?: Record<string, unknown> | null;
+  sources?: Array<Record<string, unknown>> | null;
 }
 
 export interface RecommendationCandidate {
@@ -64,6 +76,7 @@ export interface RecommendationResponse {
 }
 
 export interface VehicleSummary {
+  body_type?: string | null;
   id: string;
   slug: string;
   name: string;
@@ -130,10 +143,12 @@ export interface VariantDetail extends VariantSummary {
   features: CatalogFeature[];
   facts: CatalogFact[];
   assets: VariantAsset[];
+  colors?: VehicleColor[];
 }
 
 export interface VehicleDetail extends VehicleSummary {
   variants: VariantDetail[];
+  colors?: VehicleColor[];
 }
 
 export interface VehicleListResponse {
@@ -144,6 +159,7 @@ export interface VehicleListResponse {
 }
 
 export interface FilterOptions {
+  body_types?: string[];
   min_price_vnd: number | null;
   max_price_vnd: number | null;
   seat_counts: number[];
@@ -177,25 +193,44 @@ export interface SessionState {
   agent_stage: string;
 }
 
-export type LeadStatus = 'new' | 'contacted' | 'scheduled';
+export type LeadStatus = 'new' | 'contacted' | 'qualified' | 'converted' | 'lost' | 'scheduled';
 
 export interface LeadCreate {
   name: string;
   phone: string;
   session_id: string;
   interested_vehicle_ids: string[];
+  email?: string | null;
+  preferred_contact_time?: string | null;
+  idempotency_key?: string | null;
 }
 
 export interface LeadResponse {
   lead_id: string;
   name: string;
   phone: string;
+  email?: string | null;
+  preferred_contact_time?: string | null;
+  customer_id?: string | null;
   session_id: string;
   interested_vehicle_ids: string[];
   status: LeadStatus;
   created_at: string;
   updated_at: string;
 }
+
+export interface CustomerLeadItem {
+  lead_id: string;
+  created_at: string;
+  vehicle_ids: string[];
+  vehicle_names: string[];
+  handoff_status: string;
+  lead_status: string;
+  test_drive_status?: string | null;
+  next_action: string;
+}
+
+export type TestDriveStatus = 'requested' | 'scheduled' | 'completed' | 'cancelled';
 
 export interface TestDriveCreate {
   name: string;
@@ -204,6 +239,7 @@ export interface TestDriveCreate {
   variant_id: string;
   requested_date: string;
   lead_id?: string | null;
+  idempotency_key?: string | null;
 }
 
 export interface TestDriveResponse {
@@ -211,6 +247,14 @@ export interface TestDriveResponse {
   lead_id: string;
   variant_id: string;
   requested_date: string;
+  status?: TestDriveStatus;
+}
+
+export interface LeadHistoryItem {
+  from_status?: string | null;
+  to_status: string;
+  actor_id?: string | null;
+  created_at: string;
 }
 
 export type ReviewStatus = 'pending' | 'approved' | 'adjusted' | 'rejected';
@@ -231,21 +275,42 @@ export interface ConsultantLeadContext {
   customer_id: string;
   profile: CustomerProfile;
   lead: LeadResponse;
-  session: { session_id: string; agent_stage: string; recommended_variant_ids: string[] };
+  session: {
+    session_id: string;
+    agent_stage: string;
+    recommended_variant_ids: string[];
+    compare_variant_ids?: string[];
+    tco_context?: Record<string, unknown> | null;
+  };
+  handoff_context?: Record<string, unknown> | null;
   conversation: Array<{ role: string; content: string; created_at: string }>;
   recommendation_review: ReviewResponse | null;
   test_drive_requests: TestDriveResponse[];
+  history?: LeadHistoryItem[];
 }
 
 export interface ConversionMetrics {
   conversations: number;
   recommendation_reached: number;
   leads: number;
+  new_leads?: number;
+  contacted_leads?: number;
+  qualified_leads?: number;
+  converted_leads?: number;
+  conversion_rate?: number;
   test_drive_requests: number;
   conversations_with_lead: number;
   leads_with_test_drive: number;
   conversation_to_lead_rate: number;
   lead_to_test_drive_rate: number;
+}
+
+export interface VehicleColor {
+  id: string;
+  name: string;
+  color_type?: string | null;
+  verification_status?: string | null;
+  variant_ids?: string[];
 }
 
 export interface FeedbackSummary {

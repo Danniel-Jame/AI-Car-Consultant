@@ -11,6 +11,7 @@ import type {
 export type { CatalogFeature, FilterOptions, VariantDetail, VehicleDetail, VehicleListResponse };
 
 export interface CatalogFilters {
+  body_type?: string;
   page?: number;
   page_size?: number;
   market?: string;

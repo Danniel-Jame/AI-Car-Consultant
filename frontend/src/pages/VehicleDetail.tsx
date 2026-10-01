@@ -5,6 +5,7 @@
  */
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
 import { useAsync } from 'react-use';
 import { getVehicle, listVehicleVariants } from '../api/catalogApi';
@@ -30,6 +31,7 @@ import type { VariantDetail } from '../types/api';
 import { Accordion } from '../components/ui/Accordion';
 import { ShowcaseCard } from '../components/vehicle/ShowcaseCard';
 import { listVehicles } from '../api/catalogApi';
+import { TestDriveBanner } from '../components/layout/TestDriveBanner';
 import './VehicleDetail.css';
 
 /**
@@ -37,6 +39,7 @@ import './VehicleDetail.css';
  * nearest price) — NOT a recommendation ranking; the engine owns ranking.
  */
 function RelatedVehicles({ currentId, seatCount, price }: { currentId: string; seatCount: number | null; price: number }) {
+  const { t } = useTranslation();
   const catalog = useAsync(() => listVehicles({ page_size: 20 }), []);
   const items = useMemo(() => {
     const all = (catalog.value?.items ?? []).filter((v) => v.id !== currentId);
@@ -49,8 +52,8 @@ function RelatedVehicles({ currentId, seatCount, price }: { currentId: string; s
   }, [catalog.value, currentId, seatCount, price]);
   if (catalog.loading || items.length === 0) return null;
   return (
-    <section aria-label="Có thể bạn cũng quan tâm">
-      <h2>Có thể bạn cũng quan tâm</h2>
+    <section aria-label={t('vehicle.related')}>
+      <h2>{t('vehicle.related')}</h2>
       <div className="vdetail__related">
         {items.map((v) => {
           const prices = v.variants.map((x) => x.price_vnd);
@@ -80,6 +83,7 @@ function groupIcon(title: string): string {
 }
 
 export function VehicleDetail() {
+  const { t } = useTranslation();
   const { vehicleId = '' } = useParams();
   const navigate = useNavigate();
   const toggleAiDrawer = useAppStore((s) => s.toggleAiDrawer);
@@ -155,7 +159,7 @@ export function VehicleDetail() {
   if (detail.loading) {
     return (
       <div className="vdetail-loading">
-        <Spinner size={40} label="Đang tải thông tin xe…" />
+        <Spinner size={40} label={t('vehicle.loading')} />
       </div>
     );
   }
@@ -163,11 +167,11 @@ export function VehicleDetail() {
     return (
       <EmptyState
         icon="🚗"
-        title="Không tìm thấy xe"
+        title={t('vehicle.notFound')}
         description={detail.error ? apiErrorMessage(detail.error) : undefined}
         action={
           <Link to="/catalog">
-            <Button variant="primary">Về danh mục xe</Button>
+            <Button variant="primary">{t('vehicle.back')}</Button>
           </Link>
         }
       />
@@ -177,39 +181,40 @@ export function VehicleDetail() {
   return (
     <motion.div className="vdetail" variants={fadeUp} initial="hidden" animate="show">
       {/* Editorial intro */}
-      <p className="v-eyebrow">Danh mục xe / {vehicle.name}</p>
+      <div className="vdetail__hero">
       <div className="vdetail__intro">
         <div>
+          <p className="v-eyebrow">{t('vehicle.catalogCrumb')} / {vehicle.name}</p>
           <h1 className="v-h1">{vehicle.name}</h1>
           {vehicle.description && <p className="v-lede">{vehicle.description}</p>}
         </div>
         <div className="vdetail__intro-actions">
           <button type="button" className="v-btn" onClick={() => toggleAiDrawer(true)}>
-            Tư vấn AI
+            {t('catalog.ai')}
             <span className="v-btn__arrow" aria-hidden="true">✦</span>
           </button>
-          <Link to={`/compare?ids=${variant.id}`} className="v-pillbtn">So sánh</Link>
+          <Link to={`/compare?ids=${variant.id}`} className="v-pillbtn">{t('nav.compare')}</Link>
           <Link to={`/tco?variant=${variant.id}`} className="v-pillbtn">TCO</Link>
           <button
             type="button"
             className="v-pillbtn"
             onClick={() => (user ? setDriveOpen(true) : navigate('/login'))}
           >
-            Lái thử
+            {t('home.bookTest')}
           </button>
           <button
             type="button"
             className="v-pillbtn"
             onClick={() => (user ? setLeadOpen(true) : navigate('/login'))}
           >
-            Liên hệ tư vấn
+            {t('lead.contact')}
           </button>
         </div>
       </div>
 
       {/* Variant selector */}
       {vehicle.variants.length > 1 && (
-        <div className="vdetail__variants" role="tablist" aria-label="Phiên bản">
+        <div className="vdetail__variants" role="tablist" aria-label={t('lead.version')}>
           {vehicle.variants.map((v) => (
             <button
               key={v.id}
@@ -234,12 +239,12 @@ export function VehicleDetail() {
             (e.target as HTMLImageElement).style.display = 'none';
           }}
         />
-        <dl className="vdetail__float" aria-label="Thông số chính đã xác minh">
+        <dl className="vdetail__float" aria-label={t('vehicle.specs')}>
           {[
-            { label: 'Giá từ', value: formatPriceVnd(variant.price_vnd) },
-            { label: 'Số chỗ', value: formatSeats(variant.seat_count) },
-            { label: 'Tầm hoạt động', value: formatDistanceKm(variant.range_km) },
-            { label: 'Dung lượng pin', value: formatBatteryKwh(variant.battery_kwh) },
+            { label: t('common.priceFrom'), value: formatPriceVnd(variant.price_vnd) },
+            { label: t('catalog.seats'), value: formatSeats(variant.seat_count) },
+            { label: t('vehicle.range'), value: formatDistanceKm(variant.range_km) },
+            { label: t('vehicle.battery'), value: formatBatteryKwh(variant.battery_kwh) },
           ].map((m) => (
             <div key={m.label} className="vdetail__float-item">
               <dd className="tnum">{m.value}</dd>
@@ -248,14 +253,29 @@ export function VehicleDetail() {
           ))}
         </dl>
       </section>
+      </div>
+
+      <section className="vdetail__overview" aria-label={t('vehicle.specs')}>
+        <div className="vdetail__gallery-slot"><span>{t('homeEditorial.imagePending')}</span></div>
+        <div><span className="v-eyebrow">{t('vehicle.catalogCrumb')}</span><h2 className="v-h2">{t('vehicle.specs')}</h2>
+          <dl className="vdetail__summary">
+            {[
+              { label: t('common.priceFrom'), value: formatPriceVnd(variant.price_vnd) },
+              { label: t('catalog.seats'), value: formatSeats(variant.seat_count) },
+              { label: t('vehicle.range'), value: formatDistanceKm(variant.range_km) },
+              { label: t('vehicle.battery'), value: formatBatteryKwh(variant.battery_kwh) },
+            ].map((item) => <div key={item.label}><dt>{item.label}</dt><dd>{item.value}</dd></div>)}
+          </dl>
+        </div>
+      </section>
 
       {/* Features grouped by category — names only, no invented copy */}
       {variant.features.length > 0 && (
-        <section aria-label="Tính năng">
-          <h2>Tính năng nổi bật</h2>
+        <section aria-label={t('catalog.features')}>
+          <h2>{t('vehicle.features')}</h2>
           {featureGroups.map((g) => (
             <div key={g.title} className="vdetail__fgroup">
-              <h3>{g.title}</h3>
+              <h3>{t(`featCat.${g.title}`, { defaultValue: g.title })}</h3>
               <ul className="vdetail__fcards">
                 {g.items.map((f) => (
                   <li key={f.code} className="vdetail__fcard">
@@ -274,8 +294,8 @@ export function VehicleDetail() {
 
       {/* Semantic spec groups as accordions */}
       {specGroups.length > 0 && (
-        <section aria-label="Thông số kỹ thuật chi tiết">
-          <h2>Thông số kỹ thuật</h2>
+        <section aria-label={t('vehicle.techSpecs')}>
+          <h2>{t('vehicle.techSpecs')}</h2>
           <div>
             {specGroups.map((g, i) => (
               <Accordion key={g.title} title={g.title} defaultOpen={i === 0}>
@@ -293,30 +313,26 @@ export function VehicleDetail() {
         </section>
       )}
 
-      {/* Related vehicles — presentational proximity, not a ranking */}
-      <RelatedVehicles currentId={vehicle.id} seatCount={variant.seat_count} price={variant.price_vnd} />
+      {/* Verified colors only — unverified rows never render (no invented swatches). */}
+      {vehicle.colors && vehicle.colors.length > 0 && (
+        <section aria-label={t('vehicle.colors', { defaultValue: 'Màu sắc' })}>
+          <h2>{t('vehicle.colors', { defaultValue: 'Màu sắc' })}</h2>
+          <ul style={{ display: 'flex', flexWrap: 'wrap', gap: 8, listStyle: 'none', padding: 0, margin: 0 }}>
+            {vehicle.colors.map((c) => (
+              <li
+                key={c.id}
+                style={{ border: '1px solid var(--vf-line, #e5e7eb)', borderRadius: 999, padding: '6px 14px', fontSize: 13 }}
+                title={t('vehicle.verifiedColor', { defaultValue: 'Màu đã xác minh' })}
+              >
+                {c.name}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
-      {/* Cinematic test-drive CTA */}
-      <section className="v-cta-banner" aria-label="Đặt lịch lái thử">
-        <img src={vehicleImageFor(vehicle.id) ?? ''} alt="" aria-hidden="true" className="v-cta-banner__bg" loading="lazy" />
-        <span className="v-cta-banner__shade" aria-hidden="true" />
-        <h2 className="v-h2" style={{ color: '#fff' }}>
-          Sẵn sàng trải nghiệm {vehicle.name}?
-        </h2>
-        <p className="v-lede" style={{ color: 'rgba(255,255,255,0.8)', textAlign: 'center', margin: '0 auto' }}>
-          Đặt lịch lái thử để cảm nhận thực tế.
-        </p>
-        <div>
-          <button
-            type="button"
-            className="v-btn v-btn--light"
-            onClick={() => (user ? setDriveOpen(true) : navigate('/login'))}
-          >
-            Đặt lịch lái thử
-            <span className="v-btn__arrow" aria-hidden="true">→</span>
-          </button>
-        </div>
-      </section>
+      <TestDriveBanner variantId={variant.id} />
+      <RelatedVehicles currentId={vehicle.id} seatCount={variant.seat_count} price={variant.price_vnd} />
 
       <LeadHandoffModal
         open={leadOpen}

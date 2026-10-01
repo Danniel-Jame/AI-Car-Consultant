@@ -1,12 +1,14 @@
 /** Route guards — frontend mirrors backend RBAC, never bypasses it. */
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useAuthStore } from '../store/authStore';
 import { Spinner } from '../components/ui/Spinner';
 
 function Loading() {
+  const { t } = useTranslation();
   return (
     <div style={{ display: 'flex', justifyContent: 'center', padding: '64px 0' }}>
-      <Spinner label="Đang kiểm tra phiên đăng nhập…" />
+      <Spinner label={t('auth.checking')} />
     </div>
   );
 }
@@ -14,11 +16,11 @@ function Loading() {
 export function RequireCustomer() {
   const { status, user } = useAuthStore();
   const location = useLocation();
-  if (status === 'loading' || status === 'idle') {
-    if (status === 'idle') return <Navigate to="/login" state={{ from: location.pathname }} replace />;
-    return <Loading />;
+  if (status === 'loading') return <Loading />;
+  // Expired sessions recover via login with the original destination kept.
+  if (status === 'expired' || status === 'anonymous' || !user) {
+    return <Navigate to="/login" state={{ from: location.pathname }} replace />;
   }
-  if (!user) return <Navigate to="/login" state={{ from: location.pathname }} replace />;
   if (user.role !== 'customer') return <Navigate to="/consultant" replace />;
   return <Outlet />;
 }
@@ -27,7 +29,9 @@ export function RequireConsultant() {
   const { status, user } = useAuthStore();
   const location = useLocation();
   if (status === 'loading') return <Loading />;
-  if (!user) return <Navigate to="/consultant/login" state={{ from: location.pathname }} replace />;
+  if (status === 'expired' || status === 'anonymous' || !user) {
+    return <Navigate to="/consultant/login" state={{ from: location.pathname }} replace />;
+  }
   if (user.role !== 'consultant') return <Navigate to="/" replace />;
   return <Outlet />;
 }

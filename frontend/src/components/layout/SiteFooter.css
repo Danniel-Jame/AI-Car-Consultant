@@ -10,7 +10,7 @@
   grid-template-columns: 1.2fr 1fr;
   gap: 40px;
   align-items: start;
-  max-width: var(--v-content-max);
+  max-width: none;
   margin: 0 auto;
   padding: 0 clamp(16px, 4vw, 40px);
 }
@@ -49,7 +49,11 @@
 }
 
 .v-footer__cols a {
-  font-weight: 600;
+  display: inline-flex;
+  padding: 18px 24px;
+  background: #fafafa;
+  border-radius: 16px;
+  font-weight: 500;
   font-size: 15px;
   text-decoration: none;
   color: var(--v-text);
@@ -60,7 +64,7 @@
 }
 
 .v-footer__giant {
-  max-width: var(--v-page-max);
+  max-width: none;
   margin: clamp(24px, 4vw, 48px) auto 0;
   padding: 0 clamp(16px, 4vw, 40px);
   text-align: center;

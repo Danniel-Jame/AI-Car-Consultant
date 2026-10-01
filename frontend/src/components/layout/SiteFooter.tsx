@@ -1,45 +1,44 @@
 /** V SHOWROOM footer — giant wordmark + real project links only. */
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import './SiteFooter.css';
 
-const COLS: Array<{ title: string; links: Array<{ to: string; label: string }> }> = [
-  {
-    title: 'Khám phá',
-    links: [
-      { to: '/', label: 'Trang chủ' },
-      { to: '/catalog', label: 'Danh mục xe' },
-      { to: '/compare', label: 'So sánh' },
-      { to: '/tco', label: 'Chi phí sở hữu' },
-    ],
-  },
-  {
-    title: 'Tài khoản',
-    links: [
-      { to: '/profile', label: 'Hồ sơ nhu cầu' },
-      { to: '/recommendations', label: 'Gợi ý cho bạn' },
-      { to: '/my-leads', label: 'Yêu cầu của tôi' },
-      { to: '/consultant/login', label: 'Tư vấn viên' },
-    ],
-  },
-];
-
 export function SiteFooter() {
+  const { t } = useTranslation();
+  const COLS: Array<{ title: string; links: Array<{ to: string; label: string }> }> = [
+    {
+      title: t('nav.catalog'),
+      links: [
+        { to: '/', label: t('compare.crumbHome') },
+        { to: '/catalog', label: t('compare.crumbCatalog') },
+        { to: '/compare', label: t('nav.compare') },
+        { to: '/tco', label: t('nav.tco') },
+      ],
+    },
+    {
+      title: t('auth.account'),
+      links: [
+        { to: '/profile', label: t('nav.profile') },
+        { to: '/recommendations', label: t('nav.recs') },
+        { to: '/my-leads', label: t('nav.myLeads') },
+        { to: '/consultant/login', label: t('nav.forConsultant') },
+      ],
+    },
+  ];
   return (
     <footer className="v-footer">
       <div className="v-footer__top">
         <div className="v-footer__cta">
           <h2>
-            Sẵn sàng trải nghiệm
-            <br />
-            chiếc xe phù hợp với bạn?
+            {t('home.ctaTitle')}
           </h2>
-          <p>Trò chuyện với AI hoặc đặt lịch lái thử ngay hôm nay.</p>
+          <p>{t('footer.cta')}</p>
           <Link to="/catalog" className="v-btn v-btn--light">
-            Khám phá xe
+            {t('home.explore')}
             <span className="v-btn__arrow" aria-hidden="true">→</span>
           </Link>
         </div>
-        <nav className="v-footer__cols" aria-label="Liên kết footer">
+        <nav className="v-footer__cols" aria-label="Footer">
           {COLS.map((col) => (
             <div key={col.title}>
               <h3>{col.title}</h3>
@@ -58,7 +57,7 @@ export function SiteFooter() {
         V SHOWROOM
       </div>
       <div className="v-footer__legal">
-        <span>© 2026 P-088 · AI-Powered VinFast Showroom (bản demo học thuật)</span>
+        <span>© 2026 P-088 · AI-Powered VinFast Showroom</span>
       </div>
     </footer>
   );

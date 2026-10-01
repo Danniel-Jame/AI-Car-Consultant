@@ -5,27 +5,38 @@
  */
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useAsync, useAsyncRetry } from 'react-use';
-import { getLeadContext, getReview, submitReview, updateLeadStatus } from '../../api/leadApi';
+import {
+  getLeadContext,
+  getLeadHistory,
+  getReview,
+  scheduleTestDrive,
+  submitReview,
+  updateLeadStatus,
+  updateTestDriveStatus,
+} from '../../api/leadApi';
 import { getVariant } from '../../api/catalogApi';
 import { apiErrorMessage } from '../../lib/api';
-import { chargingLabel, formatDistanceKm, formatPriceVnd, formatSeats, usageLabel } from '../../lib/format';
+import { chargingLabelT, formatDistanceKm, formatPriceVnd, formatSeats, usageLabelT } from '../../lib/format';
 import { Spinner } from '../../components/ui/Spinner';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { Button } from '../../components/ui/Button';
-import type { ConsultantLeadContext, LeadStatus, VariantDetail } from '../../types/api';
+import type { ConsultantLeadContext, LeadStatus, TestDriveStatus, VariantDetail } from '../../types/api';
 
 /** Answers "what do I do next?" purely from persisted backend state. */
 function NextSteps({ ctx }: { ctx: ConsultantLeadContext }) {
+  const { t } = useTranslation();
   const steps: string[] = [];
   const review = ctx.recommendation_review;
-  if (!review || review.status === 'pending') steps.push('Duyệt đề xuất AI bên dưới (Phê duyệt / Điều chỉnh / Từ chối)');
-  if (ctx.lead.status === 'new') steps.push('Liên hệ khách hàng, rồi cập nhật trạng thái lead');
-  if (ctx.test_drive_requests.length === 0) steps.push('Hẹn lịch lái thử cho khách');
-  if (steps.length === 0) steps.push('Lead đã hoàn tất vòng xử lý — theo dõi thêm nếu cần');
+  if (!review || review.status === 'pending') steps.push(t('crm.dNextReview'));
+  if (ctx.lead.status === 'new') steps.push(t('crm.dNextContact'));
+  if (ctx.test_drive_requests.length === 0) steps.push(t('crm.dNextDrive'));
+  if (ctx.lead.status === 'qualified') steps.push(t('crm.dNextConvert', { defaultValue: 'Chỉ đánh dấu Đã chuyển đổi khi chốt bán hàng.' }));
+  if (steps.length === 0) steps.push(t('crm.dNextDone'));
   return (
-    <div style={{ background: '#eff6ff', border: '1px solid #bfdbfe', borderRadius: 12, padding: '12px 16px' }} aria-label="Việc cần làm tiếp">
-      <strong>Việc cần làm tiếp</strong>
+    <div style={{ background: '#eff6ff', border: '1px solid #bfdbfe', borderRadius: 12, padding: '12px 16px' }} aria-label={t('crm.dNextTitle')}>
+      <strong>{t('crm.dNextTitle')}</strong>
       <ul style={{ margin: '6px 0 0', paddingLeft: 18 }}>
         {steps.map((s) => (
           <li key={s}>{s}</li>
@@ -44,6 +55,8 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 }
 
 export function ConsultantLeadDetail() {
+  const { t, i18n } = useTranslation();
+  const locale = i18n.language?.startsWith('en') ? 'en-US' : 'vi-VN';
   const { leadId = '' } = useParams();
   const context = useAsyncRetry(() => getLeadContext(leadId), [leadId]);
   const [adjustIds, setAdjustIds] = useState('');
@@ -51,13 +64,13 @@ export function ConsultantLeadDetail() {
   const [busy, setBusy] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
 
-  if (context.loading) return <Spinner label="Đang tải lead…" />;
+  if (context.loading) return <Spinner label={t('crm.dLoading')} />;
   if (context.error || !context.value) {
     return (
       <EmptyState
-        title="Không mở được lead"
+        title={t('crm.dFail')}
         description={context.error ? apiErrorMessage(context.error) : undefined}
-        action={<Link to="/consultant/leads"><Button variant="secondary">Về danh sách</Button></Link>}
+        action={<Link to="/consultant/leads"><Button variant="secondary">{t('crm.dBackList')}</Button></Link>}
       />
     );
   }
@@ -81,19 +94,35 @@ export function ConsultantLeadDetail() {
 
   const onStatus = (status: LeadStatus) => run(() => updateLeadStatus(leadId, status));
   const onApprove = () => run(() => submitReview(leadId, { status: 'approved', consultant_note: note || undefined }));
-  const onAdjust = () =>
-    run(() =>
+  const onAdjust = () => {
+    const ids = adjustIds.split(',').map((s) => s.trim()).filter(Boolean);
+    if (ids.length === 0) {
+      setActionError(t('crm.dAdjustRequired', { defaultValue: 'Điều chỉnh cần chọn ít nhất một phiên bản thay thế.' }));
+      return Promise.resolve();
+    }
+    if (!note.trim()) {
+      setActionError(t('crm.dAdjustNoteRequired', { defaultValue: 'Điều chỉnh cần ghi rõ lý do thay đổi.' }));
+      return Promise.resolve();
+    }
+    return run(() =>
       submitReview(leadId, {
         status: 'adjusted',
-        approved_variant_ids: adjustIds.split(',').map((s) => s.trim()).filter(Boolean),
+        approved_variant_ids: ids,
         consultant_note: note || undefined,
       }),
     );
-  const onReject = () => run(() => submitReview(leadId, { status: 'rejected', consultant_note: note || undefined }));
+  };
+  const onReject = () => {
+    if (!note.trim()) {
+      setActionError(t('crm.dRejectRequired', { defaultValue: 'Từ chối cần ghi rõ lý do cho khách hàng.' }));
+      return Promise.resolve();
+    }
+    return run(() => submitReview(leadId, { status: 'rejected', consultant_note: note || undefined }));
+  };
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-      <Link to="/consultant/leads">← Danh sách leads</Link>
+      <Link to="/consultant/leads">{t('crm.dBackLeads')}</Link>
       <div>
         <h1 style={{ margin: 0 }}>{ctx.lead.name} <span className={`status-pill status-pill--${ctx.lead.status}`}>{ctx.lead.status}</span></h1>
         <p style={{ color: '#64748b' }}>{ctx.lead.phone} · {ctx.lead.lead_id}</p>
@@ -102,92 +131,145 @@ export function ConsultantLeadDetail() {
 
       <NextSteps ctx={ctx} />
 
-      <Section title="Hồ sơ khách hàng">
+      <Section title={t('crm.dCustomer', { defaultValue: 'Khách hàng' })}>
         <dl style={{ display: 'grid', gridTemplateColumns: 'auto 1fr', gap: '6px 16px', margin: 0 }}>
-          <dt>Ngân sách</dt><dd>{formatPriceVnd(ctx.profile.budget_max_vnd)}</dd>
-          <dt>Số chỗ</dt><dd>{formatSeats(ctx.profile.seat_count)}</dd>
-          <dt>Mục đích</dt><dd>{usageLabel(ctx.profile.usage ?? ctx.profile.usage_modes?.[0])}</dd>
-          <dt>Quãng đường/ngày</dt><dd>{formatDistanceKm(ctx.profile.daily_distance_km)}</dd>
-          <dt>Sạc</dt><dd>{chargingLabel(ctx.profile.charging_availability)}</dd>
+          <dt>{t('lead.name')}</dt><dd>{ctx.lead.name}</dd>
+          <dt>{t('lead.phone')}</dt><dd>{ctx.lead.phone}</dd>
+          {ctx.lead.email && (<><dt>Email</dt><dd>{ctx.lead.email}</dd></>)}
+          {ctx.lead.preferred_contact_time && (
+            <><dt>{t('lead.contactTime', { defaultValue: 'Thời gian liên hệ mong muốn' })}</dt>
+            <dd>{ctx.lead.preferred_contact_time}</dd></>)}
         </dl>
       </Section>
 
-      <Section title={`AI tư vấn · phiên ${ctx.session.session_id} (${ctx.session.agent_stage})`}>
+      <Section title={t('crm.dProfile')}>
+        <dl style={{ display: 'grid', gridTemplateColumns: 'auto 1fr', gap: '6px 16px', margin: 0 }}>
+          <dt>{t('crm.dBudget')}</dt><dd>{formatPriceVnd(ctx.profile.budget_max_vnd)}</dd>
+          <dt>{t('crm.dSeats')}</dt><dd>{formatSeats(ctx.profile.seat_count)}</dd>
+          <dt>{t('crm.dPurpose')}</dt><dd>{usageLabelT(ctx.profile.usage ?? ctx.profile.usage_modes?.[0], t)}</dd>
+          <dt>{t('crm.dDaily')}</dt><dd>{formatDistanceKm(ctx.profile.daily_distance_km)}</dd>
+          <dt>{t('crm.dCharging')}</dt><dd>{chargingLabelT(ctx.profile.charging_availability, t)}</dd>
+        </dl>
+      </Section>
+
+      <Section title={t('crm.dSession', { s: ctx.session.session_id, st: ctx.session.agent_stage })}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8, maxHeight: 320, overflowY: 'auto' }}>
-          {ctx.conversation.length === 0 && <p>Chưa có hội thoại.</p>}
+          {ctx.conversation.length === 0 && <p>{t('crm.dNoConv')}</p>}
           {ctx.conversation.map((m, i) => (
             <div key={i} style={{ background: m.role === 'user' ? '#eef4ff' : '#f8fafc', borderRadius: 8, padding: '8px 12px' }}>
-              <small style={{ color: '#64748b' }}>{m.role === 'user' ? 'Khách hàng' : 'AI'}</small>
+              <small style={{ color: '#64748b' }}>{m.role === 'user' ? t('crm.dCustomer') : 'AI'}</small>
               <p style={{ margin: '4px 0 0' }}>{m.content}</p>
             </div>
           ))}
         </div>
       </Section>
 
-      <Section title="AI đề xuất">
+      <Section title={t('crm.dSuggest')}>
         {!review || review.ai_variant_ids.length === 0 ? (
-          <p>Chưa có đề xuất AI cho lead này.</p>
+          <p>{t('crm.dNoSuggest')}</p>
         ) : (
           <ul style={{ margin: 0, paddingLeft: 18 }}>
             {review.ai_variant_ids.map((id) => (
               <li key={id}>
                 <VariantName variantId={id} /> <small>({id})</small>
+                <AiRationale review={review} variantId={id} />
               </li>
             ))}
           </ul>
         )}
+        {ctx.session.recommended_variant_ids.length > 0 && (
+          <p style={{ color: '#64748b', fontSize: 13 }}>
+            {t('crm.dSessionRecs', { defaultValue: 'Phiên AI đã đề xuất: {{v}}', v: ctx.session.recommended_variant_ids.join(', ') })}
+          </p>
+        )}
       </Section>
 
-      <Section title="Duyệt đề xuất (HITL)">
+      <Section title={t('crm.dReview')}>
         {review ? (
           <>
             <p>
-              Trạng thái: <span className={`status-pill status-pill--${review.status}`}>{review.status}</span>
-              {review.reviewed_at && <small> · duyệt lúc {new Date(review.reviewed_at).toLocaleString('vi-VN')}</small>}
+              {t('crm.status')}: <span className={`status-pill status-pill--${review.status}`}>{review.status}</span>
+              {review.reviewed_at && <small>{t('crm.dReviewedAt', { v: new Date(review.reviewed_at).toLocaleString(locale) })}</small>}
             </p>
-            {review.approved_variant_ids.length > 0 && <p>Đã duyệt: {review.approved_variant_ids.join(', ')}</p>}
-            {review.consultant_note && <p>Ghi chú: {review.consultant_note}</p>}
+            {review.approved_variant_ids.length > 0 && <p>{t('crm.dApproved')} {review.approved_variant_ids.join(', ')}</p>}
+            {review.consultant_note && <p>{t('crm.dNote')} {review.consultant_note}</p>}
             {!reviewed && (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 8 }}>
                 <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontWeight: 600 }}>
-                  Ghi chú tư vấn
-                  <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Nhận xét cho khách hàng…" style={{ padding: 10, borderRadius: 8, border: '1px solid #cbd5e1' }} />
+                  {t('crm.dNoteLabel')}
+                  <input value={note} onChange={(e) => setNote(e.target.value)} placeholder={t('crm.dNotePh')} style={{ padding: 10, borderRadius: 8, border: '1px solid #cbd5e1' }} />
+                  <small style={{ fontWeight: 400, color: '#64748b' }}>
+                    {t('crm.dNoteHint', { defaultValue: 'Ghi chú tư vấn viên — không phải thông tin catalog chính thức.' })}
+                  </small>
                 </label>
                 <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontWeight: 600 }}>
-                  Phiên bản điều chỉnh (cách nhau dấu phẩy, chỉ khi chọn Điều chỉnh)
+                  {t('crm.dAdjustLabel')}
                   <input value={adjustIds} onChange={(e) => setAdjustIds(e.target.value)} placeholder="vf6_plus, vf8_eco" style={{ padding: 10, borderRadius: 8, border: '1px solid #cbd5e1' }} />
                 </label>
                 <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                  <Button variant="primary" disabled={busy} onClick={onApprove}>Phê duyệt AI</Button>
-                  <Button variant="secondary" disabled={busy} onClick={onAdjust}>Điều chỉnh</Button>
-                  <Button variant="secondary" disabled={busy} onClick={onReject}>Từ chối</Button>
+                  <Button variant="primary" disabled={busy} onClick={onApprove}>{t('crm.dApprove')}</Button>
+                  <Button variant="secondary" disabled={busy} onClick={onAdjust}>{t('crm.dAdjust')}</Button>
+                  <Button variant="secondary" disabled={busy} onClick={onReject}>{t('crm.dReject')}</Button>
                 </div>
               </div>
             )}
           </>
         ) : (
-          <p>Chưa có bản duyệt.</p>
+          <p>{t('crm.dNoReview')}</p>
         )}
         <ReviewLoader leadId={leadId} />
       </Section>
 
-      <Section title="Trạng thái lead">
-        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-          {(['new', 'contacted', 'scheduled'] as LeadStatus[]).map((s) => (
+      <Section title={t('crm.dStatus')}>
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }} role="group" aria-label={t('crm.dStatus')}>
+          {(['new', 'contacted', 'qualified', 'converted', 'lost'] as LeadStatus[]).map((s) => (
             <Button key={s} variant={ctx.lead.status === s ? 'primary' : 'secondary'} disabled={busy} onClick={() => onStatus(s)}>
               {s}
             </Button>
           ))}
         </div>
+        <p style={{ color: '#64748b', fontSize: 13, margin: '8px 0 0' }}>
+          {t('crm.dLifecycle', {
+            defaultValue: 'Tạo: {{c}} · Cập nhật: {{u}} · Đặt lịch lái thử không tự động chuyển đổi thành bán hàng.',
+            c: new Date(ctx.lead.created_at).toLocaleString(locale),
+            u: new Date(ctx.lead.updated_at).toLocaleString(locale),
+          })}
+        </p>
+        <LeadHistory leadId={leadId} />
       </Section>
 
-      <Section title="Lái thử">
+      {(ctx.session.compare_variant_ids?.length || ctx.session.tco_context) && (
+        <Section title={t('crm.dContext', { defaultValue: 'Ngữ cảnh so sánh / TCO' })}>
+          {ctx.session.compare_variant_ids && ctx.session.compare_variant_ids.length > 0 && (
+            <p style={{ margin: '0 0 8px' }}>
+              {t('crm.dCompareCtx', { defaultValue: 'Đã so sánh: {{v}}', v: ctx.session.compare_variant_ids.join(', ') })}
+            </p>
+          )}
+          {ctx.session.tco_context && (
+            <pre style={{ margin: 0, whiteSpace: 'pre-wrap', fontSize: 13 }}>
+              {JSON.stringify(ctx.session.tco_context, null, 2)}
+            </pre>
+          )}
+        </Section>
+      )}
+
+      <Section title={t('crm.dDrives')}>
         {ctx.test_drive_requests.length === 0 ? (
-          <p>Chưa có yêu cầu lái thử.</p>
+          <p>{t('crm.dNoDrives')}</p>
         ) : (
           <ul style={{ margin: 0, paddingLeft: 18 }}>
-            {ctx.test_drive_requests.map((t) => (
-              <li key={t.id}>{t.variant_id} · {t.requested_date} · <small>{t.id}</small></li>
+            {ctx.test_drive_requests.map((d) => (
+              <li key={d.id}>
+                {d.variant_id} · {d.requested_date} · <span className={`status-pill status-pill--${d.status ?? 'requested'}`}>{d.status ?? 'requested'}</span>
+                {' '}
+                <DriveActions
+                  driveId={d.id}
+                  status={(d.status ?? 'requested') as TestDriveStatus}
+                  busy={busy}
+                  onDone={() => context.retry()}
+                  onError={setActionError}
+                />
+              </li>
             ))}
           </ul>
         )}
@@ -196,8 +278,18 @@ export function ConsultantLeadDetail() {
   );
 }
 
-function VariantName({ variantId }: { variantId: string }) {
-  const v = useAsync(() => getVariant(variantId), [variantId]);
+/** Grounded AI rationale: only what the backend review snapshot contains. */
+function AiRationale({ review, variantId }: { review: { ai_recommendations: Record<string, unknown>[] }; variantId: string }) {
+  const entry = review.ai_recommendations.find((r) => {
+    const v = (r as { variant_id?: unknown }).variant_id;
+    return v === variantId;
+  }) as { match_reasons?: unknown; trade_offs?: unknown } | undefined;
+  const reasons = Array.isArray(entry?.match_reasons) ? (entry.match_reasons as unknown[]).map(String) : [];
+  if (reasons.length === 0) return null;
+  return <p style={{ margin: '4px 0 0', fontSize: 13, color: '#334155' }}>✓ {reasons.join(' · ')}</p>;
+}
+
+function VariantName({ variantId }: { variantId: string }) {  const v = useAsync(() => getVariant(variantId), [variantId]);
   const detail: VariantDetail | undefined = v.value ?? undefined;
   if (v.loading) return <span>…</span>;
   if (!detail) return <span>{variantId}</span>;
@@ -213,7 +305,59 @@ function ReviewLoader({ leadId }: { leadId: string }) {
   if (r.loading || !r.value) return null;
   return (
     <p style={{ color: '#64748b', fontSize: 13 }}>
-      Review: {r.value.status} · duyệt {r.value.approved_variant_ids.join(', ') || '—'}
+      Review: {r.value.status} · {r.value.approved_variant_ids.join(', ') || '—'}
     </p>
+  );
+}
+
+function LeadHistory({ leadId }: { leadId: string }) {
+  const h = useAsync(() => getLeadHistory(leadId).catch(() => []), [leadId]);
+  if (h.loading || !h.value || h.value.length === 0) return null;
+  return (
+    <ul style={{ margin: '8px 0 0', paddingLeft: 18, fontSize: 13, color: '#475569' }}>
+      {h.value.map((item, i) => (
+        <li key={i}>
+          {item.from_status ?? '—'} → {item.to_status} · {new Date(item.created_at).toLocaleString()}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function DriveActions({ driveId, status, busy, onDone, onError }: {
+  driveId: string;
+  status: TestDriveStatus;
+  busy: boolean;
+  onDone: () => void;
+  onError: (msg: string | null) => void;
+}) {
+  const { t } = useTranslation();
+  async function run(fn: () => Promise<unknown>) {
+    onError(null);
+    try {
+      await fn();
+      onDone();
+    } catch (err) {
+      onError(apiErrorMessage(err));
+    }
+  }
+  return (
+    <span style={{ display: 'inline-flex', gap: 6 }}>
+      {status === 'requested' && (
+        <Button variant="secondary" disabled={busy} onClick={() => run(() => scheduleTestDrive(driveId))}>
+          {t('crm.dSchedule', { defaultValue: 'Xếp lịch' })}
+        </Button>
+      )}
+      {status === 'scheduled' && (
+        <>
+          <Button variant="secondary" disabled={busy} onClick={() => run(() => updateTestDriveStatus(driveId, 'completed'))}>
+            {t('crm.dComplete', { defaultValue: 'Hoàn thành' })}
+          </Button>
+          <Button variant="secondary" disabled={busy} onClick={() => run(() => updateTestDriveStatus(driveId, 'cancelled'))}>
+            {t('crm.dCancel', { defaultValue: 'Hủy' })}
+          </Button>
+        </>
+      )}
+    </span>
   );
 }

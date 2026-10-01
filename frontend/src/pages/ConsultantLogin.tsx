@@ -1,6 +1,7 @@
 /** Dedicated consultant entry — same token flow, role decides landing. */
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
 import { useAuthStore } from '../store/authStore';
 import { apiErrorMessage } from '../lib/api';
@@ -11,7 +12,8 @@ import { PageHead } from '../components/layout/PageHead';
 import { fadeUp } from '../lib/motion';
 
 export function ConsultantLogin() {
-  const loginCustomer = useAuthStore((s) => s.loginCustomer);
+  const { t } = useTranslation();
+  const loginConsultant = useAuthStore((s) => s.loginConsultant);
   const status = useAuthStore((s) => s.status);
   const navigate = useNavigate();
 
@@ -24,11 +26,7 @@ export function ConsultantLogin() {
     e.preventDefault();
     setError(null);
     try {
-      const user = await loginCustomer(username, password);
-      if (user.role !== 'consultant') {
-        setError('Tài khoản này không phải tư vấn viên. Vui lòng dùng tài khoản consultant.');
-        return;
-      }
+      await loginConsultant(username, password);
       navigate('/consultant', { replace: true });
     } catch (err) {
       setError(apiErrorMessage(err));
@@ -37,12 +35,12 @@ export function ConsultantLogin() {
 
   return (
     <motion.div variants={fadeUp} initial="hidden" animate="show" style={{ maxWidth: 440, margin: '48px auto' }}>
-      <PageHead eyebrow="Consultant CRM" title="Đăng nhập tư vấn viên" subtitle="Khu vực vận hành nội bộ" />
+      <PageHead eyebrow="Consultant CRM" title={t('auth.consultantTitle')} subtitle={t('auth.consultantSub')} />
       <Card padding="lg">
         <form onSubmit={onSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-          <Input label="Tên đăng nhập" value={username} onChange={(e) => setUsername(e.target.value)} required />
+          <Input label={t('auth.username')} value={username} onChange={(e) => setUsername(e.target.value)} required />
           <Input
-            label="Mật khẩu"
+            label={t('auth.password')}
             type="password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
@@ -55,11 +53,11 @@ export function ConsultantLogin() {
             </p>
           )}
           <Button type="submit" variant="primary" disabled={busy}>
-            {busy ? 'Đang đăng nhập…' : 'Đăng nhập'}
+            {busy ? t('auth.loggingIn') : t('common.login')}
           </Button>
         </form>
         <p style={{ marginTop: 16, textAlign: 'center' }}>
-          <Link to="/login">Đăng nhập khách hàng</Link>
+          <Link to="/login">{t('auth.customerLogin')}</Link>
         </p>
       </Card>
     </motion.div>

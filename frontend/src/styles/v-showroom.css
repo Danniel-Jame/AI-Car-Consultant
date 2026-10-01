@@ -4,7 +4,7 @@
  * restrained surfaces; navy/blue reserved for AI identity accents.
  */
 :root {
-  --v-bg: #f2f2f2;
+  --v-bg: #f1f1f1;
   --v-surface: #ffffff;
   --v-surface-muted: #f4f4f5;
   --v-text: #0a0a0a;
@@ -20,7 +20,7 @@
   --v-page-max: 1440px;
   --v-content-max: 1280px;
   --v-section-gap: clamp(48px, 7vw, 120px);
-  --v-header-height: 72px;
+  --v-header-height: 76px;
   --v-z-header: 60;
   --v-z-popover: 80;
   --v-z-modal: 90;
@@ -31,9 +31,9 @@
 
 .app { background: var(--v-bg); color: var(--v-text); }
 
-/* === Editorial type === */
+/* === Editorial type — compact like the dealer reference (~85% feel) === */
 .v-display {
-  font-size: clamp(2.75rem, 6vw, 6.5rem);
+  font-size: clamp(2.25rem, 4.8vw, 4.75rem);
   line-height: 1.02;
   letter-spacing: -0.03em;
   font-weight: 800;
@@ -41,7 +41,7 @@
 }
 
 .v-h1 {
-  font-size: clamp(2rem, 4.5vw, 3.75rem);
+  font-size: clamp(1.65rem, 3.6vw, 3rem);
   line-height: 1.05;
   letter-spacing: -0.025em;
   font-weight: 800;
@@ -49,7 +49,7 @@
 }
 
 .v-h2 {
-  font-size: clamp(1.5rem, 3vw, 2.5rem);
+  font-size: clamp(1.25rem, 2.4vw, 2rem);
   line-height: 1.1;
   letter-spacing: -0.02em;
   font-weight: 800;
@@ -71,19 +71,19 @@
   max-width: 56ch;
 }
 
-/* === Black CTA with arrow nudge === */
+/* === Black CTA with arrow nudge — compact reference size === */
 .v-btn {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   background: var(--v-accent);
   color: #fff;
   border: 0;
-  border-radius: 14px;
-  padding: 5px 5px 5px 20px;
-  min-height: 48px;
+  border-radius: 12px;
+  padding: 4px 4px 4px 16px;
+  min-height: 42px;
   font-weight: 700;
-  font-size: 15px;
+  font-size: 14px;
   cursor: pointer;
   text-decoration: none;
   transition: transform 180ms var(--v-ease-out), box-shadow 180ms var(--v-ease-out),
@@ -103,9 +103,9 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 38px;
-  height: 38px;
-  border-radius: 10px;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
   background: white;
   color: #171717;
   transition: transform 220ms var(--v-ease-out);
@@ -129,16 +129,17 @@
 .v-pillbtn {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   border: 1px solid var(--v-line);
   background: var(--v-surface);
   color: var(--v-text);
   border-radius: 999px;
-  padding: 10px 18px;
+  padding: 8px 15px;
   font-weight: 600;
-  font-size: 14px;
+  font-size: 13.5px;
   cursor: pointer;
   text-decoration: none;
+  white-space: nowrap;
   transition: border-color 180ms var(--v-ease-out), transform 180ms var(--v-ease-out);
 }
 
@@ -167,6 +168,57 @@
   padding: clamp(48px, 7vw, 96px) clamp(24px, 5vw, 64px);
 }
 
+.v-cta-banner--editorial {
+  min-height: clamp(440px, 52vh, 520px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  padding: clamp(64px, 8vh, 110px) clamp(24px, 5vw, 64px);
+}
+
+.public-booking { margin: var(--v-section-gap) 8px 0; }
+.v-cta-banner--editorial h2 { color: #fff; max-width: 22ch; margin: 0; font-size: clamp(30px, 3.4vw, 48px); font-weight: 600; line-height: 1.08; letter-spacing: -0.035em; text-wrap: balance; }
+.v-cta-banner--editorial > p { color: rgba(255,255,255,0.85); max-width: 48ch; margin: 24px auto 0; font-size: 16px; line-height: 1.5; }
+
+.v-cta-banner--editorial .v-h2 {
+  max-width: 22ch;
+  text-wrap: balance;
+  margin: 0;
+}
+
+.v-cta-banner--editorial .v-lede {
+  margin: 14px auto 0;
+}
+
+.v-cta-banner__actions {
+  display: flex;
+  gap: 20px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: 28px;
+}
+
+.v-cta-banner__actions .v-btn {
+  min-height: 54px;
+  padding: 4px 4px 4px 20px;
+  font-size: 15px;
+}
+
+.v-cta-banner__actions .v-btn__arrow {
+  width: 44px;
+  height: 44px;
+}
+
+@media (max-width: 640px) {
+  .v-cta-banner__actions {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+}
+
 .v-cta-banner__bg {
   position: absolute;
   inset: 0;
@@ -190,7 +242,7 @@
 
 /* === Giant footer word === */
 .v-giant {
-  font-size: clamp(3rem, 11.5vw, 11rem);
+  font-size: clamp(3rem, 14vw, 16rem);
   line-height: 0.95;
   letter-spacing: -0.04em;
   font-weight: 900;

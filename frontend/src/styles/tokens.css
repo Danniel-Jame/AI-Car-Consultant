@@ -179,8 +179,8 @@
   --vf-content-max: 1200px;
   --vf-showroom-max: 1440px;
   --vf-shell-pad-x: clamp(16px, 4vw, 40px);
-  --vf-shell-pad-y: clamp(24px, 5vh, 56px);
-  --vf-topbar-h: 72px;
+  --vf-shell-pad-y: clamp(16px, 4vh, 40px);
+  --vf-topbar-h: 76px;
 
   /* Z-index */
   --vf-z-base: 1;

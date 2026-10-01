@@ -2,7 +2,7 @@
  * Accordion — animated disclosure row. Native button (keyboard free),
  * height/opacity motion, arrow rotates 180deg.
  */
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import './Accordion.css';
 
@@ -14,7 +14,7 @@ interface Props {
 
 export function Accordion({ title, defaultOpen = false, children }: Props) {
   const [open, setOpen] = useState(defaultOpen);
-  const panelId = `acc-${title.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}`;
+  const panelId = useId();
   return (
     <div className="v-acc">
       <button

@@ -4,6 +4,7 @@
  */
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
 import { useAsyncRetry } from 'react-use';
 import { getRecommendations } from '../api/recommendationApi';
@@ -24,6 +25,7 @@ import { fadeUp, staggerParent } from '../lib/motion';
 import type { RecommendationCandidate } from '../types/api';
 
 export function Recommendations() {
+  const { t } = useTranslation();
   const toggleAiDrawer = useAppStore((s) => s.toggleAiDrawer);
   const updateUiContext = useAppStore((s) => s.updateUiContext);
   const navigate = useNavigate();
@@ -49,7 +51,7 @@ export function Recommendations() {
   if (data.loading) {
     return (
       <div style={{ display: 'flex', justifyContent: 'center', padding: 80 }}>
-        <Spinner size={40} label="AI đang chọn xe phù hợp…" />
+        <Spinner size={40} label={t('recs.picking')} />
       </div>
     );
   }
@@ -57,9 +59,9 @@ export function Recommendations() {
     return (
       <EmptyState
         icon="🤖"
-        title="Chưa tạo được gợi ý"
+        title={t('recs.fail')}
         description={data.error ? apiErrorMessage(data.error) : undefined}
-        action={<Button variant="primary" onClick={() => data.retry()}>Thử lại</Button>}
+        action={<Button variant="primary" onClick={() => data.retry()}>{t('common.retry')}</Button>}
       />
     );
   }
@@ -69,12 +71,12 @@ export function Recommendations() {
     return (
       <EmptyState
         icon="🔍"
-        title="Chưa có xe phù hợp"
-        description={rec.conflicts.map((c) => c.message).join(' ') || 'Hãy bổ sung hồ sơ nhu cầu để AI gợi ý chính xác hơn.'}
+        title={t('recs.empty')}
+        description={rec.conflicts.map((c) => c.message).join(' ') || t('recs.emptyHint')}
         action={
           <div style={{ display: 'flex', gap: 8, justifyContent: 'center' }}>
-            <Link to="/profile"><Button variant="primary">Hoàn thiện hồ sơ</Button></Link>
-            <Button variant="ai" onClick={() => toggleAiDrawer(true)}>Hỏi AI</Button>
+            <Link to="/profile"><Button variant="primary">{t('recs.completeProfile')}</Button></Link>
+            <Button variant="ai" onClick={() => toggleAiDrawer(true)}>{t('recs.askAi')}</Button>
           </div>
         }
       />
@@ -86,22 +88,22 @@ export function Recommendations() {
 
   const actionsFor = (c: RecommendationCandidate) => (
     <>
-      <Button variant="secondary" size="sm" onClick={() => navigate(`/compare?ids=${c.variant_id}`)}>So sánh</Button>
+      <Button variant="secondary" size="sm" onClick={() => navigate(`/compare?ids=${c.variant_id}`)}>{t('nav.compare')}</Button>
       <Button variant="secondary" size="sm" onClick={() => navigate(`/tco?variant=${c.variant_id}`)}>TCO</Button>
-      <Button variant="secondary" size="sm" onClick={() => setDriveVariant(c)}>Lái thử</Button>
+      <Button variant="secondary" size="sm" onClick={() => setDriveVariant(c)}>{t('recs.testDrive')}</Button>
     </>
   );
 
   return (
     <motion.div variants={staggerParent(0.08, 0.05)} initial="hidden" animate="show" style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
       <PageHead
-        eyebrow={`${rec.candidates.length} gợi ý từ AI`}
-        title="Xe dành cho bạn"
-        subtitle="Xếp hạng bởi engine tư vấn — không chỉnh sửa thủ công"
+        eyebrow={t('recs.count', { n: rec.candidates.length })}
+        title={t('recs.title')}
+        subtitle={t('recs.sub')}
         actions={
           <>
-            <Button variant="ai" onClick={() => toggleAiDrawer(true)} leadingIcon={<span>✦</span>}>Hỏi AI thêm</Button>
-            <Button variant="primary" onClick={() => setLeadOpen(true)}>Liên hệ tư vấn</Button>
+            <Button variant="ai" onClick={() => toggleAiDrawer(true)} leadingIcon={<span>✦</span>}>{t('recs.askMore')}</Button>
+            <Button variant="primary" onClick={() => setLeadOpen(true)}>{t('lead.contact')}</Button>
           </>
         }
       />
@@ -112,7 +114,7 @@ export function Recommendations() {
           <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 5fr) minmax(0, 6fr)', gap: 20 }} className="reco-primary">
             <VehicleImage vehicleId={primary.vehicle_id} name={label(primary)} />
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-              <span style={{ fontWeight: 800, color: 'var(--vf-blue-600)' }}>Đề xuất hàng đầu</span>
+              <span style={{ fontWeight: 800, color: 'var(--vf-blue-600)' }}>{t('recs.top')}</span>
               <h2 style={{ margin: 0 }}>{label(primary)}</h2>
               <strong style={{ fontSize: 22 }}>{formatVND(primary.price_vnd)}</strong>
               <span>{formatSeats(primary.seat_count)} · {formatRange(primary.range_km)}</span>
@@ -123,7 +125,7 @@ export function Recommendations() {
               )}
               {primary.trade_offs.length > 0 && (
                 <p style={{ color: 'var(--vf-muted)', margin: 0 }}>
-                  Đánh đổi: {primary.trade_offs.join('; ')}
+                  {t('recs.tradeoffs')} {primary.trade_offs.join('; ')}
                 </p>
               )}
               <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>{actionsFor(primary)}</div>
@@ -139,7 +141,7 @@ export function Recommendations() {
             <div style={{ display: 'flex', gap: 16, alignItems: 'center', flexWrap: 'wrap' }}>
               <div style={{ width: 160 }}><VehicleImage vehicleId={c.vehicle_id} name={label(c)} /></div>
               <div style={{ flex: 1, minWidth: 220 }}>
-                <strong>Lựa chọn {i + 2}: {label(c)}</strong>
+                <strong>{t('recs.pick', { n: i + 2, v: label(c) })}</strong>
                 <div>{formatVND(c.price_vnd)} · {formatSeats(c.seat_count)} · {formatRange(c.range_km)}</div>
                 {c.match_reasons.length > 0 && <div style={{ color: 'var(--vf-muted)', fontSize: 14 }}>{c.match_reasons.join('; ')}</div>}
               </div>

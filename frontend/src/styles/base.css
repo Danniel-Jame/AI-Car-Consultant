@@ -40,6 +40,10 @@ body {
   font-feature-settings: 'cv11', 'ss01', 'ss03';
   text-rendering: optimizeLegibility;
   overflow-x: hidden;
+  /* Owner-verified: 90% browser zoom reads best vs the dealer reference.
+     One global zoom (incl. body-portaled modals/drawers) instead of
+     chasing every px value. Supported in all modern browsers (FF 126+). */
+  zoom: 0.9;
 }
 
 img,
@@ -105,17 +109,17 @@ h6 {
 }
 
 h1 {
-  font-size: var(--vf-text-5xl);
+  font-size: var(--vf-text-4xl);
   letter-spacing: var(--vf-tracking-tightest);
   font-weight: var(--vf-weight-black);
 }
 
 h2 {
-  font-size: var(--vf-text-3xl);
+  font-size: var(--vf-text-2xl);
 }
 
 h3 {
-  font-size: var(--vf-text-xl);
+  font-size: var(--vf-text-lg);
 }
 
 ::selection {

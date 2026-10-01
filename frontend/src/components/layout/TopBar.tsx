@@ -4,21 +4,21 @@
  */
 import { useEffect, useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useScroll } from 'framer-motion';
-import { useAppStore } from '../../store/useAppStore';
 import { useAuthStore } from '../../store/authStore';
 import { IconButton } from '../ui/IconButton';
+import { LanguageSwitcher } from '../../i18n/LanguageSwitcher';
 import './TopBar.css';
 
-const NAV_ITEMS = [
-  { to: '/catalog', label: 'Khám phá xe' },
-  { to: '/compare', label: 'So sánh' },
-  { to: '/tco', label: 'Chi phí sở hữu' },
-  { to: '/recommendations', label: 'Gợi ý cho bạn' },
-];
-
 export const TopBar = () => {
-  const toggleAiDrawer = useAppStore((s) => s.toggleAiDrawer);
+  const { t } = useTranslation();
+  const NAV_ITEMS = [
+    { to: '/catalog', label: t('nav.catalog') },
+    { to: '/compare', label: t('nav.compare') },
+    { to: '/tco', label: t('nav.tco') },
+    { to: '/recommendations', label: t('nav.recs') },
+  ];
   const { user, logout } = useAuthStore();
   const [menuOpen, setMenuOpen] = useState(false);
   const [navOpen, setNavOpen] = useState(false);
@@ -42,7 +42,7 @@ export const TopBar = () => {
   return (
     <header className={`v-header${scrolled ? ' is-scrolled' : ''}`}>
       <div className="v-header__inner">
-        <Link to="/" className="v-header__brand" aria-label="V Showroom — trang chủ">
+        <Link to="/" className="v-header__brand" aria-label={t('nav.home')}>
           <span className="v-header__mark" aria-hidden="true">V</span>
           <span className="v-header__word" translate="no">
             V SHOWROOM
@@ -50,7 +50,7 @@ export const TopBar = () => {
           </span>
         </Link>
 
-        <nav className="v-header__nav" aria-label="Điều hướng chính">
+        <nav className="v-header__nav" aria-label={t('nav.mainNav')}>
           {NAV_ITEMS.map((item) => (
             <NavLink
               key={item.to}
@@ -63,25 +63,17 @@ export const TopBar = () => {
         </nav>
 
         <div className="v-header__actions">
-          <button type="button" className="v-btn v-btn--sm" onClick={() => toggleAiDrawer(true)}>
-            Tư vấn AI
+          <Link to="/test-drive" className="v-btn v-header__cta">
+            {t('home.bookTest')}
             <span className="v-btn__arrow" aria-hidden="true">→</span>
-          </button>
-          {user?.role === 'consultant' ? (
-            <Link to="/consultant" className="v-header__crm">
-              Consultant CRM
-            </Link>
-          ) : (
-            <Link to="/consultant/login" className="v-header__crm">
-              Dành cho tư vấn viên
-            </Link>
-          )}
+          </Link>
+          <LanguageSwitcher compact />
           {user ? (
             <div className="v-header__account">
               <IconButton
                 variant="solid"
                 size="md"
-                label={menuOpen ? 'Đóng menu tài khoản' : 'Mở menu tài khoản'}
+                label={menuOpen ? t('nav.closeAccount') : t('nav.openAccount')}
                 onClick={() => setMenuOpen((v) => !v)}
               >
                 <span style={{ fontWeight: 700, fontSize: 13 }}>
@@ -94,10 +86,10 @@ export const TopBar = () => {
                   {user.role === 'customer' && (
                     <>
                       <Link to="/profile" role="menuitem" onClick={() => setMenuOpen(false)}>
-                        Hồ sơ nhu cầu
+                        {t('nav.profile')}
                       </Link>
                       <Link to="/my-leads" role="menuitem" onClick={() => setMenuOpen(false)}>
-                        Yêu cầu của tôi
+                        {t('nav.myLeads')}
                       </Link>
                     </>
                   )}
@@ -109,20 +101,20 @@ export const TopBar = () => {
                       setMenuOpen(false);
                     }}
                   >
-                    Đăng xuất
+                    {t('common.logout')}
                   </button>
                 </div>
               )}
             </div>
           ) : (
             <Link to="/login" className="v-pillbtn">
-              Đăng nhập
+              {t('common.login')}
             </Link>
           )}
           <button
             type="button"
             className={`v-header__burger${navOpen ? ' is-open' : ''}`}
-            aria-label={navOpen ? 'Đóng menu' : 'Mở menu'}
+            aria-label={navOpen ? t('nav.closeMenu') : t('nav.openMenu')}
             aria-expanded={navOpen}
             onClick={() => setNavOpen((v) => !v)}
           >
@@ -134,7 +126,7 @@ export const TopBar = () => {
       </div>
 
       {navOpen && (
-        <nav className="v-header__mobile" aria-label="Điều hướng di động">
+        <nav className="v-header__mobile" aria-label={t('nav.mobileNav')}>
           {NAV_ITEMS.map((item) => (
             <NavLink
               key={item.to}
@@ -145,6 +137,7 @@ export const TopBar = () => {
               {item.label}
             </NavLink>
           ))}
+          <Link to="/test-drive" className="v-btn" onClick={() => setNavOpen(false)}>{t('home.bookTest')}<span className="v-btn__arrow" aria-hidden="true">→</span></Link>
         </nav>
       )}
     </header>

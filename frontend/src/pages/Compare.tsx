@@ -4,6 +4,7 @@
  */
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
 import { useAsync, useLocalStorage } from 'react-use';
 import { compareForSession, compareVariants } from '../api/compareApi';
@@ -16,20 +17,22 @@ import { PageHead } from '../components/layout/PageHead';
 import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
 import { Pill } from '../components/ui/Pill';
+import { WizardSteps } from '../components/ui/WizardSteps';
 import { EmptyState } from '../components/ui/EmptyState';
 import { Spinner } from '../components/ui/Spinner';
 import { VehicleImage } from '../components/vehicle/VehicleImage';
 import { fadeUp, staggerParent } from '../lib/motion';
 import type { VariantDetail } from '../types/api';
 
-function cellValue(v: number | string | string[] | null | undefined, unit?: string | null): string {
-  if (v === null || v === undefined) return 'Chưa công bố';
+function cellValue(v: number | string | string[] | null | undefined, unit?: string | null, fallback = 'Chưa công bố'): string {
+  if (v === null || v === undefined) return fallback;
   if (Array.isArray(v)) return v.length > 0 ? v.join(', ') : '—';
   if (typeof v === 'number') return `${v.toLocaleString('vi-VN')}${unit ? ` ${unit}` : ''}`;
-  return v === '' ? 'Chưa công bố' : unit ? `${v} ${unit}` : v;
+  return v === '' ? fallback : unit ? `${v} ${unit}` : v;
 }
 
 export const Compare = () => {
+  const { t } = useTranslation();
   const [searchParams, setSearchParams] = useSearchParams();
   const toggleAiDrawer = useAppStore((s) => s.toggleAiDrawer);
   const updateUiContext = useAppStore((s) => s.updateUiContext);
@@ -95,30 +98,46 @@ export const Compare = () => {
   }, [idsKey]);
 
   const [addId, setAddId] = useState('');
+  const [pickerQuery, setPickerQuery] = useState('');
   const allVariants = useMemo(() => {
     const items = catalog.value?.items ?? [];
-    return items.flatMap((v) => v.variants.map((x) => ({ ...x, vehicleName: v.name })));
+    return items.flatMap((v) => v.variants.map((x) => ({ ...x, vehicleName: v.name, vehicleId: v.id })));
   }, [catalog.value]);
+  const pickerOptions = useMemo(() => {
+    const q = pickerQuery.trim().toLowerCase();
+    return allVariants.filter((x) => {
+      if (ids.includes(x.id)) return false;
+      if (!q) return true;
+      return `${x.vehicleName} ${x.name} ${x.id}`.toLowerCase().includes(q);
+    });
+  }, [allVariants, ids, pickerQuery]);
 
   function setIds(next: string[]) {
     setSearchParams(next.length > 0 ? { ids: next.slice(0, 3).join(',') } : {});
   }
+
+  const notAnnounced = t('common.notAnnounced');
+  const steps = [t('compare.stepPick'), t('compare.stepReview'), t('compare.stepDecide')];
+  const tcoHref = `/tco?variants=${ids.join(',')}`;
 
   if (ids.length < 2) {
     const suggestions = persistedIds && persistedIds.length >= 2 ? persistedIds : ['vf8_eco', 'vf6_plus'];
     return (
       <EmptyState
         icon="⚖️"
-        title="So sánh xe VinFast"
-        description="Chọn 2–3 phiên bản để so sánh side-by-side từ dữ liệu catalog chính thức"
+        title={t('compare.emptyTitle')}
+        description={t('compare.emptyHint')}
         action={
-          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'center' }}>
-            <Button variant="primary" onClick={() => setIds(suggestions.slice(0, 3))}>
-              So sánh gợi ý ({suggestions.slice(0, 3).join(' · ')})
-            </Button>
-            <Link to="/catalog">
-              <Button variant="secondary">Khám phá danh mục xe</Button>
-            </Link>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'center', flexDirection: 'column', alignItems: 'center' }}>
+            <WizardSteps active={1} labels={steps} />
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'center' }}>
+              <Button variant="primary" onClick={() => setIds(suggestions.slice(0, 3))}>
+                {t('compare.emptySuggest')} ({suggestions.slice(0, 3).join(' · ')})
+              </Button>
+              <Link to="/catalog">
+                <Button variant="secondary">{t('compare.emptyCatalog')}</Button>
+              </Link>
+            </div>
           </div>
         }
       />
@@ -128,7 +147,7 @@ export const Compare = () => {
   if (result.loading || catalog.loading) {
     return (
       <div className="compare-loading">
-        <Spinner size={40} label="Đang tải so sánh…" />
+        <Spinner size={40} label={t('compare.loading')} />
       </div>
     );
   }
@@ -137,15 +156,15 @@ export const Compare = () => {
     return (
       <EmptyState
         icon="⚠️"
-        title="Không thể so sánh"
+        title={t('compare.failTitle')}
         description={result.error ? apiErrorMessage(result.error) : undefined}
         action={
           <div style={{ display: 'flex', gap: 8 }}>
             <Button variant="secondary" onClick={() => setIds([])}>
-              Chọn lại
+              {t('compare.reselect')}
             </Button>
             <Link to="/catalog">
-              <Button variant="primary">Danh mục xe</Button>
+              <Button variant="primary">{t('compare.catalogBtn')}</Button>
             </Link>
           </div>
         }
@@ -158,20 +177,22 @@ export const Compare = () => {
   return (
     <div className="compare">
       <nav className="compare__crumbs" aria-label="Breadcrumb">
-        <Link to="/">Trang chủ</Link>
+        <Link to="/">{t('compare.crumbHome')}</Link>
         <span>/</span>
-        <Link to="/catalog">Danh mục xe</Link>
+        <Link to="/catalog">{t('compare.crumbCatalog')}</Link>
         <span>/</span>
-        <span className="compare__crumbs-current">So sánh</span>
+        <span className="compare__crumbs-current">{t('compare.crumbCurrent')}</span>
       </nav>
 
+      <WizardSteps active={2} labels={steps} />
+
       <PageHead
-        eyebrow={`So sánh ${cmp.variants.length} phiên bản`}
-        title="So sánh chi tiết"
-        subtitle={user ? undefined : 'Đăng nhập để so sánh theo hồ sơ nhu cầu của bạn'}
+        eyebrow={t('compare.count', { n: cmp.variants.length })}
+        title={t('compare.title')}
+        subtitle={user ? undefined : t('compare.loginHint')}
         actions={
           <Button variant="ai" onClick={() => toggleAiDrawer(true)} leadingIcon={<span>✦</span>}>
-            Hỏi AI về sự khác biệt
+            {t('compare.askAi')}
           </Button>
         }
       />
@@ -187,7 +208,7 @@ export const Compare = () => {
                   <VehicleImage vehicleId={d?.vehicle_id ?? v.id} name={v.name} />
                   <button
                     className="compare__card-remove"
-                    aria-label={`Bỏ ${v.name} khỏi so sánh`}
+                    aria-label={t('compare.remove', { v: v.name })}
                     onClick={() => setIds(ids.filter((x) => x !== v.id))}
                   >
                     ×
@@ -195,9 +216,23 @@ export const Compare = () => {
                 </div>
                 <div className="compare__card-body">
                   <h3>{v.name}</h3>
+                  {d && (
+                    <p style={{ margin: 0, fontSize: 13, color: 'var(--vf-muted)' }}>
+                      {d.vehicle_id} · {d.seat_count != null ? `${d.seat_count} chỗ` : notAnnounced}
+                    </p>
+                  )}
                   <div className="compare__price">
-                    <span className="compare__price-label">Giá</span>
-                    <span className="compare__price-value">{v.price_vnd.toLocaleString('vi-VN')} ₫</span>
+                    <span className="compare__price-label">{t('compare.price')}</span>
+                    <span className="compare__price-value">
+                      {typeof v.price_vnd === 'number' ? `${v.price_vnd.toLocaleString('vi-VN')} ₫` : notAnnounced}
+                    </span>
+                  </div>
+                  <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 4 }}>
+                    {d?.vehicle_id && (
+                      <Link to={`/vehicles/${d.vehicle_id}`}>
+                        <Button variant="secondary">{t('compare.catalogBtn')}</Button>
+                      </Link>
+                    )}
                   </div>
                 </div>
               </Card>
@@ -207,20 +242,30 @@ export const Compare = () => {
         {ids.length < 3 && (
           <Card variant="outlined" padding="lg" className="compare__add-card">
             <label className="compare__variant">
-              <span>Thêm phiên bản:</span>
-              <select value={addId} onChange={(e) => setAddId(e.target.value)} aria-label="Thêm phiên bản">
-                <option value="">— Chọn —</option>
-                {allVariants
-                  .filter((x) => !ids.includes(x.id))
-                  .map((x) => (
-                    <option key={x.id} value={x.id}>
-                      {x.vehicleName} {x.name}
-                    </option>
-                  ))}
+              <span>{t('compare.addVariant')}</span>
+              <input
+                type="search"
+                value={pickerQuery}
+                onChange={(e) => setPickerQuery(e.target.value)}
+                placeholder={t('catalog.searchPh')}
+                aria-label={t('catalog.searchPh')}
+              />
+              <select
+                value={addId}
+                onChange={(e) => setAddId(e.target.value)}
+                aria-label={t('compare.addVariant')}
+                size={Math.min(6, Math.max(3, pickerOptions.length))}
+              >
+                <option value="">{t('compare.addSelect')} ({pickerOptions.length})</option>
+                {pickerOptions.map((x) => (
+                  <option key={x.id} value={x.id}>
+                    {x.vehicleName} {x.name}
+                  </option>
+                ))}
               </select>
             </label>
-            <Button variant="secondary" disabled={!addId} onClick={() => addId && setIds([...ids, addId])}>
-              Thêm vào so sánh
+            <Button variant="secondary" disabled={!addId} onClick={() => { if (addId) { setIds([...ids, addId]); setAddId(''); setPickerQuery(''); } }}>
+              {t('compare.addBtn')}
             </Button>
           </Card>
         )}
@@ -238,8 +283,8 @@ export const Compare = () => {
                 </th>
                 {cmp.variants.map((v) => (
                   <td key={v.id} className={c.differs ? 'is-better' : ''}>
-                    {cellValue(c.values[v.id], null)}
-                    {c.differs && <Pill variant="green" size="sm">Khác biệt</Pill>}
+                    {cellValue(c.values[v.id], null, notAnnounced)}
+                    {c.differs && <Pill variant="green" size="sm">{t('compare.different')}</Pill>}
                   </td>
                 ))}
               </tr>
@@ -253,24 +298,34 @@ export const Compare = () => {
         <Card variant="gradient" padding="lg" className="compare__insight">
           <div className="compare__insight-icon">✦</div>
           <div className="compare__insight-body">
-            <h4>Nhận xét theo nhu cầu của bạn</h4>
+            <h4>{t('compare.insights')}</h4>
             {cmp.insights.map((insight, i) => (
               <p key={i}>{insight}</p>
             ))}
           </div>
-          <Button variant="primary" onClick={() => toggleAiDrawer(true)}>
-            Tư vấn ngay
-          </Button>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+            <Link to={tcoHref}>
+              <Button variant="primary">{t('nav.tco')}</Button>
+            </Link>
+            <Button variant="secondary" onClick={() => toggleAiDrawer(true)}>
+              {t('compare.consultNow')}
+            </Button>
+          </div>
         </Card>
       )}
 
       <div className="compare__nav">
         <Link to="/catalog">
-          <Button variant="secondary">← Quay lại danh mục</Button>
+          <Button variant="secondary">{t('common.back')}</Button>
         </Link>
-        <Link to="/profile">
-          <Button variant="ai">Xác nhận nhu cầu của bạn</Button>
-        </Link>
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          <Link to={tcoHref}>
+            <Button variant="primary">{t('nav.tco')}</Button>
+          </Link>
+          <Link to="/profile">
+            <Button variant="ai">{t('compare.confirmNeeds')}</Button>
+          </Link>
+        </div>
       </div>
 
       <style>{`
@@ -290,6 +345,7 @@ export const Compare = () => {
         .compare__add-card { display: flex; flex-direction: column; gap: 12px; justify-content: center; }
         .compare__variant { display: flex; flex-direction: column; gap: 6px; font-weight: 600; }
         .compare__variant select { padding: 10px 12px; border: 1px solid var(--vf-line); border-radius: 8px; background: var(--vf-surface); }
+        .compare__variant input[type="search"] { padding: 10px 12px; border: 1px solid var(--vf-line); border-radius: 8px; background: var(--vf-surface); }
         .compare__spec-card { overflow-x: auto; }
         .compare__spec-table { width: 100%; border-collapse: collapse; min-width: 600px; }
         .compare__spec-table tr { border-bottom: 1px solid var(--vf-line-soft); }

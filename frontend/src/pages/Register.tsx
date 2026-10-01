@@ -1,6 +1,7 @@
 /** Customer registration. */
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
 import { useAuthStore } from '../store/authStore';
 import { apiErrorMessage } from '../lib/api';
@@ -11,6 +12,7 @@ import { PageHead } from '../components/layout/PageHead';
 import { fadeUp } from '../lib/motion';
 
 export function Register() {
+  const { t } = useTranslation();
   const registerAsCustomer = useAuthStore((s) => s.registerAsCustomer);
   const status = useAuthStore((s) => s.status);
   const navigate = useNavigate();
@@ -33,18 +35,18 @@ export function Register() {
 
   return (
     <motion.div variants={fadeUp} initial="hidden" animate="show" style={{ maxWidth: 440, margin: '48px auto' }}>
-      <PageHead eyebrow="Tài khoản" title="Đăng ký" subtitle="Tạo tài khoản khách hàng VinFast" />
+      <PageHead eyebrow={t('auth.account')} title={t('auth.registerTitle')} subtitle={t('auth.registerSub')} />
       <Card padding="lg">
         <form onSubmit={onSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
           <Input
-            label="Tên đăng nhập"
+            label={t('auth.username')}
             value={username}
             onChange={(e) => setUsername(e.target.value)}
             autoComplete="username"
             required
           />
           <Input
-            label="Mật khẩu"
+            label={t('auth.password')}
             type="password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
@@ -57,11 +59,11 @@ export function Register() {
             </p>
           )}
           <Button type="submit" variant="primary" disabled={busy}>
-            {busy ? 'Đang đăng ký…' : 'Đăng ký'}
+            {busy ? t('auth.registering') : t('auth.registerTitle')}
           </Button>
         </form>
         <p style={{ marginTop: 16, textAlign: 'center' }}>
-          Đã có tài khoản? <Link to="/login">Đăng nhập</Link>
+          {t('auth.hasAccount')} <Link to="/login">{t('common.login')}</Link>
         </p>
       </Card>
     </motion.div>

@@ -4,6 +4,7 @@
  * No card shell; the page surface is the background.
  */
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
 import { VehicleImage } from '../vehicle/VehicleImage';
 import { formatPriceVnd } from '../../lib/format';
@@ -32,9 +33,10 @@ export function InventoryItem({
   selected,
   onToggleCompare,
 }: Props) {
+  const { t } = useTranslation();
   const meta = [
-    `${variantCount} phiên bản`,
-    seats !== null ? `${seats} chỗ` : null,
+    t('catalog.variants', { n: variantCount }),
+    seats !== null ? t('catalog.seatsValue', { v: seats }) : null,
     rangeKm !== null ? `${Math.round(rangeKm)} km` : null,
   ]
     .filter(Boolean)
@@ -49,7 +51,7 @@ export function InventoryItem({
       transition={{ duration: 0.45, ease: [0.2, 0, 0, 1] }}
     >
       <div className="inv-item__media">
-        <Link to={`/vehicles/${vehicleId}`} aria-label={`Xem chi tiết ${name}`} tabIndex={compareMode ? -1 : 0}>
+        <Link to={`/vehicles/${vehicleId}`} aria-label={`${name}`} tabIndex={compareMode ? -1 : 0}>
           <VehicleImage vehicleId={vehicleId} name={name} className="inv-item__photo" />
         </Link>
         {compareMode ? (
@@ -57,7 +59,7 @@ export function InventoryItem({
             type="button"
             className={`inv-item__check${selected ? ' is-checked' : ''}`}
             aria-pressed={!!selected}
-            aria-label={`${selected ? 'Bỏ chọn' : 'Chọn'} ${name} để so sánh`}
+            aria-label={`${selected ? t('catalog.cancelCompare') : t('catalog.compare')}: ${name}`}
             onClick={onToggleCompare}
           >
             {selected && (
@@ -67,7 +69,7 @@ export function InventoryItem({
             )}
           </button>
         ) : (
-          <Link to={`/vehicles/${vehicleId}`} className="inv-item__arrow" aria-label={`Xem chi tiết ${name}`}>
+          <Link to={`/vehicles/${vehicleId}`} className="inv-item__arrow" aria-label={name}>
             <span aria-hidden="true">→</span>
           </Link>
         )}
@@ -75,7 +77,7 @@ export function InventoryItem({
       <div className="inv-item__rows">
         <div className="inv-item__row1">
           <h3 className="inv-item__name">{name}</h3>
-          <span className="inv-item__price tnum">{minPrice !== null ? `Từ ${formatPriceVnd(minPrice)}` : 'Chưa công bố'}</span>
+          <span className="inv-item__price tnum">{minPrice !== null ? `${t('common.priceFrom')} ${formatPriceVnd(minPrice)}` : t('common.notAnnounced')}</span>
         </div>
         <p className="inv-item__meta">{meta}</p>
       </div>

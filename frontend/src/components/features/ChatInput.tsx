@@ -5,6 +5,7 @@
  */
 
 import { useState, type KeyboardEvent } from 'react';
+import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
 import { IconButton } from '../ui/IconButton';
 import { cn } from '../../lib/cn';
@@ -15,18 +16,22 @@ export interface ChatInputProps {
   onChange: (v: string) => void;
   onSend: () => void;
   placeholder?: string;
+  disabled?: boolean;
 }
 
 export const ChatInput = ({
   value,
   onChange,
   onSend,
-  placeholder = 'Hỏi về xe VinFast…',
+  placeholder,
+  disabled = false,
 }: ChatInputProps) => {
+  const { t } = useTranslation();
+  const ph = placeholder ?? t('chat.inputPh');
   const [focused, setFocused] = useState(false);
 
   const handleKey = (e: KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'Enter' && !e.shiftKey) {
+    if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing && !disabled) {
       e.preventDefault();
       onSend();
     }
@@ -36,8 +41,11 @@ export const ChatInput = ({
     <div className={cn('vf-chat-input', focused && 'is-focused')}>
       <input
         type="text"
+        aria-label={ph}
+        maxLength={5000}
+        disabled={disabled}
         value={value}
-        placeholder={placeholder}
+        placeholder={ph}
         onChange={(e) => onChange(e.target.value)}
         onKeyDown={handleKey}
         onFocus={() => setFocused(true)}
@@ -47,9 +55,9 @@ export const ChatInput = ({
         <IconButton
           variant="solid"
           size="md"
-          label="Gửi"
+          label={t('chat.send')}
           onClick={onSend}
-          disabled={!value.trim()}
+          disabled={disabled || !value.trim()}
         >
           <svg viewBox="0 0 20 20" fill="none">
             <path

@@ -1,34 +1,73 @@
 /**
- * Customer's own handoff confirmation.
- *
- * Backend note: there is currently no customer lead-list endpoint (only
- * consultant GET /consultant/leads), so no persisted history is shown here.
- * This page renders the confirmation returned by the handoff call that just
- * happened (passed via navigation state). No frontend-only history is
- * invented — see the documented gap below.
+ * Customer's own persisted requests (GET /leads/mine — customer JWT).
+ * Shows request date, vehicle, handoff/lead/test-drive status, next action.
+ * Customers only ever see their own data (backend filters by customer_id).
  */
-import { Link, useLocation } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
+import { myLeads } from '../api/leadApi';
+import { ApiError } from '../lib/api';
+import { useAuthStore } from '../store/authStore';
 import { PageHead } from '../components/layout/PageHead';
 import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
 import { EmptyState } from '../components/ui/EmptyState';
+import { Spinner } from '../components/ui/Spinner';
 import { fadeUp } from '../lib/motion';
-import type { LeadResponse } from '../types/api';
+import type { CustomerLeadItem } from '../types/api';
 
 export function MyLeads() {
-  const location = useLocation();
-  const lead = (location.state as { lead?: LeadResponse } | null)?.lead ?? null;
+  const { t, i18n } = useTranslation();
+  const locale = i18n.language?.startsWith('en') ? 'en-US' : 'vi-VN';
+  const status = useAuthStore((s) => s.status);
+  const [items, setItems] = useState<CustomerLeadItem[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
-  if (!lead) {
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const rows = await myLeads();
+        if (!cancelled) setItems(rows);
+      } catch (err) {
+        if (!cancelled) {
+          setError(err instanceof ApiError ? err.detail : t('lead.loadFail'));
+        }
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [t, status]);
+
+  if (items === null && !error) return <Spinner label={t('lead.loading')} />;
+
+  if (error) {
     return (
       <EmptyState
         icon="📞"
-        title="Chưa có yêu cầu tư vấn"
-        description="Khi bạn gửi yêu cầu liên hệ tư vấn viên, xác nhận sẽ hiển thị tại đây. Lịch sử đầy đủ các yêu cầu cần backend hỗ trợ danh sách lead cho khách hàng (hiện chưa có endpoint này)."
+        title={t('lead.myEmpty')}
+        description={error}
         action={
           <Link to="/recommendations">
-            <Button variant="primary">Xem gợi ý xe</Button>
+            <Button variant="primary">{t('misc.recoForYou')}</Button>
+          </Link>
+        }
+      />
+    );
+  }
+
+  if (!items || items.length === 0) {
+    return (
+      <EmptyState
+        icon="📞"
+        title={t('lead.myEmpty')}
+        description={t('lead.myEmptyHint')}
+        action={
+          <Link to="/recommendations">
+            <Button variant="primary">{t('misc.recoForYou')}</Button>
           </Link>
         }
       />
@@ -36,22 +75,31 @@ export function MyLeads() {
   }
 
   return (
-    <motion.div variants={fadeUp} initial="hidden" animate="show" style={{ display: 'flex', flexDirection: 'column', gap: 20, maxWidth: 640 }}>
-      <PageHead eyebrow="Yêu cầu của tôi" title="Đã gửi yêu cầu" subtitle="Tư vấn viên sẽ liên hệ trong 24 giờ" />
-      <Card variant="elevated" padding="lg">
-        <dl style={{ display: 'grid', gridTemplateColumns: 'auto 1fr', gap: '8px 16px', margin: 0 }}>
-          <dt>Mã yêu cầu</dt><dd><strong>{lead.lead_id}</strong></dd>
-          <dt>Trạng thái</dt><dd><strong>{lead.status}</strong></dd>
-          <dt>Xe quan tâm</dt><dd>{lead.interested_vehicle_ids.join(', ')}</dd>
-          <dt>Ngày tạo</dt><dd>{new Date(lead.created_at).toLocaleString('vi-VN')}</dd>
-        </dl>
-      </Card>
-      <p style={{ color: 'var(--vf-muted)', fontSize: 14 }}>
-        Lưu ý: backend hiện chưa có endpoint danh sách lead cho khách hàng, nên trang này chỉ hiển thị
-        xác nhận của yêu cầu vừa tạo.
-      </p>
+    <motion.div variants={fadeUp} initial="hidden" animate="show" style={{ display: 'flex', flexDirection: 'column', gap: 20, maxWidth: 720 }}>
+      <PageHead eyebrow={t('lead.myEyebrow')} title={t('lead.myTitle')} subtitle={t('lead.mySub')} />
+      {items.map((lead) => (
+        <Card key={lead.lead_id} variant="elevated" padding="lg">
+          <dl style={{ display: 'grid', gridTemplateColumns: 'auto 1fr', gap: '8px 16px', margin: 0 }}>
+            <dt>{t('lead.reqCode')}</dt><dd><strong>{lead.lead_id}</strong></dd>
+            <dt>{t('lead.date')}</dt><dd>{new Date(lead.created_at).toLocaleString(locale)}</dd>
+            <dt>{t('lead.car')}</dt>
+            <dd>
+              {lead.vehicle_names.join(', ') || lead.vehicle_ids.join(', ')}
+              {lead.vehicle_names.length > 0 && (
+                <small style={{ color: '#64748b' }}> ({lead.vehicle_ids.join(', ')})</small>
+              )}
+            </dd>
+            <dt>{t('lead.handoff', { defaultValue: 'Tư vấn viên' })}</dt><dd>{lead.handoff_status}</dd>
+            <dt>{t('lead.status')}</dt><dd><strong>{lead.lead_status}</strong></dd>
+            {lead.test_drive_status && (
+              <><dt>{t('lead.driveStatus', { defaultValue: 'Lái thử' })}</dt><dd>{lead.test_drive_status}</dd></>
+            )}
+            <dt>{t('lead.next', { defaultValue: 'Bước tiếp theo' })}</dt><dd>{lead.next_action}</dd>
+          </dl>
+        </Card>
+      ))}
       <div>
-        <Link to="/catalog"><Button variant="secondary">← Tiếp tục xem xe</Button></Link>
+        <Link to="/catalog"><Button variant="secondary">{t('common.back')}</Button></Link>
       </div>
     </motion.div>
   );

@@ -2,34 +2,51 @@
  * Floating Messenger-like AI chat: bottom-right bot button → compact box.
  * Same backend conversation as before (session persisted, profile synced).
  */
-import { useEffect, useRef } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useEffect, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useAuthStore } from '../../store/authStore';
 import { useAppStore } from '../../store/useAppStore';
-import { Button } from '../ui/Button';
 import { ChatMessage } from '../features/ChatMessage';
 import { ChatInput } from '../features/ChatInput';
 import { RecommendationCard } from '../features/RecommendationCard';
+import { LeadHandoffModal } from '../lead/LeadHandoffModal';
+import { TestDriveModal } from '../lead/TestDriveModal';
 import { formatPriceVnd } from '../../lib/format';
 import { useCopilot } from './useCopilot';
 import './FloatingChat.css';
 
-const QUICK_ACTIONS = [
-  { id: 'fit', label: 'Xe nào phù hợp với tôi?', send: 'Xe nào phù hợp với nhu cầu của tôi?' },
-  { id: 'cmp', label: 'So sánh VF 6 và VF 7', send: 'So sánh VF 6 và VF 7' },
-  { id: 'tco', label: 'Tính chi phí sở hữu', to: '/tco' },
-  { id: 'drive', label: 'Đặt lịch lái thử', send: 'Tôi muốn đặt lịch lái thử' },
+interface QuickAction {
+  id: string;
+  labelKey: string;
+  sendKey?: string;
+  to?: string;
+}
+
+const QUICK_ACTION_DEFS: QuickAction[] = [
+  { id: 'fit', labelKey: 'chat.fit', sendKey: 'chat.fitSend' },
+  { id: 'cmp', labelKey: 'chat.cmp', sendKey: 'chat.cmpSend' },
+  { id: 'tco', labelKey: 'chat.tco', to: '/tco' },
+  { id: 'drive', labelKey: 'chat.book', sendKey: 'chat.bookSend' },
 ];
 
 export function FloatingChat() {
+  const { t } = useTranslation();
+  const QUICK_ACTIONS = QUICK_ACTION_DEFS.map((a) => ({
+    ...a,
+    label: t(a.labelKey),
+    send: a.sendKey ? t(a.sendKey) : undefined,
+  }));
   const copilot = useCopilot();
-  const token = useAuthStore((s) => s.token);
+  const authStatus = useAuthStore((s) => s.status);
   const navigate = useNavigate();
   const bodyRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const [handoffOpen, setHandoffOpen] = useState<null | 'lead' | 'drive'>(null);
 
   const { isOpen, close, messages, isTyping, unread } = copilot;
+  const authExpiredState = useAuthStore((s) => s.status) === 'expired';
 
   useEffect(() => {
     bodyRef.current?.scrollTo({ top: bodyRef.current.scrollHeight, behavior: 'smooth' });
@@ -60,8 +77,8 @@ export function FloatingChat() {
           type="button"
           className="fchat-fab"
           onClick={copilot.open}
-          aria-label="Mở trợ lý V Showroom"
-          title="Trợ lý V Showroom"
+          aria-label={t('chat.open')}
+          title={t('chat.title')}
           initial={{ opacity: 0, scale: 0.8 }}
           animate={{ opacity: 1, scale: 1 }}
           whileHover={{ scale: 1.06 }}
@@ -69,7 +86,7 @@ export function FloatingChat() {
         >
           <span aria-hidden="true" className="fchat-fab__mark">V</span>
           {unread > 0 && (
-            <span className="fchat-fab__badge" aria-label={`${unread} tin nhắn mới`}>
+            <span className="fchat-fab__badge" aria-label={t('chat.newMessages', { n: unread })}>
               {unread > 9 ? '9+' : unread}
             </span>
           )}
@@ -83,7 +100,7 @@ export function FloatingChat() {
             className="fchat"
             role="dialog"
             aria-modal="false"
-            aria-label="Trợ lý tư vấn VinFast"
+            aria-label={t('chat.dialogLabel')}
             initial={{ opacity: 0, y: 24, scale: 0.97 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 24, scale: 0.97 }}
@@ -92,42 +109,39 @@ export function FloatingChat() {
             <header className="fchat__head">
               <span className="fchat__avatar" aria-hidden="true">V</span>
               <div className="fchat__title">
-                <strong>Trợ lý V Showroom</strong>
+                <strong>{t('chat.title')}</strong>
                 <small>
                   <span className="fchat__dot" aria-hidden="true" />
-                  AI tư vấn xe VinFast
+                  {t('chat.online')}
                 </small>
               </div>
               <div className="fchat__controls">
-                <button type="button" aria-label="Thu gọn" onClick={copilot.close}>–</button>
-                <button type="button" aria-label="Đóng chat" onClick={copilot.close}>×</button>
+                <button type="button" aria-label={t('chat.minimize')} onClick={copilot.close}>–</button>
+                <button type="button" aria-label={t('chat.closeChat')} onClick={copilot.close}>×</button>
               </div>
             </header>
 
-            {!token ? (
-              <div className="fchat__gate">
-                <strong>Đăng nhập để trò chuyện</strong>
-                <p>Phiên tư vấn được lưu theo tài khoản của bạn.</p>
-                <div style={{ display: 'flex', gap: 8 }}>
-                  <Link to="/login" onClick={copilot.close}>
-                    <Button variant="primary" size="sm">Đăng nhập</Button>
-                  </Link>
-                  <Link to="/register" onClick={copilot.close}>
-                    <Button variant="secondary" size="sm">Đăng ký</Button>
-                  </Link>
-                </div>
-              </div>
-            ) : (
               <>
                 <div className="fchat__body" ref={bodyRef}>
+                  {copilot.guestNotice && (
+                    <p className="fchat__guest-notice" style={{ color: '#64748b', fontSize: 13, margin: '0 0 8px' }}>
+                      {copilot.guestNotice}
+                    </p>
+                  )}
+                  {copilot.guestRemaining !== null && !copilot.guestGated && copilot.guestRemaining < 5 && (
+                    <p style={{ color: '#64748b', fontSize: 13, margin: '0 0 8px' }} aria-live="polite">
+                      {t('chat.remaining', { n: copilot.guestRemaining, defaultValue: '{{n}} lượt còn lại' })}
+                    </p>
+                  )}
                   {messages.length === 0 && (
                     <div className="fchat__welcome">
-                      <p>Xin chào! Tôi giúp bạn chọn xe theo nhu cầu thực tế.</p>
-                      <div className="fchat__quick" role="group" aria-label="Câu hỏi gợi ý">
+                      <p>{t('chat.welcome')}</p>
+                      <div className="fchat__quick" role="group" aria-label={t('chat.suggestions')}>
                         {QUICK_ACTIONS.map((a) => (
                           <button
                             key={a.id}
                             type="button"
+                            disabled={isTyping || authStatus === 'loading'}
                             className="fchat__chip"
                             onClick={() => {
                               if (a.to) {
@@ -157,7 +171,7 @@ export function FloatingChat() {
                   {copilot.recommendations.length > 0 && !isTyping && (
                     <div className="fchat__recs">
                       <p className="fchat__recs-head">
-                        Gợi ý cho bạn · {copilot.recommendations.length} xe
+                        {t('chat.recsForYou', { n: copilot.recommendations.length })}
                       </p>
                       {copilot.recommendations.slice(0, 3).map((rec, idx) => (
                         <RecommendationCard
@@ -181,11 +195,68 @@ export function FloatingChat() {
                       ))}
                     </div>
                   )}
+                  {copilot.handoffActions.length > 0 && (
+                    <div style={{ display: 'flex', gap: 8, marginTop: 8, flexWrap: 'wrap' }}>
+                      {copilot.handoffActions.some((a) => a.type === 'handoff_lead') && (
+                        <button type="button" onClick={() => setHandoffOpen('lead')}>
+                          {t('chat.askConsultant', { defaultValue: 'Nhờ tư vấn viên' })}
+                        </button>
+                      )}
+                      {copilot.handoffActions.some((a) => a.type === 'handoff_test_drive') && (
+                        <button type="button" onClick={() => setHandoffOpen('drive')}>
+                          {t('chat.bookDrive', { defaultValue: 'Đặt lịch lái thử' })}
+                        </button>
+                      )}
+                    </div>
+                  )}
                   {copilot.chatError && (
-                    <p role="alert" className="fchat__error">
-                      {copilot.chatError}{' '}
-                      <button type="button" onClick={() => copilot.setChatError(null)}>Đóng</button>
-                    </p>
+                    <div role="alert" className="fchat__error">
+                      <p style={{ margin: 0 }}>{copilot.chatError}</p>
+                      <div style={{ display: 'flex', gap: 8, marginTop: 8, flexWrap: 'wrap' }}>
+                        {copilot.sessionExpired && (
+                          <button type="button" onClick={copilot.reset}>
+                            {t('chat.newChat')}
+                          </button>
+                        )}
+                        {(copilot.authExpired || authExpiredState) && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              copilot.close();
+                              navigate('/login');
+                            }}
+                          >
+                            {t('chat.relogin', { defaultValue: 'Đăng nhập lại' })}
+                          </button>
+                        )}
+                        {copilot.guestGated && (
+                          <>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                copilot.close();
+                                navigate('/login');
+                              }}
+                            >
+                              {t('common.login')}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                copilot.close();
+                                navigate('/register');
+                              }}
+                            >
+                              {t('common.register')}
+                            </button>
+                            <button type="button" onClick={() => copilot.setChatError(null)}>
+                              {t('chat.keepBrowsing', { defaultValue: 'Vẫn xem xe' })}
+                            </button>
+                          </>
+                        )}
+                        <button type="button" onClick={() => copilot.setChatError(null)}>{t('common.close')}</button>
+                      </div>
+                    </div>
                   )}
                 </div>
                 <footer className="fchat__compose">
@@ -193,13 +264,31 @@ export function FloatingChat() {
                     value={copilot.inputText}
                     onChange={copilot.setInputText}
                     onSend={() => void copilot.send()}
+                    disabled={isTyping || authStatus === 'loading' || copilot.guestGated}
                   />
                   <button type="button" className="fchat__reset" onClick={copilot.reset}>
-                    Cuộc trò chuyện mới
+                    {t('chat.newChat')}
                   </button>
                 </footer>
+                {handoffOpen && (
+                  <>
+                    {handoffOpen === 'lead' ? (
+                      <LeadHandoffModal
+                        open
+                        onClose={() => { setHandoffOpen(null); copilot.clearHandoffActions(); }}
+                        vehicleId={copilot.recommendations[0]?.vehicle_id ?? useAppStore.getState().uiContext.vehicleId ?? undefined}
+                      />
+                    ) : (
+                      <TestDriveModal
+                        open
+                        onClose={() => { setHandoffOpen(null); copilot.clearHandoffActions(); }}
+                        vehicleId={copilot.recommendations[0]?.vehicle_id ?? useAppStore.getState().uiContext.vehicleId ?? ''}
+                        defaultVariantId={copilot.recommendations[0]?.variant_id ?? useAppStore.getState().uiContext.variantId ?? undefined}
+                      />
+                    )}
+                  </>
+                )}
               </>
-            )}
           </motion.section>
         )}
       </AnimatePresence>

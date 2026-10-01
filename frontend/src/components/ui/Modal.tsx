@@ -7,6 +7,7 @@
  */
 
 import { useCallback, useEffect, useRef, type MouseEvent as ReactMouseEvent, type ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { cn } from '../../lib/cn';
@@ -41,6 +42,7 @@ export const Modal = ({
   children,
   className,
 }: ModalProps) => {
+  const { t } = useTranslation();
   const handleEsc = useCallback(
     (e: KeyboardEvent) => {
       if (e.key === 'Escape' && closeOnEsc) onClose();
@@ -128,7 +130,7 @@ export const Modal = ({
                   {subtitle && <p className="vf-modal__subtitle">{subtitle}</p>}
                 </div>
                 {showCloseButton && (
-                  <IconButton variant="ghost" size="md" label="Đóng" onClick={onClose}>
+                  <IconButton variant="ghost" size="md" label={t('common.close')} onClick={onClose}>
                     <svg viewBox="0 0 16 16" fill="none">
                       <path
                         d="M12 4L4 12M4 4L12 12"

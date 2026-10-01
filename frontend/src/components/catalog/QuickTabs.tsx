@@ -2,48 +2,32 @@
  * Large segmented quick-filter tabs spanning the inventory width.
  * Each tab is an EXACT backend filter state — no invented semantics.
  */
+import { useTranslation } from 'react-i18next';
 import type { CatalogFilters } from '../../api/catalogApi';
+import { bodyTypeVi } from '../../lib/catalogLabels';
 import './QuickTabs.css';
 
 interface Props {
   filters: CatalogFilters;
+  bodyTypes: string[];
   onChange: (next: CatalogFilters) => void;
 }
 
-interface Tab {
-  id: string;
-  label: string;
-  state: CatalogFilters;
-}
-
-const TABS: Tab[] = [
-  { id: 'all', label: 'Tất cả', state: {} },
-  { id: 'seats5', label: '5 chỗ', state: { min_seats: 5 } },
-  { id: 'seats7', label: '7 chỗ', state: { min_seats: 7 } },
-  { id: 'budget', label: '≤ 500 triệu', state: { max_price: 500_000_000 } },
-  { id: 'range', label: 'Tầm xa', state: { min_range_km: 500 } },
-];
-
-function sameState(a: CatalogFilters, b: CatalogFilters): boolean {
-  const keys: Array<keyof CatalogFilters> = ['max_price', 'min_seats', 'min_range_km', 'feature', 'sort'];
-  return keys.every((k) => (a[k] ?? undefined) === (b[k] ?? undefined));
-}
-
-export function QuickTabs({ filters, onChange }: Props) {
+export function QuickTabs({ filters, bodyTypes, onChange }: Props) {
+  const { t } = useTranslation();
   return (
-    <div className="qtabs" role="tablist" aria-label="Lọc nhanh">
-      {TABS.map((t) => {
-        const active = sameState(filters, t.state);
+    <div className="qtabs" role="group" aria-label={t('catalog.bodyType')}>
+      {['', ...bodyTypes].map((type) => {
+        const active = (filters.body_type ?? '') === type;
         return (
           <button
-            key={t.id}
+            key={type}
             type="button"
-            role="tab"
-            aria-selected={active}
+            aria-pressed={active}
             className={`qtabs__tab${active ? ' is-active' : ''}`}
-            onClick={() => onChange(active ? {} : { ...t.state })}
+            onClick={() => onChange({ ...filters, body_type: type || undefined })}
           >
-            {t.label}
+            {type === '' ? t('catalog.all') : t(`bodyType.${type}`, { defaultValue: bodyTypeVi(type) })}
           </button>
         );
       })}

@@ -5,7 +5,9 @@
  */
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { formatPriceVnd } from '../../lib/format';
+import { featureCategoryVi } from '../../lib/catalogLabels';
 import type { CatalogFilters, FilterOptions } from '../../api/catalogApi';
 
 interface Props {
@@ -16,23 +18,38 @@ interface Props {
   onClear: () => void;
 }
 
-const RANGE_PRESETS: Array<{ label: string; value?: number }> = [
-  { label: 'Tất cả', value: undefined },
-  { label: 'Từ 300 km', value: 300 },
-  { label: 'Từ 450 km', value: 450 },
-  { label: 'Từ 600 km', value: 600 },
-];
+const RANGE_VALUES: Array<number | undefined> = [undefined, 300, 450, 600];
 
-const PRICE_PRESETS: Array<{ label: string; value?: number }> = [
-  { label: 'Tất cả', value: undefined },
-  { label: 'Dưới 500 triệu', value: 500_000_000 },
-  { label: 'Dưới 900 triệu', value: 900_000_000 },
-  { label: 'Dưới 1,2 tỷ', value: 1_200_000_000 },
-];
+const PRICE_VALUES: Array<number | undefined> = [undefined, 500_000_000, 900_000_000, 1_200_000_000];
 
 export function FilterSidebar({ filters, bounds, vehicles, onChange, onClear }: Props) {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const [search, setSearch] = useState('');
+
+  const RANGE_PRESETS = RANGE_VALUES.map((value) => ({
+    value,
+    label:
+      value === undefined
+        ? t('catalog.all')
+        : value === 300
+          ? t('catalog.range300')
+          : value === 450
+            ? t('catalog.range450')
+            : t('catalog.range600'),
+  }));
+
+  const PRICE_PRESETS = PRICE_VALUES.map((value) => ({
+    value,
+    label:
+      value === undefined
+        ? t('catalog.all')
+        : value === 500_000_000
+          ? t('catalog.priceUnder500')
+          : value === 900_000_000
+            ? t('catalog.priceUnder900')
+            : t('catalog.priceUnder12'),
+  }));
 
   const minBound = bounds?.min_price_vnd ?? 200_000_000;
   const maxBound = bounds?.max_price_vnd ?? 2_000_000_000;
@@ -45,7 +62,7 @@ export function FilterSidebar({ filters, bounds, vehicles, onChange, onClear }: 
     grouped.get(key)!.push(f);
   }
 
-  const activeCount = [filters.max_price, filters.min_seats, filters.min_range_km, filters.feature].filter(
+  const activeCount = [filters.body_type, filters.sort, filters.max_price, filters.min_seats, filters.min_range_km, filters.feature].filter(
     (v) => v !== undefined,
   ).length;
 
@@ -80,10 +97,10 @@ export function FilterSidebar({ filters, bounds, vehicles, onChange, onClear }: 
   return (
     <div className="fside">
       <div className="fside__head">
-        <h2>Bộ lọc</h2>
+        <h2>{t('catalog.filterTitle')}</h2>
         {activeCount > 0 && (
           <button type="button" className="fside__clear" onClick={onClear}>
-            Xóa tất cả
+            {t('catalog.clearAll')}
           </button>
         )}
       </div>
@@ -93,28 +110,28 @@ export function FilterSidebar({ filters, bounds, vehicles, onChange, onClear }: 
           type="search"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder="Tìm xe…"
-          aria-label="Tìm mẫu xe theo tên"
+          placeholder={t('catalog.searchPh')}
+          aria-label={t('catalog.searchLabel')}
           autoComplete="off"
         />
       </form>
 
-      <section className="fside__group" aria-label="Số chỗ">
-        <h3>Số chỗ</h3>
+      <section className="fside__group" aria-label={t('catalog.seats')}>
+        <h3>{t('catalog.seats')}</h3>
         <div className="fside__opts">
           {seats.map((s) =>
             optButton(
-              `${s} chỗ`,
+              t('catalog.seatsValue', { v: s }),
               filters.min_seats === s,
               () => onChange({ ...filters, min_seats: filters.min_seats === s ? undefined : s }),
-              `Tối thiểu ${s} chỗ`,
+              t('catalog.seatsMin', { v: s }),
             ),
           )}
         </div>
       </section>
 
-      <section className="fside__group" aria-label="Tầm hoạt động">
-        <h3>Tầm hoạt động</h3>
+      <section className="fside__group" aria-label={t('catalog.range')}>
+        <h3>{t('catalog.range')}</h3>
         <div className="fside__opts">
           {RANGE_PRESETS.map((p) =>
             optButton(
@@ -127,8 +144,19 @@ export function FilterSidebar({ filters, bounds, vehicles, onChange, onClear }: 
         </div>
       </section>
 
-      <section className="fside__group" aria-label="Giá tối đa">
-        <h3>Giá tối đa</h3>
+      <label className="fside__group">
+        <span>{t('catalog.sort')}</span>
+        <select value={filters.sort ?? 'name_asc'}
+          onChange={(e) => onChange({ ...filters, sort: e.target.value as CatalogFilters['sort'] })}>
+          <option value="name_asc">{t('catalog.sortName')}</option>
+          <option value="price_asc">{t('catalog.sortPriceAsc')}</option>
+          <option value="price_desc">{t('catalog.sortPriceDesc')}</option>
+          <option value="range_desc">{t('catalog.sortRange')}</option>
+        </select>
+      </label>
+
+      <section className="fside__group" aria-label={t('catalog.maxPrice')}>
+        <h3>{t('catalog.maxPrice')}</h3>
         <input
           type="range"
           className="fside__range"
@@ -137,7 +165,7 @@ export function FilterSidebar({ filters, bounds, vehicles, onChange, onClear }: 
           step={10_000_000}
           value={filters.max_price ?? maxBound}
           onChange={(e) => onChange({ ...filters, max_price: Number(e.target.value) })}
-          aria-label="Giá tối đa (VND)"
+          aria-label={t('catalog.maxPriceAria')}
         />
         <div className="fside__range-labels" aria-hidden="true">
           <span>{formatPriceVnd(minBound)}</span>
@@ -149,18 +177,18 @@ export function FilterSidebar({ filters, bounds, vehicles, onChange, onClear }: 
               p.label,
               (p.value ?? undefined) === filters.max_price,
               () => onChange({ ...filters, max_price: p.value }),
-              p.label === 'Tất cả' ? 'Mọi mức giá' : `Giá ${p.label.toLowerCase()}`,
+              p.value === undefined ? t('catalog.anyPrice') : p.label,
             ),
           )}
         </div>
       </section>
 
       {features.length > 0 && (
-        <section className="fside__group" aria-label="Tính năng">
-          <h3>Tính năng</h3>
+        <section className="fside__group" aria-label={t('catalog.features')}>
+          <h3>{t('catalog.features')}</h3>
           {[...grouped.entries()].map(([cat, list]) => (
             <div key={cat} className="fside__cat">
-              <h4>{cat}</h4>
+              <h4>{t(`featCat.${cat}`, { defaultValue: featureCategoryVi(cat) })}</h4>
               <div className="fside__opts">
                 {list.map((f) =>
                   optButton(
@@ -178,30 +206,31 @@ export function FilterSidebar({ filters, bounds, vehicles, onChange, onClear }: 
       )}
 
       <style>{`
-        .fside { display: flex; flex-direction: column; gap: 26px; }
+        .fside { display: flex; flex-direction: column; gap: 20px; }
         .fside__head { display: flex; align-items: baseline; justify-content: space-between; }
-        .fside__head h2 { margin: 0; font-size: 21px; font-weight: 800; letter-spacing: -0.01em; }
-        .fside__clear { background: none; border: 0; color: var(--v-text); font-weight: 700; font-size: 13px; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; min-height: 32px; }
+        .fside__head h2 { margin: 0; font-size: 18px; font-weight: 800; letter-spacing: -0.01em; }
+        .fside__clear { background: none; border: 0; color: var(--v-text); font-weight: 700; font-size: 12.5px; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; min-height: 32px; }
         .fside__search input {
-          width: 100%; padding: 13px 16px; border-radius: 10px;
+          width: 100%; padding: 10px 14px; border-radius: 9px;
           border: 1px solid var(--v-line); background: var(--v-surface);
-          font-size: 15px; color: var(--v-text);
+          font-size: 14px; color: var(--v-text);
         }
         .fside__search input:focus { outline: none; border-color: var(--v-text); box-shadow: 0 0 0 3px rgba(10,10,10,0.08); }
-        .fside__group { display: flex; flex-direction: column; gap: 10px; }
-        .fside__group h3 { margin: 0; font-size: 15px; font-weight: 800; }
-        .fside__cat h4 { margin: 6px 0 8px; font-size: 13px; font-weight: 700; color: var(--v-text-muted); }
-        .fside__opts { display: flex; flex-wrap: wrap; gap: 8px; }
+        .fside__group { display: flex; flex-direction: column; gap: 8px; }
+        .fside__group h3 { margin: 0; font-size: 13.5px; font-weight: 800; }
+        .fside__cat h4 { margin: 4px 0 6px; font-size: 12px; font-weight: 700; color: var(--v-text-muted); }
+        .fside__opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 6px; }
+        .fside__group select { width: 100%; min-height: 40px; padding: 8px 10px; border: 1px solid var(--v-line); border-radius: 8px; background: var(--v-surface); font-size: 13.5px; }
         .fside__opt {
-          padding: 9px 15px; border-radius: 8px; border: 1px solid var(--v-line);
-          background: var(--v-surface); font-size: 14px; font-weight: 600; color: var(--v-text);
-          cursor: pointer; min-height: 40px;
+          padding: 8px 6px; border-radius: 8px; border: 1px solid var(--v-line);
+          background: var(--v-surface); font-size: 13px; font-weight: 600; color: var(--v-text);
+          cursor: pointer; min-height: 40px; width: 100%; overflow-wrap: anywhere;
           transition: background-color 180ms ease-out, color 180ms ease-out, border-color 180ms ease-out;
         }
         .fside__opt:hover { border-color: var(--v-text); }
         .fside__opt.is-active { background: var(--v-accent); border-color: var(--v-accent); color: #fff; }
         .fside__range { width: 100%; accent-color: var(--v-accent); }
-        .fside__range-labels { display: flex; justify-content: space-between; font-size: 13px; color: var(--v-text-muted); font-variant-numeric: tabular-nums; }
+        .fside__range-labels { display: flex; justify-content: space-between; font-size: 12.5px; color: var(--v-text-muted); font-variant-numeric: tabular-nums; }
       `}</style>
     </div>
   );

@@ -1,12 +1,17 @@
 /**
  * Copilot conversation logic — backend session persisted, profile synced.
  * UI-agnostic: FloatingChat renders it compactly.
+ *
+ * Guest quota: anonymous users get GUEST_AI_MESSAGE_LIMIT successful turns
+ * (server-enforced, GUEST_CHAT_LIMIT_REACHED → gated login state).
+ * Handoff: response_mode=handoff surfaces lead/test-drive actions.
  */
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useAppStore, type CustomerProfile } from '../../store/useAppStore';
-import { sendChatMessage } from '../../api/chatApi';
+import { GUEST_AI_MESSAGE_LIMIT, getGuestClientId, sendChatMessage } from '../../api/chatApi';
 import { ApiError, apiErrorMessage } from '../../lib/api';
-import type { CustomerProfile as ApiProfile, RecommendationCandidate } from '../../types/api';
+import { useAuthStore } from '../../store/authStore';
+import type { ChatAction, CustomerProfile as ApiProfile, RecommendationCandidate } from '../../types/api';
 
 /** App (camelCase) profile → backend (snake_case) contract. */
 export function toBackendProfile(p: CustomerProfile): ApiProfile {
@@ -48,17 +53,73 @@ export function useCopilot() {
   const isOpen = useAppStore((s) => s.isAiDrawerOpen);
   const setOpen = useAppStore((s) => s.toggleAiDrawer);
 
-  const [inputText, setInputText] = useState('');
+  const [inputText, setInputText] = useState(() => {
+    try {
+      return sessionStorage.getItem('p088_chat_draft') ?? '';
+    } catch {
+      return '';
+    }
+  });
   const [isTyping, setIsTyping] = useState(false);
   const [recommendations, setRecommendations] = useState<RecommendationCandidate[]>([]);
   const [chatError, setChatError] = useState<string | null>(null);
+  const [sessionExpired, setSessionExpired] = useState(false);
+  const [authExpired, setAuthExpired] = useState(false);
+  const [guestGated, setGuestGated] = useState(false);
+  const [guestRemaining, setGuestRemaining] = useState<number | null>(null);
+  const [handoffActions, setHandoffActions] = useState<ChatAction[]>([]);
   const [serverMsgIds, setServerMsgIds] = useState<Record<string, string>>({});
   const [unread, setUnread] = useState(0);
+  const pending = useRef(false);
+  const owner = useAppStore((s) => s.owner);
+  const conversationVersion = useAppStore((s) => s.conversationVersion);
+
+  // Identity isolation: ephemeral copilot state (recommendations, drafts,
+  // badges) must never leak across accounts. The store remounts FloatingChat
+  // on switchOwner, but this clears state even if the hook instance survives.
+  useEffect(() => {
+    setRecommendations([]);
+    setServerMsgIds({});
+    setChatError(null);
+    setSessionExpired(false);
+    setAuthExpired(false);
+    setGuestGated(false);
+    setHandoffActions([]);
+    setUnread(0);
+    try {
+      setInputText(sessionStorage.getItem('p088_chat_draft') ?? '');
+    } catch {
+      setInputText('');
+    }
+    setIsTyping(false);
+    pending.current = false;
+  }, [owner, conversationVersion]);
+
+  // Persist unsent draft so expiry recovery can restore it.
+  useEffect(() => {
+    try {
+      if (inputText) sessionStorage.setItem('p088_chat_draft', inputText);
+      else sessionStorage.removeItem('p088_chat_draft');
+    } catch {
+      // ignore
+    }
+  }, [inputText]);
 
   async function send(text?: string) {
     const userMsgText = (text ?? inputText).trim();
-    if (!userMsgText || isTyping) return;
+    if (!userMsgText || pending.current || useAuthStore.getState().status === 'loading') return;
+    if (guestGated && !useAuthStore.getState().token) return;
+    pending.current = true;
+    const version = useAppStore.getState().conversationVersion;
+    const token = useAuthStore.getState().token;
+    const isCurrent = () => version === useAppStore.getState().conversationVersion && token === useAuthStore.getState().token;
+    const history = useAppStore.getState().messages.slice(-8).map(({ role, content }) => ({ role, content }));
     setInputText('');
+    try {
+      sessionStorage.removeItem('p088_chat_draft');
+    } catch {
+      // ignore
+    }
     setChatError(null);
     addMessage({
       id: Date.now().toString(),
@@ -68,22 +129,27 @@ export function useCopilot() {
     });
     setIsTyping(true);
     try {
-      const history = useAppStore.getState().messages.slice(-8).map((m) => ({
-        role: m.role,
-        content: m.content,
-      }));
+      const isGuest = !useAuthStore.getState().token;
       const response = await sendChatMessage(userMsgText, {
         sessionId: useAppStore.getState().sessionId || undefined,
         currentProfile: toBackendProfile(customerProfile),
         uiContext: uiContext as unknown as Record<string, unknown>,
         history,
+        guestClientId: isGuest ? getGuestClientId() : undefined,
       });
+      if (!isCurrent()) return;
       if (response.session_id) setSessionId(response.session_id);
-      if (response.extracted_profile) {
-        updateProfile(toAppProfilePatch(response.extracted_profile as unknown as Record<string, unknown>));
+      if (typeof response.guest_remaining_turns === 'number') {
+        setGuestRemaining(response.guest_remaining_turns);
+      }
+      if (response.customer_profile) {
+        updateProfile(toAppProfilePatch(response.customer_profile as unknown as Record<string, unknown>));
       }
       if (response.recommendations && response.recommendations.length > 0) {
         setRecommendations(response.recommendations);
+      }
+      if (response.actions && response.actions.length > 0) {
+        setHandoffActions(response.actions.filter((a) => a.type === 'handoff_lead' || a.type === 'handoff_test_drive'));
       }
       const localId = (Date.now() + 1).toString();
       if (response.message_id) {
@@ -97,23 +163,51 @@ export function useCopilot() {
       });
       if (!useAppStore.getState().isAiDrawerOpen) setUnread((n) => n + 1);
     } catch (error) {
-      if (error instanceof ApiError && error.status === 404 && useAppStore.getState().sessionId) {
-        setSessionId(null);
-        setIsTyping(false);
-        await send(userMsgText);
+      if (!isCurrent()) return;
+      if (error instanceof ApiError && error.status === 401) {
+        // Token expired: central handler already moved auth to expired;
+        // restore the attempted text as draft, single attempt only.
+        useAuthStore.getState().handleUnauthorized();
+        setAuthExpired(true);
+        setInputText(userMsgText);
+        setChatError('Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại để tiếp tục.');
         return;
+      }
+      if (error instanceof ApiError && (error.code === 'GUEST_CHAT_LIMIT_REACHED' || error.status === 403)) {
+        setGuestGated(true);
+        setGuestRemaining(0);
+        setChatError(
+          'Bạn đã dùng hết lượt tư vấn miễn phí. Đăng nhập để tiếp tục cuộc trò chuyện và lưu nhu cầu của bạn.',
+        );
+        return;
+      }
+      if (error instanceof ApiError && error.status === 404 && useAppStore.getState().sessionId) {
+        // Backend chat session expired after idle: clear binding, offer restart.
+        setSessionId(null);
+        setSessionExpired(true);
+        setChatError('Phiên trò chuyện đã hết hạn sau thời gian chờ. Bắt đầu phiên mới để tiếp tục.');
+        return;
+      }
+      if (error instanceof ApiError && (error.status === 403 || error.status === 404) && useAppStore.getState().sessionId) {
+        setSessionId(null);
       }
       setChatError(apiErrorMessage(error));
     } finally {
-      setIsTyping(false);
+      pending.current = false;
+      if (isCurrent()) setIsTyping(false);
     }
   }
 
   function reset() {
-    setSessionId(null);
+    useAppStore.getState().resetConversation();
     setInputText('');
     setRecommendations([]);
     setChatError(null);
+    setSessionExpired(false);
+    setAuthExpired(false);
+    setGuestGated(false);
+    setGuestRemaining(GUEST_AI_MESSAGE_LIMIT);
+    setHandoffActions([]);
     setUnread(0);
   }
 
@@ -121,6 +215,11 @@ export function useCopilot() {
     setUnread(0);
     setOpen(true);
   }
+
+  const isGuest = !useAuthStore((s) => s.token);
+  const guestNotice = isGuest && !guestGated
+    ? `Bạn có thể hỏi AI ${guestRemaining ?? GUEST_AI_MESSAGE_LIMIT} câu trước khi đăng nhập.`
+    : null;
 
   return {
     messages,
@@ -132,6 +231,13 @@ export function useCopilot() {
     recommendations,
     chatError,
     setChatError,
+    sessionExpired,
+    authExpired,
+    guestGated,
+    guestRemaining,
+    guestNotice,
+    handoffActions,
+    clearHandoffActions: () => setHandoffActions([]),
     serverMsgIds,
     unread,
     isOpen,

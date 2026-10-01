@@ -3,6 +3,7 @@
  * Fire-and-forget: failures never block the chat.
  */
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { submitFeedback } from '../../api/feedbackApi';
 
 interface Props {
@@ -11,6 +12,7 @@ interface Props {
 }
 
 export const FeedbackButtons = ({ sessionId, messageId }: Props) => {
+  const { t } = useTranslation();
   const [picked, setPicked] = useState<'up' | 'down' | null>(null);
 
   async function vote(rating: 'up' | 'down') {
@@ -24,10 +26,10 @@ export const FeedbackButtons = ({ sessionId, messageId }: Props) => {
   }
 
   return (
-    <div style={{ display: 'flex', gap: 4, marginTop: 6 }} role="group" aria-label="Đánh giá câu trả lời">
+    <div style={{ display: 'flex', gap: 4, marginTop: 6 }} role="group" aria-label={t('misc.feedback')}>
       <button
         type="button"
-        aria-label="Hài lòng"
+        aria-label="👍"
         aria-pressed={picked === 'up'}
         onClick={() => void vote('up')}
         disabled={picked !== null}
@@ -37,7 +39,7 @@ export const FeedbackButtons = ({ sessionId, messageId }: Props) => {
       </button>
       <button
         type="button"
-        aria-label="Chưa hài lòng"
+        aria-label="👎"
         aria-pressed={picked === 'down'}
         onClick={() => void vote('down')}
         disabled={picked !== null}

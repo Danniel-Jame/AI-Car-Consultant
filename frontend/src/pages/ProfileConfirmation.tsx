@@ -4,6 +4,7 @@
  */
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
 import { useAsyncRetry } from 'react-use';
 import { getProfile, updateProfile } from '../api/profileApi';
@@ -17,25 +18,12 @@ import { Input } from '../components/ui/Input';
 import { Spinner } from '../components/ui/Spinner';
 import { EmptyState } from '../components/ui/EmptyState';
 import { LeadHandoffModal } from '../components/lead/LeadHandoffModal';
-import { chargingLabel, usageLabel } from '../lib/format';
+import { chargingLabelT, usageLabelT } from '../lib/format';
 import { fadeUp, staggerParent } from '../lib/motion';
 import type { ChargingAvailability, CustomerProfile, UsageType } from '../types/api';
 
-const USAGE_OPTIONS: Array<{ value: UsageType; label: string }> = [
-  { value: 'family', label: 'Gia đình' },
-  { value: 'city', label: 'Đô thị' },
-  { value: 'urban', label: 'Nội đô' },
-  { value: 'long_distance', label: 'Đường dài' },
-  { value: 'mixed', label: 'Đa dụng' },
-  { value: 'weekend_trip', label: 'Cuối tuần' },
-];
-
-const CHARGING_OPTIONS: Array<{ value: ChargingAvailability; label: string }> = [
-  { value: 'home', label: 'Sạc tại nhà' },
-  { value: 'workplace', label: 'Sạc tại nơi làm việc' },
-  { value: 'public_only', label: 'Chỉ trạm công cộng' },
-  { value: 'home_and_workplace', label: 'Nhà + nơi làm việc' },
-];
+const USAGE_VALUES: UsageType[] = ['family', 'city', 'urban', 'long_distance', 'mixed', 'weekend_trip'];
+const CHARGING_VALUES: ChargingAvailability[] = ['home', 'workplace', 'public_only', 'home_and_workplace'];
 
 function completeness(p: CustomerProfile): { done: number; total: number } {
   const slots = [
@@ -49,6 +37,8 @@ function completeness(p: CustomerProfile): { done: number; total: number } {
 }
 
 export const ProfileConfirmation = () => {
+  const { t, i18n } = useTranslation();
+  const locale = i18n.language?.startsWith('en') ? 'en-US' : 'vi-VN';
   const toggleAiDrawer = useAppStore((s) => s.toggleAiDrawer);
   const [showHandoff, setShowHandoff] = useState(false);
   const [editing, setEditing] = useState(false);
@@ -88,7 +78,7 @@ export const ProfileConfirmation = () => {
   if (state.loading) {
     return (
       <div style={{ display: 'flex', justifyContent: 'center', padding: 80 }}>
-        <Spinner size={40} label="Đang tải hồ sơ…" />
+        <Spinner size={40} label={t('misc.checkingProfile')} />
       </div>
     );
   }
@@ -96,9 +86,9 @@ export const ProfileConfirmation = () => {
     return (
       <EmptyState
         icon="👤"
-        title="Không tải được hồ sơ"
+        title={t('profile.failLoad')}
         description={state.error ? apiErrorMessage(state.error) : undefined}
-        action={<Button variant="primary" onClick={() => state.retry()}>Thử lại</Button>}
+        action={<Button variant="primary" onClick={() => state.retry()}>{t('common.retry')}</Button>}
       />
     );
   }
@@ -106,36 +96,37 @@ export const ProfileConfirmation = () => {
   const { done, total } = completeness(profile);
   const readiness = Math.round((done / total) * 100);
   const color = readiness === 100 ? 'var(--vf-green-500)' : readiness >= 50 ? 'var(--vf-amber-500)' : 'var(--vf-muted)';
+  const unknown = t('profile.unknown');
 
   const rows = [
     {
-      label: 'Ngân sách',
+      label: t('profile.budget'),
       icon: '💰',
-      value: profile.budget_max_vnd ? `Tối đa ${(profile.budget_max_vnd / 1_000_000).toLocaleString('vi-VN')} triệu` : 'Chưa xác định',
+      value: profile.budget_max_vnd ? t('profile.budgetUpTo', { v: (profile.budget_max_vnd / 1_000_000).toLocaleString(locale) }) : unknown,
       set: profile.budget_max_vnd != null,
     },
     {
-      label: 'Số chỗ',
+      label: t('profile.seats'),
       icon: '👥',
-      value: profile.seat_count ? `${profile.seat_count} chỗ` : 'Chưa xác định',
+      value: profile.seat_count ? t('profile.seatsValue', { v: profile.seat_count }) : unknown,
       set: profile.seat_count != null,
     },
     {
-      label: 'Mục đích sử dụng',
+      label: t('profile.purpose'),
       icon: '🚗',
-      value: profile.usage ? usageLabel(profile.usage) : (profile.usage_modes?.map(usageLabel).join(', ') || 'Chưa xác định'),
+      value: profile.usage ? usageLabelT(profile.usage, t) : (profile.usage_modes?.length ? usageLabelT(profile.usage_modes, t) : unknown),
       set: profile.usage != null || (profile.usage_modes?.length ?? 0) > 0,
     },
     {
-      label: 'Quãng đường/ngày',
+      label: t('profile.daily'),
       icon: '📏',
-      value: profile.daily_distance_km ? `Khoảng ${profile.daily_distance_km} km` : 'Chưa xác định',
+      value: profile.daily_distance_km ? t('profile.aroundKm', { v: profile.daily_distance_km }) : unknown,
       set: profile.daily_distance_km != null,
     },
     {
-      label: 'Sạc điện',
+      label: t('profile.chargingL'),
       icon: '⚡',
-      value: chargingLabel(profile.charging_availability),
+      value: chargingLabelT(profile.charging_availability, t),
       set: profile.charging_availability != null,
     },
   ];
@@ -143,16 +134,16 @@ export const ProfileConfirmation = () => {
   return (
     <div className="profile-page">
       <nav className="profile-page__crumbs">
-        <Link to="/">Trang chủ</Link>
+        <Link to="/">{t('compare.crumbHome')}</Link>
         <span>/</span>
-        <span className="profile-page__crumbs-current">Hồ sơ nhu cầu</span>
+        <span className="profile-page__crumbs-current">{t('profile.title')}</span>
       </nav>
 
       <PageHead
-        eyebrow={`Sẵn sàng ${readiness}% · lưu trên hệ thống`}
-        title="Hồ sơ nhu cầu"
-        subtitle="Thông tin được lưu bền vững — tải lại trang vẫn còn"
-        actions={<Button variant="secondary" onClick={() => setEditing((v) => !v)}>{editing ? 'Đóng' : 'Chỉnh sửa'}</Button>}
+        eyebrow={t('profile.ready', { n: readiness })}
+        title={t('profile.title')}
+        subtitle={t('profile.sub')}
+        actions={<Button variant="secondary" onClick={() => setEditing((v) => !v)}>{editing ? t('profile.close') : t('profile.edit')}</Button>}
       />
 
       <div className="profile-page__layout">
@@ -160,8 +151,8 @@ export const ProfileConfirmation = () => {
           <motion.div variants={fadeUp}>
             <Card variant="elevated" padding="lg" className="profile-page__card">
               <div className="profile-page__card-head">
-                <h2>Hồ sơ của bạn</h2>
-                <span className="profile-page__readiness" style={{ color }}>{readiness}% hoàn thiện</span>
+                <h2>{t('profile.myProfile')}</h2>
+                <span className="profile-page__readiness" style={{ color }}>{readiness}{t('profile.complete')}</span>
               </div>
               <div className="profile-page__readiness-bar">
                 <motion.div
@@ -176,52 +167,52 @@ export const ProfileConfirmation = () => {
               {editing ? (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
                   <Input
-                    label="Ngân sách tối đa (triệu)"
+                    label={t('profile.budgetMaxM')}
                     type="number"
                     min={0}
-                    placeholder={profile.budget_max_vnd ? String(profile.budget_max_vnd / 1_000_000) : 'VD: 900'}
+                    placeholder={profile.budget_max_vnd ? String(profile.budget_max_vnd / 1_000_000) : t('profile.exBudget')}
                     value={form.budget}
                     onChange={(e) => setForm({ ...form, budget: e.target.value })}
                   />
                   <Input
-                    label="Số chỗ ngồi"
+                    label={t('profile.seatsCount')}
                     type="number"
                     min={2}
                     max={9}
-                    placeholder={profile.seat_count ? String(profile.seat_count) : 'VD: 5'}
+                    placeholder={profile.seat_count ? String(profile.seat_count) : t('profile.exSeats')}
                     value={form.seats}
                     onChange={(e) => setForm({ ...form, seats: e.target.value })}
                   />
                   <label className="profile-page__filter">
-                    <span>Mục đích sử dụng</span>
+                    <span>{t('profile.purpose')}</span>
                     <select value={form.usage} onChange={(e) => setForm({ ...form, usage: e.target.value as UsageType | '' })}>
-                      <option value="">— Giữ nguyên —</option>
-                      {USAGE_OPTIONS.map((o) => (
-                        <option key={o.value} value={o.value}>{o.label}</option>
+                      <option value="">{t('profile.keepAsIs')}</option>
+                      {USAGE_VALUES.map((v) => (
+                        <option key={v} value={v}>{t(`usage.${v}`)}</option>
                       ))}
                     </select>
                   </label>
                   <Input
-                    label="Quãng đường mỗi ngày (km)"
+                    label={t('profile.dailyEvery')}
                     type="number"
                     min={1}
                     max={500}
-                    placeholder={profile.daily_distance_km ? String(profile.daily_distance_km) : 'VD: 40'}
+                    placeholder={profile.daily_distance_km ? String(profile.daily_distance_km) : t('profile.exDaily')}
                     value={form.daily}
                     onChange={(e) => setForm({ ...form, daily: e.target.value })}
                   />
                   <label className="profile-page__filter">
-                    <span>Khả năng sạc</span>
+                    <span>{t('profile.chargingCap')}</span>
                     <select value={form.charging} onChange={(e) => setForm({ ...form, charging: e.target.value as ChargingAvailability | '' })}>
-                      <option value="">— Giữ nguyên —</option>
-                      {CHARGING_OPTIONS.map((o) => (
-                        <option key={o.value} value={o.value}>{o.label}</option>
+                      <option value="">{t('profile.keepAsIs')}</option>
+                      {CHARGING_VALUES.map((v) => (
+                        <option key={v} value={v}>{t(`charging.${v}`)}</option>
                       ))}
                     </select>
                   </label>
                   {saveError && <p role="alert" style={{ color: '#b42318', margin: 0 }}>{saveError}</p>}
                   <Button variant="primary" onClick={onSave} disabled={saving}>
-                    {saving ? 'Đang lưu…' : 'Lưu hồ sơ'}
+                    {saving ? t('profile.saving') : t('profile.save')}
                   </Button>
                 </div>
               ) : (
@@ -234,7 +225,7 @@ export const ProfileConfirmation = () => {
                         <span className="profile-page__field-value">{field.value}</span>
                       </div>
                       <Pill variant={field.set ? 'green' : 'amber'} size="sm">
-                        {field.set ? '✓ Đã xác nhận' : 'Cần bổ sung'}
+                        {field.set ? t('profile.confirmed') : t('profile.needMore')}
                       </Pill>
                     </div>
                   ))}
@@ -245,14 +236,14 @@ export const ProfileConfirmation = () => {
 
           <motion.div className="profile-page__actions" variants={fadeUp}>
             <Button variant="primary" size="lg" onClick={() => setShowHandoff(true)} leadingIcon={<span>📞</span>}>
-              Kết nối với Tư vấn viên
+              {t('profile.connect')}
             </Button>
             <Button variant="ai" size="lg" onClick={() => toggleAiDrawer(true)} leadingIcon={<span>✦</span>}>
-              Tiếp tục tư vấn với AI
+              {t('profile.continueAi')}
             </Button>
             <Link to="/recommendations" style={{ width: '100%' }}>
               <Button variant="secondary" size="lg" fullWidth>
-                Xem gợi ý xe
+                {t('profile.seeRecs')}
               </Button>
             </Link>
           </motion.div>
@@ -260,12 +251,12 @@ export const ProfileConfirmation = () => {
 
         <aside className="profile-page__sidebar">
           <Card variant="outlined" padding="lg" className="profile-page__tips">
-            <h3>Mẹo để hồ sơ tốt hơn</h3>
+            <h3>{t('profile.tips')}</h3>
             <ul>
-              <li><span>💰</span> Xác định ngân sách rõ ràng giúp lọc xe nhanh hơn</li>
-              <li><span>👨‍👩‍👧</span> Đi cùng gia đình? Cho biết số chỗ cần thiết</li>
-              <li><span>🛣️</span> Quãng đường di chuyển giúp tính toán chi phí</li>
-              <li><span>⚡</span> Sạc tại nhà hay trạm sạc công cộng?</li>
+              <li><span>💰</span> {t('profile.tipBudget')}</li>
+              <li><span>👨‍👩‍👧</span> {t('profile.tipFamily')}</li>
+              <li><span>🛣️</span> {t('profile.tipDistance')}</li>
+              <li><span>⚡</span> {t('profile.tipCharging')}</li>
             </ul>
           </Card>
         </aside>

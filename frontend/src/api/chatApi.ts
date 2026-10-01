@@ -1,5 +1,5 @@
 /**
- * Chat API — thin wrapper over POST /chat (customer JWT required).
+ * Chat API — POST /chat (guest with client quota, or customer JWT).
  * No silent mock fallback: backend errors propagate so the UI shows a
  * controlled error state. (Mock chat exists only in explicit demo mode —
  * see VITE_DEMO_MOCK_CHAT=1 — and is labeled as such.)
@@ -12,9 +12,25 @@ export interface ChatOptions {
   currentProfile?: CustomerProfile;
   uiContext?: Record<string, unknown>;
   history?: Array<{ role: string; content: string }>;
+  guestClientId?: string;
 }
 
 const DEMO_MOCK = import.meta.env.VITE_DEMO_MOCK_CHAT === '1';
+export const GUEST_AI_MESSAGE_LIMIT = 5;
+const GUEST_ID_KEY = 'p088_guest_client_id';
+
+export function getGuestClientId(): string {
+  try {
+    let id = localStorage.getItem(GUEST_ID_KEY);
+    if (!id) {
+      id = `guest-${Math.random().toString(36).slice(2)}${Date.now().toString(36)}`;
+      localStorage.setItem(GUEST_ID_KEY, id);
+    }
+    return id;
+  } catch {
+    return `guest-${Math.random().toString(36).slice(2)}`;
+  }
+}
 
 function demoMockReply(message: string): ChatResponse {
   return {
@@ -31,7 +47,30 @@ export function sendChatMessage(message: string, options: ChatOptions = {}): Pro
   if (options.currentProfile) body.current_profile = options.currentProfile;
   if (options.uiContext) body.ui_context = options.uiContext;
   if (options.history?.length) body.history = options.history;
+  if (options.guestClientId) body.guest_client_id = options.guestClientId;
   return request<ChatResponse>('/chat', { method: 'POST', body, timeoutMs: 90000 });
+}
+
+export function claimGuestSession(): Promise<{ session_id: string } | null> {
+  if (DEMO_MOCK) return Promise.resolve(null);
+  let guestId: string | null = null;
+  let sessionId: string | null = null;
+  try {
+    guestId = localStorage.getItem(GUEST_ID_KEY);
+    sessionId = localStorage.getItem('vinfast_session:guest');
+    if (sessionId) sessionId = JSON.parse(sessionId);
+  } catch {
+    return Promise.resolve(null);
+  }
+  if (!guestId || !sessionId) return Promise.resolve(null);
+  return request<{ session_id: string }>('/chat/claim', {
+    method: 'POST',
+    body: { guest_client_id: guestId, session_id: sessionId },
+  }).catch(() => null);
+}
+
+export function fetchGuestQuota(guestClientId: string): Promise<{ limit: number; used: number; remaining: number; session_id: string | null }> {
+  return request('/chat/guest-quota', { method: 'GET', query: { guest_client_id: guestClientId }, auth: false });
 }
 
 export type { ChatResponse };

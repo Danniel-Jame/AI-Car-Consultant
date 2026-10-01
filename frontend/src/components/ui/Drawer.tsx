@@ -4,6 +4,7 @@
  */
 
 import { useEffect, type ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { cn } from '../../lib/cn';
@@ -34,6 +35,7 @@ export const Drawer = ({
   children,
   className,
 }: DrawerProps) => {
+  const { t } = useTranslation();
   useEffect(() => {
     if (!isOpen || !closeOnEsc) return;
     const onKey = (e: KeyboardEvent) => {
@@ -76,7 +78,7 @@ export const Drawer = ({
                   {title && <h2 className="vf-drawer__title">{title}</h2>}
                   {subtitle && <p className="vf-drawer__subtitle">{subtitle}</p>}
                 </div>
-                <IconButton variant="ghost" size="md" label="Đóng" onClick={onClose}>
+                <IconButton variant="ghost" size="md" label={t('common.close')} onClick={onClose}>
                   <svg viewBox="0 0 16 16" fill="none">
                     <path
                       d="M12 4L4 12M4 4L12 12"

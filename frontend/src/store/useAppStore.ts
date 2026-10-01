@@ -35,6 +35,20 @@ export interface RecommendationResult {
 }
 
 export interface AppState {
+  owner: string;
+  conversationVersion: number;
+  switchOwner: (owner: string) => void;
+  /** Merge an anonymous guest conversation into a just-logged-in owner.
+   *  Only fills an owner that has no stored messages yet, then clears the
+   *  guest slot so the next login cannot inherit it (account isolation).
+   *  Guest has no backend session (stateless), so only messages + profile
+   *  move — never a session id. */
+  adoptGuestOnLogin: (owner: string) => void;
+  resetConversation: () => void;
+  /** Clear ephemeral chat UI (messages/session/draft) for current owner. */
+  resetChatState: () => void;
+  /** Clear all user-scoped frontend state (chat + profile + shortlist). */
+  resetUserScopedState: () => void;
   // 1. Session State
   sessionId: string | null;
   currentStage: 'explore' | 'profiling' | 'recommendation' | 'handoff';
@@ -77,13 +91,13 @@ const STAGE_KEY = 'vinfast_stage';
 const SESSION_KEY = 'vinfast_session';
 
 // Load persisted state from localStorage
-function loadPersistedState() {
+function loadPersistedState(owner: string) {
   try {
-    const profile = localStorage.getItem(PROFILE_KEY);
-    const messages = localStorage.getItem(MESSAGES_KEY);
-    const shortlist = localStorage.getItem(SHORTLIST_KEY);
-    const stage = localStorage.getItem(STAGE_KEY);
-    const session = localStorage.getItem(SESSION_KEY);
+    const profile = localStorage.getItem(`${PROFILE_KEY}:${owner}`);
+    const messages = localStorage.getItem(`${MESSAGES_KEY}:${owner}`);
+    const shortlist = localStorage.getItem(`${SHORTLIST_KEY}:${owner}`);
+    const stage = localStorage.getItem(`${STAGE_KEY}:${owner}`);
+    const session = localStorage.getItem(`${SESSION_KEY}:${owner}`);
     return {
       customerProfile: profile ? JSON.parse(profile) : null,
       messages: messages ? JSON.parse(messages) : null,
@@ -96,10 +110,70 @@ function loadPersistedState() {
   }
 }
 
-const persisted = loadPersistedState();
+const emptyProfile = (): CustomerProfile => ({ budgetMaxVND: null, passengerCount: null, usageModes: [], dailyDistanceKm: null, priorities: [] });
+// Legacy keys have no owner and cannot safely be restored into any account.
+const persisted = loadPersistedState('guest');
 
 // Store definition
 export const useAppStore = create<AppState>((set, get) => ({
+  owner: 'guest',
+  conversationVersion: 0,
+  switchOwner: (owner) => {
+    if (owner === get().owner) return;
+    const saved = loadPersistedState(owner);
+    set({ owner, conversationVersion: get().conversationVersion + 1,
+      sessionId: saved.sessionId ?? null, messages: saved.messages ?? [],
+      customerProfile: saved.customerProfile ?? emptyProfile(),
+      currentStage: saved.currentStage ?? 'explore',
+      shortlistedVehicleIds: saved.shortlistedVehicleIds ?? [], recommendations: null,
+    });
+  },
+  adoptGuestOnLogin: (owner) => {
+    if (owner === 'guest') return;
+    const guest = loadPersistedState('guest');
+    const target = loadPersistedState(owner);
+    const guestMessages = Array.isArray(guest.messages) ? guest.messages : [];
+    const targetMessages = Array.isArray(target.messages) ? target.messages : [];
+    if (guestMessages.length === 0 || targetMessages.length > 0) return;
+    try {
+      localStorage.setItem(`${MESSAGES_KEY}:${owner}`, JSON.stringify(guestMessages));
+      if (!target.customerProfile && guest.customerProfile) {
+        localStorage.setItem(`${PROFILE_KEY}:${owner}`, JSON.stringify(guest.customerProfile));
+      }
+      if (!target.sessionId && guest.sessionId) {
+        localStorage.setItem(`${SESSION_KEY}:${owner}`, JSON.stringify(guest.sessionId));
+      }
+      for (const key of [PROFILE_KEY, MESSAGES_KEY, SESSION_KEY, STAGE_KEY]) {
+        localStorage.removeItem(`${key}:guest`);
+      }
+    } catch {
+      // private mode — state merge stays in memory only
+    }
+  },
+  resetConversation: () => {
+    for (const key of [PROFILE_KEY, MESSAGES_KEY, SESSION_KEY, STAGE_KEY]) {
+      localStorage.removeItem(`${key}:${get().owner}`);
+    }
+    set({ sessionId: null, messages: [], customerProfile: emptyProfile(),
+      currentStage: 'explore', recommendations: null,
+      conversationVersion: get().conversationVersion + 1 });
+  },
+  resetChatState: () => {
+    for (const key of [MESSAGES_KEY, SESSION_KEY]) {
+      try { localStorage.removeItem(`${key}:${get().owner}`); } catch { /* private mode */ }
+    }
+    set({ sessionId: null, messages: [], recommendations: null,
+      conversationVersion: get().conversationVersion + 1 });
+  },
+  resetUserScopedState: () => {
+    const owner = get().owner;
+    for (const key of [PROFILE_KEY, MESSAGES_KEY, SHORTLIST_KEY, STAGE_KEY, SESSION_KEY]) {
+      try { localStorage.removeItem(`${key}:${owner}`); } catch { /* private mode */ }
+    }
+    set({ sessionId: null, messages: [], customerProfile: emptyProfile(),
+      currentStage: 'explore', shortlistedVehicleIds: [], recommendations: null,
+      conversationVersion: get().conversationVersion + 1 });
+  },
   sessionId: persisted.sessionId ?? null,
   currentStage: (persisted.currentStage as AppState['currentStage']) ?? 'explore',
   messages: persisted.messages ?? [],
@@ -123,13 +197,13 @@ export const useAppStore = create<AppState>((set, get) => ({
   addMessage: (message) => {
     const messages = [...get().messages, message];
     set({ messages });
-    localStorage.setItem(MESSAGES_KEY, JSON.stringify(messages));
+    localStorage.setItem(`${MESSAGES_KEY}:${get().owner}`, JSON.stringify(messages));
   },
   
   updateProfile: (profile) => {
     const customerProfile = { ...get().customerProfile, ...profile };
     set({ customerProfile });
-    localStorage.setItem(PROFILE_KEY, JSON.stringify(customerProfile));
+    localStorage.setItem(`${PROFILE_KEY}:${get().owner}`, JSON.stringify(customerProfile));
   },
   
   updateUiContext: (context) => set((state) => ({ 
@@ -138,7 +212,7 @@ export const useAppStore = create<AppState>((set, get) => ({
   
   setStage: (stage) => {
     set({ currentStage: stage });
-    localStorage.setItem(STAGE_KEY, JSON.stringify(stage));
+    localStorage.setItem(`${STAGE_KEY}:${get().owner}`, JSON.stringify(stage));
   },
   
   toggleAiDrawer: (open) => set((state) => ({ 
@@ -150,34 +224,33 @@ export const useAppStore = create<AppState>((set, get) => ({
     if (!current.includes(vehicleId)) {
       const updated = [...current, vehicleId];
       set({ shortlistedVehicleIds: updated });
-      localStorage.setItem(SHORTLIST_KEY, JSON.stringify(updated));
+      localStorage.setItem(`${SHORTLIST_KEY}:${get().owner}`, JSON.stringify(updated));
     }
   },
   
   removeFromShortlist: (vehicleId) => {
     const updated = get().shortlistedVehicleIds.filter(id => id !== vehicleId);
     set({ shortlistedVehicleIds: updated });
-    localStorage.setItem(SHORTLIST_KEY, JSON.stringify(updated));
+    localStorage.setItem(`${SHORTLIST_KEY}:${get().owner}`, JSON.stringify(updated));
   },
   
   clearShortlist: () => {
     set({ shortlistedVehicleIds: [] });
-    localStorage.setItem(SHORTLIST_KEY, JSON.stringify([]));
+    localStorage.setItem(`${SHORTLIST_KEY}:${get().owner}`, JSON.stringify([]));
   },
   
   setSessionId: (sessionId) => {
     set({ sessionId });
-    localStorage.setItem(SESSION_KEY, JSON.stringify(sessionId));
+    localStorage.setItem(`${SESSION_KEY}:${get().owner}`, JSON.stringify(sessionId));
   },
 
   resetAll: () => {
-    localStorage.removeItem(PROFILE_KEY);
-    localStorage.removeItem(MESSAGES_KEY);
-    localStorage.removeItem(SHORTLIST_KEY);
-    localStorage.removeItem(STAGE_KEY);
-    localStorage.removeItem(SESSION_KEY);
+    const owner = get().owner;
+    for (const key of [PROFILE_KEY, MESSAGES_KEY, SHORTLIST_KEY, STAGE_KEY, SESSION_KEY]) {
+      try { localStorage.removeItem(`${key}:${owner}`); } catch { /* private mode */ }
+    }
     set({
-      sessionId: 'session_' + Date.now(),
+      sessionId: null,
       currentStage: 'explore',
       messages: [],
       customerProfile: {
@@ -189,6 +262,7 @@ export const useAppStore = create<AppState>((set, get) => ({
       },
       shortlistedVehicleIds: [],
       recommendations: null,
+      conversationVersion: get().conversationVersion + 1,
     });
   },
 }));

@@ -1,0 +1,6 @@
+.wizard { display: flex; gap: 8px; list-style: none; margin: 0; padding: 0; flex-wrap: wrap; }
+.wizard__step { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--vf-line); background: var(--vf-surface); font-size: 13px; font-weight: 700; color: var(--vf-muted); }
+.wizard__step.is-active { background: var(--v-text); border-color: var(--v-text); color: #fff; }
+.wizard__step.is-done { border-color: var(--vf-green-600, #16864b); color: var(--vf-green-700, #146c43); }
+.wizard__num { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; background: rgba(127,127,127,0.18); font-size: 12px; }
+.wizard__step.is-active .wizard__num { background: rgba(255,255,255,0.22); }
