@@ -13,13 +13,9 @@ const CUSTOMER = {
 test.setTimeout(540_000);
 
 async function openCopilot(page: Page) {
-  await page.getByRole('button', { name: 'Tư vấn AI' }).first().click();
+  // Single global AI entry: the floating V button (header button removed).
+  await page.locator('.fchat-fab').click();
   await expect(page.getByPlaceholder('Hỏi về xe VinFast…')).toBeVisible({ timeout: 10_000 });
-}
-
-async function openCopilotExpectLogin(page: Page) {
-  await page.getByRole('button', { name: 'Tư vấn AI' }).first().click();
-  await expect(page.getByText('Đăng nhập để trò chuyện')).toBeVisible({ timeout: 10_000 });
 }
 
 async function sendChat(page: Page, text: string) {
@@ -60,7 +56,7 @@ test('customer full journey: browse → consult → compare → TCO → lead →
   await page.goto('/catalog');
   await expect(page.getByRole('heading', { name: 'Khám phá dòng xe VinFast.' })).toBeVisible();
   await expect(page.getByText('VF 9', { exact: false }).first()).toBeVisible({ timeout: 15_000 });
-  await page.getByRole('button', { name: 'Giá dưới 900 triệu' }).click();
+  await page.getByRole('button', { name: 'Dưới 900 triệu' }).click();
   await expect(page.getByText('VF 9', { exact: false })).toHaveCount(0, { timeout: 15_000 });
   await expect(page.getByText('VF 3', { exact: false }).first()).toBeVisible();
   await expect(page).toHaveURL(/max_price=900000000/);
@@ -72,9 +68,8 @@ test('customer full journey: browse → consult → compare → TCO → lead →
   await expect(page.getByRole('tab', { name: /PLUS/ }).first()).toBeVisible();
   await page.screenshot({ path: 'test-results/customer-vehicle.png' });
 
-  // 4-5. Copilot requires auth → register
-  await openCopilotExpectLogin(page);
-  await expect(page.getByText('Đăng nhập để trò chuyện')).toBeVisible();
+  // 4-5. Guest chats freely, then registers (guest history merges in)
+  await openCopilot(page);
   await page.keyboard.press('Escape');
   await page.goto('/register');
   await page.getByLabel('Tên đăng nhập').fill(CUSTOMER.username);
@@ -134,7 +129,7 @@ test('customer full journey: browse → consult → compare → TCO → lead →
 
   // 12. Test-drive booking
   await page.goto('/vehicles/vf8');
-  await page.getByRole('button', { name: 'Lái thử', exact: true }).click();
+  await page.getByRole('button', { name: 'Đặt lịch lái thử' }).first().click();
   const dialog = page.getByRole('dialog');
   await dialog.getByLabel('Phiên bản').selectOption('vf8_eco');
   await dialog.getByLabel('Họ tên').fill('PW Customer');
@@ -147,7 +142,7 @@ test('customer full journey: browse → consult → compare → TCO → lead →
 
   // 13. Feedback on an AI answer (non-blocking)
   await openCopilot(page);
-  await page.getByRole('button', { name: 'Hài lòng' }).first().click();
+  await page.getByRole('button', { name: '👍' }).first().click();
 
   // 14. Reload → persisted profile survives
   await page.goto('/profile');

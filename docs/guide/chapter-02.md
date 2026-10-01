@@ -575,7 +575,7 @@ bash scripts/setup_hooks.sh
 
 Lệnh này cài git pre-push hook và tạo thư mục `.ai-log/`. Sau khi chạy, mọi AI tool dưới đây sẽ tự động log — không cần thao tác thêm.
 
-### 6 AI tools được hỗ trợ tự động
+### 7 AI tools được hỗ trợ tự động
 
 | Tool | Cơ chế | Khi nào log |
 |------|--------|-------------|
@@ -584,6 +584,7 @@ Lệnh này cài git pre-push hook và tạo thư mục `.ai-log/`. Sau khi ch�
 | **OpenAI Codex CLI** | `.codex/hooks.json` | Mỗi prompt + khi stop |
 | **Gemini CLI** | `.gemini/settings.json` | BeforeAgent + AfterModel + SessionEnd |
 | **GitHub Copilot** | `.github/hooks/hooks.json` | Mỗi prompt + khi session end |
+| **OpenCode** | `.opencode/plugins/ai-log.js` | Mỗi prompt (hook `chat.message`) |
 | **Antigravity IDE** | Pre-push scan transcript | Tự động quét transcript khi `git push` |
 
 ### Cách hoạt động

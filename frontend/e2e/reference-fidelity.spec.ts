@@ -16,10 +16,11 @@ test.describe('catalog fidelity (ref 1)', () => {
     const sidebar = page.getByRole('complementary', { name: 'Bộ lọc danh mục' });
     await expect(sidebar).toBeVisible();
     await expect(sidebar.getByRole('searchbox')).toBeVisible();
-    // Quick-tab row spans inventory width with 5 large segments.
-    const tabs = page.getByRole('tablist', { name: 'Lọc nhanh' });
-    await expect(tabs).toBeVisible();
-    await expect(tabs.getByRole('tab')).toHaveCount(5);
+    // Quick-tab row spans inventory width: "Tất cả" + real backend
+    // body_types only (no fabricated categories).
+    const tabs = page.locator('.qtabs__tab');
+    await expect(tabs.first()).toContainText(/Tất cả|All/);
+    expect(await tabs.count()).toBeGreaterThanOrEqual(2);
     // Exactly 2 columns on wide desktop.
     const items = page.locator('.inv-item');
     const lefts = await items.evaluateAll((els) => [...new Set(els.map((e) => Math.round(e.getBoundingClientRect().left)))]);

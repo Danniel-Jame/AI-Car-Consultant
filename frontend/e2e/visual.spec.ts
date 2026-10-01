@@ -113,7 +113,7 @@ test.describe('long chat reply (fixture)', () => {
     await page.route('**/api/v1/chat', (route) =>
       route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(mockLongChatReply) }),
     );
-    await page.getByRole('button', { name: 'Tư vấn AI' }).first().click();
+    await page.locator('.fchat-fab').click();
     const input = page.getByPlaceholder('Hỏi về xe VinFast…');
     await input.fill('Tư vấn giúp tôi');
     await input.press('Enter');

@@ -12,7 +12,7 @@ test.describe('catalog filter matrix', () => {
   });
 
   test('price preset → chips + URL sync', async ({ page }) => {
-    await page.getByRole('button', { name: 'Giá dưới 900 triệu' }).click();
+    await page.getByRole('button', { name: 'Dưới 900 triệu' }).click();
     await expect(page.getByText('VF 9', { exact: false })).toHaveCount(0, { timeout: 15_000 });
     await expect(page.getByText('VF 3', { exact: false }).first()).toBeVisible();
     await expect(page).toHaveURL(/max_price=900000000/);
@@ -37,12 +37,19 @@ test.describe('catalog filter matrix', () => {
   });
 
   test('quick tabs set exact filter state', async ({ page }) => {
-    await page.getByRole('tab', { name: '7 chỗ' }).click();
-    await expect(page).toHaveURL(/min_seats=7/, { timeout: 15_000 });
-    await expect(page.getByText('VF 9', { exact: false }).first()).toBeVisible();
-    await expect(page.getByText('VF 3', { exact: false })).toHaveCount(0);
-    await page.getByRole('tab', { name: 'Tất cả' }).click();
-    await expect(page).not.toHaveURL(/min_seats/);
+    // Quick tabs are backend body_types (Tất cả | SUV | …) — only real
+    // values from GET /catalog/filters, never fabricated categories.
+    const suv = page.getByRole('button', { name: 'SUV' });
+    if (await suv.count()) {
+      await suv.first().click();
+      await expect(page).toHaveURL(/body_type=SUV/, { timeout: 15_000 });
+      await expect(page.getByText('VF 3', { exact: false })).toHaveCount(0);
+      await page.getByRole('button', { name: 'Tất cả' }).first().click();
+      await expect(page).not.toHaveURL(/body_type/);
+    } else {
+      // No body_types in backend data: only "Tất cả" renders.
+      await expect(page.getByRole('button', { name: 'Tất cả' }).first()).toBeVisible();
+    }
   });
 
   test('clear one chip restores results; clear all resets URL', async ({ page }) => {

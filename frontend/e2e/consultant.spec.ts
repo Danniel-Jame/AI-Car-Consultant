@@ -89,7 +89,7 @@ test('consultant: dashboard → lead → HITL approve → analytics', async ({ p
 
   // --- Dashboard: KPIs + assigned lead ---
   await expect(page.getByRole('heading', { name: 'Tổng quan' })).toBeVisible({ timeout: 20_000 });
-  await expect(page.getByRole('main').getByText('Leads được giao')).toBeVisible();
+  await expect(page.getByRole('main').getByText('Leads mới nhất')).toBeVisible();
   await expect(page.getByText(LEAD_NAME)).toBeVisible({ timeout: 20_000 });
   await page.screenshot({ path: 'test-results/consultant-dashboard.png' });
 

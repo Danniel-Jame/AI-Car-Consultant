@@ -64,9 +64,11 @@ async def test_create_list_and_update_lead_persists(client, seeded_catalog, db_s
 
     scheduled = await client.patch(f"/api/v1/consultant/leads/{lead['lead_id']}", json={"status": "scheduled"}, headers=auth_context)
     assert scheduled.status_code == 200
-    assert scheduled.json()["status"] == "scheduled"
+    # Legacy "scheduled" lead status normalizes to the canonical QUALIFIED
+    # stage (test-drive scheduling lives on test_drive_requests now).
+    assert scheduled.json()["status"] == "qualified"
     db_session.expire_all()
-    assert db_session.get(Lead, lead["lead_id"]).status == "scheduled"
+    assert db_session.get(Lead, lead["lead_id"]).status == "qualified"
 
 
 @pytest.mark.asyncio

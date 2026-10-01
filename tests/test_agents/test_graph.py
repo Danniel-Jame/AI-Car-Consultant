@@ -27,7 +27,9 @@ async def test_agent_state_structure():
     response_without_spaces = result["response"].replace(" ", "").upper()
     assert "VF3" in response_without_spaces
     assert "VF6" in response_without_spaces
-    assert "NEDC" in result["response"]
+    # No hard-coded specs without a catalog source (golden rules:
+    # UNVERIFIED != VERIFIED). Only the requested models may appear.
+    assert "VF7" not in response_without_spaces
 
 
 @pytest.mark.asyncio
