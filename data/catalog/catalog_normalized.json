@@ -517,7 +517,8 @@
           ],
           "assets": []
         }
-      ]
+      ],
+      "body_type": "MiniCar"
     },
     {
       "id": "vf5",
@@ -711,7 +712,8 @@
           ],
           "assets": []
         }
-      ]
+      ],
+      "body_type": "SUV"
     },
     {
       "id": "vf6",
@@ -1103,7 +1105,8 @@
           ],
           "assets": []
         }
-      ]
+      ],
+      "body_type": "SUV"
     },
     {
       "id": "vf7",
@@ -1588,7 +1591,8 @@
           ],
           "assets": []
         }
-      ]
+      ],
+      "body_type": "SUV"
     },
     {
       "id": "vf8",
@@ -1865,7 +1869,8 @@
           ],
           "assets": []
         }
-      ]
+      ],
+      "body_type": "SUV"
     },
     {
       "id": "vf8_all_new",
@@ -2037,7 +2042,8 @@
           ],
           "assets": []
         }
-      ]
+      ],
+      "body_type": "SUV"
     },
     {
       "id": "vf9",
@@ -2386,7 +2392,8 @@
           ],
           "assets": []
         }
-      ]
+      ],
+      "body_type": "SUV"
     }
   ]
 }

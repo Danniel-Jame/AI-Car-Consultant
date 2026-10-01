@@ -61,6 +61,14 @@ class AssetResponse(ORMModel):
     hotspots: list[HotspotResponse] = Field(default_factory=list)
 
 
+class ColorResponse(ORMModel):
+    id: str
+    name: str
+    color_type: str | None = None
+    verification_status: str | None = None
+    variant_ids: list[str] = Field(default_factory=list)
+
+
 class VariantSummary(ORMModel):
     id: str
     slug: str
@@ -73,6 +81,7 @@ class VariantSummary(ORMModel):
 
 
 class VehicleSummary(ORMModel):
+    body_type: str | None = None
     id: str
     slug: str
     name: str
@@ -92,7 +101,7 @@ class VehicleListResponse(BaseModel):
 
 
 class VehicleDetail(VehicleSummary):
-    pass
+    colors: list[ColorResponse] = Field(default_factory=list)
 
 
 class VariantDetail(VariantSummary):
@@ -100,9 +109,11 @@ class VariantDetail(VariantSummary):
     features: list[FeatureResponse]
     facts: list[CatalogFactResponse]
     assets: list[AssetResponse]
+    colors: list[ColorResponse] = Field(default_factory=list)
 
 
 class FilterOptions(BaseModel):
+    body_types: list[str] = Field(default_factory=list)
     min_price_vnd: int | None
     max_price_vnd: int | None
     seat_counts: list[int]
@@ -216,6 +227,7 @@ class VariantInput(BaseModel):
 
 
 class VehicleInput(BaseModel):
+    body_type: str | None = None
     id: str
     slug: str
     name: str

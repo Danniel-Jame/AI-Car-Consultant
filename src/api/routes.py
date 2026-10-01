@@ -4,6 +4,7 @@ import unicodedata
 from uuid import uuid4
 
 from fastapi import APIRouter, Depends, HTTPException
+from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -16,11 +17,61 @@ from src.models.schemas import ChatRequest, ChatResponse
 from src.models.session import ConversationMessage, SessionStateRecord
 from src.models.session_schemas import SessionStateInput
 from src.models.user import User
-from src.services.auth import require_customer
-from src.services.profile import ProfileService
+from src.services.auth import optional_customer, require_customer
+from src.services.guest_quota import (
+    GUEST_AI_MESSAGE_LIMIT,
+    GuestClaimConflictError,
+    claim_guest_session,
+    ensure_guest_session,
+    get_quota,
+    refund_turn,
+    reserve_turn,
+)
+from src.services.profile import ProfileService, merge_profile
 from src.services.session import SessionNotFoundError, SessionService
 
 router = APIRouter()
+
+INTENT_TO_MODE = {
+    "recommendation": "recommendation",
+    "compare": "compare",
+    "tco": "tco",
+    "factual_qa": "factual",
+    "consultant_handoff": "handoff",
+    "lead": "handoff",
+    "test_drive": "handoff",
+    "feedback_summary": "general_help",
+}
+
+
+def _mode_and_actions(intent: str | None, result: dict) -> tuple[str, list[dict]]:
+    mode = INTENT_TO_MODE.get(intent or "", "general_help")
+    actions: list[dict] = []
+    if mode == "handoff":
+        actions = [
+            {"type": "handoff_lead", "label": "Nhờ tư vấn viên"},
+            {"type": "handoff_test_drive", "label": "Đặt lịch lái thử"},
+        ]
+    elif mode == "tco":
+        tco = result.get("tco")
+        actions = [{"type": "open_tco", "label": "Xem chi tiết TCO",
+                    "payload": {"variant_id": (tco or {}).get("variant_id")}}]
+    elif mode == "compare":
+        actions = [{"type": "open_compare", "label": "So sánh chi tiết"}]
+    elif mode == "recommendation":
+        recs = result.get("recommendations") or []
+        if recs:
+            first = recs[0]
+            variant_id = first.variant_id if hasattr(first, "variant_id") else first.get("variant_id")
+            if variant_id:
+                actions = [{"type": "open_vehicle", "label": "Chi tiết",
+                            "payload": {"variant_id": variant_id}}]
+    return mode, actions
+
+
+class ClaimRequest(BaseModel):
+    guest_client_id: str = Field(min_length=1, max_length=64)
+    session_id: str = Field(min_length=1, max_length=100)
 
 
 @router.get("/profile", response_model=CustomerProfile)
@@ -34,7 +85,88 @@ def update_profile(changes: CustomerProfile, user: User = Depends(require_custom
 
 
 @router.post("/chat", response_model=ChatResponse)
-async def chat(request: ChatRequest, user: User = Depends(require_customer), db: Session = Depends(get_db)):
+async def chat(request: ChatRequest, user: User | None = Depends(optional_customer), db: Session = Depends(get_db)):
+    if user is None:
+        guest_client_id = (request.guest_client_id or "").strip()
+        if not guest_client_id:
+            raise HTTPException(status_code=422, detail="guest_client_id is required for guest chat")
+        # Server-enforced quota with atomic reserve: concurrent double-sends
+        # cannot exceed the limit; failures refund so only successful user
+        # turns count.
+        quota = reserve_turn(db, guest_client_id)
+        if (quota.successful_turns or 0) > GUEST_AI_MESSAGE_LIMIT:
+            refund_turn(db, quota)
+            db.commit()
+            raise HTTPException(status_code=403, detail="GUEST_CHAT_LIMIT_REACHED")
+        remaining_after = GUEST_AI_MESSAGE_LIMIT - (quota.successful_turns or 0)
+        if request.session_id:
+            # Guests never access stored authenticated sessions.
+            record = db.get(SessionStateRecord, request.session_id)
+            if record is None or record.user_id is not None or (
+                    quota.session_id and record.session_id != quota.session_id):
+                refund_turn(db, quota)
+                db.commit()
+                raise HTTPException(status_code=404, detail="Session not found")
+        else:
+            record = ensure_guest_session(db, quota)
+        guest_profile = CustomerProfile.model_validate(record.customer_profile or {})
+        if request.current_profile:
+            guest_profile = merge_profile(
+                guest_profile, request.current_profile.model_dump(exclude_unset=True, mode="json"))
+        try:
+            result = await get_agent().ainvoke({
+                "query": request.message,
+                "history": request.history or [],
+                "current_profile": guest_profile,
+                "ui_context": request.ui_context or {},
+                "db_session": db,
+                "current_state": "START",
+            })
+        except Exception:
+            # Failed requests never consume quota.
+            refund_turn(db, quota)
+            db.commit()
+            raise
+        extracted = result.get("extracted_profile") or {}
+        if not result.get("guardrail_blocked") and result.get("current_state") != "NEED_CONFIRMATION":
+            guest_profile = merge_profile(guest_profile, {
+                k: v for k, v in extracted.items() if v is not None and v != []})
+        # Persist guest conversation so login migration keeps history/profile/recs.
+        record.customer_profile = guest_profile.model_dump(mode="json")
+        if result.get("recommendations") is not None:
+            record.recommended_variant_ids = [
+                c.variant_id if hasattr(c, "variant_id") else c.get("variant_id")
+                for c in result.get("recommendations") or []]
+            record.recommendation_snapshot = [
+                c.model_dump(mode="json") if hasattr(c, "model_dump") else c
+                for c in result.get("recommendations") or []]
+        db.add(ConversationMessage(id=f"msg-{uuid4()}", session_id=record.session_id,
+                                   role="user", content=request.message))
+        db.add(ConversationMessage(id=f"msg-{uuid4()}", session_id=record.session_id,
+                                   role="assistant", content=result.get("response", "")))
+        # Link the quota row to this guest session (the turn was reserved
+        # atomically up front; failures refunded above).
+        quota.session_id = record.session_id
+        db.commit()
+        mode, actions = _mode_and_actions(result.get("intent"), result)
+        return ChatResponse(
+            response=result.get("response", ""),
+            intent=result.get("intent"),
+            response_mode=mode,
+            actions=actions,
+            extracted_profile=extracted if not result.get("guardrail_blocked") else None,
+            recommendations=result.get("recommendations"),
+            conflicts=result.get("conflicts"),
+            needs_clarification=result.get("needs_clarification", False),
+            guardrail_blocked=result.get("guardrail_blocked", False),
+            customer_profile=guest_profile,
+            current_state=result.get("current_state", "START"),
+            session_id=record.session_id,
+            guest_client_id=guest_client_id,
+            guest_remaining_turns=remaining_after,
+            tco=result.get("tco"),
+            sources=result.get("sources"),
+        )
     session_id = request.session_id or f"session-{uuid4()}"
     sessions = SessionService(db)
     profiles = ProfileService(db)
@@ -79,9 +211,10 @@ async def chat(request: ChatRequest, user: User = Depends(require_customer), db:
         for item in db.scalars(
             select(ConversationMessage)
             .where(ConversationMessage.session_id == session_id)
-            .order_by(ConversationMessage.created_at, ConversationMessage.id)
+            .order_by(ConversationMessage.created_at.desc(), ConversationMessage.id.desc())
+            .limit(12)
         )
-    ][-12:]
+    ][::-1]
 
     try:
         with stage("agent_total"):
@@ -125,9 +258,16 @@ async def chat(request: ChatRequest, user: User = Depends(require_customer), db:
             db.add(ConversationMessage(id=message_id, session_id=session_id,
                                        role="assistant", content=result.get("response", "")))
             db.commit()
+        mode, actions = _mode_and_actions(result.get("intent"), result)
+        # Persist last TCO context for later consultant handoff.
+        if result.get("tco"):
+            record.tco_context = result.get("tco")
+            db.commit()
         return ChatResponse(
             response=result.get("response", ""),
             intent=result.get("intent"),
+            response_mode=mode,
+            actions=actions,
             extracted_profile=extracted if not result.get("guardrail_blocked") else None,
             recommendations=result.get("recommendations"),
             conflicts=result.get("conflicts"),
@@ -137,9 +277,33 @@ async def chat(request: ChatRequest, user: User = Depends(require_customer), db:
             message_id=message_id,
             customer_profile=profile,
             current_state=result.get("current_state", "START"),
+            tco=result.get("tco"),
+            sources=result.get("sources"),
         )
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
+
+
+@router.post("/chat/claim")
+def claim_guest_chat(payload: ClaimRequest, user: User = Depends(require_customer),
+                     db: Session = Depends(get_db)):
+    """One-time idempotent claim: guest session → the authenticated customer."""
+    try:
+        record = claim_guest_session(db, payload.guest_client_id, payload.session_id, user.id)
+    except GuestClaimConflictError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+    except LookupError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    return {"session_id": record.session_id, "claimed_by": user.id}
+
+
+@router.get("/chat/guest-quota")
+def guest_quota(guest_client_id: str, db: Session = Depends(get_db)):
+    quota = get_quota(db, guest_client_id)
+    used = quota.successful_turns or 0
+    return {"limit": GUEST_AI_MESSAGE_LIMIT, "used": used,
+            "remaining": max(0, GUEST_AI_MESSAGE_LIMIT - used),
+            "session_id": quota.session_id}
 
 
 @router.get("/status")

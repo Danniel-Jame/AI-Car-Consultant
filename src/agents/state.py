@@ -62,6 +62,8 @@ class AgentState(TypedDict, total=False):
     response: str  # Câu trả lời tự nhiên cuối cùng cho user
     needs_clarification: bool  # Cần hỏi thêm thông tin
     clarification_question: str | None  # Câu hỏi làm rõ
+    tco: dict[str, Any] | None  # Deterministic TCO result for tco intent
+    sources: list[dict[str, Any]] | None  # Grounded sources for factual answers
 
     # === System fields ===
     error: str | None

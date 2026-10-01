@@ -17,6 +17,7 @@ class CatalogRepository:
         max_price: int | None,
         min_range_km: float | None,
         feature: str | None,
+        body_type: str | None = None,
     ) -> Select:
         variant_conditions = [VehicleVariant.active.is_(active)]
         if min_seats is not None:
@@ -28,6 +29,8 @@ class CatalogRepository:
 
         query = select(Vehicle).join(Vehicle.variants).where(*variant_conditions)
         query = query.where(Vehicle.active.is_(active))
+        if body_type:
+            query = query.where(Vehicle.body_type == body_type)
         if market:
             query = query.where(Vehicle.market == market)
         if feature:
@@ -97,6 +100,12 @@ class CatalogRepository:
         )
         return list(self.session.scalars(query).unique())
 
+    def body_types(self) -> list[str]:
+        return list(self.session.scalars(select(Vehicle.body_type).where(
+            Vehicle.active.is_(True), Vehicle.body_type.is_not(None),
+            Vehicle.variants.any(VehicleVariant.active.is_(True)),
+        ).distinct().order_by(Vehicle.body_type)))
+
     def filter_options(self) -> tuple[int | None, int | None, list[int], list[str], list[Feature]]:
         min_price, max_price = self.session.execute(
             select(func.min(VehicleVariant.price_vnd), func.max(VehicleVariant.price_vnd)).where(
@@ -141,4 +150,3 @@ class CatalogRepository:
             query = query.where(CatalogFact.attribute.in_(attributes))
         query = query.order_by(CatalogFact.attribute)
         return list(self.session.scalars(query))
-

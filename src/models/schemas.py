@@ -14,12 +14,24 @@ class ChatRequest(BaseModel):
     current_profile: CustomerProfile | None = Field(default=None, description="Profile hiện tại từ UI")
     ui_context: dict[str, Any] | None = Field(default=None, description="Context từ UI (xe đang xem, etc.)")
     session_id: str | None = Field(default=None, description="Session ID để track conversation")
+    guest_client_id: str | None = Field(default=None, max_length=64, description="Opaque browser guest ID for quota")
+    idempotency_key: str | None = Field(default=None, max_length=64)
+
+
+class ChatAction(BaseModel):
+    """Structured frontend action attached to a chat answer."""
+
+    type: str = Field(description="handoff_lead | handoff_test_drive | open_tco | open_compare | open_vehicle | login_gate")
+    label: str = Field(default="")
+    payload: dict[str, Any] | None = None
 
 
 class ChatResponse(BaseModel):
     """Response model cho chat endpoint."""
     response: str = Field(..., description="Phản hồi từ agent")
     intent: str | None = Field(default=None, description="Intent đã phân loại")
+    response_mode: str = Field(default="general_help", description="recommendation | compare | tco | factual | handoff | general_help")
+    actions: list[ChatAction] = Field(default_factory=list)
     extracted_profile: dict | None = Field(default=None, description="Profile bóc tách từ query")
     recommendations: list[RecommendationCandidate] | None = Field(default=None, description="Danh sách xe gợi ý")
     conflicts: list[RecommendationConflict] | None = Field(default=None, description="Các mâu thuẫn ràng buộc")
@@ -29,3 +41,7 @@ class ChatResponse(BaseModel):
     message_id: str | None = None
     customer_profile: CustomerProfile | None = None
     current_state: str = "START"
+    guest_remaining_turns: int | None = None
+    tco: dict[str, Any] | None = None
+    sources: list[dict[str, Any]] | None = None
+    guest_client_id: str | None = None

@@ -29,7 +29,7 @@ def build():
     for vehicle in vehicles:
         vid = vehicle["vehicle_id"]
         item = {"id": vid, "slug": vid.replace("_", "-"), "name": vehicle["model"],
-                "brand": vehicle["manufacturer"], "market": vehicle["market"],
+                "brand": vehicle["manufacturer"], "market": vehicle["market"], "body_type": vehicle.get("body_type"),
                 "description": vehicle.get("generation"), "active": vehicle["status"] == "CURRENT", "variants": []}
         for variant in (v for v in variants if v["vehicle_id"] == vid):
             variant_id = variant["variant_id"]

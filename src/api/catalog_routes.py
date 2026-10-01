@@ -35,6 +35,7 @@ def list_vehicles(
     max_price: Annotated[int | None, Query(gt=0)] = None,
     min_range_km: Annotated[float | None, Query(gt=0)] = None,
     feature: str | None = None,
+    body_type: str | None = None,
     sort: str = "name_asc",
 ) -> VehicleListResponse:
     try:
@@ -47,6 +48,7 @@ def list_vehicles(
             max_price=max_price,
             min_range_km=min_range_km,
             feature=feature,
+            body_type=body_type,
             sort=sort,
         )
     except CatalogValidationError as exc:

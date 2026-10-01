@@ -18,6 +18,8 @@ class SessionStateRecord(Base):
     recommended_variant_ids: Mapped[list[str]] = mapped_column(JSON, default=list)
     recommendation_snapshot: Mapped[list[dict]] = mapped_column(JSON, default=list)
     compare_variant_ids: Mapped[list[str]] = mapped_column(JSON, default=list)
+    guest_client_id: Mapped[str | None] = mapped_column(String(64), nullable=True, index=True)
+    tco_context: Mapped[dict | None] = mapped_column(JSON, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now()

@@ -47,6 +47,28 @@ lý do phù hợp và điểm cần cân nhắc được cung cấp trong yêu c
 Viết tiếng Việt tự nhiên, ngắn gọn (khoảng 120-160 từ), có lời mời xem xe hoặc lái thử."""
 
 
+# NOTE: No hard-coded model specs, prices, ranges, charging, warranty or network
+# figures here. All vehicle facts must come from the catalog-grounded service.
+# Unknown/unverified information must produce an explicit unknown response.
+
+_KNOWN_MODELS = ("vf 3", "vf 5", "vf 6", "vf 7", "vf 8", "vf 9")
+
+
+def _mentioned_models(query: str) -> list[str]:
+    q = (query or "").lower()
+    found = []
+    for key in _KNOWN_MODELS:
+        compact = key.replace(" ", "")
+        if key in q or compact in q:
+            found.append(key.upper().replace(" ", ""))
+    # Deduplicate preserving order (VF8 vs VF 8).
+    seen: list[str] = []
+    for item in found:
+        if item not in seen:
+            seen.append(item)
+    return seen
+
+
 def _format_price(price_vnd: int) -> str:
     """Format price to readable Vietnamese format."""
     if price_vnd >= 1_000_000_000:
@@ -140,74 +162,145 @@ def _build_profile_context(extracted: dict | None) -> str:
     return ", ".join(parts) if parts else "Chưa có thông tin nhu cầu."
 
 
-VINFAST_MODEL_SPECS = {
-    "vf 3": {
-        "name": "VinFast VF 3",
-        "segment": "Mini-eSUV Đô thị cá tính (4 chỗ)",
-        "dims": "3.190 x 1.679 x 1.622 mm (Gầm cao 191 mm)",
-        "power": "43 mã lực - Cầu sau RWD",
-        "battery": "18.64 kWh LFP",
-        "range": "~210 km (NEDC)",
-        "features": "Nhỏ gọn, leo vỉa hè linh hoạt, sạc nhanh 10-70% trong 36p",
-        "price": "~240 - 322 triệu VND",
-        "advice": "Tối ưu cho người trẻ, đi làm nội đô, đưa đón con hàng ngày với chi phí lăn bánh siêu tiết kiệm."
-    },
-    "vf 5": {
-        "name": "VinFast VF 5 Plus",
-        "segment": "A-SUV Đô thị quốc dân (5 chỗ)",
-        "dims": "3.965 x 1.720 x 1.580 mm",
-        "power": "134 mã lực - Cầu trước FWD",
-        "battery": "37.23 kWh LFP",
-        "range": "~326 km (NEDC)",
-        "features": "Cảnh báo điểm mù, cảm biến lùi, phanh khẩn cấp, sạc 10-70% trong 30p",
-        "price": "~468 - 548 triệu VND",
-        "advice": "Lựa chọn số 1 cho gia đình nhỏ và chạy dịch vụ kinh tế, thực dụng."
-    },
-    "vf 6": {
-        "name": "VinFast VF 6",
-        "segment": "B-SUV Thời thượng gia đình (5 chỗ)",
-        "dims": "4.238 x 1.820 x 1.594 mm",
-        "power": "174 hp (Eco) / 201 hp (Plus) - FWD",
-        "battery": "59.6 kWh LFP",
-        "range": "~460 - 485 km (NEDC)",
-        "features": "Màn hình 12.9 inch, ADAS cấp 2, ghế da cao cấp, trợ lý Vivi",
-        "price": "~675 - 765 triệu VND",
-        "advice": "Êm ái, cách âm chuẩn châu Âu, an toàn vượt trội cho gia đình trẻ đi phố lẫn đi xa."
-    },
-    "vf 7": {
-        "name": "VinFast VF 7",
-        "segment": "C-SUV Thể thao phi thuyền (5 chỗ)",
-        "dims": "4.545 x 1.890 x 1.635 mm",
-        "power": "174 hp (Eco) / 349 hp (Plus AWD 2 cầu)",
-        "battery": "75.3 kWh",
-        "range": "~431 - 450 km (WLTP)",
-        "features": "Tăng tốc 0-100km/h 5.8s, trần kính Panorama, ADAS cấp 2 nâng cao, HUD",
-        "price": "~850 triệu - 1.024 tỷ VND",
-        "advice": "Dành cho khách hàng mê cảm giác lái thể thao uy lực, thiết kế tương lai độc bản."
-    },
-    "vf 8": {
-        "name": "VinFast VF 8",
-        "segment": "D-SUV Toàn cầu sang trọng (5 chỗ)",
-        "dims": "4.750 x 1.934 x 1.667 mm",
-        "power": "349 hp (Eco) / 402 hp (Plus AWD 2 cầu)",
-        "battery": "87.7 kWh",
-        "range": "~457 - 562 km",
-        "features": "Chuẩn an toàn 5 sao quốc tế, ghế sưởi/làm mát, ADAS cấp 2 đầy đủ",
-        "price": "~1.079 - 1.270 tỷ VND",
-        "advice": "Lý tưởng cho doanh nhân, gia đình cần xe đầm chắc, rộng rãi công tác liên tỉnh."
-    },
-    "vf 9": {
-        "name": "VinFast VF 9",
-        "segment": "E-SUV Full-size Chủ tịch (6 hoặc 7 chỗ)",
-        "dims": "5.118 x 2.254 x 1.696 mm",
-        "power": "402 mã lực (AWD 2 cầu)",
-        "battery": "123 kWh CATL",
-        "range": "~626 km (WLTP)",
-        "features": "Ghế cơ trưởng Captain Seats massage đa điểm, màn hình trần, trần Panorama",
-        "price": "~1.566 - 2.114 tỷ VND",
-        "advice": "Tuyệt phẩm thương gia đẳng cấp cho gia đình 3 thế hệ hoặc tiếp đón đối tác VIP."
-    }
-}
+async def _handle_tco(state: AgentState) -> dict:
+    """Model-specific ownership estimate via the deterministic TCO engine.
+
+    Never answers from generic LLM knowledge. Either invokes the backend
+    engine for the resolved variant or asks the single necessary
+    variant/assumption clarification.
+    """
+    from src.agents.tools.business_tools import calculate_tco
+
+    context = state.get("ui_context") or {}
+    query = state.get("query") or ""
+    profile = state.get("current_profile")
+    q = query.lower()
+
+    financing_asked = any(k in q for k in ["trả góp", "tra gop", "vay", "lãi suất", "lai suat", "góp"])
+    financing_note = (" Chi phí trả góp chưa được mô hình hóa đầy đủ trong phiên bản hiện tại."
+                      if financing_asked else "")
+
+    # Monthly distance ("1000km/tháng") → daily basis without changing the fact.
+    daily = None
+    monthly = None
+    if profile is not None and hasattr(profile, "daily_distance_km"):
+        daily = profile.daily_distance_km
+    if daily is None:
+        daily = context.get("daily_distance_km")
+    m = _re.search(r"(\d[\d.,]*)\s*km\s*/\s*th[aá]ng", q)
+    if m:
+        try:
+            monthly = float(m.group(1).replace(".", "").replace(",", "."))
+            daily = monthly / 30
+        except ValueError:
+            daily = None
+    if daily is None:
+        m2 = _re.search(r"(\d[\d.,]*)\s*km\s*/\s*ngày|(\d[\d.,]*)\s*km\s*mỗi ngày|(\d[\d.,]*)\s*km/ngày", q)
+        if m2:
+            raw = next(g for g in m2.groups() if g)
+            try:
+                daily = float(raw.replace(".", "").replace(",", "."))
+            except ValueError:
+                daily = None
+
+    variant_id = context.get("variant_id")
+    if not variant_id:
+        variant_id = _resolve_variant_id(query, context, state.get("db_session"))
+    electricity_price = context.get("electricity_price_vnd")
+
+    if not variant_id:
+        return {"response": ("Để ước tính chi phí nuôi xe theo từng mẫu xe, "
+                             "bạn cho biết muốn tính cho phiên bản nào (ví dụ: VF 8 ECO)?"
+                             + financing_note)}
+    if not daily:
+        return {"response": (f"Để ước tính cho {variant_id}, bạn cho biết quãng đường "
+                             "đi mỗi tháng hoặc mỗi ngày (ví dụ: 1000 km/tháng)?"
+                             + financing_note)}
+    if not electricity_price:
+        return {"response": (f"Để ước tính cho {variant_id} với {daily:g} km/ngày, "
+                             "bạn cho biết giá điện dự kiến (đồng/kWh)?"
+                             + financing_note)}
+    result = calculate_tco.invoke({"variant_id": variant_id, "daily_distance_km": daily,
+        "electricity_price_vnd": electricity_price,
+        "assumed_kwh_per_100km": context.get("assumed_kwh_per_100km"),
+        "ownership_years": context.get("ownership_years", 5),
+        "annual_insurance_vnd": context.get("annual_insurance_vnd"),
+        "annual_maintenance_vnd": context.get("annual_maintenance_vnd"),
+        "resale_value_vnd": context.get("resale_value_vnd")})
+    if "error" in result:
+        return {"response": f"Chưa thể tính chi phí cho {variant_id}: {result['error']}.{financing_note}"}
+    if result.get("total_ownership_cost_vnd") is not None:
+        text = (f"Ước tính cho {variant_id} ({result['ownership_years']} năm):\n"
+                f"- Tổng: {result['total_ownership_cost_vnd']:,} VND "
+                f"(trung bình {result['average_monthly_tco_vnd']:,} VND/tháng)\n"
+                f"- Mức tiêu thụ: {result['consumption_kwh_per_100km']:g} kWh/100 km "
+                f"(nguồn: {result['consumption_source']}).\n"
+                f"Các con số chỉ mang tính ước tính dựa trên dữ liệu và giả định hiện có.{financing_note}")
+        return {"response": text, "tco": result}
+    basis = f"{monthly:g} km/tháng" if monthly else f"{daily:g} km/ngày"
+    text = (f"Ước tính / tháng cho {variant_id} ({basis}):\n"
+            f"- Sạc điện: {result['monthly_charging_cost_vnd']:,} VND\n"
+            "- Bảo dưỡng: chưa mô hình hóa (cần giả định của bạn)\n"
+            "- Chi phí khác đã mô hình hóa: chưa có\n"
+            f"- Mức tiêu thụ: {result['consumption_kwh_per_100km']:g} kWh/100 km "
+            f"(nguồn: {result['consumption_source']}).\n"
+            "Giả định: "
+            f"giá điện {electricity_price:g} đ/kWh, {basis}.\n"
+            "Các con số chỉ mang tính ước tính dựa trên dữ liệu và giả định hiện có."
+            + financing_note)
+    return {"response": text, "tco": result}
+
+
+def _resolve_variant_id(query: str, context: dict, db) -> str | None:
+    """Resolve an explicitly named/selected variant from catalog.
+
+    Returns a variant id, or None when clarification is needed (e.g. a
+    model with multiple variants and no explicit selection).
+    """
+    if db is None:
+        return None
+    try:
+        from src.models.catalog import Vehicle, VehicleVariant
+        q = (query or "").lower()
+        model_key = None
+        for key in _KNOWN_MODELS:
+            if key in q or key.replace(" ", "") in q:
+                model_key = key
+                break
+        trim = None
+        for cand in ("eco", "plus", "pro", "standard"):
+            if cand in q:
+                trim = cand
+                break
+        candidates: list = []
+        if model_key:
+            from sqlalchemy import select
+
+            from src.models.catalog import Vehicle, VehicleVariant
+
+            code = model_key.replace(" ", "")
+            like = f"%{code}%"
+            vehicles = list(db.scalars(select(Vehicle).where(
+                (Vehicle.id.like(like)) | (Vehicle.slug.like(like)),
+                Vehicle.active.is_(True))).all())
+            vehicle_ids = [v.id for v in vehicles]
+            if vehicle_ids:
+                variants = list(db.scalars(select(VehicleVariant).where(
+                    VehicleVariant.vehicle_id.in_(vehicle_ids),
+                    VehicleVariant.active.is_(True))).all())
+                if trim:
+                    narrowed = [v for v in variants if trim in (v.id + v.slug + v.name).lower()]
+                    candidates = narrowed or variants
+                else:
+                    candidates = variants
+        if len(candidates) == 1:
+            return candidates[0].id
+        selected = context.get("variant_id")
+        if selected and any(v.id == selected for v in candidates):
+            return selected
+        return None
+    except Exception:
+        return None
 
 
 async def respond_node(state: AgentState) -> dict:
@@ -260,31 +353,7 @@ async def respond_node(state: AgentState) -> dict:
 
     # 6. Handle TCO calculation
     if intent == "tco":
-        from src.agents.tools.business_tools import calculate_tco
-        context = state.get("ui_context") or {}
-        profile = state.get("current_profile")
-        distance = profile.daily_distance_km if profile and hasattr(profile, "daily_distance_km") else None
-        variant_id = context.get("variant_id")
-        electricity_price = context.get("electricity_price_vnd")
-        if not variant_id or not distance or not electricity_price:
-            return {"response": "Để ước tính chi phí sạc, vui lòng cho biết phiên bản xe, quãng đường đi mỗi ngày và giá điện dự kiến."}
-        result = calculate_tco.invoke({"variant_id": variant_id, "daily_distance_km": distance,
-            "electricity_price_vnd": electricity_price,
-            "assumed_kwh_per_100km": context.get("assumed_kwh_per_100km"),
-            "ownership_years": context.get("ownership_years", 5),
-            "annual_insurance_vnd": context.get("annual_insurance_vnd"),
-            "annual_maintenance_vnd": context.get("annual_maintenance_vnd"),
-            "resale_value_vnd": context.get("resale_value_vnd")})
-        if "error" in result:
-            return {"response": f"Chưa thể tính chi phí: {result['error']}."}
-        if result.get("total_ownership_cost_vnd") is not None:
-            return {"response": (f"TCO ước tính cho {variant_id} trong {result['ownership_years']} năm: "
-                    f"{result['total_ownership_cost_vnd']:,} VND, trung bình {result['average_monthly_tco_vnd']:,} VND/tháng. "
-                    f"Mức tiêu thụ: {result['consumption_kwh_per_100km']:g} kWh/100 km "
-                    f"(nguồn: {result['consumption_source']}).")}
-        return {"response": (f"Chi phí sạc ước tính cho {variant_id}: {result['monthly_charging_cost_vnd']:,} VND/tháng "
-                f"với {result['monthly_distance_km']:g} km/tháng, mức tiêu thụ {result['consumption_kwh_per_100km']:g} kWh/100 km "
-                f"(nguồn: {result['consumption_source']}). Đây là chi phí sạc, chưa gồm bảo hiểm, bảo dưỡng và khấu hao.")}
+        return await _handle_tco(state)
 
     # 6b. Handle feedback summary requests (agent-level telemetry)
     if intent == "feedback_summary":
@@ -303,11 +372,11 @@ async def respond_node(state: AgentState) -> dict:
 
     # 7. Handle test-drive request
     if intent == "test_drive":
-        return {"response": "Nếu bạn muốn đăng ký lái thử, vui lòng cung cấp tên, số điện thoại, phiên bản xe và ngày mong muốn để gửi yêu cầu."}
+        return await _handle_consultant_handoff(state)
 
     # 8. Handle lead creation
     if intent == "lead":
-        return {"response": "Nếu bạn đồng ý để tư vấn viên liên hệ, vui lòng cung cấp tên, số điện thoại và xe quan tâm để tạo yêu cầu."}
+        return await _handle_consultant_handoff(state)
 
     # 9. Handle consultant handoff (Kết nối tư vấn viên, lái thử)
     if intent == "consultant_handoff":
@@ -340,46 +409,25 @@ async def _handle_compare(state: AgentState) -> dict:
     except Exception:
         pass
 
-    query = raw_query.lower()
     history = state.get("history")
 
-    # Detect all VinFast models mentioned in query
-    matched_keys = []
-    for key in VINFAST_MODEL_SPECS:
-        compact_key = key.replace(" ", "")
-        if key in query or compact_key in query:
-            matched_keys.append(key)
-
-    # Dynamic comparison table for any 2+ VinFast models
-    if len(matched_keys) >= 2:
-        m1 = VINFAST_MODEL_SPECS[matched_keys[0]]
-        m2 = VINFAST_MODEL_SPECS[matched_keys[1]]
-
-        table_header = f"| Tiêu chí | **{m1['name']}** | **{m2['name']}** |\n| :--- | :--- | :--- |\n"
-        table_rows = [
-            f"| **Phân khúc** | {m1['segment']} | {m2['segment']} |",
-            f"| **Kích thước** | {m1['dims']} | {m2['dims']} |",
-            f"| **Vận hành & Động cơ** | {m1['power']} | {m2['power']} |",
-            f"| **Dung lượng Pin** | {m1['battery']} | {m2['battery']} |",
-            f"| **Tầm hoạt động** | {m1['range']} | {m2['range']} |",
-            f"| **Trang bị nổi bật** | {m1['features']} | {m2['features']} |",
-            f"| **Mức giá tham khảo** | {m1['price']} | {m2['price']} |",
-        ]
-        table_content = "\n".join(table_rows)
-
-        advice_text = (
-            f"💡 **Lời khuyên từ chuyên gia VinFast:**\n"
-            f"• **Chọn {m1['name']} nếu:** {m1['advice']}\n"
-            f"• **Chọn {m2['name']} nếu:** {m2['advice']}\n\n"
-            "Anh/chị có muốn em hỗ trợ đặt lịch lái thử thực tế cả 2 mẫu xe tại Showroom VinFast gần nhất không ạ?"
-        )
-
-        response_text = (
-            f"Dạ em xin gửi anh/chị bảng so sánh chi tiết giữa **{m1['name']}** và **{m2['name']}**:\n\n"
-            f"{table_header}{table_content}\n\n"
-            f"{advice_text}"
-        )
-        return {"response": _sanitize_response(response_text)}
+    # Only the models the user named. Never append unrelated alternatives.
+    try:
+        matched = _mentioned_models(raw_query)
+        if len(matched) >= 2:
+            names = matched[:3]
+            display = [n[:2] + " " + n[2:] for n in names]
+            detail = await _catalog_compare_text(names, state.get("db_session"))
+            if detail:
+                return {"response": detail}
+            label = " và ".join(display)
+            return {"response": (
+                f"Dạ em so sánh {label} theo dữ liệu catalog đã xác minh. "
+                "Hiện dữ liệu so sánh chi tiết cho các phiên bản này chưa đầy đủ trong catalog. "
+                "Bạn cho biết muốn so sánh phiên bản cụ thể nào (ví dụ: ECO hay Plus) để em đối chiếu chính xác nhé ạ!"
+            )}
+    except Exception:
+        pass
 
     try:
         llm = get_llm(temperature=0.3)
@@ -389,9 +437,10 @@ async def _handle_compare(state: AgentState) -> dict:
 Khách hàng yêu cầu: "{state.get('query', '')}"
 
 Nhiệm vụ của bạn:
-1. Nhận diện các dòng xe hoặc phiên bản khách hàng muốn so sánh (ví dụ: VF 6 vs VF 7, VF 5 vs VF 6, Eco vs Plus...).
-2. So sánh đa chiều và mạch lạc: Kích thước, Vận hành, Pin & Tầm xa, Mức giá, ADAS.
-3. Đưa ra lời khuyên chuyên gia khách quan.
+1. Chỉ so sánh đúng các dòng xe/phiên bản khách hàng đã nêu. Không gợi ý thêm mẫu xe khác.
+2. Trình bày ngắn gọn: tối đa 3 điểm khác biệt có ý nghĩa (nhu cầu gia đình, tầm hoạt động, giá đã xác minh).
+3. Mọi con số phải từ dữ liệu catalog được cung cấp; nếu thiếu, nói rõ chưa thể xác minh.
+4. Kết thúc bằng tối đa MỘT câu hỏi tiếp theo hữu ích.
 """
 
         response = await invoke_llm(llm, [
@@ -404,14 +453,53 @@ Nhiệm vụ của bạn:
     except Exception:
         return {
             "response": (
-                "Dạ thưa anh/chị, các dòng xe VinFast được tối ưu cho từng nhu cầu riêng biệt:\n\n"
-                "• **VF 5 Plus** (A-SUV): Gọn gàng, kinh tế nhất phân khúc, lý tưởng cho gia đình nhỏ đi phố hàng ngày.\n"
-                "• **VF 6** (B-SUV): Thời thượng, khung gầm đầm chắc chuẩn châu Âu, tầm xa tới 485 km, rất hợp gia đình trẻ.\n"
-                "• **VF 7** (C-SUV): Thể thao, thiết kế phi thuyền, bản Plus công suất tới 349 mã lực và 2 cầu AWD đầy phấn khích.\n"
-                "• **VF 8 & VF 9**: Dòng D-SUV và E-SUV sang trọng đẳng cấp toàn cầu, an toàn 5 sao vượt trội.\n\n"
-                "Anh/chị đang muốn so sánh chi tiết giữa 2 dòng xe nào, hãy cho em biết để em phân tích cụ thể nhé ạ!"
+                "Dạ anh/chị đang muốn so sánh chi tiết giữa 2 dòng xe nào, "
+                "hãy cho em biết để em phân tích cụ thể nhé ạ!"
             )
         }
+
+
+async def _catalog_compare_text(names: list[str], db) -> str | None:
+    """Deterministic catalog comparison for exactly the named models."""
+    if db is None:
+        return None
+    try:
+        from sqlalchemy import select
+
+        from src.models.catalog import Vehicle, VehicleVariant
+        from src.services.catalog import CatalogService
+
+        # This session may be a plain Session (tests pass None; routes pass one).
+        service = CatalogService(db)
+        variant_ids: list[str] = []
+        for name in names:
+            code = name.lower().replace(" ", "")
+            vehicles = list(db.scalars(select(Vehicle).where(
+                (Vehicle.id.like(f"%{code}%")) | (Vehicle.slug.like(f"%{code}%")),
+                Vehicle.active.is_(True))).all())
+            if not vehicles:
+                return None
+            variants = list(db.scalars(select(VehicleVariant).where(
+                VehicleVariant.vehicle_id.in_([v.id for v in vehicles]),
+                VehicleVariant.active.is_(True))).all())
+            if not variants:
+                return None
+            # One representative variant per named model: cheapest verified.
+            variant_ids.append(sorted(variants, key=lambda v: v.price_vnd)[0].id)
+        if len(set(variant_ids)) < 2:
+            return None
+        compared = service.compare(variant_ids[:3])
+        display = [n[:2] + " " + n[2:] for n in names]
+        lines = [f"Dạ em gửi bảng so sánh {' và '.join(display)} (chỉ các mẫu bạn đã hỏi):"]
+        for criterion in compared.criteria[:8]:
+            if criterion.code.startswith("features"):
+                continue
+            vals = " | ".join(f"{vid}: {val}" for vid, val in criterion.values.items())
+            lines.append(f"- {criterion.label}: {vals}")
+        lines.append("Nếu bạn ưu tiên không gian hơn chi phí ban đầu, tôi có thể phân tích sâu hơn.")
+        return "\n".join(lines)
+    except Exception:
+        return None
 
 
 async def _handle_factual_qa(state: AgentState) -> dict:
@@ -449,21 +537,18 @@ async def _handle_factual_qa(state: AgentState) -> dict:
                                 "ip67", "ip 67", "chống thủy kích", "chong thuy kich"]):
         return {
             "response": (
-                "Dạ anh/chị hoàn toàn yên tâm khi vận hành xe điện VinFast trong mùa mưa ngập ạ! 🚗💧\n\n"
-                "• **Tiêu chuẩn chống nước IP67**: Cả khối pin cao áp và động cơ điện đều được bọc kín tuyệt đối theo chuẩn quốc tế IP67, cho phép xe ngập nước sâu **0.5m trong vòng 30 phút** mà không hề bị rò điện hay đoản mạch.\n"
-                "• **Không lo 'thủy kích'**: Do xe điện không có cổ hút gió buồng đốt hay ống xả như xe xăng truyền thống, xe không bao giờ bị hiện tượng thủy kích phá hủy động cơ.\n"
-                "• **Khuyến cáo chuyên gia**: Khi qua vùng ngập sâu, anh/chị nên giữ vận tốc đều, không phanh gấp và sau chuyến đi có thể ghé xưởng dịch vụ VinFast kiểm tra để đảm bảo các chi tiết gầm xe luôn trong trạng thái tốt nhất ạ!"
+                "Dạ về khả năng vận hành khi ngập nước, hiện em chưa thể xác minh cấp bảo vệ "
+                "cụ thể (ví dụ: IP67) hay độ sâu/thời gian chịu ngập của từng phiên bản từ dữ liệu catalog. "
+                "Bạn cho biết đang quan tâm phiên bản nào để em đối chiếu thông số đã xác minh nhé ạ!"
             )
         }
 
     if any(k in query for k in ["tiết kiệm", "tiet kiem", "chi phí nuôi", "chi phi nuoi", "1 km", "tien dien"]):
         return {
             "response": (
-                "Dạ bài toán kinh tế khi sử dụng xe điện VinFast mang lại lợi thế vượt trội so với xe xăng truyền thống:\n\n"
-                "1. **Chi phí năng lượng**: Chỉ khoảng **400 - 500 đồng/km** (khi sạc tại nhà hoặc trạm V-GREEN ~3.858đ/kWh). Trong khi xe xăng cùng phân khúc tiêu tốn từ **1.500 - 2.000 đồng/km** (tiết kiệm hơn 60-70%).\n"
-                "2. **Chi phí bảo dưỡng**: Giảm đến **50%** so với xe xăng vì xe điện không dùng dầu nhớt động cơ, bugi, lọc gió động cơ, dây curoa hay hộp số phức tạp. Chu kỳ bảo dưỡng lên tới **12.000 km / lần**.\n"
-                "3. **Chính sách ưu đãi vượt trội**: Miễn **100% lệ phí trước bạ** theo chính sách của Chính phủ, giúp tiết kiệm ngay hàng chục đến hàng trăm triệu đồng khi lăn bánh.\n"
-                "4. **Bảo hành dài nhất thị trường**: Xe được bảo hành chính hãng từ **7 đến 10 năm** hoặc 160.000 - 200.000 km, mang lại sự an tâm tuyệt đối ạ!"
+                "Dạ để trả lời chính xác chi phí nuôi xe theo từng mẫu xe, "
+                "bạn cho biết phiên bản quan tâm và quãng đường đi mỗi tháng "
+                "(ví dụ: VF 8, 1000 km/tháng) để em tính bằng công cụ TCO với dữ liệu catalog nhé ạ!"
             )
         }
 
@@ -475,9 +560,10 @@ async def _handle_factual_qa(state: AgentState) -> dict:
 Câu hỏi của khách hàng: "{state.get('query', '')}"
 
 Nhiệm vụ của bạn:
-- Trả lời đầy đủ, chính xác dựa trên thông tin về xe điện VinFast và hệ sinh thái V-GREEN.
-- Nêu rõ các ưu điểm thực tế (tiết kiệm chi phí, an toàn, mạng lưới trạm sạc rộng khắp 63 tỉnh thành, bảo hành 7-10 năm).
-- Giọng điệu chân thành, tự tin, chuyên nghiệp."""
+- Trả lời ngắn gọn chỉ từ dữ liệu catalog và nguồn đã duyệt được cung cấp.
+- Nếu thiếu nguồn, nói rõ chưa thể xác minh và hỏi MỘT câu làm rõ duy nhất.
+- Không tự thêm thông số, giá, chính sách hay số liệu mạng lưới chưa được xác minh.
+- Giọng điệu chân thành, chuyên nghiệp."""
 
         response = await invoke_llm(llm, [
             SystemMessage(content=SENIOR_CONSULTANT_PERSONA),
@@ -489,10 +575,8 @@ Nhiệm vụ của bạn:
     except Exception:
         return {
             "response": (
-                "Dạ thưa anh/chị, xe điện VinFast được trang bị chuẩn pin LFP và pin CATL tiên tiến, "
-                "hỗ trợ sạc siêu nhanh DC từ 10-70% chỉ trong 20-30 phút tại mạng lưới trạm sạc V-GREEN trên toàn quốc. "
-                "Đồng thời, anh/chị có thể dễ dàng sạc tại nhà qua đêm rất an toàn và tiết kiệm. "
-                "Anh/chị cần em hỗ trợ thêm thông số cụ thể của dòng xe nào không ạ?"
+                "Dạ thông tin này hiện chưa thể xác minh từ dữ liệu catalog. "
+                "Bạn cho biết đang quan tâm dòng xe nào để em hỗ trợ cụ thể hơn nhé ạ?"
             )
         }
 
@@ -585,25 +669,28 @@ def _build_simple_response(candidates: list[dict], conflicts: list[dict]) -> dic
     for i, c in enumerate(candidates[:3], 1):
         price = _format_price(c.get("price_vnd", 0))
         vehicle_id = c.get("vehicle_id", "N/A")
-        lines.append(f"{i}. **{vehicle_id}** - {price}")
-        lines.append(f"   Phiên bản {c.get('variant_id')}; {c.get('seat_count')} chỗ; tầm hoạt động catalog: {_format_range(c.get('range_km'))}.")
+        lines.append(f"{i}. **{vehicle_id}**")
+        lines.append(f"   Giá: {price}")
+        lines.append(f"   Phiên bản {c.get('variant_id')}; {c.get('seat_count')} chỗ; "
+                     f"tầm hoạt động catalog: {_format_range(c.get('range_km'))}.")
         if c.get("match_reasons"):
-            lines.append(f"   Phù hợp: {'; '.join(c['match_reasons'][:2])}")
+            lines.append("   Phù hợp vì:")
+            for reason in c["match_reasons"][:2]:
+                lines.append(f"   - {reason}")
         if c.get("trade_offs"):
-            lines.append(f"   Lưu ý: {'; '.join(c['trade_offs'][:2])}")
+            lines.append(f"   Lưu ý: {'; '.join(c['trade_offs'][:1])}")
+        lines.append("   [Chi tiết] [So sánh]")
 
     lines.append("")
     lines.append("Bạn muốn tìm hiểu thêm về dòng xe nào không?")
     return {"response": "\n".join(lines)}
 
 async def _handle_consultant_handoff(state: AgentState) -> dict:
-    """Xử lý yêu cầu kết nối tư vấn viên / đăng ký lái thử."""
+    """Ngắn gọn xác nhận + hành động rõ ràng (REQUEST PART 5.2)."""
     return {
         "response": (
-            "Dạ em rất vui được kết nối anh/chị với Đội ngũ Chuyên viên Tư vấn VinFast trực tiếp ạ! 🚗✨\n\n"
-            "Anh/chị vui lòng nhấn nút **'Kết nối với Tư vấn viên'** ngay trên góc màn hình để để lại "
-            "Số điện thoại hoặc Email. Chuyên viên VinFast tại khu vực gần nhất sẽ liên hệ ngay trong vòng 15-30 phút "
-            "để hỗ trợ gửi bảng tính giá lăn bánh chi tiết, ưu đãi trả góp và sắp xếp lịch lái thử xe tận nhà hoàn toàn miễn phí ạ!"
+            "Được, tôi sẽ chuyển nhu cầu của bạn cho tư vấn viên. "
+            "Bạn chỉ cần xác nhận thông tin liên hệ."
         )
     }
 

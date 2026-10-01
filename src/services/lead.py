@@ -7,8 +7,18 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from src.models.catalog import Vehicle, VehicleVariant
-from src.models.lead import Lead, LeadRecommendationReview, LeadVehicle, TestDriveRequest
-from src.models.lead_schemas import LeadCreate, LeadStatus, ReviewStatus, ReviewUpdate, TestDriveCreate
+from src.models.lead import Lead, LeadHistory, LeadRecommendationReview, LeadVehicle, TestDriveRequest
+from src.models.lead_schemas import (
+    LEAD_TRANSITIONS,
+    TEST_DRIVE_TRANSITIONS,
+    LeadCreate,
+    LeadStatus,
+    ReviewStatus,
+    ReviewUpdate,
+    TestDriveCreate,
+    TestDriveStatus,
+    normalize_lead_status,
+)
 from src.models.session import SessionStateRecord
 from src.models.user import User, UserRole
 
@@ -29,11 +39,19 @@ class LeadReviewError(ValueError):
     pass
 
 
+class LeadTransitionError(ValueError):
+    pass
+
+
 class LeadService:
     def __init__(self, session: Session):
         self.session = session
 
-    def create(self, payload: LeadCreate) -> Lead:
+    def _history(self, lead_id: str, from_status: str | None, to_status: str, actor_id: str | None) -> None:
+        self.session.add(LeadHistory(id=f"hist-{uuid4()}", lead_id=lead_id,
+                                     from_status=from_status, to_status=to_status, actor_id=actor_id))
+
+    def create(self, payload: LeadCreate, customer_id: str | None = None) -> Lead:
         conversation = self.session.get(SessionStateRecord, payload.session_id)
         if conversation is None:
             raise LeadSessionNotFoundError(f"session '{payload.session_id}' was not found")
@@ -45,6 +63,14 @@ class LeadService:
         if missing:
             raise LeadVehicleNotFoundError(f"vehicles not found: {', '.join(missing)}")
 
+        owner_id = customer_id or conversation.user_id
+        # Idempotency: explicit client key wins (scoped to customer).
+        if payload.idempotency_key and owner_id:
+            keyed = self.session.scalar(select(Lead).where(
+                Lead.customer_id == owner_id, Lead.idempotency_key == payload.idempotency_key))
+            if keyed is not None:
+                return keyed
+        # Legacy dedup: same session + contact + vehicle set returns the lead.
         existing = self.session.scalars(select(Lead).where(
             Lead.session_id == payload.session_id,
             Lead.name == payload.name,
@@ -52,13 +78,30 @@ class LeadService:
         )).all()
         for lead in existing:
             if set(lead.interested_vehicle_ids) == set(payload.interested_vehicle_ids):
+                # Attach idempotency key on first reuse so retries converge.
+                if payload.idempotency_key and not lead.idempotency_key:
+                    lead.idempotency_key = payload.idempotency_key
+                    if owner_id and not lead.customer_id:
+                        lead.customer_id = owner_id
+                    self.session.commit()
+                    self.session.refresh(lead)
                 return lead
 
+        data = payload.model_dump()
+        data.pop("idempotency_key", None)
         lead = Lead(
             lead_id=f"lead-{uuid4()}",
             status=LeadStatus.NEW.value,
+            customer_id=owner_id,
+            idempotency_key=payload.idempotency_key,
+            handoff_context={
+                "recommended_variant_ids": list(conversation.recommended_variant_ids or []),
+                "compare_variant_ids": list(conversation.compare_variant_ids or []),
+                "tco_context": conversation.tco_context,
+                "agent_stage": conversation.agent_stage,
+            },
             consultant_id=self.session.scalar(select(User.id).where(User.role == UserRole.CONSULTANT, User.active.is_(True)).order_by(User.created_at, User.id).limit(1)),
-            **payload.model_dump(),
+            **data,
         )
         self.session.add(lead)
         self.session.flush()
@@ -71,7 +114,18 @@ class LeadService:
             approved_variant_ids=[],
             status=ReviewStatus.PENDING.value,
         ))
-        self.session.commit()
+        self._history(lead.lead_id, None, LeadStatus.NEW.value, owner_id)
+        try:
+            self.session.commit()
+        except Exception:
+            self.session.rollback()
+            # Concurrent double-submit: converge on the existing row.
+            if payload.idempotency_key and owner_id:
+                keyed = self.session.scalar(select(Lead).where(
+                    Lead.customer_id == owner_id, Lead.idempotency_key == payload.idempotency_key))
+                if keyed is not None:
+                    return keyed
+            raise
         self.session.refresh(lead)
         return lead
 
@@ -88,8 +142,16 @@ class LeadService:
         lead = self.session.get(Lead, lead_id)
         if lead is None or (consultant_id is not None and lead.consultant_id != consultant_id):
             raise LeadNotFoundError(f"lead '{lead_id}' was not found")
-        lead.status = status.value
-        lead.updated_at = datetime.now(UTC)
+        target = normalize_lead_status(status.value)
+        current = normalize_lead_status(lead.status)
+        if target != current:
+            allowed = LEAD_TRANSITIONS.get(current, set())
+            if target not in allowed:
+                raise LeadTransitionError(f"Cannot transition lead from {current} to {target}")
+            previous = lead.status
+            lead.status = target
+            lead.updated_at = datetime.now(UTC)
+            self._history(lead_id, previous, target, consultant_id)
         self.session.commit()
         self.session.refresh(lead)
         return lead
@@ -113,6 +175,10 @@ class LeadService:
             raise LeadReviewError("Recommendation has already been reviewed")
         if payload.status == ReviewStatus.PENDING:
             raise LeadReviewError("A review decision is required")
+        if payload.status == ReviewStatus.REJECTED and not (payload.consultant_note or "").strip():
+            raise LeadReviewError("Rejected recommendations require a reason")
+        if payload.status == ReviewStatus.ADJUSTED and not (payload.consultant_note or "").strip():
+            raise LeadReviewError("Adjusted recommendations require a rationale")
         selected = payload.approved_variant_ids
         if payload.status == ReviewStatus.APPROVED:
             if selected and selected != review.ai_variant_ids:
@@ -143,7 +209,27 @@ class LeadService:
         self.get_assigned(lead_id, consultant_id)
         return list(self.session.scalars(select(TestDriveRequest).where(TestDriveRequest.lead_id == lead_id)))
 
-    def create_test_drive(self, payload: TestDriveCreate) -> TestDriveRequest:
+    def list_mine(self, customer_id: str) -> list[Lead]:
+        query = select(Lead).where(Lead.customer_id == customer_id).order_by(
+            Lead.created_at.desc(), Lead.lead_id.desc())
+        owned = list(self.session.scalars(query))
+        if owned:
+            return owned
+        # Fallback for pre-0013 rows whose customer_id was never backfilled:
+        # match via sessions owned by this customer.
+        session_ids = list(self.session.scalars(
+            select(SessionStateRecord.session_id).where(SessionStateRecord.user_id == customer_id)))
+        if not session_ids:
+            return []
+        return list(self.session.scalars(select(Lead).where(Lead.session_id.in_(session_ids)).order_by(
+            Lead.created_at.desc(), Lead.lead_id.desc())))
+
+    def lead_history(self, lead_id: str, consultant_id: str) -> list[LeadHistory]:
+        self.get_assigned(lead_id, consultant_id)
+        return list(self.session.scalars(select(LeadHistory).where(LeadHistory.lead_id == lead_id).order_by(
+            LeadHistory.created_at, LeadHistory.id)))
+
+    def create_test_drive(self, payload: TestDriveCreate, customer_id: str | None = None) -> TestDriveRequest:
         variant = self.session.get(VehicleVariant, payload.variant_id)
         if variant is None:
             raise LeadVehicleNotFoundError(f"variant '{payload.variant_id}' was not found")
@@ -153,12 +239,64 @@ class LeadService:
                 raise LeadNotFoundError("Lead not found for this session")
             if variant.vehicle_id not in lead.interested_vehicle_ids:
                 raise LeadVehicleNotFoundError("Variant is not among the lead's vehicle interests")
+            if payload.idempotency_key:
+                dup = self.session.scalar(select(TestDriveRequest).where(
+                    TestDriveRequest.lead_id == lead.lead_id,
+                    TestDriveRequest.idempotency_key == payload.idempotency_key))
+                if dup is not None:
+                    return dup
         else:
+            if payload.idempotency_key:
+                dup = self.session.scalar(select(TestDriveRequest).where(
+                    TestDriveRequest.idempotency_key == payload.idempotency_key))
+                if dup is not None:
+                    return dup
             lead = self.create(LeadCreate(name=payload.name, phone=payload.phone,
-                session_id=payload.session_id, interested_vehicle_ids=[variant.vehicle_id]))
+                session_id=payload.session_id, interested_vehicle_ids=[variant.vehicle_id],
+                idempotency_key=payload.idempotency_key), customer_id=customer_id)
         request = TestDriveRequest(id=f"drive-{uuid4()}", lead_id=lead.lead_id,
-            variant_id=variant.id, requested_date=payload.requested_date)
+            variant_id=variant.id, requested_date=payload.requested_date,
+            status=TestDriveStatus.REQUESTED.value, idempotency_key=payload.idempotency_key)
         self.session.add(request)
-        self.session.commit()
+        try:
+            self.session.commit()
+        except Exception:
+            self.session.rollback()
+            if payload.idempotency_key:
+                dup = self.session.scalar(select(TestDriveRequest).where(
+                    TestDriveRequest.idempotency_key == payload.idempotency_key))
+                if dup is not None:
+                    return dup
+            raise
         self.session.refresh(request)
         return request
+
+    def update_test_drive_status(self, drive_id: str, status: TestDriveStatus,
+                                 consultant_id: str) -> TestDriveRequest:
+        drive = self.session.get(TestDriveRequest, drive_id)
+        if drive is None:
+            raise LeadNotFoundError(f"test drive '{drive_id}' was not found")
+        self.get_assigned(drive.lead_id, consultant_id)
+        current = drive.status or TestDriveStatus.REQUESTED.value
+        target = status.value
+        if target != current:
+            allowed = TEST_DRIVE_TRANSITIONS.get(current, set())
+            if target not in allowed:
+                raise LeadTransitionError(f"Cannot transition test drive from {current} to {target}")
+            drive.status = target
+        self.session.commit()
+        self.session.refresh(drive)
+        return drive
+
+    def schedule_test_drive(self, drive_id: str, consultant_id: str) -> TestDriveRequest:
+        """Scheduling a drive may qualify the lead but never converts it."""
+        drive = self.update_test_drive_status(drive_id, TestDriveStatus.SCHEDULED, consultant_id)
+        lead = self.session.get(Lead, drive.lead_id)
+        if lead is not None and normalize_lead_status(lead.status) == "contacted":
+            previous = lead.status
+            lead.status = "qualified"
+            lead.updated_at = datetime.now(UTC)
+            self._history(lead.lead_id, previous, "qualified", consultant_id)
+            self.session.commit()
+            self.session.refresh(lead)
+        return drive

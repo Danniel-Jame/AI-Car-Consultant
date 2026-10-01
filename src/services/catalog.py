@@ -1,10 +1,12 @@
 
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from src.models.catalog import Vehicle, VehicleVariant
 from src.models.catalog_schemas import (
     AssetResponse,
     CatalogFactResponse,
+    ColorResponse,
     CompareCriterion,
     CompareResponse,
     ExperienceResponse,
@@ -16,6 +18,7 @@ from src.models.catalog_schemas import (
     VehicleListResponse,
     VehicleSummary,
 )
+from src.models.foundation import Color, ColorVariant
 from src.models.recommendation_schemas import ChargingAvailability, CustomerProfile
 from src.repositories.catalog import CatalogRepository
 
@@ -40,6 +43,7 @@ class CatalogService:
         active_variants = [variant for variant in vehicle.variants if variant.active]
         return VehicleSummary(
             id=vehicle.id,
+            body_type=vehicle.body_type,
             slug=vehicle.slug,
             name=vehicle.name,
             brand=vehicle.brand,
@@ -66,6 +70,7 @@ class CatalogService:
             features=features,
             facts=[CatalogFactResponse.model_validate(fact) for fact in variant.facts],
             assets=[AssetResponse.model_validate(asset) for asset in variant.assets],
+            colors=[],
         )
 
     def list_vehicles(
@@ -80,6 +85,7 @@ class CatalogService:
         min_range_km: float | None,
         feature: str | None,
         sort: str,
+        body_type: str | None = None,
     ) -> VehicleListResponse:
         if sort not in {"price_asc", "price_desc", "range_desc", "name_asc"}:
             raise CatalogValidationError(f"unsupported sort: {sort}")
@@ -93,6 +99,7 @@ class CatalogService:
             min_range_km=min_range_km,
             feature=feature,
             sort=sort,
+            body_type=body_type,
         )
         return VehicleListResponse(
             items=[self._vehicle_summary(vehicle) for vehicle in vehicles],
@@ -105,17 +112,39 @@ class CatalogService:
         vehicle = self.repository.get_vehicle(identifier)
         if vehicle is None:
             raise CatalogNotFoundError(f"vehicle '{identifier}' was not found")
-        return VehicleDetail(**self._vehicle_summary(vehicle).model_dump())
+        detail = VehicleDetail(**self._vehicle_summary(vehicle).model_dump())
+        detail.colors = self.verified_colors(vehicle.id)
+        return detail
 
     def get_variant(self, identifier: str) -> VariantDetail:
         variant = self.repository.get_variant(identifier)
         if variant is None:
             raise CatalogNotFoundError(f"variant '{identifier}' was not found")
-        return self._variant_detail(variant)
+        detail = self._variant_detail(variant)
+        detail.colors = [c for c in self.verified_colors(variant.vehicle_id)
+                         if not c.variant_ids or variant.id in c.variant_ids]
+        return detail
+
+    def verified_colors(self, vehicle_id: str) -> list[ColorResponse]:
+        """Only verified Color/ColorVariant rows. Unverified rows never surface."""
+        from sqlalchemy import func as sa_func
+
+        colors = list(self.repository.session.scalars(
+            select(Color).where(Color.vehicle_id == vehicle_id,
+                                sa_func.lower(Color.verification_status) == "verified")))
+        out: list[ColorResponse] = []
+        for color in colors:
+            variant_ids = list(self.repository.session.scalars(
+                select(ColorVariant.variant_id).where(ColorVariant.color_id == color.id)))
+            out.append(ColorResponse(id=color.id, name=color.name, color_type=color.color_type,
+                                     verification_status=color.verification_status,
+                                     variant_ids=variant_ids))
+        return out
 
     def get_filters(self) -> FilterOptions:
         min_price, max_price, seats, markets, features = self.repository.filter_options()
         return FilterOptions(
+            body_types=self.repository.body_types(),
             min_price_vnd=min_price,
             max_price_vnd=max_price,
             seat_counts=seats,

@@ -152,6 +152,9 @@ def _official_seed_to_catalog(raw: dict[str, Any]) -> dict[str, Any]:
                 "slug": vehicle_id,
                 "name": source_vehicle["model"],
                 "brand": source_vehicle["make"],
+                "body_type": source_vehicle.get("body_type") or (
+                    "SUV" if "SUV" in source_vehicle.get("vehicle_type", "") else None
+                ),
                 "market": market,
                 "description": " · ".join(item for item in description_parts if item),
                 "active": any(variant["active"] for variant in variants),

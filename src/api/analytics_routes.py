@@ -12,5 +12,5 @@ router = APIRouter(prefix="/consultant/analytics", tags=["consultant"])
 
 
 @router.get("/conversion")
-def conversion(db: Session = Depends(get_db), _actor: User = Depends(require_consultant)) -> dict:
-    return conversion_metrics(db)
+def conversion(db: Session = Depends(get_db), actor: User = Depends(require_consultant)) -> dict:
+    return conversion_metrics(db, consultant_id=actor.id)

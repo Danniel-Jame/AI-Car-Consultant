@@ -34,6 +34,7 @@ class Vehicle(TimestampMixin, Base):
     name: Mapped[str] = mapped_column(String(120))
     brand: Mapped[str] = mapped_column(String(120), default="Xe X")
     generation: Mapped[str | None] = mapped_column(String(80))
+    body_type: Mapped[str | None] = mapped_column(String(30), nullable=True)
     market: Mapped[str] = mapped_column(String(8), default="VN", index=True)
     description: Mapped[str | None] = mapped_column(Text)
     active: Mapped[bool] = mapped_column(Boolean, default=True, index=True)

@@ -16,7 +16,8 @@
         "src_vinfast_price_20260919",
         "src_vf3_faq_2026",
         "src_vinfast_battery_replacement_2026"
-      ]
+      ],
+      "body_type": "MiniCar"
     },
     {
       "vehicle_id": "vf5",
@@ -36,7 +37,8 @@
         "src_vf5_faq_2026",
         "src_vinfast_battery_replacement_2026",
         "src_vf5_brochure_2025_08"
-      ]
+      ],
+      "body_type": "SUV"
     },
     {
       "vehicle_id": "vf6",
@@ -57,7 +59,8 @@
         "src_vf6_faq_addendum_2026",
         "src_vinfast_battery_replacement_2026",
         "src_vf6_brochure_2025_07"
-      ]
+      ],
+      "body_type": "SUV"
     },
     {
       "vehicle_id": "vf7",
@@ -77,7 +80,8 @@
         "src_vf7_faq_2026",
         "src_vinfast_battery_replacement_2026",
         "src_vf7_brochure_2025"
-      ]
+      ],
+      "body_type": "SUV"
     },
     {
       "vehicle_id": "vf8",
@@ -96,7 +100,8 @@
         "src_vf8_brochure_2025",
         "src_vinfast_price_20260919",
         "src_vf8_product_2026"
-      ]
+      ],
+      "body_type": "SUV"
     },
     {
       "vehicle_id": "vf8_all_new",
@@ -113,7 +118,8 @@
         "src_vinfast_price_20260919",
         "src_vf8_allnew_product_2026",
         "src_vf8_allnew_launch_2026"
-      ]
+      ],
+      "body_type": "SUV"
     },
     {
       "vehicle_id": "vf9",
@@ -133,7 +139,8 @@
         "src_vinfast_price_20260919",
         "src_vf9_product_2026",
         "src_vf9_brochure_current"
-      ]
+      ],
+      "body_type": "SUV"
     }
   ]
 }

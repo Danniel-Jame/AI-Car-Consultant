@@ -12,6 +12,16 @@ from src.database import get_db
 from src.models.user import User, UserRole
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="api/v1/auth/token")
+optional_oauth2_scheme = OAuth2PasswordBearer(tokenUrl="api/v1/auth/token", auto_error=False)
+
+
+def optional_customer(token: str | None = Depends(optional_oauth2_scheme), db: Session = Depends(get_db)):
+    if token is None:
+        return None
+    user = _get_current_user(token, db)
+    if user.role != UserRole.CUSTOMER:
+        raise HTTPException(status_code=403, detail="Not enough permissions")
+    return user
 
 def verify_password(plain_password, hashed_password):
     try:
