@@ -19,6 +19,11 @@ import urllib.request
 from datetime import UTC, datetime
 from pathlib import Path
 
+if __package__:
+    from .ai_log_model import normalize_model
+else:
+    from ai_log_model import normalize_model
+
 try:
     from dotenv import load_dotenv
     load_dotenv()
@@ -104,9 +109,19 @@ def main():
                 leftover_lines.append(line)
                 continue
             try:
-                entries.append(json.loads(stripped))
+                entry = json.loads(stripped)
             except json.JSONDecodeError:
-                pass  # drop unparseable line
+                continue
+            if not isinstance(entry, dict):
+                continue
+            prompt = entry.get("prompt")
+            if entry.get("event") == "UserPromptSubmit" and (
+                prompt is None or not str(prompt).strip()
+            ):
+                continue
+            if "model" in entry and not isinstance(entry["model"], str):
+                entry["model"] = normalize_model(entry["model"])
+            entries.append(entry)
 
     if not entries:
         # Nothing to send; archive whatever was there (probably junk) and bail.
@@ -129,6 +144,19 @@ def main():
     try:
         with urllib.request.urlopen(req, timeout=10) as resp:
             print(f"[ai-log] Submitted {len(entries)} entries → {resp.status}", file=sys.stderr)
+    except urllib.error.HTTPError as e:
+        try:
+            body = e.read().decode("utf-8", errors="replace")
+        except Exception:
+            body = "Response body unavailable."
+        if API_KEY:
+            body = body.replace(API_KEY, "[redacted]")
+        _restore_pending(pending)
+        print(
+            f"[ai-log] Submit failed: HTTP {e.code}: {body} — logs kept locally.",
+            file=sys.stderr,
+        )
+        sys.exit(0)
     except urllib.error.URLError as e:
         # Failure: restore the whole pending (including leftover) for next push.
         _restore_pending(pending)

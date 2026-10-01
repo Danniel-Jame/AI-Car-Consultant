@@ -11,6 +11,11 @@ import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+if __package__:
+    from .ai_log_model import normalize_model
+else:
+    from ai_log_model import normalize_model
+
 VN_TZ = timezone(timedelta(hours=7))
 
 
@@ -79,6 +84,10 @@ def detect_tool(data: dict) -> str:
 def normalize(data: dict, tool: str) -> dict | None:
     """Normalize tool-specific payload to common log entry."""
     event = data.get("hook_event_name") or data.get("event", "")
+    if event == "UserPromptSubmit":
+        data = data.copy()
+        raw_prompt = data.get("prompt")
+        data["prompt"] = "" if raw_prompt is None else str(raw_prompt)
     ts = datetime.now(VN_TZ).isoformat()
 
     # Resolve repo from git origin. When cwd is not a git working tree (or
@@ -101,7 +110,7 @@ def normalize(data: dict, tool: str) -> dict | None:
             data.get("conversation_id") or
             data.get("generation_id") or ""
         ),
-        "model": data.get("model", ""),
+        "model": normalize_model(data.get("model")),
         "repo": repo,
         "branch": git("git rev-parse --abbrev-ref HEAD"),
         "commit": git("git rev-parse --short HEAD"),
@@ -147,8 +156,10 @@ def normalize(data: dict, tool: str) -> dict | None:
             base.update({"prompt": prompt, "response_summary": answer})
 
     elif tool == "codex":
+        raw_prompt = data.get("prompt")
+        prompt = ("" if raw_prompt is None else str(raw_prompt)).strip()[:1000]
         base.update({
-            "prompt": data.get("prompt", "")[:1000],
+            "prompt": prompt,
             "turn_id": data.get("turn_id", ""),
             "transcript_path": data.get("transcript_path", ""),
         })
@@ -184,6 +195,9 @@ def normalize(data: dict, tool: str) -> dict | None:
     lifecycle_events = ("Stop", "stop", "SessionEnd", "sessionEnd", "AfterModel")
     has_payload = any(base.get(k) for k in payload_keys)
     if not has_payload and event not in lifecycle_events:
+        return None
+
+    if event == "UserPromptSubmit" and not str(base.get("prompt", "")).strip():
         return None
 
     return base

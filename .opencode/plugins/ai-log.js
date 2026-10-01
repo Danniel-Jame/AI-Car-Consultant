@@ -51,13 +51,27 @@ function extractText(parts) {
     .trim();
 }
 
-function extractModel(input, message) {
-  const provider =
-    (message && (message.providerID || message.provider)) || (input && input.provider) || "";
-  const model =
-    (message && (message.modelID || message.model)) || (input && input.model) || "";
+function asString(value) {
+  return typeof value === "string" ? value.trim() : "";
+}
+
+function normalizeModel(value) {
+  if (typeof value === "string") return value.trim();
+  if (!value || typeof value !== "object" || Array.isArray(value)) return "";
+  const provider = asString(value.providerID) || asString(value.provider) || asString(value.providerId);
+  const model = asString(value.modelID) || asString(value.model) || asString(value.id) || asString(value.modelId);
   if (provider && model) return `${provider}/${model}`;
-  return model || provider || "";
+  return model || provider;
+}
+
+function extractModel(input, message) {
+  const provider = asString(message?.providerID) || asString(message?.provider) ||
+    asString(message?.providerId) || asString(input?.providerID) ||
+    asString(input?.provider) || asString(input?.providerId);
+  const value = asString(message?.modelID) || asString(message?.modelId) ||
+    message?.model || input?.model;
+  if (value && typeof value === "object") return normalizeModel(value);
+  return normalizeModel({ providerID: provider, modelID: asString(value) });
 }
 
 export const AiLog = async ({ directory }) => {
