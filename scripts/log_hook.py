@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """
-Shared AI hook logger — works with Claude Code, Gemini CLI, Codex, Cursor, Copilot.
+Shared AI hook logger — works with Claude Code, Gemini CLI, Codex, Cursor,
+Copilot, and OpenCode.
 Reads JSON from stdin, normalizes to common format, appends to .ai-log/session.jsonl
 """
 import json
@@ -61,6 +62,16 @@ def detect_tool(data: dict) -> str:
         if "toolName" in data:
             return "copilot"
     if "hook_event_name" in data:
+        # OpenCode plugin payload (.opencode/plugins/ai-log.js) when the
+        # explicit --tool= flag is missing: ses_* session, no transcript.
+        sid = data.get("session_id", "")
+        if (
+            data.get("hook_event_name") == "UserPromptSubmit"
+            and isinstance(sid, str)
+            and sid.startswith("ses_")
+            and "transcript_path" not in data
+        ):
+            return "opencode"
         return "claude"
     return "unknown"
 
@@ -153,6 +164,14 @@ def normalize(data: dict, tool: str) -> dict | None:
             "prompt": data.get("prompt", "")[:1000],
             "tool_name": data.get("toolName", ""),
             "tool_args": data.get("toolArgs"),
+        })
+
+    elif tool == "opencode":
+        # Payload is built by .opencode/plugins/ai-log.js from the
+        # `chat.message` hook (input.sessionID, output.message, text parts).
+        base.update({
+            "prompt": data.get("prompt", "").strip()[:1000],
+            "agent": data.get("agent", ""),
         })
 
     # Skip only true noise: no prompt AND no tool-specific payload (tool_input,

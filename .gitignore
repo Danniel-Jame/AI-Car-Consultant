@@ -114,3 +114,15 @@ screenshots/
 
 # Local demo credentials (never commit)
 .local/demo-accounts.json
+.ai-orchestrator
+
+# Local demo credentials (never commit)
+.local/demo-accounts.json
+
+# Local AI tooling
+.ai-orchestrator
+.opencode/node_modules/
+
+# Generated i18n audit output
+frontend/i18n-strings.json
+/i18n-strings.json
