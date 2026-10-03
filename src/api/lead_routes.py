@@ -15,7 +15,9 @@ from src.models.lead_schemas import (
     ReviewResponse,
     ReviewUpdate,
     TestDriveCreate,
+    TestDriveQueueItem,
     TestDriveResponse,
+    TestDriveStatus,
     TestDriveStatusUpdate,
     normalize_lead_status,
 )
@@ -155,6 +157,17 @@ def lead_history(
         raise HTTPException(status_code=404, detail="Lead not found") from exc
     return [{"from_status": item.from_status, "to_status": item.to_status,
              "actor_id": item.actor_id, "created_at": item.created_at} for item in history]
+
+
+@consultant_router.get("/test-drives", response_model=list[TestDriveQueueItem])
+def list_test_drives(
+    service: Annotated[LeadService, Depends(get_lead_service)],
+    current_user: User = Depends(require_consultant),
+    drive_status: Annotated[TestDriveStatus | None, Query(alias="status")] = None,
+) -> list[TestDriveQueueItem]:
+    """Actionable test-drive queue (defaults to REQUESTED awaiting confirmation)."""
+    statuses = [drive_status.value] if drive_status else None
+    return [TestDriveQueueItem.model_validate(item) for item in service.pending_test_drives(current_user.id, statuses)]
 
 
 @consultant_router.patch("/test-drives/{drive_id}", response_model=TestDriveResponse)

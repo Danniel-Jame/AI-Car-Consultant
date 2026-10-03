@@ -58,7 +58,7 @@ def postgres_database():
         for command in ([sys.executable, "-m", "alembic", "upgrade", "head"],
                         [sys.executable, "-m", "scripts.load_catalog"]):
             result = subprocess.run(command, env=env, capture_output=True, text=True)
-            assert result.returncode == 0, result.stderr[-3000:]
+            assert result.returncode == 0, "\n".join(line for line in result.stderr.splitlines() if "Error:" in line) or result.stderr[-3000:]
         assert seed_demo_users() == 2
         assert seed_demo_users() == 2
         case_count, factual_failures = run_factual_eval()

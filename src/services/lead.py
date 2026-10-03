@@ -7,6 +7,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from src.models.catalog import Vehicle, VehicleVariant
+from src.models.foundation import Color, ColorVariant
 from src.models.lead import Lead, LeadHistory, LeadRecommendationReview, LeadVehicle, TestDriveRequest
 from src.models.lead_schemas import (
     LEAD_TRANSITIONS,
@@ -209,6 +210,40 @@ class LeadService:
         self.get_assigned(lead_id, consultant_id)
         return list(self.session.scalars(select(TestDriveRequest).where(TestDriveRequest.lead_id == lead_id)))
 
+    def pending_test_drives(self, consultant_id: str, statuses: list[str] | None = None) -> list[dict]:
+        """Actionable test-drive queue across the consultant's assigned leads.
+
+        Only non-terminal states surface — completed/cancelled are never
+        actionable. No state is mutated here.
+        """
+        wanted = statuses or [TestDriveStatus.REQUESTED.value]
+        rows = self.session.execute(
+            select(TestDriveRequest, Lead, VehicleVariant, Vehicle)
+            .join(Lead, Lead.lead_id == TestDriveRequest.lead_id)
+            .join(VehicleVariant, VehicleVariant.id == TestDriveRequest.variant_id)
+            .join(Vehicle, Vehicle.id == VehicleVariant.vehicle_id)
+            .where(Lead.consultant_id == consultant_id, TestDriveRequest.status.in_(wanted))
+            .order_by(TestDriveRequest.requested_date.asc(), TestDriveRequest.created_at.asc())
+        ).all()
+        items = []
+        for drive, lead, variant, vehicle in rows:
+            prefs = drive.preferences or {}
+            items.append({
+                "id": drive.id,
+                "lead_id": lead.lead_id,
+                "customer_name": lead.name,
+                "customer_phone": lead.phone,
+                "vehicle_id": vehicle.id,
+                "vehicle_name": vehicle.name,
+                "variant_id": variant.id,
+                "variant_name": variant.name,
+                "requested_date": drive.requested_date,
+                "preferred_location": prefs.get("preferred_location"),
+                "preferred_time": prefs.get("preferred_time"),
+                "status": drive.status,
+            })
+        return items
+
     def list_mine(self, customer_id: str) -> list[Lead]:
         query = select(Lead).where(Lead.customer_id == customer_id).order_by(
             Lead.created_at.desc(), Lead.lead_id.desc())
@@ -233,6 +268,13 @@ class LeadService:
         variant = self.session.get(VehicleVariant, payload.variant_id)
         if variant is None:
             raise LeadVehicleNotFoundError(f"variant '{payload.variant_id}' was not found")
+        if payload.exterior_color_id:
+            color = self.session.get(Color, payload.exterior_color_id)
+            available = self.session.scalar(select(ColorVariant).where(
+                ColorVariant.color_id == payload.exterior_color_id,
+                ColorVariant.variant_id == variant.id))
+            if color is None or color.vehicle_id != variant.vehicle_id or color.color_type != "exterior" or available is None:
+                raise LeadVehicleNotFoundError("Exterior color is not available for this variant")
         if payload.lead_id:
             lead = self.session.get(Lead, payload.lead_id)
             if lead is None or lead.session_id != payload.session_id:
@@ -253,9 +295,15 @@ class LeadService:
                     return dup
             lead = self.create(LeadCreate(name=payload.name, phone=payload.phone,
                 session_id=payload.session_id, interested_vehicle_ids=[variant.vehicle_id],
+                email=payload.email,
                 idempotency_key=payload.idempotency_key), customer_id=customer_id)
         request = TestDriveRequest(id=f"drive-{uuid4()}", lead_id=lead.lead_id,
             variant_id=variant.id, requested_date=payload.requested_date,
+            preferences={key: value for key, value in {
+                "preferred_location": payload.preferred_location,
+                "preferred_time": payload.preferred_time, "note": payload.note,
+                "exterior_color_id": payload.exterior_color_id,
+            }.items() if value},
             status=TestDriveStatus.REQUESTED.value, idempotency_key=payload.idempotency_key)
         self.session.add(request)
         try:

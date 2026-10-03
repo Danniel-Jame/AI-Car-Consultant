@@ -1,5 +1,6 @@
 from datetime import date, datetime
 from enum import StrEnum
+import re
 from typing import Annotated
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
@@ -106,12 +107,55 @@ class TestDriveCreate(BaseModel):
     session_id: SessionId
     variant_id: VehicleId
     requested_date: date
+    preferred_location: str | None = Field(default=None, max_length=200)
+    preferred_time: str | None = Field(default=None, max_length=80)
+    note: str | None = Field(default=None, max_length=1000)
+    exterior_color_id: str | None = Field(default=None, max_length=120)
+    email: str | None = Field(default=None, max_length=160)
     lead_id: str | None = None
     idempotency_key: str | None = Field(default=None, max_length=64)
+
+    @model_validator(mode="after")
+    def validate_contact_and_schedule(self):
+        name = (self.name or "").strip()
+        if not 2 <= len(name) <= 80:
+            raise ValueError("name must be 2-80 characters")
+        phone = re.sub(r"[\s.\-]", "", self.phone or "")
+        if not re.fullmatch(r"(0\d{9}|\+84\d{9})", phone):
+            raise ValueError("phone must be a valid Vietnamese mobile number")
+        object.__setattr__(self, "phone", phone)
+        if self.email is not None:
+            email = self.email.strip().lower()
+            if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email):
+                raise ValueError("email must be a valid email address")
+            object.__setattr__(self, "email", email)
+        today = date.today()
+        if self.requested_date < today:
+            raise ValueError("requested_date cannot be in the past")
+        if self.requested_date > date(today.year + 5, today.month, today.day):
+            raise ValueError("requested_date is too far in the future")
+        return self
 
 
 class TestDriveStatusUpdate(BaseModel):
     status: TestDriveStatus
+
+
+class TestDriveQueueItem(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: str
+    lead_id: str
+    customer_name: str
+    customer_phone: str
+    vehicle_id: str
+    vehicle_name: str
+    variant_id: str
+    variant_name: str
+    requested_date: date
+    preferred_location: str | None = None
+    preferred_time: str | None = None
+    status: TestDriveStatus = TestDriveStatus.REQUESTED
 
 
 class TestDriveResponse(BaseModel):
@@ -120,6 +164,7 @@ class TestDriveResponse(BaseModel):
     variant_id: str
     requested_date: date
     status: TestDriveStatus = TestDriveStatus.REQUESTED
+    preferences: dict | None = None
 
 
 class ReviewStatus(StrEnum):

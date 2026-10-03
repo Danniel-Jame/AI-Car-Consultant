@@ -164,6 +164,75 @@ async def test_create_lead_validates_required_fields_and_vehicle_id_uniqueness(c
     assert db_session.scalar(select(Lead)) is None
 
 
+@pytest.mark.asyncio
+async def test_test_drive_validates_contact_schedule_and_forwards_email(client, seeded_catalog, db_session):
+    from datetime import date, timedelta
+
+    from src.models.lead import Lead
+
+    session_id = f"session-{uuid4()}"
+    await _create_session(client, session_id)
+    base = {"name": "Nguyen Van Demo", "phone": "090 000 0107", "session_id": session_id,
+            "variant_id": VF8_ECO_ID, "requested_date": (date.today() + timedelta(days=30)).isoformat(),
+            "idempotency_key": f"drive-{uuid4()}"}
+    ok = await client.post("/api/v1/test-drive-requests", json={**base, "email": "Demo@Example.com"})
+    assert ok.status_code == 201, ok.text
+    persisted = db_session.get(Lead, ok.json()["lead_id"])
+    assert persisted is not None and persisted.email == "demo@example.com"
+    assert persisted.phone == "0900000107"
+
+    bad_payloads = [
+        {**base, "name": "X"},
+        {**base, "name": "   "},
+        {**base, "phone": "12345"},
+        {**base, "phone": "0900ABCDEF"},
+        {**base, "email": "not-an-email"},
+        {**base, "requested_date": (date.today() - timedelta(days=1)).isoformat()},
+        {**base, "requested_date": "2035-01-01"},
+        {**base, "variant_id": "variant-does-not-exist"},
+    ]
+    for payload in bad_payloads:
+        response = await client.post("/api/v1/test-drive-requests",
+                                     json={**payload, "idempotency_key": f"drive-{uuid4()}"})
+        assert response.status_code in (404, 422), payload
+
+
+@pytest.mark.asyncio
+async def test_consultant_test_drive_queue_lists_and_clears_on_schedule(client, seeded_catalog, auth_context):
+    from datetime import date, timedelta
+
+    session_id = f"session-{uuid4()}"
+    await _create_session(client, session_id)
+    drive = await client.post("/api/v1/test-drive-requests", json={
+        "name": "Queue Demo", "phone": "0900000108", "session_id": session_id,
+        "variant_id": VF8_ECO_ID, "requested_date": (date.today() + timedelta(days=7)).isoformat(),
+        "idempotency_key": f"drive-{uuid4()}"})
+    assert drive.status_code == 201, drive.text
+    drive_id = drive.json()["id"]
+
+    queued = await client.get("/api/v1/consultant/leads/test-drives", headers=auth_context)
+    assert queued.status_code == 200, queued.text
+    items = queued.json()
+    assert len(items) == 1
+    assert items[0]["id"] == drive_id
+    assert items[0]["status"] == "requested"
+    assert items[0]["customer_name"] == "Queue Demo"
+    assert items[0]["variant_id"] == VF8_ECO_ID
+
+    scheduled = await client.post(f"/api/v1/consultant/leads/test-drives/{drive_id}/schedule", headers=auth_context)
+    assert scheduled.status_code == 200
+    assert (await client.get("/api/v1/consultant/leads/test-drives", headers=auth_context)).json() == []
+    filtered = await client.get("/api/v1/consultant/leads/test-drives",
+                                params={"status": "scheduled"}, headers=auth_context)
+    assert [item["id"] for item in filtered.json()] == [drive_id]
+
+    metrics = await client.get("/api/v1/consultant/analytics/conversion", headers=auth_context)
+    assert metrics.status_code == 200
+    assert metrics.json()["drives_by_status"]["requested"] == 0
+    assert metrics.json()["drives_by_status"]["scheduled"] == 1
+    assert any(v["vehicle_id"] == VF8_ID for v in metrics.json()["top_vehicles"])
+
+
 def test_lead_routes_are_in_openapi():
     from src.main import app
 
