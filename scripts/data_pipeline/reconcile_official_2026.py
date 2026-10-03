@@ -59,22 +59,43 @@ def main() -> None:
         if path.name == "manifest.json":
             continue
         capture = json.loads(path.read_text(encoding="utf-8"))
-        if capture.get("capture_type") in {"reviewed_official_web_extraction", "reviewed_official_pdf_web_extraction"}:
-            captures.append(capture)
+        if isinstance(capture, dict) and capture.get("source_id") and "sections" in capture and capture.get("capture_type") in {"reviewed_official_web_extraction", "reviewed_official_pdf_web_extraction"}:
+            captures.append((path, capture))
 
-    for capture in captures:
+    for path, capture in captures:
         source_id = capture["source_id"]
         sources[source_id] = {
             "source_id": source_id, "source_type": capture["capture_type"],
             "url": capture["url"], "title": source_id.replace("_", " "),
             "market": "VN", "language": "vi", "status": "CURRENT",
             "retrieved_at": STAMP,
+            "raw_capture": str(path.relative_to(ROOT)).replace("\\", "/"),
         }
         for section in capture["sections"]:
             for variant_id, color_values in section.get("colors_by_variant", {}).items():
                 variant = variants[variant_id]
                 vehicle_id = variant["vehicle_id"]
                 for color_id, display_name in color_values.items():
+                    twin = next((c for c in colors.values()
+                                 if c.get("vehicle_id") == vehicle_id and c.get("display_name") == display_name
+                                 and c.get("color_id") != color_id
+                                 and (set(c.get("available_variants", [])) == {variant_id}
+                                      or variant_id in c.get("available_variants", []))), None)
+                    if twin is not None:
+                        # Same physical color already registered under another
+                        # id scheme (e.g. archived page buttons): merge instead
+                        # of publishing a duplicate swatch.
+                        if variant_id not in twin.setdefault("available_variants", []):
+                            twin["available_variants"].append(variant_id)
+                        corroborating = twin.setdefault("corroborating_sources", [])
+                        if source_id != twin.get("source_id") and source_id not in corroborating:
+                            corroborating.append(source_id)
+                        processed = processed_colors.setdefault(twin["color_id"], {"color_id": twin["color_id"]})
+                        processed.update(twin)
+                        processed["source_ids"] = list(dict.fromkeys(
+                            processed.get("source_ids", []) + [source_id]
+                        ))
+                        continue
                     color = colors.setdefault(color_id, {"color_id": color_id})
                     available = color.setdefault("available_variants", [])
                     if variant_id not in available:

@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-SOURCE = ROOT / "data/raw/vinfast/vf6/faq_2026-09-26.json"
+SOURCE = ROOT / "data/raw/vinfast/vf6/faq.json"
 FACTS = ROOT / "data/normalized/facts.json"
 SPECS = ROOT / "data/processed/specifications.json"
 SOURCE_ID = "src_vf6_faq"

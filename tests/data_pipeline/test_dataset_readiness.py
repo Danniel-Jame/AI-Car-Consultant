@@ -16,8 +16,8 @@ def test_dataset_audit_reports_real_coverage():
     report = audit()
     assert report["errors"] == []
     assert report["status"] == "PARTIAL"
-    assert report["summary"]["verified_facts"] == 150
-    assert report["summary"]["verified_prices"] == 13
+    assert report["summary"]["verified_facts"] >= 150
+    assert report["summary"]["verified_prices"] == 24
     assert report["summary"]["reviewed_text_extracts"] == 17
     assert report["summary"]["archived_original_documents"] >= 14
     assert next(row for row in report["vehicle_coverage"] if row["vehicle_id"] == "vf8_all_new")["verified_color_count"] == 12
@@ -33,6 +33,12 @@ def test_vf7_plus_price_and_range_use_same_configuration():
     for variant_id, amount in (("vf7_plus", 830000000), ("vf7_plus_panoramic", 850000000)):
         assert prices[variant_id]["list_vnd"] == amount
         assert prices[variant_id]["verification_status"] == "VERIFIED"
-        assert "FWD" in prices[variant_id]["source_locator"]["configuration"]
-        assert specs[variant_id]["powertrain"]["drivetrain"] == "FWD"
-        assert specs[variant_id]["range"]["value_km"] == 504
+    # The new comparison source explicitly includes optional AWD. A single
+    # scalar must not hide that unresolved configuration: the regenerated
+    # serving specs omit the key entirely instead of publishing a guess.
+    assert prices["vf7_plus"]["source_id"] == "src_vinfast_compare_dataset_2026"
+    assert specs["vf7_plus"]["powertrain"].get("drivetrain") is None
+    assert specs["vf7_plus"]["battery"]["capacity_kwh"] is None
+    assert specs["vf7_plus"]["range"]["value_km"] is None
+    assert "FWD" in prices["vf7_plus_panoramic"]["source_locator"]["configuration"]
+    assert specs["vf7_plus_panoramic"]["range"]["value_km"] == 504

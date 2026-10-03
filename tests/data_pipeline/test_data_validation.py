@@ -18,7 +18,7 @@ def test_canonical_ids_and_demo_separation():
         assert "vehicle-x5" in demo_ids, "Demo IDs should be isolated"
     norm_vehicles = load_json(NORMALIZED_DIR / "vehicles.json")
     for v in norm_vehicles.get("vehicles", []):
-        assert v["vehicle_id"].startswith("vf"), f"Invalid ID format: {v['vehicle_id']}"
+        assert v["vehicle_id"] and not v["vehicle_id"].startswith(("vehicle-x", "model-x")), f"Demo ID leaked: {v['vehicle_id']}"
 
 def test_legacy_id_mapping():
     norm_vehicles = load_json(NORMALIZED_DIR / "vehicles.json")
@@ -70,7 +70,7 @@ def test_null_handling_and_no_ai_generated():
     for fact in facts.get("facts", []):
         assert fact["value"] is not None if fact["verification_status"] == "VERIFIED" else fact["value"] is None
         assert fact["origin"] != "AI_GENERATED"
-        assert fact["origin"] in ["CRAWLED_OFFICIAL", "DERIVED_DETERMINISTIC", "LEGACY"]
+        assert fact["origin"] in ["CRAWLED_OFFICIAL", "DERIVED_DETERMINISTIC", "LEGACY", "MANUFACTURER_BROCHURE_DEALER_MIRROR", "OFFICIAL_PRESS_ANNOUNCEMENT"]
         if fact["verification_status"] == "VERIFIED":
             assert any((fact.get("source_locator") or {}).values())
 

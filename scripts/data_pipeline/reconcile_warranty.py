@@ -8,8 +8,8 @@ import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2] / "data"
-RAW = ROOT / "raw/vinfast/general/warranty_2026-09-26.json"
-CHARGING = ROOT / "raw/vinfast/general/charging_policy_2026-09-19.json"
+RAW = ROOT / "raw/vinfast/general/warranty.json"
+CHARGING = ROOT / "raw/vinfast/general/charging_policy.json"
 
 
 def build() -> dict:

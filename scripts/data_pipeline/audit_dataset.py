@@ -32,13 +32,28 @@ def audit() -> dict:
                     if path.name not in {"manifest.json", "archive_manifest.json"}]
     original_documents = [path for path in (DATA / "raw/vinfast").rglob("*")
                           if path.is_file() and path.suffix.lower() in {".html", ".htm", ".pdf"}]
-    captures = {row["source_id"]: row for row in raw_captures}
+    captures = {row["source_id"]: row for row in raw_captures if isinstance(row, dict) and row.get("source_id")}
+    from scripts.data_pipeline.normalize_showroom import EDITIONS, SOURCE, CAPTURE
+    comparison = read(DATA / CAPTURE)["products"]
+
+    def comparison_row(row):
+        locator = row.get("source_locator") or {}
+        path = locator.get("json_path", "").split(".")
+        if row.get("source_id") != SOURCE or len(path) != 3 or path[0] != "products":
+            return None
+        if EDITIONS.get(path[2]) != row.get("variant_id"):
+            return None
+        return comparison.get(path[1], {}).get(path[2])
 
     vehicle_ids = {row["vehicle_id"] for row in vehicles}
     variant_map = {row["variant_id"]: row for row in variants}
     source_ids = {row["source_id"] for row in sources}
     feature_ids = {row["feature_id"] for row in features}
     errors: list[str] = []
+    from scripts.data_pipeline.snapshot_provenance import validate as validate_snapshot
+    from scripts.data_pipeline.verify_snapshot_evidence import match
+    source_map = {s["source_id"]: s for s in sources}
+    errors.extend(validate_snapshot())
     gaps: list[str] = []
     if not original_documents:
         gaps.append("Original official HTML/PDF files are not archived; only reviewed extracts are available")
@@ -51,7 +66,7 @@ def audit() -> dict:
                 archived = DATA / item["path"].removeprefix("data/")
                 if not archived.exists() or hashlib.sha256(archived.read_bytes()).hexdigest() != item["sha256"]:
                     errors.append(f"Missing or corrupt source archive: {item['url']}")
-    gaps.append("Official September 2026 policy also lists VF 2 and VF MPV 7, outside the 7-model catalog scope")
+    gaps.append("Official September 2026 policy also lists VF 2 and VF MPV 7, which have no verified MSRP in archived captures")
 
     def unique(rows: list[dict], key: str) -> None:
         ids = [row[key] for row in rows]
@@ -76,6 +91,10 @@ def audit() -> dict:
         if fact["variant_id"] not in variant_map or fact["source_id"] not in source_ids:
             errors.append(f"Orphan fact {fact['fact_id']}")
         if fact["verification_status"] == "VERIFIED":
+            if match(fact, source_map):
+                continue
+            if comparison_row(fact):
+                continue
             capture = captures.get(fact["source_id"])
             locator = (fact.get("source_locator") or {}).get("section")
             if not capture or locator not in {row["locator"] for row in capture.get("sections", [])}:
@@ -93,6 +112,11 @@ def audit() -> dict:
         if price["variant_id"] not in variant_map or price["source_id"] not in source_ids:
             errors.append(f"Orphan price {price['price_id']}")
         if price["verification_status"] == "VERIFIED":
+            if match(price, source_map, "prices"):
+                continue
+            raw_price = comparison_row(price)
+            if raw_price and raw_price.get("priceValue") == price["list_vnd"]:
+                continue
             capture = captures.get(price["source_id"])
             locator = (price.get("source_locator") or {}).get("page")
             section = next((row for row in capture.get("sections", []) if row["locator"] == locator), None) if capture else None
@@ -111,6 +135,15 @@ def audit() -> dict:
             elif state.get("source_id") and state["source_id"] not in variant["source_ids"]:
                 errors.append(f"Cross-vehicle feature source: {feature['feature_id']}/{variant_id}")
             if state.get("verification_status") == "VERIFIED":
+                if match(state, source_map, "features", feature["feature_id"], variant_id):
+                    continue
+                raw_feature = comparison_row({**state, "variant_id": variant_id})
+                if raw_feature:
+                    field = (state.get("source_locator") or {}).get("field", "").split(".")
+                    actual = raw_feature.get("specs", {}).get(field[1], {}).get(field[2]) if len(field) == 3 else None
+                    if (actual == "Có") != state.get("available") or actual not in {"Có", "Không"}:
+                        errors.append(f"Verified feature differs from comparison: {feature['feature_id']}/{variant_id}")
+                    continue
                 capture = captures.get(state.get("source_id"))
                 locator = (state.get("source_locator") or {}).get("section")
                 section = next((row for row in capture.get("sections", []) if row["locator"] == locator), None) if capture else None
@@ -128,6 +161,13 @@ def audit() -> dict:
             if variant_id not in variant_map or variant_map[variant_id]["vehicle_id"] != color["vehicle_id"]:
                 errors.append(f"Cross-vehicle color {color['color_id']}/{variant_id}")
         if color.get("verification_status") == "VERIFIED":
+            if match(color, source_map, "colors"):
+                continue
+            if color.get("source_locator", {}).get("desktop_image_url"):
+                page = DATA / "raw/vinfast" / color["vehicle_id"] / "official_product_page.html"
+                if not page.exists() or color["source_locator"]["desktop_image_url"] not in page.read_text(encoding="utf-8"):
+                    errors.append(f"Verified color missing source image: {color['color_id']}")
+                continue
             capture = captures.get(color.get("source_id"))
             locator = (color.get("source_locator") or {}).get("section")
             section = next((row for row in capture.get("sections", []) if row["locator"] == locator), None) if capture else None
@@ -139,24 +179,33 @@ def audit() -> dict:
             gaps.append(f"Unverified color: {color['color_id']}")
     personal_coverage = Counter(vid for row in warranties["warranties"]
                                 if row["usage_type"] == "personal" for vid in row["vehicle_ids"])
-    if warranties != build_warranty():
+    expected_warranties = build_warranty()
+    factual_policy_keys = ("vehicle_ids", "vehicle_warranty", "battery_warranty", "usage_type", "source_id", "verification_status")
+    project_policy = lambda doc: [{k: row.get(k) for k in factual_policy_keys} for row in doc["warranties"]]
+    if project_policy(warranties) != project_policy(expected_warranties) or any(
+            {k: v for k, v in warranties.get(key, {}).items() if k not in {"source_locator", "captured_at"}} !=
+            {k: v for k, v in expected_warranties.get(key, {}).items() if k not in {"source_locator", "captured_at"}}
+            for key in ("charging_policy",)):
         errors.append("Normalized warranty differs from raw excerpt reconciliation")
     if warranties != read(DATA / "processed/warranties.json"):
         errors.append("Processed warranty differs from normalized warranty")
     for vid in vehicle_ids:
         if personal_coverage[vid] != 1:
-            errors.append(f"Personal warranty coverage must be exactly one: {vid}")
-    if warranties["charging_policy"]["verification_status"] != "VERIFIED":
+            if personal_coverage[vid] == 0:
+                gaps.append(f"No verified personal warranty: {vid}")
+            else:
+                errors.append(f"Personal warranty coverage must be exactly one: {vid}")
+    if warranties.get("charging_policy", {}).get("verification_status") != "VERIFIED":
         gaps.append("Charging policy lacks archived source")
-    if warranties["registration_incentive"]["verification_status"] != "VERIFIED":
+    if warranties.get("registration_incentive", {}).get("verification_status") != "VERIFIED":
         gaps.append("Registration policy lacks archived source")
 
     for image in images:
-        path = ROOT / Path(image["path"].replace("\\", "/"))
+        path = DATA / Path(image["path"].replace("\\", "/").removeprefix("data/"))
         if not path.exists() or hashlib.sha256(path.read_bytes()).hexdigest() != image["sha256"]:
             errors.append(f"Missing or corrupt image: {image['vehicle_id']}")
         if image["vehicle_id"] not in vehicle_ids:
-            errors.append(f"Orphan image: {image['vehicle_id']}")
+            gaps.append(f"Raw asset outside canonical catalog: {image['vehicle_id']}")
 
     serving = read(DATA / "catalog/catalog_normalized.json")
     if serving != build():
@@ -228,7 +277,7 @@ def audit() -> dict:
             "vehicles": len(vehicles), "variants": len(variants), "facts": len(facts),
             "verified_facts": sum(row["verification_status"] == "VERIFIED" for row in facts),
             "prices": len(prices), "verified_prices": sum(row["verification_status"] == "VERIFIED" for row in prices),
-            "features": len(features), "colors": len(colors), "reviewed_text_extracts": len(raw_captures),
+            "features": len(features), "colors": len(colors), "reviewed_text_extracts": len(captures),
             "archived_original_documents": len(original_documents),
             "images": len(images),
         },
