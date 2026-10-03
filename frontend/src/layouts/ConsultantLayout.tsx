@@ -120,7 +120,7 @@ export function ConsultantLayout() {
                   <span
                     className="consult__badge"
                     aria-label={t('crm.newLead', { defaultValue: 'Lead mới' })}
-                    style={{ marginLeft: 8, background: '#dc2626', color: '#fff', borderRadius: 999, padding: '1px 8px', fontSize: 12 }}
+                    style={{ marginLeft: 8, background: 'var(--vf-red-500, #dc2626)', color: '#fff', borderRadius: 999, padding: '1px 8px', fontSize: 12 }}
                   >
                     {t('crm.newLead', { defaultValue: 'Lead mới' })} · {newLeadIds.length}
                   </span>
@@ -128,23 +128,30 @@ export function ConsultantLayout() {
               </NavLink>
             ))}
           </nav>
-          <button
-            type="button"
-            className="consult__logout"
-            onClick={() => {
-              logout();
-              navigate('/');
-            }}
-          >
-            {t('common.logout')}
-          </button>
-          <div style={{ padding: '0 16px 16px' }}>
+          <div className="consult__footer">
+            <div className="consult__user">
+              <span className="consult__avatar" aria-hidden="true">{(user?.username ?? '?').slice(0, 1).toUpperCase()}</span>
+              <div>
+                <strong>{user?.username}</strong>
+                <small>{t('crm.consultantRole', { defaultValue: 'Tư vấn viên' })}</small>
+              </div>
+            </div>
             <LanguageSwitcher compact />
+            <button
+              type="button"
+              className="consult__logout"
+              onClick={() => {
+                logout();
+                navigate('/');
+              }}
+            >
+              {t('common.logout')}
+            </button>
           </div>
         </aside>
         <main className="consult__main">
           {toast && (
-            <div role="status" style={{ background: '#fef3c7', border: '1px solid #f59e0b', borderRadius: 10, padding: '10px 14px', marginBottom: 12 }}>
+            <div role="status" style={{ background: 'var(--vf-amber-50, #fef3c7)', border: '1px solid var(--vf-amber-500, #f59e0b)', borderRadius: 10, padding: '10px 14px', marginBottom: 12 }}>
               {toast}
             </div>
           )}

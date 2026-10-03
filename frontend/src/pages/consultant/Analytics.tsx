@@ -1,4 +1,4 @@
-/** Conversion analytics — backend aggregates rendered as-is. */
+/** Consultant-scoped funnel and workload analytics. */
 import { useAsyncRetry } from 'react-use';
 import { useTranslation } from 'react-i18next';
 import { getConversion } from '../../api/analyticsApi';
@@ -13,56 +13,89 @@ export function ConsultantAnalytics() {
 
   if (data.loading) return <Spinner label={t('crm.loadingAnalytics')} />;
   if (data.error || !data.value) {
-    return (
-      <EmptyState
-        title={t('crm.analyticsFail')}
-        description={data.error ? apiErrorMessage(data.error) : undefined}
-        action={<Button variant="primary" onClick={() => data.retry()}>{t('common.retry')}</Button>}
-      />
-    );
+    return <EmptyState title={t('crm.analyticsFail')} description={data.error ? apiErrorMessage(data.error) : undefined}
+      action={<Button variant="primary" onClick={() => data.retry()}>{t('common.retry')}</Button>} />;
   }
 
   const m = data.value;
-  const rows: Array<[string, string | number, string]> = [
-    [t('crm.metricConvs'), m.conversations, t('crm.metricConvsHint')],
-    [t('crm.metricReco'), m.recommendation_reached, t('crm.metricRecoHint')],
-    [t('crm.metricLeads'), m.leads, t('crm.metricLeadsHint')],
-    [t('crm.metricDrives'), m.test_drive_requests, t('crm.metricDrivesHint')],
-    [t('crm.convToLead'), `${(m.conversation_to_lead_rate * 100).toFixed(1)}%`, `${m.conversations_with_lead}/${m.conversations}`],
-    [t('crm.leadToDrive'), `${(m.lead_to_test_drive_rate * 100).toFixed(1)}%`, `${m.leads_with_test_drive}/${m.leads}`],
+  const leadStages = [
+    { label: t('crm.mNew', { defaultValue: 'Mới' }), value: m.new_leads ?? 0 },
+    { label: t('crm.mContacted', { defaultValue: 'Đã liên hệ' }), value: m.contacted_leads ?? 0 },
+    { label: t('crm.mQualified', { defaultValue: 'Tiềm năng' }), value: m.qualified_leads ?? 0 },
+    { label: t('crm.mConverted', { defaultValue: 'Đã chuyển đổi' }), value: m.converted_leads ?? 0 },
+    { label: t('crm.mLost', { defaultValue: 'Đã mất' }), value: m.lost_leads ?? 0 },
+  ];
+  const driveStages = [
+    { label: t('crm.driveRequested', { defaultValue: 'Chờ xác nhận' }), value: m.drives_by_status?.requested ?? 0 },
+    { label: t('crm.driveScheduled', { defaultValue: 'Đã xếp lịch' }), value: m.drives_by_status?.scheduled ?? 0 },
+    { label: t('crm.driveCompleted', { defaultValue: 'Hoàn thành' }), value: m.drives_by_status?.completed ?? 0 },
+    { label: t('crm.driveCancelled', { defaultValue: 'Đã hủy' }), value: m.drives_by_status?.cancelled ?? 0 },
+  ];
+  const metrics = [
+    { label: t('crm.metricConvs'), value: m.conversations },
+    { label: t('crm.metricReco'), value: m.recommendation_reached },
+    { label: t('crm.metricLeads'), value: m.leads },
+    { label: t('crm.metricDrives'), value: m.test_drive_requests },
   ];
 
   return (
-    <div>
-      <h1 style={{ margin: '0 0 4px' }}>{t('crm.analytics')}</h1>
-      <p style={{ color: '#64748b', marginTop: 0 }}>{t('crm.aggNote')}</p>
+    <div className="consult__page">
+      <header className="consult__page-head">
+        <h1>{t('crm.analytics')}</h1>
+        <p>{t('crm.aggNote')}</p>
+      </header>
       <div className="consult__cards">
-        {rows.map(([label, value, hint]) => (
-          <div key={label} className="consult__card" title={hint}>
-            <small>{label}</small>
-            <strong>{value}</strong>
-          </div>
-        ))}
+        {metrics.map(({ label, value }) => <div key={label} className="consult__card"><small>{label}</small><strong>{value}</strong></div>)}
       </div>
-      <div style={{ background: '#fff', border: '1px solid #e2e8f2', borderRadius: 12, padding: 16 }}>
-        <h3 style={{ marginTop: 0 }}>{t('crm.funnel')}</h3>
-        <FunnelBar label={t('crm.metricConvs')} value={m.conversations} max={Math.max(m.conversations, 1)} />
-        <FunnelBar label={t('crm.metricLeads')} value={m.leads} max={Math.max(m.conversations, 1)} />
-        <FunnelBar label={t('crm.funnelDrive')} value={m.test_drive_requests} max={Math.max(m.conversations, 1)} />
+      <div className="consult__rate-grid" aria-label={t('crm.funnel')}>
+        <div className="consult__rate-card">
+          <span>{t('crm.convToLead')}</span>
+          <strong>{(m.conversation_to_lead_rate * 100).toFixed(1)}%</strong>
+          <small>{m.conversations_with_lead} / {m.conversations} {t('crm.metricConvs').toLowerCase()}</small>
+        </div>
+        <div className="consult__rate-card">
+          <span>{t('crm.leadToDrive')}</span>
+          <strong>{(m.lead_to_test_drive_rate * 100).toFixed(1)}%</strong>
+          <small>{m.leads_with_test_drive} / {m.leads} {t('crm.metricLeads').toLowerCase()}</small>
+        </div>
+        <div className="consult__rate-card">
+          <span>{t('crm.mConvRate', { defaultValue: 'Tỷ lệ chuyển đổi' })}</span>
+          <strong>{((m.conversion_rate ?? 0) * 100).toFixed(1)}%</strong>
+          <small>{m.converted_leads ?? 0} / {m.leads} {t('crm.metricLeads').toLowerCase()}</small>
+        </div>
       </div>
+      <div className="consult__dashboard-grid consult__dashboard-grid--analytics">
+        <ChartPanel title={t('crm.leadsByStatus', { defaultValue: 'Lead theo trạng thái' })} rows={leadStages} total={m.leads} />
+        <ChartPanel title={t('crm.drivesByStatus', { defaultValue: 'Lịch lái thử theo trạng thái' })} rows={driveStages} total={m.test_drive_requests} />
+      </div>
+      {(m.top_vehicles ?? []).length > 0 && (
+        <section className="consult__panel">
+          <h2>{t('crm.topVehicles', { defaultValue: 'Mẫu xe được quan tâm' })}</h2>
+          <ChartRows rows={(m.top_vehicles ?? []).map((v) => ({ label: v.name, value: v.leads }))} total={Math.max(...(m.top_vehicles ?? []).map((v) => v.leads), 0)} />
+        </section>
+      )}
     </div>
   );
 }
 
-function FunnelBar({ label, value, max }: { label: string; value: number; max: number }) {
-  const pct = max > 0 ? Math.round((value / max) * 100) : 0;
-  return (
-    <div style={{ display: 'grid', gridTemplateColumns: '120px 1fr 60px', gap: 12, alignItems: 'center', margin: '8px 0' }}>
-      <span>{label}</span>
-      <div style={{ background: '#eef2f7', borderRadius: 6, height: 18 }}>
-        <div style={{ width: `${pct}%`, background: '#146cff', borderRadius: 6, height: '100%' }} />
+function ChartPanel({ title, rows, total }: { title: string; rows: { label: string; value: number }[]; total: number }) {
+  return <section className="consult__panel"><h2>{title}</h2>
+    {total === 0 ? <p className="consult__muted">Chưa có dữ liệu trong phạm vi tài khoản của bạn.</p> : <>
+      <ChartRows rows={rows} total={total} />
+      <p className="consult__chart-note">Tổng cộng {total}; mỗi thanh biểu thị số lượng ở từng trạng thái.</p>
+    </>}
+  </section>;
+}
+
+function ChartRows({ rows, total }: { rows: { label: string; value: number }[]; total: number }) {
+  return <div className="consult__chart-rows">{rows.map((row) => {
+    const pct = total > 0 ? Math.round((row.value / total) * 100) : 0;
+    return <div className="consult__bar-row" key={row.label}>
+      <span className="consult__bar-label">{row.label}</span>
+      <div className="consult__bar-track" role="progressbar" aria-label={row.label} aria-valuenow={row.value} aria-valuemax={total}>
+        <div className="consult__bar-fill" style={{ width: `${pct}%` }} />
       </div>
-      <strong>{value}</strong>
-    </div>
-  );
+      <strong className="tnum">{row.value}</strong>
+    </div>;
+  })}</div>;
 }

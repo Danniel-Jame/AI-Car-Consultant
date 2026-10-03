@@ -19,6 +19,7 @@ import {
 import { getVariant } from '../../api/catalogApi';
 import { apiErrorMessage } from '../../lib/api';
 import { chargingLabelT, formatDistanceKm, formatPriceVnd, formatSeats, usageLabelT } from '../../lib/format';
+import { driveStatusVi, leadStatusVi, reviewStatusVi } from '../../lib/consultantLabels';
 import { Spinner } from '../../components/ui/Spinner';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { Button } from '../../components/ui/Button';
@@ -47,7 +48,7 @@ function NextSteps({ ctx }: { ctx: ConsultantLeadContext }) {
 }
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {  return (
-    <section style={{ background: '#fff', border: '1px solid #e2e8f2', borderRadius: 12, padding: 16 }}>
+    <section className="consult__panel">
       <h3 style={{ margin: '0 0 12px' }}>{title}</h3>
       {children}
     </section>
@@ -121,11 +122,11 @@ export function ConsultantLeadDetail() {
   };
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+    <div className="consult__page consult__lead-detail">
       <Link to="/consultant/leads">{t('crm.dBackLeads')}</Link>
       <div>
-        <h1 style={{ margin: 0 }}>{ctx.lead.name} <span className={`status-pill status-pill--${ctx.lead.status}`}>{ctx.lead.status}</span></h1>
-        <p style={{ color: '#64748b' }}>{ctx.lead.phone} · {ctx.lead.lead_id}</p>
+                  <h1 style={{ margin: 0 }}>{ctx.lead.name} <span className={`status-pill status-pill--${ctx.lead.status}`}>{leadStatusVi(ctx.lead.status)}</span></h1>
+        <p style={{ color: 'var(--text-muted)' }}>{ctx.lead.phone} · {ctx.lead.lead_id}</p>
       </div>
       {actionError && <p role="alert" style={{ color: '#a12020' }}>{actionError}</p>}
 
@@ -157,7 +158,7 @@ export function ConsultantLeadDetail() {
           {ctx.conversation.length === 0 && <p>{t('crm.dNoConv')}</p>}
           {ctx.conversation.map((m, i) => (
             <div key={i} style={{ background: m.role === 'user' ? '#eef4ff' : '#f8fafc', borderRadius: 8, padding: '8px 12px' }}>
-              <small style={{ color: '#64748b' }}>{m.role === 'user' ? t('crm.dCustomer') : 'AI'}</small>
+              <small style={{ color: 'var(--text-muted)' }}>{m.role === 'user' ? t('crm.dCustomer') : 'AI'}</small>
               <p style={{ margin: '4px 0 0' }}>{m.content}</p>
             </div>
           ))}
@@ -178,7 +179,7 @@ export function ConsultantLeadDetail() {
           </ul>
         )}
         {ctx.session.recommended_variant_ids.length > 0 && (
-          <p style={{ color: '#64748b', fontSize: 13 }}>
+          <p style={{ color: 'var(--text-muted)', fontSize: 13 }}>
             {t('crm.dSessionRecs', { defaultValue: 'Phiên AI đã đề xuất: {{v}}', v: ctx.session.recommended_variant_ids.join(', ') })}
           </p>
         )}
@@ -188,7 +189,7 @@ export function ConsultantLeadDetail() {
         {review ? (
           <>
             <p>
-              {t('crm.status')}: <span className={`status-pill status-pill--${review.status}`}>{review.status}</span>
+              {t('crm.status')}: <span className={`status-pill status-pill--${review.status}`}>{reviewStatusVi(review.status)}</span>
               {review.reviewed_at && <small>{t('crm.dReviewedAt', { v: new Date(review.reviewed_at).toLocaleString(locale) })}</small>}
             </p>
             {review.approved_variant_ids.length > 0 && <p>{t('crm.dApproved')} {review.approved_variant_ids.join(', ')}</p>}
@@ -197,14 +198,14 @@ export function ConsultantLeadDetail() {
               <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 8 }}>
                 <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontWeight: 600 }}>
                   {t('crm.dNoteLabel')}
-                  <input value={note} onChange={(e) => setNote(e.target.value)} placeholder={t('crm.dNotePh')} style={{ padding: 10, borderRadius: 8, border: '1px solid #cbd5e1' }} />
-                  <small style={{ fontWeight: 400, color: '#64748b' }}>
+                  <input value={note} maxLength={2000} onChange={(e) => setNote(e.target.value)} placeholder={t('crm.dNotePh')} style={{ padding: 10, borderRadius: 8, border: '1px solid #cbd5e1' }} />
+                  <small style={{ fontWeight: 400, color: 'var(--text-muted)' }}>
                     {t('crm.dNoteHint', { defaultValue: 'Ghi chú tư vấn viên — không phải thông tin catalog chính thức.' })}
                   </small>
                 </label>
                 <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontWeight: 600 }}>
                   {t('crm.dAdjustLabel')}
-                  <input value={adjustIds} onChange={(e) => setAdjustIds(e.target.value)} placeholder="vf6_plus, vf8_eco" style={{ padding: 10, borderRadius: 8, border: '1px solid #cbd5e1' }} />
+                  <input value={adjustIds} maxLength={200} onChange={(e) => setAdjustIds(e.target.value)} placeholder="vf6_plus, vf8_eco" style={{ padding: 10, borderRadius: 8, border: '1px solid #cbd5e1' }} />
                 </label>
                 <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                   <Button variant="primary" disabled={busy} onClick={onApprove}>{t('crm.dApprove')}</Button>
@@ -224,11 +225,11 @@ export function ConsultantLeadDetail() {
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }} role="group" aria-label={t('crm.dStatus')}>
           {(['new', 'contacted', 'qualified', 'converted', 'lost'] as LeadStatus[]).map((s) => (
             <Button key={s} variant={ctx.lead.status === s ? 'primary' : 'secondary'} disabled={busy} onClick={() => onStatus(s)}>
-              {s}
+              {leadStatusVi(s)}
             </Button>
           ))}
         </div>
-        <p style={{ color: '#64748b', fontSize: 13, margin: '8px 0 0' }}>
+        <p style={{ color: 'var(--text-muted)', fontSize: 13, margin: '8px 0 0' }}>
           {t('crm.dLifecycle', {
             defaultValue: 'Tạo: {{c}} · Cập nhật: {{u}} · Đặt lịch lái thử không tự động chuyển đổi thành bán hàng.',
             c: new Date(ctx.lead.created_at).toLocaleString(locale),
@@ -260,7 +261,7 @@ export function ConsultantLeadDetail() {
           <ul style={{ margin: 0, paddingLeft: 18 }}>
             {ctx.test_drive_requests.map((d) => (
               <li key={d.id}>
-                {d.variant_id} · {d.requested_date} · <span className={`status-pill status-pill--${d.status ?? 'requested'}`}>{d.status ?? 'requested'}</span>
+                {d.variant_id} · {d.requested_date} · <span className={`status-pill status-pill--${d.status ?? 'requested'}`}>{driveStatusVi(d.status ?? 'requested')}</span>
                 {' '}
                 <DriveActions
                   driveId={d.id}
@@ -304,7 +305,7 @@ function ReviewLoader({ leadId }: { leadId: string }) {
   const r = useAsync(() => getReview(leadId).catch(() => null), [leadId]);
   if (r.loading || !r.value) return null;
   return (
-    <p style={{ color: '#64748b', fontSize: 13 }}>
+    <p style={{ color: 'var(--text-muted)', fontSize: 13 }}>
       Review: {r.value.status} · {r.value.approved_variant_ids.join(', ') || '—'}
     </p>
   );

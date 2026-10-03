@@ -8,6 +8,7 @@ import { apiErrorMessage } from '../../lib/api';
 import { Spinner } from '../../components/ui/Spinner';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { Input } from '../../components/ui/Input';
+import { leadStatusVi } from '../../lib/consultantLabels';
 import type { LeadStatus } from '../../types/api';
 
 export function ConsultantLeads() {
@@ -30,26 +31,23 @@ export function ConsultantLeads() {
   }, [data.value, query]);
 
   return (
-    <div>
-      <h1 style={{ margin: '0 0 4px' }}>{t('crm.leads')}</h1>
-      <p style={{ color: '#64748b', marginTop: 0 }}>{t('crm.assignedOnly')}</p>
-      <div style={{ display: 'flex', gap: 12, marginBottom: 16, flexWrap: 'wrap' }}>
-        <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontWeight: 600 }}>
+    <div className="consult__page">
+      <header className="consult__page-head"><h1>{t('crm.leads')}</h1><p>{t('crm.assignedOnly')}</p></header>
+      <div className="consult__filters">
+        <label className="consult__field">
           {t('crm.status')}
           <select
             value={status}
             onChange={(e) => setStatus(e.target.value as '' | LeadStatus)}
-            style={{ padding: '10px 12px', borderRadius: 8, border: '1px solid #cbd5e1' }}
+            className="consult__select"
           >
             <option value="">{t('catalog.all')}</option>
-            <option value="new">new</option>
-            <option value="contacted">contacted</option>
-            <option value="qualified">qualified</option>
-            <option value="converted">converted</option>
-            <option value="lost">lost</option>
+            {(['new', 'contacted', 'qualified', 'converted', 'lost'] as const).map((s) => (
+              <option key={s} value={s}>{leadStatusVi(s)}</option>
+            ))}
           </select>
         </label>
-        <Input label={t('crm.searchPh')} value={query} onChange={(e) => setQuery(e.target.value)} />
+        <Input label={t('crm.searchPh')} value={query} onChange={(e) => setQuery(e.target.value)} maxLength={80} />
       </div>
 
       {data.loading ? (
@@ -77,7 +75,7 @@ export function ConsultantLeads() {
                   <td>{l.name}</td>
                   <td>{l.phone}</td>
                   <td>{l.interested_vehicle_ids.join(', ')}</td>
-                  <td><span className={`status-pill status-pill--${l.status}`}>{l.status}</span></td>
+                  <td><span className={`status-pill status-pill--${l.status}`}>{leadStatusVi(l.status)}</span></td>
                   <td>{new Date(l.created_at).toLocaleDateString(locale)}</td>
                   <td><Link to={`/consultant/leads/${l.lead_id}`}>{t('crm.detail')}</Link></td>
                 </tr>
