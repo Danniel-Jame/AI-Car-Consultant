@@ -50,6 +50,12 @@ cd P-088
 # Copy và cấu hình biến môi trường
 cp .env.example .env
 
+# ⚠️ LƯU Ý QUAN TRỌNG: Bạn cần điền các biến môi trường sau vào file .env:
+# - OPENAI_API_KEY: Bắt buộc để LLM hoạt động.
+# - DATABASE_URL: Connect string kết nối database.
+# - LANGCHAIN_API_KEY: Bắt buộc để xem log AI (LangSmith).
+# - AI_LOG_API_KEY: Key hệ thống AI logs của khóa học.
+
 # Cài đặt dependencies
 python -m venv .venv
 source .venv/bin/activate  # Windows: .venv\Scripts\activate
@@ -204,6 +210,18 @@ P-088/
 
 ### Chat API
 
+**Sample cURL Request:**
+```bash
+curl -X POST "http://localhost:8000/api/v1/chat" \
+     -H "Content-Type: application/json" \
+     -d '{
+           "message": "Tôi cần xe cho gia đình 5 người, ngân sách 700 triệu",
+           "current_profile": {},
+           "ui_context": {"page": "catalog"}
+         }'
+```
+
+**JSON Payload:**
 ```http
 POST /api/v1/chat
 Content-Type: application/json
