@@ -39,8 +39,8 @@ class CatalogService:
     def _variant_summary(variant: VehicleVariant) -> VariantSummary:
         return VariantSummary.model_validate(variant)
 
-    def _vehicle_summary(self, vehicle: Vehicle) -> VehicleSummary:
-        active_variants = [variant for variant in vehicle.variants if variant.active]
+    def _vehicle_summary(self, vehicle: Vehicle, *, include_inactive_variants: bool = False) -> VehicleSummary:
+        active_variants = [variant for variant in vehicle.variants if include_inactive_variants or variant.active]
         return VehicleSummary(
             id=vehicle.id,
             body_type=vehicle.body_type,
@@ -50,7 +50,10 @@ class CatalogService:
             market=vehicle.market,
             description=vehicle.description,
             active=vehicle.active,
+            lifecycle_status=vehicle.lifecycle_status,
             variants=[self._variant_summary(variant) for variant in active_variants],
+            primary_image_url=next((a.url for v in active_variants for a in v.assets
+                                    if a.asset_type == "CATALOG_PRIMARY" and a.is_primary), None),
         )
 
     @staticmethod
@@ -71,6 +74,7 @@ class CatalogService:
             facts=[CatalogFactResponse.model_validate(fact) for fact in variant.facts],
             assets=[AssetResponse.model_validate(asset) for asset in variant.assets],
             colors=[],
+            spec_groups=variant.spec_groups or [],
         )
 
     def list_vehicles(
@@ -79,13 +83,15 @@ class CatalogService:
         page: int,
         page_size: int,
         market: str | None,
-        active: bool,
+        active: bool | None,
         min_seats: int | None,
         max_price: int | None,
         min_range_km: float | None,
         feature: str | None,
         sort: str,
         body_type: str | None = None,
+        seat_count: int | None = None,
+        features: list[str] | None = None,
     ) -> VehicleListResponse:
         if sort not in {"price_asc", "price_desc", "range_desc", "name_asc"}:
             raise CatalogValidationError(f"unsupported sort: {sort}")
@@ -100,9 +106,11 @@ class CatalogService:
             feature=feature,
             sort=sort,
             body_type=body_type,
+            seat_count=seat_count,
+            features=features,
         )
         return VehicleListResponse(
-            items=[self._vehicle_summary(vehicle) for vehicle in vehicles],
+            items=[self._vehicle_summary(vehicle, include_inactive_variants=active is None) for vehicle in vehicles],
             page=page,
             page_size=page_size,
             total=total,
@@ -112,7 +120,10 @@ class CatalogService:
         vehicle = self.repository.get_vehicle(identifier)
         if vehicle is None:
             raise CatalogNotFoundError(f"vehicle '{identifier}' was not found")
-        detail = VehicleDetail(**self._vehicle_summary(vehicle).model_dump())
+        # A detail page also represents upcoming, announced and reference
+        # models. Keep their priced variants and media visible there; the
+        # active-only repository methods remain the source for live pickers.
+        detail = VehicleDetail(**self._vehicle_summary(vehicle, include_inactive_variants=True).model_dump())
         detail.colors = self.verified_colors(vehicle.id)
         return detail
 
@@ -121,11 +132,11 @@ class CatalogService:
         if variant is None:
             raise CatalogNotFoundError(f"variant '{identifier}' was not found")
         detail = self._variant_detail(variant)
-        detail.colors = [c for c in self.verified_colors(variant.vehicle_id)
+        detail.colors = [c for c in self.verified_colors(variant.vehicle_id, variant.id)
                          if not c.variant_ids or variant.id in c.variant_ids]
         return detail
 
-    def verified_colors(self, vehicle_id: str) -> list[ColorResponse]:
+    def verified_colors(self, vehicle_id: str, variant_id: str | None = None) -> list[ColorResponse]:
         """Only verified Color/ColorVariant rows. Unverified rows never surface."""
         from sqlalchemy import func as sa_func
 
@@ -133,12 +144,17 @@ class CatalogService:
             select(Color).where(Color.vehicle_id == vehicle_id,
                                 sa_func.lower(Color.verification_status) == "verified")))
         out: list[ColorResponse] = []
+        vehicle = self.repository.get_vehicle(vehicle_id)
         for color in colors:
             variant_ids = list(self.repository.session.scalars(
                 select(ColorVariant.variant_id).where(ColorVariant.color_id == color.id)))
             out.append(ColorResponse(id=color.id, name=color.name, color_type=color.color_type,
                                      verification_status=color.verification_status,
-                                     variant_ids=variant_ids))
+                                     variant_ids=variant_ids, source_id=color.source_id,
+                                     image_url=next((a.url for v in (vehicle.variants if vehicle else [])
+                                                     if variant_id is None or v.id == variant_id
+                                                     for a in v.assets if a.asset_type == "VEHICLE_COLOR"
+                                                     and a.color_code == color.id), None)))
         return out
 
     def get_filters(self) -> FilterOptions:
@@ -156,7 +172,7 @@ class CatalogService:
         vehicle, variants = self.repository.list_vehicle_variants(identifier)
         if vehicle is None:
             raise CatalogNotFoundError(f"vehicle '{identifier}' was not found")
-        return [self._variant_detail(variant) for variant in variants]
+        return [self.get_variant(variant.id) for variant in variants]
 
     # ---- Fact-based compare helpers ----
 
@@ -166,7 +182,7 @@ class CatalogService:
         "max_power_kw", "max_torque_nm",
         "ac_max_kw", "dc_max_kw", "fast_charge_10_70_min",
         "cargo_capacity_l", "curb_weight_kg",
-        "range_km", "battery_capacity_kwh",
+        "range_km", "battery_capacity_kwh", "battery_usable_kwh",
     ]
 
     COMPARE_LABELS = {
@@ -184,6 +200,7 @@ class CatalogService:
         "curb_weight_kg": ("Khối lượng không tải", "kg"),
         "range_km": ("Quãng đường", "km"),
         "battery_capacity_kwh": ("Dung lượng pin", "kWh"),
+        "battery_usable_kwh": ("Dung lượng pin khả dụng", "kWh"),
     }
 
     @staticmethod
@@ -218,6 +235,16 @@ class CatalogService:
                 code="seat_count", label="Số chỗ", unit="seat",
                 values={v.id: v.seat_count for v in ordered},
                 differs=len({v.seat_count for v in ordered}) > 1,
+            ),
+            CompareCriterion(
+                code="body_type", label="Kiểu thân xe", unit=None,
+                values={v.id: v.vehicle.body_type if v.vehicle else None for v in ordered},
+                differs=len({v.vehicle.body_type if v.vehicle else None for v in ordered}) > 1,
+            ),
+            CompareCriterion(
+                code="generation", label="Năm/Phiên bản", unit=None,
+                values={v.id: v.vehicle.generation if v.vehicle else None for v in ordered},
+                differs=len({v.vehicle.generation if v.vehicle else None for v in ordered}) > 1,
             ),
             CompareCriterion(
                 code="battery_kwh", label="Dung lượng pin", unit="kWh",
@@ -255,14 +282,13 @@ class CatalogService:
         for attr in self.COMPARE_FACT_ATTRS:
             label, unit = self.COMPARE_LABELS[attr]
             values = {v.id: facts_by_variant.get(v.id, {}).get(attr) for v in ordered}
-            non_null = [val for val in values.values() if val is not None]
-            if not non_null:
-                continue  # Skip attributes where no variant has data
+            # Canonical rows always render, even when every compared value is
+            # missing — the page must expose data completeness, not hide it.
 
             criterion = CompareCriterion(
                 code=attr, label=label, unit=unit,
                 values=values,
-                differs=len(set(non_null)) > 1,
+                differs=len(set(values.values())) > 1,
                 sources={v.id: provenance_by_variant.get(v.id, {}).get(attr, {"verification_status": "MISSING"})
                          for v in ordered},
             )
@@ -303,6 +329,34 @@ class CatalogService:
                     values={variant.id: sorted(exclusive)},
                     differs=True,
                 ))
+
+        # --- Per-feature tri-state rows for the full catalog feature set ---
+        # True = verified present, False = verified absent, None = unknown.
+        # Rows always render; the UI must never conflate unknown with absent.
+        from src.models.catalog import Feature as FeatureModel
+        all_features = list(self.repository.session.scalars(
+            select(FeatureModel).order_by(FeatureModel.category, FeatureModel.code)))
+        states_by_variant: dict[str, dict[str, dict]] = {}
+        for variant in ordered:
+            states = {}
+            for item in variant.features:
+                states[item.feature.code] = {
+                    "available": item.available,
+                    "verification_status": item.verification_status,
+                    "source_id": item.source_id,
+                }
+            states_by_variant[variant.id] = states
+        for feature in all_features:
+            values = {v.id: states_by_variant.get(v.id, {}).get(feature.code, {}).get("available") for v in ordered}
+            known = {val for val in values.values() if val is not None}
+            criteria.append(CompareCriterion(
+                code=f"feature:{feature.code}", label=feature.name, unit=None,
+                values=values,
+                differs=len(known) > 1,
+                sources={v.id: states_by_variant.get(v.id, {}).get(
+                    feature.code, {"available": None, "verification_status": "MISSING", "source_id": None})
+                    for v in ordered},
+            ))
 
         insights = []
         if profile is not None:

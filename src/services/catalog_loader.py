@@ -204,6 +204,23 @@ def _remove_stale_catalog_records(session: Session, document: CatalogDocument) -
         session.delete(vehicle)
     session.flush()
 
+    # Facts form a snapshot too: drop superseded rows for served variants
+    # (e.g. legacy unprefixed ids) so grounded answers and compare read the
+    # current sourced fact instead of a stale duplicate.
+    doc_fact_ids = {fact.id for vehicle in document.vehicles for variant in vehicle.variants for fact in variant.facts}
+    for fact in session.scalars(select(CatalogFact).where(CatalogFact.id.not_in(doc_fact_ids))).all():
+        if fact.vehicle_variant_id in variant_ids:
+            session.delete(fact)
+    session.flush()
+
+    # Assets form a snapshot too: drop images no longer in the serving
+    # snapshot for served variants (hotspots cascade via the relationship).
+    doc_asset_ids = {asset.id for vehicle in document.vehicles for variant in vehicle.variants for asset in variant.assets}
+    for asset in session.scalars(select(VehicleAsset).where(VehicleAsset.id.not_in(doc_asset_ids))).all():
+        if asset.vehicle_variant_id in variant_ids:
+            session.delete(asset)
+    session.flush()
+
     # Variant-feature links form a snapshot too. Clear them before dropping a
     # feature; otherwise SQLAlchemy tries to null a composite primary key.
     session.execute(delete(VariantFeature))

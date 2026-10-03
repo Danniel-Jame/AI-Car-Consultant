@@ -50,6 +50,7 @@ class HotspotResponse(ORMModel):
 
 
 class AssetResponse(ORMModel):
+    metadata_json: dict = Field(default_factory=dict)
     id: str
     asset_type: str
     url: str
@@ -62,6 +63,9 @@ class AssetResponse(ORMModel):
 
 
 class ColorResponse(ORMModel):
+    hex: str | None = None
+    image_url: str | None = None
+    source_id: str | None = None
     id: str
     name: str
     color_type: str | None = None
@@ -81,6 +85,7 @@ class VariantSummary(ORMModel):
 
 
 class VehicleSummary(ORMModel):
+    primary_image_url: str | None = None
     body_type: str | None = None
     id: str
     slug: str
@@ -90,6 +95,7 @@ class VehicleSummary(ORMModel):
     market: str
     description: str | None
     active: bool
+    lifecycle_status: str = "CURRENT"
     variants: list[VariantSummary]
 
 
@@ -105,6 +111,7 @@ class VehicleDetail(VehicleSummary):
 
 
 class VariantDetail(VariantSummary):
+    spec_groups: list[dict] = Field(default_factory=list)
     vehicle_id: str
     features: list[FeatureResponse]
     facts: list[CatalogFactResponse]
@@ -126,7 +133,7 @@ class CompareCriterion(BaseModel):
     code: str
     label: str
     unit: str | None
-    values: dict[str, str | int | float | list[str] | None]
+    values: dict[str, str | int | float | bool | list[str] | None]
     differs: bool
     sources: dict[str, dict] = Field(default_factory=dict)
 
@@ -172,6 +179,7 @@ class FactInput(BaseModel):
     value_text: str | None = None
     value_numeric: Decimal | None = None
     unit: str | None = None
+    measurement_standard: str | None = None
     source_id: str
     observed_at: datetime | None = None
     effective_from: datetime
@@ -201,6 +209,7 @@ class HotspotInput(BaseModel):
 
 
 class AssetInput(BaseModel):
+    metadata_json: dict = Field(default_factory=dict)
     id: str
     asset_type: str
     url: str
@@ -213,6 +222,7 @@ class AssetInput(BaseModel):
 
 
 class VariantInput(BaseModel):
+    spec_groups: list[dict] = Field(default_factory=list)
     id: str
     slug: str
     name: str
@@ -235,6 +245,7 @@ class VehicleInput(BaseModel):
     market: str = "VN"
     description: str | None = None
     active: bool = True
+    lifecycle_status: str = "CURRENT"
     variants: list[VariantInput] = Field(default_factory=list)
 
 
@@ -263,6 +274,12 @@ class CatalogDocument(BaseModel):
                 for asset in variant.assets:
                     ids.append(asset.id)
                     ids.extend(hotspot.id for hotspot in asset.hotspots)
+                    owner = asset.metadata_json.get("vehicle_id")
+                    if owner and owner != vehicle.id:
+                        raise ValueError(f"wrong vehicle image: {asset.id}; preserve source vehicle ownership")
+                    source = asset.metadata_json.get("source_id")
+                    if source and source not in source_ids:
+                        raise ValueError(f"unknown asset source_id: {source}")
 
         if len(ids) != len(set(ids)):
             raise ValueError("catalog entity ids must be unique")

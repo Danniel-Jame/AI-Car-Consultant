@@ -38,6 +38,7 @@ class Vehicle(TimestampMixin, Base):
     market: Mapped[str] = mapped_column(String(8), default="VN", index=True)
     description: Mapped[str | None] = mapped_column(Text)
     active: Mapped[bool] = mapped_column(Boolean, default=True, index=True)
+    lifecycle_status: Mapped[str] = mapped_column(String(32), default="CURRENT", index=True)
 
     variants: Mapped[list["VehicleVariant"]] = relationship(
         back_populates="vehicle", cascade="all, delete-orphan", order_by="VehicleVariant.price_vnd"
@@ -59,6 +60,7 @@ class VehicleVariant(TimestampMixin, Base):
     active: Mapped[bool] = mapped_column(Boolean, default=True, index=True)
 
     vehicle: Mapped[Vehicle] = relationship(back_populates="variants")
+    spec_groups: Mapped[list] = mapped_column(JSON, default=list)
     features: Mapped[list["VariantFeature"]] = relationship(back_populates="variant", cascade="all, delete-orphan")
     facts: Mapped[list["CatalogFact"]] = relationship(back_populates="variant", cascade="all, delete-orphan")
     assets: Mapped[list["VehicleAsset"]] = relationship(
@@ -136,12 +138,13 @@ class VehicleAsset(Base):
     asset_type: Mapped[str] = mapped_column(String(30), index=True)
     url: Mapped[str] = mapped_column(String(1000))
     format: Mapped[str] = mapped_column(String(20))
-    color_code: Mapped[str | None] = mapped_column(String(30))
+    color_code: Mapped[str | None] = mapped_column(String(100))
     version: Mapped[str] = mapped_column(String(30), default="1")
     is_primary: Mapped[bool] = mapped_column(Boolean, default=False)
     sort_order: Mapped[int] = mapped_column(Integer, default=0)
 
     variant: Mapped[VehicleVariant] = relationship(back_populates="assets")
+    metadata_json: Mapped[dict] = mapped_column(JSON, default=dict)
     hotspots: Mapped[list["Hotspot"]] = relationship(
         back_populates="asset", cascade="all, delete-orphan", order_by="Hotspot.sort_order"
     )

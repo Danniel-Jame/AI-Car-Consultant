@@ -69,6 +69,35 @@ def test_loader_treats_document_as_complete_snapshot(db_session):
     }
 
 
+def test_loader_purges_superseded_facts_for_served_variants(db_session):
+    from datetime import UTC, datetime
+
+    from src.models.catalog import CatalogFact
+
+    document = read_catalog_document(Path("data/catalog/catalog_seed.json"))
+    load_catalog_document(db_session, document)
+    variant_id = document.vehicles[0].variants[0].id
+    fact = document.vehicles[0].variants[0].facts[0]
+    legacy = CatalogFact(
+        id="legacy-unprefixed-fact",
+        vehicle_variant_id=variant_id,
+        attribute=fact.attribute,
+        value_numeric=1,
+        unit=fact.unit,
+        source_id=fact.source_id,
+        effective_from=datetime.now(UTC),
+        last_verified_at=datetime.now(UTC),
+        verification_status="verified",
+    )
+    db_session.add(legacy)
+    db_session.flush()
+
+    load_catalog_document(db_session, document)
+
+    assert db_session.get(CatalogFact, "legacy-unprefixed-fact") is None
+    assert db_session.get(CatalogFact, fact.id) is not None
+
+
 def test_catalog_document_rejects_unknown_source():
     raw = read_catalog_document(Path("data/catalog/catalog_seed.json")).model_dump(mode="json")
     raw["vehicles"][0]["variants"][0]["facts"][0]["source_id"] = "missing-source"

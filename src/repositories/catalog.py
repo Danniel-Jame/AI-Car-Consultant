@@ -1,4 +1,4 @@
-from sqlalchemy import Select, func, or_, select
+from sqlalchemy import Select, false, func, or_, select
 from sqlalchemy.orm import Session, selectinload
 
 from src.models.catalog import CatalogFact, Feature, VariantFeature, Vehicle, VehicleAsset, VehicleVariant
@@ -12,33 +12,56 @@ class CatalogRepository:
         self,
         *,
         market: str | None,
-        active: bool,
+        active: bool | None,
         min_seats: int | None,
         max_price: int | None,
         min_range_km: float | None,
         feature: str | None,
         body_type: str | None = None,
+        seat_count: int | None = None,
+        features: list[str] | None = None,
     ) -> Select:
-        variant_conditions = [VehicleVariant.active.is_(active)]
+        variant_conditions = [VehicleVariant.active.is_(active)] if active is not None else []
         if min_seats is not None:
             variant_conditions.append(VehicleVariant.seat_count >= min_seats)
+        if seat_count is not None:
+            # Exact match: only variants with exactly this seat count qualify.
+            # NULL seat counts never match an exact filter.
+            variant_conditions.append(VehicleVariant.seat_count == seat_count)
         if max_price is not None:
             variant_conditions.append(VehicleVariant.price_vnd <= max_price)
         if min_range_km is not None:
             variant_conditions.append(VehicleVariant.range_km >= min_range_km)
 
-        query = select(Vehicle).join(Vehicle.variants).where(*variant_conditions)
-        query = query.where(Vehicle.active.is_(active))
+        query = select(Vehicle).outerjoin(Vehicle.variants).where(*variant_conditions)
+        if active is not None:
+            query = query.where(Vehicle.active.is_(active))
         if body_type:
             query = query.where(Vehicle.body_type == body_type)
         if market:
             query = query.where(Vehicle.market == market)
-        if feature:
-            query = (
-                query.join(VariantFeature, VariantFeature.variant_id == VehicleVariant.id)
-                .join(Feature, Feature.id == VariantFeature.feature_id)
-                .where(Feature.code == feature, VariantFeature.available.is_(True))
-            )
+        codes = [*(features or []), *([feature] if feature else [])]
+        if codes:
+            # OR within the same feature category, AND across categories.
+            # A filter with no known codes matches nothing.
+            known = list(self.session.scalars(select(Feature).where(Feature.code.in_(codes))).unique())
+            if not known:
+                query = query.where(false())
+            by_category: dict[str, list[str]] = {}
+            for item in known:
+                by_category.setdefault(item.category, []).append(item.code)
+            for group in by_category.values():
+                subquery = (
+                    select(1)
+                    .select_from(VariantFeature)
+                    .join(Feature, Feature.id == VariantFeature.feature_id)
+                    .where(
+                        VariantFeature.variant_id == VehicleVariant.id,
+                        Feature.code.in_(group),
+                        VariantFeature.available.is_(True),
+                    )
+                )
+                query = query.where(subquery.exists())
         # No DISTINCT here: list_vehicles() groups by Vehicle.id, which
         # deduplicates for every sort. DISTINCT + GROUP BY + ORDER BY an
         # aggregate is rejected by PostgreSQL ("ORDER BY expressions must
@@ -129,13 +152,13 @@ class CatalogRepository:
         return min_price, max_price, seats, markets, features
 
     def list_vehicle_variants(self, vehicle_identifier: str) -> tuple[Vehicle | None, list[VehicleVariant]]:
-        """Return the vehicle and its active variants."""
+        """Return priced variants for a vehicle detail page, including upcoming ones."""
         vehicle = self.get_vehicle(vehicle_identifier)
         if vehicle is None:
             return None, []
         query = (
             select(VehicleVariant)
-            .where(VehicleVariant.vehicle_id == vehicle.id, VehicleVariant.active.is_(True))
+            .where(VehicleVariant.vehicle_id == vehicle.id)
             .options(
                 selectinload(VehicleVariant.features).selectinload(VariantFeature.feature),
             )
@@ -145,7 +168,8 @@ class CatalogRepository:
 
     def get_variant_facts(self, variant_id: str, attributes: list[str] | None = None) -> list[CatalogFact]:
         """Return verified facts for a variant, optionally filtered by attribute names."""
-        query = select(CatalogFact).where(CatalogFact.vehicle_variant_id == variant_id)
+        query = select(CatalogFact).where(CatalogFact.vehicle_variant_id == variant_id,
+                                         func.lower(CatalogFact.verification_status) == "verified")
         if attributes:
             query = query.where(CatalogFact.attribute.in_(attributes))
         query = query.order_by(CatalogFact.attribute)
