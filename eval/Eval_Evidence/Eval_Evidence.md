@@ -1,6 +1,6 @@
 # Eval Evidence — MVP AI Agent
 ## Overview
-- Date: 2026-09-28
+- Date: 2026-10-03
 - Build: `5d80ecd61eebdc9eac9337b9e0d7c2f8821e184b` plus the local changes listed in this task
 - Execution: 5 direct invocations of the real root LangGraph agent (`build_graph()`); no mocks
 - Data: isolated SQLite database initialized from the declared model schema and `data/catalog/catalog_seed.json`; the root `data/app.db` was not modified
