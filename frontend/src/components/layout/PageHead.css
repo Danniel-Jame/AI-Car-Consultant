@@ -51,10 +51,4 @@
   line-height: var(--vf-leading-relaxed);
   max-width: 640px;
 }
-
-.vf-phead__actions {
-  display: flex;
-  align-items: center;
-  gap: var(--vf-space-3);
-  flex-wrap: wrap;
-}
+.vf-phead__actions { display: flex; align-items: center; gap: 8px; }

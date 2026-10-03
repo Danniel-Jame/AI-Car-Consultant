@@ -14,6 +14,7 @@ import type {
   ReviewResponse,
   ReviewStatus,
   TestDriveCreate,
+  TestDriveQueueItem,
   TestDriveResponse,
   TestDriveStatus,
 } from '../types/api';
@@ -60,6 +61,12 @@ export function scheduleTestDrive(driveId: string): Promise<TestDriveResponse> {
   });
 }
 
+export function listTestDrives(status?: TestDriveStatus): Promise<TestDriveQueueItem[]> {
+  return request<TestDriveQueueItem[]>('/consultant/leads/test-drives', {
+    query: { status: status ?? undefined },
+  });
+}
+
 export function getLeadContext(leadId: string): Promise<ConsultantLeadContext> {
   return request<ConsultantLeadContext>(`/consultant/leads/${encodeURIComponent(leadId)}/customer`);
 }
@@ -78,4 +85,4 @@ export function submitReview(
   });
 }
 
-export type { LeadCreate, LeadResponse, LeadStatus, ReviewResponse, TestDriveCreate, TestDriveResponse };
+export type { LeadCreate, LeadResponse, LeadStatus, ReviewResponse, TestDriveCreate, TestDriveQueueItem, TestDriveResponse };

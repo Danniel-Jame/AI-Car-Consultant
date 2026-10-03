@@ -3,17 +3,18 @@
  * rail (~20%), quick tabs, 2-column chromeless vehicle entries.
  * All filter state is backend-backed with URL sync.
  */
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useAppStore } from '../store/useAppStore';
 import {
   getFilters,
+  getVehicle,
   listVehicles,
   type CatalogFilters,
 } from '../api/catalogApi';
-import type { FilterOptions, VehicleSummary } from '../types/api';
+import type { FilterOptions, VehicleColor, VehicleSummary } from '../types/api';
 import { Button } from '../components/ui/Button';
 import { Spinner } from '../components/ui/Spinner';
 import { EmptyState } from '../components/ui/EmptyState';
@@ -31,20 +32,32 @@ export const Catalog = () => {
   const { updateUiContext, setStage } = useAppStore();
   const [searchParams, setSearchParams] = useSearchParams();
   const [vehicles, setVehicles] = useState<VehicleSummary[]>([]);
+  const [catalogPage, setCatalogPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [bounds, setBounds] = useState<FilterOptions | null>(null);
   const [filters, setFilters] = useState<CatalogFilters>(() => ({
     body_type: searchParams.get('body_type') ?? undefined,
     max_price: searchParams.get('max_price') ? Number(searchParams.get('max_price')) : undefined,
+    seat_count: searchParams.get('seat_count') ? Number(searchParams.get('seat_count')) : undefined,
     min_seats: searchParams.get('min_seats') ? Number(searchParams.get('min_seats')) : undefined,
     min_range_km: searchParams.get('min_range_km') ? Number(searchParams.get('min_range_km')) : undefined,
-    feature: searchParams.get('feature') ?? undefined,
-    sort: (searchParams.get('sort') as CatalogFilters['sort']) ?? undefined,
+    features: (() => {
+      const multi = searchParams.getAll('features');
+      if (multi.length > 0) return multi;
+      const legacy = searchParams.get('feature');
+      return legacy ? [legacy] : undefined;
+    })(),
+    sort: (searchParams.get('sort') as CatalogFilters['sort']) ?? 'availability_first',
   }));
+  const [search, setSearch] = useState('');
   const [compareMode, setCompareMode] = useState(false);
   const [selectedForCompare, setSelectedForCompare] = useState<string[]>([]);
   const [sheetOpen, setSheetOpen] = useState(false);
+  const [colorMap, setColorMap] = useState<Record<string, VehicleColor[]>>({});
+  const fetchedColors = useRef<Set<string>>(new Set());
+  const catalogResultsRef = useRef<HTMLDivElement>(null);
+  const previousPage = useRef(catalogPage);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -57,9 +70,18 @@ export const Catalog = () => {
   }, [sheetOpen]);
 
   useEffect(() => {
-    updateUiContext({ page: 'catalog', vehicleId: null, variantId: null });
+    updateUiContext({ page: 'catalog', vehicleId: null, variantId: null, variantIds: [], search });
     setStage('explore');
-  }, [updateUiContext, setStage]);
+  }, [updateUiContext, setStage, search]);
+
+  useEffect(() => {
+    if (previousPage.current === catalogPage) return;
+    previousPage.current = catalogPage;
+    const frame = requestAnimationFrame(() => {
+      catalogResultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [catalogPage]);
 
   useEffect(() => {
     let cancelled = false;
@@ -80,8 +102,9 @@ export const Catalog = () => {
       setLoading(true);
       setError(null);
       try {
-        const data = await listVehicles({ page_size: 50, ...filters });
-        setVehicles(data.items);
+        const data = await listVehicles({ page_size: 50, include_inactive: true, ...filters });
+        // Bus is a separate public-transit product line, not a retail car in this catalog.
+        setVehicles(data.items.filter((vehicle) => vehicle.id !== 'vinbus'));
       } catch (err) {
         console.error('Failed to load catalog:', err);
         setError(t('catalog.loadError'));
@@ -93,15 +116,48 @@ export const Catalog = () => {
     load();
   }, [filters, t]);
 
+  // Progressive color dots: backend keeps colors on the vehicle detail
+  // payload only, so fetch them lazily per listed vehicle (cached, silent).
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      const missing = vehicles.filter((v) => !fetchedColors.current.has(v.id)).slice(0, 12);
+      if (missing.length === 0) return;
+      for (const v of missing) fetchedColors.current.add(v.id);
+      const entries = await Promise.all(
+        missing.map(async (v) => {
+          try {
+            const detail = await getVehicle(v.id);
+            const exterior = (detail.colors ?? []).filter((c) => c.color_type !== 'interior');
+            return [v.id, exterior] as const;
+          } catch {
+            return null;
+          }
+        }),
+      );
+      if (cancelled) return;
+      const next: Record<string, VehicleColor[]> = {};
+      for (const e of entries) if (e) next[e[0]] = e[1];
+      if (Object.keys(next).length > 0) setColorMap((prev) => ({ ...prev, ...next }));
+    })();
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [vehicles]);
+
   const applyFilters = (next: CatalogFilters) => {
-    const clean = Object.fromEntries(
-      Object.entries(next).filter(([, v]) => v !== undefined),
-    ) as Record<string, string>;
+    setCatalogPage(1);
+    const clean: Record<string, string | string[]> = {};
+    for (const [k, v] of Object.entries(next)) {
+      if (v === undefined) continue;
+      clean[k] = Array.isArray(v) ? v.map(String) : String(v);
+    }
     setSearchParams(clean, { replace: true });
     setFilters(next);
   };
 
-  const clearFilters = () => applyFilters({});
+  const clearFilters = () => applyFilters({ sort: 'availability_first' });
 
   const toggleCompareMode = () => {
     setCompareMode((v) => !v);
@@ -159,28 +215,59 @@ export const Catalog = () => {
   if (filters.max_price !== undefined) {
     chips.push({ key: 'price', label: t('catalog.priceLe', { v: formatPriceVnd(filters.max_price) }), clear: () => applyFilters({ ...filters, max_price: undefined }) });
   }
-  if (filters.min_seats !== undefined) {
-    chips.push({ key: 'seats', label: t('catalog.seatsGe', { v: filters.min_seats }), clear: () => applyFilters({ ...filters, min_seats: undefined }) });
+  if (filters.seat_count !== undefined) {
+    chips.push({ key: 'seats', label: t('catalog.seatsExact', { v: filters.seat_count, defaultValue: `${filters.seat_count} chỗ` }), clear: () => applyFilters({ ...filters, seat_count: undefined }) });
   }
   if (filters.min_range_km !== undefined) {
     chips.push({ key: 'range', label: t('catalog.rangeGe', { v: filters.min_range_km }), clear: () => applyFilters({ ...filters, min_range_km: undefined }) });
   }
-  if (filters.feature) {
-    const fname = bounds?.features.find((f) => f.code === filters.feature)?.name ?? filters.feature;
-    chips.push({ key: 'feature', label: fname, clear: () => applyFilters({ ...filters, feature: undefined }) });
+  for (const code of filters.features ?? []) {
+    const fname = bounds?.features.find((f) => f.code === code)?.name ?? code;
+    chips.push({ key: `feature-${code}`, label: fname, clear: () => applyFilters({ ...filters, features: (filters.features ?? []).filter((c) => c !== code) }) });
   }
-  if (filters.sort && filters.sort !== 'name_asc') {
-    chips.push({ key: 'sort', label: filters.sort, clear: () => applyFilters({ ...filters, sort: undefined }) });
+  if (filters.sort && !['name_asc', 'availability_first'].includes(filters.sort)) {
+    const labels: Record<string, string> = { price_asc: t('catalog.sortPriceAsc'), price_desc: t('catalog.sortPriceDesc'), range_desc: t('catalog.sortRange') };
+    chips.push({ key: 'sort', label: labels[filters.sort] ?? t('catalog.sort'), clear: () => applyFilters({ ...filters, sort: undefined }) });
   }
   const sidebar = (
     <FilterSidebar
       filters={filters}
       bounds={bounds}
-      vehicles={vehicles.map((v) => ({ id: v.id, name: v.name }))}
+      search={search}
+      onSearch={(value) => { setSearch(value); setCatalogPage(1); }}
       onChange={applyFilters}
       onClear={clearFilters}
     />
   );
+
+  // Client-side text filter over the loaded canonical list: normalized,
+  // diacritic-insensitive model/variant match on spaceless text. Never navigates.
+  const norm = (s: string) =>
+    s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '');
+  const query = norm(search);
+  const matchedVehicles = query
+    ? vehicles.filter((v) => {
+        const hay = norm(`${v.name} ${v.id} ${v.variants.map((x) => `${x.name} ${x.id}`).join(' ')}`);
+        return hay.includes(query);
+      })
+    : vehicles;
+  const statusPriority: Record<string, number> = {
+    CURRENT: 0,
+    UPCOMING: 1,
+    ANNOUNCED: 1,
+    SPECIAL_ORDER: 2,
+    HISTORICAL_REFERENCE: 3,
+  };
+  const visibleVehicles = filters.sort === 'availability_first'
+      ? [...matchedVehicles].sort((a, b) =>
+        Math.min(...a.variants.map((variant) => variant.seat_count), Number.POSITIVE_INFINITY) - Math.min(...b.variants.map((variant) => variant.seat_count), Number.POSITIVE_INFINITY)
+        || (statusPriority[a.lifecycle_status ?? ''] ?? 4) - (statusPriority[b.lifecycle_status ?? ''] ?? 4)
+        || a.name.localeCompare(b.name, 'vi'),
+      )
+    : matchedVehicles;
+  const pageSize = 6;
+  const pageCount = Math.max(1, Math.ceil(visibleVehicles.length / pageSize));
+  const pageVehicles = visibleVehicles.slice((catalogPage - 1) * pageSize, catalogPage * pageSize);
 
   return (
     <div className="inv">
@@ -189,18 +276,16 @@ export const Catalog = () => {
         <div className="inv__head-copy">
           <p className="v-eyebrow">{t('catalog.eyebrow')}</p>
           <h1 className="v-h1">
-            {t('catalog.titleA')}
-            <br />
-            {t('catalog.titleB')}
+            {t('catalog.titleA')} {t('catalog.titleB')}
           </h1>
           <div className="inv__head-bottom">
-            <p className="v-lede">{loading ? t('common.loading') : t('catalog.count', { n: vehicles.length })}</p>
+            <p className="v-lede">{loading ? t('common.loading') : t('catalog.count', { n: visibleVehicles.length })}</p>
             <a href="#catalog-inventory" className="v-btn">{t('home.explore')}<span className="v-btn__arrow" aria-hidden="true">→</span></a>
           </div>
         </div>
         <div className="inv__head-actions">
           <div className="inv__head-badges">
-            <HeroKpi metric={loading ? '–' : vehicles.length} label={t('home.models')} />
+            <HeroKpi metric={loading ? '–' : visibleVehicles.length} label={t('home.models')} />
             <HeroKpi metric="AI" label={t('home.aiConsult')} />
           </div>
           <button
@@ -222,7 +307,26 @@ export const Catalog = () => {
 
         {/* Inventory */}
         <div className="inv__main">
-          <QuickTabs filters={filters} bodyTypes={bodyTypes} onChange={applyFilters} />
+          <div className="inv__toolbar">
+            <QuickTabs filters={filters} bodyTypes={bodyTypes} onChange={applyFilters} />
+            <button type="button" className="v-pillbtn inv__clear" onClick={clearFilters}>
+              {t('catalog.clearFilters')}
+            </button>
+            <label className="inv__sort">
+              <span>{t('catalog.sort')}</span>
+              <select
+                value={filters.sort ?? 'availability_first'}
+                onChange={(e) => applyFilters({ ...filters, sort: e.target.value as CatalogFilters['sort'] })}
+                aria-label={t('catalog.sort')}
+              >
+                <option value="availability_first">{t('catalog.sortAvailability')}</option>
+                <option value="name_asc">{t('catalog.sortName')}</option>
+                <option value="price_asc">{t('catalog.sortPriceAsc')}</option>
+                <option value="price_desc">{t('catalog.sortPriceDesc')}</option>
+                <option value="range_desc">{t('catalog.sortRange')}</option>
+              </select>
+            </label>
+          </div>
           {chips.length > 0 && (
             <ul className="ffilterbar__chips" aria-label={t('catalog.activeFilters')}>
               {chips.map((c) => (
@@ -267,7 +371,7 @@ export const Catalog = () => {
             <div className="inv__loading">
               <Spinner size={40} label={t('catalog.loading')} />
             </div>
-          ) : vehicles.length === 0 ? (
+          ) : visibleVehicles.length === 0 ? (
             <EmptyState
               icon="🔍"
               title={t('catalog.empty')}
@@ -280,33 +384,48 @@ export const Catalog = () => {
             />
           ) : (
             <motion.div
+              ref={catalogResultsRef}
               className="inv__grid"
               initial="hidden"
               animate="show"
               variants={{ hidden: {}, show: {} }}
             >
-              {vehicles.map((v) => {
+              {pageVehicles.map((v) => {
                 const prices = v.variants.map((x) => x.price_vnd);
                 const seats = v.variants.map((x) => x.seat_count);
                 const ranges = v.variants.map((x) => x.range_km).filter((r): r is number => r !== null);
-                const firstVariant = v.variants[0]?.id ?? v.id;
+                const firstVariant = v.variants[0]?.id;
                 return (
                   <motion.div key={v.id} variants={fadeUp}>
                     <InventoryItem
+                      imageUrl={v.primary_image_url}
+                      bodyType={v.body_type ? bodyTypeVi(v.body_type) : null}
                       vehicleId={v.id}
                       name={v.name}
+                      lifecycleStatus={v.lifecycle_status}
                       variantCount={v.variants.length}
-                      minPrice={Math.min(...prices)}
-                      seats={Math.max(...seats)}
+                      minPrice={prices.length > 0 ? Math.min(...prices) : null}
+                      seats={seats.length > 0 ? Math.max(...seats) : null}
                       rangeKm={ranges.length > 0 ? Math.max(...ranges) : null}
+                      colors={colorMap[v.id]}
                       compareMode={compareMode}
-                      selected={selectedForCompare.includes(firstVariant)}
-                      onToggleCompare={() => toggleVehicleForCompare(firstVariant)}
+                      selected={firstVariant ? selectedForCompare.includes(firstVariant) : false}
+                      compareDisabled={!firstVariant || (selectedForCompare.length >= 3 && !selectedForCompare.includes(firstVariant))}
+                      onToggleCompare={firstVariant ? () => toggleVehicleForCompare(firstVariant) : undefined}
                     />
                   </motion.div>
                 );
               })}
             </motion.div>
+          )}
+          {!firstLoad && !error && pageCount > 1 && (
+            <nav className="inv__pagination" aria-label="Phân trang danh sách xe">
+              <button type="button" className="v-pillbtn" disabled={catalogPage === 1} onClick={() => setCatalogPage((page) => Math.max(1, page - 1))}>← Trước</button>
+              {Array.from({ length: pageCount }, (_, index) => index + 1).map((page) => (
+                <button key={page} type="button" className={`v-pillbtn${catalogPage === page ? ' is-active' : ''}`} aria-current={catalogPage === page ? 'page' : undefined} onClick={() => setCatalogPage(page)}>{page}</button>
+              ))}
+              <button type="button" className="v-pillbtn" disabled={catalogPage === pageCount} onClick={() => setCatalogPage((page) => Math.min(pageCount, page + 1))}>Sau →</button>
+            </nav>
           )}
         </div>
       </div>
@@ -335,7 +454,7 @@ export const Catalog = () => {
               <div className="inv__sheet-grab" aria-hidden="true" />
               {sidebar}
               <button type="button" className="v-btn inv__sheet-done" onClick={() => setSheetOpen(false)}>
-                {t('catalog.seeModels', { n: vehicles.length })}
+                {t('catalog.seeModels', { n: visibleVehicles.length })}
                 <span className="v-btn__arrow" aria-hidden="true">→</span>
               </button>
             </motion.div>

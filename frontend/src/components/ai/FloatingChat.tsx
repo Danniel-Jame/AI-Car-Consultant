@@ -2,7 +2,7 @@
  * Floating Messenger-like AI chat: bottom-right bot button → compact box.
  * Same backend conversation as before (session persisted, profile synced).
  */
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -11,8 +11,6 @@ import { useAppStore } from '../../store/useAppStore';
 import { ChatMessage } from '../features/ChatMessage';
 import { ChatInput } from '../features/ChatInput';
 import { RecommendationCard } from '../features/RecommendationCard';
-import { LeadHandoffModal } from '../lead/LeadHandoffModal';
-import { TestDriveModal } from '../lead/TestDriveModal';
 import { formatPriceVnd } from '../../lib/format';
 import { useCopilot } from './useCopilot';
 import './FloatingChat.css';
@@ -43,7 +41,20 @@ export function FloatingChat() {
   const navigate = useNavigate();
   const bodyRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
-  const [handoffOpen, setHandoffOpen] = useState<null | 'lead' | 'drive'>(null);
+
+  function goAction(path: string) {
+    copilot.close();
+    copilot.clearHandoffActions();
+    navigate(path);
+  }
+
+  function contextVehicle(): string | undefined {
+    return copilot.recommendations[0]?.vehicle_id ?? useAppStore.getState().uiContext.vehicleId ?? undefined;
+  }
+
+  function contextVariant(): string | undefined {
+    return copilot.recommendations[0]?.variant_id ?? useAppStore.getState().uiContext.variantId ?? undefined;
+  }
 
   const { isOpen, close, messages, isTyping, unread } = copilot;
   const authExpiredState = useAuthStore((s) => s.status) === 'expired';
@@ -124,7 +135,7 @@ export function FloatingChat() {
               <>
                 <div className="fchat__body" ref={bodyRef}>
                   {copilot.guestNotice && (
-                    <p className="fchat__guest-notice" style={{ color: '#64748b', fontSize: 13, margin: '0 0 8px' }}>
+                    <p className="fchat__guest-notice" style={{ color: 'var(--text-muted)', fontSize: 13, margin: '0 0 8px' }}>
                       {copilot.guestNotice}
                     </p>
                   )}
@@ -188,7 +199,7 @@ export function FloatingChat() {
                           index={idx}
                           onClick={() => {
                             copilot.close();
-                            navigate(`/vehicles/${rec.vehicle_id}`);
+                            navigate(`/vehicles/${rec.vehicle_id}?variant=${rec.variant_id}`);
                           }}
                           formatPrice={(v) => formatPriceVnd(v)}
                         />
@@ -198,15 +209,57 @@ export function FloatingChat() {
                   {copilot.handoffActions.length > 0 && (
                     <div style={{ display: 'flex', gap: 8, marginTop: 8, flexWrap: 'wrap' }}>
                       {copilot.handoffActions.some((a) => a.type === 'handoff_lead') && (
-                        <button type="button" onClick={() => setHandoffOpen('lead')}>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const params = new URLSearchParams();
+                            const vehicle = contextVehicle();
+                            const variant = contextVariant();
+                            if (vehicle) params.set('vehicle', vehicle);
+                            if (variant) params.set('variant', variant);
+                            const qs = params.toString();
+                            goAction(`/contact${qs ? `?${qs}` : ''}`);
+                          }}
+                        >
                           {t('chat.askConsultant', { defaultValue: 'Nhờ tư vấn viên' })}
                         </button>
                       )}
                       {copilot.handoffActions.some((a) => a.type === 'handoff_test_drive') && (
-                        <button type="button" onClick={() => setHandoffOpen('drive')}>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const variant = contextVariant();
+                            goAction(`/test-drive${variant ? `?variant=${encodeURIComponent(variant)}` : ''}`);
+                          }}
+                        >
                           {t('chat.bookDrive', { defaultValue: 'Đặt lịch lái thử' })}
                         </button>
                       )}
+                      {copilot.handoffActions
+                        .filter((a) => a.type === 'open_tco' || a.type === 'open_compare' || a.type === 'open_vehicle')
+                        .map((a, i) => {
+                          const payload = (a.payload ?? {}) as Record<string, unknown>;
+                          const variant = typeof payload.variant_id === 'string' && payload.variant_id
+                            ? payload.variant_id
+                            : contextVariant();
+                          let to: string | null = null;
+                          if (a.type === 'open_tco' && variant) to = `/tco?variant=${encodeURIComponent(variant)}`;
+                          if (a.type === 'open_compare') {
+                            const ids = useAppStore.getState().uiContext.variantIds ?? [];
+                            to = ids.length >= 2 ? `/compare?ids=${ids.slice(0, 3).map(encodeURIComponent).join(',')}` : '/compare';
+                          }
+                          if (a.type === 'open_vehicle') {
+                            const rec = copilot.recommendations.find((r) => r.variant_id === variant);
+                            if (rec) to = `/vehicles/${rec.vehicle_id}?variant=${encodeURIComponent(rec.variant_id)}`;
+                            else if (variant) to = `/compare?ids=${encodeURIComponent(variant)}`;
+                          }
+                          if (!to) return null;
+                          return (
+                            <button key={`${a.type}-${i}`} type="button" onClick={() => goAction(to as string)}>
+                              {a.label ?? a.type}
+                            </button>
+                          );
+                        })}
                     </div>
                   )}
                   {copilot.chatError && (
@@ -270,24 +323,6 @@ export function FloatingChat() {
                     {t('chat.newChat')}
                   </button>
                 </footer>
-                {handoffOpen && (
-                  <>
-                    {handoffOpen === 'lead' ? (
-                      <LeadHandoffModal
-                        open
-                        onClose={() => { setHandoffOpen(null); copilot.clearHandoffActions(); }}
-                        vehicleId={copilot.recommendations[0]?.vehicle_id ?? useAppStore.getState().uiContext.vehicleId ?? undefined}
-                      />
-                    ) : (
-                      <TestDriveModal
-                        open
-                        onClose={() => { setHandoffOpen(null); copilot.clearHandoffActions(); }}
-                        vehicleId={copilot.recommendations[0]?.vehicle_id ?? useAppStore.getState().uiContext.vehicleId ?? ''}
-                        defaultVariantId={copilot.recommendations[0]?.variant_id ?? useAppStore.getState().uiContext.variantId ?? undefined}
-                      />
-                    )}
-                  </>
-                )}
               </>
           </motion.section>
         )}

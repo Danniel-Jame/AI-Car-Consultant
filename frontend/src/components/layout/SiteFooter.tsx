@@ -33,10 +33,7 @@ export function SiteFooter() {
             {t('home.ctaTitle')}
           </h2>
           <p>{t('footer.cta')}</p>
-          <Link to="/catalog" className="v-btn v-btn--light">
-            {t('home.explore')}
-            <span className="v-btn__arrow" aria-hidden="true">→</span>
-          </Link>
+
         </div>
         <nav className="v-footer__cols" aria-label="Footer">
           {COLS.map((col) => (

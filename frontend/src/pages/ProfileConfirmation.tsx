@@ -3,7 +3,7 @@
  * Refresh-safe: PostgreSQL persists everything.
  */
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
 import { useAsyncRetry } from 'react-use';
@@ -17,7 +17,6 @@ import { Card } from '../components/ui/Card';
 import { Input } from '../components/ui/Input';
 import { Spinner } from '../components/ui/Spinner';
 import { EmptyState } from '../components/ui/EmptyState';
-import { LeadHandoffModal } from '../components/lead/LeadHandoffModal';
 import { chargingLabelT, usageLabelT } from '../lib/format';
 import { fadeUp, staggerParent } from '../lib/motion';
 import type { ChargingAvailability, CustomerProfile, UsageType } from '../types/api';
@@ -40,7 +39,7 @@ export const ProfileConfirmation = () => {
   const { t, i18n } = useTranslation();
   const locale = i18n.language?.startsWith('en') ? 'en-US' : 'vi-VN';
   const toggleAiDrawer = useAppStore((s) => s.toggleAiDrawer);
-  const [showHandoff, setShowHandoff] = useState(false);
+  const navigate = useNavigate();
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
@@ -154,7 +153,7 @@ export const ProfileConfirmation = () => {
                 <h2>{t('profile.myProfile')}</h2>
                 <span className="profile-page__readiness" style={{ color }}>{readiness}{t('profile.complete')}</span>
               </div>
-              <div className="profile-page__readiness-bar">
+              <div className="profile-page__readiness-bar" role="progressbar" aria-label={t('profile.ready', { n: readiness })} aria-valuenow={readiness} aria-valuemin={0} aria-valuemax={100}>
                 <motion.div
                   className="profile-page__readiness-fill"
                   initial={{ width: 0 }}
@@ -235,7 +234,7 @@ export const ProfileConfirmation = () => {
           </motion.div>
 
           <motion.div className="profile-page__actions" variants={fadeUp}>
-            <Button variant="primary" size="lg" onClick={() => setShowHandoff(true)} leadingIcon={<span>📞</span>}>
+            <Button variant="primary" size="lg" onClick={() => navigate('/contact')} leadingIcon={<span>📞</span>}>
               {t('profile.connect')}
             </Button>
             <Button variant="ai" size="lg" onClick={() => toggleAiDrawer(true)} leadingIcon={<span>✦</span>}>
@@ -262,14 +261,12 @@ export const ProfileConfirmation = () => {
         </aside>
       </div>
 
-      <LeadHandoffModal open={showHandoff} onClose={() => setShowHandoff(false)} />
-
       <style>{`
-        .profile-page { display: flex; flex-direction: column; gap: 24px; }
+        .profile-page { max-width: 1280px; margin: 0 auto; padding: 24px clamp(16px, 2.4vw, 32px) 64px; display: flex; flex-direction: column; gap: 24px; }
         .profile-page__crumbs { display: flex; gap: 8px; align-items: center; font-size: 14px; color: var(--vf-muted); }
         .profile-page__crumbs a { color: var(--vf-blue-600); font-weight: 600; }
         .profile-page__crumbs-current { color: var(--vf-ink); font-weight: 600; }
-        .profile-page__layout { display: grid; grid-template-columns: 1fr 360px; gap: 24px; align-items: flex-start; }
+        .profile-page__layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 320px); gap: clamp(20px, 3vw, 32px); align-items: flex-start; }
         @media (max-width: 1024px) { .profile-page__layout { grid-template-columns: 1fr; } }
         .profile-page__main { display: flex; flex-direction: column; gap: 20px; }
         .profile-page__card { display: flex; flex-direction: column; gap: 20px; }
@@ -278,17 +275,18 @@ export const ProfileConfirmation = () => {
         .profile-page__readiness { font-weight: 700; }
         .profile-page__readiness-bar { height: 8px; background: var(--vf-line-soft); border-radius: 4px; overflow: hidden; }
         .profile-page__readiness-fill { height: 100%; border-radius: 4px; }
-        .profile-page__fields { display: flex; flex-direction: column; gap: 10px; }
-        .profile-page__field { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border: 1px solid var(--vf-line); border-radius: 10px; }
-        .profile-page__field.is-set { border-color: rgba(22, 134, 75, 0.25); }
-        .profile-page__field-icon { font-size: 22px; }
-        .profile-page__field-body { flex: 1; display: flex; flex-direction: column; min-width: 0; }
-        .profile-page__field-label { font-size: 12px; color: var(--vf-muted); text-transform: uppercase; font-weight: 600; }
-        .profile-page__field-value { font-weight: 600; }
+        .profile-page__fields { display: flex; flex-direction: column; gap: 12px; }
+        .profile-page__field { display: flex; align-items: center; gap: 14px; min-width: 0; padding: 16px 18px; border: 1px solid var(--vf-line); border-radius: 14px; background: var(--vf-surface, #fff); }
+        .profile-page__field.is-set { border-color: rgba(22, 134, 75, 0.3); background: color-mix(in srgb, var(--vf-green-500, #16864b) 3%, white); }
+        .profile-page__field-icon { display: grid; place-items: center; flex: 0 0 42px; width: 42px; height: 42px; border-radius: 12px; background: var(--v-surface-muted, #f4f4f5); font-size: 20px; }
+        .profile-page__field-body { flex: 1; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+        .profile-page__field-label { font-size: 11px; color: var(--vf-muted); text-transform: uppercase; letter-spacing: .06em; font-weight: 700; }
+        .profile-page__field-value { font-weight: 650; line-height: 1.45; overflow-wrap: anywhere; }
         .profile-page__filter { display: flex; flex-direction: column; gap: 6px; font-weight: 600; }
-        .profile-page__filter select { padding: 12px 14px; border: 1px solid var(--vf-line); border-radius: 8px; background: var(--vf-surface); }
-        .profile-page__actions { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
-        @media (max-width: 720px) { .profile-page__actions { grid-template-columns: 1fr; } }
+        .profile-page__filter select { padding: 12px 14px; border: 1px solid var(--vf-line); border-radius: 10px; background: #fff; color: var(--vf-ink, #101926); min-height: 48px; }
+        .profile-page__actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+        .profile-page__actions > a { grid-column: 1 / -1; }
+        @media (max-width: 720px) { .profile-page__actions { grid-template-columns: 1fr; } .profile-page__actions > a { grid-column: auto; } }
         .profile-page__sidebar { display: flex; flex-direction: column; gap: 16px; }
         .profile-page__tips ul { display: flex; flex-direction: column; gap: 12px; }
         .profile-page__tips li { display: flex; gap: 12px; font-size: 14px; color: var(--vf-muted); }

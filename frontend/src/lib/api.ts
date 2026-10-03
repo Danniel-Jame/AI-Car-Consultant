@@ -87,7 +87,7 @@ export function apiErrorMessage(err: unknown): string {
 export interface RequestOptions {
   method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
   body?: unknown;
-  query?: Record<string, string | number | boolean | undefined | null>;
+  query?: Record<string, string | number | boolean | string[] | undefined | null>;
   /** Send Authorization header (default true). */
   auth?: boolean;
   /** Abort timeout in ms (default 45000). */
@@ -100,7 +100,15 @@ function buildUrl(path: string, query?: RequestOptions['query']): string {
   const params = new URLSearchParams();
   if (query) {
     for (const [k, v] of Object.entries(query)) {
-      if (v !== undefined && v !== null && v !== '') params.append(k, String(v));
+      if (v !== undefined && v !== null && v !== '') {
+        if (Array.isArray(v)) {
+          for (const item of v) {
+            if (item !== '') params.append(k, String(item));
+          }
+        } else {
+          params.append(k, String(v));
+        }
+      }
     }
   }
   const qs = params.toString();

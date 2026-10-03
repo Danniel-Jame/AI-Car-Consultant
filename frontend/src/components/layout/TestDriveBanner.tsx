@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
 import { fadeUp } from '../../lib/motion';
 
-export function TestDriveBanner({ variantId }: { variantId?: string }) {
+export function TestDriveBanner({ variantId, imageUrl }: { variantId?: string; imageUrl?: string }) {
   const { t } = useTranslation();
   return (
     <motion.section
@@ -14,7 +14,7 @@ export function TestDriveBanner({ variantId }: { variantId?: string }) {
       whileInView="show"
       viewport={{ once: true, amount: 0.2 }}
     >
-      <img src="/vehicles/vf8.webp" alt="" className="v-cta-banner__bg" loading="lazy" width={2544} height={1500} />
+      <img src={imageUrl ?? '/vehicles/vf8.webp'} alt="" className="v-cta-banner__bg" loading="lazy" width={2544} height={1500} />
       <span className="v-cta-banner__shade" aria-hidden="true" />
       <h2>{t('home.ctaTitle')}</h2>
       <p>{t('home.ctaSub')}</p>

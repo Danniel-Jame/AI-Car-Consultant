@@ -154,7 +154,7 @@
 .v-pillbtn.is-active {
   background: var(--v-accent);
   border-color: var(--v-accent);
-  color: #fff;
+  color: #fff !important;
 }
 
 /* === Cinematic CTA banner === */

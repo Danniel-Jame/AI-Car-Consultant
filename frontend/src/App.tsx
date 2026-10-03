@@ -9,6 +9,7 @@
  */
 
 import { BrowserRouter as Router, Routes, Route, Link, Navigate, useNavigate } from 'react-router-dom';
+import { ScrollToTop } from './components/layout/ScrollToTop';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { motion, MotionConfig } from 'framer-motion';
@@ -44,6 +45,7 @@ import { ConsultantLeadDetail } from './pages/consultant/LeadDetail';
 import { ConsultantAnalytics } from './pages/consultant/Analytics';
 import { TcoPage } from './pages/Tco';
 import { TestDrive } from './pages/TestDrive';
+import { Contact } from './pages/Contact';
 import { NotFound } from './pages/NotFound';
 import { fadeUp, staggerParent } from './lib/motion';
 import './styles/tokens.css';
@@ -60,7 +62,11 @@ const Home = () => {
   const toggleAiDrawer = useAppStore((s) => s.toggleAiDrawer);
   const customerProfile = useAppStore((s) => s.customerProfile);
   const navigate = useNavigate();
-  const featured = useAsync(() => listVehicles({ page_size: 20 }), []);
+  const featured = useAsync(async () => {
+    const catalog = await listVehicles({ page_size: 100, include_inactive: true });
+    const items = catalog.items.filter((vehicle) => vehicle.id !== 'vinbus');
+    return { ...catalog, items, total: items.length };
+  }, []);
   const [query, setQuery] = useState('');
 
   const hasProfile =
@@ -130,13 +136,7 @@ const Home = () => {
             <span className="v-eyebrow">{t('home.featuredEyebrow')}</span>
             <h2 className="v-h2"><RevealText text={t('home.featuredA')} /><br /><RevealText text={t('home.featuredB')} /></h2>
           </div>
-          <div className="home-featured__aside">
-          <Link to="/catalog" className="v-btn">
-            {t('home.seeAll')}
-            <span className="v-btn__arrow" aria-hidden="true">→</span>
-          </Link>
-          <p>{t('home.featuredSub')}</p>
-          </div>
+
         </header>
         {featured.loading ? (
           <Spinner label={t('home.loadingFeatured')} />
@@ -255,6 +255,7 @@ function App() {
   return (
     <MotionConfig reducedMotion="user">
     <Router>
+      <ScrollToTop />
       <Routes>
         {/* Public + customer */}
         <Route element={<PublicLayout />}>
@@ -264,6 +265,7 @@ function App() {
           <Route path="/compare" element={<Compare />} />
           <Route path="/tco" element={<TcoPage />} />
           <Route path="/test-drive" element={<TestDrive />} />
+          <Route path="/contact" element={<Contact />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
           <Route path="/consultant/login" element={<ConsultantLogin />} />

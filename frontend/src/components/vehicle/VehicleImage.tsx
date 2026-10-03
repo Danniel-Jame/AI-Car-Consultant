@@ -1,5 +1,5 @@
 /** Grounded vehicle visual with explicit fallback chain. */
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { primaryAssetUrl, vehicleImageFor } from '../../lib/media';
 
 interface Props {
@@ -10,8 +10,17 @@ interface Props {
 }
 
 export function VehicleImage({ vehicleId, name, backendAssets, className }: Props) {
-  const [failed, setFailed] = useState(false);
-  const src = !failed ? primaryAssetUrl(backendAssets) ?? vehicleImageFor(vehicleId) : null;
+  const backendSrc = primaryAssetUrl(backendAssets);
+  const localSrc = vehicleImageFor(vehicleId);
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  useEffect(() => setFailedSrc(null), [backendSrc, localSrc]);
+  const src = vehicleId === 'vfe34' && localSrc && failedSrc !== localSrc
+    ? localSrc
+    : backendSrc && failedSrc !== backendSrc
+    ? backendSrc
+    : localSrc && failedSrc !== localSrc
+      ? localSrc
+      : null;
 
   if (!src) {
     return (
@@ -26,7 +35,7 @@ export function VehicleImage({ vehicleId, name, backendAssets, className }: Prop
       alt={name}
       loading="lazy"
       className={`vehicle-image ${className ?? ''}`}
-      onError={() => setFailed(true)}
+      onError={() => setFailedSrc(src)}
     />
   );
 }

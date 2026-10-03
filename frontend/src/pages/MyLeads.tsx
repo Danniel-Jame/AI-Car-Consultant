@@ -17,6 +17,16 @@ import { EmptyState } from '../components/ui/EmptyState';
 import { Spinner } from '../components/ui/Spinner';
 import { fadeUp } from '../lib/motion';
 import type { CustomerLeadItem } from '../types/api';
+import { driveStatusVi, leadStatusVi } from '../lib/consultantLabels';
+
+function handoffStatusVi(status: string) {
+  switch (status) {
+    case 'submitted': return 'Đã tiếp nhận';
+    case 'assigned': return 'Đã phân công';
+    case 'pending': return 'Đang xử lý';
+    default: return 'Đang cập nhật';
+  }
+}
 
 export function MyLeads() {
   const { t, i18n } = useTranslation();
@@ -75,32 +85,53 @@ export function MyLeads() {
   }
 
   return (
-    <motion.div variants={fadeUp} initial="hidden" animate="show" style={{ display: 'flex', flexDirection: 'column', gap: 20, maxWidth: 720 }}>
+    <motion.div className="my-leads" variants={fadeUp} initial="hidden" animate="show">
       <PageHead eyebrow={t('lead.myEyebrow')} title={t('lead.myTitle')} subtitle={t('lead.mySub')} />
-      {items.map((lead) => (
-        <Card key={lead.lead_id} variant="elevated" padding="lg">
-          <dl style={{ display: 'grid', gridTemplateColumns: 'auto 1fr', gap: '8px 16px', margin: 0 }}>
-            <dt>{t('lead.reqCode')}</dt><dd><strong>{lead.lead_id}</strong></dd>
-            <dt>{t('lead.date')}</dt><dd>{new Date(lead.created_at).toLocaleString(locale)}</dd>
-            <dt>{t('lead.car')}</dt>
-            <dd>
-              {lead.vehicle_names.join(', ') || lead.vehicle_ids.join(', ')}
-              {lead.vehicle_names.length > 0 && (
-                <small style={{ color: '#64748b' }}> ({lead.vehicle_ids.join(', ')})</small>
-              )}
-            </dd>
-            <dt>{t('lead.handoff', { defaultValue: 'Tư vấn viên' })}</dt><dd>{lead.handoff_status}</dd>
-            <dt>{t('lead.status')}</dt><dd><strong>{lead.lead_status}</strong></dd>
-            {lead.test_drive_status && (
-              <><dt>{t('lead.driveStatus', { defaultValue: 'Lái thử' })}</dt><dd>{lead.test_drive_status}</dd></>
-            )}
-            <dt>{t('lead.next', { defaultValue: 'Bước tiếp theo' })}</dt><dd>{lead.next_action}</dd>
-          </dl>
-        </Card>
-      ))}
-      <div>
-        <Link to="/catalog"><Button variant="secondary">{t('common.back')}</Button></Link>
+      <div className="my-leads__list">
+        {items.map((lead) => (
+          <Card key={lead.lead_id} variant="elevated" padding="lg" className="my-leads__card">
+            <div className="my-leads__head">
+              <div className="my-leads__code">
+                <span>{t('lead.reqCode')}</span>
+                <code>{lead.lead_id}</code>
+              </div>
+              <span className="my-leads__status" data-status={lead.lead_status}>{leadStatusVi(lead.lead_status)}</span>
+            </div>
+            <dl className="my-leads__details">
+              <div><dt>{t('lead.date')}</dt><dd>{new Date(lead.created_at).toLocaleString(locale)}</dd></div>
+              <div><dt>{t('lead.car')}</dt><dd>{lead.vehicle_names.join(', ') || lead.vehicle_ids.join(', ')}{lead.vehicle_names.length > 0 && <small> ({lead.vehicle_ids.join(', ')})</small>}</dd></div>
+              <div><dt>{t('lead.handoff', { defaultValue: 'Tiếp nhận' })}</dt><dd><span className="my-leads__handoff"><span aria-hidden="true">✓</span>{handoffStatusVi(lead.handoff_status)}</span></dd></div>
+              {lead.test_drive_status && <div><dt>{t('lead.driveStatus', { defaultValue: 'Lái thử' })}</dt><dd>{driveStatusVi(lead.test_drive_status)}</dd></div>}
+            </dl>
+            <div className="my-leads__next">
+              <span>{t('lead.next', { defaultValue: 'Bước tiếp theo' })}</span>
+              <p>{lead.next_action}</p>
+            </div>
+          </Card>
+        ))}
       </div>
+      <div><Link to="/catalog"><Button variant="secondary">{t('common.back')}</Button></Link></div>
+      <style>{`
+        .my-leads { max-width: 1000px; margin: 0 auto; padding: 24px clamp(16px, 2.4vw, 32px) 64px; display: flex; flex-direction: column; gap: 24px; }
+        .my-leads__list { display: flex; flex-direction: column; gap: 18px; }
+        .my-leads__card { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+        .my-leads__head { display: flex; justify-content: space-between; align-items: flex-start; gap: 18px; padding-bottom: 16px; border-bottom: 1px solid var(--vf-line, #e5e7eb); }
+        .my-leads__code { display: grid; gap: 6px; min-width: 0; }
+        .my-leads__code > span, .my-leads__details dt, .my-leads__next > span { color: var(--vf-muted, #667386); font-size: 12px; font-weight: 700; }
+        .my-leads__code code { font-size: 13px; overflow-wrap: anywhere; }
+        .my-leads__status { flex: 0 0 auto; padding: 7px 12px; border-radius: 999px; background: #eef4ff; color: #174ea6; font-size: 12px; font-weight: 800; }
+        .my-leads__status[data-status="converted"] { background: #e8f6ee; color: #146c3c; }
+        .my-leads__status[data-status="lost"] { background: #fff0ee; color: #a33123; }
+        .my-leads__details { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 24px; margin: 0; }
+        .my-leads__details > div { display: grid; align-content: start; gap: 6px; min-width: 0; }
+        .my-leads__details dd { margin: 0; font-weight: 650; line-height: 1.5; overflow-wrap: anywhere; }
+        .my-leads__details dd small { color: var(--vf-muted, #667386); font-weight: 500; }
+        .my-leads__handoff { display: inline-flex; align-items: center; gap: 7px; color: #146c3c; }
+        .my-leads__handoff > span { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: #e8f6ee; font-size: 12px; }
+        .my-leads__next { display: grid; gap: 6px; padding: 16px 18px; border-radius: 12px; background: var(--v-surface-muted, #f5f7fa); }
+        .my-leads__next p { margin: 0; line-height: 1.55; }
+        @media (max-width: 600px) { .my-leads__details { grid-template-columns: 1fr; gap: 14px; } .my-leads__head { flex-direction: column; } }
+      `}</style>
     </motion.div>
   );
 }

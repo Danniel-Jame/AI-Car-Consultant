@@ -29,6 +29,51 @@
 .inv__layout { scroll-margin-top: calc(var(--v-header-height) + 24px); }
 .inv__main > .qtabs { position: sticky; top: var(--v-header-height); z-index: 5; background: var(--v-bg); padding-block: 4px; }
 
+/* Toolbar: tabs + compact sort on one aligned row. */
+.inv__toolbar {
+  position: sticky;
+  top: var(--v-header-height);
+  z-index: 5;
+  background: var(--v-bg);
+  padding-block: 4px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.inv__toolbar > .qtabs { flex: 1 1 auto; min-width: 0; }
+.inv__sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--v-text);
+  white-space: nowrap;
+  margin-left: auto;
+}
+.inv__sort select {
+  min-height: 40px;
+  padding: 8px 10px;
+  border: 1px solid var(--v-line);
+  border-radius: 9px;
+  background: var(--v-surface);
+  color: var(--v-text);
+  font-size: 13px;
+  font-weight: 600;
+  max-width: 220px;
+}
+.inv__sort select:focus-visible { outline: 2px solid var(--v-text); outline-offset: 2px; }
+.inv__sort select option { background: #fff; color: #101926; }
+.inv__sort select option:checked { background: #101926; color: #fff; }
+.inv__clear { white-space: nowrap; }
+.inv__pagination { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 24px 0 8px; }
+.inv__pagination .is-active { background: var(--v-text); color: #fff !important; border-color: var(--v-text); }
+@media (max-width: 720px) {
+  .inv__sort { width: 100%; }
+  .inv__sort select { flex: 1 1 auto; max-width: none; }
+}
+
 .inv__head-actions {
   display: flex;
   gap: 10px;
@@ -126,6 +171,7 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   column-gap: 24px;
   row-gap: 40px;
+  scroll-margin-top: calc(var(--v-header-height) + 24px);
 }
 
 .inv__grid > div {

@@ -64,7 +64,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         {!loading && leadingIcon && (
           <span className="vf-btn__icon vf-btn__icon--leading">{leadingIcon}</span>
         )}
-        <span className="vf-btn__label">{children}</span>
+        {children}
         {!loading && trailingIcon && (
           <span className="vf-btn__icon vf-btn__icon--trailing">{trailingIcon}</span>
         )}

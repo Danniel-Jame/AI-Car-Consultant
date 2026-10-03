@@ -4,28 +4,22 @@
  * No invented hotspots: semantic detail sections instead.
  */
 import { useEffect, useMemo, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
 import { useAsync } from 'react-use';
 import { getVehicle, listVehicleVariants } from '../api/catalogApi';
 import { useAppStore } from '../store/useAppStore';
-import { useAuthStore } from '../store/authStore';
 import { formatSeats, vehicleImageFor } from '../lib/media';
 import {
-  factLabel,
   formatBatteryKwh,
   formatDistanceKm,
-  formatFactValue,
   formatPriceVnd,
-  formatSeats as formatSeatsNew,
 } from '../lib/format';
 import { apiErrorMessage } from '../lib/api';
 import { Button } from '../components/ui/Button';
 import { Spinner } from '../components/ui/Spinner';
 import { EmptyState } from '../components/ui/EmptyState';
-import { LeadHandoffModal } from '../components/lead/LeadHandoffModal';
-import { TestDriveModal } from '../components/lead/TestDriveModal';
 import { fadeUp } from '../lib/motion';
 import type { VariantDetail } from '../types/api';
 import { Accordion } from '../components/ui/Accordion';
@@ -72,23 +66,12 @@ function RelatedVehicles({ currentId, seatCount, price }: { currentId: string; s
   );
 }
 
-/** Restrained geometric marker per feature group (no emoji soup). */
-function groupIcon(title: string): string {
-  const t = title.toLowerCase();
-  if (t.includes('an toàn') || t.includes('safety') || t.includes('adas')) return '◆';
-  if (t.includes('tiện nghi') || t.includes('comfort') || t.includes('nội thất')) return '●';
-  if (t.includes('giải trí') || t.includes('entertain')) return '▲';
-  if (t.includes('vận hành') || t.includes('performance') || t.includes('lái')) return '■';
-  return '✦';
-}
-
 export function VehicleDetail() {
   const { t } = useTranslation();
   const { vehicleId = '' } = useParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
-  const toggleAiDrawer = useAppStore((s) => s.toggleAiDrawer);
   const updateUiContext = useAppStore((s) => s.updateUiContext);
-  const user = useAuthStore((s) => s.user);
 
   const detail = useAsync(async () => {
     const [vehicle, variants] = await Promise.all([getVehicle(vehicleId), listVehicleVariants(vehicleId)]);
@@ -96,64 +79,64 @@ export function VehicleDetail() {
     // facts/features come from the variants listing.
     return { ...vehicle, variants };
   }, [vehicleId]);
-  const [variantId, setVariantId] = useState<string | null>(null);
-  const [leadOpen, setLeadOpen] = useState(false);
-  const [driveOpen, setDriveOpen] = useState(false);
+  const variantId = searchParams.get('variant');
+  const colorId = searchParams.get('color');
+  const [galleryId, setGalleryId] = useState<string | null>(null);
+  const [galleryGroup, setGalleryGroup] = useState('all');
 
   const vehicle = detail.value ?? null;
   const variant: VariantDetail | null = useMemo(() => {
     if (!vehicle) return null;
     return vehicle.variants.find((v) => v.id === variantId) ?? vehicle.variants[0] ?? null;
   }, [vehicle, variantId]);
-
-  const verifiedFacts = useMemo(
-    () => (variant?.facts ?? []).filter((f) => f.verification_status === 'verified'),
-    [variant],
+  const sortedVariants = useMemo(
+    () => [...(vehicle?.variants ?? [])].sort((a, b) => a.seat_count - b.seat_count || a.name.localeCompare(b.name, 'vi')),
+    [vehicle],
   );
+  const colors = (variant?.colors ?? vehicle?.colors ?? []).filter((c) => c.color_type === 'exterior' && (!c.variant_ids?.length || c.variant_ids.includes(variant?.id ?? '')));
+  const selectedColor = colors.find((c) => c.id === colorId);
+  const assets = variant?.assets ?? [];
+  const hero = assets.find((a) => a.asset_type === 'VEHICLE_DETAIL_HERO');
+  const heroUrl = vehicle?.id === 'vfe34'
+    ? vehicleImageFor(vehicle.id)
+    : selectedColor?.image_url ?? hero?.url ?? vehicle?.primary_image_url ?? vehicleImageFor(vehicle?.id);
+  const gallery = assets.filter((a) => ['VEHICLE_INTERIOR', 'VEHICLE_EXTERIOR', 'LIFESTYLE', 'FEATURE_IMAGE', 'TECHNICAL'].includes(a.asset_type));
+  const visibleGallery = gallery.filter((a) => galleryGroup === 'all' || a.asset_type === galleryGroup);
+  const galleryAsset = visibleGallery.find((a) => a.id === galleryId) ?? visibleGallery[0];
+  function selectVariant(id: string) {
+    const next = new URLSearchParams(searchParams);
+    next.set('variant', id);
+    const nextVariant = vehicle?.variants.find((v) => v.id === id);
+    if (!nextVariant?.colors?.some((c) => c.id === colorId)) next.delete('color');
+    setSearchParams(next, { replace: true });
+  }
 
-  // Feature cards grouped by backend category (names only — no invented copy)
-  const featureGroups = useMemo(() => {
-    const map = new Map<string, NonNullable<VariantDetail['features']>>();
-    for (const f of variant?.features ?? []) {
-      const key = f.category || 'Tính năng';
-      if (!map.has(key)) map.set(key, []);
-      map.get(key)!.push(f);
-    }
-    return [...map.entries()].map(([title, items]) => ({ title, items }));
-  }, [variant]);
-
-  // Semantic spec sections with aligned label/value rows.
-  // Seat count lives on the variant row (not in facts) — prepended.
-  const specGroups = useMemo(() => {
-    const byAttr = new Map(verifiedFacts.map((f) => [f.attribute, f]));
-    const pick = (...attrs: string[]) => attrs.filter((a) => byAttr.has(a));
-    const row = (attribute: string) => {
-      const f = byAttr.get(attribute)!;
-      return {
-        label: factLabel(attribute),
-        value: formatFactValue(attribute, f.value_numeric ?? f.value_text, f.unit),
-      };
+  // Feature highlights: first verified features from driver-assistance and
+  // safety categories, then others — factual names only, real assets only.
+  const highlights = useMemo(() => {
+    const rank = (category: string) => {
+      const c = (category || '').toLowerCase();
+      if (c.includes('adas') || c.includes('hỗ trợ lái')) return 0;
+      if (c.includes('safety') || c.includes('an toàn')) return 1;
+      if (c.includes('comfort') || c.includes('tiện nghi')) return 2;
+      return 3;
     };
-    const seatCount = variant?.seat_count;
-    const groups = [
-      {
-        title: 'Kích thước & không gian',
-        rows: [
-          ...(seatCount !== null && seatCount !== undefined
-            ? [{ label: 'Số chỗ ngồi', value: formatSeatsNew(seatCount) }]
-            : []),
-          ...pick('length_mm', 'width_mm', 'height_mm', 'wheelbase_mm', 'ground_clearance_mm', 'cargo_capacity_l').map(row),
-        ],
-      },
-      { title: 'Pin & sạc', rows: pick('battery_capacity_kwh', 'range_km', 'ac_max_kw', 'dc_max_kw', 'fast_charge_10_70_min').map(row) },
-      { title: 'Hiệu suất', rows: pick('max_power_kw', 'max_power_hp_derived', 'max_torque_nm').map(row) },
-      { title: 'Giá', rows: pick('list_price_vnd').map(row) },
-    ];
-    return groups.filter((g) => g.rows.length > 0);
-  }, [verifiedFacts, variant]);
+    const interiorAsset = assets.find((a) => a.asset_type === 'VEHICLE_INTERIOR')?.url;
+    const cover = hero?.url ?? vehicle?.primary_image_url ?? null;
+    return [...(variant?.features ?? [])]
+      .sort((a, b) => rank(a.category ?? '') - rank(b.category ?? ''))
+      .slice(0, 3)
+      .map((f) => {
+        const c = (f.category || '').toLowerCase();
+        const image = c.includes('comfort') || c.includes('tiện nghi') || c.includes('entertain') || c.includes('giải trí')
+          ? (interiorAsset ?? cover)
+          : cover;
+        return { ...f, image };
+      });
+  }, [variant, assets, hero, vehicle]);
 
   useEffect(() => {
-    updateUiContext({ page: 'vehicle_detail', vehicleId, variantId: variant?.id ?? null });
+    updateUiContext({ page: 'vehicle_detail', vehicleId, variantId: variant?.id ?? null, variantIds: [], search: '' });
   }, [vehicleId, variant, updateUiContext]);
 
   if (detail.loading) {
@@ -163,7 +146,7 @@ export function VehicleDetail() {
       </div>
     );
   }
-  if (detail.error || !vehicle || !variant) {
+  if (detail.error || !vehicle) {
     return (
       <EmptyState
         icon="🚗"
@@ -178,63 +161,77 @@ export function VehicleDetail() {
     );
   }
 
+  if (!variant) {
+    const status: Record<string, string> = {
+      CURRENT: 'Đang mở bán', UPCOMING: 'Sắp mở bán', ANNOUNCED: 'Sắp mở bán',
+      SPECIAL_ORDER: 'Đặt hàng riêng', HISTORICAL_REFERENCE: 'Mẫu tham khảo',
+    };
+    return (
+      <motion.div className="vdetail" variants={fadeUp} initial="hidden" animate="show">
+        <div className="vdetail__hero vdetail__hero--no-variant">
+          <div className="vdetail__intro"><p className="v-eyebrow">{t('vehicle.catalogCrumb')} / {vehicle.name}</p><h1 className="v-h1 vdetail__title">{vehicle.name}</h1>
+            <p className="v-lede">{vehicle.description ?? 'Thông tin phiên bản và thông số kỹ thuật đang được cập nhật.'}</p>
+            <span className="inv-item__status">{status[vehicle.lifecycle_status ?? ''] ?? 'Thông tin đang cập nhật'}</span>
+          </div>
+          <div className="vdetail__stage"><img src={vehicle.primary_image_url ?? vehicleImageFor(vehicle.id) ?? ''} alt={vehicle.name} className="vdetail__photo" /></div>
+        </div>
+        <section className="vdetail__specs"><h2 className="v-h2">Thông tin mẫu xe</h2><p>Phiên bản và thông số chi tiết của mẫu xe này sẽ được bổ sung khi có dữ liệu xác thực.</p>
+          <Link to="/catalog"><Button variant="secondary">{t('vehicle.back')}</Button></Link>
+        </section>
+      </motion.div>
+    );
+  }
+
   return (
     <motion.div className="vdetail" variants={fadeUp} initial="hidden" animate="show">
       {/* Editorial intro */}
       <div className="vdetail__hero">
-      <div className="vdetail__intro">
+      <div className="vdetail__intro vdetail__intro--center">
         <div>
           <p className="v-eyebrow">{t('vehicle.catalogCrumb')} / {vehicle.name}</p>
-          <h1 className="v-h1">{vehicle.name}</h1>
+          <h1 className="v-h1 vdetail__title">{vehicle.name}</h1>
           {vehicle.description && <p className="v-lede">{vehicle.description}</p>}
-        </div>
-        <div className="vdetail__intro-actions">
-          <button type="button" className="v-btn" onClick={() => toggleAiDrawer(true)}>
-            {t('catalog.ai')}
-            <span className="v-btn__arrow" aria-hidden="true">✦</span>
-          </button>
-          <Link to={`/compare?ids=${variant.id}`} className="v-pillbtn">{t('nav.compare')}</Link>
-          <Link to={`/tco?variant=${variant.id}`} className="v-pillbtn">TCO</Link>
-          <button
-            type="button"
-            className="v-pillbtn"
-            onClick={() => (user ? setDriveOpen(true) : navigate('/login'))}
-          >
-            {t('home.bookTest')}
-          </button>
-          <button
-            type="button"
-            className="v-pillbtn"
-            onClick={() => (user ? setLeadOpen(true) : navigate('/login'))}
-          >
-            {t('lead.contact')}
-          </button>
+          <div className="vdetail__intro-actions">
+            <Button variant="primary" onClick={() => navigate(`/compare?ids=${encodeURIComponent(variant.id)}`, { state: { autoPick: true } })}>
+              {t('catalog.compare')}
+            </Button>
+            <Link to={`/test-drive?variant=${encodeURIComponent(variant.id)}`}>
+              <Button variant="secondary">{t('vehicle.book', { defaultValue: 'Đặt lịch lái thử' })}</Button>
+            </Link>
+          </div>
         </div>
       </div>
 
-      {/* Variant selector */}
+      {/* Variant selector — same pill language as the exterior-color picker */}
       {vehicle.variants.length > 1 && (
-        <div className="vdetail__variants" role="tablist" aria-label={t('lead.version')}>
-          {vehicle.variants.map((v) => (
-            <button
-              key={v.id}
-              role="tab"
-              aria-selected={v.id === variant.id}
-              className={`vdetail__variant${v.id === variant.id ? ' is-active' : ''}`}
-              onClick={() => setVariantId(v.id)}
-            >
-              {v.name}
-            </button>
-          ))}
-        </div>
+        <section className="vdetail__colors" aria-label={t('lead.version')}>
+          <div><span className="v-eyebrow">{t('lead.version')}</span><h2>{variant.name}</h2></div>
+          <div className="vdetail__color-options" role="tablist" aria-label={t('lead.version')}>
+            {sortedVariants.map((v) => (
+              <button
+                key={v.id}
+                type="button"
+                role="tab"
+                aria-selected={v.id === variant.id}
+                aria-pressed={v.id === variant.id}
+                className={`vdetail__variant${v.id === variant.id ? ' is-active' : ''}`}
+                onClick={() => selectVariant(v.id)}
+              >
+                {v.name}
+              </button>
+            ))}
+          </div>
+        </section>
       )}
 
       {/* Media stage with floating verified metrics */}
       <section className="vdetail__stage" aria-label={`Hình ảnh ${variant.name}`}>
         <img
-          src={vehicleImageFor(vehicle.id) ?? ''}
-          alt={`${vehicle.name} ${variant.name}`}
-          className="vdetail__photo"
+          key={heroUrl}
+          src={heroUrl ?? ''}
+          alt={selectedColor ? `${vehicle.name} — ${selectedColor.name}` : hero?.metadata_json?.alt_text ?? vehicle.name}
+          className={`vdetail__photo${selectedColor?.image_url ? ' vdetail__photo--color' : ''}`}
+          fetchPriority="high"
           onError={(e) => {
             (e.target as HTMLImageElement).style.display = 'none';
           }}
@@ -255,8 +252,17 @@ export function VehicleDetail() {
       </section>
       </div>
 
+      {colors.length > 0 && <section className="vdetail__colors" aria-label="Màu ngoại thất">
+        <div><span className="v-eyebrow">Màu ngoại thất</span><h2>{selectedColor?.name ?? 'Chọn màu của bạn'}</h2></div>
+        <div className="vdetail__color-options">{colors.map((c) => <button type="button" key={c.id} aria-pressed={selectedColor?.id === c.id} onClick={() => { const next = new URLSearchParams(searchParams); next.set('color', c.id); next.set('variant', variant.id); setSearchParams(next, { replace: true }); }}>{c.name}</button>)}</div>
+      </section>}
+
       <section className="vdetail__overview" aria-label={t('vehicle.specs')}>
-        <div className="vdetail__gallery-slot"><span>{t('homeEditorial.imagePending')}</span></div>
+        {galleryAsset ? <div className="vdetail__gallery">
+          <div className="vdetail__gallery-tabs" aria-label="Loại hình ảnh">{[['all', 'Tất cả'], ['VEHICLE_INTERIOR', 'Nội thất'], ['LIFESTYLE', 'Ngoại thất']].filter(([id]) => id === 'all' || gallery.some((a) => a.asset_type === id)).map(([id, label]) => <button type="button" key={id} aria-pressed={galleryGroup === id} onClick={() => setGalleryGroup(id)}>{label}</button>)}</div>
+          <img key={galleryAsset.url} src={galleryAsset.url} alt={galleryAsset.metadata_json?.alt_text ?? vehicle.name} width={galleryAsset.metadata_json?.width} height={galleryAsset.metadata_json?.height} loading="lazy" className="vdetail__gallery-main" />
+          <div className="vdetail__thumbnails">{visibleGallery.map((a) => <button type="button" key={a.id ?? a.url} aria-pressed={a.url === galleryAsset.url} aria-label={a.metadata_json?.alt_text ?? 'Xem hình ảnh'} onClick={() => setGalleryId(a.id ?? null)}><img src={a.url} alt="" loading="lazy" /></button>)}</div>
+        </div> : <div className="vdetail__gallery-slot">Chưa có dữ liệu hình ảnh bổ sung</div>}
         <div><span className="v-eyebrow">{t('vehicle.catalogCrumb')}</span><h2 className="v-h2">{t('vehicle.specs')}</h2>
           <dl className="vdetail__summary">
             {[
@@ -269,56 +275,35 @@ export function VehicleDetail() {
         </div>
       </section>
 
-      {/* Features grouped by category — names only, no invented copy */}
-      {variant.features.length > 0 && (
-        <section aria-label={t('catalog.features')}>
-          <h2>{t('vehicle.features')}</h2>
-          {featureGroups.map((g) => (
-            <div key={g.title} className="vdetail__fgroup">
-              <h3>{t(`featCat.${g.title}`, { defaultValue: g.title })}</h3>
-              <ul className="vdetail__fcards">
-                {g.items.map((f) => (
-                  <li key={f.code} className="vdetail__fcard">
-                    <span aria-hidden="true" className="vdetail__ficon">{groupIcon(g.title)}</span>
-                    <div>
-                      <strong>{f.name}</strong>
-                      {f.value && f.value !== 'included' && <p>{f.value}</p>}
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </section>
-      )}
-
-      {/* Semantic spec groups as accordions */}
-      {specGroups.length > 0 && (
-        <section aria-label={t('vehicle.techSpecs')}>
-          <h2>{t('vehicle.techSpecs')}</h2>
-          <div>
-            {specGroups.map((g, i) => (
-              <Accordion key={g.title} title={g.title} defaultOpen={i === 0}>
-                <dl className="vdetail__rows">
-                  {g.rows.map((r) => (
-                    <div key={r.label} className="vdetail__row">
-                      <dt>{r.label}</dt>
-                      <dd className="tnum">{r.value}</dd>
-                    </div>
-                  ))}
-                </dl>
-              </Accordion>
+      {/* Tính năng nổi bật — fixed-geometry cards (image + text never shift) */}
+      {highlights.length > 0 && (
+        <section aria-label={t('vehicle.features')} className="vdetail__specs">
+          <span className="v-eyebrow">{t('vehicle.highlightsEyebrow', { defaultValue: 'TRANG BỊ TIÊU BIỂU' })}</span>
+          <h2 className="v-h2">{t('vehicle.features')}</h2>
+          <div className="vdetail__highlights">
+            {highlights.map((f) => (
+              <article key={f.code} className="vdetail__highlight">
+                <div className="vdetail__highlight-media">
+                  {f.image && <img src={f.image} alt="" loading="lazy" className="vdetail__highlight-img" />}
+                </div>
+                <div className="vdetail__highlight-body">
+                  <strong>{f.name}</strong>
+                  <span>{t('vehicle.equippedOn', { v: variant.name, defaultValue: `Trang bị trên ${variant.name}` })}</span>
+                </div>
+              </article>
             ))}
           </div>
         </section>
       )}
 
+      {!!variant.spec_groups?.length && <section aria-label="Thông số theo nhóm" className="vdetail__specs"><h2>Cấu hình & trang bị</h2>{variant.spec_groups.filter((g) => g.rows.length > 0).map((g) => <Accordion key={g.id} title={g.label}><dl className="vdetail__rows">{g.rows.map((r) => <div className="vdetail__row" key={r.id}><dt>{r.label}</dt><dd>{r.value ?? 'Chưa có thông tin'}</dd></div>)}</dl></Accordion>)}</section>}
+
       {/* Verified colors only — unverified rows never render (no invented swatches). */}
-      {vehicle.colors && vehicle.colors.length > 0 && (
+      {vehicle.colors?.some((c) => c.color_type === 'interior' && (!c.variant_ids?.length || c.variant_ids.includes(variant.id))) && (
         <section aria-label={t('vehicle.colors', { defaultValue: 'Màu sắc' })}>
           <h2>{t('vehicle.colors', { defaultValue: 'Màu sắc' })}</h2>
           <ul style={{ display: 'flex', flexWrap: 'wrap', gap: 8, listStyle: 'none', padding: 0, margin: 0 }}>
-            {vehicle.colors.map((c) => (
+            {vehicle.colors.filter((c) => c.color_type === 'interior' && (!c.variant_ids?.length || c.variant_ids.includes(variant.id))).map((c) => (
               <li
                 key={c.id}
                 style={{ border: '1px solid var(--vf-line, #e5e7eb)', borderRadius: 999, padding: '6px 14px', fontSize: 13 }}
@@ -331,21 +316,8 @@ export function VehicleDetail() {
         </section>
       )}
 
-      <TestDriveBanner variantId={variant.id} />
+      <TestDriveBanner variantId={variant.id} imageUrl={hero?.url ?? vehicle.primary_image_url ?? undefined} />
       <RelatedVehicles currentId={vehicle.id} seatCount={variant.seat_count} price={variant.price_vnd} />
-
-      <LeadHandoffModal
-        open={leadOpen}
-        onClose={() => setLeadOpen(false)}
-        vehicleId={vehicle.id}
-        defaultVariantId={variant.id}
-      />
-      <TestDriveModal
-        open={driveOpen}
-        onClose={() => setDriveOpen(false)}
-        vehicleId={vehicle.id}
-        defaultVariantId={variant.id}
-      />
     </motion.div>
   );
 }

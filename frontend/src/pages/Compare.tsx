@@ -1,15 +1,18 @@
 /**
- * Compare — 2–3 variants side-by-side, backend compare API only.
- * Unknown/unverified values render explicitly; never zero-filled.
+ * Compare — continuous comparison workspace (no stepper).
+ *
+ * Canonical schema: every row always renders. Missing data shows
+ * "Chưa có thông tin"; verified-absent shows "Không". A unique marker (★)
+ * appears only for VERIFIED present-vs-absent splits — never vs unknown.
+ * All structured values come from the backend compare API + variant details.
  */
-import { useEffect, useMemo, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
 import { useAsync, useLocalStorage } from 'react-use';
 import { compareForSession, compareVariants } from '../api/compareApi';
-import { getVariant } from '../api/catalogApi';
-import { listVehicles } from '../api/catalogApi';
+import { getFilters, getVariant, listVehicles } from '../api/catalogApi';
 import { useAppStore } from '../store/useAppStore';
 import { useAuthStore } from '../store/authStore';
 import { apiErrorMessage } from '../lib/api';
@@ -17,18 +20,71 @@ import { PageHead } from '../components/layout/PageHead';
 import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
 import { Pill } from '../components/ui/Pill';
-import { WizardSteps } from '../components/ui/WizardSteps';
 import { EmptyState } from '../components/ui/EmptyState';
 import { Spinner } from '../components/ui/Spinner';
 import { VehicleImage } from '../components/vehicle/VehicleImage';
+import { VehiclePickerGrid, type PickerFilters, type PickerItem } from '../components/vehicle/VehiclePickerGrid';
+import { Modal } from '../components/ui/Modal';
 import { fadeUp, staggerParent } from '../lib/motion';
-import type { VariantDetail } from '../types/api';
+import type { CompareResponse, FilterOptions, VariantDetail, VehicleSummary } from '../types/api';
 
-function cellValue(v: number | string | string[] | null | undefined, unit?: string | null, fallback = 'Chưa công bố'): string {
-  if (v === null || v === undefined) return fallback;
-  if (Array.isArray(v)) return v.length > 0 ? v.join(', ') : '—';
+const MISSING = 'Chưa có thông tin';
+const ABSENT = 'Không';
+const PRESENT = 'Có';
+
+/* Canonical group order + feature mapping (real catalog codes only). */
+const FEATURE_GROUPS: Record<string, string[]> = {
+  van_hanh: ['regenerative_braking', 'regenerative_braking_3_levels', 'integrated_thermal_management', 'adaptive_fsd_suspension'],
+  sac: ['ac_charging', 'dc_fast_charging'],
+  ngoai_that: ['led_headlight', 'drl', 'electric_adjustment', 'electric_fold', 'mirror_heating', 'electric_tailgate', 'panoramic_glass_roof'],
+  noi_that: ['electric_seat_adjustment', 'seat_heating', 'seat_ventilation', 'rear_seat_fold', 'auto_climate', 'hepa_air_filter', 'multifunction_buttons', 'steering_wheel_heating', 'usb_ports', 'wireless_charging', 'infotainment', 'rear_8_in_display', 'captain_chair_option'],
+  an_toan: ['rear_camera', 'camera_360', 'rear_parking_assist', '7_airbags'],
+  adas: ['blind_spot_warning', 'rear_cross_traffic_warning', 'emergency_braking_assist', 'adas_highway_assist', 'adaptive_cruise_control', 'traffic_sign_recognition', 'automatic_parking', 'blind_spot_indicator'],
+  thong_minh: ['generative_ai_assistant', 'voice_assistant', 'navigation'],
+};
+
+const GROUP_ORDER = [
+  'tong_quan', 'kich_thuoc', 'van_hanh', 'pin', 'sac',
+  'ngoai_that', 'noi_that', 'an_toan', 'adas', 'thong_minh',
+] as const;
+
+type GroupId = (typeof GROUP_ORDER)[number];
+
+/* Fact rows per group (backend criterion codes). */
+const FACT_ROWS: Record<string, string[]> = {
+  tong_quan: ['price_vnd', 'body_type', 'seat_count', 'generation'],
+  kich_thuoc: ['cargo_capacity_l', 'curb_weight_kg'],
+  van_hanh: ['max_power_kw', 'max_torque_nm'],
+  pin: ['battery_capacity_kwh', 'range_km'],
+  sac: ['ac_max_kw', 'dc_max_kw'],
+};
+
+/* Fact → spec fallback when the numeric fact is missing (same source text). */
+const FACT_SPEC_FALLBACK: Record<string, { group: string; row: string }> = {
+  max_torque_nm: { group: 'powertrain', row: 'maxTorque' },
+  battery_capacity_kwh: { group: 'powertrain', row: 'batteryCapacity' },
+  range_km: { group: 'powertrain', row: 'distance' },
+  ac_max_kw: { group: 'powertrain', row: 'maxACCharging' },
+  dc_max_kw: { group: 'powertrain', row: 'maxDCCharging' },
+};
+
+/* Spec-group rows per canonical group (spec_groups payload ids). */
+const SPEC_ROWS: Record<string, Array<{ group: string; rows: string[] }>> = {
+  kich_thuoc: [{ group: 'dimension', rows: ['length', 'wheelbase', 'croundClearance', 'kurbWeightPayload'] }],
+  van_hanh: [{ group: 'powertrain', rows: ['drivetrain', 'frontSuspension', 'rearSuspension', 'steering'] }],
+  sac: [{ group: 'powertrain', rows: ['fastChargingTime'] }],
+  ngoai_that: [{ group: 'exterior', rows: ['lazang', 'auto', 'drl', 'fogLight', 'followMeHome', 'electricallyFolding', 'electricallyWindow', 'automaticWindshieldWipers', 'sunroof'] }],
+  noi_that: [{ group: 'interior', rows: ['numberOfSeats', 'driverSeatAdjustment', '2ndRowFold', 'manuallyAdjustment', 'leatherWrapped', 'informationCenter', 'hud', 'airConditioner', 'airConditionerCabin', 'gps', 'usb', 'wirelessCharger', 'bluetooth', 'audioSystem', 'interiorLight', 'electrochromicInsideRearViewMirror', '230V'] }],
+  an_toan: [{ group: 'safety', rows: ['airbagSystem', 'frontBrake', 'rearBrake', 'epd', 'abs', 'ebd', 'ba', 'esc', 'tcs', 'has', 'rom', 'tpms', 'speedDoorLock', 'seatbelt', 'frontParkingSensorAndBlindSpotMonitor', 'rearParkingSensor', 'reverseCamera', '360Camera', 'kickSensor'] }],
+  adas: [{ group: 'adas', rows: ['cruiseControl', 'las', 'midlanecontrol', 'recognizingSignals', 'forwardCollisionWarning', 'frontEmergencyAutoBraking', 'rearEmergencyAutoBraking', 'collisionwarningatintersections', 'rearCrossTrafficWarning', 'blindSpotWarning', 'automaticLaneChange', 'drivingSupervision', 'intelligentspeedadjust'] }],
+};
+
+function formatFactValue(v: number | string | boolean | string[] | null | undefined, unit?: string | null): string | null {
+  if (v === null || v === undefined) return null;
+  if (typeof v === 'boolean') return null;
+  if (Array.isArray(v)) return v.length > 0 ? v.join(', ') : null;
   if (typeof v === 'number') return `${v.toLocaleString('vi-VN')}${unit ? ` ${unit}` : ''}`;
-  return v === '' ? fallback : unit ? `${v} ${unit}` : v;
+  return v === '' ? null : unit ? `${v} ${unit}` : v;
 }
 
 export const Compare = () => {
@@ -46,9 +102,8 @@ export const Compare = () => {
   const idsKey = ids.join(',');
 
   const catalog = useAsync(() => listVehicles({ page_size: 50 }), []);
+  const bounds = useAsync(() => getFilters().catch(() => null), []);
   const backendSessionId = useAppStore((s) => s.sessionId);
-  // Logged-in customers get profile-aware insights via their persisted
-  // session; everyone else (and stale sessions) use the public compare.
   const result = useAsync(async () => {
     if (ids.length < 2) return null;
     if (user && backendSessionId) {
@@ -64,13 +119,13 @@ export const Compare = () => {
   const [details, setDetails] = useState<Record<string, VariantDetail>>({});
 
   useEffect(() => {
-    updateUiContext({ page: 'compare', vehicleId: null, variantId: null });
-  }, [updateUiContext]);
+    updateUiContext({ page: 'compare', vehicleId: null, variantId: null, variantIds: ids, search: '' });
+  }, [updateUiContext, idsKey]);
 
   useEffect(() => {
     let cancelled = false;
     (async () => {
-      if (ids.length < 2) return;
+      if (ids.length < 1) return;
       const entries = await Promise.all(
         ids.map(async (id) => {
           try {
@@ -93,54 +148,335 @@ export const Compare = () => {
   }, [idsKey]);
 
   useEffect(() => {
-    if (ids.length > 0) setPersistedIds(ids);
+    if (searchParams.has('ids')) setPersistedIds(ids);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [idsKey]);
 
-  const [addId, setAddId] = useState('');
-  const [pickerQuery, setPickerQuery] = useState('');
-  const allVariants = useMemo(() => {
-    const items = catalog.value?.items ?? [];
-    return items.flatMap((v) => v.variants.map((x) => ({ ...x, vehicleName: v.name, vehicleId: v.id })));
-  }, [catalog.value]);
-  const pickerOptions = useMemo(() => {
-    const q = pickerQuery.trim().toLowerCase();
-    return allVariants.filter((x) => {
-      if (ids.includes(x.id)) return false;
-      if (!q) return true;
-      return `${x.vehicleName} ${x.name} ${x.id}`.toLowerCase().includes(q);
-    });
-  }, [allVariants, ids, pickerQuery]);
+  /* Restore mirrored selection when opening without URL ids. */
+  useEffect(() => {
+    if (!searchParams.has('ids') && persistedIds && persistedIds.length >= 2) {
+      setSearchParams({ ids: persistedIds.slice(0, 3).join(',') }, { replace: true });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   function setIds(next: string[]) {
-    setSearchParams(next.length > 0 ? { ids: next.slice(0, 3).join(',') } : {});
+    const clean = next.slice(0, 3);
+    setPersistedIds(clean);
+    setSearchParams(clean.length > 0 ? { ids: clean.join(',') } : {});
   }
 
-  const notAnnounced = t('common.notAnnounced');
-  const steps = [t('compare.stepPick'), t('compare.stepReview'), t('compare.stepDecide')];
-  const tcoHref = `/tco?variants=${ids.join(',')}`;
+  /* ---- Shared visual picker (staged draft + compact filters) ---- */
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const [draft, setDraft] = useState<string[]>([]);
+  const [gridFilters, setGridFilters] = useState<PickerFilters>({ query: '', body: '', seats: '', maxPrice: '' });
+  const location = useLocation();
+  const autoPickRef = useRef(false);
 
-  if (ids.length < 2) {
-    const suggestions = persistedIds && persistedIds.length >= 2 ? persistedIds : ['vf8_eco', 'vf6_plus'];
-    return (
-      <EmptyState
-        icon="⚖️"
-        title={t('compare.emptyTitle')}
-        description={t('compare.emptyHint')}
-        action={
-          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'center', flexDirection: 'column', alignItems: 'center' }}>
-            <WizardSteps active={1} labels={steps} />
-            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'center' }}>
-              <Button variant="primary" onClick={() => setIds(suggestions.slice(0, 3))}>
-                {t('compare.emptySuggest')} ({suggestions.slice(0, 3).join(' · ')})
-              </Button>
-              <Link to="/catalog">
-                <Button variant="secondary">{t('compare.emptyCatalog')}</Button>
-              </Link>
-            </div>
-          </div>
+  // Detail → Compare transfer: pre-tick the chosen variant and open the
+  // picker so the user just adds one more xe (single header compare route).
+  useEffect(() => {
+    const state = location.state as { autoPick?: boolean } | null;
+    if (state?.autoPick && ids.length === 1 && !autoPickRef.current) {
+      autoPickRef.current = true;
+      setDraft([...ids]);
+      setPickerOpen(true);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ids.join(',')]);
+  const filterBounds: FilterOptions | null = (bounds.value ?? null) as FilterOptions | null;
+
+  const vehicles: VehicleSummary[] = useMemo(() => catalog.value?.items ?? [], [catalog.value]);
+  const vehicleById = useMemo(() => new Map(vehicles.map((v) => [v.id, v])), [vehicles]);
+  const allVariants = useMemo(() => {
+    return vehicles.flatMap((v) =>
+      v.variants.map((x) => ({ ...x, vehicleName: v.name, vehicleId: v.id, bodyType: v.body_type, imageUrl: v.primary_image_url })),
+    );
+  }, [vehicles]);
+
+  function openPicker() {
+    setDraft([...ids]);
+    setGridFilters({ query: '', body: '', seats: '', maxPrice: '' });
+    setPickerOpen(true);
+  }
+
+  // Keep the inline staged draft aligned with the URL selection.
+  useEffect(() => {
+    if (!pickerOpen) setDraft([...ids]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [idsKey]);
+
+  const pickerItems: PickerItem[] = useMemo(() => {
+    const q = gridFilters.query.trim().toLowerCase();
+    return allVariants
+      .filter((x) => {
+        if (q && !`${x.vehicleName} ${x.name} ${x.id}`.toLowerCase().includes(q)) return false;
+        if (gridFilters.body && x.bodyType !== gridFilters.body) return false;
+        if (gridFilters.seats && x.seat_count !== Number(gridFilters.seats)) return false;
+        if (gridFilters.maxPrice && !(x.price_vnd <= Number(gridFilters.maxPrice))) return false;
+        return true;
+      })
+      .map((x) => ({
+        id: x.id,
+        vehicleId: x.vehicleId,
+        vehicleName: x.vehicleName,
+        name: x.name,
+        price_vnd: x.price_vnd,
+        bodyType: x.bodyType,
+        seat_count: x.seat_count,
+        imageUrl: x.imageUrl,
+      }));
+  }, [allVariants, gridFilters]);
+
+  function toggleDraft(id: string) {
+    setDraft((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : prev.length < 3 ? [...prev, id] : prev));
+  }
+
+  const seatCounts = useMemo(
+    () => filterBounds?.seat_counts ?? Array.from(new Set(allVariants.map((x) => x.seat_count))).sort() as Array<number | string>,
+    [filterBounds, allVariants],
+  );
+
+  const pickerGrid = (
+    <VehiclePickerGrid
+      items={pickerItems}
+      selected={draft}
+      max={3}
+      loading={catalog.loading}
+      filters={gridFilters}
+      onFiltersChange={setGridFilters}
+      bodyTypes={filterBounds?.body_types ?? []}
+      seatCounts={seatCounts}
+      maxPriceBound={filterBounds?.max_price_vnd ?? null}
+      showCta={false}
+      onToggle={toggleDraft}
+    />
+  );
+
+  /* ---- Canonical rows ---- */
+  const cmp: CompareResponse | null = result.value ?? null;
+  const criteriaByCode = useMemo(() => {
+    const map = new Map<string, CompareResponse['criteria'][number]>();
+    for (const c of cmp?.criteria ?? []) map.set(c.code, c);
+    return map;
+  }, [cmp]);
+
+  const specValue = useCallback(
+    (variantId: string, groupId: string, rowId: string): string | null => {
+      const d = details[variantId];
+      const group = d?.spec_groups?.find((g) => g.id === groupId);
+      const row = group?.rows.find((r) => r.id === rowId);
+      if (!row) return null;
+      return row.value ?? null;
+    },
+    [details],
+  );
+  const specLabel = useCallback(
+    (groupId: string, rowId: string): string => {
+      for (const d of Object.values(details)) {
+        const row = d?.spec_groups?.find((g) => g.id === groupId)?.rows.find((r) => r.id === rowId);
+        if (row) return row.label;
+      }
+      return rowId;
+    },
+    [details],
+  );
+
+  type Row = {
+    key: string;
+    label: string;
+    cells: Array<{ text: string; missing: boolean; star: boolean }>;
+    differs: boolean;
+    standard?: string | null;
+  };
+
+  const sections = useMemo(() => {
+    if (!cmp) return [];
+    const variantIds = cmp.variants.map((v) => v.id);
+    const buildCells = (get: (id: string) => { text: string; missing: boolean; star: boolean }): Row['cells'] =>
+      variantIds.map((id) => get(id));
+
+    const factRow = (code: string, label?: string, unit?: string | null): Row => {
+      const c = criteriaByCode.get(code);
+      const fb = FACT_SPEC_FALLBACK[code];
+      const cells = buildCells((id) => {
+        const raw = c?.values[id];
+        const formatted = formatFactValue(raw as never, unit ?? c?.unit);
+        if (formatted !== null) return { text: formatted, missing: false, star: false };
+        if (fb) {
+          const fallback = specValue(id, fb.group, fb.row);
+          if (fallback !== null) return { text: fallback, missing: false, star: false };
         }
-      />
+        return { text: MISSING, missing: true, star: false };
+      });
+      const stds = variantIds
+        .map((id) => {
+          const s = c?.sources?.[id] as Record<string, unknown> | undefined;
+          return typeof s?.measurement_standard === 'string' ? s.measurement_standard : null;
+        })
+        .filter(Boolean);
+      return { key: `fact:${code}`, label: label ?? c?.label ?? code, cells, differs: c?.differs ?? (cells.some((x) => !x.missing) && cells.some((x) => x.missing)), standard: stds[0] ?? null };
+    };
+
+    const specRow = (groupId: string, rowId: string): Row => {
+      const cells = buildCells((id) => {
+        const v = specValue(id, groupId, rowId);
+        return v === null ? { text: MISSING, missing: true, star: false } : { text: v, missing: false, star: false };
+      });
+      const distinct = new Set(cells.map((x) => (x.missing ? '∅' : x.text)));
+      return { key: `spec:${groupId}:${rowId}`, label: specLabel(groupId, rowId), cells, differs: distinct.size > 1 };
+    };
+
+    const featureRow = (code: string): Row => {
+      const c = criteriaByCode.get(`feature:${code}`);
+      const states = variantIds.map((id) => {
+        const raw = c?.values[id];
+        const src = (c?.sources?.[id] ?? {}) as Record<string, unknown>;
+        const verified = String(src.verification_status ?? '').toLowerCase() === 'verified';
+        if (raw === true && verified) return 'yes' as const;
+        if (raw === false && verified) return 'no' as const;
+        return 'unknown' as const;
+      });
+      const hasYes = states.includes('yes');
+      const hasNo = states.includes('no');
+      const cells = states.map((s) => ({
+        text: s === 'yes' ? PRESENT : s === 'no' ? ABSENT : MISSING,
+        missing: s === 'unknown',
+        star: s === 'yes' && hasNo, // unique only vs verified-absent, never vs unknown
+      }));
+      return { key: `feature:${code}`, label: c?.label ?? code, cells, differs: hasYes && hasNo };
+    };
+
+    const seenSpec = new Set<string>();
+    const collectSpec = (groupId: string, rows: string[]): Row[] => {
+      const out: Row[] = [];
+      // Union across compared variants: a row missing everywhere still renders.
+      const union: string[] = [...rows];
+      for (const id of variantIds) {
+        const d = details[id];
+        for (const r of d?.spec_groups?.find((g) => g.id === groupId)?.rows ?? []) {
+          if (!union.includes(r.id)) union.push(r.id);
+        }
+      }
+      for (const rowId of union) {
+        const key = `${groupId}:${rowId}`;
+        if (seenSpec.has(key)) continue;
+        seenSpec.add(key);
+        out.push(specRow(groupId, rowId));
+      }
+      return out;
+    };
+
+    const defs: Array<{ id: GroupId; rows: Row[] }> = [
+      { id: 'tong_quan', rows: (FACT_ROWS.tong_quan ?? []).map((code) => factRow(code)) },
+      { id: 'kich_thuoc', rows: [...collectSpec('dimension', SPEC_ROWS.kich_thuoc?.[0]?.rows ?? []), ...(FACT_ROWS.kich_thuoc ?? []).map((code) => factRow(code))] },
+      {
+        id: 'van_hanh',
+        rows: [...(FACT_ROWS.van_hanh ?? []).map((code) => factRow(code)), ...collectSpec('powertrain', SPEC_ROWS.van_hanh?.[0]?.rows ?? []), ...(FEATURE_GROUPS.van_hanh ?? []).map((code) => featureRow(code))],
+      },
+      { id: 'pin', rows: (FACT_ROWS.pin ?? []).map((code) => factRow(code)) },
+      {
+        id: 'sac',
+        rows: [...(FACT_ROWS.sac ?? []).map((code) => factRow(code)), ...collectSpec('powertrain', SPEC_ROWS.sac?.[0]?.rows ?? []), ...(FEATURE_GROUPS.sac ?? []).map((code) => featureRow(code))],
+      },
+      {
+        id: 'ngoai_that',
+        rows: [...collectSpec('exterior', SPEC_ROWS.ngoai_that?.[0]?.rows ?? []), ...(FEATURE_GROUPS.ngoai_that ?? []).map((code) => featureRow(code))],
+      },
+      {
+        id: 'noi_that',
+        rows: [...collectSpec('interior', SPEC_ROWS.noi_that?.[0]?.rows ?? []), ...(FEATURE_GROUPS.noi_that ?? []).map((code) => featureRow(code))],
+      },
+      {
+        id: 'an_toan',
+        rows: [...collectSpec('safety', SPEC_ROWS.an_toan?.[0]?.rows ?? []), ...(FEATURE_GROUPS.an_toan ?? []).map((code) => featureRow(code))],
+      },
+      {
+        id: 'adas',
+        rows: [...collectSpec('adas', SPEC_ROWS.adas?.[0]?.rows ?? []), ...(FEATURE_GROUPS.adas ?? []).map((code) => featureRow(code))],
+      },
+      { id: 'thong_minh', rows: (FEATURE_GROUPS.thong_minh ?? []).map((code) => featureRow(code)) },
+    ];
+    return defs;
+  }, [cmp, criteriaByCode, details, specValue, specLabel]);
+
+  const [onlyDifferences, setOnlyDifferences] = useState(false);
+  const [openSections, setOpenSections] = useState<Record<string, boolean>>({ tong_quan: true });
+  const sectionRefs = useRef<Record<string, HTMLElement | null>>({});
+
+  function goToSection(id: string) {
+    setOpenSections((prev) => ({ ...prev, [id]: true }));
+    requestAnimationFrame(() => {
+      sectionRefs.current[id]?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  }
+
+  const groupLabel = (id: GroupId): string =>
+    t(`compare.groups.${id}`, {
+      defaultValue: {
+        tong_quan: 'Tổng quan', kich_thuoc: 'Kích thước', van_hanh: 'Hệ thống truyền động', pin: 'Pin & quãng đường',
+        sac: 'Sạc', ngoai_that: 'Ngoại thất', noi_that: 'Nội thất', an_toan: 'An ninh & An toàn',
+        adas: 'Hệ thống hỗ trợ lái xe ADAS', thong_minh: 'Các tính năng thông minh & Ứng dụng điện thoại',
+      }[id],
+    });
+
+  const tcoHref = `/tco?variants=${ids.join(',')}`;
+  const visibleSections = sections.map((s) => ({
+    ...s,
+    rows: s.rows.filter((r) => !onlyDifferences || r.differs),
+  }));
+
+  const picker = (
+    <Modal isOpen={pickerOpen} onClose={() => setPickerOpen(false)} title={t('compare.pickerTitle', { defaultValue: 'Chọn xe để so sánh' })} size="xl"
+      footer={
+        <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
+          <span style={{ fontSize: 13, color: 'var(--vf-muted, #6b7280)' }}>
+            {draft.length}/3
+          </span>
+          <Button variant="primary" size="lg" disabled={draft.length < 2} onClick={() => { setIds(draft); setPickerOpen(false); }}>
+            {t('compare.compareCta', { defaultValue: 'So sánh' })}{draft.length >= 2 ? ` (${draft.length})` : ''}
+          </Button>
+        </div>
+      }>
+      {pickerGrid}
+    </Modal>
+  );
+
+  const loginHint = null;
+
+  /* ---- Selection state (< 2 ids): button-first, picker lives in the modal ---- */
+  if (ids.length < 2) {
+    const stagedDetails = ids.map((id) => details[id]).filter(Boolean);
+    return (
+      <div className="cmp">
+        <PageHead
+          eyebrow={t('compare.count', { n: ids.length })}
+          title={t('compare.title')}
+        />
+        {loginHint}
+        {stagedDetails.length > 0 && (
+          <div className={`cmp__vehicles cmp__vehicles--${stagedDetails.length}`}>
+            {stagedDetails.map((d) => (
+              <Card key={d!.id} variant="elevated" padding="none" className="cmp__card">
+                <div className="cmp__card-visual">
+                  <VehicleImage vehicleId={d!.vehicle_id} name={d!.name} backendAssets={d!.assets.filter((a) => a.asset_type === 'CATALOG_PRIMARY')} />
+                  <button className="cmp__card-remove" aria-label={t('compare.remove', { v: d!.name })} onClick={() => setIds(ids.filter((x) => x !== d!.id))}>×</button>
+                </div>
+                <div className="cmp__card-body"><h3>{d!.name}</h3></div>
+              </Card>
+            ))}
+          </div>
+        )}
+        <div className="cmp__empty-cta">
+          <Button variant="secondary" size="lg" className="cmp__choose" onClick={openPicker}>
+            Chọn xe
+          </Button>
+          {draft.length > 0 && (
+            <p className="cmp__empty-hint">{draft.length}/3</p>
+          )}
+        </div>
+        {picker}
+      </div>
     );
   }
 
@@ -152,7 +488,7 @@ export const Compare = () => {
     );
   }
 
-  if (result.error || !result.value) {
+  if (result.error || !cmp) {
     return (
       <EmptyState
         icon="⚠️"
@@ -172,67 +508,55 @@ export const Compare = () => {
     );
   }
 
-  const cmp = result.value;
-
   return (
-    <div className="compare">
-      <nav className="compare__crumbs" aria-label="Breadcrumb">
-        <Link to="/">{t('compare.crumbHome')}</Link>
-        <span>/</span>
-        <Link to="/catalog">{t('compare.crumbCatalog')}</Link>
-        <span>/</span>
-        <span className="compare__crumbs-current">{t('compare.crumbCurrent')}</span>
-      </nav>
-
-      <WizardSteps active={2} labels={steps} />
-
+    <div className="cmp">
       <PageHead
         eyebrow={t('compare.count', { n: cmp.variants.length })}
         title={t('compare.title')}
-        subtitle={user ? undefined : t('compare.loginHint')}
         actions={
           <Button variant="ai" onClick={() => toggleAiDrawer(true)} leadingIcon={<span>✦</span>}>
             {t('compare.askAi')}
           </Button>
         }
       />
+      {loginHint}
 
-      {/* Variant headers with real images */}
-      <motion.div className="compare__vehicles" variants={staggerParent(0.08, 0.05)} initial="hidden" animate="show">
+      {/* Selected vehicle headers */}
+      <motion.div className={`cmp__vehicles cmp__vehicles--${cmp.variants.length}`} variants={staggerParent(0.08, 0.05)} initial="hidden" animate="show">
         {cmp.variants.map((v) => {
           const d = details[v.id];
+          const vehicle = d ? vehicleById.get(d.vehicle_id) : undefined;
           return (
             <motion.div key={v.id} variants={fadeUp}>
-              <Card variant="elevated" padding="none" className="compare__card">
-                <div className="compare__card-visual">
-                  <VehicleImage vehicleId={d?.vehicle_id ?? v.id} name={v.name} />
+              <Card variant="elevated" padding="none" className="cmp__card">
+                <div className="cmp__card-visual">
+                  <VehicleImage vehicleId={d?.vehicle_id ?? v.id} name={v.name} backendAssets={d?.assets.filter((a) => a.asset_type === 'CATALOG_PRIMARY')} />
                   <button
-                    className="compare__card-remove"
+                    className="cmp__card-remove"
                     aria-label={t('compare.remove', { v: v.name })}
                     onClick={() => setIds(ids.filter((x) => x !== v.id))}
                   >
                     ×
                   </button>
                 </div>
-                <div className="compare__card-body">
+                <div className="cmp__card-body">
+                  <p className="cmp__model">{vehicle?.name ?? d?.vehicle_id ?? ''}</p>
                   <h3>{v.name}</h3>
-                  {d && (
-                    <p style={{ margin: 0, fontSize: 13, color: 'var(--vf-muted)' }}>
-                      {d.vehicle_id} · {d.seat_count != null ? `${d.seat_count} chỗ` : notAnnounced}
-                    </p>
-                  )}
-                  <div className="compare__price">
-                    <span className="compare__price-label">{t('compare.price')}</span>
-                    <span className="compare__price-value">
-                      {typeof v.price_vnd === 'number' ? `${v.price_vnd.toLocaleString('vi-VN')} ₫` : notAnnounced}
-                    </span>
-                  </div>
-                  <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 4 }}>
+                  <p className="cmp__sub">
+                    {[vehicle?.body_type, typeof v.seat_count === 'number' ? `${v.seat_count} chỗ` : null].filter(Boolean).join(' · ') || MISSING}
+                  </p>
+                  <p className="cmp__price">
+                    <span>{t('compare.price')}</span>
+                    <strong>{typeof v.price_vnd === 'number' ? `${v.price_vnd.toLocaleString('vi-VN')} ₫` : MISSING}</strong>
+                  </p>
+                  <div className="cmp__card-actions">
                     {d?.vehicle_id && (
-                      <Link to={`/vehicles/${d.vehicle_id}`}>
-                        <Button variant="secondary">{t('compare.catalogBtn')}</Button>
+                      <Link to={`/vehicles/${d.vehicle_id}?variant=${v.id}`}>
+                        <Button variant="secondary">{t('compare.detailCta', { defaultValue: 'Chi tiết xe' })}</Button>
                       </Link>
                     )}
+                    <Link to={`/test-drive?variant=${encodeURIComponent(v.id)}`}><Button variant="secondary">{t('compare.driveCta', { defaultValue: 'Đăng ký lái thử' })}</Button></Link>
+                    <Button variant="secondary" onClick={openPicker}>{t('compare.changeCta', { defaultValue: 'Đổi xe' })}</Button>
                   </div>
                 </div>
               </Card>
@@ -240,64 +564,86 @@ export const Compare = () => {
           );
         })}
         {ids.length < 3 && (
-          <Card variant="outlined" padding="lg" className="compare__add-card">
-            <label className="compare__variant">
-              <span>{t('compare.addVariant')}</span>
-              <input
-                type="search"
-                value={pickerQuery}
-                onChange={(e) => setPickerQuery(e.target.value)}
-                placeholder={t('catalog.searchPh')}
-                aria-label={t('catalog.searchPh')}
-              />
-              <select
-                value={addId}
-                onChange={(e) => setAddId(e.target.value)}
-                aria-label={t('compare.addVariant')}
-                size={Math.min(6, Math.max(3, pickerOptions.length))}
-              >
-                <option value="">{t('compare.addSelect')} ({pickerOptions.length})</option>
-                {pickerOptions.map((x) => (
-                  <option key={x.id} value={x.id}>
-                    {x.vehicleName} {x.name}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <Button variant="secondary" disabled={!addId} onClick={() => { if (addId) { setIds([...ids, addId]); setAddId(''); setPickerQuery(''); } }}>
-              {t('compare.addBtn')}
-            </Button>
+          <Card variant="outlined" padding="lg" className="cmp__add-card">
+            <Button variant="secondary" className="cmp__choose" onClick={openPicker}>Chọn xe</Button>
           </Card>
         )}
       </motion.div>
+      {picker}
 
-      {/* Backend criteria table */}
-      <Card variant="elevated" padding="none" className="compare__spec-card">
-        <table className="compare__spec-table">
-          <tbody>
-            {cmp.criteria.map((c) => (
-              <tr key={c.code}>
-                <th>
-                  {c.label}
-                  {c.unit ? ` (${c.unit})` : ''}
-                </th>
-                {cmp.variants.map((v) => (
-                  <td key={v.id} className={c.differs ? 'is-better' : ''}>
-                    {cellValue(c.values[v.id], null, notAnnounced)}
-                    {c.differs && <Pill variant="green" size="sm">{t('compare.different')}</Pill>}
-                  </td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </Card>
+      {/* Sticky category navigation */}
+      <nav className="cmp__catnav" aria-label={t('compare.sections', { defaultValue: 'Nhóm thông số' })}>
+        {GROUP_ORDER.map((g) => (
+          <button key={g} type="button" onClick={() => goToSection(g)} aria-expanded={openSections[g] ?? false}>
+            {groupLabel(g)}
+          </button>
+        ))}
+      </nav>
+
+      <label className="cmp__diff-toggle">
+        <input type="checkbox" checked={onlyDifferences} onChange={(e) => setOnlyDifferences(e.target.checked)} />
+        {t('compare.onlyDiff', { defaultValue: 'Chỉ hiển thị khác biệt' })}
+      </label>
+
+      {/* Canonical accordion sections */}
+      {visibleSections.map((s, si) => (
+        <section
+          key={s.id}
+          ref={(el) => { sectionRefs.current[s.id] = el; }}
+          className="cmp__section"
+          aria-label={groupLabel(s.id)}
+        >
+          <button
+            type="button"
+            className="cmp__section-trigger"
+            aria-expanded={openSections[s.id] ?? si === 0}
+            aria-controls={`cmp-panel-${s.id}`}
+            onClick={() => setOpenSections((prev) => ({ ...prev, [s.id]: !(prev[s.id] ?? si === 0) }))}
+          >
+            <span>{groupLabel(s.id)}</span>
+            <span className="cmp__section-chevron" aria-hidden="true">˅</span>
+          </button>
+          {(openSections[s.id] ?? si === 0) && (
+            <div className="cmp__section-panel" id={`cmp-panel-${s.id}`}>
+              <table className="cmp__table" style={{ minWidth: `${240 + cmp.variants.length * 230}px` }}>
+                <thead>
+                  <tr>
+                    <th scope="col">{t('compare.specCol', { defaultValue: 'Thông số' })}</th>
+                    {cmp.variants.map((v) => (
+                      <th scope="col" key={v.id}>{v.name}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {s.rows.map((r) => (
+                    <tr key={r.key} className={r.differs ? 'is-diff' : undefined}>
+                      <th scope="row">
+                        {r.label}
+                        {r.standard ? <small> ({r.standard})</small> : null}
+                      </th>
+                      {r.cells.map((cell, ci) => (
+                        <td key={ci} className={cell.missing ? 'is-missing' : undefined}>
+                          {cell.star && <span className="cmp__star" role="img" aria-label={t('compare.uniqueDiff', { defaultValue: 'Điểm khác biệt' })}>★</span>}
+                          {cell.text.includes('Phanh tái tạo năng lượng 3 cấp độ')
+                            ? <span className="cmp__regen-nowrap">{cell.text}</span>
+                            : cell.text}
+                          {r.differs && <Pill variant="blue" size="sm">{t('compare.different')}</Pill>}
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
+      ))}
 
       {/* Personalized insights from backend */}
       {cmp.insights.length > 0 && (
-        <Card variant="gradient" padding="lg" className="compare__insight">
-          <div className="compare__insight-icon">✦</div>
-          <div className="compare__insight-body">
+        <Card variant="gradient" padding="lg" className="cmp__insight">
+          <div className="cmp__insight-icon">✦</div>
+          <div className="cmp__insight-body">
             <h4>{t('compare.insights')}</h4>
             {cmp.insights.map((insight, i) => (
               <p key={i}>{insight}</p>
@@ -314,51 +660,60 @@ export const Compare = () => {
         </Card>
       )}
 
-      <div className="compare__nav">
-        <Link to="/catalog">
-          <Button variant="secondary">{t('common.back')}</Button>
-        </Link>
-        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-          <Link to={tcoHref}>
-            <Button variant="primary">{t('nav.tco')}</Button>
-          </Link>
-          <Link to="/profile">
-            <Button variant="ai">{t('compare.confirmNeeds')}</Button>
-          </Link>
-        </div>
-      </div>
-
       <style>{`
-        .compare { display: flex; flex-direction: column; gap: var(--vf-space-6); }
+        .cmp { display: flex; flex-direction: column; gap: var(--vf-space-5); max-width: 1200px; margin: 0 auto; padding: 24px 16px 64px; }
         .compare-loading { display: flex; justify-content: center; padding: 80px 0; }
-        .compare__crumbs { display: flex; gap: 8px; align-items: center; font-size: var(--vf-text-sm); color: var(--vf-muted); }
-        .compare__crumbs a { color: var(--vf-blue-600); font-weight: var(--vf-weight-semibold); }
-        .compare__crumbs-current { color: var(--vf-ink); font-weight: var(--vf-weight-semibold); }
-        .compare__vehicles { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--vf-space-4); }
-        .compare__card { overflow: hidden; }
-        .compare__card-visual { position: relative; aspect-ratio: 16 / 9; background: linear-gradient(160deg, #f4f7fb 0%, #e6ecf4 100%); }
-        .compare__card-visual .vehicle-image { position: absolute; inset: 4%; width: 92%; height: 92%; object-fit: contain; }
-        .compare__card-remove { position: absolute; top: 12px; right: 12px; width: 28px; height: 28px; border-radius: 50%; background: var(--vf-surface); border: 1px solid var(--vf-line); cursor: pointer; z-index: 2; }
-        .compare__card-body { padding: var(--vf-space-5); display: flex; flex-direction: column; gap: var(--vf-space-2); }
-        .compare__card-body h3 { margin: 0; }
-        .compare__price-value { font-size: var(--vf-text-xl); font-weight: 800; }
-        .compare__add-card { display: flex; flex-direction: column; gap: 12px; justify-content: center; }
-        .compare__variant { display: flex; flex-direction: column; gap: 6px; font-weight: 600; }
-        .compare__variant select { padding: 10px 12px; border: 1px solid var(--vf-line); border-radius: 8px; background: var(--vf-surface); }
-        .compare__variant input[type="search"] { padding: 10px 12px; border: 1px solid var(--vf-line); border-radius: 8px; background: var(--vf-surface); }
-        .compare__spec-card { overflow-x: auto; }
-        .compare__spec-table { width: 100%; border-collapse: collapse; min-width: 600px; }
-        .compare__spec-table tr { border-bottom: 1px solid var(--vf-line-soft); }
-        .compare__spec-table th { text-align: left; padding: 14px 18px; color: var(--vf-muted); width: 220px; }
-        .compare__spec-table td { padding: 14px 18px; font-weight: 600; }
-        .compare__spec-table td.is-better { background: linear-gradient(180deg, var(--vf-green-50) 0%, transparent 100%); }
-        .compare__insight { display: flex; align-items: center; gap: 16px; }
-        .compare__insight-icon { width: 48px; height: 48px; border-radius: 12px; background: linear-gradient(135deg, var(--vf-blue-500), var(--vf-blue-700)); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 24px; flex-shrink: 0; }
-        .compare__insight-body { flex: 1; }
-        .compare__insight-body h4 { margin: 0 0 6px; }
-        .compare__insight-body p { margin: 2px 0; font-size: 14px; }
-        .compare__nav { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-        @media (max-width: 640px) { .compare__insight { flex-direction: column; text-align: center; } }
+        .cmp__login-hint { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; background: linear-gradient(135deg, var(--vf-blue-50, #eef4ff), #fff); border: 1px solid var(--vf-line, #e5e7eb); border-radius: 14px; padding: 12px 16px; font-size: 14px; }
+        .cmp__login-hint p { margin: 0; flex: 1 1 auto; min-width: 200px; font-weight: 600; }
+        .cmp__login-actions { display: flex; gap: 8px; }
+        .cmp__empty-cta { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 36px 20px; border: 1px dashed var(--vf-line, #d1d5db); border-radius: 16px; background: var(--vf-surface, #fff); text-align: center; }
+        .cmp__empty-hint { margin: 0; color: var(--vf-muted, #6b7280); font-size: 14px; }
+        .cmp__choose { background: #fff !important; color: #101926 !important; border: 2px solid #101926 !important; min-width: 180px; box-shadow: 0 8px 22px rgba(16,25,38,.12); }
+        .cmp__vehicles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--vf-space-4); align-items: stretch; }
+        .cmp__vehicles--1 { grid-template-columns: minmax(280px, 1fr); }
+        .cmp__vehicles--2 { grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(190px, .64fr); }
+        @media (max-width: 800px) { .cmp__vehicles { grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); } }
+        .cmp__vehicles > div { display: flex; min-width: 0; }
+        .cmp__add-card { display: grid; place-items: center; min-height: 100%; border: 1px dashed var(--vf-line, #cbd5e1); background: var(--vf-surface, #fff); }
+        .cmp__add-card .cmp__choose { width: 100%; min-height: 58px; }
+        .cmp__card { overflow: hidden; background: var(--vf-surface, #fff); height: 100%; width: 100%; display: flex; flex-direction: column; }
+        .cmp__card-visual { position: relative; aspect-ratio: 16 / 9; background: linear-gradient(160deg, #f4f7fb 0%, #e6ecf4 100%); flex-shrink: 0; }
+        .cmp__card-visual .vehicle-image { position: absolute; inset: 4%; width: 92%; height: 92%; object-fit: contain; }
+        .cmp__card-remove { position: absolute; top: 12px; right: 12px; width: 28px; height: 28px; border-radius: 50%; background: var(--vf-surface, #fff); border: 1px solid var(--vf-line, #e5e7eb); cursor: pointer; z-index: 2; }
+        .cmp__card-body { padding: var(--vf-space-5); display: flex; flex-direction: column; gap: 6px; flex: 1; }
+        .cmp__card-body h3 { margin: 0; }
+        .cmp__card-body h3 { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; min-height: 2.6em; line-height: 1.3; }
+        .cmp__model { margin: 0; font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--vf-muted, #6b7280); }
+        .cmp__sub { margin: 0; font-size: 13px; color: var(--vf-muted, #6b7280); }
+        .cmp__price { margin: 4px 0 0; display: flex; flex-direction: row; align-items: baseline; justify-content: space-between; gap: 12px; font-size: 13px; color: var(--vf-muted, #6b7280); }
+        .cmp__price strong { font-size: var(--vf-text-xl); font-weight: 800; color: var(--vf-ink, #111); white-space: nowrap; }
+        .cmp__card-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: auto; padding-top: 8px; }
+        .cmp__add-card { display: flex; flex-direction: column; gap: 12px; justify-content: center; }
+        .cmp__catnav { position: sticky; top: 0; z-index: 5; display: flex; gap: 8px; overflow-x: auto; padding: 12px 4px; background: var(--vf-bg, #fafafa); border-bottom: 1px solid var(--vf-line, #e5e7eb); }
+        .cmp__catnav button { flex: 0 0 auto; border: 1px solid var(--vf-line, #e5e7eb); background: var(--vf-surface, #fff); color: var(--vf-ink, #111); border-radius: 999px; padding: 8px 14px; font-size: 13px; font-weight: 600; cursor: pointer; }
+        .cmp__catnav button[aria-expanded="true"] { background: var(--v-dark, #0b0b0c); color: #fff; border-color: transparent; }
+        .cmp__diff-toggle { display: flex; gap: 8px; align-items: center; font-size: 14px; font-weight: 600; cursor: pointer; }
+        .cmp__section { background: var(--vf-surface, #fff); border: 1px solid var(--vf-line, #e5e7eb); border-radius: 16px; overflow: hidden; scroll-margin-top: 120px; }
+        .cmp__section-trigger { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 20px; background: none; border: none; cursor: pointer; font-size: 17px; font-weight: 800; color: var(--vf-ink, #111); text-align: left; }
+        .cmp__section-chevron { color: var(--vf-muted, #6b7280); font-size: 14px; transition: transform 180ms ease-out; }
+        .cmp__section-trigger[aria-expanded="true"] .cmp__section-chevron { transform: rotate(180deg); }
+        .cmp__section-panel { overflow-x: auto; border-top: 1px solid var(--vf-line-soft, #eef0f3); }
+        .cmp__table { width: 100%; border-collapse: collapse; min-width: 620px; table-layout: fixed; }
+        .cmp__table th, .cmp__table td { overflow-wrap: anywhere; }
+        .cmp__table thead th { position: sticky; top: 0; background: var(--vf-surface, #fff); text-align: left; padding: 12px 20px; font-size: 14px; border-bottom: 1px solid var(--vf-line, #e5e7eb); z-index: 1; }
+        .cmp__table tbody th { text-align: left; padding: 12px 20px; color: var(--vf-muted, #6b7280); font-weight: 600; font-size: 13px; width: 240px; vertical-align: top; }
+        .cmp__table td { padding: 12px 20px; font-weight: 600; font-size: 14px; vertical-align: top; border-bottom: 1px solid var(--vf-line-soft, #eef0f3); }
+        .cmp__table tr.is-diff td { background: linear-gradient(90deg, rgba(20, 108, 255, 0.14), rgba(20, 108, 255, 0.06)); font-weight: 750; border-bottom-color: rgba(20, 108, 255, 0.26); }
+        .cmp__table tr.is-diff td .vf-pill { margin-left: 8px; vertical-align: middle; }
+        .cmp__table td.is-missing { color: var(--vf-muted, #6b7280); font-weight: 500; }
+        .cmp__regen-nowrap { white-space: nowrap; }
+        .cmp__star { color: #b8860b; margin-right: 6px; }
+        .cmp__insight { display: flex; align-items: center; gap: 16px; }
+        .cmp__insight-icon { width: 48px; height: 48px; border-radius: 12px; background: linear-gradient(135deg, var(--vf-blue-500), var(--vf-blue-700)); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 24px; flex-shrink: 0; }
+        .cmp__insight-body { flex: 1; }
+        .cmp__insight-body h4 { margin: 0 0 6px; }
+        .cmp__insight-body p { margin: 2px 0; font-size: 14px; }
+        @media (max-width: 640px) { .cmp__insight { flex-direction: column; text-align: center; } .cmp__table tbody th { width: 160px; } }
       `}</style>
     </div>
   );

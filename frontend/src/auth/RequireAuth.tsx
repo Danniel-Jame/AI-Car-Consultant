@@ -19,7 +19,7 @@ export function RequireCustomer() {
   if (status === 'loading') return <Loading />;
   // Expired sessions recover via login with the original destination kept.
   if (status === 'expired' || status === 'anonymous' || !user) {
-    return <Navigate to="/login" state={{ from: location.pathname }} replace />;
+    return <Navigate to="/login" state={{ from: location.pathname + location.search }} replace />;
   }
   if (user.role !== 'customer') return <Navigate to="/consultant" replace />;
   return <Outlet />;

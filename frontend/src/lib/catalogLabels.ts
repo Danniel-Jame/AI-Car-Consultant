@@ -11,6 +11,7 @@ const BODY_TYPE_VI: Record<string, string> = {
   Sedan: 'Sedan',
   Hatchback: 'Hatchback',
   MPV: 'MPV',
+  Van: 'Xe van',
   Pickup: 'Bán tải',
   Coupe: 'Coupe',
   Convertible: 'Mui trần',

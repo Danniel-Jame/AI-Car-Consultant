@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
 import { useAuthStore } from '../store/authStore';
 import { apiErrorMessage } from '../lib/api';
+import { sanitizeText, validatePassword, validateUsername } from '../lib/validators';
 import { useAppStore } from '../store/useAppStore';
 import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
@@ -24,6 +25,7 @@ export function Login() {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
 
   const busy = status === 'loading';
 
@@ -35,8 +37,13 @@ export function Login() {
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
+    const errs: Record<string, string> = {};
+    if (validateUsername(username)) errs.username = t('auth.errUsername', { defaultValue: 'Tên đăng nhập từ 3 đến 100 ký tự.' });
+    if (validatePassword(password)) errs.password = t('auth.errPassword', { defaultValue: 'Mật khẩu từ 6 đến 128 ký tự.' });
+    setFieldErrors(errs);
+    if (Object.keys(errs).length > 0) return;
     try {
-      const user = await loginCustomer(username, password);
+      const user = await loginCustomer(sanitizeText(username, 100), password);
       await afterAuth(user.role);
     } catch (err) {
       setError(apiErrorMessage(err));
@@ -57,13 +64,17 @@ export function Login() {
             {authError}
           </p>
         )}
-        <form onSubmit={onSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+        <form onSubmit={onSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 14 }} noValidate>
           <Input
             label={t('auth.username')}
             value={username}
             onChange={(e) => setUsername(e.target.value)}
             autoComplete="username"
             required
+            maxLength={100}
+            minLength={3}
+            aria-invalid={fieldErrors.username ? true : undefined}
+            error={fieldErrors.username}
           />
           <Input
             label={t('auth.password')}
@@ -72,6 +83,10 @@ export function Login() {
             onChange={(e) => setPassword(e.target.value)}
             autoComplete="current-password"
             required
+            maxLength={128}
+            minLength={6}
+            aria-invalid={fieldErrors.password ? true : undefined}
+            error={fieldErrors.password}
           />
           {error && (
             <p role="alert" style={{ color: '#b42318', margin: 0 }}>

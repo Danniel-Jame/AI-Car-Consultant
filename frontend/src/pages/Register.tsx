@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
 import { useAuthStore } from '../store/authStore';
 import { apiErrorMessage } from '../lib/api';
+import { sanitizeText, validatePassword, validateUsername } from '../lib/validators';
 import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
 import { Input } from '../components/ui/Input';
@@ -20,13 +21,19 @@ export function Register() {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const busy = status === 'loading';
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
+    const errs: Record<string, string> = {};
+    if (validateUsername(username)) errs.username = t('auth.errUsername', { defaultValue: 'Tên đăng nhập từ 3 đến 100 ký tự.' });
+    if (validatePassword(password)) errs.password = t('auth.errPassword', { defaultValue: 'Mật khẩu từ 6 đến 128 ký tự.' });
+    setFieldErrors(errs);
+    if (Object.keys(errs).length > 0) return;
     try {
-      await registerAsCustomer(username, password);
+      await registerAsCustomer(sanitizeText(username, 100), password);
       navigate('/profile', { replace: true });
     } catch (err) {
       setError(apiErrorMessage(err));
@@ -37,13 +44,17 @@ export function Register() {
     <motion.div variants={fadeUp} initial="hidden" animate="show" style={{ maxWidth: 440, margin: '48px auto' }}>
       <PageHead eyebrow={t('auth.account')} title={t('auth.registerTitle')} subtitle={t('auth.registerSub')} />
       <Card padding="lg">
-        <form onSubmit={onSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+        <form onSubmit={onSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 14 }} noValidate>
           <Input
             label={t('auth.username')}
             value={username}
             onChange={(e) => setUsername(e.target.value)}
             autoComplete="username"
             required
+            maxLength={100}
+            minLength={3}
+            aria-invalid={fieldErrors.username ? true : undefined}
+            error={fieldErrors.username}
           />
           <Input
             label={t('auth.password')}
@@ -52,6 +63,10 @@ export function Register() {
             onChange={(e) => setPassword(e.target.value)}
             autoComplete="new-password"
             required
+            maxLength={128}
+            minLength={6}
+            aria-invalid={fieldErrors.password ? true : undefined}
+            error={fieldErrors.password}
           />
           {error && (
             <p role="alert" style={{ color: '#b42318', margin: 0 }}>

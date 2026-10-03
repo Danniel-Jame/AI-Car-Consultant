@@ -20,6 +20,10 @@ export interface UiContext {
   page: string;
   vehicleId: string | null;
   variantId: string | null;
+  /** Compare/recommendation selection for "xe này / những xe này" scoping. */
+  variantIds?: string[];
+  /** Catalog search text, when useful. */
+  search?: string;
 }
 
 export interface Vehicle {
@@ -187,7 +191,9 @@ export const useAppStore = create<AppState>((set, get) => ({
   uiContext: {
     page: 'home',
     vehicleId: null,
-    variantId: null
+    variantId: null,
+    variantIds: [],
+    search: '',
   },
   catalog: [],
   shortlistedVehicleIds: persisted.shortlistedVehicleIds ?? [],

@@ -76,6 +76,7 @@ export interface RecommendationResponse {
 }
 
 export interface VehicleSummary {
+  primary_image_url?: string | null;
   body_type?: string | null;
   id: string;
   slug: string;
@@ -84,6 +85,7 @@ export interface VehicleSummary {
   market: string;
   description?: string | null;
   active: boolean;
+  lifecycle_status?: string;
   variants: VariantSummary[];
 }
 
@@ -117,6 +119,7 @@ export interface CatalogFact {
 }
 
 export interface VariantAsset {
+  metadata_json?: { vehicle_id?: string; source_id?: string; source_url?: string; alt_text?: string; width?: number; height?: number };
   id?: string;
   asset_type: string;
   url: string;
@@ -139,6 +142,7 @@ export interface Hotspot {
 }
 
 export interface VariantDetail extends VariantSummary {
+  spec_groups?: Array<{ id: string; label: string; rows: Array<{ id: string; label: string; value: string | null; source_id?: string }> }>;
   vehicle_id: string;
   features: CatalogFeature[];
   facts: CatalogFact[];
@@ -172,7 +176,7 @@ export interface CompareCriterion {
   code: string;
   label: string;
   unit?: string | null;
-  values: Record<string, number | string | string[] | null>;
+  values: Record<string, number | string | boolean | string[] | null>;
   differs: boolean;
   sources?: Record<string, Record<string, unknown>>;
 }
@@ -238,6 +242,11 @@ export interface TestDriveCreate {
   session_id: string;
   variant_id: string;
   requested_date: string;
+  preferred_location?: string | null;
+  preferred_time?: string | null;
+  exterior_color_id?: string | null;
+  email?: string | null;
+  note?: string | null;
   lead_id?: string | null;
   idempotency_key?: string | null;
 }
@@ -248,6 +257,21 @@ export interface TestDriveResponse {
   variant_id: string;
   requested_date: string;
   status?: TestDriveStatus;
+}
+
+export interface TestDriveQueueItem {
+  id: string;
+  lead_id: string;
+  customer_name: string;
+  customer_phone: string;
+  vehicle_id: string;
+  vehicle_name: string;
+  variant_id: string;
+  variant_name: string;
+  requested_date: string;
+  preferred_location?: string | null;
+  preferred_time?: string | null;
+  status: TestDriveStatus;
 }
 
 export interface LeadHistoryItem {
@@ -297,8 +321,11 @@ export interface ConversionMetrics {
   contacted_leads?: number;
   qualified_leads?: number;
   converted_leads?: number;
+  lost_leads?: number;
   conversion_rate?: number;
   test_drive_requests: number;
+  drives_by_status?: Record<string, number>;
+  top_vehicles?: Array<{ vehicle_id: string; name: string; leads: number }>;
   conversations_with_lead: number;
   leads_with_test_drive: number;
   conversation_to_lead_rate: number;
@@ -306,6 +333,9 @@ export interface ConversionMetrics {
 }
 
 export interface VehicleColor {
+  hex?: string | null;
+  image_url?: string | null;
+  source_id?: string | null;
   id: string;
   name: string;
   color_type?: string | null;

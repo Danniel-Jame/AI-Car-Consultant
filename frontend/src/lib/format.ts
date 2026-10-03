@@ -4,7 +4,7 @@
  * Do not invent conversions; formatters only shape known semantics.
  */
 
-export const UNKNOWN = 'Chưa công bố';
+export const UNKNOWN = 'Chưa có dữ liệu';
 
 export function isKnown(v: unknown): boolean {
   return v !== null && v !== undefined && v !== '';

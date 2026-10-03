@@ -1,6 +1,7 @@
 .home-editorial { margin-inline: clamp(12px, 1.6vw, 32px); }
 .home-editorial p { color: var(--v-text-muted); font-size: 16px; line-height: 1.55; }
 .home-editorial h2 { margin: 0; max-width: 15ch; }
+.home-testimonials .home-featured__head h2 { max-width: none; white-space: nowrap; font-size: clamp(24px, 4vw, 52px); }
 .editorial-media { position: relative; overflow: hidden; background: #e4e4e2; border-radius: 16px; width: 100%; height: 100%; display: grid; place-items: center; }
 .editorial-media > span { color: #71716d; font-size: 14px; }
 .editorial-media img { width: 100%; height: 100%; object-fit: cover; transition: transform 400ms var(--v-ease-out); }
@@ -44,7 +45,8 @@
 .home-faq { display: grid; grid-template-columns: 35fr 65fr; gap: 32px; }
 .home-faq > div:first-child > p { max-width: 38ch; margin-top: 24px; }
 .home-faq .v-acc__trigger { min-height: 74px; font-size: 18px; font-weight: 500; padding: 20px 12px; }
-.home-faq .v-acc__body { padding: 0 12px 28px; max-width: 60ch; }
+.home-faq .v-acc__body { padding: 0 12px 28px; max-width: none; }
+.home-faq .v-acc__body p { max-width: 78ch; line-height: 1.7; }
 .home-faq .v-acc__body p { margin: 0; }
 @media (max-width: 1024px) {
   .home-team { gap: 32px; }

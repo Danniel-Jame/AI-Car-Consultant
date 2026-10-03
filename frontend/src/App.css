@@ -26,8 +26,8 @@
   overflow-x: clip;
   background: radial-gradient(ellipse at 65% 40%, #626562, #282b29 65%, #191b1a);
   color: #fff;
-  min-height: max(600px, calc(100svh - 88px));
-  min-height: max(600px, calc(100dvh - 88px));
+  height: calc(100dvh - 100px);
+  min-height: 720px;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   grid-template-rows: 1fr auto;

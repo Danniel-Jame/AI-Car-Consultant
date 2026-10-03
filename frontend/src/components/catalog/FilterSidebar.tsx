@@ -1,10 +1,8 @@
 /**
- * FilterSidebar — reference-style left rail: search, then inline groups.
- * Every control writes the same backend-backed CatalogFilters; nothing
- * here invents semantics (max-only price, single feature, min thresholds).
+ * FilterSidebar — left rail: live search, then inline groups.
+ * Seats are exact matches, features multi-select (OR within a category,
+ * AND across categories — backend rule), price slider unsets at max bound.
  */
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { formatPriceVnd } from '../../lib/format';
 import { featureCategoryVi } from '../../lib/catalogLabels';
@@ -13,7 +11,8 @@ import type { CatalogFilters, FilterOptions } from '../../api/catalogApi';
 interface Props {
   filters: CatalogFilters;
   bounds: FilterOptions | null;
-  vehicles: Array<{ id: string; name: string }>;
+  search: string;
+  onSearch: (value: string) => void;
   onChange: (next: CatalogFilters) => void;
   onClear: () => void;
 }
@@ -22,10 +21,8 @@ const RANGE_VALUES: Array<number | undefined> = [undefined, 300, 450, 600];
 
 const PRICE_VALUES: Array<number | undefined> = [undefined, 500_000_000, 900_000_000, 1_200_000_000];
 
-export function FilterSidebar({ filters, bounds, vehicles, onChange, onClear }: Props) {
+export function FilterSidebar({ filters, bounds, search, onSearch, onChange, onClear }: Props) {
   const { t } = useTranslation();
-  const navigate = useNavigate();
-  const [search, setSearch] = useState('');
 
   const RANGE_PRESETS = RANGE_VALUES.map((value) => ({
     value,
@@ -61,22 +58,23 @@ export function FilterSidebar({ filters, bounds, vehicles, onChange, onClear }: 
     if (!grouped.has(key)) grouped.set(key, []);
     grouped.get(key)!.push(f);
   }
+  const selectedFeatures = filters.features ?? [];
 
-  const activeCount = [filters.body_type, filters.sort, filters.max_price, filters.min_seats, filters.min_range_km, filters.feature].filter(
-    (v) => v !== undefined,
-  ).length;
+  const activeCount = [
+    filters.body_type,
+    filters.sort && filters.sort !== 'name_asc' ? filters.sort : undefined,
+    filters.max_price,
+    filters.seat_count,
+    filters.min_range_km,
+    selectedFeatures.length > 0 ? selectedFeatures.join(',') : undefined,
+    search.trim() !== '' ? search : undefined,
+  ].filter((v) => v !== undefined).length;
 
-  function submitSearch(e: React.FormEvent) {
-    e.preventDefault();
-    const q = search.trim().toLowerCase().replace(/\s+/g, '');
-    if (!q) return;
-    const hit = vehicles.find(
-      (v) =>
-        v.id.toLowerCase().replace(/_/g, '') === q ||
-        v.name.toLowerCase().replace(/\s+/g, '') === q ||
-        v.name.toLowerCase().replace(/\s+/g, '').includes(q),
-    );
-    navigate(hit ? `/vehicles/${hit.id}` : '/catalog');
+  function toggleFeature(code: string) {
+    const next = selectedFeatures.includes(code)
+      ? selectedFeatures.filter((c) => c !== code)
+      : [...selectedFeatures, code];
+    onChange({ ...filters, features: next.length > 0 ? next : undefined });
   }
 
   function optButton(label: string, active: boolean, onClick: () => void, aria: string) {
@@ -105,16 +103,17 @@ export function FilterSidebar({ filters, bounds, vehicles, onChange, onClear }: 
         )}
       </div>
 
-      <form className="fside__search" onSubmit={submitSearch} role="search">
+      <div className="fside__search" role="search">
         <input
           type="search"
           value={search}
-          onChange={(e) => setSearch(e.target.value)}
+          maxLength={60}
+          onChange={(e) => onSearch(e.target.value)}
           placeholder={t('catalog.searchPh')}
           aria-label={t('catalog.searchLabel')}
           autoComplete="off"
         />
-      </form>
+      </div>
 
       <section className="fside__group" aria-label={t('catalog.seats')}>
         <h3>{t('catalog.seats')}</h3>
@@ -122,9 +121,9 @@ export function FilterSidebar({ filters, bounds, vehicles, onChange, onClear }: 
           {seats.map((s) =>
             optButton(
               t('catalog.seatsValue', { v: s }),
-              filters.min_seats === s,
-              () => onChange({ ...filters, min_seats: filters.min_seats === s ? undefined : s }),
-              t('catalog.seatsMin', { v: s }),
+              filters.seat_count === s,
+              () => onChange({ ...filters, seat_count: filters.seat_count === s ? undefined : s }),
+              t('catalog.seatsExact', { v: s, defaultValue: `${s} chỗ` }),
             ),
           )}
         </div>
@@ -144,17 +143,6 @@ export function FilterSidebar({ filters, bounds, vehicles, onChange, onClear }: 
         </div>
       </section>
 
-      <label className="fside__group">
-        <span>{t('catalog.sort')}</span>
-        <select value={filters.sort ?? 'name_asc'}
-          onChange={(e) => onChange({ ...filters, sort: e.target.value as CatalogFilters['sort'] })}>
-          <option value="name_asc">{t('catalog.sortName')}</option>
-          <option value="price_asc">{t('catalog.sortPriceAsc')}</option>
-          <option value="price_desc">{t('catalog.sortPriceDesc')}</option>
-          <option value="range_desc">{t('catalog.sortRange')}</option>
-        </select>
-      </label>
-
       <section className="fside__group" aria-label={t('catalog.maxPrice')}>
         <h3>{t('catalog.maxPrice')}</h3>
         <input
@@ -164,7 +152,10 @@ export function FilterSidebar({ filters, bounds, vehicles, onChange, onClear }: 
           max={maxBound}
           step={10_000_000}
           value={filters.max_price ?? maxBound}
-          onChange={(e) => onChange({ ...filters, max_price: Number(e.target.value) })}
+          onChange={(e) => {
+            const value = Number(e.target.value);
+            onChange({ ...filters, max_price: value >= maxBound ? undefined : value });
+          }}
           aria-label={t('catalog.maxPriceAria')}
         />
         <div className="fside__range-labels" aria-hidden="true">
@@ -186,18 +177,13 @@ export function FilterSidebar({ filters, bounds, vehicles, onChange, onClear }: 
       {features.length > 0 && (
         <section className="fside__group" aria-label={t('catalog.features')}>
           <h3>{t('catalog.features')}</h3>
+          <p className="fside__rule">{t('catalog.featureRule', { defaultValue: '' })}</p>
           {[...grouped.entries()].map(([cat, list]) => (
             <div key={cat} className="fside__cat">
               <h4>{t(`featCat.${cat}`, { defaultValue: featureCategoryVi(cat) })}</h4>
-              <div className="fside__opts">
+              <div className="fside__opts" role="group" aria-label={t(`featCat.${cat}`, { defaultValue: featureCategoryVi(cat) })}>
                 {list.map((f) =>
-                  optButton(
-                    f.name,
-                    filters.feature === f.code,
-                    () =>
-                      onChange({ ...filters, feature: filters.feature === f.code ? undefined : f.code }),
-                    f.name,
-                  ),
+                  optButton(f.name, selectedFeatures.includes(f.code), () => toggleFeature(f.code), f.name),
                 )}
               </div>
             </div>
@@ -218,9 +204,9 @@ export function FilterSidebar({ filters, bounds, vehicles, onChange, onClear }: 
         .fside__search input:focus { outline: none; border-color: var(--v-text); box-shadow: 0 0 0 3px rgba(10,10,10,0.08); }
         .fside__group { display: flex; flex-direction: column; gap: 8px; }
         .fside__group h3 { margin: 0; font-size: 13.5px; font-weight: 800; }
+        .fside__rule { margin: 0; font-size: 12px; color: var(--v-text-muted); }
         .fside__cat h4 { margin: 4px 0 6px; font-size: 12px; font-weight: 700; color: var(--v-text-muted); }
         .fside__opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 6px; }
-        .fside__group select { width: 100%; min-height: 40px; padding: 8px 10px; border: 1px solid var(--v-line); border-radius: 8px; background: var(--v-surface); font-size: 13.5px; }
         .fside__opt {
           padding: 8px 6px; border-radius: 8px; border: 1px solid var(--v-line);
           background: var(--v-surface); font-size: 13px; font-weight: 600; color: var(--v-text);
@@ -229,6 +215,7 @@ export function FilterSidebar({ filters, bounds, vehicles, onChange, onClear }: 
         }
         .fside__opt:hover { border-color: var(--v-text); }
         .fside__opt.is-active { background: var(--v-accent); border-color: var(--v-accent); color: #fff; }
+        .fside__opt:focus-visible { outline: 2px solid var(--v-text); outline-offset: 2px; }
         .fside__range { width: 100%; accent-color: var(--v-accent); }
         .fside__range-labels { display: flex; justify-content: space-between; font-size: 12.5px; color: var(--v-text-muted); font-variant-numeric: tabular-nums; }
       `}</style>

@@ -16,17 +16,21 @@ export interface CatalogFilters {
   page_size?: number;
   market?: string;
   active?: boolean;
+  include_inactive?: boolean;
   min_seats?: number;
+  seat_count?: number;
   max_price?: number;
   min_range_km?: number;
   feature?: string;
-  sort?: 'price_asc' | 'price_desc' | 'range_desc' | 'name_asc';
+  features?: string[];
+  sort?: 'availability_first' | 'price_asc' | 'price_desc' | 'range_desc' | 'name_asc';
 }
 
 export function listVehicles(filters: CatalogFilters = {}): Promise<VehicleListResponse> {
+  const { sort, ...serverFilters } = filters;
   return request<VehicleListResponse>('/catalog/vehicles', {
     auth: false,
-    query: { page: 1, page_size: 20, ...filters },
+    query: { page: 1, page_size: 20, ...serverFilters, ...(sort && sort !== 'availability_first' ? { sort } : {}) },
   });
 }
 

@@ -149,7 +149,9 @@ export function useCopilot() {
         setRecommendations(response.recommendations);
       }
       if (response.actions && response.actions.length > 0) {
-        setHandoffActions(response.actions.filter((a) => a.type === 'handoff_lead' || a.type === 'handoff_test_drive'));
+        setHandoffActions(response.actions.filter((a) =>
+          a.type === 'handoff_lead' || a.type === 'handoff_test_drive' ||
+          a.type === 'open_tco' || a.type === 'open_compare' || a.type === 'open_vehicle'));
       }
       const localId = (Date.now() + 1).toString();
       if (response.message_id) {

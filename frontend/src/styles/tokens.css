@@ -45,6 +45,12 @@
   --vf-ink-soft: #1f2a40;
   --vf-muted: #657184;
   --vf-muted-soft: #94a0b5;
+
+  /* Canonical text aliases (global product rule) */
+  --text-primary: var(--vf-ink);
+  --text-secondary: var(--vf-ink-soft);
+  --text-muted: var(--vf-muted);
+  --text-inverse: #ffffff;
   --vf-line: #dde4ee;
   --vf-line-soft: #eef1f7;
   --vf-surface: #ffffff;
