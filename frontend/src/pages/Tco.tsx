@@ -194,7 +194,7 @@ export const TcoPage = () => {
                       <dd className="tnum">{formatPriceVnd(current.price_vnd)}</dd>
                     </div>
                   </dl>
-                
+
                 </div>
               )}
             </>

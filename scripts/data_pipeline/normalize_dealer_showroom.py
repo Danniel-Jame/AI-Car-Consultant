@@ -178,4 +178,3 @@ def normalize():
 if __name__ == "__main__":
     added, missing, evidence = normalize()
     print(f"Added {len(added)} showroom heroes; {len(missing)} models lack a page; {len(evidence)} spec evidence rows captured for review")
-
