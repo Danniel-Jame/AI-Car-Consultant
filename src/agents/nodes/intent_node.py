@@ -8,6 +8,7 @@ from langchain_core.messages import HumanMessage, SystemMessage
 from src.agents.parser import normalize_text
 from src.agents.state import AgentState
 from src.agents.timing import invoke_llm
+from src.agents.topic import detect_topics
 
 # Pre-compiled feedback-summary fast-rule patterns. Single regex per group with
 # alternation = one scan over the normalized query instead of N (was: 2×N scans
@@ -46,6 +47,19 @@ Trả về DUY NHẤT một chuỗi JSON hợp lệ:
 """
 
 
+def _inject_topic(result: dict, query: str) -> dict:
+    """Ensure every return dict carries intent_topic + topics fields."""
+    topics = detect_topics(query)
+    primary_topic = topics[0]
+    result["intent_topic"] = primary_topic
+    result["topics"] = topics
+    metadata = result.setdefault("metadata", {})
+    if isinstance(metadata, dict):
+        metadata["topic"] = primary_topic
+        metadata["topics"] = topics
+    return result
+
+
 async def intent_node(state: AgentState) -> dict:
     """Phân loại ý định của user với ngữ cảnh đa lượt hội thoại.
 
@@ -57,22 +71,25 @@ async def intent_node(state: AgentState) -> dict:
     """
     query = state.get("query", "").strip()
     if not query:
-        return {"intent": "factual_qa", "metadata": {"source": "empty_query"}}
+        result = {"intent": "factual_qa", "metadata": {"source": "empty_query"}}
+        return _inject_topic(result, query)
 
     # Fast rule check for clear compare signals
     q_lower = query.lower()
     if any(k in q_lower for k in ["so sánh", "so sanh", "vs", "khác gì nhau", "khac gi nhau", "hơn hay", "compare"]):
-        return {
+        result = {
             "intent": "compare",
             "metadata": {"source": "fast_rule_compare", "confidence": 1.0},
         }
+        return _inject_topic(result, query)
 
     # Fast check for handoff
     if any(k in q_lower for k in ["gặp tư vấn", "gap tu van", "gọi điện", "goi dien", "lái thử", "lai thu", "showroom", "liên hệ", "lien he"]):
-        return {
+        result = {
             "intent": "consultant_handoff",
             "metadata": {"source": "fast_rule_handoff", "confidence": 1.0},
         }
+        return _inject_topic(result, query)
 
     # Fast check for feedback/satisfaction summary requests — agent-level
     # telemetry questions ("đánh giá của mọi người", "khách hàng nói gì").
@@ -81,10 +98,28 @@ async def intent_node(state: AgentState) -> dict:
     # Compiled once at module import; case-insensitive whole-word alternation.
     q_norm = normalize_text(query)
     if _FEEDBACK_AGGREGATE_RE.search(q_norm) and _FEEDBACK_OPINION_RE.search(q_norm):
-        return {
+        result = {
             "intent": "feedback_summary",
             "metadata": {"source": "fast_rule_feedback_summary", "confidence": 1.0},
         }
+        return _inject_topic(result, query)
+
+    # Deictic question about the car on screen ("xe này ... không?").
+    # With page context it is a factual question, not a profile statement —
+    # but a bare need ("cần camera 360") without deixis stays a preference.
+    page_ctx = state.get("ui_context") or {}
+    deictic_car = any(k in q_lower for k in ["xe này", "chiếc này"]) or any(
+        k in q_norm for k in ["xe nay", "chiec nay"])
+    context_car = bool(page_ctx.get("vehicle_id") or page_ctx.get("variant_id"))
+    not_shopping_advice = not any(k in q_lower for k in [
+        "phù hợp", "phu hop", "nên mua", "nen mua", "tư vấn", "tu van",
+        "gợi ý", "goi y", "đặt lịch", "dat lich", "lái thử", "lai thu"])
+    if deictic_car and context_car and q_lower.rstrip().endswith("?") and not_shopping_advice:
+        result = {
+            "intent": "factual_qa",
+            "metadata": {"source": "fast_rule_deictic_context", "confidence": 1.0},
+        }
+        return _inject_topic(result, query)
 
     # Fast check for concrete budget / seat / distance update using extractor regex
     from src.agents.parser import extract_budget, extract_distance, extract_seats
@@ -95,16 +130,18 @@ async def intent_node(state: AgentState) -> dict:
     # If the user explicitly provides a budget amount, seat requirement, distance or profile preferences,
     # it MUST be treated as profile_update so the profile is captured in State,
     # even if keywords like 'sạc', 'pin', or 'an toàn' are also present.
+    # (Deictic car questions already returned above and never reach here.)
     if (
         extracted_budget is not None
         or extracted_seats is not None
         or extracted_distance is not None
         or any(k in q_lower for k in ["ưu tiên", "uu tien", "camera 360", "mỗi ngày", "moi ngay", "km/ngày", "km/ngay"])
     ):
-        return {
+        result = {
             "intent": "profile_update",
             "metadata": {"source": "fast_rule_profile_concrete", "confidence": 1.0},
         }
+        return _inject_topic(result, query)
 
     # Fast check for factual QA (pin, trạm sạc, sạc nhanh, lội nước...)
     # A phrase like "co sac tai nha" describes the customer, not the car, so the
@@ -114,10 +151,11 @@ async def intent_node(state: AgentState) -> dict:
         "sac tai cong ty", "sac o noi lam viec", "khong co sac", "chua co sac",
     )
     if any(m in normalize_text(query) for m in profile_statement_markers):
-        return {
+        result = {
             "intent": "profile_update",
             "metadata": {"source": "fast_rule_profile_charging", "confidence": 1.0},
         }
+        return _inject_topic(result, query)
 
     # Normalize qa_keywords to ASCII-folded form so ASR/transliteration input
     # (e.g. "sac" without diacritics) still matches the "sạc" intent.
@@ -125,26 +163,29 @@ async def intent_node(state: AgentState) -> dict:
     qa_keywords = {normalize_text(k) for k in qa_keywords_raw}
     q_norm_for_qa = normalize_text(query)
     if any(k in q_norm_for_qa for k in qa_keywords):
-        return {
+        result = {
             "intent": "factual_qa",
             "metadata": {"source": "fast_rule_factual_qa", "confidence": 1.0},
         }
+        return _inject_topic(result, query)
 
     # General budget / seat intention without concrete numbers
     budget_keywords = ["ngân sách", "tài chính", "khoảng tiền", "bao nhiêu tiền", "tiết kiệm"]
     seat_keywords = ["mấy chỗ", "bao nhiêu chỗ", "thành viên"]
     if any(k in q_lower for k in budget_keywords) or any(k in q_lower for k in seat_keywords):
-        return {
+        result = {
             "intent": "profile_update",
             "metadata": {"source": "fast_rule_profile_intent", "confidence": 1.0},
         }
+        return _inject_topic(result, query)
 
     # An explicit request for a suitable car has one unambiguous destination.
     # More specific comparison, handoff, profile and factual signals above retain precedence.
     if any(phrase in q_lower for phrase in (
         "tư vấn xe phù hợp", "tu van xe phu hop", "gợi ý xe phù hợp", "goi y xe phu hop"
     )):
-        return {"intent": "recommendation", "metadata": {"source": "fast_rule_recommendation", "confidence": 1.0}}
+        result = {"intent": "recommendation", "metadata": {"source": "fast_rule_recommendation", "confidence": 1.0}}
+        return _inject_topic(result, query)
 
     # Try LLM classification with history
     try:
@@ -175,7 +216,7 @@ async def intent_node(state: AgentState) -> dict:
         intent = result.get("intent", "recommendation")
         confidence = float(result.get("confidence", 0.9))
 
-        return {
+        result = {
             "intent": intent,
             "metadata": {
                 "source": "llm_classification",
@@ -186,12 +227,14 @@ async def intent_node(state: AgentState) -> dict:
     except Exception:
         # Fallback to rule-based classification
         intent = _rule_based_intent(query)
-        return {
+        result = {
             "intent": intent,
             "metadata": {
                 "source": "rule_based_fallback",
             },
         }
+
+    return _inject_topic(result, query)
 
 
 def _rule_based_intent(query: str) -> str:

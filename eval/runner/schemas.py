@@ -33,6 +33,11 @@ class GoldenCase(BaseModel):
     catalog_state: dict[str, Any] | None = None
     expected_behavior: str | None = None
 
+    # NEW fields
+    must_contain: list[str] = Field(default_factory=list)
+    must_not_contain: list[str] = Field(default_factory=list)
+    expected_response_contains: list[str] = Field(default_factory=list)
+
 
 class GoldenDataset(BaseModel):
     """Schema for the full golden dataset file."""

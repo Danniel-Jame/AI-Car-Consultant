@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "catalog": "data\\catalog\\catalog_normalized.json",
   "cases": [
     {
@@ -10,8 +10,8 @@
       "attribute": "list_price_vnd",
       "expected_value": 285000000,
       "unit": "VND",
-      "source_id": "src_vinfast_price_20260919",
-      "source_url": "https://static-cms-prod.vinfastauto.com/20260919_thong-bao-chinh-sach-gia-ban-cac-dong-xe-vinfast-thang-09.2026.pdf",
+      "source_id": "src_vinfast_compare_dataset_2026",
+      "source_url": "https://shop.vinfastauto.com/vn_vi/so-sanh-xe-vinfast#window.data.products",
       "verification_status": "verified"
     },
     {
@@ -20,10 +20,10 @@
       "question": "Quãng đường VF 3 ECO bao nhiêu?",
       "variant_id": "vf3_eco",
       "attribute": "range_km",
-      "expected_value": 215,
-      "unit": "km (NEDC)",
-      "source_id": "src_vf3_faq_2026",
-      "source_url": "https://vinfastauto.com/vn_vi/cau-hoi-thuong-gap/cau-hoi-xe-o-to/san-pham/vf-3",
+      "expected_value": 215.0,
+      "unit": "km",
+      "source_id": "src_vinfast_compare_dataset_2026",
+      "source_url": "https://shop.vinfastauto.com/vn_vi/so-sanh-xe-vinfast#window.data.products",
       "verification_status": "verified"
     },
     {
@@ -34,8 +34,8 @@
       "attribute": "battery_capacity_kwh",
       "expected_value": 18.64,
       "unit": "kWh",
-      "source_id": "src_vinfast_battery_replacement_2026",
-      "source_url": "https://vinfastauto.com/vn_vi/thong-bao-dieu-chinh-gia-pin-thay-the-o-to-dien",
+      "source_id": "src_vinfast_compare_dataset_2026",
+      "source_url": "https://shop.vinfastauto.com/vn_vi/so-sanh-xe-vinfast#window.data.products",
       "verification_status": "verified"
     },
     {
@@ -46,8 +46,8 @@
       "attribute": "length_mm",
       "expected_value": 3190,
       "unit": "mm",
-      "source_id": "src_vf3_faq_2026",
-      "source_url": "https://vinfastauto.com/vn_vi/cau-hoi-thuong-gap/cau-hoi-xe-o-to/san-pham/vf-3",
+      "source_id": "src_vinfast_compare_dataset_2026",
+      "source_url": "https://shop.vinfastauto.com/vn_vi/so-sanh-xe-vinfast#window.data.products",
       "verification_status": "verified"
     },
     {
@@ -58,8 +58,8 @@
       "attribute": "width_mm",
       "expected_value": 1679,
       "unit": "mm",
-      "source_id": "src_vf3_faq_2026",
-      "source_url": "https://vinfastauto.com/vn_vi/cau-hoi-thuong-gap/cau-hoi-xe-o-to/san-pham/vf-3",
+      "source_id": "src_vinfast_compare_dataset_2026",
+      "source_url": "https://shop.vinfastauto.com/vn_vi/so-sanh-xe-vinfast#window.data.products",
       "verification_status": "verified"
     },
     {
@@ -68,10 +68,10 @@
       "question": "Giá niêm yết VF 3 PLUS bao nhiêu?",
       "variant_id": "vf3_plus",
       "attribute": "list_price_vnd",
-      "expected_value": 296000000,
+      "expected_value": 304000000,
       "unit": "VND",
-      "source_id": "src_vinfast_price_20260919",
-      "source_url": "https://static-cms-prod.vinfastauto.com/20260919_thong-bao-chinh-sach-gia-ban-cac-dong-xe-vinfast-thang-09.2026.pdf",
+      "source_id": "src_vinfast_compare_dataset_2026",
+      "source_url": "https://shop.vinfastauto.com/vn_vi/so-sanh-xe-vinfast#window.data.products",
       "verification_status": "verified"
     },
     {
@@ -80,10 +80,10 @@
       "question": "Quãng đường VF 3 PLUS bao nhiêu?",
       "variant_id": "vf3_plus",
       "attribute": "range_km",
-      "expected_value": 215,
-      "unit": "km (NEDC)",
-      "source_id": "src_vf3_faq_2026",
-      "source_url": "https://vinfastauto.com/vn_vi/cau-hoi-thuong-gap/cau-hoi-xe-o-to/san-pham/vf-3",
+      "expected_value": 215.0,
+      "unit": "km",
+      "source_id": "src_vinfast_compare_dataset_2026",
+      "source_url": "https://shop.vinfastauto.com/vn_vi/so-sanh-xe-vinfast#window.data.products",
       "verification_status": "verified"
     },
     {
@@ -94,8 +94,8 @@
       "attribute": "battery_capacity_kwh",
       "expected_value": 18.64,
       "unit": "kWh",
-      "source_id": "src_vinfast_battery_replacement_2026",
-      "source_url": "https://vinfastauto.com/vn_vi/thong-bao-dieu-chinh-gia-pin-thay-the-o-to-dien",
+      "source_id": "src_vinfast_compare_dataset_2026",
+      "source_url": "https://shop.vinfastauto.com/vn_vi/so-sanh-xe-vinfast#window.data.products",
       "verification_status": "verified"
     },
     {
@@ -106,8 +106,8 @@
       "attribute": "length_mm",
       "expected_value": 3190,
       "unit": "mm",
-      "source_id": "src_vf3_faq_2026",
-      "source_url": "https://vinfastauto.com/vn_vi/cau-hoi-thuong-gap/cau-hoi-xe-o-to/san-pham/vf-3",
+      "source_id": "src_vinfast_compare_dataset_2026",
+      "source_url": "https://shop.vinfastauto.com/vn_vi/so-sanh-xe-vinfast#window.data.products",
       "verification_status": "verified"
     },
     {
@@ -118,8 +118,8 @@
       "attribute": "width_mm",
       "expected_value": 1679,
       "unit": "mm",
-      "source_id": "src_vf3_faq_2026",
-      "source_url": "https://vinfastauto.com/vn_vi/cau-hoi-thuong-gap/cau-hoi-xe-o-to/san-pham/vf-3",
+      "source_id": "src_vinfast_compare_dataset_2026",
+      "source_url": "https://shop.vinfastauto.com/vn_vi/so-sanh-xe-vinfast#window.data.products",
       "verification_status": "verified"
     },
     {
@@ -130,8 +130,8 @@
       "attribute": "list_price_vnd",
       "expected_value": 496000000,
       "unit": "VND",
-      "source_id": "src_vinfast_price_20260919",
-      "source_url": "https://static-cms-prod.vinfastauto.com/20260919_thong-bao-chinh-sach-gia-ban-cac-dong-xe-vinfast-thang-09.2026.pdf",
+      "source_id": "src_vinfast_compare_dataset_2026",
+      "source_url": "https://shop.vinfastauto.com/vn_vi/so-sanh-xe-vinfast#window.data.products",
       "verification_status": "verified"
     },
     {
@@ -140,10 +140,10 @@
       "question": "Quãng đường VF 5 PLUS bao nhiêu?",
       "variant_id": "vf5_plus",
       "attribute": "range_km",
-      "expected_value": 326,
-      "unit": "km (NEDC)",
-      "source_id": "src_vf5_faq_2026",
-      "source_url": "https://vinfastauto.com/vn_vi/cau-hoi-thuong-gap/cau-hoi-xe-o-to/san-pham/vf-5",
+      "expected_value": 326.0,
+      "unit": "km",
+      "source_id": "src_vinfast_compare_dataset_2026",
+      "source_url": "https://shop.vinfastauto.com/vn_vi/so-sanh-xe-vinfast#window.data.products",
       "verification_status": "verified"
     },
     {
@@ -154,8 +154,8 @@
       "attribute": "battery_capacity_kwh",
       "expected_value": 37.23,
       "unit": "kWh",
-      "source_id": "src_vinfast_battery_replacement_2026",
-      "source_url": "https://vinfastauto.com/vn_vi/thong-bao-dieu-chinh-gia-pin-thay-the-o-to-dien",
+      "source_id": "src_vinfast_compare_dataset_2026",
+      "source_url": "https://shop.vinfastauto.com/vn_vi/so-sanh-xe-vinfast#window.data.products",
       "verification_status": "verified"
     },
     {
@@ -166,8 +166,8 @@
       "attribute": "length_mm",
       "expected_value": 3967,
       "unit": "mm",
-      "source_id": "src_vf5_faq_2026",
-      "source_url": "https://vinfastauto.com/vn_vi/cau-hoi-thuong-gap/cau-hoi-xe-o-to/san-pham/vf-5",
+      "source_id": "src_vinfast_compare_dataset_2026",
+      "source_url": "https://shop.vinfastauto.com/vn_vi/so-sanh-xe-vinfast#window.data.products",
       "verification_status": "verified"
     },
     {
@@ -178,8 +178,8 @@
       "attribute": "width_mm",
       "expected_value": 1723,
       "unit": "mm",
-      "source_id": "src_vf5_faq_2026",
-      "source_url": "https://vinfastauto.com/vn_vi/cau-hoi-thuong-gap/cau-hoi-xe-o-to/san-pham/vf-5",
+      "source_id": "src_vinfast_compare_dataset_2026",
+      "source_url": "https://shop.vinfastauto.com/vn_vi/so-sanh-xe-vinfast#window.data.products",
       "verification_status": "verified"
     },
     {
@@ -190,8 +190,8 @@
       "attribute": "list_price_vnd",
       "expected_value": 646000000,
       "unit": "VND",
-      "source_id": "src_vinfast_price_20260919",
-      "source_url": "https://static-cms-prod.vinfastauto.com/20260919_thong-bao-chinh-sach-gia-ban-cac-dong-xe-vinfast-thang-09.2026.pdf",
+      "source_id": "src_vinfast_compare_dataset_2026",
+      "source_url": "https://shop.vinfastauto.com/vn_vi/so-sanh-xe-vinfast#window.data.products",
       "verification_status": "verified"
     },
     {
@@ -200,11 +200,11 @@
       "question": "Quãng đường VF 6 ECO bao nhiêu?",
       "variant_id": "vf6_eco",
       "attribute": "range_km",
-      "expected_value": 485,
-      "unit": "km (NEDC)",
-      "source_id": "src_vf6_faq",
-      "source_url": "https://vinfastauto.com/vn_vi/cau-hoi-thuong-gap/cau-hoi-xe-o-to/san-pham/vf-6",
-      "verification_status": "verified"
+      "expected_value": null,
+      "unit": "km",
+      "source_id": "src_vinfast_compare_dataset_2026",
+      "source_url": "https://shop.vinfastauto.com/vn_vi/so-sanh-xe-vinfast#window.data.products",
+      "verification_status": "missing"
     },
     {
       "id": "CF-018",
@@ -214,8 +214,8 @@
       "attribute": "battery_capacity_kwh",
       "expected_value": 59.6,
       "unit": "kWh",
-      "source_id": "src_vinfast_battery_replacement_2026",
-      "source_url": "https://vinfastauto.com/vn_vi/thong-bao-dieu-chinh-gia-pin-thay-the-o-to-dien",
+      "source_id": "src_vinfast_compare_dataset_2026",
+      "source_url": "https://shop.vinfastauto.com/vn_vi/so-sanh-xe-vinfast#window.data.products",
       "verification_status": "verified"
     },
     {
@@ -226,8 +226,8 @@
       "attribute": "length_mm",
       "expected_value": 4241,
       "unit": "mm",
-      "source_id": "src_vf6_faq",
-      "source_url": "https://vinfastauto.com/vn_vi/cau-hoi-thuong-gap/cau-hoi-xe-o-to/san-pham/vf-6",
+      "source_id": "src_vinfast_compare_dataset_2026",
+      "source_url": "https://shop.vinfastauto.com/vn_vi/so-sanh-xe-vinfast#window.data.products",
       "verification_status": "verified"
     },
     {
@@ -238,8 +238,8 @@
       "attribute": "width_mm",
       "expected_value": 1834,
       "unit": "mm",
-      "source_id": "src_vf6_faq",
-      "source_url": "https://vinfastauto.com/vn_vi/cau-hoi-thuong-gap/cau-hoi-xe-o-to/san-pham/vf-6",
+      "source_id": "src_vinfast_compare_dataset_2026",
+      "source_url": "https://shop.vinfastauto.com/vn_vi/so-sanh-xe-vinfast#window.data.products",
       "verification_status": "verified"
     },
     {
@@ -250,8 +250,8 @@
       "attribute": "list_price_vnd",
       "expected_value": 699000000,
       "unit": "VND",
-      "source_id": "src_vinfast_price_20260919",
-      "source_url": "https://static-cms-prod.vinfastauto.com/20260919_thong-bao-chinh-sach-gia-ban-cac-dong-xe-vinfast-thang-09.2026.pdf",
+      "source_id": "src_vinfast_compare_dataset_2026",
+      "source_url": "https://shop.vinfastauto.com/vn_vi/so-sanh-xe-vinfast#window.data.products",
       "verification_status": "verified"
     },
     {
@@ -260,10 +260,10 @@
       "question": "Quãng đường VF 6 PLUS bao nhiêu?",
       "variant_id": "vf6_plus",
       "attribute": "range_km",
-      "expected_value": 460,
-      "unit": "km (NEDC)",
-      "source_id": "src_vf6_faq",
-      "source_url": "https://vinfastauto.com/vn_vi/cau-hoi-thuong-gap/cau-hoi-xe-o-to/san-pham/vf-6",
+      "expected_value": 460.0,
+      "unit": "km",
+      "source_id": "src_vinfast_compare_dataset_2026",
+      "source_url": "https://shop.vinfastauto.com/vn_vi/so-sanh-xe-vinfast#window.data.products",
       "verification_status": "verified"
     },
     {
@@ -274,8 +274,8 @@
       "attribute": "battery_capacity_kwh",
       "expected_value": 59.6,
       "unit": "kWh",
-      "source_id": "src_vinfast_battery_replacement_2026",
-      "source_url": "https://vinfastauto.com/vn_vi/thong-bao-dieu-chinh-gia-pin-thay-the-o-to-dien",
+      "source_id": "src_vinfast_compare_dataset_2026",
+      "source_url": "https://shop.vinfastauto.com/vn_vi/so-sanh-xe-vinfast#window.data.products",
       "verification_status": "verified"
     },
     {
@@ -286,8 +286,8 @@
       "attribute": "length_mm",
       "expected_value": 4241,
       "unit": "mm",
-      "source_id": "src_vf6_faq",
-      "source_url": "https://vinfastauto.com/vn_vi/cau-hoi-thuong-gap/cau-hoi-xe-o-to/san-pham/vf-6",
+      "source_id": "src_vinfast_compare_dataset_2026",
+      "source_url": "https://shop.vinfastauto.com/vn_vi/so-sanh-xe-vinfast#window.data.products",
       "verification_status": "verified"
     },
     {
@@ -298,8 +298,8 @@
       "attribute": "width_mm",
       "expected_value": 1834,
       "unit": "mm",
-      "source_id": "src_vf6_faq",
-      "source_url": "https://vinfastauto.com/vn_vi/cau-hoi-thuong-gap/cau-hoi-xe-o-to/san-pham/vf-6",
+      "source_id": "src_vinfast_compare_dataset_2026",
+      "source_url": "https://shop.vinfastauto.com/vn_vi/so-sanh-xe-vinfast#window.data.products",
       "verification_status": "verified"
     },
     {
@@ -310,8 +310,8 @@
       "attribute": "list_price_vnd",
       "expected_value": 740000000,
       "unit": "VND",
-      "source_id": "src_vinfast_price_20260919",
-      "source_url": "https://static-cms-prod.vinfastauto.com/20260919_thong-bao-chinh-sach-gia-ban-cac-dong-xe-vinfast-thang-09.2026.pdf",
+      "source_id": "src_vinfast_compare_dataset_2026",
+      "source_url": "https://shop.vinfastauto.com/vn_vi/so-sanh-xe-vinfast#window.data.products",
       "verification_status": "verified"
     },
     {
@@ -320,10 +320,10 @@
       "question": "Quãng đường VF 7 ECO bao nhiêu?",
       "variant_id": "vf7_eco",
       "attribute": "range_km",
-      "expected_value": 498,
-      "unit": "km (NEDC)",
-      "source_id": "src_vf7_faq_2026",
-      "source_url": "https://vinfastauto.com/vn_vi/cau-hoi-thuong-gap/cau-hoi-xe-o-to/san-pham/vf-7",
+      "expected_value": 498.0,
+      "unit": "km",
+      "source_id": "src_vinfast_compare_dataset_2026",
+      "source_url": "https://shop.vinfastauto.com/vn_vi/so-sanh-xe-vinfast#window.data.products",
       "verification_status": "verified"
     },
     {
@@ -334,8 +334,8 @@
       "attribute": "battery_capacity_kwh",
       "expected_value": 59.6,
       "unit": "kWh",
-      "source_id": "src_vinfast_battery_replacement_2026",
-      "source_url": "https://vinfastauto.com/vn_vi/thong-bao-dieu-chinh-gia-pin-thay-the-o-to-dien",
+      "source_id": "src_vinfast_compare_dataset_2026",
+      "source_url": "https://shop.vinfastauto.com/vn_vi/so-sanh-xe-vinfast#window.data.products",
       "verification_status": "verified"
     },
     {
@@ -346,8 +346,8 @@
       "attribute": "length_mm",
       "expected_value": 4545,
       "unit": "mm",
-      "source_id": "src_vf7_faq_2026",
-      "source_url": "https://vinfastauto.com/vn_vi/cau-hoi-thuong-gap/cau-hoi-xe-o-to/san-pham/vf-7",
+      "source_id": "src_vinfast_compare_dataset_2026",
+      "source_url": "https://shop.vinfastauto.com/vn_vi/so-sanh-xe-vinfast#window.data.products",
       "verification_status": "verified"
     },
     {
@@ -358,8 +358,8 @@
       "attribute": "width_mm",
       "expected_value": 1890,
       "unit": "mm",
-      "source_id": "src_vf7_faq_2026",
-      "source_url": "https://vinfastauto.com/vn_vi/cau-hoi-thuong-gap/cau-hoi-xe-o-to/san-pham/vf-7",
+      "source_id": "src_vinfast_compare_dataset_2026",
+      "source_url": "https://shop.vinfastauto.com/vn_vi/so-sanh-xe-vinfast#window.data.products",
       "verification_status": "verified"
     },
     {
@@ -370,8 +370,8 @@
       "attribute": "list_price_vnd",
       "expected_value": 898000000,
       "unit": "VND",
-      "source_id": "src_vinfast_price_20260919",
-      "source_url": "https://static-cms-prod.vinfastauto.com/20260919_thong-bao-chinh-sach-gia-ban-cac-dong-xe-vinfast-thang-09.2026.pdf",
+      "source_id": "src_vinfast_compare_dataset_2026",
+      "source_url": "https://shop.vinfastauto.com/vn_vi/so-sanh-xe-vinfast#window.data.products",
       "verification_status": "verified"
     },
     {
@@ -380,11 +380,11 @@
       "question": "Quãng đường VF 8 ECO bao nhiêu?",
       "variant_id": "vf8_eco",
       "attribute": "range_km",
-      "expected_value": 635,
-      "unit": "km (NEDC)",
-      "source_id": "src_vf8_product_2026",
-      "source_url": "https://vinfastauto.com/vn_vi/dat-coc-xe-vf8",
-      "verification_status": "verified"
+      "expected_value": null,
+      "unit": "km",
+      "source_id": "src_vinfast_compare_dataset_2026",
+      "source_url": "https://shop.vinfastauto.com/vn_vi/so-sanh-xe-vinfast#window.data.products",
+      "verification_status": "missing"
     },
     {
       "id": "CF-033",
@@ -394,8 +394,8 @@
       "attribute": "battery_capacity_kwh",
       "expected_value": 87.7,
       "unit": "kWh",
-      "source_id": "src_vf8_product_2026",
-      "source_url": "https://vinfastauto.com/vn_vi/dat-coc-xe-vf8",
+      "source_id": "src_vinfast_compare_dataset_2026",
+      "source_url": "https://shop.vinfastauto.com/vn_vi/so-sanh-xe-vinfast#window.data.products",
       "verification_status": "verified"
     },
     {
@@ -406,8 +406,8 @@
       "attribute": "length_mm",
       "expected_value": 4750,
       "unit": "mm",
-      "source_id": "src_vf8_product_2026",
-      "source_url": "https://vinfastauto.com/vn_vi/dat-coc-xe-vf8",
+      "source_id": "src_vinfast_compare_dataset_2026",
+      "source_url": "https://shop.vinfastauto.com/vn_vi/so-sanh-xe-vinfast#window.data.products",
       "verification_status": "verified"
     },
     {
@@ -418,8 +418,8 @@
       "attribute": "width_mm",
       "expected_value": 1934,
       "unit": "mm",
-      "source_id": "src_vf8_product_2026",
-      "source_url": "https://vinfastauto.com/vn_vi/dat-coc-xe-vf8",
+      "source_id": "src_vinfast_compare_dataset_2026",
+      "source_url": "https://shop.vinfastauto.com/vn_vi/so-sanh-xe-vinfast#window.data.products",
       "verification_status": "verified"
     },
     {
@@ -430,8 +430,8 @@
       "attribute": "list_price_vnd",
       "expected_value": 1079000000,
       "unit": "VND",
-      "source_id": "src_vinfast_price_20260919",
-      "source_url": "https://static-cms-prod.vinfastauto.com/20260919_thong-bao-chinh-sach-gia-ban-cac-dong-xe-vinfast-thang-09.2026.pdf",
+      "source_id": "src_vinfast_compare_dataset_2026",
+      "source_url": "https://shop.vinfastauto.com/vn_vi/so-sanh-xe-vinfast#window.data.products",
       "verification_status": "verified"
     },
     {
@@ -440,11 +440,11 @@
       "question": "Quãng đường VF 8 PLUS bao nhiêu?",
       "variant_id": "vf8_plus",
       "attribute": "range_km",
-      "expected_value": 475,
-      "unit": "km (NEDC)",
-      "source_id": "src_vf8_product_2026",
-      "source_url": "https://vinfastauto.com/vn_vi/dat-coc-xe-vf8",
-      "verification_status": "verified"
+      "expected_value": null,
+      "unit": "km",
+      "source_id": "src_vinfast_compare_dataset_2026",
+      "source_url": "https://shop.vinfastauto.com/vn_vi/so-sanh-xe-vinfast#window.data.products",
+      "verification_status": "missing"
     },
     {
       "id": "CF-038",
@@ -454,8 +454,8 @@
       "attribute": "battery_capacity_kwh",
       "expected_value": 87.7,
       "unit": "kWh",
-      "source_id": "src_vf8_product_2026",
-      "source_url": "https://vinfastauto.com/vn_vi/dat-coc-xe-vf8",
+      "source_id": "src_vinfast_compare_dataset_2026",
+      "source_url": "https://shop.vinfastauto.com/vn_vi/so-sanh-xe-vinfast#window.data.products",
       "verification_status": "verified"
     },
     {
@@ -466,8 +466,8 @@
       "attribute": "length_mm",
       "expected_value": 4750,
       "unit": "mm",
-      "source_id": "src_vf8_product_2026",
-      "source_url": "https://vinfastauto.com/vn_vi/dat-coc-xe-vf8",
+      "source_id": "src_vinfast_compare_dataset_2026",
+      "source_url": "https://shop.vinfastauto.com/vn_vi/so-sanh-xe-vinfast#window.data.products",
       "verification_status": "verified"
     },
     {
@@ -478,8 +478,8 @@
       "attribute": "width_mm",
       "expected_value": 1934,
       "unit": "mm",
-      "source_id": "src_vf8_product_2026",
-      "source_url": "https://vinfastauto.com/vn_vi/dat-coc-xe-vf8",
+      "source_id": "src_vinfast_compare_dataset_2026",
+      "source_url": "https://shop.vinfastauto.com/vn_vi/so-sanh-xe-vinfast#window.data.products",
       "verification_status": "verified"
     },
     {
@@ -490,8 +490,8 @@
       "attribute": "list_price_vnd",
       "expected_value": 1348000000,
       "unit": "VND",
-      "source_id": "src_vinfast_price_20260919",
-      "source_url": "https://static-cms-prod.vinfastauto.com/20260919_thong-bao-chinh-sach-gia-ban-cac-dong-xe-vinfast-thang-09.2026.pdf",
+      "source_id": "src_vinfast_compare_dataset_2026",
+      "source_url": "https://shop.vinfastauto.com/vn_vi/so-sanh-xe-vinfast#window.data.products",
       "verification_status": "verified"
     },
     {
@@ -500,10 +500,10 @@
       "question": "Quãng đường VF 9 ECO bao nhiêu?",
       "variant_id": "vf9_eco",
       "attribute": "range_km",
-      "expected_value": 626,
-      "unit": "km (WLTP)",
-      "source_id": "src_vf9_product_2026",
-      "source_url": "https://vinfastauto.com/vn_vi/dat-coc-xe-vf9",
+      "expected_value": 626.0,
+      "unit": "km",
+      "source_id": "src_vinfast_compare_dataset_2026",
+      "source_url": "https://shop.vinfastauto.com/vn_vi/so-sanh-xe-vinfast#window.data.products",
       "verification_status": "verified"
     },
     {
@@ -512,10 +512,10 @@
       "question": "Pin VF 9 ECO bao nhiêu?",
       "variant_id": "vf9_eco",
       "attribute": "battery_capacity_kwh",
-      "expected_value": 123,
+      "expected_value": 123.0,
       "unit": "kWh",
-      "source_id": "src_vf9_product_2026",
-      "source_url": "https://vinfastauto.com/vn_vi/dat-coc-xe-vf9",
+      "source_id": "src_vinfast_compare_dataset_2026",
+      "source_url": "https://shop.vinfastauto.com/vn_vi/so-sanh-xe-vinfast#window.data.products",
       "verification_status": "verified"
     },
     {
@@ -526,8 +526,8 @@
       "attribute": "length_mm",
       "expected_value": 5119,
       "unit": "mm",
-      "source_id": "src_vf9_brochure_current",
-      "source_url": "https://storage.googleapis.com/vinfast-data-01/brochure/VF%209_%20Brochure.pdf",
+      "source_id": "src_vinfast_compare_dataset_2026",
+      "source_url": "https://shop.vinfastauto.com/vn_vi/so-sanh-xe-vinfast#window.data.products",
       "verification_status": "verified"
     },
     {
@@ -536,70 +536,70 @@
       "question": "Chiều rộng VF 9 ECO bao nhiêu?",
       "variant_id": "vf9_eco",
       "attribute": "width_mm",
-      "expected_value": 2254,
+      "expected_value": null,
       "unit": "mm",
       "source_id": "src_vf9_brochure_current",
       "source_url": "https://storage.googleapis.com/vinfast-data-01/brochure/VF%209_%20Brochure.pdf",
-      "verification_status": "verified"
+      "verification_status": "missing"
     },
     {
       "id": "CF-046",
       "category": "list_price_vnd",
-      "question": "Giá niêm yết VF 9 PLUS bao nhiêu?",
-      "variant_id": "vf9_plus",
+      "question": "Giá niêm yết VF 9 PLUS 7 chỗ bao nhiêu?",
+      "variant_id": "vf9_plus_7",
       "attribute": "list_price_vnd",
       "expected_value": 1529000000,
       "unit": "VND",
-      "source_id": "src_vinfast_price_20260919",
-      "source_url": "https://static-cms-prod.vinfastauto.com/20260919_thong-bao-chinh-sach-gia-ban-cac-dong-xe-vinfast-thang-09.2026.pdf",
+      "source_id": "src_vinfast_compare_dataset_2026",
+      "source_url": "https://shop.vinfastauto.com/vn_vi/so-sanh-xe-vinfast#window.data.products",
       "verification_status": "verified"
     },
     {
       "id": "CF-047",
       "category": "range_km",
-      "question": "Quãng đường VF 9 PLUS bao nhiêu?",
-      "variant_id": "vf9_plus",
+      "question": "Quãng đường VF 9 PLUS 7 chỗ bao nhiêu?",
+      "variant_id": "vf9_plus_7",
       "attribute": "range_km",
-      "expected_value": 602,
-      "unit": "km (WLTP)",
-      "source_id": "src_vf9_product_2026",
-      "source_url": "https://vinfastauto.com/vn_vi/dat-coc-xe-vf9",
+      "expected_value": 602.0,
+      "unit": "km",
+      "source_id": "src_vinfast_compare_dataset_2026",
+      "source_url": "https://shop.vinfastauto.com/vn_vi/so-sanh-xe-vinfast#window.data.products",
       "verification_status": "verified"
     },
     {
       "id": "CF-048",
       "category": "battery_capacity_kwh",
-      "question": "Pin VF 9 PLUS bao nhiêu?",
-      "variant_id": "vf9_plus",
+      "question": "Pin VF 9 PLUS 7 chỗ bao nhiêu?",
+      "variant_id": "vf9_plus_7",
       "attribute": "battery_capacity_kwh",
-      "expected_value": 123,
+      "expected_value": 123.0,
       "unit": "kWh",
-      "source_id": "src_vf9_product_2026",
-      "source_url": "https://vinfastauto.com/vn_vi/dat-coc-xe-vf9",
+      "source_id": "src_vinfast_compare_dataset_2026",
+      "source_url": "https://shop.vinfastauto.com/vn_vi/so-sanh-xe-vinfast#window.data.products",
       "verification_status": "verified"
     },
     {
       "id": "CF-049",
       "category": "length_mm",
-      "question": "Chiều dài VF 9 PLUS bao nhiêu?",
-      "variant_id": "vf9_plus",
+      "question": "Chiều dài VF 9 PLUS 7 chỗ bao nhiêu?",
+      "variant_id": "vf9_plus_7",
       "attribute": "length_mm",
-      "expected_value": 5119,
+      "expected_value": 5119.0,
       "unit": "mm",
-      "source_id": "src_vf9_brochure_current",
-      "source_url": "https://storage.googleapis.com/vinfast-data-01/brochure/VF%209_%20Brochure.pdf",
+      "source_id": "src_vinfast_compare_dataset_2026",
+      "source_url": "https://shop.vinfastauto.com/vn_vi/so-sanh-xe-vinfast#window.data.products",
       "verification_status": "verified"
     },
     {
       "id": "CF-050",
       "category": "width_mm",
-      "question": "Chiều rộng VF 9 PLUS bao nhiêu?",
-      "variant_id": "vf9_plus",
+      "question": "Chiều rộng VF 9 PLUS 7 chỗ bao nhiêu?",
+      "variant_id": "vf9_plus_7",
       "attribute": "width_mm",
-      "expected_value": 2254,
+      "expected_value": 2065.0,
       "unit": "mm",
-      "source_id": "src_vf9_brochure_current",
-      "source_url": "https://storage.googleapis.com/vinfast-data-01/brochure/VF%209_%20Brochure.pdf",
+      "source_id": "src_vinfast_compare_dataset_2026",
+      "source_url": "https://shop.vinfastauto.com/vn_vi/so-sanh-xe-vinfast#window.data.products",
       "verification_status": "verified"
     }
   ],
@@ -626,5 +626,6 @@
         "use_catalog"
       ]
     }
-  ]
+  ],
+  "source_decision": "Owner selected newly crawled and processed data, 2026-10-01; unresolved compound configurations expect missing scalar answers."
 }

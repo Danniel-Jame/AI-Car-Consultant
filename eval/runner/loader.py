@@ -10,6 +10,7 @@ CASE_GROUPS = {
     "comparison": ["GC-05", "GC-10"],
     "tco": ["GC-13"],
     "safety_memory": ["GC-14", "GC-15", "GC-16"],
+    "sales": [],  # Populated later (GC-SALES-* cases, Phase 6)
 }
 
 

@@ -44,6 +44,9 @@ class AgentState(TypedDict, total=False):
 
     # === Processing fields ===
     intent: str  # Phân loại ý định
+    intent_topic: str  # NEW: Primary topic
+    topics: list[str]  # NEW: All matching topics (multi-topic aware)
+    # topic values: technical | financial | lifestyle | scenario | objection | competitor | aftersales | closing
     current_state: AgentStage  # Trạng thái trong state machine
     missing_fields: list[str]  # Các trường còn thiếu
     extracted_profile: ExtractedProfile | None  # Thông tin vừa bóc tách từ lượt này
@@ -70,3 +73,13 @@ class AgentState(TypedDict, total=False):
     guardrail_blocked: bool
     metadata: dict[str, Any]
     db_session: Any
+
+    # === Observability metrics (NEW từ Foundation PR) ===
+    metrics: dict[str, Any]
+    # metrics.keys:
+    #   - intent_topic: str
+    #   - knowledge_tokens: int
+    #   - latency_ms: float
+    #   - closing_level: int (1, 2, 3, 4a, 4b)
+    #   - nba_action: str
+    #   - disclaimer_shown: bool

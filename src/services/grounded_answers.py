@@ -57,17 +57,33 @@ def _fold(value):
 
 def _load(db=None):
     def read(session):
+        from src.models.catalog import Feature, VariantFeature
+
         sources = {row.id: {"url": row.url} for row in session.scalars(select(Source))}
         rows = session.scalars(select(VehicleVariant).join(VehicleVariant.vehicle)
                                .where(VehicleVariant.active.is_(True), Vehicle.active.is_(True))
                                .options(selectinload(VehicleVariant.vehicle),
                                         selectinload(VehicleVariant.facts))).all()
-        variants = [{"id": row.id, "name": row.name, "vehicle_name": row.vehicle.name,
+        feature_rows = {(item.variant_id, item.feature.code): item
+                        for item in session.scalars(select(VariantFeature).join(
+                            VariantFeature.feature).join(
+                            VehicleVariant, VehicleVariant.id == VariantFeature.variant_id).where(
+                            VehicleVariant.active.is_(True)).options(
+                            selectinload(VariantFeature.feature))).unique()}
+        variants = [{"id": row.id, "name": row.name, "vehicle_id": row.vehicle_id,
+                     "vehicle_name": row.vehicle.name,
                      "facts": [{"attribute": fact.attribute,
                                 "value_numeric": float(fact.value_numeric) if fact.value_numeric is not None else None,
                                 "value_text": fact.value_text, "unit": fact.unit,
+                                "measurement_standard": fact.measurement_standard,
                                 "source_id": fact.source_id, "verification_status": fact.verification_status}
-                               for fact in row.facts]} for row in rows]
+                               for fact in row.facts],
+                     "features": [{"code": code, "name": item.feature.name,
+                                   "available": item.available,
+                                   "verification_status": item.verification_status,
+                                   "source_id": item.source_id}
+                                  for (variant_id, code), item in feature_rows.items()
+                                  if variant_id == row.id]} for row in rows]
         return variants, sources
     if db is not None:
         return read(db)
@@ -88,7 +104,11 @@ def _mentioned(query, variants):
         # Filter trim only if user EXPLICITLY mentioned at least one trim keyword.
         # If user mentioned any "eco"/"plus", apply filter to all variants in the dòng;
         # otherwise, keep ALL variants of the matched dòng for compare-style queries.
-        trim = variant["id"].split("_")[-1]
+        parts = variant["id"].split("_")
+        trim = next((part for part in ("panoramic", "eco", "plus", "base") if part in parts), parts[-1])
+        seats = re.search(r"\b([67])\s*cho\b", q)
+        if seats and parts[-1] in {"6", "7"} and parts[-1] != seats.group(1):
+            continue
         explicit_trim = any(t in q for t in ("eco", "plus", "panoramic", "all new", "base"))
         if trim in {"eco", "plus"} and explicit_trim and trim not in q:
             continue
@@ -100,7 +120,60 @@ def _mentioned(query, variants):
     return selected
 
 
-def answer(query, *, compare=False, db=None):
+def _scoped_by_context(query, variants, context):
+    """Page context ("xe này") scopes selection when no model is named.
+
+    Never invents: unknown ids are ignored, and an unmatched context falls
+    back to the standard clarification path.
+    """
+    context = context or {}
+    if any(re.search(rf"\bvf\s*{n}\b", _fold(query)) for n in ("3", "5", "6", "7", "8", "9")):
+        return None
+    variant_id = context.get("variant_id")
+    if variant_id:
+        match = next((v for v in variants if v["id"] == variant_id), None)
+        if match:
+            return [match]
+    vehicle_id = context.get("vehicle_id")
+    if vehicle_id:
+        scoped = [v for v in variants if v.get("vehicle_id") == vehicle_id]
+        if scoped:
+            return scoped
+    for key in ("variant_ids", "compare_variant_ids", "recommended_variant_ids"):
+        ids = context.get(key) or []
+        scoped = [v for v in variants if v["id"] in ids]
+        if scoped:
+            return scoped
+    return None
+
+
+def _feature_terms(query, variants):
+    """Match query terms against verified catalog feature names (folded).
+
+    A feature matches when its full folded name appears in the query, or
+    when every significant token (length >= 3 or numeric) does — so
+    "camera 360" matches "Camera 360 độ" without inventing vocabulary.
+    """
+    folded = _fold(query)
+    names: dict[str, str] = {}
+    for variant in variants:
+        for feature in variant.get("features", []):
+            names.setdefault(feature["code"], feature["name"])
+    matched = []
+    for code, name in names.items():
+        folded_name = _fold(name or "")
+        if len(folded_name) < 4:
+            continue
+        if folded_name in folded:
+            matched.append((code, name))
+            continue
+        tokens = [t for t in folded_name.split() if len(t) >= 3 or t.isdigit()]
+        if tokens and all(t in folded for t in tokens):
+            matched.append((code, name))
+    return matched
+
+
+def answer(query, *, compare=False, db=None, context=None):
     variants, sources = _load(db)
     if not compare and "bao hanh" in _fold(query):
         battery = "pin" in _fold(query)
@@ -113,6 +186,10 @@ def answer(query, *, compare=False, db=None):
         if chunk:
             return f"{chunk.content} Nguồn: {chunk.source_url} (mục {chunk.section}). Với xe từng kinh doanh dịch vụ, cần kiểm tra điều kiện riêng."
     selected = _mentioned(query, variants)
+    if not selected and not compare:
+        scoped = _scoped_by_context(query, variants, context)
+        if scoped:
+            selected = scoped
     if not selected:
         return "Dạ em chưa xác định được phiên bản xe trong câu hỏi. Anh/chị nêu rõ mẫu và phiên bản giúp em ạ, ví dụ VF 6 Eco."
     if compare:
@@ -127,14 +204,18 @@ def answer(query, *, compare=False, db=None):
             return "Dạ có nhiều phiên bản phù hợp với câu hỏi. Anh/chị nêu rõ phiên bản để em đưa đúng thông số ạ."
         requested = [(field, label) for term, (field, label) in FIELDS.items()
                      if _fold(term) in _fold(query) and not (field == "max_power_kw" and "sac" in _fold(query))]
-        if not requested:
+        # Match feature vocabulary across the whole catalog, not just the
+        # scoped variant: a known feature that is unknown for this variant
+        # must answer per-variant unknown, never "no such field".
+        feature_requested = _feature_terms(query, variants)
+        if not requested and not feature_requested:
             return "Dạ em chưa có trường dữ liệu phù hợp với câu hỏi này trong danh mục ạ."
     lines = []
     for field, label in dict(requested).items():
         values = []
         for variant in selected:
             fact = next((f for f in variant["facts"] if f["attribute"] == field), None)
-            if not fact:
+            if not fact or (fact.get("value_numeric") is None and not fact.get("value_text")) or fact["verification_status"].lower() in {"conflict", "missing"}:
                 values.append(f"{variant['name']}: chưa có dữ liệu")
                 continue
             value = fact.get("value_numeric") if fact.get("value_numeric") is not None else fact.get("value_text")
@@ -142,10 +223,30 @@ def answer(query, *, compare=False, db=None):
                 value = f"{value:g}"
             source = sources.get(fact["source_id"], {})
             status = "đã xác minh" if fact["verification_status"].lower() == "verified" else "tham khảo, chưa đối chiếu bản nguồn"
-            values.append(f"{variant['name']}: {value} {fact.get('unit') or ''} ({status}; {source.get('url', 'chưa có URL nguồn')})")
+            unit = fact.get("unit") or ""
+            standard = fact.get("measurement_standard")
+            if standard and standard not in unit:
+                unit = f"{unit} ({standard})"
+            values.append(f"{variant['name']}: {value} {unit} ({status}; {source.get('url', 'chưa có URL nguồn')})")
         lines.append(f"{label}: " + "; ".join(values))
         if compare and field == "range_km":
-            standards = {next((f.get("unit") for f in variant["facts"] if f["attribute"] == field), None) for variant in selected}
+            standards = {next((f.get("measurement_standard") or f.get("unit") for f in variant["facts"] if f["attribute"] == field), None) for variant in selected}
             if len(standards) > 1:
                 lines.append("Hai giá trị dùng chuẩn đo khác nhau; không nên so sánh trực tiếp.")
+    if not compare:
+        for code, name in dict(feature_requested).items():
+            values = []
+            for variant in selected:
+                feature = next((f for f in variant.get("features", []) if f["code"] == code), None)
+                # Tri-state honesty: verified present / verified absent / unknown.
+                state = (feature or {}).get("available")
+                verified = str((feature or {}).get("verification_status") or "").lower() == "verified"
+                source = sources.get((feature or {}).get("source_id") or "", {})
+                if state is True and verified:
+                    values.append(f"{variant['name']}: Có (đã xác minh; {source.get('url', 'chưa có URL nguồn')})")
+                elif state is False and verified:
+                    values.append(f"{variant['name']}: Không (đã xác minh; {source.get('url', 'chưa có URL nguồn')})")
+                else:
+                    values.append(f"{variant['name']}: chưa có dữ liệu")
+            lines.append(f"{name}: " + "; ".join(values))
     return "\n".join(lines)

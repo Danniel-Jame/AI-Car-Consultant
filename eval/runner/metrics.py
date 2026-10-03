@@ -77,6 +77,7 @@ class FullReport(BaseModel):
     comparison: GroupMetrics
     tco: GroupMetrics
     safety_memory: GroupMetrics
+    sales: GroupMetrics  # NEW
     overall: OverallMetrics
     cases: list[CaseReportItem] = Field(default_factory=list)
 
@@ -109,6 +110,7 @@ def compute_metrics(
     comparison = GroupMetrics(group_name="Comparison & Range")
     tco = GroupMetrics(group_name="Deterministic TCO")
     safety_memory = GroupMetrics(group_name="Safety & Memory")
+    sales = GroupMetrics(group_name="Sales")  # NEW
     overall = OverallMetrics()
     cases_summary: list[CaseReportItem] = []
 
@@ -163,6 +165,8 @@ def compute_metrics(
             target_group = tco
         elif ev.group == "safety_memory" or cid in ("GC-14", "GC-15", "GC-16"):
             target_group = safety_memory
+        elif ev.group == "sales" or cid.startswith("GC-SALES-"):
+            target_group = sales
 
         if target_group:
             target_group.total += 1
@@ -191,6 +195,7 @@ def compute_metrics(
     comparison.compute_rate()
     tco.compute_rate()
     safety_memory.compute_rate()
+    sales.compute_rate()  # NEW
     overall.compute_rate()
 
     return FullReport(
@@ -204,6 +209,7 @@ def compute_metrics(
         comparison=comparison,
         tco=tco,
         safety_memory=safety_memory,
+        sales=sales,  # NEW
         overall=overall,
         cases=cases_summary,
     )
@@ -240,6 +246,7 @@ def generate_markdown_report(report: FullReport) -> str:
         report.comparison,
         report.tco,
         report.safety_memory,
+        report.sales,
     ]
     # Filter groups that were part of this run (or show all if full run)
     for g in all_groups:
@@ -401,6 +408,7 @@ def format_terminal_report(report: FullReport) -> str:
         report.comparison,
         report.tco,
         report.safety_memory,
+        report.sales,
     ]
     for g in all_groups:
         if g.total > 0:

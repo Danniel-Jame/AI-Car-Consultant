@@ -24,8 +24,17 @@ def run() -> tuple[int, list[str]]:
                 CatalogFact.source_id == case["source_id"],
             ))
             source = db.get(Source, case["source_id"])
+            if fact is None and case.get("verification_status") == "missing" and case["expected_value"] is None:
+                if "chưa có dữ liệu" not in answer(case["question"], db=db):
+                    failures.append(f"{case['id']}: missing specification was fabricated")
+                continue
             if fact is None or source is None:
                 failures.append(f"{case['id']}: fact or source missing")
+                continue
+            if case["expected_value"] is None:
+                response = answer(case["question"], db=db)
+                if fact.value_numeric is not None or fact.verification_status.lower() != case["verification_status"].lower() or "chưa có dữ liệu" not in response:
+                    failures.append(f"{case['id']}: unresolved configuration was presented as a scalar fact")
                 continue
             if (float(fact.value_numeric) != float(case["expected_value"])
                     or fact.unit != case["unit"]

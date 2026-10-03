@@ -117,7 +117,7 @@ def chunk_variant(variant: dict[str, Any]) -> list[dict[str, str]]:
         positioning_parts.append("phân khúc tầm trung cao")
     else:
         positioning_parts.append("phân khúc phổ thông")
-    if variant.get("range_km", 0) >= 500:
+    if variant.get("range_km") is not None and variant["range_km"] >= 500:
         positioning_parts.append("đi đường dài")
     chunks.append({
         "chunk_id": f"{vid}:positioning",

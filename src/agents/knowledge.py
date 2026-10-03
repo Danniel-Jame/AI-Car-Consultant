@@ -4,6 +4,11 @@ Cung cấp thông tin chuẩn xác, đầy đủ về toàn bộ dải xe điệ
 hệ sinh thái sạc V-GREEN, chi phí vận hành và chính sách bán hàng.
 """
 
+from __future__ import annotations
+
+import os
+from typing import Final
+
 VINFAST_KNOWLEDGE_SUMMARY = """
 ### DẢI SẢN PHẨM Ô TÔ ĐIỆN VINFAST CHÍNH THỨC:
 
@@ -72,3 +77,62 @@ VINFAST_KNOWLEDGE_SUMMARY = """
 - **Dịch vụ cứu hộ**: Cứu hộ 24/7 miễn phí toàn quốc, dịch vụ sửa chữa lưu động Mobile Service, sạc pin lưu động Mobile Charging.
 - **Trợ lý ảo VinFast Vivi**: Nhận diện giọng nói tiếng Việt tự nhiên đa vùng miền, điều khiển tính năng xe bằng lệnh thoại ("Hey VinFast").
 """
+
+# 2. NEW: Module constants (empty cho tới khi Phase 1 paste content sau Phase 0 verify)
+SALES_SCENARIOS_KNOWLEDGE = ""       # Module A
+FINANCIAL_KNOWLEDGE = ""             # Module B
+OBJECTION_HANDLING_SCRIPTS = ""      # Module C
+COMPETITOR_COMPARISON_KNOWLEDGE = ""  # Module D
+LIFESTYLE_KNOWLEDGE = ""             # Module E
+AFTERSALES_KNOWLEDGE = ""            # Module F
+
+# 3. NEW: Topic → modules mapping
+TOPIC_MODULES: dict[str, tuple[tuple[str, str], ...]] = {
+    "technical": (),
+    "financial": (("financial", FINANCIAL_KNOWLEDGE),),
+    "lifestyle": (("lifestyle", LIFESTYLE_KNOWLEDGE),),
+    "scenario": (("scenario", SALES_SCENARIOS_KNOWLEDGE),),
+    "objection": (("objection", OBJECTION_HANDLING_SCRIPTS),),
+    "competitor": (("competitor", COMPETITOR_COMPARISON_KNOWLEDGE),),
+    "aftersales": (("aftersales", AFTERSALES_KNOWLEDGE),),
+    "closing": (),
+}
+
+# Fix #5 — Feature flag runtime env + multi-value (BLOCKING #2)
+_TRUTHY_ENV_VALUES: Final = frozenset(("true", "1", "yes", "on", "enabled"))
+
+
+def _flag_env_name(topic: str) -> str:
+    return f"ENABLE_{topic.upper()}_MODULE"
+
+
+def is_module_enabled(topic: str) -> bool:
+    """Return True unless the env flag explicitly disables this module.
+
+    Read at every call (not import time) so test fixtures and runtime config
+    changes take effect immediately.
+    """
+    raw = os.getenv(_flag_env_name(topic), "true")
+    return raw.strip().lower() in _TRUTHY_ENV_VALUES
+
+
+# 4. NEW: Multi-topic public function
+def get_knowledge_for_topics(topics: list[str] | None) -> str:
+    """Load knowledge for one or more topics, deduplicated.
+
+    Always includes base technical knowledge.
+    Empty modules are silently skipped.
+    """
+    parts = [VINFAST_KNOWLEDGE_SUMMARY]
+    seen = {"VINFAST_KNOWLEDGE_SUMMARY"}
+
+    for topic in topics or []:
+        modules = TOPIC_MODULES.get(topic, ())
+        for module_name, content in modules:
+            if module_name in seen:
+                continue
+            if is_module_enabled(topic) and content:
+                parts.append(content)
+                seen.add(module_name)
+
+    return "\n\n".join(parts)

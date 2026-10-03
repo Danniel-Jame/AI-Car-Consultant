@@ -155,6 +155,8 @@ async def run_evaluation(
     exec_adapter = DirectAgentAdapter() if adapter == "direct" else ApiClientAdapter()
     profile_evaluator = ProfileEvaluator()
     constraint_evaluator = ConstraintEvaluator()
+    from eval.runner.evaluators import SalesEvaluator  # NEW
+    sales_evaluator = SalesEvaluator()  # NEW
 
     eval_results: list[CaseEvaluation] = []
 
@@ -162,8 +164,11 @@ async def run_evaluation(
     for case in selected_cases:
         is_profile = case.id in ("GC-01", "GC-02", "GC-06", "GC-12")
         is_constraint = case.id in ("GC-03", "GC-04", "GC-11")
+        is_sales = case.id.startswith("GC-SALES-") or case.category in (
+            "objection", "lifestyle", "aftersales", "closing", "scenario"
+        )
 
-        if not is_profile and not is_constraint:
+        if not is_profile and not is_constraint and not is_sales:
             # Case not yet implemented -> SKIP without executing
             eval_results.append(
                 CaseEvaluation(
@@ -192,13 +197,15 @@ async def run_evaluation(
 
             if is_profile:
                 evaluation = profile_evaluator.evaluate(case, exec_res)
+            elif is_sales:
+                evaluation = sales_evaluator.evaluate(case, exec_res)
             else:
                 evaluation = constraint_evaluator.evaluate(case, exec_res)
 
         except Exception as e:
             evaluation = CaseEvaluation(
                 case_id=case.id,
-                group="profile" if is_profile else "hard_constraint",
+                group="profile" if is_profile else ("sales" if is_sales else "hard_constraint"),
                 status="ERROR",
                 failed_assertions=[f"Runner execution exception: {str(e)}"],
                 actual={},

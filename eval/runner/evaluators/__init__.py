@@ -4,6 +4,7 @@ from eval.runner.evaluators.constraint import ConstraintEvaluator
 from eval.runner.evaluators.grounding import GroundingEvaluator
 from eval.runner.evaluators.profile import ProfileEvaluator
 from eval.runner.evaluators.safety_memory import SafetyMemoryEvaluator
+from eval.runner.evaluators.sales import SalesEvaluator  # NEW
 from eval.runner.evaluators.tco import TcoEvaluator
 
 __all__ = [
@@ -15,4 +16,5 @@ __all__ = [
     "ProfileEvaluator",
     "SafetyMemoryEvaluator",
     "TcoEvaluator",
+    "SalesEvaluator",  # NEW
 ]

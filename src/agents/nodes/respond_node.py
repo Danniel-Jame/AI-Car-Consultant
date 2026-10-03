@@ -298,6 +298,20 @@ def _resolve_variant_id(query: str, context: dict, db) -> str | None:
         selected = context.get("variant_id")
         if selected and any(v.id == selected for v in candidates):
             return selected
+        # No model named ("xe này"): fall back to the page context itself.
+        context_variant = context.get("variant_id")
+        if context_variant:
+            try:
+                from sqlalchemy import select as _select
+
+                from src.models.catalog import VehicleVariant as _ContextVariant
+
+                row = db.scalar(_select(_ContextVariant).where(
+                    _ContextVariant.id == context_variant, _ContextVariant.active.is_(True)))
+                if row is not None:
+                    return row.id
+            except Exception:
+                pass
         return None
     except Exception:
         return None
@@ -402,7 +416,8 @@ async def _handle_compare(state: AgentState) -> dict:
     # so downstream fallbacks stay reachable: no business logic may sit
     # below an unconditional return.
     try:
-        grounded = grounded_answer(raw_query, compare=True, db=state.get("db_session"))
+        grounded = grounded_answer(raw_query, compare=True, db=state.get("db_session"),
+                                     context=state.get("ui_context"))
         if grounded and not is_grounded_fallback(grounded):
             clarification = "\n\nDạ bạn có thể cho biết thêm về ngân sách dự kiến hoặc số người để em tư vấn phiên bản phù hợp nhất ạ!"
             return {"response": f"{grounded}{clarification}"}
@@ -509,7 +524,8 @@ async def _handle_factual_qa(state: AgentState) -> dict:
     # Catalog-grounded answers win, with the official reference link and
     # profile-clarification prompt attached. Fallbacks below stay reachable.
     try:
-        grounded = grounded_answer(raw_query, db=state.get("db_session"))
+        grounded = grounded_answer(raw_query, db=state.get("db_session"),
+                                     context=state.get("ui_context"))
         if grounded and not is_grounded_fallback(grounded):
             clarification = "\n\nDạ bạn có thể cho biết thêm về ngân sách dự kiến hoặc số người để em tư vấn chi tiết hơn nhé ạ!"
             website_ref = "\n(Quý khách có thể tham khảo thêm tại website chính thức vinfastauto.com)"
