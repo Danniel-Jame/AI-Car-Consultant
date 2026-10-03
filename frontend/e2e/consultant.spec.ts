@@ -90,7 +90,7 @@ test('consultant: dashboard → lead → HITL approve → analytics', async ({ p
   // --- Dashboard: KPIs + assigned lead ---
   await expect(page.getByRole('heading', { name: 'Tổng quan' })).toBeVisible({ timeout: 20_000 });
   await expect(page.getByRole('main').getByText('Leads mới nhất')).toBeVisible();
-  await expect(page.getByText(LEAD_NAME)).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText(LEAD_NAME).first()).toBeVisible({ timeout: 20_000 });
   await page.screenshot({ path: 'test-results/consultant-dashboard.png' });
 
   // --- Leads list ---
@@ -112,11 +112,11 @@ test('consultant: dashboard → lead → HITL approve → analytics', async ({ p
 
   await page.getByPlaceholder(/Nhận xét/).fill('Xe phù hợp, đã xác nhận qua E2E');
   await page.getByRole('button', { name: 'Phê duyệt AI' }).click();
-  await expect(page.getByText('approved').first()).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText('Đã duyệt').first()).toBeVisible({ timeout: 20_000 });
 
   // --- Reload: review persists (PostgreSQL truth) ---
   await page.reload();
-  await expect(page.getByText('approved').first()).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText('Đã duyệt').first()).toBeVisible({ timeout: 20_000 });
 
   // --- Test-drive context visible ---
   await expect(page.getByText(`vf8_eco · ${future}`).first()).toBeVisible();

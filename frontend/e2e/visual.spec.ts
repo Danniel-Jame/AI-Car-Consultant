@@ -91,8 +91,9 @@ test.describe('compare unknown cell (fixture)', () => {
       route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(mockCompare) }),
     );
     await page.goto('/compare?ids=vf8_eco,vf6_plus');
-    await expect(page.getByText('Dung lượng pin').first()).toBeVisible({ timeout: 15_000 });
-    await expect(page.getByText('Chưa công bố').first()).toBeVisible();
+    await expect(page.locator('.cmp__card')).toHaveCount(2, { timeout: 15_000 });
+    await page.getByRole('button', { name: /Hệ thống hỗ trợ lái xe ADAS/ }).first().click();
+    await expect(page.getByText('Chưa có thông tin').first()).toBeVisible();
     await page.screenshot({ path: 'test-results/visual-compare-unknown.png' });
   });
 });

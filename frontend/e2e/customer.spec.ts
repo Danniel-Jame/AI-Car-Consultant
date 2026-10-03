@@ -55,7 +55,13 @@ test('customer full journey: browse → consult → compare → TCO → lead →
   // 2. Catalog + backend filter (sidebar preset → URL sync)
   await page.goto('/catalog');
   await expect(page.getByRole('heading', { name: 'Khám phá dòng xe VinFast.' })).toBeVisible();
+  // Catalog now sorts by passenger capacity, so VF 9 may be on a later page.
+  // Search proves that the complete catalog remains reachable independently
+  // of the first page's ordering.
+  const catalogSearch = page.getByRole('searchbox', { name: 'Tìm mẫu xe theo tên' });
+  await catalogSearch.fill('VF 9');
   await expect(page.getByText('VF 9', { exact: false }).first()).toBeVisible({ timeout: 15_000 });
+  await catalogSearch.clear();
   await page.getByRole('button', { name: 'Dưới 900 triệu' }).click();
   await expect(page.getByText('VF 9', { exact: false })).toHaveCount(0, { timeout: 15_000 });
   await expect(page.getByText('VF 3', { exact: false }).first()).toBeVisible();
@@ -65,7 +71,7 @@ test('customer full journey: browse → consult → compare → TCO → lead →
   // 3. Vehicle detail showroom
   await page.goto('/vehicles/vf8');
   await expect(page.getByRole('heading', { name: 'VF 8' }).first()).toBeVisible({ timeout: 15_000 });
-  await expect(page.getByRole('tab', { name: /PLUS/ }).first()).toBeVisible();
+  await expect(page.getByRole('tab', { name: /Plus/ }).first()).toBeVisible();
   await page.screenshot({ path: 'test-results/customer-vehicle.png' });
 
   // 4-5. Guest chats freely, then registers (guest history merges in)
@@ -99,7 +105,7 @@ test('customer full journey: browse → consult → compare → TCO → lead →
 
   // 8. Recommendations page renders engine output
   await page.goto('/recommendations');
-  await expect(page.getByText('Đề xuất hàng đầu')).toBeVisible({ timeout: 90_000 });
+  await expect(page.getByText('Gợi ý phù hợp với bạn')).toBeVisible({ timeout: 90_000 });
   await page.screenshot({ path: 'test-results/customer-recommendations.png' });
 
   // 9. Backend compare
@@ -110,35 +116,39 @@ test('customer full journey: browse → consult → compare → TCO → lead →
 
   // 10. Backend TCO (explicit consumption assumption)
   await page.goto('/tco?variant=vf8_eco');
+  await page.getByRole('button', { name: 'Sử dụng dài hạn' }).click();
   await page.getByLabel(/Mức tiêu thụ/).fill('17');
+  await page.getByLabel(/Quãng đường\/ngày/).fill('40');
+  await page.getByLabel(/Giá điện/).fill('3000');
+  await page.getByLabel(/Thời gian sở hữu/).fill('5');
   await page.getByRole('button', { name: 'Tính chi phí' }).click();
   await expect(page.getByText('Chi phí sạc mỗi tháng')).toBeVisible({ timeout: 30_000 });
   await expect(page.getByText(/ƯỚC TÍNH/)).toBeVisible();
   await page.screenshot({ path: 'test-results/customer-tco.png' });
 
-  // 11. Lead handoff → my-leads confirmation
-  await page.goto('/vehicles/vf8');
-  await page.getByRole('button', { name: 'Liên hệ tư vấn' }).click();
+  // 11. Contact page → my-leads confirmation
+  await page.goto('/contact?vehicle=vf8');
   await page.getByLabel('Họ tên').fill('PW Customer');
   await page.getByLabel('Số điện thoại').fill('0900000111');
-  await page.getByRole('button', { name: 'Gửi yêu cầu' }).click();
+  await page.getByRole('checkbox', { name: /đồng ý để VinFast liên hệ tư vấn/ }).check();
+  await page.getByRole('button', { name: 'GỬI YÊU CẦU TƯ VẤN' }).click();
   await expect(page.getByText(/Mã yêu cầu/)).toBeVisible({ timeout: 30_000 });
   await page.getByRole('button', { name: /Xem yêu cầu/ }).click();
   await expect(page).toHaveURL(/\/my-leads/);
   await expect(page.getByText('vf8')).toBeVisible();
 
-  // 12. Test-drive booking
-  await page.goto('/vehicles/vf8');
-  await page.getByRole('button', { name: 'Đặt lịch lái thử' }).first().click();
-  const dialog = page.getByRole('dialog');
-  await dialog.getByLabel('Phiên bản').selectOption('vf8_eco');
-  await dialog.getByLabel('Họ tên').fill('PW Customer');
-  await dialog.getByLabel('Số điện thoại').fill('0900000111');
+  // 12. Test-drive booking (single form; preserves vehicle context)
+  await page.goto('/test-drive?variant=vf8_eco');
+  await expect(page.locator('#td-variant')).toHaveValue('vf8_eco');
+  await page.getByLabel('Họ tên').fill('PW Customer');
+  await page.getByLabel('Số điện thoại').fill('0900000111');
+  await page.getByLabel('Tỉnh / Thành phố').fill('Hà Nội');
   const future = new Date(Date.now() + 14 * 86400_000).toISOString().slice(0, 10);
-  await dialog.getByLabel('Ngày mong muốn').fill(future);
-  await dialog.getByRole('button', { name: 'Xác nhận đặt lịch' }).click();
-  await expect(dialog.getByText(/Mã đặt lịch/)).toBeVisible({ timeout: 30_000 });
-  await dialog.getByRole('button', { name: 'Hoàn tất' }).click();
+  await page.getByLabel('Ngày mong muốn').fill(future);
+  await page.getByLabel('Giờ mong muốn').fill('10:30');
+  await page.getByRole('checkbox', { name: /đồng ý để VinFast liên hệ/ }).check();
+  await page.locator('.tdrive__form button[type=submit]').click();
+  await expect(page.getByText(/Mã đặt lịch/).first()).toBeVisible({ timeout: 30_000 });
 
   // 13. Feedback on an AI answer (non-blocking)
   await openCopilot(page);
