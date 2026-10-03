@@ -27,7 +27,7 @@
 *   **Cách test:** U01 đăng nhập bằng tài khoản Khách hàng, U03 đăng nhập bằng tài khoản Tư vấn viên.
 *   **Expected Result:** Hệ thống nhận diện đúng Role. U01 vào màn hình Home tư vấn xe. U03 vào màn hình Dashboard quản lý khách hàng.
 *   **Actual Result:** 
-    *   *Khách hàng có thể tự đăng ký tài khoản và đăng nhập, chưa đăng nhập được tư cách consultant*
+    *   *Khách hàng có thể tự đăng ký tài khoản và đăng nhập, chưa đăng nhập được tư cách consultant khi test local*
 
     * * * * ![consultant login](/eval/mvp%20user%20test%20report/cosultant%20login.png) 
     
