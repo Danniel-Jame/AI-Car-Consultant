@@ -1,17 +1,6 @@
 {
-  "policy": "No archived primary source and locator means UNVERIFIED",
-  "changed_in_run": {
-    "normalized/facts.json": 0,
-    "normalized/prices.json": 0,
-    "processed/prices.json": 0,
-    "normalized/features.json": 0,
-    "processed/features.json": 0,
-    "processed/specifications.json": 0
-  },
-  "unverified_totals": {
-    "normalized/facts.json": 99,
-    "normalized/prices.json": 13,
-    "processed/prices.json": 13,
-    "normalized/features.json": 123
-  }
+  "checked_at": "2026-10-02",
+  "errors": [],
+  "source_count": 117,
+  "assets_verified": 326
 }

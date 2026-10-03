@@ -1,215 +1,96 @@
 {
-  "schema_version": "3.0",
   "colors": [
     {
-      "color_id": "vf6_crimson_red",
-      "vehicle_id": "vf6",
-      "available_variants": [],
-      "display_name": "Đỏ (Crimson Red)",
-      "type": "exterior",
-      "approx_hex": null,
-      "approximate_color": true,
-      "origin": "LEGACY",
-      "verification_status": "UNVERIFIED",
-      "verification_note": "No color chart or variant-specific official source is archived.",
-      "legacy_reference_variants": [
-        "vf6_eco",
-        "vf6_plus"
-      ]
-    },
-    {
-      "color_id": "vf6_brahminy_white",
-      "vehicle_id": "vf6",
-      "available_variants": [],
-      "display_name": "Trắng (Brahminy White)",
-      "type": "exterior",
-      "approx_hex": null,
-      "approximate_color": true,
-      "origin": "LEGACY",
-      "verification_status": "UNVERIFIED",
-      "verification_note": "No color chart or variant-specific official source is archived.",
-      "legacy_reference_variants": [
-        "vf6_eco",
-        "vf6_plus"
-      ]
-    },
-    {
-      "color_id": "vf6_neptune_grey",
-      "vehicle_id": "vf6",
-      "available_variants": [],
-      "display_name": "Xám (Neptune Grey)",
-      "type": "exterior",
-      "approx_hex": null,
-      "approximate_color": true,
-      "origin": "LEGACY",
-      "verification_status": "UNVERIFIED",
-      "verification_note": "No color chart or variant-specific official source is archived.",
-      "legacy_reference_variants": [
-        "vf6_eco",
-        "vf6_plus"
-      ]
-    },
-    {
-      "color_id": "vf6_vinfast_blue",
-      "vehicle_id": "vf6",
-      "available_variants": [],
-      "display_name": "Xanh (VinFast Blue)",
-      "type": "exterior",
-      "approx_hex": null,
-      "approximate_color": true,
-      "origin": "LEGACY",
-      "verification_status": "UNVERIFIED",
-      "verification_note": "No color chart or variant-specific official source is archived.",
-      "legacy_reference_variants": [
-        "vf6_eco",
-        "vf6_plus"
-      ]
-    },
-    {
-      "color_id": "vf6_deep_ocean",
-      "vehicle_id": "vf6",
-      "available_variants": [],
-      "display_name": "Xanh Rêu (Deep Ocean)",
-      "type": "exterior",
-      "approx_hex": null,
-      "approximate_color": true,
-      "origin": "LEGACY",
-      "verification_status": "UNVERIFIED",
-      "verification_note": "No color chart or variant-specific official source is archived.",
-      "legacy_reference_variants": [
-        "vf6_eco",
-        "vf6_plus"
-      ]
-    },
-    {
-      "color_id": "vf6_interior_black",
-      "vehicle_id": "vf6",
-      "available_variants": [],
-      "display_name": "Đen (Granite Black)",
-      "type": "interior",
-      "approx_hex": null,
-      "approximate_color": true,
-      "origin": "LEGACY",
-      "verification_status": "UNVERIFIED",
-      "verification_note": "No color chart or variant-specific official source is archived.",
-      "legacy_reference_variants": [
-        "vf6_eco",
-        "vf6_plus"
-      ]
-    },
-    {
-      "color_id": "vf6_interior_brown",
-      "vehicle_id": "vf6",
-      "available_variants": [],
-      "display_name": "Nâu (Mocca Brown)",
-      "type": "interior",
-      "approx_hex": null,
-      "approximate_color": true,
-      "origin": "LEGACY",
-      "verification_status": "UNVERIFIED",
-      "verification_note": "No color chart or variant-specific official source is archived.",
-      "legacy_reference_variants": [
-        "vf6_eco",
-        "vf6_plus"
-      ]
-    },
-    {
       "color_id": "vf8an_infinity_blanc",
-      "vehicle_id": "vf8_all_new",
       "available_variants": [
         "vf8_all_new_base"
       ],
+      "vehicle_id": "vf8_all_new",
       "display_name": "Infinity Blanc",
       "type": "exterior",
       "approx_hex": null,
       "approximate_color": true,
       "origin": "CRAWLED_OFFICIAL",
-      "verification_status": "VERIFIED",
-      "source_id": "src_vf8_allnew_product_2026",
+      "source_id": "src_vf8_allnew_page_2026",
       "source_locator": {
-        "section": "Khi phong cách trở thành dấu ấn > màu ngoại thất"
-      }
-    },
-    {
-      "color_id": "vf8an_jet_black",
-      "vehicle_id": "vf8_all_new",
-      "available_variants": [
-        "vf8_all_new_base"
-      ],
-      "display_name": "Jet Black",
-      "type": "exterior",
-      "approx_hex": null,
-      "approximate_color": true,
-      "origin": "CRAWLED_OFFICIAL",
+        "capture": "raw/vinfast/vf8_all_new/official_product_page.html",
+        "desktop_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf8-all-new/hinh-anh-vinfast-vf-8-all-new-ngoai-that-mau-trang-desktop.webp",
+        "mobile_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf8-all-new/hinh-anh-vinfast-vf-8-all-new-ngoai-that-mau-trang-mobile.webp",
+        "swatch_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf8-all-new/hinh-anh-vinfast-vf-8-all-new-icon-dot-mau-trang.webp",
+        "alt": "VinFast VF 8 Thế hệ mới màu Infinity Blanc"
+      },
       "verification_status": "VERIFIED",
-      "source_id": "src_vf8_allnew_product_2026",
-      "source_locator": {
-        "section": "Khi phong cách trở thành dấu ấn > màu ngoại thất"
-      }
-    },
-    {
-      "color_id": "vf8an_solar_ruby",
-      "vehicle_id": "vf8_all_new",
-      "available_variants": [
-        "vf8_all_new_base"
-      ],
-      "display_name": "Solar Ruby",
-      "type": "exterior",
-      "approx_hex": null,
-      "approximate_color": true,
-      "origin": "CRAWLED_OFFICIAL",
-      "verification_status": "VERIFIED",
-      "source_id": "src_vf8_allnew_product_2026",
-      "source_locator": {
-        "section": "Khi phong cách trở thành dấu ấn > màu ngoại thất"
-      }
+      "hex": null,
+      "captured_at": "2026-10-01T06:00:38.029566+00:00"
     },
     {
       "color_id": "vf8an_starburst_blue",
-      "vehicle_id": "vf8_all_new",
       "available_variants": [
         "vf8_all_new_base"
       ],
+      "vehicle_id": "vf8_all_new",
       "display_name": "Starburst Blue",
       "type": "exterior",
       "approx_hex": null,
       "approximate_color": true,
       "origin": "CRAWLED_OFFICIAL",
-      "verification_status": "VERIFIED",
-      "source_id": "src_vf8_allnew_product_2026",
+      "source_id": "src_vf8_allnew_page_2026",
       "source_locator": {
-        "section": "Khi phong cách trở thành dấu ấn > màu ngoại thất"
-      }
+        "capture": "raw/vinfast/vf8_all_new/official_product_page.html",
+        "desktop_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf8-all-new/hinh-anh-vinfast-vf-8-all-new-ngoai-that-mau-xanh-duong-desktop.webp",
+        "mobile_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf8-all-new/hinh-anh-vinfast-vf-8-all-new-ngoai-that-mau-xanh-duong-mobile.webp",
+        "swatch_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf8-all-new/hinh-anh-vinfast-vf-8-all-new-icon-dot-mau-xanh-duong.webp",
+        "alt": "VinFast VF 8 Thế hệ mới màu Starburst Blue"
+      },
+      "verification_status": "VERIFIED",
+      "hex": null,
+      "captured_at": "2026-10-01T06:00:38.029566+00:00"
     },
     {
-      "color_id": "vf8an_interior_black",
+      "color_id": "vf8an_jet_black",
+      "available_variants": [
+        "vf8_all_new_base"
+      ],
       "vehicle_id": "vf8_all_new",
-      "available_variants": [],
-      "display_name": "Đen (Granite Black)",
-      "type": "interior",
+      "display_name": "Jet Black",
+      "type": "exterior",
       "approx_hex": null,
       "approximate_color": true,
-      "origin": "LEGACY",
-      "verification_status": "UNVERIFIED",
-      "verification_note": "No color chart or variant-specific official source is archived.",
-      "legacy_reference_variants": [
-        "vf8_all_new_base"
-      ]
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vf8_allnew_page_2026",
+      "source_locator": {
+        "capture": "raw/vinfast/vf8_all_new/official_product_page.html",
+        "desktop_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf8-all-new/hinh-anh-vinfast-vf-8-all-new-ngoai-that-mau-den-desktop.webp",
+        "mobile_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf8-all-new/hinh-anh-vinfast-vf-8-all-new-ngoai-that-mau-den-mobile.webp",
+        "swatch_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf8-all-new/hinh-anh-vinfast-vf-8-all-new-icon-dot-mau-den.webp",
+        "alt": "VinFast VF 8 Thế hệ mới màu Jet Black"
+      },
+      "verification_status": "VERIFIED",
+      "hex": null,
+      "captured_at": "2026-10-01T06:00:38.029566+00:00"
     },
     {
-      "color_id": "vf8an_interior_brown",
+      "color_id": "vf8an_solar_ruby",
+      "available_variants": [
+        "vf8_all_new_base"
+      ],
       "vehicle_id": "vf8_all_new",
-      "available_variants": [],
-      "display_name": "Nâu (Saddle Brown)",
-      "type": "interior",
+      "display_name": "Solar Ruby",
+      "type": "exterior",
       "approx_hex": null,
       "approximate_color": true,
-      "origin": "LEGACY",
-      "verification_status": "UNVERIFIED",
-      "verification_note": "No color chart or variant-specific official source is archived.",
-      "legacy_reference_variants": [
-        "vf8_all_new_base"
-      ]
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vf8_allnew_page_2026",
+      "source_locator": {
+        "capture": "raw/vinfast/vf8_all_new/official_product_page.html",
+        "desktop_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf8-all-new/hinh-anh-vinfast-vf-8-all-new-ngoai-that-mau-do-desktop.webp",
+        "mobile_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf8-all-new/hinh-anh-vinfast-vf-8-all-new-ngoai-that-mau-do-mobile.webp",
+        "swatch_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf8-all-new/hinh-anh-vinfast-vf-8-all-new-icon-dot-mau-do.webp",
+        "alt": "VinFast VF 8 Thế hệ mới màu Solar Ruby"
+      },
+      "verification_status": "VERIFIED",
+      "hex": null,
+      "captured_at": "2026-10-01T06:00:38.029566+00:00"
     },
     {
       "color_id": "vf8an_solar_ruby_black_roof",
@@ -222,11 +103,17 @@
       "approx_hex": null,
       "approximate_color": true,
       "origin": "CRAWLED_OFFICIAL",
-      "source_id": "src_vf8_allnew_product_2026",
+      "source_id": "src_vf8_allnew_page_2026",
       "source_locator": {
-        "section": "Khi phong cách trở thành dấu ấn > màu ngoại thất"
+        "capture": "raw/vinfast/vf8_all_new/official_product_page.html",
+        "desktop_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf8-all-new/hinh-anh-vinfast-vf-8-all-new-ngoai-that-mau-do-noc-den-desktop.webp",
+        "mobile_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf8-all-new/hinh-anh-vinfast-vf-8-all-new-ngoai-that-mau-do-noc-den-mobile.webp",
+        "swatch_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf8-all-new/hinh-anh-vinfast-vf-8-all-new-icon-dot-mau-do-noc-den.webp",
+        "alt": "VinFast VF 8 Thế hệ mới màu Solar Ruby Body - Jet Black Roof"
       },
-      "verification_status": "VERIFIED"
+      "verification_status": "VERIFIED",
+      "hex": null,
+      "captured_at": "2026-10-01T06:00:38.029566+00:00"
     },
     {
       "color_id": "vf8an_vitality_orange_black_roof",
@@ -239,11 +126,17 @@
       "approx_hex": null,
       "approximate_color": true,
       "origin": "CRAWLED_OFFICIAL",
-      "source_id": "src_vf8_allnew_product_2026",
+      "source_id": "src_vf8_allnew_page_2026",
       "source_locator": {
-        "section": "Khi phong cách trở thành dấu ấn > màu ngoại thất"
+        "capture": "raw/vinfast/vf8_all_new/official_product_page.html",
+        "desktop_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf8-all-new/hinh-anh-vinfast-vf-8-all-new-ngoai-that-mau-cam-noc-den-desktop.webp",
+        "mobile_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf8-all-new/hinh-anh-vinfast-vf-8-all-new-ngoai-that-mau-cam-noc-den-mobile.webp",
+        "swatch_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf8-all-new/hinh-anh-vinfast-vf-8-all-new-icon-dot-mau-cam-noc-den.webp",
+        "alt": "VinFast VF 8 Thế hệ mới màu Vitality Orange Body - Jet Black Roof"
       },
-      "verification_status": "VERIFIED"
+      "verification_status": "VERIFIED",
+      "hex": null,
+      "captured_at": "2026-10-01T06:00:38.029566+00:00"
     },
     {
       "color_id": "vf8an_starburst_blue_white_roof",
@@ -256,11 +149,17 @@
       "approx_hex": null,
       "approximate_color": true,
       "origin": "CRAWLED_OFFICIAL",
-      "source_id": "src_vf8_allnew_product_2026",
+      "source_id": "src_vf8_allnew_page_2026",
       "source_locator": {
-        "section": "Khi phong cách trở thành dấu ấn > màu ngoại thất"
+        "capture": "raw/vinfast/vf8_all_new/official_product_page.html",
+        "desktop_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf8-all-new/hinh-anh-vinfast-vf-8-all-new-ngoai-that-mau-xanh-duong-noc-trang-desktop.webp",
+        "mobile_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf8-all-new/hinh-anh-vinfast-vf-8-all-new-ngoai-that-mau-xanh-duong-noc-trang-mobile.webp",
+        "swatch_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf8-all-new/hinh-anh-vinfast-vf-8-all-new-icon-dot-mau-xanh-duong-noc-trang.webp",
+        "alt": "VinFast VF 8 Thế hệ mới màu Starburst Blue Body - Infinity Blanc Roof"
       },
-      "verification_status": "VERIFIED"
+      "verification_status": "VERIFIED",
+      "hex": null,
+      "captured_at": "2026-10-01T06:00:38.029566+00:00"
     },
     {
       "color_id": "vf8an_mysterioso_purple_gray_roof",
@@ -273,11 +172,17 @@
       "approx_hex": null,
       "approximate_color": true,
       "origin": "CRAWLED_OFFICIAL",
-      "source_id": "src_vf8_allnew_product_2026",
+      "source_id": "src_vf8_allnew_page_2026",
       "source_locator": {
-        "section": "Khi phong cách trở thành dấu ấn > màu ngoại thất"
+        "capture": "raw/vinfast/vf8_all_new/official_product_page.html",
+        "desktop_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf8-all-new/hinh-anh-vinfast-vf-8-all-new-ngoai-that-mau-tim-noc-trang-desktop.webp",
+        "mobile_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf8-all-new/hinh-anh-vinfast-vf-8-all-new-ngoai-that-mau-tim-noc-trang-mobile.webp",
+        "swatch_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf8-all-new/hinh-anh-vinfast-vf-8-all-new-icon-dot-mau-tim-noc-trang.webp",
+        "alt": "VinFast VF 8 Thế hệ mới màu Mysterioso Purple Body - Stealth Gray Roof"
       },
-      "verification_status": "VERIFIED"
+      "verification_status": "VERIFIED",
+      "hex": null,
+      "captured_at": "2026-10-01T06:00:38.029566+00:00"
     },
     {
       "color_id": "vf8an_jet_black_gray_roof",
@@ -290,11 +195,17 @@
       "approx_hex": null,
       "approximate_color": true,
       "origin": "CRAWLED_OFFICIAL",
-      "source_id": "src_vf8_allnew_product_2026",
+      "source_id": "src_vf8_allnew_page_2026",
       "source_locator": {
-        "section": "Khi phong cách trở thành dấu ấn > màu ngoại thất"
+        "capture": "raw/vinfast/vf8_all_new/official_product_page.html",
+        "desktop_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf8-all-new/hinh-anh-vinfast-vf-8-all-new-ngoai-that-mau-den-noc-trang-desktop.webp",
+        "mobile_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf8-all-new/hinh-anh-vinfast-vf-8-all-new-ngoai-that-mau-den-noc-trang-mobile.webp",
+        "swatch_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf8-all-new/hinh-anh-vinfast-vf-8-all-new-icon-dot-mau-den-noc-trang.webp",
+        "alt": "VinFast VF 8 Thế hệ mới màu Jet Black Body - Stealth Gray Roof"
       },
-      "verification_status": "VERIFIED"
+      "verification_status": "VERIFIED",
+      "hex": null,
+      "captured_at": "2026-10-01T06:00:38.029566+00:00"
     },
     {
       "color_id": "vf8an_vitality_orange_white_roof",
@@ -307,11 +218,17 @@
       "approx_hex": null,
       "approximate_color": true,
       "origin": "CRAWLED_OFFICIAL",
-      "source_id": "src_vf8_allnew_product_2026",
+      "source_id": "src_vf8_allnew_page_2026",
       "source_locator": {
-        "section": "Khi phong cách trở thành dấu ấn > màu ngoại thất"
+        "capture": "raw/vinfast/vf8_all_new/official_product_page.html",
+        "desktop_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf8-all-new/hinh-anh-vinfast-vf-8-all-new-ngoai-that-mau-cam-noc-trang-desktop.webp",
+        "mobile_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf8-all-new/hinh-anh-vinfast-vf-8-all-new-ngoai-that-mau-cam-noc-trang-mobile.webp",
+        "swatch_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf8-all-new/hinh-anh-vinfast-vf-8-all-new-icon-dot-mau-do-noc-trang.webp",
+        "alt": "VinFast VF 8 Thế hệ mới màu Vitality Orange Body - Infinity Blanc Roof"
       },
-      "verification_status": "VERIFIED"
+      "verification_status": "VERIFIED",
+      "hex": null,
+      "captured_at": "2026-10-01T06:00:38.029566+00:00"
     },
     {
       "color_id": "vf8an_vitality_orange",
@@ -324,11 +241,17 @@
       "approx_hex": null,
       "approximate_color": true,
       "origin": "CRAWLED_OFFICIAL",
-      "source_id": "src_vf8_allnew_product_2026",
+      "source_id": "src_vf8_allnew_page_2026",
       "source_locator": {
-        "section": "Khi phong cách trở thành dấu ấn > màu ngoại thất"
+        "capture": "raw/vinfast/vf8_all_new/official_product_page.html",
+        "desktop_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf8-all-new/hinh-anh-vinfast-vf-8-all-new-ngoai-that-mau-cam-desktop.webp",
+        "mobile_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf8-all-new/hinh-anh-vinfast-vf-8-all-new-ngoai-that-mau-cam-mobile.webp",
+        "swatch_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf8-all-new/hinh-anh-vinfast-vf-8-all-new-icon-dot-mau-cam.webp",
+        "alt": "VinFast VF 8 Thế hệ mới màu Vitality Orange"
       },
-      "verification_status": "VERIFIED"
+      "verification_status": "VERIFIED",
+      "hex": null,
+      "captured_at": "2026-10-01T06:00:38.029566+00:00"
     },
     {
       "color_id": "vf8an_mysterioso_purple",
@@ -341,11 +264,976 @@
       "approx_hex": null,
       "approximate_color": true,
       "origin": "CRAWLED_OFFICIAL",
-      "source_id": "src_vf8_allnew_product_2026",
+      "source_id": "src_vf8_allnew_page_2026",
       "source_locator": {
-        "section": "Khi phong cách trở thành dấu ấn > màu ngoại thất"
+        "capture": "raw/vinfast/vf8_all_new/official_product_page.html",
+        "desktop_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf8-all-new/hinh-anh-vinfast-vf-8-all-new-ngoai-that-mau-tim-desktop.webp",
+        "mobile_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf8-all-new/hinh-anh-vinfast-vf-8-all-new-ngoai-that-mau-tim-mobile.webp",
+        "swatch_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf8-all-new/hinh-anh-vinfast-vf-8-all-new-icon-dot-mau-tim.webp",
+        "alt": "VinFast VF 8 Thế hệ mới màu Mysterioso Purple"
       },
-      "verification_status": "VERIFIED"
+      "verification_status": "VERIFIED",
+      "hex": null,
+      "captured_at": "2026-10-01T06:00:38.029566+00:00"
+    },
+    {
+      "color_id": "vf3_infinity_blanc",
+      "vehicle_id": "vf3",
+      "display_name": "Infinity Blanc",
+      "type": "exterior",
+      "available_variants": [
+        "vf3_eco",
+        "vf3_plus",
+        "vf3_base"
+      ],
+      "hex": null,
+      "source_id": "src_vf3_product_page_2026",
+      "source_locator": {
+        "capture": "raw/vinfast/vf3/official_product_page.html",
+        "desktop_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf3/hinh-anh-vinfast-vf3-ngoai-that-mau-trang-desktop.webp",
+        "mobile_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf3/hinh-anh-vinfast-vf3-ngoai-that-mau-trang-mobile.webp",
+        "swatch_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf3/icon-chon-mau-vinfast-vf3-mau-trang.webp",
+        "alt": "VinFast VF 3 màu Infinity Blanc"
+      },
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "image_url": "/vehicles/crawl/vf3/vf3_mau_trang.webp",
+      "captured_at": "2026-10-01T06:00:38.020037+00:00"
+    },
+    {
+      "color_id": "vf3_zenith_grey",
+      "vehicle_id": "vf3",
+      "display_name": "Zenith Grey",
+      "type": "exterior",
+      "available_variants": [
+        "vf3_eco",
+        "vf3_plus",
+        "vf3_base"
+      ],
+      "hex": null,
+      "source_id": "src_vf3_product_page_2026",
+      "source_locator": {
+        "capture": "raw/vinfast/vf3/official_product_page.html",
+        "desktop_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf3/hinh-anh-vinfast-vf3-ngoai-that-mau-xam-desktop.webp",
+        "mobile_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf3/hinh-anh-vinfast-vf3-ngoai-that-mau-xam-mobile.webp",
+        "swatch_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf3/icon-chon-mau-vinfast-vf3-mau-xam.webp",
+        "alt": "VinFast VF 3 màu Zenith Grey"
+      },
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "image_url": "/vehicles/crawl/vf3/vf3_mau_xam.webp",
+      "captured_at": "2026-10-01T06:00:38.020037+00:00"
+    },
+    {
+      "color_id": "vf3_solar_ruby",
+      "vehicle_id": "vf3",
+      "display_name": "Solar Ruby",
+      "type": "exterior",
+      "available_variants": [
+        "vf3_eco",
+        "vf3_plus",
+        "vf3_base"
+      ],
+      "hex": null,
+      "source_id": "src_vf3_product_page_2026",
+      "source_locator": {
+        "capture": "raw/vinfast/vf3/official_product_page.html",
+        "desktop_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf3/hinh-anh-vinfast-vf3-ngoai-that-mau-do-desktop.webp",
+        "mobile_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf3/hinh-anh-vinfast-vf3-ngoai-that-mau-do-mobile.webp",
+        "swatch_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf3/icon-chon-mau-vinfast-vf3-mau-do.webp",
+        "alt": "VinFast VF 3 màu Solar Ruby"
+      },
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "image_url": "/vehicles/crawl/vf3/vf3_mau_do.webp",
+      "captured_at": "2026-10-01T06:00:38.020037+00:00"
+    },
+    {
+      "color_id": "vf3_summer_yellow",
+      "vehicle_id": "vf3",
+      "display_name": "Summer Yellow",
+      "type": "exterior",
+      "available_variants": [
+        "vf3_eco",
+        "vf3_plus",
+        "vf3_base"
+      ],
+      "hex": null,
+      "source_id": "src_vf3_product_page_2026",
+      "source_locator": {
+        "capture": "raw/vinfast/vf3/official_product_page.html",
+        "desktop_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf3/hinh-anh-vinfast-vf3-ngoai-that-mau-vang-desktop.webp",
+        "mobile_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf3/hinh-anh-vinfast-vf3-ngoai-that-mau-vang-mobile.webp",
+        "swatch_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf3/icon-chon-mau-vinfast-vf3-mau-vang.webp",
+        "alt": "VinFast VF 3 màu Summer Yellow"
+      },
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "image_url": "/vehicles/crawl/vf3/vf3_mau_vang.webp",
+      "captured_at": "2026-10-01T06:00:38.020037+00:00"
+    },
+    {
+      "color_id": "vf3_sky_blue",
+      "vehicle_id": "vf3",
+      "display_name": "Sky Blue",
+      "type": "exterior",
+      "available_variants": [
+        "vf3_eco",
+        "vf3_plus",
+        "vf3_base"
+      ],
+      "hex": null,
+      "source_id": "src_vf3_product_page_2026",
+      "source_locator": {
+        "capture": "raw/vinfast/vf3/official_product_page.html",
+        "desktop_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf3/hinh-anh-vinfast-vf3-ngoai-that-mau-xanh-duong-desktop.webp",
+        "mobile_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf3/hinh-anh-vinfast-vf3-ngoai-that-mau-xanh-duong-mobile.webp",
+        "swatch_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf3/icon-chon-mau-vinfast-vf3-mau-xanh-duong.webp",
+        "alt": "VinFast VF 3 màu Sky Blue"
+      },
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "image_url": "/vehicles/crawl/vf3/vf3_mau_xanh_duong.webp",
+      "captured_at": "2026-10-01T06:00:38.020037+00:00"
+    },
+    {
+      "color_id": "vf3_rose_pink",
+      "vehicle_id": "vf3",
+      "display_name": "Rose Pink",
+      "type": "exterior",
+      "available_variants": [
+        "vf3_eco",
+        "vf3_plus",
+        "vf3_base"
+      ],
+      "hex": null,
+      "source_id": "src_vf3_product_page_2026",
+      "source_locator": {
+        "capture": "raw/vinfast/vf3/official_product_page.html",
+        "desktop_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf3/hinh-anh-vinfast-vf3-ngoai-that-mau-hong-desktop.webp",
+        "mobile_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf3/hinh-anh-vinfast-vf3-ngoai-that-mau-hong-mobile.webp",
+        "swatch_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf3/icon-chon-mau-vinfast-vf3-mau-hong.webp",
+        "alt": "VinFast VF 3 màu Rose Pink"
+      },
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "image_url": "/vehicles/crawl/vf3/vf3_mau_hong.webp",
+      "captured_at": "2026-10-01T06:00:38.020037+00:00"
+    },
+    {
+      "color_id": "vf3_urban_mint",
+      "vehicle_id": "vf3",
+      "display_name": "Urban Mint",
+      "type": "exterior",
+      "available_variants": [
+        "vf3_eco",
+        "vf3_plus",
+        "vf3_base"
+      ],
+      "hex": null,
+      "source_id": "src_vf3_product_page_2026",
+      "source_locator": {
+        "capture": "raw/vinfast/vf3/official_product_page.html",
+        "desktop_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf3/hinh-anh-vinfast-vf3-ngoai-that-mau-xanh-urban-desktop.webp",
+        "mobile_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf3/hinh-anh-vinfast-vf3-ngoai-that-mau-xanh-urban-mobile.webp",
+        "swatch_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf3/icon-chon-mau-vinfast-vf3-mau-xanh-mint.webp",
+        "alt": "VinFast VF 3 màu Urban Mint"
+      },
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "image_url": "/vehicles/crawl/vf3/vf3_mau_xanh_mint.webp",
+      "captured_at": "2026-10-01T06:00:38.020037+00:00"
+    },
+    {
+      "color_id": "vf5_infinity_blanc",
+      "vehicle_id": "vf5",
+      "display_name": "Infinity Blanc",
+      "type": "exterior",
+      "available_variants": [
+        "vf5_plus"
+      ],
+      "hex": null,
+      "source_id": "src_vf5_product_page_2026",
+      "source_locator": {
+        "capture": "raw/vinfast/vf5/official_product_page.html",
+        "desktop_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf5/hinh-anh-vinfast-vf5-ngoai-that-mau-trang-desktop.webp",
+        "mobile_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf5/hinh-anh-vinfast-vf5-ngoai-that-mau-trang-mobile.webp",
+        "swatch_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf5/icon-chon-mau-trang-vinfast-vf5.webp",
+        "alt": "VinFast VF 5 màu Infinity Blanc"
+      },
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "image_url": "/vehicles/crawl/vf5/vf5_mau_trang.webp",
+      "captured_at": "2026-10-01T06:00:38.021554+00:00"
+    },
+    {
+      "color_id": "vf5_zenith_grey",
+      "vehicle_id": "vf5",
+      "display_name": "Zenith Grey",
+      "type": "exterior",
+      "available_variants": [
+        "vf5_plus"
+      ],
+      "hex": null,
+      "source_id": "src_vf5_product_page_2026",
+      "source_locator": {
+        "capture": "raw/vinfast/vf5/official_product_page.html",
+        "desktop_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf5/hinh-anh-vinfast-vf5-ngoai-that-mau-xam-desktop.webp",
+        "mobile_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf5/hinh-anh-vinfast-vf5-ngoai-that-mau-xam-mobile.webp",
+        "swatch_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf5/icon-chon-mau-xam-vinfast-vf5.webp",
+        "alt": "VinFast VF 5 màu Zenith Grey"
+      },
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "image_url": "/vehicles/crawl/vf5/vf5_mau_xam.webp",
+      "captured_at": "2026-10-01T06:00:38.021554+00:00"
+    },
+    {
+      "color_id": "vf5_solar_ruby",
+      "vehicle_id": "vf5",
+      "display_name": "Solar Ruby",
+      "type": "exterior",
+      "available_variants": [
+        "vf5_plus"
+      ],
+      "hex": null,
+      "source_id": "src_vf5_product_page_2026",
+      "source_locator": {
+        "capture": "raw/vinfast/vf5/official_product_page.html",
+        "desktop_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf5/hinh-anh-vinfast-vf5-ngoai-that-mau-do-desktop.webp",
+        "mobile_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf5/hinh-anh-vinfast-vf5-ngoai-that-mau-do-mobile.webp",
+        "swatch_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf5/icon-chon-mau-do-vinfast-vf5.webp",
+        "alt": "VinFast VF 5 màu Solar Ruby"
+      },
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "image_url": "/vehicles/crawl/vf5/vf5_mau_do.webp",
+      "captured_at": "2026-10-01T06:00:38.021554+00:00"
+    },
+    {
+      "color_id": "vf5_summer_yellow_body_jet_black_roof",
+      "vehicle_id": "vf5",
+      "display_name": "Summer Yellow Body - Jet Black Roof",
+      "type": "exterior",
+      "available_variants": [
+        "vf5_plus"
+      ],
+      "hex": null,
+      "source_id": "src_vf5_product_page_2026",
+      "source_locator": {
+        "capture": "raw/vinfast/vf5/official_product_page.html",
+        "desktop_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf5/hinh-anh-vinfast-vf5-ngoai-that-mau-vang-desktop.webp",
+        "mobile_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf5/hinh-anh-vinfast-vf5-ngoai-that-mau-vang-mobile.webp",
+        "swatch_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf5/icon-chon-mau-vang-vinfast-vf5.webp",
+        "alt": "VinFast VF 5 màu Summer Yellow Body - Jet Black Roof"
+      },
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "image_url": "/vehicles/crawl/vf5/vf5_mau_vang.webp",
+      "captured_at": "2026-10-01T06:00:38.021554+00:00"
+    },
+    {
+      "color_id": "vf5_sky_blue_infinity_blanc_roof",
+      "vehicle_id": "vf5",
+      "display_name": "Sky Blue - Infinity Blanc Roof",
+      "type": "exterior",
+      "available_variants": [
+        "vf5_plus"
+      ],
+      "hex": null,
+      "source_id": "src_vf5_product_page_2026",
+      "source_locator": {
+        "capture": "raw/vinfast/vf5/official_product_page.html",
+        "desktop_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf5/hinh-anh-vinfast-vf5-ngoai-that-mau-xanh-duong-desktop.webp",
+        "mobile_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf5/hinh-anh-vinfast-vf5-ngoai-that-mau-xanh-duong-mobile.webp",
+        "swatch_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf5/icon-chon-mau-xanh-duong-vinfast-vf5.webp",
+        "alt": "VinFast VF 5 màu Sky Blue - Infinity Blanc Roof"
+      },
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "image_url": "/vehicles/crawl/vf5/vf5_mau_xanh_duong.webp",
+      "captured_at": "2026-10-01T06:00:38.021554+00:00"
+    },
+    {
+      "color_id": "vf5_urban_mint",
+      "vehicle_id": "vf5",
+      "display_name": "Urban Mint",
+      "type": "exterior",
+      "available_variants": [
+        "vf5_plus"
+      ],
+      "hex": null,
+      "source_id": "src_vf5_product_page_2026",
+      "source_locator": {
+        "capture": "raw/vinfast/vf5/official_product_page.html",
+        "desktop_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf5/hinh-anh-vinfast-vf5-ngoai-that-mau-xanh-urban-desktop.webp",
+        "mobile_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf5/hinh-anh-vinfast-vf5-ngoai-that-mau-xanh-urban-mobile.webp",
+        "swatch_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf5/icon-chon-mau-xanh-mint-vinfast-vf5.webp",
+        "alt": "VinFast VF 5 màu Urban Mint"
+      },
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "image_url": "/vehicles/crawl/vf5/vf5_mau_xanh_mint.webp",
+      "captured_at": "2026-10-01T06:00:38.021554+00:00"
+    },
+    {
+      "color_id": "vf6_infinity_blanc",
+      "vehicle_id": "vf6",
+      "display_name": "Infinity Blanc",
+      "type": "exterior",
+      "available_variants": [
+        "vf6_eco",
+        "vf6_plus"
+      ],
+      "hex": null,
+      "source_id": "src_vf6_product_page_2026",
+      "source_locator": {
+        "capture": "raw/vinfast/vf6/official_product_page.html",
+        "desktop_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf6/hinh-anh-xe-vinfast-vf6-mau-trang-02-desktop.webp",
+        "mobile_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf6/hinh-anh-xe-vinfast-vf6-plus-mau-trang-mobile.webp",
+        "swatch_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf6/hinh-anh-xe-vinfast-vf6-plus-swatch-mau-trang-mobile.webp",
+        "alt": "VinFast VF 6 Plus màu Infinity Blanc"
+      },
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "image_url": "/vehicles/crawl/vf6/vf6_mau_trang.webp",
+      "captured_at": "2026-10-01T06:00:38.023566+00:00"
+    },
+    {
+      "color_id": "vf6_zenith_grey",
+      "vehicle_id": "vf6",
+      "display_name": "Zenith Grey",
+      "type": "exterior",
+      "available_variants": [
+        "vf6_eco",
+        "vf6_plus"
+      ],
+      "hex": null,
+      "source_id": "src_vf6_product_page_2026",
+      "source_locator": {
+        "capture": "raw/vinfast/vf6/official_product_page.html",
+        "desktop_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf6/hinh-anh-xe-vinfast-vf6-mau-bac-02-desktop.webp",
+        "mobile_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf6/hinh-anh-xe-vinfast-vf6-plus-mau-bac-mobile.webp",
+        "swatch_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf6/hinh-anh-xe-vinfast-vf6-plus-swatch-mau-bac-mobile.webp",
+        "alt": "VinFast VF 6 Plus màu Zenith Grey"
+      },
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "image_url": "/vehicles/crawl/vf6/vf6_mau_bac.webp",
+      "captured_at": "2026-10-01T06:00:38.023566+00:00"
+    },
+    {
+      "color_id": "vf6_jet_black",
+      "vehicle_id": "vf6",
+      "display_name": "Jet Black",
+      "type": "exterior",
+      "available_variants": [
+        "vf6_eco",
+        "vf6_plus"
+      ],
+      "hex": null,
+      "source_id": "src_vf6_product_page_2026",
+      "source_locator": {
+        "capture": "raw/vinfast/vf6/official_product_page.html",
+        "desktop_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf6/hinh-anh-xe-vinfast-vf6-mau-den-02-desktop.webp",
+        "mobile_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf6/hinh-anh-xe-vinfast-vf6-plus-mau-den-mobile.webp",
+        "swatch_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf6/hinh-anh-xe-vinfast-vf6-plus-swatch-mau-den-mobile.webp",
+        "alt": "VinFast VF 6 Plus màu Jet Black"
+      },
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "image_url": "/vehicles/crawl/vf6/vf6_mau_den.webp",
+      "captured_at": "2026-10-01T06:00:38.023566+00:00"
+    },
+    {
+      "color_id": "vf6_urban_mint",
+      "vehicle_id": "vf6",
+      "display_name": "Urban Mint",
+      "type": "exterior",
+      "available_variants": [
+        "vf6_eco",
+        "vf6_plus"
+      ],
+      "hex": null,
+      "source_id": "src_vf6_product_page_2026",
+      "source_locator": {
+        "capture": "raw/vinfast/vf6/official_product_page.html",
+        "desktop_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf6/hinh-anh-vinfast-vf6-mau-xanh-mint-desktop.webp",
+        "mobile_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf6/hinh-anh-xe-vinfast-vf6-plus-mau-xanh-reu-mobile.webp",
+        "swatch_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf6/hinh-anh-xe-vinfast-vf6-plus-swatch-mau-xanh-reu-mobile.webp",
+        "alt": "VinFast VF 6 Plus màu Urban Mint"
+      },
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "image_url": "/vehicles/crawl/vf6/vf6_mau_xanh_reu.webp",
+      "captured_at": "2026-10-01T06:00:38.023566+00:00"
+    },
+    {
+      "color_id": "vf6_solar_ruby",
+      "vehicle_id": "vf6",
+      "display_name": "Solar Ruby",
+      "type": "exterior",
+      "available_variants": [
+        "vf6_eco",
+        "vf6_plus"
+      ],
+      "hex": null,
+      "source_id": "src_vf6_product_page_2026",
+      "source_locator": {
+        "capture": "raw/vinfast/vf6/official_product_page.html",
+        "desktop_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf6/hinh-anh-vinfast-vf6-mau-do-desktop.webp",
+        "mobile_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf6/hinh-anh-xe-vinfast-vf6-plus-mau-do-mobile.webp",
+        "swatch_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf6/hinh-anh-xe-vinfast-vf6-plus-swatch-mau-do-mobile.webp",
+        "alt": "VinFast VF 6 Plus màu Solar Ruby"
+      },
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "image_url": "/vehicles/crawl/vf6/vf6_mau_do.webp",
+      "captured_at": "2026-10-01T06:00:38.023566+00:00"
+    },
+    {
+      "color_id": "vf7_infinity_blanc",
+      "vehicle_id": "vf7",
+      "display_name": "Infinity Blanc",
+      "type": "exterior",
+      "available_variants": [
+        "vf7_eco",
+        "vf7_plus",
+        "vf7_plus_awd"
+      ],
+      "hex": null,
+      "source_id": "src_vf7_product_page_2026",
+      "source_locator": {
+        "capture": "raw/vinfast/vf7/official_product_page.html",
+        "desktop_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf7/hinh-anh-vinfast-vf7-mau-trang-desktop.webp",
+        "mobile_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf7/hinh-anh-vinfast-vf7-mau-trang-mobile.webp",
+        "swatch_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf7/hinh-anh-vinfast-vf7-icon-dot-mau-trang.webp",
+        "alt": "VinFast VF 7 màu Infinity Blanc"
+      },
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "image_url": "/vehicles/crawl/vf7/vf7_mau_trang.webp",
+      "captured_at": "2026-10-01T06:00:38.025565+00:00"
+    },
+    {
+      "color_id": "vf7_zenith_grey",
+      "vehicle_id": "vf7",
+      "display_name": "Zenith Grey",
+      "type": "exterior",
+      "available_variants": [
+        "vf7_eco",
+        "vf7_plus",
+        "vf7_plus_awd"
+      ],
+      "hex": null,
+      "source_id": "src_vf7_product_page_2026",
+      "source_locator": {
+        "capture": "raw/vinfast/vf7/official_product_page.html",
+        "desktop_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf7/hinh-anh-vinfast-vf7-mau-xam-desktop.webp",
+        "mobile_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf7/hinh-anh-vinfast-vf7-mau-xam-mobile.webp",
+        "swatch_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf7/hinh-anh-vinfast-vf7-icon-dot-mau-xam.webp",
+        "alt": "VinFast VF 7 màu Zenith Grey"
+      },
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "image_url": "/vehicles/crawl/vf7/vf7_mau_xam.webp",
+      "captured_at": "2026-10-01T06:00:38.025565+00:00"
+    },
+    {
+      "color_id": "vf7_jet_black",
+      "vehicle_id": "vf7",
+      "display_name": "Jet Black",
+      "type": "exterior",
+      "available_variants": [
+        "vf7_eco",
+        "vf7_plus",
+        "vf7_plus_awd"
+      ],
+      "hex": null,
+      "source_id": "src_vf7_product_page_2026",
+      "source_locator": {
+        "capture": "raw/vinfast/vf7/official_product_page.html",
+        "desktop_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf7/hinh-anh-vinfast-vf7-mau-den-desktop.webp",
+        "mobile_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf7/hinh-anh-vinfast-vf7-mau-den-mobile.webp",
+        "swatch_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf7/hinh-anh-vinfast-vf7-icon-dot-mau-den.webp",
+        "alt": "VinFast VF 7 màu Jet Black"
+      },
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "image_url": "/vehicles/crawl/vf7/vf7_mau_den.webp",
+      "captured_at": "2026-10-01T06:00:38.025565+00:00"
+    },
+    {
+      "color_id": "vf7_solar_ruby",
+      "vehicle_id": "vf7",
+      "display_name": "Solar Ruby",
+      "type": "exterior",
+      "available_variants": [
+        "vf7_eco",
+        "vf7_plus",
+        "vf7_plus_awd"
+      ],
+      "hex": null,
+      "source_id": "src_vf7_product_page_2026",
+      "source_locator": {
+        "capture": "raw/vinfast/vf7/official_product_page.html",
+        "desktop_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf7/hinh-anh-vinfast-vf7-mau-do-desktop.webp",
+        "mobile_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf7/hinh-anh-vinfast-vf7-mau-do-mobile.webp",
+        "swatch_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf7/hinh-anh-vinfast-vf7-icon-dot-mau-do.webp",
+        "alt": "VinFast VF 7 màu Solar Ruby"
+      },
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "image_url": "/vehicles/crawl/vf7/vf7_mau_do.webp",
+      "captured_at": "2026-10-01T06:00:38.025565+00:00"
+    },
+    {
+      "color_id": "vf7_urban_mint",
+      "vehicle_id": "vf7",
+      "display_name": "Urban Mint",
+      "type": "exterior",
+      "available_variants": [
+        "vf7_eco",
+        "vf7_plus",
+        "vf7_plus_awd"
+      ],
+      "hex": null,
+      "source_id": "src_vf7_product_page_2026",
+      "source_locator": {
+        "capture": "raw/vinfast/vf7/official_product_page.html",
+        "desktop_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf7/hinh-anh-vinfast-vf7-mau-xanh-mint-desktop.webp",
+        "mobile_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf7/hinh-anh-vinfast-vf7-mau-xanh-mint-mobile.webp",
+        "swatch_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf7/hinh-anh-vinfast-vf7-icon-dot-mau-xanh-mint.webp",
+        "alt": "VinFast VF 7 màu Urban Mint"
+      },
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "image_url": "/vehicles/crawl/vf7/vf7_mau_xanh_mint.webp",
+      "captured_at": "2026-10-01T06:00:38.025565+00:00"
+    },
+    {
+      "color_id": "vf8_infinity_blanc",
+      "vehicle_id": "vf8",
+      "display_name": "Infinity Blanc",
+      "type": "exterior",
+      "available_variants": [
+        "vf8_eco",
+        "vf8_plus"
+      ],
+      "hex": null,
+      "source_id": "src_vf8_product_page_2026",
+      "source_locator": {
+        "capture": "raw/vinfast/vf8/official_product_page.html",
+        "desktop_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/VF-8/hinh-anh-xe-VinFast-vf8-ngoai-that-mau-trang-01.webp",
+        "mobile_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/VF-8/hinh-anh-xe-VinFast-vf8-ngoai-that-mau-trang-mobile-01.webp",
+        "swatch_url": "https://static-cms-prod.vinfastauto.com/statics/car/VF-8/hinh-anh-xe-VinFast-vf8-mau-sac-trang-01.webp",
+        "alt": "VinFast VF 8 màu Infinity Blanc"
+      },
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "captured_at": "2026-10-01T06:00:38.027567+00:00"
+    },
+    {
+      "color_id": "vf8_jet_black",
+      "vehicle_id": "vf8",
+      "display_name": "Jet Black",
+      "type": "exterior",
+      "available_variants": [
+        "vf8_eco",
+        "vf8_plus"
+      ],
+      "hex": null,
+      "source_id": "src_vf8_product_page_2026",
+      "source_locator": {
+        "capture": "raw/vinfast/vf8/official_product_page.html",
+        "desktop_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/VF-8/hinh-anh-xe-VinFast-vf8-ngoai-that-mau-den-01.webp",
+        "mobile_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/VF-8/hinh-anh-xe-VinFast-vf8-ngoai-that-mau-den-mobile-01.webp",
+        "swatch_url": "https://static-cms-prod.vinfastauto.com/statics/car/VF-8/hinh-anh-xe-VinFast-vf8-mau-sac-den-01.webp",
+        "alt": "VinFast VF 8 màu Jet Black"
+      },
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "captured_at": "2026-10-01T06:00:38.027567+00:00"
+    },
+    {
+      "color_id": "vf8_crimson_red",
+      "vehicle_id": "vf8",
+      "display_name": "Crimson Red",
+      "type": "exterior",
+      "available_variants": [
+        "vf8_eco",
+        "vf8_plus"
+      ],
+      "hex": null,
+      "source_id": "src_vf8_product_page_2026",
+      "source_locator": {
+        "capture": "raw/vinfast/vf8/official_product_page.html",
+        "desktop_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/VF-8/hinh-anh-xe-VinFast-vf8-ngoai-that-mau-do-01.webp",
+        "mobile_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/VF-8/hinh-anh-xe-VinFast-vf8-ngoai-that-mau-do-mobile-01.webp",
+        "swatch_url": "https://static-cms-prod.vinfastauto.com/statics/car/VF-8/hinh-anh-xe-VinFast-vf8-mau-sac-do-01.webp",
+        "alt": "VinFast VF 8 màu Crimson Red"
+      },
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "captured_at": "2026-10-01T06:00:38.027567+00:00"
+    },
+    {
+      "color_id": "vf8_ivy_green",
+      "vehicle_id": "vf8",
+      "display_name": "Ivy Green",
+      "type": "exterior",
+      "available_variants": [
+        "vf8_eco",
+        "vf8_plus"
+      ],
+      "hex": null,
+      "source_id": "src_vf8_product_page_2026",
+      "source_locator": {
+        "capture": "raw/vinfast/vf8/official_product_page.html",
+        "desktop_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/VF-8/hinh-anh-xe-VinFast-vf8-ngoai-that-mau-xanh-reu-01.webp",
+        "mobile_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/VF-8/hinh-anh-xe-VinFast-vf8-ngoai-that-mau-xanh-reu-mobile-01.webp",
+        "swatch_url": "https://static-cms-prod.vinfastauto.com/statics/car/VF-8/hinh-anh-xe-VinFast-vf8-mau-sac-xanh-reu-01.webp",
+        "alt": "VinFast VF 8 màu Ivy Green"
+      },
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "captured_at": "2026-10-01T06:00:38.027567+00:00"
+    },
+    {
+      "color_id": "vf9_infinity_blanc",
+      "vehicle_id": "vf9",
+      "display_name": "Infinity Blanc",
+      "type": "exterior",
+      "available_variants": [
+        "vf9_eco",
+        "vf9_plus_7",
+        "vf9_plus_6"
+      ],
+      "hex": null,
+      "source_id": "src_vf9_product_page_2026",
+      "source_locator": {
+        "capture": "raw/vinfast/vf9/official_product_page.html",
+        "desktop_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf9/hinh-anh-vinfast-vf9-infinity-blanc-desktop-20260915.webp",
+        "mobile_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf9/hinh-anh-vinfast-vf9-infinity-blanc-mobile-20260915.webp",
+        "swatch_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf9/hinh-anh-vinfast-vf9-infinity-blanc-dot-20260915.webp",
+        "alt": "VinFast VF 9 màu Infinity Blanc"
+      },
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "image_url": "/vehicles/crawl/vf9/vf9_infinity_blanc.webp",
+      "captured_at": "2026-10-01T06:00:38.031565+00:00"
+    },
+    {
+      "color_id": "vf9_zenith_grey",
+      "vehicle_id": "vf9",
+      "display_name": "Zenith Grey",
+      "type": "exterior",
+      "available_variants": [
+        "vf9_eco",
+        "vf9_plus_7",
+        "vf9_plus_6"
+      ],
+      "hex": null,
+      "source_id": "src_vf9_product_page_2026",
+      "source_locator": {
+        "capture": "raw/vinfast/vf9/official_product_page.html",
+        "desktop_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf9/hinh-anh-vinfast-vf9-zenith-grey-desktop.webp",
+        "mobile_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf9/hinh-anh-vinfast-vf9-zenith-grey-mobile.webp",
+        "swatch_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf9/hinh-anh-vinfast-vf9-zenith-grey-dot.webp",
+        "alt": "VinFast VF 9 màu Zenith Grey"
+      },
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "image_url": "/vehicles/crawl/vf9/vf9_zenith_grey.webp",
+      "captured_at": "2026-10-01T06:00:38.031565+00:00"
+    },
+    {
+      "color_id": "vf9_jet_black",
+      "vehicle_id": "vf9",
+      "display_name": "Jet Black",
+      "type": "exterior",
+      "available_variants": [
+        "vf9_eco",
+        "vf9_plus_7",
+        "vf9_plus_6"
+      ],
+      "hex": null,
+      "source_id": "src_vf9_product_page_2026",
+      "source_locator": {
+        "capture": "raw/vinfast/vf9/official_product_page.html",
+        "desktop_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf9/hinh-anh-vinfast-vf9-jet-black-desktop.webp",
+        "mobile_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf9/hinh-anh-vinfast-vf9-jet-black-mobile.webp",
+        "swatch_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf9/hinh-anh-vinfast-vf9-jet-black-dot.webp",
+        "alt": "VinFast VF 9 màu Jet Black"
+      },
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "image_url": "/vehicles/crawl/vf9/vf9_jet_black.webp",
+      "captured_at": "2026-10-01T06:00:38.031565+00:00"
+    },
+    {
+      "color_id": "vf9_urban_mint",
+      "vehicle_id": "vf9",
+      "display_name": "Urban Mint",
+      "type": "exterior",
+      "available_variants": [
+        "vf9_eco",
+        "vf9_plus_7",
+        "vf9_plus_6"
+      ],
+      "hex": null,
+      "source_id": "src_vf9_product_page_2026",
+      "source_locator": {
+        "capture": "raw/vinfast/vf9/official_product_page.html",
+        "desktop_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf9/hinh-anh-vinfast-vf9-urban-mint-desktop.webp",
+        "mobile_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf9/hinh-anh-vinfast-vf9-urban-mint-mobile.webp",
+        "swatch_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf9/hinh-anh-vinfast-vf9-urban-mint-dot.webp",
+        "alt": "VinFast VF 9 màu Urban Mint"
+      },
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "image_url": "/vehicles/crawl/vf9/vf9_urban_mint.webp",
+      "captured_at": "2026-10-01T06:00:38.031565+00:00"
+    },
+    {
+      "color_id": "vf9_solar_ruby",
+      "vehicle_id": "vf9",
+      "display_name": "Solar Ruby",
+      "type": "exterior",
+      "available_variants": [
+        "vf9_eco",
+        "vf9_plus_7",
+        "vf9_plus_6"
+      ],
+      "hex": null,
+      "source_id": "src_vf9_product_page_2026",
+      "source_locator": {
+        "capture": "raw/vinfast/vf9/official_product_page.html",
+        "desktop_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf9/hinh-anh-vinfast-vf9-solar-ruby-desktop.webp",
+        "mobile_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf9/hinh-anh-vinfast-vf9-solar-ruby-mobile.webp",
+        "swatch_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf9/hinh-anh-vinfast-vf9-solar-ruby-dot.webp",
+        "alt": "VinFast VF 9 màu Solar Ruby"
+      },
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "image_url": "/vehicles/crawl/vf9/vf9_solar_ruby.webp",
+      "captured_at": "2026-10-01T06:00:38.031565+00:00"
+    },
+    {
+      "color_id": "vf9_ivy_green",
+      "vehicle_id": "vf9",
+      "display_name": "Ivy Green",
+      "type": "exterior",
+      "available_variants": [
+        "vf9_eco",
+        "vf9_plus_7",
+        "vf9_plus_6"
+      ],
+      "hex": null,
+      "source_id": "src_vf9_product_page_2026",
+      "source_locator": {
+        "capture": "raw/vinfast/vf9/official_product_page.html",
+        "desktop_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf9/hinh-anh-vinfast-vf9-ivy-green-desktop.webp",
+        "mobile_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf9/hinh-anh-vinfast-vf9-ivy-green-mobile.webp",
+        "swatch_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf9/hinh-anh-vinfast-vf9-ivy-green-dot.webp",
+        "alt": "VinFast VF 9 màu Ivy Green"
+      },
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "image_url": "/vehicles/crawl/vf9/vf9_ivy_green.webp",
+      "captured_at": "2026-10-01T06:00:38.031565+00:00"
+    },
+    {
+      "color_id": "vf9_desat_silver",
+      "vehicle_id": "vf9",
+      "display_name": "Desat Silver",
+      "type": "exterior",
+      "available_variants": [
+        "vf9_eco",
+        "vf9_plus_7",
+        "vf9_plus_6"
+      ],
+      "hex": null,
+      "source_id": "src_vf9_product_page_2026",
+      "source_locator": {
+        "capture": "raw/vinfast/vf9/official_product_page.html",
+        "desktop_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf9/hinh-anh-vinfast-vf9-desat-silver-desktop-20260915.webp",
+        "mobile_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf9/hinh-anh-vinfast-vf9-desat-silver-mobile-20260915.webp",
+        "swatch_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf9/hinh-anh-vinfast-vf9-desat-silver-dot-20260915.webp",
+        "alt": "VinFast VF 9 màu Desat Silver"
+      },
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "image_url": "/vehicles/crawl/vf9/vf9_desat_silver.webp",
+      "captured_at": "2026-10-01T06:00:38.031565+00:00"
+    },
+    {
+      "color_id": "vfe34_vinfast_blue",
+      "vehicle_id": "vfe34",
+      "display_name": "VinFast Blue",
+      "type": "exterior",
+      "color_type": "exterior",
+      "hex": null,
+      "unit": null,
+      "image_url": "https://static-cms-prod.vinfastauto.com/mau-xe-vinfast-VF-e34-VinFast-Blue_1653033090.JPG",
+      "available_variants": [
+        "vfe34_base"
+      ],
+      "source_id": "src_completion_vfe34_colors",
+      "source_locator": {
+        "capture": "raw/vinfast/completion/reviewed_enrichment.json",
+        "section": "VinFast Blue"
+      },
+      "verification_status": "VERIFIED",
+      "captured_at": "2026-10-02T03:10:44+00:00",
+      "source_context": "Historical VF e34 launch palette; current production applicability is not claimed"
+    },
+    {
+      "color_id": "vfe34_deep_ocean",
+      "vehicle_id": "vfe34",
+      "display_name": "Deep Ocean",
+      "type": "exterior",
+      "color_type": "exterior",
+      "hex": null,
+      "unit": null,
+      "image_url": "https://static-cms-prod.vinfastauto.com/vinfast-vf-e34-mau-xanh-deep-ocean_1646300015.png",
+      "available_variants": [
+        "vfe34_base"
+      ],
+      "source_id": "src_completion_vfe34_colors",
+      "source_locator": {
+        "capture": "raw/vinfast/completion/reviewed_enrichment.json",
+        "section": "Deep Ocean"
+      },
+      "verification_status": "VERIFIED",
+      "captured_at": "2026-10-02T03:10:44+00:00",
+      "source_context": "Historical VF e34 launch palette; current production applicability is not claimed"
+    },
+    {
+      "color_id": "vfe34_brahminy_white",
+      "vehicle_id": "vfe34",
+      "display_name": "Brahminy White",
+      "type": "exterior",
+      "color_type": "exterior",
+      "hex": null,
+      "unit": null,
+      "image_url": "https://static-cms-prod.vinfastauto.com/vinfast-vf-e34-mau-trang_1646300036.png",
+      "available_variants": [
+        "vfe34_base"
+      ],
+      "source_id": "src_completion_vfe34_colors",
+      "source_locator": {
+        "capture": "raw/vinfast/completion/reviewed_enrichment.json",
+        "section": "Brahminy White"
+      },
+      "verification_status": "VERIFIED",
+      "captured_at": "2026-10-02T03:10:44+00:00",
+      "source_context": "Historical VF e34 launch palette; current production applicability is not claimed"
+    },
+    {
+      "color_id": "vfe34_desat_silver",
+      "vehicle_id": "vfe34",
+      "display_name": "Desat Silver",
+      "type": "exterior",
+      "color_type": "exterior",
+      "hex": null,
+      "unit": null,
+      "image_url": "https://static-cms-prod.vinfastauto.com/vinfast-vf-e34-mau-bac-desat_1646300051.png",
+      "available_variants": [
+        "vfe34_base"
+      ],
+      "source_id": "src_completion_vfe34_colors",
+      "source_locator": {
+        "capture": "raw/vinfast/completion/reviewed_enrichment.json",
+        "section": "Desat Silver"
+      },
+      "verification_status": "VERIFIED",
+      "captured_at": "2026-10-02T03:10:44+00:00",
+      "source_context": "Historical VF e34 launch palette; current production applicability is not claimed"
+    },
+    {
+      "color_id": "vfe34_neptune_grey",
+      "vehicle_id": "vfe34",
+      "display_name": "Neptune Grey",
+      "type": "exterior",
+      "color_type": "exterior",
+      "hex": null,
+      "unit": null,
+      "image_url": null,
+      "available_variants": [
+        "vfe34_base"
+      ],
+      "source_id": "src_completion_vfe34_colors",
+      "source_locator": {
+        "capture": "raw/vinfast/completion/reviewed_enrichment.json",
+        "section": "Neptune Grey"
+      },
+      "verification_status": "VERIFIED",
+      "captured_at": "2026-10-02T03:10:44+00:00",
+      "source_context": "Historical VF e34 launch palette; current production applicability is not claimed"
+    },
+    {
+      "color_id": "vfe34_crimson_red",
+      "vehicle_id": "vfe34",
+      "display_name": "Crimson Red",
+      "type": "exterior",
+      "color_type": "exterior",
+      "hex": null,
+      "unit": null,
+      "image_url": null,
+      "available_variants": [
+        "vfe34_base"
+      ],
+      "source_id": "src_completion_vfe34_colors",
+      "source_locator": {
+        "capture": "raw/vinfast/completion/reviewed_enrichment.json",
+        "section": "Crimson Red"
+      },
+      "verification_status": "VERIFIED",
+      "captured_at": "2026-10-02T03:10:44+00:00",
+      "source_context": "Historical VF e34 launch palette; current production applicability is not claimed"
+    },
+    {
+      "color_id": "vfe34_sunset_orange",
+      "vehicle_id": "vfe34",
+      "display_name": "Sunset Orange",
+      "type": "exterior",
+      "color_type": "exterior",
+      "hex": null,
+      "unit": null,
+      "image_url": null,
+      "available_variants": [
+        "vfe34_base"
+      ],
+      "source_id": "src_completion_vfe34_colors",
+      "source_locator": {
+        "capture": "raw/vinfast/completion/reviewed_enrichment.json",
+        "section": "Sunset Orange"
+      },
+      "verification_status": "VERIFIED",
+      "captured_at": "2026-10-02T03:10:44+00:00",
+      "source_context": "Historical VF e34 launch palette; current production applicability is not claimed"
+    },
+    {
+      "color_id": "vfe34_jet_black",
+      "vehicle_id": "vfe34",
+      "display_name": "Jet Black",
+      "type": "exterior",
+      "color_type": "exterior",
+      "hex": null,
+      "unit": null,
+      "image_url": null,
+      "available_variants": [
+        "vfe34_base"
+      ],
+      "source_id": "src_completion_vfe34_colors",
+      "source_locator": {
+        "capture": "raw/vinfast/completion/reviewed_enrichment.json",
+        "section": "Jet Black"
+      },
+      "verification_status": "VERIFIED",
+      "captured_at": "2026-10-02T03:10:44+00:00",
+      "source_context": "Historical VF e34 launch palette; current production applicability is not claimed"
     }
   ]
 }

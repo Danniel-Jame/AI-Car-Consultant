@@ -27,11 +27,18 @@
       },
       "usage_type": "personal",
       "source_id": "src_vinfast_warranty",
-      "source_locator": [
-        "Thời hạn bảo hành Ô tô > xe sử dụng tiêu chuẩn",
-        "Phụ tùng xe mới bảo hành giới hạn > Pin cao áp"
-      ],
-      "verification_status": "VERIFIED"
+      "source_locator": {
+        "capture": "raw/vinfast/general/warranty.json",
+        "sections": [
+          "Thời hạn bảo hành Ô tô > xe sử dụng tiêu chuẩn",
+          "Phụ tùng xe mới bảo hành giới hạn > Pin cao áp"
+        ]
+      },
+      "verification_status": "VERIFIED",
+      "captured_at": "2026-09-26",
+      "effective_from": null,
+      "variant_applicability": [],
+      "source_context": "Policy captured on None; not universal historical terms"
     },
     {
       "vehicle_ids": [
@@ -48,11 +55,18 @@
       },
       "usage_type": "personal",
       "source_id": "src_vinfast_warranty",
-      "source_locator": [
-        "Thời hạn bảo hành Ô tô > xe sử dụng tiêu chuẩn",
-        "Phụ tùng xe mới bảo hành giới hạn > Pin cao áp"
-      ],
-      "verification_status": "VERIFIED"
+      "source_locator": {
+        "capture": "raw/vinfast/general/warranty.json",
+        "sections": [
+          "Thời hạn bảo hành Ô tô > xe sử dụng tiêu chuẩn",
+          "Phụ tùng xe mới bảo hành giới hạn > Pin cao áp"
+        ]
+      },
+      "verification_status": "VERIFIED",
+      "captured_at": "2026-09-26",
+      "effective_from": null,
+      "variant_applicability": [],
+      "source_context": "Policy captured on None; not universal historical terms"
     }
   ],
   "charging_policy": {
@@ -70,15 +84,17 @@
     "free_charging_deadline": "2029-02-10",
     "network": "V-Green",
     "source_id": "src_vinfast_charging_20260919",
-    "source_locator": [
-      "Nội dung chính sách > 1. Đối tượng áp dụng > Các dòng xe khác",
-      "Nội dung chính sách > 1. Đối tượng áp dụng > xe biển vàng"
-    ],
+    "source_locator": {
+      "capture": "raw/vinfast/general/charging_policy.json",
+      "sections": [
+        "Nội dung chính sách > 1. Đối tượng áp dụng > Các dòng xe khác",
+        "Nội dung chính sách > 1. Đối tượng áp dụng > xe biển vàng"
+      ]
+    },
     "yellow_plate_restrictions_apply": true,
     "verification_status": "VERIFIED"
   },
   "registration_incentive": {
-    "source_id": "src_vinfast_charging",
     "verification_status": "MISSING",
     "verification_note": "No archived registration-policy source in data/raw."
   }

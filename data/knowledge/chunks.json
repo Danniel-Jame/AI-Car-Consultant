@@ -1,25 +1,43 @@
 {
-  "schema_version": "1.0",
+  "schema_version": "1.1",
   "chunks": [
     {
       "chunk_id": "warranty-standard-car-2026-09-26",
       "document_id": "vinfast-warranty-car-2026-09-26",
       "topic": "warranty",
       "section": "Thời hạn bảo hành Ô tô > xe sử dụng tiêu chuẩn",
-      "vehicle_ids": ["vf3", "vf5", "vf6", "vf7", "vf8", "vf8_all_new", "vf9"],
+      "vehicle_ids": [
+        "vf3",
+        "vf5",
+        "vf6",
+        "vf7",
+        "vf8",
+        "vf8_all_new",
+        "vf9"
+      ],
       "content": "Xe dùng tiêu chuẩn: VF 8 và VF 9 có thời hạn bảo hành 10 năm hoặc 200.000 km; VF 3, VF 5, VF 6, VF 7 và VF 8 The All New có thời hạn 7 năm hoặc 160.000 km. Áp dụng mốc đến trước.",
       "source_id": "src_vinfast_warranty",
-      "source_url": "https://vinfastauto.com/vn_vi/chinh-sach-bao-hanh-oto"
+      "source_url": "https://vinfastauto.com/vn_vi/chinh-sach-bao-hanh-oto",
+      "status": "SUPERSEDED"
     },
     {
       "chunk_id": "warranty-standard-battery-2026-09-26",
       "document_id": "vinfast-warranty-car-2026-09-26",
       "topic": "warranty_battery",
       "section": "Phụ tùng xe mới bảo hành giới hạn > Pin cao áp",
-      "vehicle_ids": ["vf3", "vf5", "vf6", "vf7", "vf8", "vf8_all_new", "vf9"],
+      "vehicle_ids": [
+        "vf3",
+        "vf5",
+        "vf6",
+        "vf7",
+        "vf8",
+        "vf8_all_new",
+        "vf9"
+      ],
       "content": "Pin cao áp mua theo xe mới, sử dụng tiêu chuẩn: VF 8 và VF 9 được bảo hành 10 năm hoặc 200.000 km; VF 3, VF 5, VF 6, VF 7 và VF 8 The All New được bảo hành 8 năm hoặc 160.000 km. Áp dụng mốc đến trước.",
       "source_id": "src_vinfast_warranty",
-      "source_url": "https://vinfastauto.com/vn_vi/chinh-sach-bao-hanh-oto"
+      "source_url": "https://vinfastauto.com/vn_vi/chinh-sach-bao-hanh-oto",
+      "status": "SUPERSEDED"
     }
   ]
 }

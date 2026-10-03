@@ -1,0 +1,3014 @@
+{
+  "generated_at": "2026-10-02T07:39:54.770141+00:00",
+  "stale_reference_count": 3388,
+  "removed_fact_count": 429,
+  "missing_source_facts": [
+    {
+      "variant_id": "herio_green_ga1qv",
+      "vehicle_id": "herio_green",
+      "field": "drivetrain",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vinfast_compare_20261002"
+    },
+    {
+      "variant_id": "herio_green_ga1qv",
+      "vehicle_id": "herio_green",
+      "field": "curb_weight_kg",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vinfast_compare_20261002"
+    },
+    {
+      "variant_id": "herio_green_ga1qv",
+      "vehicle_id": "herio_green",
+      "field": "payload_kg",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vinfast_compare_20261002"
+    },
+    {
+      "variant_id": "herio_green_ga1xv",
+      "vehicle_id": "herio_green",
+      "field": "drivetrain",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vinfast_compare_20261002"
+    },
+    {
+      "variant_id": "herio_green_ga1xv",
+      "vehicle_id": "herio_green",
+      "field": "curb_weight_kg",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vinfast_compare_20261002"
+    },
+    {
+      "variant_id": "herio_green_ga1xv",
+      "vehicle_id": "herio_green",
+      "field": "payload_kg",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vinfast_compare_20261002"
+    },
+    {
+      "variant_id": "limo_green_sl1vv",
+      "vehicle_id": "limo_green",
+      "field": "drivetrain",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vinfast_compare_20261002"
+    },
+    {
+      "variant_id": "limo_green_sl1vv",
+      "vehicle_id": "limo_green",
+      "field": "curb_weight_kg",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vinfast_compare_20261002"
+    },
+    {
+      "variant_id": "limo_green_sl1vv",
+      "vehicle_id": "limo_green",
+      "field": "payload_kg",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vinfast_compare_20261002"
+    },
+    {
+      "variant_id": "minio_green_th12v",
+      "vehicle_id": "minio_green",
+      "field": "ground_clearance_mm",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vinfast_compare_20261002"
+    },
+    {
+      "variant_id": "minio_green_th12v",
+      "vehicle_id": "minio_green",
+      "field": "drivetrain",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vinfast_compare_20261002"
+    },
+    {
+      "variant_id": "minio_green_th12v",
+      "vehicle_id": "minio_green",
+      "field": "curb_weight_kg",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vinfast_compare_20261002"
+    },
+    {
+      "variant_id": "minio_green_th12v",
+      "vehicle_id": "minio_green",
+      "field": "payload_kg",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vinfast_compare_20261002"
+    },
+    {
+      "variant_id": "nerio_green_gk1dv",
+      "vehicle_id": "nerio_green",
+      "field": "payload_kg",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vinfast_compare_20261002"
+    },
+    {
+      "variant_id": "vf3_base",
+      "vehicle_id": "vf3",
+      "field": "drivetrain",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vinfast_compare_20261002"
+    },
+    {
+      "variant_id": "vf3_base",
+      "vehicle_id": "vf3",
+      "field": "curb_weight_kg",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vinfast_compare_20261002"
+    },
+    {
+      "variant_id": "vf3_base",
+      "vehicle_id": "vf3",
+      "field": "payload_kg",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vinfast_compare_20261002"
+    },
+    {
+      "variant_id": "vf3_eco",
+      "vehicle_id": "vf3",
+      "field": "drivetrain",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vinfast_compare_20261002"
+    },
+    {
+      "variant_id": "vf3_eco",
+      "vehicle_id": "vf3",
+      "field": "curb_weight_kg",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vinfast_compare_20261002"
+    },
+    {
+      "variant_id": "vf3_eco",
+      "vehicle_id": "vf3",
+      "field": "payload_kg",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vinfast_compare_20261002"
+    },
+    {
+      "variant_id": "vf3_plus",
+      "vehicle_id": "vf3",
+      "field": "drivetrain",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vinfast_compare_20261002"
+    },
+    {
+      "variant_id": "vf3_plus",
+      "vehicle_id": "vf3",
+      "field": "curb_weight_kg",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vinfast_compare_20261002"
+    },
+    {
+      "variant_id": "vf3_plus",
+      "vehicle_id": "vf3",
+      "field": "payload_kg",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vinfast_compare_20261002"
+    },
+    {
+      "variant_id": "vf5_plus",
+      "vehicle_id": "vf5",
+      "field": "drivetrain",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vinfast_compare_20261002"
+    },
+    {
+      "variant_id": "vf5_plus",
+      "vehicle_id": "vf5",
+      "field": "curb_weight_kg",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vinfast_compare_20261002"
+    },
+    {
+      "variant_id": "vf5_plus",
+      "vehicle_id": "vf5",
+      "field": "payload_kg",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vinfast_compare_20261002"
+    },
+    {
+      "variant_id": "vf6_eco",
+      "vehicle_id": "vf6",
+      "field": "drivetrain",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vinfast_compare_20261002"
+    },
+    {
+      "variant_id": "vf6_eco",
+      "vehicle_id": "vf6",
+      "field": "curb_weight_kg",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vinfast_compare_20261002"
+    },
+    {
+      "variant_id": "vf6_eco",
+      "vehicle_id": "vf6",
+      "field": "payload_kg",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vinfast_compare_20261002"
+    },
+    {
+      "variant_id": "vf6_plus",
+      "vehicle_id": "vf6",
+      "field": "drivetrain",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vinfast_compare_20261002"
+    },
+    {
+      "variant_id": "vf6_plus",
+      "vehicle_id": "vf6",
+      "field": "curb_weight_kg",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vinfast_compare_20261002"
+    },
+    {
+      "variant_id": "vf6_plus",
+      "vehicle_id": "vf6",
+      "field": "payload_kg",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vinfast_compare_20261002"
+    },
+    {
+      "variant_id": "vf7_eco",
+      "vehicle_id": "vf7",
+      "field": "drivetrain",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vinfast_compare_20261002"
+    },
+    {
+      "variant_id": "vf7_eco",
+      "vehicle_id": "vf7",
+      "field": "curb_weight_kg",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vinfast_compare_20261002"
+    },
+    {
+      "variant_id": "vf7_eco",
+      "vehicle_id": "vf7",
+      "field": "payload_kg",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vinfast_compare_20261002"
+    },
+    {
+      "variant_id": "vf7_plus",
+      "vehicle_id": "vf7",
+      "field": "drivetrain",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vinfast_compare_20261002"
+    },
+    {
+      "variant_id": "vf7_plus",
+      "vehicle_id": "vf7",
+      "field": "curb_weight_kg",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vinfast_compare_20261002"
+    },
+    {
+      "variant_id": "vf7_plus",
+      "vehicle_id": "vf7",
+      "field": "payload_kg",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vinfast_compare_20261002"
+    },
+    {
+      "variant_id": "vf8_eco",
+      "vehicle_id": "vf8",
+      "field": "drivetrain",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vinfast_compare_20261002"
+    },
+    {
+      "variant_id": "vf8_eco",
+      "vehicle_id": "vf8",
+      "field": "fast_charge_10_70_min",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vinfast_compare_20261002"
+    },
+    {
+      "variant_id": "vf8_eco",
+      "vehicle_id": "vf8",
+      "field": "curb_weight_kg",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vinfast_compare_20261002"
+    },
+    {
+      "variant_id": "vf8_eco",
+      "vehicle_id": "vf8",
+      "field": "payload_kg",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vinfast_compare_20261002"
+    },
+    {
+      "variant_id": "vf8_plus",
+      "vehicle_id": "vf8",
+      "field": "drivetrain",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vinfast_compare_20261002"
+    },
+    {
+      "variant_id": "vf8_plus",
+      "vehicle_id": "vf8",
+      "field": "fast_charge_10_70_min",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vinfast_compare_20261002"
+    },
+    {
+      "variant_id": "vf8_plus",
+      "vehicle_id": "vf8",
+      "field": "curb_weight_kg",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vinfast_compare_20261002"
+    },
+    {
+      "variant_id": "vf8_plus",
+      "vehicle_id": "vf8",
+      "field": "payload_kg",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vinfast_compare_20261002"
+    },
+    {
+      "variant_id": "vf9_eco",
+      "vehicle_id": "vf9",
+      "field": "powertrain.maxDCCharging",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vinfast_compare_20261002"
+    },
+    {
+      "variant_id": "vf9_eco",
+      "vehicle_id": "vf9",
+      "field": "drivetrain",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vinfast_compare_20261002"
+    },
+    {
+      "variant_id": "vf9_eco",
+      "vehicle_id": "vf9",
+      "field": "payload_kg",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vinfast_compare_20261002"
+    },
+    {
+      "variant_id": "vf9_plus_7",
+      "vehicle_id": "vf9",
+      "field": "powertrain.maxDCCharging",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vinfast_compare_20261002"
+    },
+    {
+      "variant_id": "vf9_plus_7",
+      "vehicle_id": "vf9",
+      "field": "drivetrain",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vinfast_compare_20261002"
+    },
+    {
+      "variant_id": "vf9_plus_7",
+      "vehicle_id": "vf9",
+      "field": "curb_weight_kg",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vinfast_compare_20261002"
+    },
+    {
+      "variant_id": "vf9_plus_7",
+      "vehicle_id": "vf9",
+      "field": "payload_kg",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vinfast_compare_20261002"
+    },
+    {
+      "variant_id": "vf9_plus_6",
+      "vehicle_id": "vf9",
+      "field": "powertrain.maxDCCharging",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vinfast_compare_20261002"
+    },
+    {
+      "variant_id": "vf9_plus_6",
+      "vehicle_id": "vf9",
+      "field": "drivetrain",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vinfast_compare_20261002"
+    },
+    {
+      "variant_id": "vf9_plus_6",
+      "vehicle_id": "vf9",
+      "field": "curb_weight_kg",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vinfast_compare_20261002"
+    },
+    {
+      "variant_id": "vf9_plus_6",
+      "vehicle_id": "vf9",
+      "field": "payload_kg",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vinfast_compare_20261002"
+    },
+    {
+      "variant_id": "herio_green_ga1qv",
+      "vehicle_id": "herio_green",
+      "field": "battery_usable_kwh",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_herio_green_20261002"
+    },
+    {
+      "variant_id": "herio_green_ga1qv",
+      "vehicle_id": "herio_green",
+      "field": "fast_charge_10_70_min",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_herio_green_20261002"
+    },
+    {
+      "variant_id": "herio_green_ga1xv",
+      "vehicle_id": "herio_green",
+      "field": "battery_usable_kwh",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_herio_green_20261002"
+    },
+    {
+      "variant_id": "herio_green_ga1xv",
+      "vehicle_id": "herio_green",
+      "field": "fast_charge_10_70_min",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_herio_green_20261002"
+    },
+    {
+      "variant_id": "herio_green_ga1qv",
+      "vehicle_id": "herio_green",
+      "field": "airbag_count",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_herio_green_20261002"
+    },
+    {
+      "variant_id": "herio_green_ga1xv",
+      "vehicle_id": "herio_green",
+      "field": "airbag_count",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_herio_green_20261002"
+    },
+    {
+      "variant_id": "limo_green_sl1vv",
+      "vehicle_id": "limo_green",
+      "field": "battery_usable_kwh",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_limo_green_20261002"
+    },
+    {
+      "variant_id": "limo_green_sl1vv",
+      "vehicle_id": "limo_green",
+      "field": "airbag_count",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_limo_green_20261002"
+    },
+    {
+      "variant_id": "minio_green_th12v",
+      "vehicle_id": "minio_green",
+      "field": "height_mm",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_minio_green_20261002"
+    },
+    {
+      "variant_id": "minio_green_th12v",
+      "vehicle_id": "minio_green",
+      "field": "battery_usable_kwh",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_minio_green_20261002"
+    },
+    {
+      "variant_id": "minio_green_th12v",
+      "vehicle_id": "minio_green",
+      "field": "fast_charge_10_70_min",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_minio_green_20261002"
+    },
+    {
+      "variant_id": "minio_green_th12v",
+      "vehicle_id": "minio_green",
+      "field": "airbag_count",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_minio_green_20261002"
+    },
+    {
+      "variant_id": "vf3_eco",
+      "vehicle_id": "vf3",
+      "field": "battery_usable_kwh",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vf3_20261002"
+    },
+    {
+      "variant_id": "vf3_plus",
+      "vehicle_id": "vf3",
+      "field": "battery_usable_kwh",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vf3_20261002"
+    },
+    {
+      "variant_id": "vf3_base",
+      "vehicle_id": "vf3",
+      "field": "battery_usable_kwh",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vf3_20261002"
+    },
+    {
+      "variant_id": "vf3_base",
+      "vehicle_id": "vf3",
+      "field": "fast_charge_10_70_min",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vf3_20261002"
+    },
+    {
+      "variant_id": "vf3_eco",
+      "vehicle_id": "vf3",
+      "field": "airbag_count",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vf3_20261002"
+    },
+    {
+      "variant_id": "vf3_plus",
+      "vehicle_id": "vf3",
+      "field": "airbag_count",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vf3_20261002"
+    },
+    {
+      "variant_id": "vf3_base",
+      "vehicle_id": "vf3",
+      "field": "airbag_count",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vf3_20261002"
+    },
+    {
+      "variant_id": "vf5_plus",
+      "vehicle_id": "vf5",
+      "field": "battery_usable_kwh",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vf5_20261002"
+    },
+    {
+      "variant_id": "vf5_plus",
+      "vehicle_id": "vf5",
+      "field": "airbag_count",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vf5_20261002"
+    },
+    {
+      "variant_id": "vf6_eco",
+      "vehicle_id": "vf6",
+      "field": "battery_usable_kwh",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vf6_20261002"
+    },
+    {
+      "variant_id": "vf6_plus",
+      "vehicle_id": "vf6",
+      "field": "battery_usable_kwh",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vf6_20261002"
+    },
+    {
+      "variant_id": "vf6_eco",
+      "vehicle_id": "vf6",
+      "field": "airbag_count",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vf6_20261002"
+    },
+    {
+      "variant_id": "vf6_plus",
+      "vehicle_id": "vf6",
+      "field": "airbag_count",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vf6_20261002"
+    },
+    {
+      "variant_id": "vf7_eco",
+      "vehicle_id": "vf7",
+      "field": "battery_usable_kwh",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vf7_20261002"
+    },
+    {
+      "variant_id": "vf7_plus",
+      "vehicle_id": "vf7",
+      "field": "battery_usable_kwh",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vf7_20261002"
+    },
+    {
+      "variant_id": "vf7_eco",
+      "vehicle_id": "vf7",
+      "field": "airbag_count",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vf7_20261002"
+    },
+    {
+      "variant_id": "vf7_plus",
+      "vehicle_id": "vf7",
+      "field": "airbag_count",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vf7_20261002"
+    },
+    {
+      "variant_id": "vf8_eco",
+      "vehicle_id": "vf8",
+      "field": "battery_usable_kwh",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vf8_20261002"
+    },
+    {
+      "variant_id": "vf8_plus",
+      "vehicle_id": "vf8",
+      "field": "battery_usable_kwh",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vf8_20261002"
+    },
+    {
+      "variant_id": "vf8_eco",
+      "vehicle_id": "vf8",
+      "field": "airbag_count",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vf8_20261002"
+    },
+    {
+      "variant_id": "vf8_plus",
+      "vehicle_id": "vf8",
+      "field": "airbag_count",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vf8_20261002"
+    },
+    {
+      "variant_id": "vf9_plus",
+      "vehicle_id": "vf9",
+      "field": "seat_count",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vf9_20261002"
+    },
+    {
+      "variant_id": "vf9_eco",
+      "vehicle_id": "vf9",
+      "field": "battery_usable_kwh",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vf9_20261002"
+    },
+    {
+      "variant_id": "vf9_plus_7",
+      "vehicle_id": "vf9",
+      "field": "battery_usable_kwh",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vf9_20261002"
+    },
+    {
+      "variant_id": "vf9_plus_6",
+      "vehicle_id": "vf9",
+      "field": "battery_usable_kwh",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vf9_20261002"
+    },
+    {
+      "variant_id": "vf9_eco",
+      "vehicle_id": "vf9",
+      "field": "airbag_count",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vf9_20261002"
+    },
+    {
+      "variant_id": "vf9_plus_7",
+      "vehicle_id": "vf9",
+      "field": "airbag_count",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vf9_20261002"
+    },
+    {
+      "variant_id": "vf9_plus_6",
+      "vehicle_id": "vf9",
+      "field": "airbag_count",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vf9_20261002"
+    },
+    {
+      "variant_id": "vf8_all_new_base",
+      "vehicle_id": "vf8_all_new",
+      "field": "seat_count",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vf8_all_new_20261002"
+    },
+    {
+      "variant_id": "vf8_all_new_base",
+      "vehicle_id": "vf8_all_new",
+      "field": "battery_usable_kwh",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vf8_all_new_20261002"
+    },
+    {
+      "variant_id": "vf8_all_new_base",
+      "vehicle_id": "vf8_all_new",
+      "field": "airbag_count",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vf8_all_new_20261002"
+    },
+    {
+      "variant_id": "vf2_base",
+      "vehicle_id": "vf2",
+      "field": "curb_weight_kg",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_4d5ae447b7d3"
+    },
+    {
+      "variant_id": "vf2_base",
+      "vehicle_id": "vf2",
+      "field": "payload_kg",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_4d5ae447b7d3"
+    },
+    {
+      "variant_id": "vf2_base",
+      "vehicle_id": "vf2",
+      "field": "cargo_capacity_l",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_4d5ae447b7d3"
+    },
+    {
+      "variant_id": "vf2_base",
+      "vehicle_id": "vf2",
+      "field": "seat_count",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_4d5ae447b7d3"
+    },
+    {
+      "variant_id": "vf2_base",
+      "vehicle_id": "vf2",
+      "field": "top_speed_kmh",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_4d5ae447b7d3"
+    },
+    {
+      "variant_id": "vf2_base",
+      "vehicle_id": "vf2",
+      "field": "ac_max_kw",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_4d5ae447b7d3"
+    },
+    {
+      "variant_id": "vf2_base",
+      "vehicle_id": "vf2",
+      "field": "dc_max_kw",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_4d5ae447b7d3"
+    },
+    {
+      "variant_id": "vf2_base",
+      "vehicle_id": "vf2",
+      "field": "front_suspension",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_4d5ae447b7d3"
+    },
+    {
+      "variant_id": "vf2_base",
+      "vehicle_id": "vf2",
+      "field": "rear_suspension",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_4d5ae447b7d3"
+    },
+    {
+      "variant_id": "vf2_base",
+      "vehicle_id": "vf2",
+      "field": "front_brake",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_4d5ae447b7d3"
+    },
+    {
+      "variant_id": "vf2_base",
+      "vehicle_id": "vf2",
+      "field": "rear_brake",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_4d5ae447b7d3"
+    },
+    {
+      "variant_id": "vf2_base",
+      "vehicle_id": "vf2",
+      "field": "wheel_diameter_inches",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_4d5ae447b7d3"
+    },
+    {
+      "variant_id": "vf2_base",
+      "vehicle_id": "vf2",
+      "field": "headlights",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_4d5ae447b7d3"
+    },
+    {
+      "variant_id": "vf2_base",
+      "vehicle_id": "vf2",
+      "field": "seat_material",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_4d5ae447b7d3"
+    },
+    {
+      "variant_id": "vf2_base",
+      "vehicle_id": "vf2",
+      "field": "driver_seat_adjustment",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_4d5ae447b7d3"
+    },
+    {
+      "variant_id": "vf2_base",
+      "vehicle_id": "vf2",
+      "field": "air_conditioner",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_4d5ae447b7d3"
+    },
+    {
+      "variant_id": "vf2_base",
+      "vehicle_id": "vf2",
+      "field": "infotainment_screen_inches",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_4d5ae447b7d3"
+    },
+    {
+      "variant_id": "vf2_base",
+      "vehicle_id": "vf2",
+      "field": "audio_speakers",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_4d5ae447b7d3"
+    },
+    {
+      "variant_id": "vf2_base",
+      "vehicle_id": "vf2",
+      "field": "voice_assistant",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_4d5ae447b7d3"
+    },
+    {
+      "variant_id": "vf2_base",
+      "vehicle_id": "vf2",
+      "field": "side_door_count",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_4d5ae447b7d3"
+    },
+    {
+      "variant_id": "vf2_base",
+      "vehicle_id": "vf2",
+      "field": "airbag_count",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_4d5ae447b7d3"
+    },
+    {
+      "variant_id": "vf2_base",
+      "vehicle_id": "vf2",
+      "field": "safety.abs",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_4d5ae447b7d3"
+    },
+    {
+      "variant_id": "vf2_base",
+      "vehicle_id": "vf2",
+      "field": "safety.ebd",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_4d5ae447b7d3"
+    },
+    {
+      "variant_id": "vf2_base",
+      "vehicle_id": "vf2",
+      "field": "safety.tcs",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_4d5ae447b7d3"
+    },
+    {
+      "variant_id": "vf2_base",
+      "vehicle_id": "vf2",
+      "field": "safety.isofix",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_4d5ae447b7d3"
+    },
+    {
+      "variant_id": "vf2_base",
+      "vehicle_id": "vf2",
+      "field": "safety.reverseCamera",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_4d5ae447b7d3"
+    },
+    {
+      "variant_id": "vf2_base",
+      "vehicle_id": "vf2",
+      "field": "safety.rearParkingSensor",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_4d5ae447b7d3"
+    },
+    {
+      "variant_id": "vf2_base",
+      "vehicle_id": "vf2",
+      "field": "adas.cruiseControl",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_4d5ae447b7d3"
+    },
+    {
+      "variant_id": "vf2_base",
+      "vehicle_id": "vf2",
+      "field": "adas.blindSpotWarning",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_4d5ae447b7d3"
+    },
+    {
+      "variant_id": "vf2_base",
+      "vehicle_id": "vf2",
+      "field": "adas.rearCrossTrafficWarning",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_4d5ae447b7d3"
+    },
+    {
+      "variant_id": "vf2_base",
+      "vehicle_id": "vf2",
+      "field": "adas.recognizingSignals",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_4d5ae447b7d3"
+    },
+    {
+      "variant_id": "vf2_base",
+      "vehicle_id": "vf2",
+      "field": "adas.lane_departure_warning",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_4d5ae447b7d3"
+    },
+    {
+      "variant_id": "vf2_base",
+      "vehicle_id": "vf2",
+      "field": "safety.ba",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_4d5ae447b7d3"
+    },
+    {
+      "variant_id": "vf2_base",
+      "vehicle_id": "vf2",
+      "field": "safety.esc",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_4d5ae447b7d3"
+    },
+    {
+      "variant_id": "vf_mpv7_base",
+      "vehicle_id": "vf_mpv7",
+      "field": "cargo_capacity_l",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_0d09ef6bded4"
+    },
+    {
+      "variant_id": "vf_mpv7_base",
+      "vehicle_id": "vf_mpv7",
+      "field": "seat_count",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_0d09ef6bded4"
+    },
+    {
+      "variant_id": "vf_mpv7_base",
+      "vehicle_id": "vf_mpv7",
+      "field": "top_speed_kmh",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_0d09ef6bded4"
+    },
+    {
+      "variant_id": "vf_mpv7_base",
+      "vehicle_id": "vf_mpv7",
+      "field": "battery_usable_kwh",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_0d09ef6bded4"
+    },
+    {
+      "variant_id": "vf_mpv7_base",
+      "vehicle_id": "vf_mpv7",
+      "field": "front_suspension",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_0d09ef6bded4"
+    },
+    {
+      "variant_id": "vf_mpv7_base",
+      "vehicle_id": "vf_mpv7",
+      "field": "rear_suspension",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_0d09ef6bded4"
+    },
+    {
+      "variant_id": "vf_mpv7_base",
+      "vehicle_id": "vf_mpv7",
+      "field": "front_brake",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_0d09ef6bded4"
+    },
+    {
+      "variant_id": "vf_mpv7_base",
+      "vehicle_id": "vf_mpv7",
+      "field": "rear_brake",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_0d09ef6bded4"
+    },
+    {
+      "variant_id": "vf_mpv7_base",
+      "vehicle_id": "vf_mpv7",
+      "field": "wheel_diameter_inches",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_0d09ef6bded4"
+    },
+    {
+      "variant_id": "vf_mpv7_base",
+      "vehicle_id": "vf_mpv7",
+      "field": "tire_dimensions",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_0d09ef6bded4"
+    },
+    {
+      "variant_id": "vf_mpv7_base",
+      "vehicle_id": "vf_mpv7",
+      "field": "headlights",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_0d09ef6bded4"
+    },
+    {
+      "variant_id": "vf_mpv7_base",
+      "vehicle_id": "vf_mpv7",
+      "field": "seat_material",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_0d09ef6bded4"
+    },
+    {
+      "variant_id": "vf_mpv7_base",
+      "vehicle_id": "vf_mpv7",
+      "field": "driver_seat_adjustment",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_0d09ef6bded4"
+    },
+    {
+      "variant_id": "vf_mpv7_base",
+      "vehicle_id": "vf_mpv7",
+      "field": "passenger_seat_adjustment",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_0d09ef6bded4"
+    },
+    {
+      "variant_id": "vf_mpv7_base",
+      "vehicle_id": "vf_mpv7",
+      "field": "air_conditioner",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_0d09ef6bded4"
+    },
+    {
+      "variant_id": "vf_mpv7_base",
+      "vehicle_id": "vf_mpv7",
+      "field": "infotainment_screen_inches",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_0d09ef6bded4"
+    },
+    {
+      "variant_id": "vf_mpv7_base",
+      "vehicle_id": "vf_mpv7",
+      "field": "audio_speakers",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_0d09ef6bded4"
+    },
+    {
+      "variant_id": "vf_mpv7_base",
+      "vehicle_id": "vf_mpv7",
+      "field": "voice_assistant",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_0d09ef6bded4"
+    },
+    {
+      "variant_id": "vf_mpv7_base",
+      "vehicle_id": "vf_mpv7",
+      "field": "safety.abs",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_0d09ef6bded4"
+    },
+    {
+      "variant_id": "vf_mpv7_base",
+      "vehicle_id": "vf_mpv7",
+      "field": "safety.ebd",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_0d09ef6bded4"
+    },
+    {
+      "variant_id": "vf_mpv7_base",
+      "vehicle_id": "vf_mpv7",
+      "field": "safety.ba",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_0d09ef6bded4"
+    },
+    {
+      "variant_id": "vf_mpv7_base",
+      "vehicle_id": "vf_mpv7",
+      "field": "safety.esc",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_0d09ef6bded4"
+    },
+    {
+      "variant_id": "vf_mpv7_base",
+      "vehicle_id": "vf_mpv7",
+      "field": "safety.tcs",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_0d09ef6bded4"
+    },
+    {
+      "variant_id": "vf_mpv7_base",
+      "vehicle_id": "vf_mpv7",
+      "field": "safety.isofix",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_0d09ef6bded4"
+    },
+    {
+      "variant_id": "vf_mpv7_base",
+      "vehicle_id": "vf_mpv7",
+      "field": "safety.reverseCamera",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_0d09ef6bded4"
+    },
+    {
+      "variant_id": "vf_mpv7_base",
+      "vehicle_id": "vf_mpv7",
+      "field": "safety.rearParkingSensor",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_0d09ef6bded4"
+    },
+    {
+      "variant_id": "vf_mpv7_base",
+      "vehicle_id": "vf_mpv7",
+      "field": "adas.cruiseControl",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_0d09ef6bded4"
+    },
+    {
+      "variant_id": "vf_mpv7_base",
+      "vehicle_id": "vf_mpv7",
+      "field": "adas.blindSpotWarning",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_0d09ef6bded4"
+    },
+    {
+      "variant_id": "vf_mpv7_base",
+      "vehicle_id": "vf_mpv7",
+      "field": "adas.rearCrossTrafficWarning",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_0d09ef6bded4"
+    },
+    {
+      "variant_id": "vf_mpv7_base",
+      "vehicle_id": "vf_mpv7",
+      "field": "adas.recognizingSignals",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_0d09ef6bded4"
+    },
+    {
+      "variant_id": "vf_mpv7_base",
+      "vehicle_id": "vf_mpv7",
+      "field": "adas.lane_departure_warning",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_0d09ef6bded4"
+    },
+    {
+      "variant_id": "ecvan_base",
+      "vehicle_id": "ecvan",
+      "field": "curb_weight_kg",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_dfff0e555c1f"
+    },
+    {
+      "variant_id": "ecvan_base",
+      "vehicle_id": "ecvan",
+      "field": "payload_kg",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_dfff0e555c1f"
+    },
+    {
+      "variant_id": "ecvan_base",
+      "vehicle_id": "ecvan",
+      "field": "cargo_capacity_l",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_dfff0e555c1f"
+    },
+    {
+      "variant_id": "ecvan_base",
+      "vehicle_id": "ecvan",
+      "field": "top_speed_kmh",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_dfff0e555c1f"
+    },
+    {
+      "variant_id": "ecvan_base",
+      "vehicle_id": "ecvan",
+      "field": "battery_usable_kwh",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_dfff0e555c1f"
+    },
+    {
+      "variant_id": "ecvan_base",
+      "vehicle_id": "ecvan",
+      "field": "ac_max_kw",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_dfff0e555c1f"
+    },
+    {
+      "variant_id": "ecvan_base",
+      "vehicle_id": "ecvan",
+      "field": "fast_charge_10_70_min",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_dfff0e555c1f"
+    },
+    {
+      "variant_id": "ecvan_base",
+      "vehicle_id": "ecvan",
+      "field": "drivetrain",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_dfff0e555c1f"
+    },
+    {
+      "variant_id": "ecvan_base",
+      "vehicle_id": "ecvan",
+      "field": "front_suspension",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_dfff0e555c1f"
+    },
+    {
+      "variant_id": "ecvan_base",
+      "vehicle_id": "ecvan",
+      "field": "rear_suspension",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_dfff0e555c1f"
+    },
+    {
+      "variant_id": "ecvan_base",
+      "vehicle_id": "ecvan",
+      "field": "front_brake",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_dfff0e555c1f"
+    },
+    {
+      "variant_id": "ecvan_base",
+      "vehicle_id": "ecvan",
+      "field": "rear_brake",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_dfff0e555c1f"
+    },
+    {
+      "variant_id": "ecvan_base",
+      "vehicle_id": "ecvan",
+      "field": "wheel_diameter_inches",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_dfff0e555c1f"
+    },
+    {
+      "variant_id": "ecvan_base",
+      "vehicle_id": "ecvan",
+      "field": "tire_dimensions",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_dfff0e555c1f"
+    },
+    {
+      "variant_id": "ecvan_base",
+      "vehicle_id": "ecvan",
+      "field": "headlights",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_dfff0e555c1f"
+    },
+    {
+      "variant_id": "ecvan_base",
+      "vehicle_id": "ecvan",
+      "field": "seat_material",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_dfff0e555c1f"
+    },
+    {
+      "variant_id": "ecvan_base",
+      "vehicle_id": "ecvan",
+      "field": "driver_seat_adjustment",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_dfff0e555c1f"
+    },
+    {
+      "variant_id": "ecvan_base",
+      "vehicle_id": "ecvan",
+      "field": "air_conditioner",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_dfff0e555c1f"
+    },
+    {
+      "variant_id": "ecvan_base",
+      "vehicle_id": "ecvan",
+      "field": "infotainment",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_dfff0e555c1f"
+    },
+    {
+      "variant_id": "ecvan_base",
+      "vehicle_id": "ecvan",
+      "field": "airbag_count",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_dfff0e555c1f"
+    },
+    {
+      "variant_id": "ecvan_base",
+      "vehicle_id": "ecvan",
+      "field": "safety.isofix",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_dfff0e555c1f"
+    },
+    {
+      "variant_id": "ecvan_base",
+      "vehicle_id": "ecvan",
+      "field": "adas.lane_departure_warning",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_dfff0e555c1f"
+    },
+    {
+      "variant_id": "ecvan_sliding_door",
+      "vehicle_id": "ecvan",
+      "field": "curb_weight_kg",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_dfff0e555c1f"
+    },
+    {
+      "variant_id": "ecvan_sliding_door",
+      "vehicle_id": "ecvan",
+      "field": "payload_kg",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_dfff0e555c1f"
+    },
+    {
+      "variant_id": "ecvan_sliding_door",
+      "vehicle_id": "ecvan",
+      "field": "cargo_capacity_l",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_dfff0e555c1f"
+    },
+    {
+      "variant_id": "ecvan_sliding_door",
+      "vehicle_id": "ecvan",
+      "field": "top_speed_kmh",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_dfff0e555c1f"
+    },
+    {
+      "variant_id": "ecvan_sliding_door",
+      "vehicle_id": "ecvan",
+      "field": "battery_usable_kwh",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_dfff0e555c1f"
+    },
+    {
+      "variant_id": "ecvan_sliding_door",
+      "vehicle_id": "ecvan",
+      "field": "ac_max_kw",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_dfff0e555c1f"
+    },
+    {
+      "variant_id": "ecvan_sliding_door",
+      "vehicle_id": "ecvan",
+      "field": "fast_charge_10_70_min",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_dfff0e555c1f"
+    },
+    {
+      "variant_id": "ecvan_sliding_door",
+      "vehicle_id": "ecvan",
+      "field": "drivetrain",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_dfff0e555c1f"
+    },
+    {
+      "variant_id": "ecvan_sliding_door",
+      "vehicle_id": "ecvan",
+      "field": "front_suspension",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_dfff0e555c1f"
+    },
+    {
+      "variant_id": "ecvan_sliding_door",
+      "vehicle_id": "ecvan",
+      "field": "rear_suspension",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_dfff0e555c1f"
+    },
+    {
+      "variant_id": "ecvan_sliding_door",
+      "vehicle_id": "ecvan",
+      "field": "front_brake",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_dfff0e555c1f"
+    },
+    {
+      "variant_id": "ecvan_sliding_door",
+      "vehicle_id": "ecvan",
+      "field": "rear_brake",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_dfff0e555c1f"
+    },
+    {
+      "variant_id": "ecvan_sliding_door",
+      "vehicle_id": "ecvan",
+      "field": "wheel_diameter_inches",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_dfff0e555c1f"
+    },
+    {
+      "variant_id": "ecvan_sliding_door",
+      "vehicle_id": "ecvan",
+      "field": "tire_dimensions",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_dfff0e555c1f"
+    },
+    {
+      "variant_id": "ecvan_sliding_door",
+      "vehicle_id": "ecvan",
+      "field": "headlights",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_dfff0e555c1f"
+    },
+    {
+      "variant_id": "ecvan_sliding_door",
+      "vehicle_id": "ecvan",
+      "field": "seat_material",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_dfff0e555c1f"
+    },
+    {
+      "variant_id": "ecvan_sliding_door",
+      "vehicle_id": "ecvan",
+      "field": "driver_seat_adjustment",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_dfff0e555c1f"
+    },
+    {
+      "variant_id": "ecvan_sliding_door",
+      "vehicle_id": "ecvan",
+      "field": "air_conditioner",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_dfff0e555c1f"
+    },
+    {
+      "variant_id": "ecvan_sliding_door",
+      "vehicle_id": "ecvan",
+      "field": "infotainment",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_dfff0e555c1f"
+    },
+    {
+      "variant_id": "ecvan_sliding_door",
+      "vehicle_id": "ecvan",
+      "field": "airbag_count",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_dfff0e555c1f"
+    },
+    {
+      "variant_id": "ecvan_sliding_door",
+      "vehicle_id": "ecvan",
+      "field": "safety.isofix",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_dfff0e555c1f"
+    },
+    {
+      "variant_id": "ecvan_sliding_door",
+      "vehicle_id": "ecvan",
+      "field": "adas.lane_departure_warning",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_dfff0e555c1f"
+    },
+    {
+      "variant_id": "ecvan_no_sliding_door",
+      "vehicle_id": "ecvan",
+      "field": "curb_weight_kg",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_dfff0e555c1f"
+    },
+    {
+      "variant_id": "ecvan_no_sliding_door",
+      "vehicle_id": "ecvan",
+      "field": "payload_kg",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_dfff0e555c1f"
+    },
+    {
+      "variant_id": "ecvan_no_sliding_door",
+      "vehicle_id": "ecvan",
+      "field": "cargo_capacity_l",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_dfff0e555c1f"
+    },
+    {
+      "variant_id": "ecvan_no_sliding_door",
+      "vehicle_id": "ecvan",
+      "field": "top_speed_kmh",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_dfff0e555c1f"
+    },
+    {
+      "variant_id": "ecvan_no_sliding_door",
+      "vehicle_id": "ecvan",
+      "field": "battery_usable_kwh",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_dfff0e555c1f"
+    },
+    {
+      "variant_id": "ecvan_no_sliding_door",
+      "vehicle_id": "ecvan",
+      "field": "ac_max_kw",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_dfff0e555c1f"
+    },
+    {
+      "variant_id": "ecvan_no_sliding_door",
+      "vehicle_id": "ecvan",
+      "field": "fast_charge_10_70_min",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_dfff0e555c1f"
+    },
+    {
+      "variant_id": "ecvan_no_sliding_door",
+      "vehicle_id": "ecvan",
+      "field": "drivetrain",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_dfff0e555c1f"
+    },
+    {
+      "variant_id": "ecvan_no_sliding_door",
+      "vehicle_id": "ecvan",
+      "field": "front_suspension",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_dfff0e555c1f"
+    },
+    {
+      "variant_id": "ecvan_no_sliding_door",
+      "vehicle_id": "ecvan",
+      "field": "rear_suspension",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_dfff0e555c1f"
+    },
+    {
+      "variant_id": "ecvan_no_sliding_door",
+      "vehicle_id": "ecvan",
+      "field": "front_brake",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_dfff0e555c1f"
+    },
+    {
+      "variant_id": "ecvan_no_sliding_door",
+      "vehicle_id": "ecvan",
+      "field": "rear_brake",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_dfff0e555c1f"
+    },
+    {
+      "variant_id": "ecvan_no_sliding_door",
+      "vehicle_id": "ecvan",
+      "field": "wheel_diameter_inches",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_dfff0e555c1f"
+    },
+    {
+      "variant_id": "ecvan_no_sliding_door",
+      "vehicle_id": "ecvan",
+      "field": "tire_dimensions",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_dfff0e555c1f"
+    },
+    {
+      "variant_id": "ecvan_no_sliding_door",
+      "vehicle_id": "ecvan",
+      "field": "headlights",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_dfff0e555c1f"
+    },
+    {
+      "variant_id": "ecvan_no_sliding_door",
+      "vehicle_id": "ecvan",
+      "field": "seat_material",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_dfff0e555c1f"
+    },
+    {
+      "variant_id": "ecvan_no_sliding_door",
+      "vehicle_id": "ecvan",
+      "field": "driver_seat_adjustment",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_dfff0e555c1f"
+    },
+    {
+      "variant_id": "ecvan_no_sliding_door",
+      "vehicle_id": "ecvan",
+      "field": "air_conditioner",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_dfff0e555c1f"
+    },
+    {
+      "variant_id": "ecvan_no_sliding_door",
+      "vehicle_id": "ecvan",
+      "field": "infotainment",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_dfff0e555c1f"
+    },
+    {
+      "variant_id": "ecvan_no_sliding_door",
+      "vehicle_id": "ecvan",
+      "field": "airbag_count",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_dfff0e555c1f"
+    },
+    {
+      "variant_id": "ecvan_no_sliding_door",
+      "vehicle_id": "ecvan",
+      "field": "safety.isofix",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_dfff0e555c1f"
+    },
+    {
+      "variant_id": "ecvan_no_sliding_door",
+      "vehicle_id": "ecvan",
+      "field": "adas.lane_departure_warning",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_dfff0e555c1f"
+    },
+    {
+      "variant_id": "nerio_green_gk1dv",
+      "vehicle_id": "nerio_green",
+      "field": "curb_weight_kg",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_fa8f8c93c3b2"
+    },
+    {
+      "variant_id": "nerio_green_gk1dv",
+      "vehicle_id": "nerio_green",
+      "field": "cargo_capacity_l",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_fa8f8c93c3b2"
+    },
+    {
+      "variant_id": "nerio_green_gk1dv",
+      "vehicle_id": "nerio_green",
+      "field": "top_speed_kmh",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_fa8f8c93c3b2"
+    },
+    {
+      "variant_id": "nerio_green_gk1dv",
+      "vehicle_id": "nerio_green",
+      "field": "drivetrain",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_fa8f8c93c3b2"
+    },
+    {
+      "variant_id": "nerio_green_gk1dv",
+      "vehicle_id": "nerio_green",
+      "field": "front_suspension",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_fa8f8c93c3b2"
+    },
+    {
+      "variant_id": "nerio_green_gk1dv",
+      "vehicle_id": "nerio_green",
+      "field": "rear_suspension",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_fa8f8c93c3b2"
+    },
+    {
+      "variant_id": "nerio_green_gk1dv",
+      "vehicle_id": "nerio_green",
+      "field": "front_brake",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_fa8f8c93c3b2"
+    },
+    {
+      "variant_id": "nerio_green_gk1dv",
+      "vehicle_id": "nerio_green",
+      "field": "rear_brake",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_fa8f8c93c3b2"
+    },
+    {
+      "variant_id": "nerio_green_gk1dv",
+      "vehicle_id": "nerio_green",
+      "field": "wheel_diameter_inches",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_fa8f8c93c3b2"
+    },
+    {
+      "variant_id": "nerio_green_gk1dv",
+      "vehicle_id": "nerio_green",
+      "field": "headlights",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_fa8f8c93c3b2"
+    },
+    {
+      "variant_id": "nerio_green_gk1dv",
+      "vehicle_id": "nerio_green",
+      "field": "seat_material",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_fa8f8c93c3b2"
+    },
+    {
+      "variant_id": "nerio_green_gk1dv",
+      "vehicle_id": "nerio_green",
+      "field": "driver_seat_adjustment",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_fa8f8c93c3b2"
+    },
+    {
+      "variant_id": "nerio_green_gk1dv",
+      "vehicle_id": "nerio_green",
+      "field": "air_conditioner",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_fa8f8c93c3b2"
+    },
+    {
+      "variant_id": "nerio_green_gk1dv",
+      "vehicle_id": "nerio_green",
+      "field": "infotainment_screen_inches",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_fa8f8c93c3b2"
+    },
+    {
+      "variant_id": "nerio_green_gk1dv",
+      "vehicle_id": "nerio_green",
+      "field": "instrument_screen_inches",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_fa8f8c93c3b2"
+    },
+    {
+      "variant_id": "nerio_green_gk1dv",
+      "vehicle_id": "nerio_green",
+      "field": "audio_speakers",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_fa8f8c93c3b2"
+    },
+    {
+      "variant_id": "nerio_green_gk1dv",
+      "vehicle_id": "nerio_green",
+      "field": "voice_assistant",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_fa8f8c93c3b2"
+    },
+    {
+      "variant_id": "nerio_green_gk1dv",
+      "vehicle_id": "nerio_green",
+      "field": "airbag_count",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_fa8f8c93c3b2"
+    },
+    {
+      "variant_id": "nerio_green_gk1dv",
+      "vehicle_id": "nerio_green",
+      "field": "safety.isofix",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_fa8f8c93c3b2"
+    },
+    {
+      "variant_id": "nerio_green_gk1dv",
+      "vehicle_id": "nerio_green",
+      "field": "adas.lane_departure_warning",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_fa8f8c93c3b2"
+    },
+    {
+      "variant_id": "vfe34_base",
+      "vehicle_id": "vfe34",
+      "field": "length_mm",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_5b08e8e0892b"
+    },
+    {
+      "variant_id": "vfe34_base",
+      "vehicle_id": "vfe34",
+      "field": "width_mm",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_5b08e8e0892b"
+    },
+    {
+      "variant_id": "vfe34_base",
+      "vehicle_id": "vfe34",
+      "field": "height_mm",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_5b08e8e0892b"
+    },
+    {
+      "variant_id": "vfe34_base",
+      "vehicle_id": "vfe34",
+      "field": "wheelbase_mm",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_5b08e8e0892b"
+    },
+    {
+      "variant_id": "vfe34_base",
+      "vehicle_id": "vfe34",
+      "field": "ground_clearance_mm",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_5b08e8e0892b"
+    },
+    {
+      "variant_id": "vfe34_base",
+      "vehicle_id": "vfe34",
+      "field": "curb_weight_kg",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_5b08e8e0892b"
+    },
+    {
+      "variant_id": "vfe34_base",
+      "vehicle_id": "vfe34",
+      "field": "payload_kg",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_5b08e8e0892b"
+    },
+    {
+      "variant_id": "vfe34_base",
+      "vehicle_id": "vfe34",
+      "field": "cargo_capacity_l",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_5b08e8e0892b"
+    },
+    {
+      "variant_id": "vfe34_base",
+      "vehicle_id": "vfe34",
+      "field": "seat_count",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_5b08e8e0892b"
+    },
+    {
+      "variant_id": "vfe34_base",
+      "vehicle_id": "vfe34",
+      "field": "max_power_kw",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_5b08e8e0892b"
+    },
+    {
+      "variant_id": "vfe34_base",
+      "vehicle_id": "vfe34",
+      "field": "max_torque_nm",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_5b08e8e0892b"
+    },
+    {
+      "variant_id": "vfe34_base",
+      "vehicle_id": "vfe34",
+      "field": "top_speed_kmh",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_5b08e8e0892b"
+    },
+    {
+      "variant_id": "vfe34_base",
+      "vehicle_id": "vfe34",
+      "field": "battery_usable_kwh",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_5b08e8e0892b"
+    },
+    {
+      "variant_id": "vfe34_base",
+      "vehicle_id": "vfe34",
+      "field": "battery_technology",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_5b08e8e0892b"
+    },
+    {
+      "variant_id": "vfe34_base",
+      "vehicle_id": "vfe34",
+      "field": "range_km",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_5b08e8e0892b"
+    },
+    {
+      "variant_id": "vfe34_base",
+      "vehicle_id": "vfe34",
+      "field": "ac_max_kw",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_5b08e8e0892b"
+    },
+    {
+      "variant_id": "vfe34_base",
+      "vehicle_id": "vfe34",
+      "field": "dc_max_kw",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_5b08e8e0892b"
+    },
+    {
+      "variant_id": "vfe34_base",
+      "vehicle_id": "vfe34",
+      "field": "fast_charge_10_70_min",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_5b08e8e0892b"
+    },
+    {
+      "variant_id": "vfe34_base",
+      "vehicle_id": "vfe34",
+      "field": "drivetrain",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_5b08e8e0892b"
+    },
+    {
+      "variant_id": "vfe34_base",
+      "vehicle_id": "vfe34",
+      "field": "front_suspension",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_5b08e8e0892b"
+    },
+    {
+      "variant_id": "vfe34_base",
+      "vehicle_id": "vfe34",
+      "field": "rear_suspension",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_5b08e8e0892b"
+    },
+    {
+      "variant_id": "vfe34_base",
+      "vehicle_id": "vfe34",
+      "field": "wheel_diameter_inches",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_5b08e8e0892b"
+    },
+    {
+      "variant_id": "vfe34_base",
+      "vehicle_id": "vfe34",
+      "field": "headlights",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_5b08e8e0892b"
+    },
+    {
+      "variant_id": "vfe34_base",
+      "vehicle_id": "vfe34",
+      "field": "seat_material",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_5b08e8e0892b"
+    },
+    {
+      "variant_id": "vfe34_base",
+      "vehicle_id": "vfe34",
+      "field": "driver_seat_adjustment",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_5b08e8e0892b"
+    },
+    {
+      "variant_id": "vfe34_base",
+      "vehicle_id": "vfe34",
+      "field": "passenger_seat_adjustment",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_5b08e8e0892b"
+    },
+    {
+      "variant_id": "vfe34_base",
+      "vehicle_id": "vfe34",
+      "field": "air_conditioner",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_5b08e8e0892b"
+    },
+    {
+      "variant_id": "vfe34_base",
+      "vehicle_id": "vfe34",
+      "field": "infotainment_screen_inches",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_5b08e8e0892b"
+    },
+    {
+      "variant_id": "vfe34_base",
+      "vehicle_id": "vfe34",
+      "field": "instrument_screen_inches",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_5b08e8e0892b"
+    },
+    {
+      "variant_id": "vfe34_base",
+      "vehicle_id": "vfe34",
+      "field": "audio_speakers",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_5b08e8e0892b"
+    },
+    {
+      "variant_id": "vfe34_base",
+      "vehicle_id": "vfe34",
+      "field": "voice_assistant",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_5b08e8e0892b"
+    },
+    {
+      "variant_id": "vfe34_base",
+      "vehicle_id": "vfe34",
+      "field": "airbag_count",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_5b08e8e0892b"
+    },
+    {
+      "variant_id": "vfe34_base",
+      "vehicle_id": "vfe34",
+      "field": "safety.abs",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_5b08e8e0892b"
+    },
+    {
+      "variant_id": "vfe34_base",
+      "vehicle_id": "vfe34",
+      "field": "safety.ebd",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_5b08e8e0892b"
+    },
+    {
+      "variant_id": "vfe34_base",
+      "vehicle_id": "vfe34",
+      "field": "safety.ba",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_5b08e8e0892b"
+    },
+    {
+      "variant_id": "vfe34_base",
+      "vehicle_id": "vfe34",
+      "field": "safety.esc",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_5b08e8e0892b"
+    },
+    {
+      "variant_id": "vfe34_base",
+      "vehicle_id": "vfe34",
+      "field": "safety.tcs",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_5b08e8e0892b"
+    },
+    {
+      "variant_id": "vfe34_base",
+      "vehicle_id": "vfe34",
+      "field": "safety.isofix",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_5b08e8e0892b"
+    },
+    {
+      "variant_id": "vfe34_base",
+      "vehicle_id": "vfe34",
+      "field": "safety.reverseCamera",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_5b08e8e0892b"
+    },
+    {
+      "variant_id": "vfe34_base",
+      "vehicle_id": "vfe34",
+      "field": "safety.rearParkingSensor",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_5b08e8e0892b"
+    },
+    {
+      "variant_id": "vfe34_base",
+      "vehicle_id": "vfe34",
+      "field": "safety.tpms",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_5b08e8e0892b"
+    },
+    {
+      "variant_id": "vfe34_base",
+      "vehicle_id": "vfe34",
+      "field": "adas.cruiseControl",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_5b08e8e0892b"
+    },
+    {
+      "variant_id": "vfe34_base",
+      "vehicle_id": "vfe34",
+      "field": "adas.blindSpotWarning",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_5b08e8e0892b"
+    },
+    {
+      "variant_id": "vfe34_base",
+      "vehicle_id": "vfe34",
+      "field": "adas.rearCrossTrafficWarning",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_5b08e8e0892b"
+    },
+    {
+      "variant_id": "vfe34_base",
+      "vehicle_id": "vfe34",
+      "field": "adas.lane_departure_warning",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_5b08e8e0892b"
+    },
+    {
+      "variant_id": "vfe34_base",
+      "vehicle_id": "vfe34",
+      "field": "adas.recognizingSignals",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_pdf_5b08e8e0892b"
+    },
+    {
+      "variant_id": "vf7_plus_awd",
+      "vehicle_id": "vf7",
+      "field": "length_mm",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vf7_20261002"
+    },
+    {
+      "variant_id": "vf7_plus_awd",
+      "vehicle_id": "vf7",
+      "field": "width_mm",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vf7_20261002"
+    },
+    {
+      "variant_id": "vf7_plus_awd",
+      "vehicle_id": "vf7",
+      "field": "height_mm",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vf7_20261002"
+    },
+    {
+      "variant_id": "vf7_plus_awd",
+      "vehicle_id": "vf7",
+      "field": "wheelbase_mm",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vf7_20261002"
+    },
+    {
+      "variant_id": "vf7_plus_awd",
+      "vehicle_id": "vf7",
+      "field": "ground_clearance_mm",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vf7_20261002"
+    },
+    {
+      "variant_id": "vf7_plus_awd",
+      "vehicle_id": "vf7",
+      "field": "curb_weight_kg",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vf7_20261002"
+    },
+    {
+      "variant_id": "vf7_plus_awd",
+      "vehicle_id": "vf7",
+      "field": "cargo_capacity_l",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vf7_20261002"
+    },
+    {
+      "variant_id": "vf7_plus_awd",
+      "vehicle_id": "vf7",
+      "field": "seat_count",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vf7_20261002"
+    },
+    {
+      "variant_id": "vf7_plus_awd",
+      "vehicle_id": "vf7",
+      "field": "max_power_kw",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vf7_20261002"
+    },
+    {
+      "variant_id": "vf7_plus_awd",
+      "vehicle_id": "vf7",
+      "field": "max_torque_nm",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vf7_20261002"
+    },
+    {
+      "variant_id": "vf7_plus_awd",
+      "vehicle_id": "vf7",
+      "field": "top_speed_kmh",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vf7_20261002"
+    },
+    {
+      "variant_id": "vf7_plus_awd",
+      "vehicle_id": "vf7",
+      "field": "battery_usable_kwh",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vf7_20261002"
+    },
+    {
+      "variant_id": "vf7_plus_awd",
+      "vehicle_id": "vf7",
+      "field": "range_km",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vf7_20261002"
+    },
+    {
+      "variant_id": "vf7_plus_awd",
+      "vehicle_id": "vf7",
+      "field": "ac_max_kw",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vinfast_prices_20261002"
+    },
+    {
+      "variant_id": "vf7_plus_awd",
+      "vehicle_id": "vf7",
+      "field": "dc_max_kw",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vf7_20261002"
+    },
+    {
+      "variant_id": "vf7_plus_awd",
+      "vehicle_id": "vf7",
+      "field": "fast_charge_10_70_min",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vf7_20261002"
+    },
+    {
+      "variant_id": "vf7_plus_awd",
+      "vehicle_id": "vf7",
+      "field": "wheel_diameter_inches",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vf7_20261002"
+    },
+    {
+      "variant_id": "vf7_plus_awd",
+      "vehicle_id": "vf7",
+      "field": "headlights",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vf7_20261002"
+    },
+    {
+      "variant_id": "vf7_plus_awd",
+      "vehicle_id": "vf7",
+      "field": "seat_material",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vf7_20261002"
+    },
+    {
+      "variant_id": "vf7_plus_awd",
+      "vehicle_id": "vf7",
+      "field": "driver_seat_adjustment",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vf7_20261002"
+    },
+    {
+      "variant_id": "vf7_plus_awd",
+      "vehicle_id": "vf7",
+      "field": "air_conditioner",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vf7_20261002"
+    },
+    {
+      "variant_id": "vf7_plus_awd",
+      "vehicle_id": "vf7",
+      "field": "infotainment_screen_inches",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vf7_20261002"
+    },
+    {
+      "variant_id": "vf7_plus_awd",
+      "vehicle_id": "vf7",
+      "field": "voice_assistant",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vf7_20261002"
+    },
+    {
+      "variant_id": "vf7_plus_awd",
+      "vehicle_id": "vf7",
+      "field": "airbag_count",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vf7_20261002"
+    },
+    {
+      "variant_id": "vf7_plus_awd",
+      "vehicle_id": "vf7",
+      "field": "safety.abs",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vf7_20261002"
+    },
+    {
+      "variant_id": "vf7_plus_awd",
+      "vehicle_id": "vf7",
+      "field": "safety.ebd",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vf7_20261002"
+    },
+    {
+      "variant_id": "vf7_plus_awd",
+      "vehicle_id": "vf7",
+      "field": "safety.ba",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vf7_20261002"
+    },
+    {
+      "variant_id": "vf7_plus_awd",
+      "vehicle_id": "vf7",
+      "field": "safety.esc",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vf7_20261002"
+    },
+    {
+      "variant_id": "vf7_plus_awd",
+      "vehicle_id": "vf7",
+      "field": "safety.tcs",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vf7_20261002"
+    },
+    {
+      "variant_id": "vf7_plus_awd",
+      "vehicle_id": "vf7",
+      "field": "safety.isofix",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vf7_20261002"
+    },
+    {
+      "variant_id": "vf7_plus_awd",
+      "vehicle_id": "vf7",
+      "field": "safety.reverseCamera",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vf7_20261002"
+    },
+    {
+      "variant_id": "vf7_plus_awd",
+      "vehicle_id": "vf7",
+      "field": "safety.rearParkingSensor",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vf7_20261002"
+    },
+    {
+      "variant_id": "vf7_plus_awd",
+      "vehicle_id": "vf7",
+      "field": "adas.cruiseControl",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vf7_20261002"
+    },
+    {
+      "variant_id": "vf7_plus_awd",
+      "vehicle_id": "vf7",
+      "field": "adas.blindSpotWarning",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vf7_20261002"
+    },
+    {
+      "variant_id": "vf7_plus_awd",
+      "vehicle_id": "vf7",
+      "field": "adas.rearCrossTrafficWarning",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vf7_20261002"
+    },
+    {
+      "variant_id": "vf7_plus_awd",
+      "vehicle_id": "vf7",
+      "field": "adas.recognizingSignals",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vf7_20261002"
+    },
+    {
+      "variant_id": "vf7_plus_awd",
+      "vehicle_id": "vf7",
+      "field": "adas.lane_departure_warning",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vf7_20261002"
+    },
+    {
+      "variant_id": "vf7_eco",
+      "vehicle_id": "vf7",
+      "field": "cargo_capacity_l",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vf7_20261002"
+    },
+    {
+      "variant_id": "vf7_plus",
+      "vehicle_id": "vf7",
+      "field": "cargo_capacity_l",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vf7_20261002"
+    },
+    {
+      "variant_id": "vf8_eco",
+      "vehicle_id": "vf8",
+      "field": "cargo_capacity_l",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vf8_20261002"
+    },
+    {
+      "variant_id": "vf8_eco",
+      "vehicle_id": "vf8",
+      "field": "front_trunk_capacity_l",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vf8_20261002"
+    },
+    {
+      "variant_id": "vf8_plus",
+      "vehicle_id": "vf8",
+      "field": "cargo_capacity_l",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vf8_20261002"
+    },
+    {
+      "variant_id": "vf8_plus",
+      "vehicle_id": "vf8",
+      "field": "front_trunk_capacity_l",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vf8_20261002"
+    },
+    {
+      "variant_id": "vf8_all_new_base",
+      "vehicle_id": "vf8_all_new",
+      "field": "cargo_capacity_l",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vf8_all_new_20261002"
+    },
+    {
+      "variant_id": "vf8_all_new_base",
+      "vehicle_id": "vf8_all_new",
+      "field": "top_speed_kmh",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vf8_all_new_20261002"
+    },
+    {
+      "variant_id": "vf9_eco",
+      "vehicle_id": "vf9",
+      "field": "front_trunk_capacity_l",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vf9_20261002"
+    },
+    {
+      "variant_id": "vf9_plus_7",
+      "vehicle_id": "vf9",
+      "field": "front_trunk_capacity_l",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vf9_20261002"
+    },
+    {
+      "variant_id": "vf9_plus_6",
+      "vehicle_id": "vf9",
+      "field": "front_trunk_capacity_l",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vf9_20261002"
+    },
+    {
+      "variant_id": "vf9_eco",
+      "vehicle_id": "vf9",
+      "field": "ac_max_kw",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vf9_20261002"
+    },
+    {
+      "variant_id": "vf9_plus_7",
+      "vehicle_id": "vf9",
+      "field": "ac_max_kw",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vf9_20261002"
+    },
+    {
+      "variant_id": "vf9_plus_6",
+      "vehicle_id": "vf9",
+      "field": "ac_max_kw",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vf9_20261002"
+    },
+    {
+      "variant_id": "vf9_plus_7",
+      "vehicle_id": "vf9",
+      "field": "fast_charge_10_70_min",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vf9_20261002"
+    },
+    {
+      "variant_id": "vf9_plus_6",
+      "vehicle_id": "vf9",
+      "field": "fast_charge_10_70_min",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vf9_20261002"
+    },
+    {
+      "variant_id": "vf9_eco",
+      "vehicle_id": "vf9",
+      "field": "top_speed_kmh",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vf9_20261002"
+    },
+    {
+      "variant_id": "vf9_plus_7",
+      "vehicle_id": "vf9",
+      "field": "top_speed_kmh",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vf9_20261002"
+    },
+    {
+      "variant_id": "vf9_plus_6",
+      "vehicle_id": "vf9",
+      "field": "top_speed_kmh",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vf9_20261002"
+    },
+    {
+      "variant_id": "minio_green_th12v",
+      "vehicle_id": "minio_green",
+      "field": "cargo_capacity_l",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_minio_green_20261002"
+    },
+    {
+      "variant_id": "minio_green_th12v",
+      "vehicle_id": "minio_green",
+      "field": "top_speed_kmh",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_minio_green_20261002"
+    },
+    {
+      "variant_id": "minio_green_th12v",
+      "vehicle_id": "minio_green",
+      "field": "dc_max_kw",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_minio_green_20261002"
+    },
+    {
+      "variant_id": "herio_green_ga1qv",
+      "vehicle_id": "herio_green",
+      "field": "cargo_capacity_l",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_herio_green_20261002"
+    },
+    {
+      "variant_id": "herio_green_ga1xv",
+      "vehicle_id": "herio_green",
+      "field": "cargo_capacity_l",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_herio_green_20261002"
+    },
+    {
+      "variant_id": "herio_green_ga1qv",
+      "vehicle_id": "herio_green",
+      "field": "dc_max_kw",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_herio_green_20261002"
+    },
+    {
+      "variant_id": "herio_green_ga1xv",
+      "vehicle_id": "herio_green",
+      "field": "dc_max_kw",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_herio_green_20261002"
+    },
+    {
+      "variant_id": "herio_green_ga1qv",
+      "vehicle_id": "herio_green",
+      "field": "top_speed_kmh",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_herio_green_20261002"
+    },
+    {
+      "variant_id": "herio_green_ga1xv",
+      "vehicle_id": "herio_green",
+      "field": "top_speed_kmh",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_herio_green_20261002"
+    },
+    {
+      "variant_id": "limo_green_sl1vv",
+      "vehicle_id": "limo_green",
+      "field": "cargo_capacity_l",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_limo_green_20261002"
+    },
+    {
+      "variant_id": "limo_green_sl1vv",
+      "vehicle_id": "limo_green",
+      "field": "fast_charge_10_70_min",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_limo_green_20261002"
+    },
+    {
+      "variant_id": "limo_green_sl1vv",
+      "vehicle_id": "limo_green",
+      "field": "top_speed_kmh",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_limo_green_20261002"
+    },
+    {
+      "variant_id": "vf3_eco",
+      "vehicle_id": "vf3",
+      "field": "top_speed_kmh",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vf3_20261002"
+    },
+    {
+      "variant_id": "vf3_plus",
+      "vehicle_id": "vf3",
+      "field": "top_speed_kmh",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vf3_20261002"
+    },
+    {
+      "variant_id": "vf5_plus",
+      "vehicle_id": "vf5",
+      "field": "top_speed_kmh",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vf5_20261002"
+    },
+    {
+      "variant_id": "vf6_eco",
+      "vehicle_id": "vf6",
+      "field": "top_speed_kmh",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vf6_20261002"
+    },
+    {
+      "variant_id": "vf6_plus",
+      "vehicle_id": "vf6",
+      "field": "top_speed_kmh",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vf6_20261002"
+    },
+    {
+      "variant_id": "vf7_eco",
+      "vehicle_id": "vf7",
+      "field": "top_speed_kmh",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vf7_20261002"
+    },
+    {
+      "variant_id": "vf7_plus",
+      "vehicle_id": "vf7",
+      "field": "top_speed_kmh",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vf7_20261002"
+    },
+    {
+      "variant_id": "vf8_eco",
+      "vehicle_id": "vf8",
+      "field": "ac_max_kw",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vinfast_prices_20261002"
+    },
+    {
+      "variant_id": "vf8_plus",
+      "vehicle_id": "vf8",
+      "field": "ac_max_kw",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vinfast_prices_20261002"
+    },
+    {
+      "variant_id": "vf8_eco",
+      "vehicle_id": "vf8",
+      "field": "top_speed_kmh",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vf8_20261002"
+    },
+    {
+      "variant_id": "vf8_plus",
+      "vehicle_id": "vf8",
+      "field": "top_speed_kmh",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vf8_20261002"
+    },
+    {
+      "variant_id": "vf9_plus_7",
+      "vehicle_id": "vf9",
+      "field": "cargo_capacity_l",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vf9_20261002"
+    },
+    {
+      "variant_id": "vf9_plus_6",
+      "vehicle_id": "vf9",
+      "field": "cargo_capacity_l",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vf9_20261002"
+    },
+    {
+      "variant_id": "vf3_base",
+      "vehicle_id": "vf3",
+      "field": "cargo_capacity_l",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vf3_20261002"
+    },
+    {
+      "variant_id": "vf3_base",
+      "vehicle_id": "vf3",
+      "field": "top_speed_kmh",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vf3_20261002"
+    },
+    {
+      "variant_id": "vf3_eco",
+      "vehicle_id": "vf3",
+      "field": "safety.isofix",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vf3_20261002"
+    },
+    {
+      "variant_id": "vf3_plus",
+      "vehicle_id": "vf3",
+      "field": "safety.isofix",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vf3_20261002"
+    },
+    {
+      "variant_id": "vf3_base",
+      "vehicle_id": "vf3",
+      "field": "safety.isofix",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vf3_20261002"
+    },
+    {
+      "variant_id": "vf5_plus",
+      "vehicle_id": "vf5",
+      "field": "safety.isofix",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vf5_20261002"
+    },
+    {
+      "variant_id": "vf6_eco",
+      "vehicle_id": "vf6",
+      "field": "safety.isofix",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vf6_20261002"
+    },
+    {
+      "variant_id": "vf6_plus",
+      "vehicle_id": "vf6",
+      "field": "safety.isofix",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vf6_20261002"
+    },
+    {
+      "variant_id": "vf7_eco",
+      "vehicle_id": "vf7",
+      "field": "safety.isofix",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vf7_20261002"
+    },
+    {
+      "variant_id": "vf7_plus",
+      "vehicle_id": "vf7",
+      "field": "safety.isofix",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vf7_20261002"
+    },
+    {
+      "variant_id": "vf8_eco",
+      "vehicle_id": "vf8",
+      "field": "safety.isofix",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vf8_20261002"
+    },
+    {
+      "variant_id": "vf8_plus",
+      "vehicle_id": "vf8",
+      "field": "safety.isofix",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vf8_20261002"
+    },
+    {
+      "variant_id": "vf8_all_new_base",
+      "vehicle_id": "vf8_all_new",
+      "field": "safety.isofix",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vf8_all_new_20261002"
+    },
+    {
+      "variant_id": "vf9_eco",
+      "vehicle_id": "vf9",
+      "field": "safety.isofix",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vf9_20261002"
+    },
+    {
+      "variant_id": "vf9_plus_7",
+      "vehicle_id": "vf9",
+      "field": "safety.isofix",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vf9_20261002"
+    },
+    {
+      "variant_id": "vf9_plus_6",
+      "vehicle_id": "vf9",
+      "field": "safety.isofix",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vf9_20261002"
+    },
+    {
+      "variant_id": "minio_green_th12v",
+      "vehicle_id": "minio_green",
+      "field": "safety.isofix",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_minio_green_20261002"
+    },
+    {
+      "variant_id": "herio_green_ga1qv",
+      "vehicle_id": "herio_green",
+      "field": "safety.isofix",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_herio_green_20261002"
+    },
+    {
+      "variant_id": "herio_green_ga1xv",
+      "vehicle_id": "herio_green",
+      "field": "safety.isofix",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_herio_green_20261002"
+    },
+    {
+      "variant_id": "limo_green_sl1vv",
+      "vehicle_id": "limo_green",
+      "field": "safety.isofix",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_limo_green_20261002"
+    },
+    {
+      "variant_id": "vf8_all_new_base",
+      "vehicle_id": "vf8_all_new",
+      "field": "drivetrain",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vf8_all_new_20261002"
+    },
+    {
+      "variant_id": "vf8_all_new_base",
+      "vehicle_id": "vf8_all_new",
+      "field": "curb_weight_kg",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vf8_all_new_20261002"
+    },
+    {
+      "variant_id": "vf8_all_new_base",
+      "vehicle_id": "vf8_all_new",
+      "field": "fast_charge_10_70_min",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vf8_all_new_20261002"
+    },
+    {
+      "variant_id": "vf8_all_new_base",
+      "vehicle_id": "vf8_all_new",
+      "field": "wheel_diameter_inches",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vf8_all_new_20261002"
+    },
+    {
+      "variant_id": "vf8_all_new_base",
+      "vehicle_id": "vf8_all_new",
+      "field": "headlights",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vf8_all_new_20261002"
+    },
+    {
+      "variant_id": "vf8_all_new_base",
+      "vehicle_id": "vf8_all_new",
+      "field": "seat_material",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vf8_all_new_20261002"
+    },
+    {
+      "variant_id": "vf8_all_new_base",
+      "vehicle_id": "vf8_all_new",
+      "field": "driver_seat_adjustment",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vf8_all_new_20261002"
+    },
+    {
+      "variant_id": "vf8_all_new_base",
+      "vehicle_id": "vf8_all_new",
+      "field": "air_conditioner",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vf8_all_new_20261002"
+    },
+    {
+      "variant_id": "vf8_all_new_base",
+      "vehicle_id": "vf8_all_new",
+      "field": "infotainment_screen_inches",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vf8_all_new_20261002"
+    },
+    {
+      "variant_id": "vf8_all_new_base",
+      "vehicle_id": "vf8_all_new",
+      "field": "voice_assistant",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vf8_all_new_20261002"
+    },
+    {
+      "variant_id": "vf8_all_new_base",
+      "vehicle_id": "vf8_all_new",
+      "field": "safety.abs",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vf8_all_new_20261002"
+    },
+    {
+      "variant_id": "vf8_all_new_base",
+      "vehicle_id": "vf8_all_new",
+      "field": "safety.ebd",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vf8_all_new_20261002"
+    },
+    {
+      "variant_id": "vf8_all_new_base",
+      "vehicle_id": "vf8_all_new",
+      "field": "safety.ba",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vf8_all_new_20261002"
+    },
+    {
+      "variant_id": "vf8_all_new_base",
+      "vehicle_id": "vf8_all_new",
+      "field": "safety.esc",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vf8_all_new_20261002"
+    },
+    {
+      "variant_id": "vf8_all_new_base",
+      "vehicle_id": "vf8_all_new",
+      "field": "safety.tcs",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vf8_all_new_20261002"
+    },
+    {
+      "variant_id": "vf8_all_new_base",
+      "vehicle_id": "vf8_all_new",
+      "field": "safety.reverseCamera",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vf8_all_new_20261002"
+    },
+    {
+      "variant_id": "vf8_all_new_base",
+      "vehicle_id": "vf8_all_new",
+      "field": "safety.rearParkingSensor",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vf8_all_new_20261002"
+    },
+    {
+      "variant_id": "vf8_all_new_base",
+      "vehicle_id": "vf8_all_new",
+      "field": "adas.cruiseControl",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vf8_all_new_20261002"
+    },
+    {
+      "variant_id": "vf8_all_new_base",
+      "vehicle_id": "vf8_all_new",
+      "field": "adas.blindSpotWarning",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vf8_all_new_20261002"
+    },
+    {
+      "variant_id": "vf8_all_new_base",
+      "vehicle_id": "vf8_all_new",
+      "field": "adas.rearCrossTrafficWarning",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vf8_all_new_20261002"
+    },
+    {
+      "variant_id": "vf8_all_new_base",
+      "vehicle_id": "vf8_all_new",
+      "field": "adas.recognizingSignals",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vf8_all_new_20261002"
+    },
+    {
+      "variant_id": "vf8_all_new_base",
+      "vehicle_id": "vf8_all_new",
+      "field": "adas.lane_departure_warning",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vf8_all_new_20261002"
+    },
+    {
+      "variant_id": "vf8_all_new_base",
+      "vehicle_id": "vf8_all_new",
+      "field": "adas.las",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vf8_all_new_20261002"
+    },
+    {
+      "variant_id": "lac_hong_800s_base",
+      "vehicle_id": "lac_hong_800s",
+      "field": "motor_count_option",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_lac_hong_lineup_20261002"
+    },
+    {
+      "variant_id": "lac_hong_800s_base",
+      "vehicle_id": "lac_hong_800s",
+      "field": "max_power_kw_up_to",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_lac_hong_lineup_20261002"
+    },
+    {
+      "variant_id": "lac_hong_800s_base",
+      "vehicle_id": "lac_hong_800s",
+      "field": "planned_market_launch_year",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_lac_hong_lineup_20261002"
+    },
+    {
+      "variant_id": "lac_hong_900s_base",
+      "vehicle_id": "lac_hong_900s",
+      "field": "motor_count_option",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_lac_hong_lineup_20261002"
+    },
+    {
+      "variant_id": "lac_hong_900s_base",
+      "vehicle_id": "lac_hong_900s",
+      "field": "max_power_kw_up_to",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_lac_hong_lineup_20261002"
+    },
+    {
+      "variant_id": "lac_hong_900s_base",
+      "vehicle_id": "lac_hong_900s",
+      "field": "planned_market_launch_year",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_lac_hong_lineup_20261002"
+    },
+    {
+      "variant_id": "lac_hong_900lx_base",
+      "vehicle_id": "lac_hong_900lx",
+      "field": "wheelbase_mm",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_lac_hong_900lx_20261002"
+    },
+    {
+      "variant_id": "vf7_plus_awd",
+      "vehicle_id": "vf7",
+      "field": "drivetrain",
+      "state": "MISSING_SOURCE",
+      "previous_source_id": "src_vf7_20261002"
+    }
+  ],
+  "retained_facts": 1939,
+  "assets": 66,
+  "verified_source_errors": [],
+  "product_specs": "Not required: canonical facts plus source-linked spec_groups remain pipeline inputs"
+}

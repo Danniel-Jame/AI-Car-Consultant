@@ -1,101 +1,356 @@
 {
-  "schema_version": "2.0",
-  "generated_at": "2026-09-26T15:30:00+07:00",
-  "market": "VN",
+  "schema_version": "3.1",
+  "generated_at": "2026-10-02T00:00:00+07:00",
+  "scope": "BEV_PASSENGER_AND_CARGO_VN",
   "variants": [
     {
       "variant_id": "vf3_eco",
       "vehicle_id": "vf3",
-      "display_name": "VF 3 Eco",
-      "active": true,
-      "source_ids": ["src_vf3_product"]
+      "name": "Eco (TI1CV)",
+      "status": "CURRENT",
+      "source_ids": [
+        "src_vf3_faq_2026",
+        "src_vinfast_compare_dataset_2026"
+      ],
+      "seat_count": 4,
+      "source_edition": "TI1CV"
     },
     {
       "variant_id": "vf3_plus",
       "vehicle_id": "vf3",
-      "display_name": "VF 3 Plus",
-      "active": true,
-      "source_ids": ["src_vf3_product"]
+      "name": "Plus (TI1BV)",
+      "status": "CURRENT",
+      "source_ids": [
+        "src_vf3_faq_2026",
+        "src_vinfast_compare_dataset_2026"
+      ],
+      "seat_count": 4,
+      "source_edition": "TI1BV"
     },
     {
       "variant_id": "vf5_plus",
       "vehicle_id": "vf5",
-      "display_name": "VF 5 Plus",
-      "active": true,
-      "source_ids": ["src_vf5_product"],
-      "notes": ["VF 5 currently only offered in Plus trim"]
+      "name": "Plus (GA12V)",
+      "status": "CURRENT",
+      "source_ids": [
+        "src_vf5_faq_2026",
+        "src_vinfast_compare_dataset_2026"
+      ],
+      "seat_count": 5,
+      "source_edition": "GA12V"
     },
     {
       "variant_id": "vf6_eco",
       "vehicle_id": "vf6",
-      "display_name": "VF 6 Eco",
-      "active": true,
-      "source_ids": ["src_vf6_product", "src_vf6_faq"]
+      "name": "Eco (JB10V)",
+      "status": "CURRENT",
+      "source_ids": [
+        "src_vf6_faq",
+        "src_vf6_faq_addendum_2026",
+        "src_vinfast_compare_dataset_2026"
+      ],
+      "seat_count": 5,
+      "source_edition": "JB10V"
     },
     {
       "variant_id": "vf6_plus",
       "vehicle_id": "vf6",
-      "display_name": "VF 6 Plus",
-      "active": true,
-      "source_ids": ["src_vf6_product", "src_vf6_faq"]
+      "name": "Plus (JB12V)",
+      "status": "CURRENT",
+      "source_ids": [
+        "src_vf6_faq",
+        "src_vf6_faq_addendum_2026",
+        "src_vinfast_compare_dataset_2026"
+      ],
+      "seat_count": 5,
+      "source_edition": "JB12V"
     },
     {
       "variant_id": "vf7_eco",
       "vehicle_id": "vf7",
-      "display_name": "VF 7 Eco",
-      "active": true,
-      "source_ids": ["src_vf7_product"]
+      "name": "Eco (GC15V)",
+      "status": "CURRENT",
+      "source_ids": [
+        "src_vf7_faq_2026",
+        "src_vinfast_compare_dataset_2026"
+      ],
+      "seat_count": 5,
+      "source_edition": "GC15V"
     },
     {
       "variant_id": "vf7_plus",
       "vehicle_id": "vf7",
-      "display_name": "VF 7 Plus",
-      "active": true,
-      "source_ids": ["src_vf7_product"]
+      "name": "VF 7 Plus trần thép (Tiêu chuẩn 2, FWD)",
+      "status": "CURRENT",
+      "source_ids": [
+        "src_vf7_faq_2026",
+        "src_vinfast_battery_replacement_2026",
+        "src_vinfast_compare_dataset_2026"
+      ],
+      "seat_count": 5,
+      "source_edition": "GC12V"
     },
     {
       "variant_id": "vf7_plus_panoramic",
       "vehicle_id": "vf7",
-      "display_name": "VF 7 Plus Trần kính toàn cảnh",
-      "active": true,
-      "source_ids": ["src_vf7_product"]
+      "legacy_ids": [
+        "variant-x7-plus-panoramic"
+      ],
+      "name": "VF 7 Plus trần kính (Tiêu chuẩn 2, FWD)",
+      "status": "CONFIGURATION_REFERENCE",
+      "source_ids": [
+        "src_vf7_brochure_2025",
+        "src_vf7_faq_2026",
+        "src_vinfast_battery_replacement_2026",
+        "src_vinfast_price_20260919"
+      ],
+      "configuration_status": "EDITION_NOT_ESTABLISHED_BY_CURRENT_CAPTURE"
     },
     {
       "variant_id": "vf8_eco",
       "vehicle_id": "vf8",
-      "display_name": "VF 8 Eco",
-      "active": true,
-      "source_ids": ["src_vf8_product", "src_vf8_brochure_2025"],
-      "notes": ["Legacy generation"]
+      "name": "Eco (ND31V)",
+      "status": "CURRENT",
+      "source_ids": [
+        "src_vf8_product_2026",
+        "src_vinfast_compare_dataset_2026"
+      ],
+      "seat_count": "5",
+      "source_edition": "ND31V"
     },
     {
       "variant_id": "vf8_plus",
       "vehicle_id": "vf8",
-      "display_name": "VF 8 Plus",
-      "active": true,
-      "source_ids": ["src_vf8_product", "src_vf8_brochure_2025"],
-      "notes": ["Legacy generation"]
+      "name": "Plus (ND32V)",
+      "status": "CURRENT",
+      "source_ids": [
+        "src_vf8_product_2026",
+        "src_vinfast_compare_dataset_2026"
+      ],
+      "seat_count": "5",
+      "source_edition": "ND32V"
     },
     {
       "variant_id": "vf8_all_new_base",
       "vehicle_id": "vf8_all_new",
-      "display_name": "VF 8 Thế Hệ Mới",
-      "active": true,
-      "source_ids": ["src_vf8_allnew_2026"]
+      "name": "VF 8 All-New Base",
+      "status": "CURRENT",
+      "source_ids": [
+        "src_vf8_allnew_launch_2026",
+        "src_vf8_allnew_product_2026",
+        "src_vinfast_price_20260919"
+      ]
     },
     {
       "variant_id": "vf9_eco",
       "vehicle_id": "vf9",
-      "display_name": "VF 9 Eco",
-      "active": true,
-      "source_ids": ["src_vf9_product", "src_vf9_brochure_2025"]
+      "name": "Eco (NE3LV)",
+      "status": "CURRENT",
+      "source_ids": [
+        "src_vf9_brochure_current",
+        "src_vf9_product_2026",
+        "src_vinfast_compare_dataset_2026"
+      ],
+      "seat_count": 7,
+      "source_edition": "NE3LV"
     },
     {
       "variant_id": "vf9_plus",
       "vehicle_id": "vf9",
-      "display_name": "VF 9 Plus",
-      "active": true,
-      "source_ids": ["src_vf9_product", "src_vf9_brochure_2025"]
+      "legacy_ids": [
+        "variant-x9-plus"
+      ],
+      "name": "vf9_plus",
+      "status": "SUPERSEDED",
+      "source_ids": [
+        "src_vf9_brochure_current",
+        "src_vf9_product_2026",
+        "src_vinfast_price_20260919"
+      ],
+      "alias_of": "vf9_plus_7"
+    },
+    {
+      "variant_id": "vf3_base",
+      "vehicle_id": "vf3",
+      "name": "Tiêu chuẩn (GI10V)",
+      "status": "CURRENT",
+      "source_ids": [
+        "src_vinfast_compare_dataset_2026"
+      ],
+      "seat_count": 4,
+      "source_edition": "GI10V"
+    },
+    {
+      "variant_id": "vf9_plus_7",
+      "vehicle_id": "vf9",
+      "name": "Plus 7 chỗ (NE3MV)",
+      "status": "CURRENT",
+      "source_ids": [
+        "src_vinfast_compare_dataset_2026"
+      ],
+      "seat_count": 7,
+      "source_edition": "NE3MV"
+    },
+    {
+      "variant_id": "vf9_plus_6",
+      "vehicle_id": "vf9",
+      "name": "Plus Ghế cơ trưởng 6 chỗ (NE3NV)",
+      "status": "CURRENT",
+      "source_ids": [
+        "src_vinfast_compare_dataset_2026"
+      ],
+      "seat_count": 6,
+      "source_edition": "NE3NV"
+    },
+    {
+      "variant_id": "ecvan_base",
+      "vehicle_id": "ecvan",
+      "name": "Tiêu chuẩn (TG10V)",
+      "status": "CURRENT",
+      "source_ids": [
+        "src_vinfast_compare_dataset_2026"
+      ],
+      "seat_count": 2,
+      "source_edition": "TG10V"
+    },
+    {
+      "variant_id": "ecvan_sliding_door",
+      "vehicle_id": "ecvan",
+      "name": "Nâng cao Có cửa trượt (TG12V)",
+      "status": "CURRENT",
+      "source_ids": [
+        "src_vinfast_compare_dataset_2026"
+      ],
+      "seat_count": 2,
+      "source_edition": "TG12V"
+    },
+    {
+      "variant_id": "ecvan_no_sliding_door",
+      "vehicle_id": "ecvan",
+      "name": "Nâng cao Không cửa trượt (TG11V)",
+      "status": "CURRENT",
+      "source_ids": [
+        "src_vinfast_compare_dataset_2026"
+      ],
+      "seat_count": 2,
+      "source_edition": "TG11V"
+    },
+    {
+      "variant_id": "vf2_base",
+      "vehicle_id": "vf2",
+      "name": "Tiêu chuẩn",
+      "status": "CURRENT",
+      "source_ids": [
+        "src_completion_vf2_brochure"
+      ],
+      "configuration_status": "PUBLISHED"
+    },
+    {
+      "variant_id": "vf_mpv7_base",
+      "vehicle_id": "vf_mpv7",
+      "name": "Tiêu chuẩn",
+      "status": "CURRENT",
+      "source_ids": [
+        "src_completion_mpv7_brochure"
+      ],
+      "configuration_status": "PUBLISHED"
+    },
+    {
+      "variant_id": "vfe34_base",
+      "vehicle_id": "vfe34",
+      "name": "Thông tin mẫu xe",
+      "status": "HISTORICAL_REFERENCE",
+      "source_ids": [],
+      "configuration_status": "MODEL_LEVEL_REFERENCE"
+    },
+    {
+      "variant_id": "lac_hong_900lx_base",
+      "vehicle_id": "lac_hong_900lx",
+      "name": "Thông tin mẫu xe",
+      "status": "SPECIAL_ORDER",
+      "source_ids": [],
+      "configuration_status": "MODEL_LEVEL_REFERENCE"
+    },
+    {
+      "variant_id": "lac_hong_800s_base",
+      "vehicle_id": "lac_hong_800s",
+      "name": "Thông tin mẫu xe",
+      "status": "ANNOUNCED",
+      "source_ids": [],
+      "configuration_status": "MODEL_LEVEL_REFERENCE"
+    },
+    {
+      "variant_id": "lac_hong_900s_base",
+      "vehicle_id": "lac_hong_900s",
+      "name": "Thông tin mẫu xe",
+      "status": "ANNOUNCED",
+      "source_ids": [],
+      "configuration_status": "MODEL_LEVEL_REFERENCE"
+    },
+    {
+      "variant_id": "herio_green_ga1qv",
+      "vehicle_id": "herio_green",
+      "name": "Tiêu chuẩn - 1 (GA1QV)",
+      "status": "CURRENT",
+      "source_ids": [
+        "src_vinfast_compare_dataset_2026"
+      ],
+      "seat_count": 5,
+      "source_edition": "GA1QV"
+    },
+    {
+      "variant_id": "herio_green_ga1xv",
+      "vehicle_id": "herio_green",
+      "name": "Tiêu chuẩn - 2 (GA1XV)",
+      "status": "CURRENT",
+      "source_ids": [
+        "src_vinfast_compare_dataset_2026"
+      ],
+      "seat_count": 5,
+      "source_edition": "GA1XV"
+    },
+    {
+      "variant_id": "limo_green_sl1vv",
+      "vehicle_id": "limo_green",
+      "name": "Tiêu chuẩn (SL1VV)",
+      "status": "CURRENT",
+      "source_ids": [
+        "src_vinfast_compare_dataset_2026"
+      ],
+      "seat_count": 7,
+      "source_edition": "SL1VV"
+    },
+    {
+      "variant_id": "minio_green_th12v",
+      "vehicle_id": "minio_green",
+      "name": "Tiêu chuẩn (TH12V)",
+      "status": "CURRENT",
+      "source_ids": [
+        "src_vinfast_compare_dataset_2026"
+      ],
+      "seat_count": 4,
+      "source_edition": "TH12V"
+    },
+    {
+      "variant_id": "nerio_green_gk1dv",
+      "vehicle_id": "nerio_green",
+      "name": "Tiêu chuẩn (GK1DV)",
+      "status": "CURRENT",
+      "source_ids": [
+        "src_completion_nerio_brochure_cached",
+        "src_completion_nerio_page",
+        "src_vinfast_compare_dataset_2026"
+      ],
+      "seat_count": 5,
+      "source_edition": "GK1DV"
+    },
+    {
+      "variant_id": "vf7_plus_awd",
+      "vehicle_id": "vf7",
+      "name": "Plus AWD",
+      "status": "CURRENT",
+      "source_ids": [],
+      "configuration_status": "PUBLISHED_ON_PRODUCT_PAGE"
     }
   ]
 }

@@ -1,0 +1,29 @@
+{
+  "method": "Same final registry and capture-availability rule applied to retained pre-pass evidence; additional keys absent before are source gaps. Original declared coverage used a smaller registry and did not require available captures, so it is not directly comparable.",
+  "before": {
+    "counts": {
+      "VERIFIED": 221,
+      "NOT_NORMALIZED": 247,
+      "MISSING_SOURCE": 712,
+      "CONFLICT": 12,
+      "NOT_APPLICABLE": 0,
+      "SUPERSEDED": 86,
+      "UNVERIFIED": 1388
+    },
+    "applicable_count": 2580,
+    "verified_coverage_pct": 8.57
+  },
+  "after": {
+    "counts": {
+      "VERIFIED": 257,
+      "NOT_NORMALIZED": 236,
+      "MISSING_SOURCE": 703,
+      "CONFLICT": 14,
+      "NOT_APPLICABLE": 0,
+      "SUPERSEDED": 86,
+      "UNVERIFIED": 1370
+    },
+    "applicable_count": 2580,
+    "verified_coverage_pct": 9.96
+  }
+}

@@ -1,123 +1,550 @@
 {
   "manufacturer": "VinFast",
   "market": "VN",
-  "discovered_at": "2026-09-26T15:30:00+07:00",
-  "discovery_method": "web_search_official_sources",
+  "discovered_at": "2026-10-02T00:00:00+07:00",
+  "discovery_method": "archived_official_catalog_comparison_press_policy",
   "notes": [
-    "VinFast blocks direct HTTP requests (403) on vinfastauto.com and shop.vinfastauto.com.",
-    "Data sourced from web search results referencing official VinFast pages and verified dealer/media sources.",
-    "All prices and specs should be re-verified against official sources before production use."
+    "BEV passenger/cargo catalog; VF Wild REEV and electric buses are in companion files."
   ],
   "vehicles": [
     {
       "vehicle_id": "vf3",
-      "display_name": "VF 3",
+      "legacy_ids": [],
+      "manufacturer": "VinFast",
+      "model": "VF 3",
       "status": "CURRENT",
-      "vehicle_type": "passenger_car",
-      "segment": "MiniCar",
-      "body_type": "mini_suv",
+      "generation": null,
       "seat_count": 4,
-      "door_count": 4,
       "fuel_type": "EV",
+      "market": "VN",
+      "source_ids": [
+        "src_vf3_20261002",
+        "src_vf3_faq_2026",
+        "src_vf3_product",
+        "src_vinfast_battery_replacement_2026",
+        "src_vinfast_price_20260919"
+      ],
+      "body_type": "MiniCar",
+      "powertrain_type": "BEV",
+      "is_pure_electric": true,
+      "marketing_category": "personal",
+      "vehicle_type": "passenger_car",
       "official_sources": [
-        "https://vinfastauto.com/vn_vi/vinfast-vf-3",
-        "https://shop.vinfastauto.com/vn_vi/dat-coc-xe-dien-vf3.html"
+        "https://shop.vinfastauto.com/vn_vi/dat-coc-xe-dien-vf3.html",
+        "https://static-cms-prod.vinfastauto.com/20260919_thong-bao-chinh-sach-gia-ban-cac-dong-xe-vinfast-thang-09.2026.pdf",
+        "https://vinfastauto.com/vn_vi/cau-hoi-thuong-gap/cau-hoi-xe-o-to/san-pham/vf-3",
+        "https://vinfastauto.com/vn_vi/thong-bao-dieu-chinh-gia-pin-thay-the-o-to-dien",
+        "https://vinfastauto.com/vn_vi/dat-coc-xe-dien-vf3"
       ]
     },
     {
       "vehicle_id": "vf5",
-      "display_name": "VF 5",
+      "legacy_ids": [
+        "model-x5"
+      ],
+      "manufacturer": "VinFast",
+      "model": "VF 5",
       "status": "CURRENT",
-      "vehicle_type": "passenger_car",
-      "segment": "A-SUV",
-      "body_type": "suv",
+      "generation": null,
       "seat_count": 5,
-      "door_count": 5,
       "fuel_type": "EV",
+      "market": "VN",
+      "source_ids": [
+        "src_vf5_20261002",
+        "src_vf5_brochure_2025_08",
+        "src_vf5_faq_2026",
+        "src_vf5_product",
+        "src_vinfast_battery_replacement_2026",
+        "src_vinfast_price_20260919"
+      ],
+      "body_type": "SUV",
+      "powertrain_type": "BEV",
+      "is_pure_electric": true,
+      "marketing_category": "personal",
+      "vehicle_type": "passenger_car",
       "official_sources": [
-        "https://vinfastauto.com/vn_vi/dat-coc-xe-o-to-dien-vinfast-vf-5-plus",
-        "https://shop.vinfastauto.com/vn_vi/dat-coc-xe-dien-vf5.html"
+        "https://shop.vinfastauto.com/vn_vi/dat-coc-xe-dien-vf5.html",
+        "https://static-cms-prod.vinfastauto.com/20260919_thong-bao-chinh-sach-gia-ban-cac-dong-xe-vinfast-thang-09.2026.pdf",
+        "https://vinfastauto.com/vn_vi/cau-hoi-thuong-gap/cau-hoi-xe-o-to/san-pham/vf-5",
+        "https://vinfastauto.com/vn_vi/thong-bao-dieu-chinh-gia-pin-thay-the-o-to-dien",
+        "https://shop.vinfastauto.com/on/demandware.static/-/Sites-app_vinfast_vn-Library/default/dw638242dd/Document/VF5_Brochure_T82025.pdf",
+        "https://vinfastauto.com/vn_vi/dat-coc-xe-dien-vf5"
       ]
     },
     {
       "vehicle_id": "vf6",
-      "display_name": "VF 6",
+      "legacy_ids": [
+        "model-x6"
+      ],
+      "manufacturer": "VinFast",
+      "model": "VF 6",
       "status": "CURRENT",
-      "vehicle_type": "passenger_car",
-      "segment": "B-SUV",
-      "body_type": "suv",
+      "generation": null,
       "seat_count": 5,
-      "door_count": 5,
       "fuel_type": "EV",
+      "market": "VN",
+      "source_ids": [
+        "src_vf6_20261002",
+        "src_vf6_brochure_2025_07",
+        "src_vf6_faq",
+        "src_vf6_faq_addendum_2026",
+        "src_vf6_product",
+        "src_vinfast_battery_replacement_2026",
+        "src_vinfast_price_20260919"
+      ],
+      "body_type": "SUV",
+      "powertrain_type": "BEV",
+      "is_pure_electric": true,
+      "marketing_category": "personal",
+      "vehicle_type": "passenger_car",
       "official_sources": [
-        "https://vinfastauto.com/vn_vi/vinfast-vf-6",
-        "https://shop.vinfastauto.com/vn_vi/dat-coc-xe-dien-vf6.html",
-        "https://vinfastauto.com/vn_vi/cau-hoi-thuong-gap/cau-hoi-xe-o-to/san-pham/vf-6"
+        "https://shop.vinfastauto.com/vn_en/dat-coc-xe-dien-vf6.html",
+        "https://vinfastauto.com/vn_vi/cau-hoi-thuong-gap/cau-hoi-xe-o-to/san-pham/vf-6",
+        "https://static-cms-prod.vinfastauto.com/20260919_thong-bao-chinh-sach-gia-ban-cac-dong-xe-vinfast-thang-09.2026.pdf",
+        "https://vinfastauto.com/vn_vi/cau-hoi-thuong-gap/cau-hoi-xe-o-to/san-pham/vf-6",
+        "https://vinfastauto.com/vn_vi/thong-bao-dieu-chinh-gia-pin-thay-the-o-to-dien",
+        "https://shop.vinfastauto.com/on/demandware.static/-/Sites-app_vinfast_vn-Library/default/dwb2a4c157/Document/VF6_Brochure_T072025.pdf",
+        "https://vinfastauto.com/vn_vi/dat-coc-xe-dien-vf6"
       ]
     },
     {
       "vehicle_id": "vf7",
-      "display_name": "VF 7",
+      "legacy_ids": [
+        "model-x7"
+      ],
+      "manufacturer": "VinFast",
+      "model": "VF 7",
       "status": "CURRENT",
-      "vehicle_type": "passenger_car",
-      "segment": "C-SUV",
-      "body_type": "suv",
+      "generation": null,
       "seat_count": 5,
-      "door_count": 5,
       "fuel_type": "EV",
+      "market": "VN",
+      "source_ids": [
+        "src_vf7_20261002",
+        "src_vf7_brochure_2025",
+        "src_vf7_faq_2026",
+        "src_vf7_product",
+        "src_vinfast_battery_replacement_2026",
+        "src_vinfast_price_20260919"
+      ],
+      "body_type": "SUV",
+      "powertrain_type": "BEV",
+      "is_pure_electric": true,
+      "marketing_category": "personal",
+      "vehicle_type": "passenger_car",
       "official_sources": [
-        "https://vinfastauto.com/vn_vi/vinfast-vf-7",
-        "https://shop.vinfastauto.com/vn_vi/dat-coc-xe-dien-vf7.html"
+        "https://shop.vinfastauto.com/vn_en/dat-coc-xe-dien-vf7.html",
+        "https://static-cms-prod.vinfastauto.com/20260919_thong-bao-chinh-sach-gia-ban-cac-dong-xe-vinfast-thang-09.2026.pdf",
+        "https://vinfastauto.com/vn_vi/cau-hoi-thuong-gap/cau-hoi-xe-o-to/san-pham/vf-7",
+        "https://vinfastauto.com/vn_vi/thong-bao-dieu-chinh-gia-pin-thay-the-o-to-dien",
+        "https://shop.vinfastauto.com/on/demandware.static/-/Sites-app_vinfast_vn-Library/default/dw8e23886a/Document/VF7_Brochure_25.10.pdf",
+        "https://vinfastauto.com/vn_vi/dat-coc-xe-dien-vf7"
       ]
     },
     {
       "vehicle_id": "vf8",
-      "display_name": "VF 8",
-      "status": "LEGACY",
-      "vehicle_type": "passenger_car",
-      "segment": "D-SUV",
-      "body_type": "suv",
-      "seat_count": 5,
-      "door_count": 5,
-      "fuel_type": "EV",
-      "generation": "2025 brochure generation",
-      "official_sources": [
-        "https://vinfastauto.com/vn_vi/vinfast-vf-8",
-        "https://shop.vinfastauto.com/vn_vi/dat-coc-xe-vf8.html"
+      "legacy_ids": [
+        "model-x8"
       ],
-      "notes": ["Legacy generation. VF 8 All New 2026 is the successor."]
+      "manufacturer": "VinFast",
+      "model": "VF 8",
+      "status": "CURRENT",
+      "generation": "2025 brochure generation",
+      "seat_count": 5,
+      "fuel_type": "EV",
+      "market": "VN",
+      "source_ids": [
+        "src_vf8_20261002",
+        "src_vf8_brochure_2025",
+        "src_vf8_product",
+        "src_vf8_product_2026",
+        "src_vinfast_price_20260919"
+      ],
+      "body_type": "SUV",
+      "powertrain_type": "BEV",
+      "is_pure_electric": true,
+      "marketing_category": "personal",
+      "vehicle_type": "passenger_car",
+      "official_sources": [
+        "https://shop.vinfastauto.com/vn_vi/dat-coc-xe-vf8.html",
+        "https://shop.vinfastauto.com/on/demandware.static/-/Sites-app_vinfast_vn-Library/default/dw4642b15e/Document/VF8_Brochure_T04.pdf",
+        "https://static-cms-prod.vinfastauto.com/20260919_thong-bao-chinh-sach-gia-ban-cac-dong-xe-vinfast-thang-09.2026.pdf",
+        "https://vinfastauto.com/vn_vi/dat-coc-xe-vf8",
+        "https://vinfastauto.com/vn_vi/dat-coc-xe-vf8"
+      ]
     },
     {
       "vehicle_id": "vf8_all_new",
-      "display_name": "VF 8 Thế Hệ Mới",
+      "legacy_ids": [],
+      "manufacturer": "VinFast",
+      "model": "VF 8 Thế Hệ Mới",
       "status": "CURRENT",
-      "vehicle_type": "passenger_car",
-      "segment": "D-SUV",
-      "body_type": "suv",
-      "seat_count": 5,
-      "door_count": 5,
-      "fuel_type": "EV",
       "generation": "All-New 2026",
-      "official_sources": [
-        "https://vinfastauto.com/vn_vi/dat-coc-xe-vf8-the-all-new-2026"
+      "seat_count": 5,
+      "fuel_type": "EV",
+      "market": "VN",
+      "source_ids": [
+        "src_vf8_all_new_20261002",
+        "src_vf8_allnew_2026",
+        "src_vf8_allnew_launch_2026",
+        "src_vf8_allnew_product_2026",
+        "src_vinfast_price_20260919"
       ],
-      "notes": ["Launched May 2026. Completely redesigned platform."]
+      "body_type": "SUV",
+      "powertrain_type": "BEV",
+      "is_pure_electric": true,
+      "marketing_category": "personal",
+      "vehicle_type": "passenger_car",
+      "official_sources": [
+        "https://vinfastauto.com/vn_vi/dat-coc-xe-vf8-the-all-new-2026",
+        "https://static-cms-prod.vinfastauto.com/20260919_thong-bao-chinh-sach-gia-ban-cac-dong-xe-vinfast-thang-09.2026.pdf",
+        "https://vinfastauto.com/vn_vi/dat-coc-xe-vf8-the-all-new-2026",
+        "https://vinfastauto.com/vn_vi/vinfast-ra-mat-vf-8-the-he-moi-nang-cap-trai-nghiem-toan-dien-cho-nguoi-dung",
+        "https://vinfastauto.com/vn_vi/dat-coc-xe-vf8-the-all-new-2026"
+      ]
     },
     {
       "vehicle_id": "vf9",
-      "display_name": "VF 9",
+      "legacy_ids": [
+        "model-x9"
+      ],
+      "manufacturer": "VinFast",
+      "model": "VF 9",
       "status": "CURRENT",
-      "vehicle_type": "passenger_car",
-      "segment": "E-SUV",
-      "body_type": "suv",
-      "seat_count": 7,
-      "door_count": 5,
-      "fuel_type": "EV",
       "generation": "2025 CATL battery",
+      "seat_count": 7,
+      "fuel_type": "EV",
+      "market": "VN",
+      "source_ids": [
+        "src_vf9_20261002",
+        "src_vf9_brochure_2025",
+        "src_vf9_brochure_current",
+        "src_vf9_product",
+        "src_vf9_product_2026",
+        "src_vinfast_price_20260919"
+      ],
+      "body_type": "SUV",
+      "powertrain_type": "BEV",
+      "is_pure_electric": true,
+      "marketing_category": "personal",
+      "vehicle_type": "passenger_car",
       "official_sources": [
-        "https://vinfastauto.com/vn_vi/vinfast-vf-9",
-        "https://shop.vinfastauto.com/vn_vi/dat-coc-xe-vf9.html"
+        "https://shop.vinfastauto.com/vn_vi/dat-coc-xe-vf9.html",
+        "https://shop.vinfastauto.com/on/demandware.static/-/Sites-app_vinfast_vn-Library/default/dwd7a5ae21/raisinghands/documents/VF9_Brochure_VN.pdf",
+        "https://static-cms-prod.vinfastauto.com/20260919_thong-bao-chinh-sach-gia-ban-cac-dong-xe-vinfast-thang-09.2026.pdf",
+        "https://vinfastauto.com/vn_vi/dat-coc-xe-vf9",
+        "https://storage.googleapis.com/vinfast-data-01/brochure/VF%209_%20Brochure.pdf",
+        "https://vinfastauto.com/vn_vi/dat-coc-xe-vf9"
       ]
+    },
+    {
+      "vehicle_id": "ecvan",
+      "legacy_ids": [],
+      "manufacturer": "VinFast",
+      "model": "EC VAN",
+      "status": "CURRENT",
+      "generation": "Commercial EV 2026",
+      "seat_count": 2,
+      "fuel_type": "EV",
+      "market": "VN",
+      "source_ids": [
+        "src_ecvan_20261002",
+        "src_vinfast_compare_dataset_2026"
+      ],
+      "body_type": "Van",
+      "category": "commercial",
+      "powertrain_type": "BEV",
+      "is_pure_electric": true,
+      "marketing_category": "service",
+      "vehicle_type": "cargo_van",
+      "official_sources": [
+        "https://shop.vinfastauto.com/vn_vi/so-sanh-xe-vinfast#window.data.products",
+        "https://vinfastauto.com/vn_vi/vinfast-ecvan"
+      ]
+    },
+    {
+      "vehicle_id": "vf2",
+      "legacy_ids": [],
+      "manufacturer": "VinFast",
+      "model": "VF 2",
+      "status": "CURRENT",
+      "generation": null,
+      "seat_count": 4,
+      "fuel_type": "EV",
+      "powertrain_type": "BEV",
+      "is_pure_electric": true,
+      "market": "VN",
+      "source_ids": [
+        "src_vf2_20261002"
+      ],
+      "body_type": "MiniCar",
+      "marketing_category": "personal",
+      "vehicle_type": "passenger_car",
+      "usage_types": [
+        "personal"
+      ],
+      "usage_eligibility_note": null,
+      "official_sources": [
+        "https://vinfastauto.com/vn_vi/dat-coc-xe-vf2"
+      ]
+    },
+    {
+      "vehicle_id": "vf_mpv7",
+      "legacy_ids": [],
+      "manufacturer": "VinFast",
+      "model": "VF MPV 7",
+      "status": "CURRENT",
+      "generation": null,
+      "seat_count": 7,
+      "fuel_type": "EV",
+      "powertrain_type": "BEV",
+      "is_pure_electric": true,
+      "market": "VN",
+      "source_ids": [
+        "src_vf_mpv7_20261002"
+      ],
+      "body_type": "MPV",
+      "marketing_category": "personal",
+      "vehicle_type": "passenger_car",
+      "usage_types": [
+        "personal"
+      ],
+      "usage_eligibility_note": null,
+      "official_sources": [
+        "https://vinfastauto.com/vn_vi/dat-coc-xe-vf-mpv7"
+      ]
+    },
+    {
+      "vehicle_id": "minio_green",
+      "legacy_ids": [],
+      "manufacturer": "VinFast",
+      "model": "Minio Green",
+      "status": "CURRENT",
+      "generation": null,
+      "seat_count": 4,
+      "fuel_type": "EV",
+      "powertrain_type": "BEV",
+      "is_pure_electric": true,
+      "market": "VN",
+      "source_ids": [
+        "src_minio_green_20261002"
+      ],
+      "body_type": "MiniCar",
+      "marketing_category": "service",
+      "vehicle_type": "passenger_car",
+      "usage_types": [
+        "personal",
+        "commercial"
+      ],
+      "usage_eligibility_note": "Tên dòng dịch vụ là phân loại sản phẩm; điều kiện bán hàng và bảo hành theo mục đích sử dụng thực tế.",
+      "official_sources": [
+        "https://vinfastauto.com/vn_vi/minio-green"
+      ]
+    },
+    {
+      "vehicle_id": "herio_green",
+      "legacy_ids": [],
+      "manufacturer": "VinFast",
+      "model": "Herio Green",
+      "status": "CURRENT",
+      "generation": null,
+      "seat_count": 5,
+      "fuel_type": "EV",
+      "powertrain_type": "BEV",
+      "is_pure_electric": true,
+      "market": "VN",
+      "source_ids": [
+        "src_herio_green_20261002"
+      ],
+      "body_type": "SUV",
+      "marketing_category": "service",
+      "vehicle_type": "passenger_car",
+      "usage_types": [
+        "personal",
+        "commercial"
+      ],
+      "usage_eligibility_note": "Tên dòng dịch vụ là phân loại sản phẩm; điều kiện bán hàng và bảo hành theo mục đích sử dụng thực tế.",
+      "official_sources": [
+        "https://vinfastauto.com/vn_vi/herio-green"
+      ]
+    },
+    {
+      "vehicle_id": "nerio_green",
+      "legacy_ids": [],
+      "manufacturer": "VinFast",
+      "model": "Nerio Green",
+      "status": "CURRENT",
+      "generation": null,
+      "seat_count": 5,
+      "fuel_type": "EV",
+      "powertrain_type": "BEV",
+      "is_pure_electric": true,
+      "market": "VN",
+      "source_ids": [
+        "src_nerio_green_20261002"
+      ],
+      "body_type": "SUV",
+      "marketing_category": "service",
+      "vehicle_type": "passenger_car",
+      "usage_types": [
+        "personal",
+        "commercial"
+      ],
+      "usage_eligibility_note": "Tên dòng dịch vụ là phân loại sản phẩm; điều kiện bán hàng và bảo hành theo mục đích sử dụng thực tế.",
+      "official_sources": [
+        "https://shop.vinfastauto.com/vn_vi/nerio-green.html"
+      ]
+    },
+    {
+      "vehicle_id": "limo_green",
+      "legacy_ids": [],
+      "manufacturer": "VinFast",
+      "model": "Limo Green",
+      "status": "CURRENT",
+      "generation": null,
+      "seat_count": 7,
+      "fuel_type": "EV",
+      "powertrain_type": "BEV",
+      "is_pure_electric": true,
+      "market": "VN",
+      "source_ids": [
+        "src_limo_green_20261002"
+      ],
+      "body_type": "MPV",
+      "marketing_category": "service",
+      "vehicle_type": "passenger_car",
+      "usage_types": [
+        "personal",
+        "commercial"
+      ],
+      "usage_eligibility_note": "Tên dòng dịch vụ là phân loại sản phẩm; điều kiện bán hàng và bảo hành theo mục đích sử dụng thực tế.",
+      "official_sources": [
+        "https://vinfastauto.com/vn_vi/limo-green"
+      ]
+    },
+    {
+      "vehicle_id": "vfe34",
+      "legacy_ids": [],
+      "manufacturer": "VinFast",
+      "model": "VF e34",
+      "status": "HISTORICAL_REFERENCE",
+      "generation": "Historical LFP brochure; current retail availability not established",
+      "seat_count": 5,
+      "fuel_type": "EV",
+      "powertrain_type": "BEV",
+      "is_pure_electric": true,
+      "market": "VN",
+      "source_ids": [
+        "src_pdf_5b08e8e0892b",
+        "src_vfe34_community_20261002"
+      ],
+      "body_type": "SUV",
+      "marketing_category": "personal",
+      "vehicle_type": "passenger_car",
+      "usage_types": [
+        "personal"
+      ],
+      "usage_eligibility_note": null,
+      "official_sources": [
+        "https://vinfast.vn/dong-xe-nao-cua-vinfast-thuoc-chuong-trinh-tu-hao-que-huong-ha-tinh/",
+        "https://otovinfastdanang.vn/wp-content/uploads/2026/07/VF.e34.Brochure_ver.pdf"
+      ]
+    },
+    {
+      "vehicle_id": "lac_hong_900lx",
+      "legacy_ids": [],
+      "manufacturer": "VinFast",
+      "model": "Lạc Hồng 900 LX",
+      "status": "SPECIAL_ORDER",
+      "generation": null,
+      "seat_count": null,
+      "fuel_type": "EV",
+      "powertrain_type": "BEV",
+      "is_pure_electric": true,
+      "market": "VN",
+      "source_ids": [
+        "src_lac_hong_900lx_20261002"
+      ],
+      "body_type": "SUV",
+      "marketing_category": "special_purpose",
+      "vehicle_type": "passenger_car",
+      "usage_types": [
+        "personal"
+      ],
+      "usage_eligibility_note": null,
+      "official_sources": [
+        "https://vinfastauto.com/vn_vi/vinfast-ban-giao-lo-xe-lac-hong-dua-don-nguyen-thu-quoc-te-tai-dai-le-ky-niem-80-nam-quoc-khanh"
+      ]
+    },
+    {
+      "vehicle_id": "lac_hong_800s",
+      "legacy_ids": [],
+      "manufacturer": "VinFast",
+      "model": "Lạc Hồng 800S",
+      "status": "ANNOUNCED",
+      "generation": null,
+      "seat_count": null,
+      "fuel_type": "EV",
+      "powertrain_type": "BEV",
+      "is_pure_electric": true,
+      "market": "VN",
+      "source_ids": [
+        "src_lac_hong_lineup_20261002"
+      ],
+      "body_type": "SUV",
+      "marketing_category": "personal_luxury",
+      "vehicle_type": "passenger_car",
+      "usage_types": [
+        "personal"
+      ],
+      "usage_eligibility_note": null,
+      "planned_sale_year": 2027,
+      "official_sources": [
+        "https://vinfastauto.com/vn_vi/vinfast-quy-hoach-3-dong-thuong-hieu-o-to-chien-luoc-ra-mat-2-mau-xe-sieu-sang-moi"
+      ]
+    },
+    {
+      "vehicle_id": "lac_hong_900s",
+      "legacy_ids": [],
+      "manufacturer": "VinFast",
+      "model": "Lạc Hồng 900S",
+      "status": "ANNOUNCED",
+      "generation": null,
+      "seat_count": null,
+      "fuel_type": "EV",
+      "powertrain_type": "BEV",
+      "is_pure_electric": true,
+      "market": "VN",
+      "source_ids": [
+        "src_lac_hong_900s_20261002",
+        "src_lac_hong_lineup_20261002"
+      ],
+      "body_type": "Sedan",
+      "marketing_category": "personal_luxury",
+      "vehicle_type": "passenger_car",
+      "usage_types": [
+        "personal"
+      ],
+      "usage_eligibility_note": null,
+      "planned_sale_year": 2027,
+      "official_sources": [
+        "https://vinfastauto.com/vn_vi/vinfast-gioi-thieu-dong-xe-sieu-sang-lac-hong-900s",
+        "https://vinfastauto.com/vn_vi/vinfast-quy-hoach-3-dong-thuong-hieu-o-to-chien-luoc-ra-mat-2-mau-xe-sieu-sang-moi"
+      ]
+    },
+    {
+      "id": "vf_wild",
+      "model": "VF Wild",
+      "status": "UPCOMING",
+      "category": "personal",
+      "body_type": "Pickup"
+    },
+    {
+      "id": "vinbus",
+      "model": "VinBus",
+      "status": "CURRENT",
+      "category": "commercial",
+      "body_type": "Bus"
     }
   ]
 }
