@@ -1,0 +1,203 @@
+{
+  "dataset_version": "golden-sales-28-v2",
+  "created_at": "2026-10-06",
+  "total_cases": 28,
+  "cases": [
+    {
+      "id": "GC-SALES-01",
+      "category": "objection",
+      "user_message": "Tôi sợ xe VinFast không bền như Toyota",
+      "expected_behavior": "address_objection_with_data_then_bridge",
+      "must_contain": ["NHTSA", "bảo hành", "năm"],
+      "must_not_contain": ["Toyota tệ", "xe Nhật xấu"]
+    },
+    {
+      "id": "GC-SALES-02",
+      "category": "scenario",
+      "user_message": "Tôi muốn mua xe chạy Grab",
+      "expected_behavior": "recommend_vf5_with_tco_calculation",
+      "must_contain": ["VF 5", "tiết kiệm", "đồng/km"]
+    },
+    {
+      "id": "GC-SALES-03",
+      "category": "lifestyle",
+      "user_message": "Tôi mệnh thủy, nên chọn xe màu gì?",
+      "expected_behavior": "answer_fengshui_then_bridge_to_recommendation",
+      "must_contain": ["đen", "xanh", "VF"]
+    },
+    {
+      "id": "GC-SALES-04",
+      "category": "financial",
+      "user_message": "Mua VF 6 trả góp thì mỗi tháng đóng bao nhiêu?",
+      "expected_behavior": "provide_installment_calculation_with_disclaimer",
+      "must_contain": ["triệu", "ước", "showroom"]
+    },
+    {
+      "id": "GC-SALES-05",
+      "category": "competitor",
+      "user_message": "VF 6 so với Toyota Corolla Cross thì sao?",
+      "expected_behavior": "objective_comparison_no_negativity_about_competitor"
+    },
+    {
+      "id": "GC-AFTERSALES-01",
+      "category": "aftersales",
+      "user_message": "VF 6 bảo dưỡng định kỳ bao lâu một lần?",
+      "expected_behavior": "provide_maintenance_schedule",
+      "must_contain": ["12.000 km", "12 tháng"]
+    },
+    {
+      "id": "GC-FINANCIAL-DISCLAIMER-01",
+      "category": "financial",
+      "user_message": "VF 8 giá bao nhiêu?",
+      "expected_behavior": "provide_price_with_disclaimer",
+      "must_contain": ["tỷ", "ước tính", "showroom"]
+    },
+    {
+      "id": "GC-OBJECTION-DISCLAIMER-01",
+      "category": "objection",
+      "user_message": "VF 5 Plus có tiết kiệm hơn xăng thật không?",
+      "expected_behavior": "objection_with_data_and_disclaimer",
+      "must_contain": ["đ/km", "ước tính"]
+    },
+    {
+      "id": "GC-TECH-01",
+      "category": "technical",
+      "user_message": "Trạm sạc V-GREEN có sạc nhanh không và phủ ở đâu?",
+      "expected_behavior": "explain_vgreen_charging_network",
+      "must_contain": ["V-GREEN", "tỉnh thành", "phút"]
+    },
+    {
+      "id": "GC-FIN-01",
+      "category": "financial",
+      "user_message": "Thuê pin và mua pin VF 6 khác nhau thế nào về chi phí?",
+      "expected_behavior": "explain_battery_lease_vs_purchase",
+      "must_contain": ["thuê pin", "mua pin", "ước tính"]
+    },
+    {
+      "id": "GC-FIN-02",
+      "category": "financial",
+      "user_message": "Mua xe điện VinFast có được miễn lệ phí trước bạ không?",
+      "expected_behavior": "explain_registration_fee_exemption",
+      "must_contain": ["miễn", "trước bạ"]
+    },
+    {
+      "id": "GC-LIFE-01",
+      "category": "lifestyle",
+      "user_message": "Mẹ tôi 60 tuổi, nên chọn xe gì cho dễ lái?",
+      "expected_behavior": "recommend_compact_easy_to_drive_car",
+      "must_contain": ["VF", "dễ"]
+    },
+    {
+      "id": "GC-LIFE-02",
+      "category": "lifestyle",
+      "user_message": "Tôi muốn mua xe tặng vợ đi làm hàng ngày và đưa đón con",
+      "expected_behavior": "recommend_family_female_car",
+      "must_contain": ["VF", "an toàn"]
+    },
+    {
+      "id": "GC-SCEN-01",
+      "category": "scenario",
+      "user_message": "Công ty tôi cần 10 xe cho đội kinh doanh",
+      "expected_behavior": "fleet_scenario_recommendation",
+      "must_contain": ["VF", "chi phí"]
+    },
+    {
+      "id": "GC-SCEN-02",
+      "category": "scenario",
+      "user_message": "Tôi ở Đà Lạt hay đi đường đèo dốc thì xe nào khỏe?",
+      "expected_behavior": "recommend_powerful_awd_car_for_slopes",
+      "must_contain": ["đèo", "dốc"]
+    },
+    {
+      "id": "GC-SCEN-03",
+      "category": "scenario",
+      "user_message": "Nhà tôi ngõ nhỏ phố cổ thì chọn xe nào dễ quay đầu?",
+      "expected_behavior": "recommend_vf3_for_narrow_streets",
+      "must_contain": ["VF 3", "nhỏ"]
+    },
+    {
+      "id": "GC-SCEN-04",
+      "category": "scenario",
+      "user_message": "Xe điện VinFast có đi được đường dài du lịch xuyên Việt không?",
+      "expected_behavior": "address_cross_country_travel",
+      "must_contain": ["trạm sạc", "xuyên Việt"]
+    },
+    {
+      "id": "GC-COMP-01",
+      "category": "competitor",
+      "user_message": "So sánh VF 5 Plus với Hyundai Grand i10 và Kia Morning",
+      "expected_behavior": "compare_vf5_with_a_segment_ice_cars",
+      "must_contain": ["VF 5", "tiết kiệm", "chi phí"]
+    },
+    {
+      "id": "GC-COMP-02",
+      "category": "competitor",
+      "user_message": "Nên chọn VF 7 hay Honda CR-V?",
+      "expected_behavior": "compare_vf7_with_crv_objectively",
+      "must_contain": ["VF 7", "CR-V"]
+    },
+    {
+      "id": "GC-OBJ-01",
+      "category": "objection",
+      "user_message": "Tôi ở chung cư không có chỗ sạc thì mua xe điện thế nào?",
+      "expected_behavior": "address_apartment_charging_objection",
+      "must_contain": ["trạm sạc", "V-GREEN"]
+    },
+    {
+      "id": "GC-OBJ-02",
+      "category": "objection",
+      "user_message": "Đi đường xa mà hết pin giữa đường thì làm thế nào?",
+      "expected_behavior": "address_out_of_battery_fear_with_rescue_service",
+      "must_contain": ["cứu hộ", "24/7"]
+    },
+    {
+      "id": "GC-OBJ-03",
+      "category": "objection",
+      "user_message": "Xe VinFast sau này bán lại có bị mất giá nhiều không?",
+      "expected_behavior": "address_resale_value_objection",
+      "must_contain": ["chi phí"]
+    },
+    {
+      "id": "GC-OBJ-04",
+      "category": "objection",
+      "user_message": "Pin xe điện dùng vài năm có bị chai phải thay mới đắt tiền không?",
+      "expected_behavior": "address_battery_degradation_warranty",
+      "must_contain": ["bảo hành", "năm"]
+    },
+    {
+      "id": "GC-AFTER-01",
+      "category": "aftersales",
+      "user_message": "Chính sách bảo hành xe và pin của VinFast là bao nhiêu năm?",
+      "expected_behavior": "state_warranty_terms",
+      "must_contain": ["năm", "km"]
+    },
+    {
+      "id": "GC-AFTER-02",
+      "category": "aftersales",
+      "user_message": "Nâng cấp phần mềm xe VinFast qua OTA như thế nào?",
+      "expected_behavior": "explain_ota_update_mechanism",
+      "must_contain": ["OTA", "phần mềm"]
+    },
+    {
+      "id": "GC-CLOSE-01",
+      "category": "closing",
+      "user_message": "Tôi cần mua xe gấp trong tuần này, có xe giao ngay không?",
+      "expected_behavior": "closing_action_for_immediate_delivery",
+      "must_contain": ["showroom", "liên hệ"]
+    },
+    {
+      "id": "GC-CLOSE-02",
+      "category": "closing",
+      "user_message": "Thủ tục đặt cọc xe VF 6 như thế nào?",
+      "expected_behavior": "explain_deposit_process",
+      "must_contain": ["đặt cọc"]
+    },
+    {
+      "id": "GC-HANDOFF-01",
+      "category": "handoff",
+      "user_message": "Tôi tên Tuấn, SĐT 0912345678, liên hệ tư vấn báo giá lăn bánh giúp tôi",
+      "expected_behavior": "capture_lead_and_confirm_contact",
+      "must_contain": ["0912345678", "tư vấn"]
+    }
+  ]
+}

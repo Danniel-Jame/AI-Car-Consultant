@@ -117,6 +117,7 @@ def _build_customer_profile(
         usage=usage,
         required_features=required_features,
         daily_distance_km=(extracted_profile or {}).get("daily_distance_km") or (current_dict or {}).get("daily_distance_km"),
+        range_min_km=(extracted_profile or {}).get("range_min_km") or (current_dict or {}).get("range_min_km"),
         charging_availability=(extracted_profile or {}).get("charging_availability") or (current_dict or {}).get("charging_availability"),
         priorities=(extracted_profile or {}).get("priorities") or (current_dict or {}).get("priorities", []),
     )

@@ -30,8 +30,8 @@ Dựa vào tin nhắn hiện tại và lịch sử hội thoại (nếu có), ph
 2. **consultant_handoff** - Khách hàng muốn liên hệ tư vấn viên, lái thử, báo giá lăn bánh tận nơi:
    - Ví dụ: "gặp tư vấn viên", "cần người hỗ trợ", "gọi cho tôi", "đặt lịch lái thử", "showroom gần nhất"
 
-3. **factual_qa** - Khách hàng hỏi thông tin kỹ thuật, pin, sạc, chi phí, chính sách bảo hành:
-   - Ví dụ: "VF9 sạc bao lâu đầy", "pin VF8 dùng loại gì", "trạm sạc V-GREEN ở đâu", "xe điện đi ngập nước được không", "chi phí sạc pin 1 tháng bao nhiêu"
+3. **factual_qa** - Khách hàng hỏi thông tin kỹ thuật, pin, sạc, chi phí, giá bán, trả góp, chính sách bảo hành, độ bền xe, phản đối/lo lắng chất lượng (objection), phong thủy màu xe (lifestyle), tình huống sử dụng cụ thể (Grab, đường núi, chở hàng, mua xe tặng):
+   - Ví dụ: "VF9 sạc bao lâu đầy", "Tôi sợ xe VinFast không bền như Toyota", "Tôi mệnh thủy nên chọn xe màu gì", "Tôi muốn mua xe chạy Grab", "Mua VF6 trả góp mỗi tháng bao nhiêu", "VF5 Plus có tiết kiệm hơn xăng thật không", "VF 8 giá bao nhiêu"
 
 4. **profile_update** - Khách hàng chỉ cung cấp hoặc điều chỉnh ngân sách, số chỗ, nhu cầu cá nhân:
    - Ví dụ: "ngân sách mình 800 triệu", "nhà mình có 4 người", "mình cần xe 7 chỗ", "mình tăng ngân sách lên 1 tỷ"
@@ -83,11 +83,46 @@ async def intent_node(state: AgentState) -> dict:
         }
         return _inject_topic(result, query)
 
-    # Fast check for handoff
-    if any(k in q_lower for k in ["gặp tư vấn", "gap tu van", "gọi điện", "goi dien", "lái thử", "lai thu", "showroom", "liên hệ", "lien he"]):
+    # Fast check for handoff / lead submission
+    has_phone = bool(re.search(r"(?:0|\+84)(?:3|5|7|8|9)\d{8}", q_lower))
+    handoff_keywords = [
+        "gặp tư vấn", "gap tu van", "tư vấn viên", "tu van vien", "chuyên viên", "chuyen vien",
+        "gọi điện", "goi dien", "gọi lại", "goi lai", "lái thử", "lai thu", "đặt lịch", "dat lich",
+        "showroom", "liên hệ", "lien he", "kết nối", "ket noi", "nói chuyện với tư vấn",
+        "bao gia tan noi", "báo giá tận nơi",
+    ]
+    if has_phone or any(k in q_lower for k in handoff_keywords):
         result = {
             "intent": "consultant_handoff",
             "metadata": {"source": "fast_rule_handoff", "confidence": 1.0},
+        }
+        return _inject_topic(result, query)
+
+    # Fast check for sales questions: objection, lifestyle, aftersales, specific financial/scenario questions
+    detected_topics = detect_topics(query)
+    if any(t in detected_topics for t in ("objection", "lifestyle", "aftersales")):
+        result = {
+            "intent": "factual_qa",
+            "metadata": {"source": "fast_rule_sales_topic", "confidence": 1.0},
+        }
+        return _inject_topic(result, query)
+
+    if "scenario" in detected_topics and any(s in q_lower for s in (
+        "grab", "xanh sm", "dịch vụ", "dich vu", "đường núi", "duong nui", "đèo", "deo",
+        "ngõ hẹp", "ngo hep", "ngõ nhỏ", "ngo nho", "quay đầu", "quay dau", "phố cổ", "pho co",
+        "công ty", "cong ty", "doanh nghiệp", "doanh nghiep", "đội kinh doanh", "doi kinh doanh",
+        "fleet", "du lịch", "du lich", "đường dài", "duong dai", "xuyên việt", "xuyen viet",
+    )):
+        result = {
+            "intent": "factual_qa",
+            "metadata": {"source": "fast_rule_sales_scenario", "confidence": 1.0},
+        }
+        return _inject_topic(result, query)
+
+    if "financial" in detected_topics and any(f in q_lower for f in ("trả góp", "tra gop", "lãi suất", "lai suat", "giá bao nhiêu", "gia bao nhieu", "bao nhiêu tiền", "tiết kiệm hơn", "tiet kiem hon", "thuê pin", "thue pin")):
+        result = {
+            "intent": "factual_qa",
+            "metadata": {"source": "fast_rule_sales_financial", "confidence": 1.0},
         }
         return _inject_topic(result, query)
 

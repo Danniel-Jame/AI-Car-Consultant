@@ -37,8 +37,9 @@ class RecommendationService:
         return [
             variant
             for variant in variants
-            if (profile.budget_max_vnd is None or variant.price_vnd <= profile.budget_max_vnd)
+            if (profile.budget_max_vnd is None or (variant.price_vnd > 0 and variant.price_vnd <= profile.budget_max_vnd))
             and (profile.required_seats is None or variant.seat_count >= profile.required_seats)
+            and (profile.range_min_km is None or (variant.range_km is not None and variant.range_km >= profile.range_min_km))
             and required_features.issubset(self._feature_codes(variant))
         ]
 
@@ -180,6 +181,15 @@ class RecommendationService:
                 RecommendationConflict(
                     constraint="seat_count",
                     message="Không có mẫu xe nào đáp ứng số chỗ ngồi yêu cầu.",
+                )
+            )
+        if profile.range_min_km is not None and not any(
+            variant.range_km is not None and variant.range_km >= profile.range_min_km for variant in variants
+        ):
+            conflicts.append(
+                RecommendationConflict(
+                    constraint="range_min_km",
+                    message="Không có mẫu xe nào đáp ứng quãng đường di chuyển tối thiểu yêu cầu.",
                 )
             )
 

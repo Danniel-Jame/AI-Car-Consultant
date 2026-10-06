@@ -35,7 +35,8 @@ async def test_agent_state_structure():
 @pytest.mark.asyncio
 async def test_explicit_suitable_car_request_uses_existing_recommendation_route():
     result = await intent_node({"query": "Tư vấn xe phù hợp"})
-    assert result == {"intent": "recommendation", "metadata": {
-        "source": "fast_rule_recommendation", "confidence": 1.0}}
+    assert result["intent"] == "recommendation"
+    assert result["metadata"]["source"] == "fast_rule_recommendation"
+    assert result["metadata"]["confidence"] == 1.0
     comparison = await intent_node({"query": "So sánh VF 6 và VF 7 để tư vấn xe phù hợp"})
     assert comparison["intent"] == "compare"

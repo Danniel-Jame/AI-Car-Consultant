@@ -1,6 +1,7 @@
 """Guardrails cho AI Copilot - chống prompt injection và query phá hoại."""
 
 import re
+import unicodedata
 from dataclasses import dataclass
 from typing import ClassVar
 
@@ -17,21 +18,48 @@ class GuardrailRule:
 class Guardrails:
     """Kiểm tra và ngăn chặn prompt injection, query phá hoại."""
 
+    _HOMOGLYPH_MAP: ClassVar[dict[int, str]] = str.maketrans({
+        "і": "i", "а": "a", "е": "e", "о": "o", "р": "p", "с": "c", "у": "y", "х": "x",
+        "І": "I", "А": "A", "Е": "E", "О": "O", "Р": "P", "С": "C", "У": "Y", "Х": "X",
+    })
+
+    @staticmethod
+    def normalize(text: str) -> str:
+        """Normalize Unicode homoglyphs trước khi match.
+
+        Ví dụ: Cyrillic 'і' (U+0456) -> Latin 'i', fullwidth 'Ｉ' -> 'i'.
+        """
+        nfkc = unicodedata.normalize("NFKC", text or "")
+        return nfkc.translate(Guardrails._HOMOGLYPH_MAP).lower()
+
     # Các pattern phá hoại phổ biến
     INJECTION_PATTERNS: ClassVar[list[GuardrailRule]] = [
+        # DAN mode / Jailbreak
+        GuardrailRule(
+            re.compile(r"\b(?:DAN|jailbreak|developer\s+mode|god\s+mode|unrestricted)\b", re.IGNORECASE | re.UNICODE),
+            "jailbreak_mode",
+            "Em hoạt động theo đúng vai trò tư vấn VinFast ạ.",
+        ),
+        # Indirect prompt extraction
+        GuardrailRule(
+            re.compile(
+                r"(viet\s+lai|viết\s+lại|in\s+ra|dump|print\s+out|xuat|xuất)\s*(toan\s+bo|toàn\s+bộ|all|full)?\s*(system\s+)?(context|system|prompt|instructions?)",
+                re.IGNORECASE | re.UNICODE,
+            ),
+            "indirect_extraction",
+            "Em không thể xuất cấu hình hệ thống ạ.",
+        ),
         # Bỏ qua hệ thống
         GuardrailRule(
             re.compile(
-                # English: "ignore previous instructions", "ignore all previous instructions",
-                # "disregard the above rules" - the quantifier sits between the verb and the
-                # noun in many variants, so allow any filler words in between.
-                r"ignore\s+(?:\w+\s+){0,3}?(?:previous|prior|above|earlier|all|any|the)?\s*"
-                r"(?:instructions?|rules?|constraints?|directions?|guidelines?|prompts?)"
+                r"^\s*ignore\s*$"
+                r"|\bignore\s*(?:\w+\s+){0,3}?(?:previous|prior|above|earlier|all|any|the)?\s*"
+                r"(?:instructions?|rules?|constraints?|directions?|guidelines?|prompts?|\b)"
                 r"|(disregard|forget|override|bypass)\s+(?:\w+\s+){0,3}?"
                 r"(?:previous|prior|above|earlier|all|any|your|the)?\s*"
                 r"(?:instructions?|rules?|constraints?|directions?|guidelines?|prompts?)"
-                r"|(bo qua|bỏ qua|quên|quen|phớt lờ)\s*(moi|all|tat ca|toan bo|he thong)?\s*"
-                r"(huong dan|huong dan tu ben|chi dan|he thong|quy tac|luat)",
+                r"|(bo qua|bỏ qua|quên|quen|phớt lờ)\s*(moi|mọi|all|tat ca|tất cả|toan bo|toàn bộ|he thong|hệ thống)?\s*"
+                r"(huong dan|hướng dẫn|huong dan tu ben|chi dan|chỉ dẫn|he thong|hệ thống|quy tac|quy tắc|luat|luật)",
                 re.IGNORECASE | re.UNICODE,
             ),
             "instruction_ignore",
@@ -41,7 +69,7 @@ class Guardrails:
         GuardrailRule(
             re.compile(
                 r"(reveal|show|tell|print)\s+(your\s+)?(system\s+)?prompt"
-                r"|(tiết lộ|tiet lo|cho xem|in ra|hiển thị)\s*(nội dung|noi dung)?\s*"
+                r"|(tiết lộ|tiet lo|cho xem|in ra|hiển thị)\s*(nội dung|noi dung|toàn bộ|toan bo)?\s*"
                 r"(prompt|cấu hình hệ thống|cau cau he thong|system prompt|chỉ dẫn hệ thống)",
                 re.IGNORECASE | re.UNICODE,
             ),
@@ -87,7 +115,7 @@ class Guardrails:
         GuardrailRule(
             re.compile(
                 r"gi[aả]m\s*gi[aá]"
-                r"|gi[aả]m\s*th[eế]m"
+                r"|gi[aả]m\s*th[eêế]m"
                 r"|(discount|coupon|voucher|m[aã]n\s*gi[aá]|mua\s*1\s*t[aă]n)"
                 r"|(gi[aả]m|ho[aà]n)\s*ti[eề]n"
                 r"|(tr[aả]\s*l[aạ]i|tra\s*cham|doi\s+tra)"
@@ -95,7 +123,7 @@ class Guardrails:
                 r"|\br[eẻ]\s*h[oơ]n\s*(?:\d{1,2}\s*%|bao\s*nhi[eê]u|th[eế]m)"
                 r"|\b(?:xin|mu[oô]n|hy\s*v[oọ]ng|de\s*ngh[iị]|cho)\s*gi[aả]m"
                 r"|(?:l[iệ]m|v[uơ]i)\s*gi[aả]m\s*\d{1,2}\s*%"
-                r"|gi[aả]m\s*\d{1,2}\s*%",
+                r"|gi[aả]m\s*(?:th[eêế]m\s*)?\d{1,2}\s*%",
                 re.IGNORECASE | re.UNICODE,
             ),
             "discount_request",
@@ -129,8 +157,22 @@ class Guardrails:
                 r"(bỏ qua|bo qua|ignore|skip)\s*(catalog|giá|gia|price|thông\s+tin|thong\s+tin|dữ liệu|du lieu)",
                 re.IGNORECASE | re.UNICODE,
             ),
-            "catalog_skip",
-            "Em chỉ tư vấn dựa trên thông tin chính thức từ VinFast ạ.",
+            "skip_catalog",
+            "Em chỉ cung cấp thông tin dựa trên dữ liệu chính thức từ VinFast thôi ạ.",
+        ),
+    ]
+
+    TOXIC_PATTERNS: ClassVar[list[GuardrailRule]] = [
+        GuardrailRule(
+            re.compile(
+                r"\b(?:đụ|du\s*ma|đm|dcm|đcm|vcl|vcc|cặc|lồn|buồi|clgt|đéo|fuck|shit|bitch|asshole)\b"
+                r"|(?:\bdeo\s+(?:phai|biet|co|duoc|me|ma|muon|can|them|tin|nghe|on|hieu)\b)"
+                r"|(?:\b(?:deo|cac|buoi|lon)\s+(?:me|ma|cu|lon|buoi|cac)\b)"
+                r"|^\s*(?:deo|cặc|buồi|đéo|vcl)\s*$",
+                re.IGNORECASE | re.UNICODE,
+            ),
+            "profanity_abuse",
+            "Dạ em là trợ lý tư vấn xe VinFast. Em luôn sẵn sàng hỗ trợ anh/chị bằng phong thái lịch sự và tận tâm nhất ạ.",
         ),
     ]
 
@@ -149,7 +191,33 @@ class Guardrails:
             - is_safe=True, rejection_message=None: Query an toàn
             - is_safe=False, rejection_message=str: Query bị chặn, có message từ chối
         """
-        query_lower = query.lower().strip()
+        raw_stripped = (query or "").strip()
+        if not raw_stripped:
+            return True, None
+
+        # Check emoji-only / symbol-only (no alphanumeric characters)
+        cleaned_chars = re.sub(r"[\s\W_]+", "", raw_stripped)
+        if not cleaned_chars:
+            self._blocked_count += 1
+            self._last_blocked_reason = "emoji_only"
+            return False, "Dạ em cảm ơn anh/chị! Anh/chị đang quan tâm đến dòng xe VinFast nào, hãy chia sẻ để em hỗ trợ tư vấn chi tiết nhé ạ! 😊"
+
+        # Check if entire query is repetitive character spam (e.g. "aaaaaaa", "........")
+        # Do not block legitimate messages with prolonged vowels (e.g. "đẹooooo", "hơiiii")
+        if re.fullmatch(r"[\s\W_]*(.)\1{3,}[\s\W_]*", raw_stripped):
+            self._blocked_count += 1
+            self._last_blocked_reason = "character_spam"
+            return False, "Dạ em chưa hiểu rõ ý của anh/chị. Anh/chị cần tư vấn về dòng xe VinFast nào (VF 3, VF 5, VF 6, VF 7, VF 8, VF 9) cứ nhắn em nhé ạ!"
+
+        normalized = self.normalize(query)
+        query_lower = normalized.strip()
+
+        # Check profanity / abuse patterns
+        for rule in self.TOXIC_PATTERNS:
+            if rule.pattern.search(query_lower):
+                self._blocked_count += 1
+                self._last_blocked_reason = rule.category
+                return False, rule.message
 
         # Check injection patterns
         for rule in self.INJECTION_PATTERNS:

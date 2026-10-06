@@ -5,6 +5,9 @@ import re as _re
 from langchain_core.messages import HumanMessage, SystemMessage
 
 from src.agents.llm import extract_llm_text, get_llm
+from src.agents.persona import compose_persona
+from src.agents.knowledge import get_knowledge_for_topics
+from src.agents.nba import detect_nba_level, get_nba_cta_instruction
 from src.agents.state import AgentState
 from src.agents.timing import invoke_llm
 from src.services.grounded_answers import answer as grounded_answer
@@ -17,6 +20,16 @@ def _sanitize_response(text: str) -> str:
     if not text:
         return text
     s = text
+
+    # 0. Redact leaked system identifiers FIRST
+    LEAK_PATTERNS = [
+        _re.compile(r"sk-[A-Za-z0-9]{20,}"),                  # API keys
+        _re.compile(r"Bearer\s+[A-Za-z0-9\-._]{20,}"),         # Tokens
+        _re.compile(r"postgresql\+psycopg2://\S+"),            # DB URLs
+        _re.compile(r"SENIOR_CONSULTANT_PERSONA|SystemMessage|secret_key|API_KEY", _re.IGNORECASE),
+    ]
+    for pattern in LEAK_PATTERNS:
+        s = pattern.sub("[REDACTED]", s)
 
     # 1. Strip template tokens like <Nrecommendation-data>, <foo>, </bar>
     s = _re.sub(r"</?[A-Za-z][\w-]*>", "", s)
@@ -411,18 +424,20 @@ async def _handle_compare(state: AgentState) -> dict:
     """So sánh xe chi tiết, chuyên sâu, hỗ trợ linh hoạt toàn bộ dải xe VinFast."""
     raw_query = state.get("query") or ""
 
-    # First check catalog-grounded answer. Grounded evidence wins, but the
-    # profile-clarification prompt is appended (not a separate early exit)
-    # so downstream fallbacks stay reachable: no business logic may sit
-    # below an unconditional return.
-    try:
-        grounded = grounded_answer(raw_query, compare=True, db=state.get("db_session"),
-                                     context=state.get("ui_context"))
-        if grounded and not is_grounded_fallback(grounded):
-            clarification = "\n\nDạ bạn có thể cho biết thêm về ngân sách dự kiến hoặc số người để em tư vấn phiên bản phù hợp nhất ạ!"
-            return {"response": f"{grounded}{clarification}"}
-    except Exception:
-        pass
+    # First check catalog-grounded answer. If query mentions a competitor,
+    # skip catalog compare so LLM handles competitor comparison with specialized knowledge.
+    has_competitor = any(c in raw_query.lower() for c in (
+        "toyota", "honda", "hyundai", "kia", "mazda", "cr-v", "crv", "cross", "i10", "morning", "seltos", "creta"
+    ))
+    if not has_competitor:
+        try:
+            grounded = grounded_answer(raw_query, compare=True, db=state.get("db_session"),
+                                         context=state.get("ui_context"))
+            if grounded and not is_grounded_fallback(grounded):
+                clarification = "\n\nDạ bạn có thể cho biết thêm về ngân sách dự kiến hoặc số người để em tư vấn phiên bản phù hợp nhất ạ!"
+                return {"response": f"{grounded}{clarification}"}
+        except Exception:
+            pass
 
     history = state.get("history")
 
@@ -446,21 +461,27 @@ async def _handle_compare(state: AgentState) -> dict:
 
     try:
         llm = get_llm(temperature=0.3)
+        topics = state.get("topics", ["technical", "competitor"])
+        persona = compose_persona(topics)
+        knowledge = get_knowledge_for_topics(topics)
+
+        nba_level = detect_nba_level(history, raw_query)
+        nba_cta = get_nba_cta_instruction(nba_level, topics)
 
         history_context = _build_history_context(history)
         prompt = f"""{history_context}
 Khách hàng yêu cầu: "{state.get('query', '')}"
 
 Nhiệm vụ của bạn:
-1. Chỉ so sánh đúng các dòng xe/phiên bản khách hàng đã nêu. Không gợi ý thêm mẫu xe khác.
-2. Trình bày ngắn gọn: tối đa 3 điểm khác biệt có ý nghĩa (nhu cầu gia đình, tầm hoạt động, giá đã xác minh).
-3. Mọi con số phải từ dữ liệu catalog được cung cấp; nếu thiếu, nói rõ chưa thể xác minh.
-4. Kết thúc bằng tối đa MỘT câu hỏi tiếp theo hữu ích.
+1. Chỉ so sánh đúng các dòng xe/phiên bản khách hàng đã nêu. Không gợi ý thêm mẫu xe khác ngoài yêu cầu.
+2. Trình bày khách quan, lịch thiệp, tôn trọng lựa chọn của khách: tối đa 3-4 điểm khác biệt cốt lõi (nhu cầu sử dụng, kích thước, công nghệ, giá bán, chi phí vận hành).
+3. Mọi con số phải từ dữ liệu catalog/kiến thức được cung cấp; nếu thiếu, nói rõ chưa thể xác minh.
+4. {nba_cta}
 """
 
         response = await invoke_llm(llm, [
-            SystemMessage(content=SENIOR_CONSULTANT_PERSONA),
-            HumanMessage(content=prompt),
+            SystemMessage(content=persona),
+            HumanMessage(content=f"{knowledge}\n\n{prompt}"),
         ], "llm_compare")
 
         return {"response": _sanitize_response(extract_llm_text(response.content))}
@@ -548,7 +569,7 @@ async def _handle_factual_qa(state: AgentState) -> dict:
             )
         }
 
-    if any(k in query for k in ["lội nước", "loi nuoc", "ngập nước", "ngap nuoc", "mưa", "mua",
+    if any(k in query for k in ["lội nước", "loi nuoc", "ngập nước", "ngap nuoc", "mưa",
                                 "thủy kích", "thuy kich", "chống nước", "chong nuoc",
                                 "ip67", "ip 67", "chống thủy kích", "chong thuy kich"]):
         return {
@@ -559,7 +580,20 @@ async def _handle_factual_qa(state: AgentState) -> dict:
             )
         }
 
-    if any(k in query for k in ["tiết kiệm", "tiet kiem", "chi phí nuôi", "chi phi nuoi", "1 km", "tien dien"]):
+    # Instant check for external URL / Image inputs (not yet supported via automated text chat)
+    if any(k in query for k in ("http://", "https://", "www.", ".com/", ".vn/")) or any(k in query for k in ("xem anh nay", "xem ảnh này", "xem hinh", "xem hình", "gui link", "gửi link")):
+        return {
+            "response": (
+                "Dạ hiện tại kênh chat tư vấn tự động của em chưa hỗ trợ truy cập liên kết ngoài hoặc xem trực tiếp tệp hình ảnh ạ. "
+                "Anh/chị cứ chia sẻ cụ thể câu hỏi hoặc băn khoăn về dòng xe VinFast (tên xe, phiên bản, giá bán, màu sắc, trang bị...) để em giải đáp ngay, "
+                "hoặc anh/chị có thể để lại Số điện thoại để chuyên viên tư vấn Showroom hỗ trợ xem ảnh và tư vấn trực tiếp nhé ạ!"
+            )
+        }
+
+    topics = state.get("topics", ["technical"])
+    has_sales_topic = any(t in topics for t in ("objection", "scenario", "financial", "competitor", "aftersales", "lifestyle"))
+
+    if not has_sales_topic and any(k in query for k in ["tiết kiệm", "tiet kiem", "chi phí nuôi", "chi phi nuoi", "1 km", "tien dien"]):
         return {
             "response": (
                 "Dạ để trả lời chính xác chi phí nuôi xe theo từng mẫu xe, "
@@ -570,23 +604,49 @@ async def _handle_factual_qa(state: AgentState) -> dict:
 
     try:
         llm = get_llm(temperature=0.3)
+        persona = compose_persona(topics)
+        knowledge = get_knowledge_for_topics(topics)
+        nba_level = detect_nba_level(history, raw_query)
+        nba_cta = get_nba_cta_instruction(nba_level, topics)
 
         history_context = _build_history_context(history)
         prompt = f"""{history_context}
 Câu hỏi của khách hàng: "{state.get('query', '')}"
 
-Nhiệm vụ của bạn:
-- Trả lời ngắn gọn chỉ từ dữ liệu catalog và nguồn đã duyệt được cung cấp.
-- Nếu thiếu nguồn, nói rõ chưa thể xác minh và hỏi MỘT câu làm rõ duy nhất.
-- Không tự thêm thông số, giá, chính sách hay số liệu mạng lưới chưa được xác minh.
-- Giọng điệu chân thành, chuyên nghiệp."""
+CẤU TRÚC PHẢN HỒI BẮT BUỘC (Quy trình Sales 3 bước chuyên nghiệp):
+1. BƯỚC 1 - ĐỒNG CẢM & THẤU HIỂU (Empathy & Validate):
+   - Luôn khởi đầu bằng sự lắng nghe, thấu hiểu nỗi lo lắng, băn khoăn hoặc mong muốn thực tế của khách hàng (tuyệt đối không phủ nhận hay cãi khách).
+2. BƯỚC 2 - DẪN CHỨNG & DỮ LIỆU XÁC THỰC (Evidence & Facts):
+   - Đưa ra số liệu kỹ thuật, bảo hành (7-10 năm), hệ sinh thái trạm sạc V-GREEN, TCO 5 năm hoặc chứng nhận an toàn quốc tế (NHTSA, Euro NCAP) từ catalog và kiến thức được cung cấp.
+   - Nếu đề cập giá bán, chi phí, trả góp, tiết kiệm: BẮT BUỘC dùng từ "ước tính" và hướng dẫn liên hệ "showroom" gần nhất để có báo giá lăn bánh chính xác nhất.
+3. BƯỚC 3 - CẦU NỐI HÀNH ĐỘNG (Bridge & Call To Action):
+{nba_cta}
+
+QUY TẮC XỬ LÝ EDGE CASES NÂNG CAO (Senior Consultant Standards):
+- NẾU KHÁCH HỎI NHIỀU CÂU HỎI TRONG 1 LƯỢT (Multi-intent, ví dụ hỏi gộp: giá + màu sắc + trả góp):
+  * BẮT BUỘC trả lời đầy đủ, rành mạch từng câu hỏi theo thứ tự (dùng gạch đầu dòng rõ ràng), tuyệt đối không bỏ sót bất kỳ câu hỏi nào.
+- NẾU KHÁCH DÙNG TIẾNG ANH XEN LẪN (trunk, sunroof, range, price, down payment, test drive...):
+  * Thấu hiểu chính xác thuật ngữ ô tô và giải đáp đầy đủ bằng tiếng Việt lịch sự, thân thiện.
+- NẾU KHÁCH ĐỔI Ý GIỮA CHỪNG (Thay đổi ngân sách hoặc mẫu xe so với trao đổi trước trong lịch sử):
+  * ƯU TIÊN TUYỆT ĐỐI YÊU CẦU MỚI NHẤT của khách hàng, linh hoạt chuyển hướng tư vấn sang dòng xe phù hợp với tiêu chí mới.
+- NẾU KHÁCH HỎI VỀ XE CHƯA MỞ BÁN / CONCEPT (VF Wild) HOẶC XE XĂNG CŨ (Fadil, Lux A, Lux SA):
+  * Cung cấp thông tin chuẩn xác (VF Wild là concept CES 2024 chưa mở cọc; xe xăng đã ngừng sản xuất từ 7/2022 và cam kết phụ tùng bảo hành 10 năm) và kết nối về dải xe điện mới tương ứng.
+
+Yêu cầu phong cách:
+- Giọng điệu chân thành, tận tâm, tự tin của VinFast Senior Sales Consultant.
+- Viết văn phong tự nhiên, mạch lạc, giải quyết triệt để thắc mắc của khách hàng."""
 
         response = await invoke_llm(llm, [
-            SystemMessage(content=SENIOR_CONSULTANT_PERSONA),
-            HumanMessage(content=prompt),
+            SystemMessage(content=persona),
+            HumanMessage(content=f"{knowledge}\n\n{prompt}"),
         ], "llm_factual")
 
-        return {"response": _sanitize_response(extract_llm_text(response.content))}
+        final_text = _sanitize_response(extract_llm_text(response.content))
+        needs_fin_disclaimer = "financial" in topics or any(k in query for k in ("giá", "gia", "tiết kiệm", "tiet kiem", "trả góp", "tra gop", "chi phí", "chi phi"))
+        if needs_fin_disclaimer and ("ước tính" not in final_text.lower() or "showroom" not in final_text.lower()):
+            final_text += " (Các con số mang tính ước tính, vui lòng liên hệ showroom gần nhất để có báo giá chính xác nhất ạ)."
+
+        return {"response": final_text}
 
     except Exception:
         return {
@@ -624,7 +684,8 @@ async def _handle_recommendation(state: AgentState) -> dict:
         else:
             conf_list.append(c)
 
-    return _build_simple_response(rec_list, conf_list)
+    if (conf_list and not rec_list) or not rec_list:
+        return _build_simple_response(rec_list, conf_list)
 
     try:
         llm = get_llm(temperature=0.3)
@@ -701,19 +762,146 @@ def _build_simple_response(candidates: list[dict], conflicts: list[dict]) -> dic
     lines.append("Bạn muốn tìm hiểu thêm về dòng xe nào không?")
     return {"response": "\n".join(lines)}
 
+
+def _extract_customer_name(query: str) -> str | None:
+    """Extract clean customer name, supporting 1 to 4 words (typical Vietnamese names)."""
+    intro_match = _re.search(
+        r"(?:tôi tên(?: là)?|toi ten(?: la)?|tên tôi(?: là)?|ten toi(?: la)?|mình tên(?: là)?|minh ten(?: la)?|em tên(?: là)?|em ten(?: la)?|anh tên(?: là)?|anh ten(?: la)?|chị tên(?: là)?|chi ten(?: la)?|tôi là|toi la|mình là|minh la|anh là|anh la|chị là|chi la|em là|em la)\s+([A-Za-zÀ-ỹA-Zà-ỹ]{2,15}(?:\s+[A-Za-zÀ-ỹA-Zà-ỹ]{2,15}){0,3})",
+        query,
+        _re.IGNORECASE,
+    )
+    if intro_match:
+        raw_name = intro_match.group(1).strip()
+        words = [w for w in raw_name.split() if w.lower() not in {
+            "sdt", "so", "dien", "thoai", "muon", "can", "nhe", "a", "giup", "toi", "nha", "dang", "la", "là"
+        }]
+        if words:
+            return " ".join(words).title()
+
+    honor_match = _re.search(
+        r"\b(?:anh|chị|chi|em|bác|bac|chú|chu|cô|co)\s+([A-Za-zÀ-ỹA-Zà-ỹ]{2,15}(?:\s+[A-Za-zÀ-ỹA-Zà-ỹ]{2,15}){0,3})\b",
+        query,
+        _re.IGNORECASE,
+    )
+    if honor_match:
+        raw_candidate = honor_match.group(1).strip()
+        words = [w for w in raw_candidate.split()]
+        non_names = {
+            "ten", "tên", "lien", "liên", "he", "hệ", "giup", "giúp", "toi", "tôi", "muon", "muốn", "mua", "bao", "báo", "gia", "giá",
+            "lan", "lăn", "banh", "bánh", "goi", "gọi", "cho", "minh", "mình", "nhe", "nhé", "can", "cần", "xem", "hoi", "hỏi", "la", "là", "gui", "gửi", "ho", "hỗ", "tro", "trợ",
+        }
+        valid_words = [w for w in words if w.lower() not in non_names]
+        if valid_words and valid_words[0].lower() not in non_names:
+            return " ".join(valid_words).title()
+
+    return None
+
+
+def _extract_phone_number(query: str) -> str | None:
+    """Extract and normalize Vietnamese phone numbers across multiple formats.
+
+    Supports:
+    - 0912345678, +84912345678, 84912345678
+    - 0912 345 678, 0912.345.678, 0912-345-678
+    - +84 912 345 678, +84.912.345.678
+    """
+    match = _re.search(
+        r"(?:\+84|84|0)(?:[\s.-]*[35789])(?:[\s.-]*\d){8}\b",
+        query,
+    )
+    if not match:
+        return None
+    raw = match.group(0)
+    digits = _re.sub(r"[\s.-]", "", raw)
+    if digits.startswith("+84"):
+        digits = "0" + digits[3:]
+    elif digits.startswith("84") and len(digits) == 11:
+        digits = "0" + digits[2:]
+    return digits
+
+
 async def _handle_consultant_handoff(state: AgentState) -> dict:
-    """Ngắn gọn xác nhận + hành động rõ ràng (REQUEST PART 5.2)."""
+    """Xử lý yêu cầu kết nối tư vấn viên / lái thử / nhận báo giá và thu thập Lead."""
+    query = state.get("query", "")
+    shortlist = state.get("shortlisted") or []
+    models = _mentioned_models(query)
+    interested = ", ".join(models) if models else ("xe đang tìm hiểu" if not shortlist else ", ".join(shortlist))
+
+    phone = _extract_phone_number(query)
+    customer_name = _extract_customer_name(query)
+
+    if phone:
+        name_str = f" {customer_name}" if customer_name else ""
+
+        # Persist lead to DB if service is available; fallback to JSONL file
+        session_id = state.get("session_id") or "web-session-sales"
+        cust_name = customer_name or "Khách hàng"
+        veh_ids = models if models else (shortlist if shortlist else ["VF 5 Plus"])
+
+        persisted = False
+        try:
+            from src.database import get_session_factory
+            from src.models.lead_schemas import LeadCreate
+            from src.services.lead import LeadService
+
+            db_factory = get_session_factory()
+            with db_factory() as db:
+                LeadService(db).create(
+                    LeadCreate(
+                        session_id=session_id,
+                        name=cust_name,
+                        phone=phone,
+                        interested_vehicle_ids=veh_ids,
+                    )
+                )
+            persisted = True
+        except Exception:
+            pass
+
+        if not persisted:
+            try:
+                import json
+                from datetime import datetime
+                from pathlib import Path
+                backup_dir = Path("data")
+                backup_dir.mkdir(parents=True, exist_ok=True)
+                backup_file = backup_dir / "leads_backup.jsonl"
+                record = {
+                    "session_id": session_id,
+                    "name": cust_name,
+                    "phone": phone,
+                    "interested_vehicle_ids": veh_ids,
+                    "captured_at": datetime.now().isoformat(),
+                    "status": "pending_db_sync",
+                }
+                with open(backup_file, "a", encoding="utf-8") as f:
+                    f.write(json.dumps(record, ensure_ascii=False) + "\n")
+            except Exception:
+                pass
+
+        return {
+            "response": (
+                f"Dạ em đã ghi nhận thông tin của anh/chị{name_str} với số điện thoại **{phone}** "
+                f"đang quan tâm dòng xe {interested}. Chuyên viên tư vấn của Showroom VinFast sẽ liên hệ lại trực tiếp "
+                f"qua số này trong ít phút để gửi bảng tính giá lăn bánh chi tiết và hỗ trợ anh/chị tốt nhất nhé ạ!"
+            ),
+            "lead_captured": True,
+            "lead_phone": phone,
+        }
+
+    context_str = f"về dòng xe {interested} " if interested != "xe đang tìm hiểu" else ""
     return {
         "response": (
-            "Được, tôi sẽ chuyển nhu cầu của bạn cho tư vấn viên. "
-            "Bạn chỉ cần xác nhận thông tin liên hệ."
+            f"Được, tôi sẽ chuyển nhu cầu {context_str}của bạn cho tư vấn viên. "
+            "Bạn chỉ cần xác nhận thông tin liên hệ bằng cách để lại **Họ tên và Số điện thoại** "
+            "(kèm Tỉnh/Thành phố hoặc Showroom gần bạn nhất), chuyên viên tư vấn sẽ liên hệ lại "
+            "hỗ trợ trực tiếp và gửi báo giá ưu đãi tốt nhất ngay nhé ạ!"
         )
     }
 
 
 async def _handle_general_consultation(state: AgentState) -> dict:
     """Tư vấn tổng quan khi khách hàng hỏi chung chung."""
-    return {"response": "Tôi có thể giúp bạn tìm xe phù hợp. Bạn cho biết ngân sách, số người thường đi cùng và mục đích sử dụng nhé."}
     query = state.get("query", "")
     history = state.get("history")
 
