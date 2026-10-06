@@ -25,6 +25,30 @@ def normalize_text(text: str) -> str:
     result = text.lower()
     for diacritic, plain in replacements.items():
         result = result.replace(diacritic, plain)
+
+    # Normalize common Vietnamese typing mistakes and brand typos
+    result = re.sub(r"\b(?:vin\s*fat|vinfat|vin\s*phat|vfast|vinfa)\b", "vinfast", result)
+    result = re.sub(r"\b(?:gao|bao)\s*(?:nhjeu|nhiu|nhju)\b", "bao nhieu", result)
+    result = re.sub(r"\b(?:xe\s*djen|oto\s*djen)\b", "xe dien", result)
+    result = re.sub(r"\b(?:khuyen\s*maj|uu\s*daj)\b", "khuyen mai", result)
+
+    # Normalize common English automotive terms (Code-switching / Vietglish)
+    result = re.sub(r"\b(?:trunk|boot\s*space|luggage\s*space|cargo\s*space)\b", "cop xe", result)
+    result = re.sub(r"\b(?:price|pricing|cost)\b", "gia", result)
+    result = re.sub(r"\b(?:test\s*drive)\b", "lai thu", result)
+    result = re.sub(r"\b(?:down\s*payment)\b", "tra truoc", result)
+    result = re.sub(r"\b(?:interest\s*rate)\b", "lai suat", result)
+    result = re.sub(r"\b(?:range|driving\s*range)\b", "tam xa", result)
+    result = re.sub(r"\b(?:sunroof|panoramic\s*roof)\b", "cua so troi", result)
+    result = re.sub(r"\b(?:fast\s*charg(?:e|ing))\b", "sac nhanh", result)
+    result = re.sub(r"\b(?:deposit)\b", "dat coc", result)
+    result = re.sub(r"\b(?:installment|monthly\s*payment)\b", "tra gop", result)
+    result = re.sub(r"\b(?:warranty)\b", "bao hanh", result)
+    result = re.sub(r"\b(?:specifications?|specs?)\b", "thong so", result)
+
+    # Normalize VinFast model spacing
+    result = re.sub(r"\bvfe\s*34\b", "vf e34", result)
+    result = re.sub(r"\bvfwild\b", "vf wild", result)
     return result
 
 

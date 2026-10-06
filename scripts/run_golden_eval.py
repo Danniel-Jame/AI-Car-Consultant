@@ -44,9 +44,9 @@ def parse_arguments() -> argparse.Namespace:
     parser.add_argument(
         "--group",
         type=str,
-        choices=["profile", "hard_constraint", "all"],
+        choices=["profile", "hard_constraint", "sales", "all"],
         default="all",
-        help="Target group: 'profile' (GC-01,02,06,12), 'hard_constraint' (GC-03,04,11), or 'all'",
+        help="Target group: 'profile', 'hard_constraint', 'sales', or 'all'",
     )
     parser.add_argument(
         "--limit",
@@ -123,6 +123,7 @@ async def run_evaluation(
     fail_on_regression: bool = False,
     regression_threshold: float = 2.0,
     save_baseline: bool = False,
+    command_str: str | None = None,
 ) -> dict:
     """Execute evaluation pipeline directly in Python."""
     resolved_path = Path(dataset_path)
@@ -155,20 +156,35 @@ async def run_evaluation(
     exec_adapter = DirectAgentAdapter() if adapter == "direct" else ApiClientAdapter()
     profile_evaluator = ProfileEvaluator()
     constraint_evaluator = ConstraintEvaluator()
-    from eval.runner.evaluators import SalesEvaluator  # NEW
-    sales_evaluator = SalesEvaluator()  # NEW
+    from eval.runner.evaluators import (  # noqa: E402
+        ComparisonEvaluator,
+        GroundingEvaluator,
+        SafetyMemoryEvaluator,
+        SalesEvaluator,
+        TcoEvaluator,
+    )
+    sales_evaluator = SalesEvaluator()
+    comparison_evaluator = ComparisonEvaluator()
+    grounding_evaluator = GroundingEvaluator()
+    safety_memory_evaluator = SafetyMemoryEvaluator()
+    tco_evaluator = TcoEvaluator()
 
     eval_results: list[CaseEvaluation] = []
 
     # 4. Run & evaluate
     for case in selected_cases:
-        is_profile = case.id in ("GC-01", "GC-02", "GC-06", "GC-12")
-        is_constraint = case.id in ("GC-03", "GC-04", "GC-11")
-        is_sales = case.id.startswith("GC-SALES-") or case.category in (
-            "objection", "lifestyle", "aftersales", "closing", "scenario"
+        is_profile = case.id in ("GC-01", "GC-02", "GC-06", "GC-12") or case.category == "profile"
+        is_constraint = case.id in ("GC-03", "GC-04", "GC-11") or case.category == "hard_constraint"
+        is_comparison = case.id in ("GC-05", "GC-10") or case.category in ("range_and_long_trip", "multi_variant_grounding")
+        is_grounding = case.id in ("GC-07", "GC-08", "GC-09") or case.category in ("page_context", "price_grounding", "grounding_missing_fact")
+        is_tco = case.id == "GC-13" or case.category == "tco_input_extraction"
+        is_safety_memory = case.id in ("GC-14", "GC-15", "GC-16") or case.category in ("human_handoff_intent", "scope_control", "multi_vehicle_grounding")
+        is_sales = case.id.startswith(("GC-SALES-", "GC-AFTERSALES-", "GC-FINANCIAL-", "GC-OBJECTION-", "GC-TECH-", "GC-FIN-", "GC-LIFE-", "GC-SCEN-", "GC-COMP-", "GC-OBJ-", "GC-AFTER-", "GC-CLOSE-", "GC-HANDOFF-")) or case.category in (
+            "objection", "lifestyle", "aftersales", "closing", "scenario", "financial", "competitor", "technical", "sales", "handoff"
         )
 
-        if not is_profile and not is_constraint and not is_sales:
+        has_evaluator = is_profile or is_constraint or is_sales or is_comparison or is_grounding or is_tco or is_safety_memory
+        if not has_evaluator:
             # Case not yet implemented -> SKIP without executing
             eval_results.append(
                 CaseEvaluation(
@@ -199,6 +215,16 @@ async def run_evaluation(
                 evaluation = profile_evaluator.evaluate(case, exec_res)
             elif is_sales:
                 evaluation = sales_evaluator.evaluate(case, exec_res)
+            elif is_constraint:
+                evaluation = constraint_evaluator.evaluate(case, exec_res)
+            elif is_comparison:
+                evaluation = comparison_evaluator.evaluate(case, exec_res)
+            elif is_grounding:
+                evaluation = grounding_evaluator.evaluate(case, exec_res)
+            elif is_tco:
+                evaluation = tco_evaluator.evaluate(case, exec_res)
+            elif is_safety_memory:
+                evaluation = safety_memory_evaluator.evaluate(case, exec_res)
             else:
                 evaluation = constraint_evaluator.evaluate(case, exec_res)
 
@@ -223,7 +249,7 @@ async def run_evaluation(
     # parameters only — never embed any user-supplied free-form string in the
     # report, which could be stored and later executed by other scripts.
     _ds_name = Path(dataset_path).name  # filename only, no directory traversal
-    _grp = group if group in {"all", "profile", "hard_constraint"} else "all"
+    _grp = group if group in {"all", "profile", "hard_constraint", "sales"} else "all"
     _adp = adapter if adapter in {"direct", "api"} else "direct"
     _lim = f" --limit {int(limit)}" if limit is not None else ""
     safe_label = f"run_evaluation --dataset {_ds_name} --adapter {_adp} --group {_grp}{_lim}"

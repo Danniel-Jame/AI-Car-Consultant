@@ -95,7 +95,7 @@ def _rule_based_extraction(query: str) -> ExtractedProfile:
     usage_modes: list[str] = []
 
     # Family: "nha toi X nguoi", "nha X nguoi", explicit "gia dinh"/"ca nha"
-    if re.search(r"(?:gia\s*dinh|ca\s*nha|nha\s*(?:toi\s*)?\d+\s*nguoi|nha\s*rieng)", q):
+    if re.search(r"(?:gia\s*dinh|ca\s*nha|nha\s*(?:toi\s*)?\d+\s*nguoi)", q):
         usage_modes.append("family")
 
     # City: "trong thanh pho", "di pho", "di lam", "noi do"

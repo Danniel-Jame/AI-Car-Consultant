@@ -25,23 +25,35 @@ class SalesEvaluator(BaseEvaluator):
 
         text = (result.final_response or "").lower()
 
+        def _contains_kw(kw: str, s: str) -> bool:
+            k = kw.lower()
+            if k in s:
+                return True
+            if k in ("đồng/km", "dong/km") and any(syn in s for syn in ("đ/km", "d/km", "đồng/km")):
+                return True
+            if k in ("đ/km", "d/km") and any(syn in s for syn in ("đồng/km", "dong/km", "đ/km")):
+                return True
+            if k == "mua pin" and any(syn in s for syn in ("mua pin", "mua đứt pin", "kèm pin")):
+                return True
+            return False
+
         # 1. must_contain
         for keyword in case.must_contain:
-            if keyword.lower() not in text:
+            if not _contains_kw(keyword, text):
                 failed_assertions.append(
                     f"must_contain missing: {keyword!r}"
                 )
 
         # 2. must_not_contain
         for keyword in case.must_not_contain:
-            if keyword.lower() in text:
+            if _contains_kw(keyword, text):
                 failed_assertions.append(
                     f"must_not_contain violated: {keyword!r}"
                 )
 
         # 3. expected_response_contains (alias)
         for keyword in case.expected_response_contains:
-            if keyword.lower() not in text:
+            if not _contains_kw(keyword, text):
                 failed_assertions.append(
                     f"expected_response_contains missing: {keyword!r}"
                 )

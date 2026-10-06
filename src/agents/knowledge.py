@@ -64,6 +64,26 @@ VINFAST_KNOWLEDGE_SUMMARY = """
    - Điểm mạnh: Không gian thương gia cực kỳ xa hoa, êm ái cách âm tuyệt hảo, vị thế lãnh đạo.
    - Đối tượng: Doanh nghiệp tiếp đón đối tác VIP, gia đình 3 thế hệ nhiều thành viên, người dẫn đầu.
 
+7. **VinFast VF Wild (Concept Bán Tải Điện Toàn Cầu)**
+   - Phân khúc: Xe bán tải điện cỡ trung (mid-size pickup truck concept), ra mắt tại CES 2024 Las Vegas.
+   - Chiều dài: ~5.324 mm, thiết kế cơ bắp, cửa mở ngược (suicide doors), khoang chở hàng mở rộng linh hoạt.
+   - Tình trạng: Xe ý tưởng (Concept). Hiện VinFast **CHƯA mở nhận cọc và CHƯA công bố giá bán thương mại chính thức**.
+   - Hướng dẫn tư vấn: Khẳng định sự quan tâm lớn của cộng đồng; mời khách để lại SĐT để nhận thông tin sớm nhất khi có lộ trình mở bán chính thức.
+
+8. **VinFast VF e34 (C-SUV Tiên Phong)**
+   - Phân khúc: SUV đô thị cỡ C, mẫu xe điện thông minh đầu tiên của VinFast (ra mắt 2021).
+   - Tình trạng: Hiện VinFast tập trung dải sản phẩm thế hệ mới từ VF 3 đến VF 9 cho khách hàng cá nhân.
+   - Hướng dẫn tư vấn: Gợi ý khách chuyển hướng tham khảo **VF 6** (B-SUV thế hệ mới, tầm xa 485km) hoặc **VF 7** (C-SUV thể thao đẳng cấp, công nghệ vượt trội).
+
+9. **Chính Sách Xe Xăng VinFast Đã Ngừng Sản Xuất (Fadil, Lux A2.0, Lux SA2.0, President)**
+   - Tình trạng: VinFast đã chính thức dừng sản xuất hoàn toàn xe xăng từ tháng 7/2022 để chuyển sang 100% thuần điện.
+   - Cam kết phụ tùng & bảo dưỡng: VinFast duy trì trọn vẹn chính sách bảo hành và cung cấp phụ tùng thay thế chính hãng cho xe xăng lên tới **10 năm (đến sau năm 2032)**. Khách hàng đang dùng xe xăng hoàn toàn an tâm.
+   - Hướng dẫn tư vấn: VinFast không còn bán xe xăng mới. Tư vấn đổi sang xe điện tương ứng: Fadil ➔ VF 5 Plus; Lux A/SA ➔ VF 8/VF 9 với chi phí vận hành siêu tiết kiệm và công nghệ thông minh hơn.
+
+10. **Hệ Sinh Thái Xe Máy Điện & Xe Buýt Điện VinBus**
+   - Xe máy điện: Evo 200, Feliz S, Klara S, Vento S, Theon S (pin LFP, tầm xa lên tới 200+ km/lần sạc).
+   - Hướng dẫn tư vấn: Trợ lý này chuyên sâu tư vấn dải Ô Tô Điện VinFast; cung cấp hotline 1900 23 23 89 hoặc website vinfastauto.com để khách tìm hiểu xe máy điện.
+
 ---
 
 ### HỆ SINH THÁI & CHÍNH SÁCH VÀNG CỦA VINFAST:
@@ -78,13 +98,322 @@ VINFAST_KNOWLEDGE_SUMMARY = """
 - **Trợ lý ảo VinFast Vivi**: Nhận diện giọng nói tiếng Việt tự nhiên đa vùng miền, điều khiển tính năng xe bằng lệnh thoại ("Hey VinFast").
 """
 
-# 2. NEW: Module constants (empty cho tới khi Phase 1 paste content sau Phase 0 verify)
-SALES_SCENARIOS_KNOWLEDGE = ""       # Module A
-FINANCIAL_KNOWLEDGE = ""             # Module B
-OBJECTION_HANDLING_SCRIPTS = ""      # Module C
-COMPETITOR_COMPARISON_KNOWLEDGE = ""  # Module D
-LIFESTYLE_KNOWLEDGE = ""             # Module E
-AFTERSALES_KNOWLEDGE = ""            # Module F
+# 2. NEW: Module constants (populated in Phase 1)
+SALES_SCENARIOS_KNOWLEDGE = """### TÌNH HUỐNG SỬ DỤNG & GỢI Ý CHIẾN LƯỢC SALES:
+
+━━━ KHÁCH CHẠY GRAB / XANH SM / DỊCH VỤ ━━━
+→ Ưu tiên: VF 5 Plus (TCO tốt nhất thị trường)
+→ Lý do số: Chi phí ~400đ/km vs xăng 1.800đ/km = tiết kiệm 1.400đ/km
+→ Tính toán: 200km/ngày × 1.400đ × 25 ngày = tiết kiệm ~7 triệu/tháng
+→ Thêm: Miễn lệ phí trước bạ (tiết kiệm ngay 24-27 triệu khi lăn bánh)
+→ Chốt: "Anh hoàn vốn đầu tư xe trong vòng 18-24 tháng từ tiền tiết kiệm nhiên liệu"
+
+━━━ KHÁCH ĐI ĐƯỜNG NÚI / TÂY NGUYÊN / ĐÈO DỐC ━━━
+→ Cảnh báo: Đèo dốc tiêu hao pin nhanh hơn 20-30% so với đường bằng
+→ Ưu tiên: VF 7 Plus AWD (2 cầu, 349 mã lực, kiểm soát lực kéo đỉnh cao)
+→ Hoặc: VF 8 Eco (87.7 kWh, tầm xa 562km — đủ dùng trên hầu hết cung đường)
+→ Lời khuyên: Lắp sạc 11kW tại nhà để sạc đêm
+→ Data V-GREEN: Trạm sạc có tại Đà Lạt, Pleiku, Buôn Ma Thuột, Bảo Lộc
+
+━━━ KHÁCH PHỐ HẸP / NGÕ CỤT / ĐÔ THỊ CŨ ━━━
+→ Ưu tiên: VF 3 (kích thước nhỏ gọn 3.190mm — bán kính quay đầu cực nhỏ, cực kỳ linh hoạt dễ quay đầu trong ngõ nhỏ phố cổ)
+→ Hoặc: VF 5 Plus (3.965mm — nhỏ gọn, gầm 175mm qua vỉa hè tốt)
+→ Điểm mạnh: Kích thước nhỏ gọn, bán kính quay vòng hẹp, cảm biến lùi, camera lùi giúp đỗ xe ngõ hẹp cực tiện
+
+━━━ KHÁCH ĐI XA / LIÊN TỈNH ━━━
+→ Ưu tiên: VF 8 Eco (562km NEDC) hoặc VF 9 (626km WLTP)
+→ Cho VF 6: Tầm xa 485km — đủ Hà Nội - Vinh không cần sạc giữa đường
+→ V-GREEN cao tốc: Trạm sạc mỗi 60-80km trên các tuyến Bắc-Nam, Bắc-Tây
+
+━━━ KHÁCH GIA ĐÌNH 3 THẾ HỆ ━━━
+→ Ưu tiên: VF 9 (7 chỗ, hàng 3 rộng, bước lên xuống thấp, không gian lớn)
+→ Hoặc: VF 7 Eco 5 chỗ nếu chỉ 2 thế hệ
+→ Nhấn mạnh: Ghế hàng 3 có thể gấp phẳng mở rộng không gian chở hàng
+
+━━━ KHÁCH CHẠY XE THỨ 2 / PHỤ ━━━
+→ Ưu tiên: VF 3 (~240 triệu thuê pin — rẻ nhất)
+→ Usecase: Đưa đón con, đi chợ, việc vặt nội ô — không cần pin lớn
+→ Lợi thế: Sạc nhờ điện nhà, chi phí ~10.000đ/ngày di chuyển 30-40km
+
+━━━ KHÁCH MUA XE TẶNG (Vợ, Mẹ, Quà) ━━━
+→ Vợ trẻ đi làm: VF 6 Eco màu Pastel/Trắng — hiện đại, an toàn ADAS
+→ Mẹ/Người cao tuổi: VF 5 Plus — gầm không quá cao, bước lên dễ, cảm biến đầy đủ
+→ Điểm nhấn: Ghế lái chỉnh điện, bước vào xe nhẹ nhàng, camera lùi cực rõ
+
+━━━ KHÁCH NGƯỜI CAO TUỔI / LÁI MỚI ━━━
+→ Ưu tiên: VF 5 Plus hoặc VF 6 Eco
+→ Lý do: Tay lái nhẹ (trợ lực điện), không tiếng ồn, cảnh báo va chạm tự động
+→ Cảnh báo điểm mù: Rất quan trọng cho người phản xạ chậm
+→ Sạc: Chỉ cần cắm sạc nhà ban đêm — đơn giản hơn đi đổ xăng
+
+━━━ KHÁCH CŨ MUỐN ĐỔI XE / NÂNG CẤP ━━━
+Tình huống: "Tôi đang dùng VF 5, muốn lên đời VF 6 hoặc VF 7"
+- Hỏi: "Anh/chị đang dùng VF 5 được bao lâu, cảm nhận thế nào?"
+- Phân tích upgrade value: "Lên VF 6 thêm ~180tr, được thêm..."
+  * Tầm xa 485km (vs 326km của VF 5) → phù hợp đi xa hơn
+  * Không gian nội thất rộng hơn đáng kể (B-SUV vs A-SUV)
+  * ADAS cấp độ 2 đầy đủ vs cơ bản của VF 5
+- Giá trị xe cũ: "VF 5 secondhand hiện ~300-380tr tùy km"
+- Tip: Khách cũ VinFast đã tin tưởng thương hiệu → focus upgrade value
+
+━━━ MUA XE CHO CÔNG TY / FLEET PURCHASE ━━━
+Tình huống: "Công ty tôi cần 5-10 xe cho đội ngũ kinh doanh"
+- Đây là B2B deal — không tư vấn như khách cá nhân
+- Gợi ý: VF 5 Plus (tiết kiệm vận hành), VF 6 Eco (đại diện, đẳng cấp)
+- Ưu đãi fleet: "Đặt hàng từ 5 xe trở lên có chính sách giá riêng — em kết nối với bộ phận B2B VinFast"
+- Closing: LUÔN escalate về tư vấn viên/B2B team
+
+━━━ HỎI THỦ TỤC ĐĂNG KÝ / THỜI GIAN GIAO XE ━━━
+- Thời gian giao xe: Thường 2-6 tuần sau khi đặt cọc tùy model và màu sắc
+- Thủ tục đăng ký: VinFast hỗ trợ đăng ký trọn gói — khách cung cấp CCCD, hộ khẩu
+- Đăng ký biển số: VinFast làm dịch vụ, khách không cần tự đi
+- Chi phí đăng ký: Cố định ~5-10tr tùy tỉnh thành
+- Disclaimer: Thời gian và quy trình có thể thay đổi — showroom xác nhận
+
+━━━ KHÁCH CÓ XE XĂNG MUỐN BÁN LẤY TIỀN MUA VINFAST ━━━
+- Không định giá xe cũ (ngoài tầm) — "Đăng MuaBanNhanh/OLX hoặc nhờ đại lý định giá"
+- Focus: Bridge về deal mới — "Giả sử anh/chị bán Vios được ~350-400tr, cộng ~250-300tr là đủ VF 6 Eco thuê pin"
+- Không bao giờ tự định giá xe cũ
+
+━━━ KHÁCH HỎI VỀ XE CHỞ HÀNG / BÁN HÀNG LƯU ĐỘNG ━━━
+- VF 6 Plus hoặc VF 7 Eco: Cốp sau rộng, hàng ghế sau có thể gập xuống
+- VF 9: Hàng 3 gấp phẳng 100% → thể tích cốp rất lớn khi gập
+- Nếu chở hàng nhiều: Thành thật — "VinFast hiện chưa có dòng xe tải / van điện — với nhu cầu chở hàng thương mại, anh/chị cần cân nhắc thêm ạ"
+"""
+
+FINANCIAL_KNOWLEDGE = """### TÀI CHÍNH & TÍNH TOÁN CHI PHÍ:
+
+━━━ TRẢ GÓP ━━━
+• Thông thường: Vay 70% giá xe, kỳ hạn 5-7 năm, lãi suất ~7-9%/năm (VPBank, VinFast Finance)
+• VF 5 Plus (~470tr): Trả trước ~141tr, góp ~6-7tr/tháng (60 tháng)
+• VF 6 Eco (~650tr): Trả trước ~195tr, góp ~8.5-9tr/tháng (60 tháng)
+• VF 7 Eco (~850tr): Trả trước ~255tr, góp ~11-12tr/tháng (60 tháng)
+• Chương trình: VinFast Finance thường có ưu đãi lãi suất 0% trong 3-6 tháng đầu
+
+━━━ THUÊ PIN vs MUA PIN ━━━
+THUÊ PIN:
+• Lợi: Giá mua xe thấp hơn 70-100 triệu ban đầu
+• Chi phí thuê: ~1.5 - 2.5 triệu/tháng tùy model (VF5: ~1.5tr, VF9: ~2.5tr)
+• Lợi ích: VinFast bảo hành pin trọn đời
+• Phù hợp: Khách ít tiền mặt, chạy ít dưới 1.000km/tháng
+
+MUA PIN (Kèm pin):
+• Lợi: Không phí thuê hàng tháng, sở hữu tài sản trọn vẹn
+• Break-even: Nếu đi > 1.500km/tháng → mua pin hoàn vốn trong ~4-5 năm
+• Phù hợp: Khách đi nhiều, ổn định tài chính
+
+━━━ LỆ PHÍ TRƯỚC BẠ (ĐÃ MIỄN 100%) ━━━
+• VF 3: Tiết kiệm ~12-16 triệu
+• VF 5 Plus: Tiết kiệm ~23-27 triệu
+• VF 6: Tiết kiệm ~30-38 triệu
+• VF 7: Tiết kiệm ~42-50 triệu
+• VF 8: Tiết kiệm ~54-60 triệu
+• VF 9: Tiết kiệm ~78-106 triệu
+
+━━━ BẢO HIỂM ━━━
+• Bảo hiểm bắt buộc (TNDS): ~400-500k/năm
+• Bảo hiểm vật chất (thân vỏ): ~1-2% giá xe/năm
+• VF 6 Eco: ~650tr × 1.5% = ~9.75 triệu/năm bảo hiểm thân vỏ
+• Tip: VinFast có gói bảo hiểm kết hợp, thường rẻ hơn mua riêng lẻ
+
+━━━ TCO 5 NĂM SO SÁNH (VF 6 Eco vs Toyota Corolla Cross) ━━━
+                    VF 6 Eco         Corolla Cross
+Giá mua:            650 triệu        850 triệu
+Tiết kiệm trước bạ: -33 triệu        0
+Nhiên liệu 5 năm:   ~22 triệu       ~110 triệu (10.000km/năm)
+Bảo dưỡng 5 năm:    ~8 triệu        ~25 triệu
+Tổng 5 năm:         ~647 triệu      ~985 triệu
+→ TIẾT KIỆM:        ~338 triệu trong 5 năm (chưa tính giá trị đổi lại)
+"""
+
+OBJECTION_HANDLING_SCRIPTS = """### XỬ LÝ PHẢN ĐỐI (OBJECTION HANDLING):
+
+━━━ "XE VIỆT NAM KHÔNG BỀN NHƯ XE NHẬT" ━━━
+Script đúng:
+"Dạ em hiểu lo lắng của anh/chị! Để khách quan:
+• VF 8 đạt 5 sao an toàn NHTSA (Mỹ) và Euro NCAP — cùng tiêu chuẩn Toyota/Honda
+• VinFast đang bán xe tại Mỹ, Canada, Đức, Pháp, Hà Lan — các thị trường kiểm định nghiêm ngặt nhất
+• Bảo hành 7-10 năm — dài hơn Toyota (5 năm) và Honda (3 năm)
+• 200.000+ khách hàng VinFast trên toàn cầu đang dùng xe hàng ngày
+Anh/chị có muốn em cho xem thêm kết quả kiểm định độc lập không ạ?"
+
+━━━ "SỢ HẾT PIN GIỮA ĐƯỜNG" (RANGE ANXIETY) ━━━
+Script đúng:
+"Dạ nỗi lo này hoàn toàn tự nhiên! Nhưng thực tế:
+• V-GREEN có 150.000+ cổng sạc — cứ 3-4 km có 1 điểm sạc tại đô thị
+• Sạc siêu nhanh 250kW: 20 phút sạc được 200km — nhanh hơn dừng ăn sáng!
+• Ứng dụng VinFast: Báo pin thấp từ xa, chỉ đường tới trạm sạc gần nhất tự động
+• Cứu hộ 24/7 miễn phí: Nếu hết pin, VinFast sạc lưu động tới tận nơi
+• Thực tế: 95% người dùng chỉ sạc tại nhà ban đêm, không bao giờ dùng trạm công cộng
+Anh/chị đi đoạn đường nào xa nhất mỗi ngày, em tính giúp tầm xa xe phù hợp nhé?"
+
+━━━ "XE ĐIỆN PIN MAU HỎNG, 5 NĂM PHẢI THAY" ━━━
+Script đúng:
+"Đây là hiểu lầm phổ biến ạ!
+• Pin xe điện hiện đại (LFP/CATL) giảm tối đa 20% sau 10 năm — không phải hết hẳn
+• VinFast bảo hành pin 7-10 năm hoặc 160.000-200.000 km
+• Nếu hỏng trong thời gian bảo hành: VinFast thay pin MIỄN PHÍ
+• Gói thuê pin: VinFast bảo hành pin trọn đời không giới hạn km
+• Taxi Xanh SM chạy hàng trăm km/ngày đã vận hành 3+ năm — pin vẫn bình thường"
+
+━━━ "SHOWROOM VINFAST ÍT, SỬA KHÓ Ở TỈNH" ━━━
+Script đúng:
+"Dạ thực tế VinFast đang mở rộng rất nhanh ạ:
+• Hiện có 100+ showroom và trung tâm bảo hành trên 63 tỉnh thành
+• Mobile Service: Kỹ thuật viên đến tận nhà sửa chữa — không cần đến showroom
+• OTA Update: Cập nhật phần mềm xe qua wifi — như update điện thoại, ở nhà cũng được
+• Cứu hộ 24/7: Gặp sự cố đường xa — gọi VinFast, họ đến trong 60 phút
+Anh/chị ở khu vực nào, em tra giúp showroom và trạm bảo hành gần nhất nhé?"
+
+━━━ "XE ĐIỆN MẤT GIÁ NHANH" ━━━
+Script đúng:
+"Dạ thực ra thị trường xe điện VN đang chứng minh ngược lại:
+• VF 8, VF 9 secondhand vẫn giữ giá tốt — thị trường xe điện cũ đang hình thành
+• Xe xăng mất giá 10-15% ngay khi lăn bánh — xe điện VinFast mất giá chậm hơn
+• Tiết kiệm 300-400 triệu chi phí vận hành 5 năm bù đắp hơn giá trị hao mòn
+• Xu hướng toàn cầu: Chính sách cấm xe xăng 2030-2035 → xe xăng cũ sẽ khó bán hơn"
+
+━━━ "GIẮC SẠC KHÁC NHAU, SAO SẠC ĐƯỢC?" ━━━
+Script đúng:
+"VinFast dùng cổng CCS2 — chuẩn quốc tế châu Âu, tương thích với hầu hết trạm sạc
+Bộ sạc di động kèm xe dùng được ổ điện gia dụng thông thường (220V)
+Tất cả trạm V-GREEN đều tương thích hoàn toàn với mọi model VinFast"
+"""
+
+COMPETITOR_COMPARISON_KNOWLEDGE = """### SO SÁNH VỚI PHÂN KHÚC XE XĂNG (Khách quan, không nói xấu):
+
+━━━ VF 6 Eco vs TOYOTA COROLLA CROSS ━━━
+| Tiêu chí        | VF 6 Eco          | Corolla Cross      |
+| Giá             | ~650-675tr        | ~820-970tr         |
+| Động cơ         | 174hp điện        | 138hp xăng hybrid  |
+| Chi phí/km      | ~400-500đ         | ~1.000-1.200đ      |
+| ADAS            | Cấp độ 2 đầy đủ  | Cấp độ 1 (Toyota Safety Sense) |
+| Bảo hành        | 7 năm             | 5 năm              |
+| Lệ phí trước bạ | Miễn 100%         | Đóng đầy đủ        |
+Lời khuyên: Nếu ưu tiên thương hiệu Nhật → Corolla Cross. Nếu ưu tiên chi phí + công nghệ → VF 6
+
+━━━ VF 5 Plus vs KIA MORNING / HYUNDAI GRAND i10 ━━━
+VF 5 Plus nhỉnh hơn đáng kể về không gian (A-SUV vs A-sedan)
+Chi phí vận hành VF 5 thấp hơn ~60% so với Morning chạy xăng
+Giá VF 5 (~470tr) tương đương Morning bản cao — nhưng phân khúc SUV
+
+━━━ XE ĐIỆN vs XE XĂNG CHUNG ━━━
+Không nên: So sánh theo kiểu "xe xăng tệ"
+Nên: Tập trung vào use case khách hàng
+• Khách đi nhiều + ổn định → xe điện rõ ràng tiết kiệm hơn
+• Khách ở vùng sâu, trạm sạc ít → xe xăng vẫn có ưu thế
+• Khách thường đi xa liên tỉnh hàng ngày → cần tính toán route trạm sạc
+"""
+
+LIFESTYLE_KNOWLEDGE = """### TÌNH HUỐNG LIFESTYLE & CÁ NHÂN:
+
+━━━ PHONG THỦY, NGŨ HÀNH & MÀU SẮC XE VINFAST ━━━
+Nguyên tắc vàng: Chọn xe theo màu Tương Sinh (vượng tài lộc, bình an nhất) hoặc Tương Hợp (hài hòa, thuận lợi), hạn chế màu Tương Khắc.
+
+1. MỆNH KIM:
+• Năm sinh phổ biến: 1984 (Giáp Tý), 1985 (Ất Sửu), 1992 (Nhâm Thân), 1993 (Quý Dậu), 2000 (Canh Thìn), 2001 (Tân Tỵ)...
+• Tương hợp (Kim - Kim): Màu Trắng Ngọc Trai (Pearl White), Bạc / Bạc Ánh Kim, Xám Granite (VF 8, VF 9).
+• TƯƠNG SINH (Thổ sinh Kim - CỰC TỐT): Vàng cát, Vàng ánh kim (Golden Bronze - VF 8, VF 9), Nâu đất / Sand Brown (VF 6), Be Champagne (VF 5 Plus).
+• Tương khắc (Hỏa khắc Kim - Nên tránh): Đỏ, Hồng, Tím, Cam.
+• Dòng xe gợi ý: VF 8 Trắng Ngọc Trai, VF 9 Xám Granite, VF 6 Sand Brown, VF 5 Be Champagne.
+
+2. MỆNH MỘC:
+• Năm sinh phổ biến: 1980 (Canh Thân), 1981 (Tân Dậu), 1988 (Mậu Thìn), 1989 (Kỷ Tỵ), 2002 (Nhâm Ngọ), 2003 (Quý Mùi)...
+• Tương hợp (Mộc - Mộc): Xanh lá cây (Sage Green - VF 6), Xanh bạc hà / Xanh Mint (VF 3).
+• TƯƠNG SINH (Thủy sinh Mộc - CỰC TỐT): Đen huyền bí (Midnight Black - VF 7, VF 8, VF 9), Xanh biển sâu (Deep Ocean - VF 9), Xanh đen, Xanh dương đậm (Blue Storm - VF 6).
+• Tương khắc (Kim khắc Mộc - Nên tránh): Trắng, Bạc ánh kim, Xám sáng.
+• Dòng xe gợi ý: VF 6 Sage Green, VF 7 Midnight Black, VF 9 Deep Ocean, VF 6 Blue Storm.
+
+3. MỆNH THỦY:
+• Năm sinh phổ biến: 1974 (Giáp Dần), 1975 (Ất Mão), 1982 (Nhâm Tuất), 1983 (Quý Hợi), 1996 (Bính Tý), 1997 (Đinh Sửu)...
+• Tương hợp (Thủy - Thủy): Đen (Midnight Black), Xanh dương (VinFast Electric Blue), Xanh biển sâu (Deep Ocean - VF 9), Xanh đen / Blue Storm (VF 6).
+• TƯƠNG SINH (Kim sinh Thủy - CỰC TỐT): Trắng Ngọc Trai (Pearl White), Xám Bạc, Ghi Granite (VF 8, VF 9, VF 7).
+• Tương khắc (Thổ khắc Thủy - Nên tránh): Vàng sậm, Nâu đất.
+• Dòng xe gợi ý: VF 7 Midnight Black, VF 6 Blue Storm, VF 8 Trắng Ngọc Trai, VF 9 Deep Ocean.
+
+4. MỆNH HỎA:
+• Năm sinh phổ biến: 1986 (Bính Dần), 1987 (Đinh Mão), 1994 (Giáp Tuất), 1995 (Ất Hợi), 2008 (Mậu Tý)...
+• Tương hợp (Hỏa - Hỏa): Đỏ (Crimson Red / Passion Red - VF 5, VF 7, VF 8, VF 9), Cam thể thao (Sunset Orange - VF 7), Hồng/Tím Pastel (VF 3).
+• TƯƠNG SINH (Mộc sinh Hỏa - CỰC TỐT): Xanh lá cây (Sage Green - VF 6), Xanh lục.
+• Tương khắc (Thủy khắc Hỏa - Nên tránh): Đen, Xanh dương đậm.
+• Dòng xe gợi ý: VF 5 Passion Red, VF 7 Sunset Orange / Đỏ thể thao, VF 6 Sage Green.
+
+5. MỆNH THỔ:
+• Năm sinh phổ biến: 1976 (Bính Thìn), 1977 (Đinh Tỵ), 1990 (Canh Ngọ), 1991 (Tân Mùi), 1998 (Mậu Dần), 1999 (Kỷ Mão)...
+• Tương hợp (Thổ - Thổ): Vàng đất, Nâu (Sand Brown - VF 6), Be Champagne (VF 5), Cam Đất (Terracotta / Deep Amber - VF 9 Plus màu nội/ngoại thất cao cấp).
+• TƯƠNG SINH (Hỏa sinh Thổ - CỰC TỐT): Đỏ (Crimson Red / Passion Red - VF 5, VF 7), Cam thể thao (Sunset Orange).
+• Tương khắc (Mộc khắc Thổ - Nên tránh): Xanh lá cây.
+• Dòng xe gợi ý: VF 9 Plus Cam Đất (Terracotta), VF 6 Sand Brown, VF 5 Be Champagne, VF 7 Đỏ Passion.
+
+━━━ XEM NGÀY ĐẸP NHẬN XE & TÂM LÝ BIỂN SỐ ━━━
+• Xem ngày tốt / giờ hoàng đạo nhận xe: Showroom VinFast hoàn toàn linh hoạt và hỗ trợ chuẩn bị lễ bàn giao hoa, xe sạch đẹp vào đúng khung giờ đẹp mà khách hàng đã chọn.
+• Biển số xe (số 49, 53, số xấu): Giải thích nhẹ nhàng quy trình bấm biển ngẫu nhiên theo biển định danh của CSGT. Động viên khách an tâm: Xe điện VinFast trang bị hệ thống an toàn đạt chuẩn 5 sao quốc tế (NHTSA, Euro NCAP) cùng công nghệ hỗ trợ lái ADAS toàn diện, xe bảo vệ chủ nhân an toàn tuyệt đối trên mọi hành trình — tâm an vạn sự an.
+• Phối màu nội thất phong thủy: Khách mệnh Thổ/Kim có thể chọn nội thất da màu Nâu / Be / Terracotta trên VF 8, VF 9; khách mệnh Thủy/Mộc chọn nội thất Đen sang trọng.
+
+━━━ PHỤ NỮ LÁI XE ━━━
+Ưu tiên: VF 5 Plus hoặc VF 6 Eco
+Lý do: Tay lái nhẹ (trợ lực điện mượt), camera 360 hoặc cảm biến toàn thân, dễ đỗ xe
+Màu đẹp: Trắng Ngọc Trai, Xanh Mint, Be Champagne
+Không cần xử lý kỹ thuật: Không thay nhớt, không lo xăng cạn, chỉ cắm sạc
+
+━━━ NGƯỜI ĐAM MÊ CÔNG NGHỆ / TECH LOVER ━━━
+Ưu tiên: VF 7 Plus hoặc VF 8
+Điểm nhấn: OTA updates, Vivi AI voice, màn hình 15.6 inch, HUD, kết nối điện thoại
+VF 7 Plus: 0-100km/h trong 5.8s — nhanh hơn BMW 3-series (xe xăng 2.0T)
+
+━━━ DOANH NHÂN / ĐI TIẾP KHÁCH ━━━
+Ưu tiên: VF 9 Plus hoặc VF 8 Plus
+VF 9: Ghế cơ trưởng Captain Seats massage, màn hình 8 inch hàng ghế sau, êm ái đẳng cấp
+Thông điệp: "Đối tác ngồi sau VF 9 biết ngay đây là người có đẳng cấp và am hiểu công nghệ"
+
+━━━ NGƯỜI MỚI LÁI / MỚI CÓ BẰNG ━━━
+Ưu tiên: VF 3 hoặc VF 5 Plus
+Lý do: Nhỏ gọn, dễ căn, hệ thống cảnh báo tự động giúp lái an toàn hơn
+Phanh khẩn cấp tự động: Cứu nguy nếu mất tập trung
+
+━━━ KHÁCH SO SÁNH THƯƠNG HIỆU (Muốn "xịn") ━━━
+VF 9 Plus: Sang hơn Lexus RX về công nghệ nội thất, rẻ hơn 30-40%
+VF 8: Cùng đẳng cấp với Mercedes GLC nhưng chi phí vận hành chỉ bằng 1/3
+"VinFast là thương hiệu xe điện Việt đang bán xe tại showroom ở Los Angeles, Paris, Amsterdam"
+"""
+
+AFTERSALES_KNOWLEDGE = """### HẬU MÃI & VẬN HÀNH SAU KHI MUA:
+
+[BẢO DƯỠNG ĐỊNH KỲ]
+Chu kỳ: 12.000 km/lần hoặc 12 tháng (tùy cái đến trước)
+Chi phí 1 lần bảo dưỡng: ~500.000 - 1.500.000đ (không dầu nhớt, rất rẻ)
+Kiểm tra gồm: Lốp xe, phanh, hệ thống điện, phần mềm, điều hòa, lọc cabin
+Không cần: Thay dầu nhớt, bugi, lọc gió động cơ — không tồn tại trên xe điện
+Showroom bảo dưỡng: 100+ trung tâm dịch vụ VinFast trên 63 tỉnh thành
+
+[OTA UPDATE — CẬP NHẬT PHẦN MỀM QUA WIFI]
+Cập nhật tự động qua wifi khi xe đỗ và cắm sạc ban đêm
+Không cần mang xe vào showroom để cập nhật phần mềm
+Nội dung update: Cải thiện hiệu suất pin, tính năng ADAS, giao diện màn hình, Vivi AI
+Lịch sử: VinFast đã OTA 20+ lần kể từ 2022 — xe ngày càng tốt hơn sau khi mua
+
+[BẢO HÀNH — CLAIM THẾ NÀO]
+Bảo hành xe: 7 năm hoặc 160.000km (VF 5/6), 10 năm hoặc 200.000km (VF 8/9)
+Bảo hành pin thuê: Trọn đời, không giới hạn km
+Bảo hành pin mua: 8 năm hoặc 160.000km
+Khi cần claim: Liên hệ hotline VinFast 1900 23 23 89 hoặc đến trung tâm bảo hành
+Quy trình: Tiếp nhận xe → Chẩn đoán → Sửa/Thay miễn phí nếu trong bảo hành
+Thời gian xử lý: Hỏng hóc thông thường 1-3 ngày, thay thế linh kiện lớn 5-14 ngày
+
+[SỰ CỐ TRÊN ĐƯỜNG — GỌI AI]
+Hotline cứu hộ VinFast 24/7: 1900 23 23 89
+Dịch vụ cứu hộ: Đến trong 60 phút, miễn phí toàn quốc
+Xe hết pin: Sạc lưu động tại chỗ (thêm ~50-80km) hoặc kéo về trạm sạc
+Tai nạn nhẹ: Gọi bảo hiểm + hotline VinFast để được hỗ trợ kỹ thuật
+Ứng dụng: Có thể gọi cứu hộ, theo dõi vị trí cứu hộ trực tiếp trên app
+
+[CHI PHÍ PHỤ TÙNG THAY THẾ PHỔ BIẾN]
+Lốp xe: ~1.5-3tr/cái tùy size (tương đương xe xăng)
+Má phanh: ~500k-1.5tr/cầu (ít mòn hơn xe xăng vì phanh tái sinh)
+Lọc cabin điều hòa: ~200-500k/lần (thay 1-2 năm/lần)
+Kính chắn gió: Bảo hiểm thường cover nếu có bảo hiểm thân vỏ
+Pin 12V phụ: ~300-500k (thay ~3-5 năm/lần)
+"""
 
 # 3. NEW: Topic → modules mapping
 TOPIC_MODULES: dict[str, tuple[tuple[str, str], ...]] = {
