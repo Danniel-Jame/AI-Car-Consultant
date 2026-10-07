@@ -12,9 +12,9 @@ export function TestDriveBanner({ variantId, imageUrl }: { variantId?: string; i
       variants={fadeUp}
       initial="hidden"
       whileInView="show"
-      viewport={{ once: true, amount: 0.2 }}
+      viewport={{ once: false, amount: 0.15 }}
     >
-      <img src={imageUrl ?? '/vehicles/vf8.webp'} alt="" className="v-cta-banner__bg" loading="lazy" width={2544} height={1500} />
+      <img src={imageUrl ?? '/images/services/test-drive.jpg'} alt="" className="v-cta-banner__bg" loading="lazy" width={2544} height={1500} />
       <span className="v-cta-banner__shade" aria-hidden="true" />
       <h2>{t('home.ctaTitle')}</h2>
       <p>{t('home.ctaSub')}</p>

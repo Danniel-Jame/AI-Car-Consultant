@@ -10,9 +10,9 @@
 
 import { BrowserRouter as Router, Routes, Route, Link, Navigate, useNavigate } from 'react-router-dom';
 import { ScrollToTop } from './components/layout/ScrollToTop';
-import { useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { motion, MotionConfig } from 'framer-motion';
+import { motion, MotionConfig, useReducedMotion, useScroll, useTransform } from 'framer-motion';
 import { useAsync } from 'react-use';
 import { useAppStore } from './store/useAppStore';
 import { initAuth } from './store/authStore';
@@ -47,11 +47,12 @@ import { TcoPage } from './pages/Tco';
 import { TestDrive } from './pages/TestDrive';
 import { Contact } from './pages/Contact';
 import { NotFound } from './pages/NotFound';
-import { fadeUp, staggerParent } from './lib/motion';
+import { fadeUp, prefersSimplifiedMotion, staggerParent } from './lib/motion';
 import './styles/tokens.css';
 import './styles/base.css';
 import './styles/v-showroom.css';
 import './App.css';
+import './styles/motion.css';
 
 initAuth();
 
@@ -74,6 +75,16 @@ const Home = () => {
 
   const vehicles = featured.value?.items ?? [];
 
+  // User requirement: Featured vehicles explicitly showcases VF 3, VF 9, and VF Wild
+  const featuredVehicles = useMemo(() => {
+    const targetIds = ['vf3', 'vf9', 'vf_wild'];
+    const map = new Map(vehicles.map((v) => [v.id, v]));
+    const picked = targetIds.map((id) => map.get(id)).filter((v): v is (typeof vehicles)[0] => Boolean(v));
+    if (picked.length === 3) return picked;
+    const remaining = vehicles.filter((v) => !picked.some((p) => p.id === v.id));
+    return [...picked, ...remaining].slice(0, 3);
+  }, [vehicles]);
+
   function searchModel(e: React.FormEvent) {
     e.preventDefault();
     const q = query.trim().toLowerCase().replace(/\s+/g, '');
@@ -87,6 +98,17 @@ const Home = () => {
     navigate(hit ? `/vehicles/${hit.id}` : '/catalog');
   }
 
+  // Cinematic hero scroll response (§6): subtle scale/settle tied to
+  // scroll 0→30%. Disabled for reduced-motion and simplified (mobile).
+  const heroRef = useRef<HTMLElement>(null);
+  const reduceMotion = useReducedMotion();
+  const [simplified] = useState(() => prefersSimplifiedMotion());
+  const { scrollYProgress } = useScroll({ target: heroRef, offset: ['start start', 'end start'] });
+  const heroBgScale = useTransform(scrollYProgress, [0, 0.3], [1, 1.03]);
+  const heroBgY = useTransform(scrollYProgress, [0, 0.3], [0, -24]);
+  const heroCopyOpacity = useTransform(scrollYProgress, [0, 0.3], [1, 0.25]);
+  const heroMotionOff = reduceMotion || simplified;
+
   return (
     <motion.div
       className="home"
@@ -94,18 +116,26 @@ const Home = () => {
       initial="hidden"
       animate="show"
     >
-      {/* Cinematic hero */}
-      <section className="home-cine">
-        <img
-          src="/vehicles/vf9.webp"
+      {/* Cinematic hero — VF9 reveal from shadow (§§5–6, 28–30).
+          Decorative overlays only; source imagery untouched. */}
+      <section className="home-cine" ref={heroRef} aria-label={t('home.heroSubA')}>
+        <motion.img
+          src="/cinematic/vf9-cinematic-reveal.webp"
           alt="VinFast VF 9"
           width={2544}
           height={1500}
           className="home-cine__bg"
           fetchPriority="high"
+          style={heroMotionOff ? undefined : { scale: heroBgScale, y: heroBgY }}
         />
+        <div className="home-cine__ambient" aria-hidden="true" />
+        <div className="home-cine__sweep" aria-hidden="true" />
+        <div className="home-cine__headlight" aria-hidden="true" />
         <div className="home-cine__shade" aria-hidden="true" />
-        <motion.div className="home-cine__copy" variants={fadeUp}>
+        <motion.div
+          className="home-cine__copy"
+          style={heroMotionOff ? undefined : { opacity: heroCopyOpacity }}
+        >
           <h1 className="v-display">
             <RevealText text={`${t('home.titleA')} ${t('home.titleB')}`} />
           </h1>
@@ -117,20 +147,19 @@ const Home = () => {
           placeholder={t('home.searchPh')}
           ariaLabel={t('home.searchLabel')}
         />
-        <motion.div className="home-cine__bottom" variants={fadeUp}>
+        <motion.div className="home-cine__bottom">
           <p className="home-cine__sub">{t('home.heroSubA')}<br />{t('home.heroSubB')}</p>
           <div className="home-cine__actions">
             <HeroCta to="/catalog" label={t('home.explore')} light />
           </div>
         </motion.div>
-        <motion.div className="home-cine__badges" variants={fadeUp} aria-label={t('home.highlights')}>
+        <motion.div className="home-cine__badges" aria-label={t('home.highlights')}>
           <HeroKpi metric={featured.value?.total ?? '–'} label={t('home.models')} />
-          <HeroKpi metric="AI" label={t('home.aiConsult')} />
         </motion.div>
       </section>
 
       {/* Featured Vehicles — live backend catalog */}
-      <motion.section className="home-featured" variants={fadeUp} initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.15 }}>
+      <motion.section className="home-featured" variants={fadeUp} initial="hidden" whileInView="show" viewport={{ once: false, amount: 0.15 }}>
         <header className="home-featured__head">
           <div>
             <span className="v-eyebrow">{t('home.featuredEyebrow')}</span>
@@ -141,27 +170,34 @@ const Home = () => {
         {featured.loading ? (
           <Spinner label={t('home.loadingFeatured')} />
         ) : (
-          <div className="home-featured__grid">
-            {vehicles.slice(0, 3).map((v) => {
+          <motion.div
+            className="home-featured__grid"
+            variants={staggerParent(0.08, 0.05)}
+            initial="hidden"
+            whileInView="show"
+            viewport={{ once: false, amount: 0.15 }}
+          >
+            {featuredVehicles.map((v) => {
               const prices = v.variants.map((x) => x.price_vnd);
               const ranges = v.variants.map((x) => x.range_km).filter((r): r is number => r !== null);
               return (
-                <ShowcaseCard
-                  key={v.id}
-                  vehicleId={v.id}
-                  name={v.name}
-                  variantCount={v.variants.length}
-                  minPrice={Math.min(...prices)}
-                  rangeKm={ranges.length > 0 ? Math.max(...ranges) : null}
-                />
+                <motion.div key={v.id} variants={fadeUp}>
+                  <ShowcaseCard
+                    vehicleId={v.id}
+                    name={v.name}
+                    variantCount={v.variants.length}
+                    minPrice={Math.min(...prices)}
+                    rangeKm={ranges.length > 0 ? Math.max(...ranges) : null}
+                  />
+                </motion.div>
               );
             })}
-          </div>
+          </motion.div>
         )}
       </motion.section>
 
       {/* Bento: P-088 strengths */}
-      <motion.section className="home-bento" variants={fadeUp} initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.15 }} aria-label={t('home.whyEyebrow')}>
+      <motion.section className="home-bento" variants={fadeUp} initial="hidden" whileInView="show" viewport={{ once: false, amount: 0.15 }} aria-label={t('home.whyEyebrow')}>
         <div className="home-bento__intro">
           <span className="v-eyebrow">{t('home.whyEyebrow')}</span>
           <h2 className="v-h2"><RevealText text={t('home.whyA')} /><br /><RevealText text={t('home.whyB')} /></h2>
@@ -174,34 +210,35 @@ const Home = () => {
         </div>
         <div className="home-bento__grid">
           <Link to="/recommendations" className="home-bento__tile home-bento__tile--tall">
-            <img src="/vehicles/vf5.webp" alt="" aria-hidden="true" loading="lazy" />
+            <img src="/images/bento/bento-ai-cockpit.webp" alt="" aria-hidden="true" loading="lazy" />
             <span className="home-bento__shade" aria-hidden="true" />
             <span className="home-bento__text">
               <strong>{t('home.tileAi')}</strong>
             </span>
           </Link>
           <Link to="/compare" className="home-bento__tile">
-            <img src="/vehicles/vf8.webp" alt="" loading="lazy" width={2544} height={1500} />
+            <img src="/images/bento/bento-compare-lineup.webp" alt="" loading="lazy" width={800} height={480} />
             <span className="home-bento__shade" aria-hidden="true" />
             <span className="home-bento__text">
               <strong>{t('home.tileCompare')}</strong>
             </span>
           </Link>
           <Link to="/tco" className="home-bento__tile">
-            <span className="home-bento__brand" aria-hidden="true">V</span>
+            <img src="/images/bento/bento-tco-smart.webp" alt="" loading="lazy" width={800} height={480} />
+            <span className="home-bento__shade" aria-hidden="true" />
             <span className="home-bento__text">
               <strong>{t('home.tileTco')}</strong>
             </span>
           </Link>
           <Link to="/catalog" className="home-bento__tile">
-            <img src="/vehicles/vf3.webp" alt="" aria-hidden="true" loading="lazy" />
+            <img src="/images/bento/bento-tech-specs.webp" alt="" aria-hidden="true" loading="lazy" />
             <span className="home-bento__shade" aria-hidden="true" />
             <span className="home-bento__text">
               <strong>{t('home.tileSpecs')}</strong>
             </span>
           </Link>
           <button type="button" className="home-bento__tile" onClick={() => toggleAiDrawer(true)}>
-            <img src="/vehicles/vf6.webp" alt="" loading="lazy" width={2544} height={1500} />
+            <img src="/images/bento/bento-advisor-head.webp" alt="" loading="lazy" />
             <span className="home-bento__shade" aria-hidden="true" />
             <span className="home-bento__text">
               <strong>{t('home.tileConnect')}</strong>

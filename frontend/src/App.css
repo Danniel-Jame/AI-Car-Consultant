@@ -12,28 +12,130 @@
   max-width: 100%;
 }
 
-.shell:has(> .home) { max-width: none; padding: 0 clamp(8px, 1vw, 16px) 48px; }
-.home-featured, .home-bento, .home-quick { margin-inline: clamp(12px, 1.6vw, 32px); }
+.shell:has(> .home) {
+  max-width: none;
+  padding: 0 0 48px;
+}
+
+.home-featured,
+.home-bento,
+.home-quick,
+.home-team,
+.home-testimonials,
+.home-blog,
+.v-cta-banner--editorial,
+.home-faq {
+  margin-inline: clamp(16px, 2.5vw, 40px);
+}
+
 .home .v-h2 { font-size: clamp(26px, 2.8vw, 44px); line-height: 1.08; font-weight: 650; letter-spacing: -0.045em; }
 .home .v-eyebrow { display: block; margin-bottom: 18px; letter-spacing: 0; font-weight: 500; }
 
-/* === CINEMATIC HERO — reference-anchored canvas: title TL, search TR,
-   copy+CTA BL, KPI stack BR. Near-full-viewport with subtle outer radius. === */
+/* Scroll-snap full-section presentation on desktop — fluid proximity feel */
+@media (min-width: 769px) {
+  html:has(.home) {
+    scroll-snap-type: y proximity;
+    scroll-padding-top: calc(var(--v-header-height, 76px) + 8px);
+    scroll-behavior: smooth;
+  }
+
+  .home-cine,
+  .home-featured,
+  .home-bento,
+  .home-testimonials,
+  .home-team,
+  .home-blog,
+  .v-cta-banner,
+  .v-cta-banner--editorial,
+  .home-faq {
+    scroll-snap-align: start;
+  }
+
+  .home-featured {
+    min-height: calc(100dvh - var(--v-header-height, 76px) - 32px);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding-block: 24px;
+  }
+
+  .home-bento {
+    min-height: calc(100dvh - var(--v-header-height, 76px) - 32px);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding-block: 24px;
+  }
+
+  .home-testimonials {
+    min-height: calc(100dvh - var(--v-header-height, 76px) - 32px);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding-block: 24px;
+  }
+
+  .home-team {
+    min-height: calc(100dvh - var(--v-header-height, 76px) - 32px);
+    align-content: center;
+    padding-block: 24px;
+  }
+
+  .home-blog {
+    min-height: calc(100dvh - var(--v-header-height, 76px) - 32px);
+    align-content: center;
+    padding-block: 24px;
+  }
+
+  .home .v-cta-banner--editorial {
+    min-height: calc(100dvh - var(--v-header-height, 76px) - 32px);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding-block: 40px;
+    border-radius: var(--v-radius-card, 24px);
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.22);
+  }
+
+  .home-faq {
+    min-height: calc(100dvh - var(--v-header-height, 76px) - 32px);
+    align-content: center;
+    padding-block: 24px;
+  }
+}
+
+/* === CINEMATIC HERO — 100% full-page bleed edge-to-edge canvas === */
 .home-cine {
   position: relative;
-  border-radius: 20px;
+  width: 100%;
+  border-radius: 0;
   overflow: hidden;
   overflow-x: clip;
   background: radial-gradient(ellipse at 65% 40%, #626562, #282b29 65%, #191b1a);
   color: #fff;
-  height: calc(100dvh - 100px);
-  min-height: 720px;
+  height: calc(100dvh - var(--v-header-height, 76px));
+  min-height: 640px;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   grid-template-rows: 1fr auto;
   gap: 28px;
-  padding: 32px;
+  padding: clamp(28px, 3.2vw, 48px);
   isolation: isolate;
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.28);
+  transition: box-shadow 320ms cubic-bezier(0.16, 1, 0.3, 1), transform 320ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.home-cine:hover {
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.42);
+}
+
+.home-cine:hover .home-cine__ambient {
+  opacity: 0.95;
+}
+
+.home-cine:hover .home-cine__bg {
+  filter: brightness(1.04) contrast(1.02);
 }
 
 .home-cine__bg {
@@ -149,6 +251,13 @@
   color: white !important;
   background: #171817;
   border-radius: 16px;
+}
+
+.home-cine__badge--ai .home-cine__badge-icon {
+  background: #ffffff;
+  color: #1464f4 !important;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
 }
 
 .home-cine__badge-copy { display: flex; flex-direction: column; gap: 4px; }
@@ -605,7 +714,7 @@ img.vehicle-image.home-hero__photo {
 }
 
 .home-featured__aside { display: flex; flex-direction: column; align-items: flex-end; gap: 24px; padding-top: 10px; }
-.home-featured__aside p { max-width: 36ch; text-align: right; margin: 0; font-size: 17px; line-height: 1.5; color: var(--v-text-muted); }
+.home-featured__aside p { max-width: 480px; text-align: right; margin: 0; font-size: 17px; line-height: 1.5; color: var(--v-text-muted); text-wrap: balance; }
 
 .home-featured__head h2 {
   margin: 0;
