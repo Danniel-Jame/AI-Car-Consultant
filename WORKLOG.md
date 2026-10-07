@@ -82,4 +82,57 @@
 
 ---
 
-<!-- Format: copy block trên cho mỗi ngày làm việc -->
+## [2026-10-02] (Fri) — Backend Rebuild, Operations Workspace & Lead Capture
+
+| Member | Task | Status | Output | Time |
+|--------|------|--------|--------|------|
+| Trần Quốc Sáng | **STR-23**: Rebuild Data Normalization Pipeline & Catalog Snapshot — viết migration chuẩn hóa dữ liệu xe VinFast từ PDF/Catalogue, sửa sai lệch giá và pin | ✅ Done | `src/db/migrations/`, `src/services/catalog.py` | 4h |
+| Trần Quốc Sáng | **STR-24**: Consultant Operations Workspace & Analytics Dashboard — theo dõi lead real-time và tỷ lệ chuyển đổi tư vấn | ✅ Done | `src/services/lead_service.py`, `src/api/routes.py` | 3h |
+| Nguyễn Phi Nhật | **AI-29 (Khảo sát)**: Thiết kế giải pháp Next Best Action (NBA) Engine phân tầng tín hiệu mua sắm 4 cấp độ | ✅ Done | `src/agents/nba.py` prototype | 2.5h |
+| Nguyễn Thành Nam | **NAM-15**: Phát triển Modal Form đăng ký lái thử xe (Lead Capture) với validation SĐT và tích hợp CRM | ✅ Done | `frontend/src/components/BookingModal.tsx` | 3h |
+
+**Tổng kết ngày:** Backend dữ liệu xe VinFast được chuẩn hóa sạch, hệ thống tiếp nhận lead hoạt động ổn định sẵn sàng tích hợp với AI Agent.
+
+---
+
+## [2026-10-04] (Sun) — 3D Hybrid Showroom Strategy, Golden Pilot VF 3 & Edge-Cases Hardening
+
+| Member | Task | Status | Output | Time |
+|--------|------|--------|--------|------|
+| Trần Quốc Sáng | **3D-01**: Khảo sát công nghệ Three.js/R3F + Drei & Phân loại Catalog 3 Tiers (Tier A: True 3D VF 3, Tier B: 360 viewer, Tier C: Premium Image) theo Định hướng triển khai | ✅ Done | `docs/3D_SHOWROOM_STRATEGY.md` | 3h |
+| Trần Quốc Sáng | **3D-13**: Forensic Audit tài sản 3D — lựa chọn VF 3 làm Golden Pilot (263k tris, 135k vertices, CC-BY, tải realtime web) thay vì VF 7 nặng 1.2M tris | ✅ Done | Asset audit report, model selection | 3h |
+| Trần Quốc Sáng | **3D-14**: Tối ưu hóa Web Asset VF 3 trên Blender — decimate lưới đa giác (desktop ~150-300k tris, mobile ~70-150k tris), baking PBR materials | 🔄 Doing | Blender project, export `.glb` | 4h |
+| Nguyễn Phi Nhật | **AI-30**: Chuẩn hóa Sales 3-Step Structure (Empathy -> Evidence -> Action) trong prompt tư vấn Factual QA và Recommend | ✅ Done | `src/agents/nodes/respond_node.py` | 3h |
+| Nguyễn Phi Nhật | **AI-31**: Hardening Edge Cases: Tên Việt 3-4 chữ ("Nguyễn Văn A", "Trần Thị Mai Phương"), SĐT đa format (+84, cách, chấm, gạch ngang, từ đệm "nhé/nha"), Dual-Storage JSONL backup chống rớt lead | ✅ Done | `src/agents/nodes/extractor_node.py`, `src/services/lead_service.py` | 4h |
+| Nguyễn Phi Nhật | **AI-32**: Guardrails Hardening: Triệt tiêu False Positives cho từ thông dụng ("đeo", "đẹooooo", "đi xe"), lọc chính xác profanity, chặn emoji-only và spam lặp ký tự | ✅ Done | `src/agents/guardrails.py` | 3h |
+| Nguyễn Thành Nam | **NAM-16**: Soạn thảo Slide thuyết trình Pitch Deck (10 trang chuẩn Demo Day) | ✅ Done | `presentation/pitch_deck.pptx` | 3.5h |
+| Nguyễn Thành Nam | **NAM-17**: Lên kịch bản chi tiết cho buổi Demo Live trên sân khấu (3 hồi tương tác khách - bot) | ✅ Done | `presentation/demo_script.md` | 2.5h |
+
+**Tổng kết ngày:** Giải quyết triệt để các góc khuất kiểm thử và edge cases hội thoại tiếng Việt; chốt chiến lược 3D Showroom khả thi với Golden Pilot VF 3.
+
+---
+
+## [2026-10-06] (Tue) — [2026-10-07] (Wed) — Senior Sales Consultant Production-Ready, 28/28 Golden Cases & Gate 2 Delivery
+
+| Member | Task | Status | Output | Time |
+|--------|------|--------|--------|------|
+| Nguyễn Phi Nhật | **AI-29**: Hoàn thiện Next Best Action (NBA) Engine — tính Buying Signal Score từ ngân sách, timeline mua xe, địa điểm sạc; tự động chọn CTA tối ưu | ✅ Done | `src/agents/nodes/respond_node.py` | 2h |
+| Nguyễn Phi Nhật | **AI-33**: Mở rộng Tri thức Phong Thủy ngũ hành Tương Sinh, màu Cam Đất Terracotta VF 7/VF 9; xử lý câu hỏi xe concept VF Wild, xe dừng bán VF e34 và xe xăng VinFast | ✅ Done | `src/services/knowledge.py`, `src/agents/nodes/respond_node.py` | 3.5h |
+| Nguyễn Phi Nhật | **AI-34**: Xử lý Đa ngôn ngữ Vietglish pha trộn, URL link ngoài an toàn & Phục hồi lịch sử hội thoại liên phiên (Cross-session memory) | ✅ Done | `src/agents/nodes/intent_node.py`, `src/agents/graph.py` | 2.5h |
+| Nguyễn Phi Nhật | **AI-35**: Mở rộng Golden Sales Evaluation Suite lên 28 kịch bản sales thực chiến, đạt **28/28 PASS (100%)** cùng **48/48 Pytest Unit Tests**; hệ thống đạt mức "Senior Sales Consultant 9.7/10" | ✅ Done | `eval/runner/golden_sales_eval.py`, `tests/` | 3h |
+| Nguyễn Phi Nhật | **AI-36**: Gate 2 Delivery: Kiến trúc hệ thống `docs/ARCHITECTURE.md`, vẽ sơ đồ LangGraph Flow và sản xuất Video Walkthrough Demo | ✅ Done | `docs/ARCHITECTURE.md`, `presentation/video_demo.mp4` | 3h |
+| Nguyễn Phi Nhật | Cập nhật file quản lý dự án: `Task_List_Team_P088.xlsx` (112 tasks, 4 sheet nguyên vẹn), `WORKLOG.md` (append-only), `JOURNAL.md` (Week 2 & Week 3) | ✅ Done | PM Documents | 1.5h |
+| Trần Quốc Sáng | **STR-25**: Showroom Regression Tests & Production Deployment Config (Docker Compose prod + telemetry) | ✅ Done | `tests/test_showroom_regression.py`, `docker-compose.prod.yml` | 3h |
+| Trần Quốc Sáng | **3D-15 & 3D-16 (Thiết kế)**: Xây dựng cấu trúc Semantic Hitbox (`hit_headlight`, `hit_wheel`, `hit_charging_port`) và kiến trúc `VehicleMediaViewer` lazy-load Three.js/R3F | 🔄 Doing | `frontend/src/components/showroom/` specs | 3h |
+| Nguyễn Thành Nam | **NAM-18**: Sản xuất Video Walkthrough Demo Sản Phẩm (< 5 phút) hoàn thiện phần lồng tiếng và hiệu ứng | ✅ Done | `presentation/video_demo.mp4` | 3h |
+| Nguyễn Thành Nam | **NAM-19**: Báo cáo Eval Evidence & Benchmark Verification 16 Golden Cases, kiểm chứng 100% PASS và latency P50/P90/P95 trên môi trường thật | ✅ Done | `eval/reports/EVAL_EVIDENCE_REPORT.md` | 2.5h |
+
+**Tổng kết sprint (02/10 — 07/10):**
+- **AI Agent Sales Consultant**: Nâng cấp vượt bậc từ công cụ trả lời câu hỏi thông thường lên **Senior AI Sales Consultant (9.7/10)**, đạt **28/28 Golden Sales PASS (100%)** và **48/48 Pytest Unit Tests**. Triệt tiêu hoàn toàn false positives, bắt trọn lead đa format, backup JSONL an toàn.
+- **3D Showroom**: Định hướng rõ nét với mô hình Hybrid Progressive Showroom, chọn VF 3 làm Golden Pilot khả thi cho web realtime, đang hoàn thiện khâu tối ưu asset Blender và component `VehicleMediaViewer`.
+- **Hệ thống & Vận hành**: Rebuild catalog sạch, workspace tư vấn viên real-time, bộ tài liệu Gate 2 (`ARCHITECTURE.md`, `EVAL_EVIDENCE_REPORT.md`, Video Walkthrough) sẵn sàng nghiệm thu.
+
+---
+
+<!-- Format: copy block trên cho mỗi ngày làm việc tiếp theo -->
+
