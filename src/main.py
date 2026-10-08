@@ -12,6 +12,8 @@ from src.agents.timing import finish as finish_chat_timing
 from src.agents.timing import start as start_chat_timing
 from src.api.analytics_routes import router as analytics_router
 from src.api.auth_routes import router as auth_router
+from src.api.behavior_routes import consultant_router as behavior_consultant_router
+from src.api.behavior_routes import router as behavior_router
 from src.api.catalog_routes import public_router as public_catalog_router
 from src.api.catalog_routes import router as catalog_router
 from src.api.feedback_routes import router as feedback_router
@@ -21,6 +23,7 @@ from src.api.recommendation_routes import router as recommendation_router
 from src.api.routes import router
 from src.api.session_routes import router as session_router
 from src.api.tco_routes import router as tco_router
+from src.api.vehicle_intelligence_routes import router as vehicle_intelligence_router
 from src.config import DEV_JWT_SECRET, get_settings
 from src.database import get_db
 from src.observability import RequestContextMiddleware, configure_logging
@@ -88,6 +91,9 @@ app.include_router(lead_router, prefix="/api/v1")
 app.include_router(consultant_router, prefix="/api/v1")
 app.include_router(feedback_router, prefix="/api/v1")
 app.include_router(tco_router, prefix="/api/v1")
+app.include_router(vehicle_intelligence_router, prefix="/api/v1")
+app.include_router(behavior_router, prefix="/api/v1")
+app.include_router(behavior_consultant_router, prefix="/api/v1")
 
 
 @app.get("/health")
