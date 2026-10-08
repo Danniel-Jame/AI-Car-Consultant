@@ -1,6 +1,7 @@
 /** V SHOWROOM footer — giant wordmark + real project links only. */
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { BrandLogo } from './BrandLogo';
 import './SiteFooter.css';
 
 export function SiteFooter() {
@@ -49,6 +50,11 @@ export function SiteFooter() {
             </div>
           ))}
         </nav>
+      </div>
+      <div className="v-footer__brand-strip">
+        <Link to="/" className="v-header__brand" aria-label={t('nav.home')}>
+          <BrandLogo size={40} />
+        </Link>
       </div>
       <div className="v-footer__giant v-giant" aria-hidden="true" translate="no">
         V SHOWROOM

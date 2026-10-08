@@ -119,7 +119,7 @@ export interface CatalogFact {
 }
 
 export interface VariantAsset {
-  metadata_json?: { vehicle_id?: string; source_id?: string; source_url?: string; alt_text?: string; width?: number; height?: number };
+  metadata_json?: { vehicle_id?: string; source_id?: string; source_url?: string; alt_text?: string; width?: number; height?: number; provenance?: string };
   id?: string;
   asset_type: string;
   url: string;

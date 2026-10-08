@@ -20,7 +20,7 @@ export function HeroSearch({ value, onChange, onSubmit, placeholder, ariaLabel }
         aria-label={ariaLabel}
         autoComplete="off"
       />
-      <button type="submit" aria-label={ariaLabel}>
+      <button type="submit" aria-label="Tìm kiếm">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
           <circle cx="10.5" cy="10.5" r="6.5" /><path d="m16 16 5 5" />
         </svg>

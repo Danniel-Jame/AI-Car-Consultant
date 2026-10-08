@@ -9,6 +9,7 @@ import { useScroll } from 'framer-motion';
 import { useAuthStore } from '../../store/authStore';
 import { IconButton } from '../ui/IconButton';
 import { LanguageSwitcher } from '../../i18n/LanguageSwitcher';
+import { BrandLogo } from './BrandLogo';
 import './TopBar.css';
 
 export const TopBar = () => {
@@ -43,11 +44,7 @@ export const TopBar = () => {
     <header className={`v-header${scrolled ? ' is-scrolled' : ''}`}>
       <div className="v-header__inner">
         <Link to="/" className="v-header__brand" aria-label={t('nav.home')}>
-          <span className="v-header__mark" aria-hidden="true">V</span>
-          <span className="v-header__word" translate="no">
-            V SHOWROOM
-            <span className="v-header__sub">AI-Powered VinFast Showroom</span>
-          </span>
+          <BrandLogo size={38} />
         </Link>
 
         <nav className="v-header__nav" aria-label={t('nav.mainNav')}>

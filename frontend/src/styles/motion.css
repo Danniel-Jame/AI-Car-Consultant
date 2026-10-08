@@ -1,0 +1,291 @@
+/**
+ * Showroom motion layer — additive cinematic + reveal utilities.
+ * Loaded after tokens/base/v-showroom (see App.tsx import order).
+ * All animation uses transform/opacity only. Respects
+ * prefers-reduced-motion and simplifies on mobile/coarse pointers.
+ */
+
+:root {
+  --vf-dur-micro: 150ms;
+  --vf-dur-standard: 300ms;
+  --vf-dur-section: 600ms;
+  --vf-dur-cinematic: 1400ms;
+}
+
+/* === Image loading: stable container + opacity settle, no pop-in === */
+.vehicle-image {
+  background: var(--v-surface-muted, #f4f4f5);
+}
+
+img.vehicle-image,
+.vdetail__photo,
+.vdetail__gallery-main,
+.showcase__media .vehicle-image,
+.inv-item__photo {
+  opacity: 1;
+}
+
+@keyframes showroom-img-in {
+  from { opacity: 0.25; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .vdetail__photo,
+  .vdetail__gallery-main {
+    animation: showroom-img-in 380ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+
+/* === Cinematic hero layers (decorative overlays only) === */
+.home-cine {
+  background: radial-gradient(ellipse at 65% 38%, #3a3f3c, #232624 58%, #101211 100%);
+}
+
+.home-cine__ambient,
+.home-cine__sweep,
+.home-cine__headlight {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.home-cine__ambient {
+  z-index: 0;
+  background:
+    radial-gradient(60% 45% at 62% 58%, rgba(190, 210, 235, 0.16), transparent 70%),
+    radial-gradient(32% 26% at 50% 100%, rgba(20, 108, 255, 0.08), transparent 70%);
+  opacity: 0;
+  will-change: opacity;
+  transform: translate3d(0, 0, 0);
+  animation: cine-ambient 900ms cubic-bezier(0.16, 1, 0.3, 1) 150ms forwards;
+}
+
+.home-cine__bg {
+  transform: translate3d(0, 0, 0);
+  will-change: transform, opacity, filter;
+  image-rendering: auto;
+  backface-visibility: hidden;
+  perspective: 1000px;
+  animation: cine-vehicle 1400ms cubic-bezier(0.16, 1, 0.3, 1) 300ms backwards;
+}
+
+@keyframes cine-ambient {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes cine-vehicle {
+  from {
+    opacity: 0;
+    filter: brightness(0.68) contrast(1.04);
+  }
+  50% {
+    opacity: 0.95;
+    filter: brightness(0.92) contrast(1.02);
+  }
+  to {
+    opacity: 1;
+    filter: brightness(1) contrast(1);
+  }
+}
+
+/* Studio light sweep across the body — runs once during reveal only */
+.home-cine__sweep {
+  z-index: 1;
+  background: linear-gradient(
+    105deg,
+    transparent 42%,
+    rgba(255, 255, 255, 0.12) 50%,
+    transparent 58%
+  );
+  transform: translate3d(-30%, 0, 0);
+  opacity: 0;
+  mix-blend-mode: screen;
+  will-change: transform, opacity;
+  animation: cine-sweep 1300ms cubic-bezier(0.16, 1, 0.3, 1) 750ms backwards;
+}
+
+@keyframes cine-sweep {
+  from { opacity: 0; transform: translateX(-30%); }
+  20% { opacity: 1; }
+  80% { opacity: 0.6; }
+  to { opacity: 0; transform: translateX(30%); }
+}
+
+/* Subtle headlight-area glow aligned to the photo — decorative only,
+   never obscures the real headlights, never neon. */
+.home-cine__headlight {
+  z-index: 1;
+  background:
+    radial-gradient(9% 7% at 38% 62%, rgba(220, 235, 255, 0.5), transparent 70%),
+    radial-gradient(9% 7% at 66% 62%, rgba(220, 235, 255, 0.5), transparent 70%);
+  filter: blur(18px);
+  opacity: 0;
+  animation: cine-headlight 1200ms cubic-bezier(0.22, 1, 0.36, 1) 750ms forwards;
+}
+
+@keyframes cine-headlight {
+  from { opacity: 0; }
+  to { opacity: 0.55; }
+}
+
+.home-cine__shade {
+  z-index: 2;
+}
+
+.home-cine__copy,
+.home-cine__bottom,
+.home-cine__badges,
+.home-search {
+  position: relative;
+  z-index: 3;
+}
+
+/* Staged hero copy entrance */
+.home-cine__copy {
+  animation: cine-copy 700ms cubic-bezier(0.22, 1, 0.36, 1) 1200ms backwards;
+}
+
+.home-cine__bottom {
+  animation: cine-copy 700ms cubic-bezier(0.22, 1, 0.36, 1) 1450ms backwards;
+}
+
+.home-search {
+  animation: cine-copy 600ms cubic-bezier(0.22, 1, 0.36, 1) 1650ms backwards;
+}
+
+.home-cine__badges {
+  animation: cine-copy 600ms cubic-bezier(0.22, 1, 0.36, 1) 1800ms backwards;
+}
+
+@keyframes cine-copy {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+/* === Gallery crossfade stability === */
+.vdetail__gallery-main {
+  background: #efefed;
+}
+
+/* === TCO result transition (fast + trustworthy) === */
+.tco-calc__result {
+  animation: tco-in 350ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes tco-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* === Test-drive success + focus feedback === */
+.tdrive__form input:focus,
+.tdrive__form select:focus,
+.tdrive__form textarea:focus,
+.tco-calc__grid input:focus {
+  border-color: var(--v-text, #0a0a0a);
+  box-shadow: 0 0 0 3px rgba(10, 10, 10, 0.08);
+  outline: none;
+}
+
+@keyframes td-success-in {
+  from { opacity: 0; transform: translateY(10px) scale(0.99); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.tdrive__success {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  animation: td-success-in 380ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes td-check-draw {
+  to { stroke-dashoffset: 0; }
+}
+
+.tdrive__check-path {
+  stroke-dasharray: 48;
+  stroke-dashoffset: 48;
+  animation: td-check-draw 450ms cubic-bezier(0.22, 1, 0.36, 1) 120ms forwards;
+}
+
+/* === Consultant: functional only — no cinematic keyframes apply === */
+.consult__page .consult__card {
+  animation: consult-in 240ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.consult__page .consult__card:nth-child(2) { animation-delay: 60ms; }
+.consult__page .consult__card:nth-child(3) { animation-delay: 120ms; }
+.consult__page .consult__card:nth-child(4) { animation-delay: 180ms; }
+
+/* Lead status change: smooth badge/state transition (§19) */
+.status-pill {
+  transition: background-color 180ms ease-out, color 180ms ease-out;
+}
+
+/* Analytics bars communicate data change, not decoration */
+.consult__bar-fill {
+  transition: width 380ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes consult-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* === Reduced motion: skip delays, reveal immediately === */
+@media (prefers-reduced-motion: reduce) {
+  .home-cine__ambient,
+  .home-cine__bg,
+  .home-cine__sweep,
+  .home-cine__headlight,
+  .home-cine__copy,
+  .home-cine__bottom,
+  .home-search,
+  .home-cine__badges,
+  .tco-calc__result,
+  .tdrive__success,
+  .consult__page .consult__card {
+    animation: none;
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+
+  .home-cine__sweep {
+    display: none;
+  }
+
+  .home-cine__headlight {
+    opacity: 0.25;
+  }
+}
+
+/* === Mobile: shorter reveal, no sweep/parallax cost === */
+@media (max-width: 768px), (pointer: coarse) {
+  .home-cine__sweep {
+    animation-duration: 900ms;
+    opacity: 0.5;
+  }
+
+  .home-cine__headlight {
+    filter: blur(12px);
+  }
+
+  .home-cine__copy,
+  .home-cine__bottom,
+  .home-search,
+  .home-cine__badges {
+    animation-duration: 450ms;
+  }
+}

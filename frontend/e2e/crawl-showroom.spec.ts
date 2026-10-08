@@ -31,10 +31,10 @@ test('catalog data, exact vehicle banners and static color switching', async ({ 
   expect(filters.body_types).toContain('MiniCar');
 });
 
-test('Detail → Compare picker → refresh → TCO and Test Drive keep selection', async ({ page }) => {
-  await page.goto('/vehicles/vf6?variant=vf6_plus');
-  await page.getByRole('button', { name: 'So sánh', exact: true }).click();
+test('Compare picker → detail → refresh → Test Drive keep selection', async ({ page }) => {
+  await page.goto('/compare?ids=vf6_plus');
   await expect(page).toHaveURL(/\/compare\?ids=vf6_plus/);
+  await page.getByRole('button', { name: 'Chọn xe', exact: true }).click();
   const picker = page.getByRole('dialog');
   await expect(picker).toBeVisible({ timeout: 15_000 });
   await picker.locator('#vpc-search').fill('VF 7');

@@ -9,6 +9,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { motion } from 'framer-motion';
 import { getVariant, listVehicles } from '../api/catalogApi';
 import { useAsync } from 'react-use';
 import { VehicleImage } from '../components/vehicle/VehicleImage';
@@ -19,6 +20,7 @@ import { useAppStore } from '../store/useAppStore';
 import { useAuthStore } from '../store/authStore';
 import { apiErrorMessage } from '../lib/api';
 import { PageHead } from '../components/layout/PageHead';
+import { fadeUp } from '../lib/motion';
 import { Button } from '../components/ui/Button';
 import { Input } from '../components/ui/Input';
 import { Spinner } from '../components/ui/Spinner';
@@ -259,7 +261,11 @@ export function TestDrive() {
               </div>
             </div>
           ) : done ? (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }} role="status">
+            <motion.div className="tdrive__success" role="status" variants={fadeUp} initial="hidden" animate="show">
+              <svg width="44" height="44" viewBox="0 0 44 44" fill="none" aria-hidden="true">
+                <circle cx="22" cy="22" r="20" stroke="currentColor" strokeWidth="2" opacity="0.25" />
+                <path className="tdrive__check-path" d="M14 22.5 19.5 28 30 16.5" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+              </svg>
               <p style={{ margin: 0 }}>{t('lead.bookedTitle')}</p>
               <ul style={{ margin: 0, paddingLeft: 18 }}>
                 <li>
@@ -275,7 +281,7 @@ export function TestDrive() {
               <Link to="/my-leads">
                 <Button variant="secondary">{t('lead.seeMine')}</Button>
               </Link>
-            </div>
+            </motion.div>
           ) : loading ? (
             <Spinner label={t('common.loading')} />
           ) : loadError ? (
@@ -284,7 +290,7 @@ export function TestDrive() {
             </p>
           ) : (
             <form onSubmit={onSubmit} className="tdrive__form" noValidate>
-              <section aria-labelledby="td-sec-customer">
+              <motion.section aria-labelledby="td-sec-customer" variants={fadeUp} initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.3 }}>
                 <h2 id="td-sec-customer">{t('testdrive.secCustomer', { defaultValue: 'Thông tin khách hàng' })}</h2>
                 <div className="tdrive__pair">
                   <div>
@@ -298,9 +304,9 @@ export function TestDrive() {
                 </div>
                 <Input label={t('testdrive.email', { defaultValue: 'Email (không bắt buộc)' })} type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" inputMode="email" maxLength={160} {...invalid('email')} />
                 {errText('email')}
-              </section>
+              </motion.section>
 
-              <section aria-labelledby="td-sec-vehicle">
+              <motion.section aria-labelledby="td-sec-vehicle" variants={fadeUp} initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.3 }}>
                 <h2 id="td-sec-vehicle">{t('testdrive.secVehicle', { defaultValue: 'Lựa chọn xe' })}</h2>
                 <div className="tdrive__pair">
                   <div>
@@ -342,9 +348,9 @@ export function TestDrive() {
                     {errText('color')}
                   </>
                 )}
-              </section>
+              </motion.section>
 
-              <section aria-labelledby="td-sec-time">
+              <motion.section aria-labelledby="td-sec-time" variants={fadeUp} initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.3 }}>
                 <h2 id="td-sec-time">{t('testdrive.secTime', { defaultValue: 'Thời gian' })}</h2>
                 <div className="tdrive__duo">
                   <div>
@@ -359,9 +365,9 @@ export function TestDrive() {
                     {errText('slot')}
                   </div>
                 </div>
-              </section>
+              </motion.section>
 
-              <section aria-labelledby="td-sec-place">
+              <motion.section aria-labelledby="td-sec-place" variants={fadeUp} initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.3 }}>
                 <h2 id="td-sec-place">{t('testdrive.secPlace', { defaultValue: 'Địa điểm' })}</h2>
                 <label className="tdrive__field" htmlFor="td-province">
                   <span>{t('testdrive.province', { defaultValue: 'Tỉnh / Thành phố' })}</span>
@@ -391,18 +397,18 @@ export function TestDrive() {
                   />
                 </label>
                 {errText('address')}
-              </section>
+              </motion.section>
 
-              <section aria-labelledby="td-sec-note">
+              <motion.section aria-labelledby="td-sec-note" variants={fadeUp} initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.3 }}>
                 <h2 id="td-sec-note">{t('testdrive.secNote', { defaultValue: 'Yêu cầu khác' })}</h2>
                 <label className="tdrive__field" htmlFor="td-note">
                   <span>{t('testdrive.note', { defaultValue: 'Ghi chú' })}</span>
                   <textarea id="td-note" value={note} onChange={(e) => setNote(e.target.value)} rows={3} maxLength={500} {...invalid('note')} />
                 </label>
                 {errText('note')}
-              </section>
+              </motion.section>
 
-              <section aria-labelledby="td-sec-consent" className="tdrive__consent">
+              <motion.section aria-labelledby="td-sec-consent" className="tdrive__consent" variants={fadeUp} initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.3 }}>
                 <h2 id="td-sec-consent">{t('testdrive.secConsent', { defaultValue: 'Xác nhận' })}</h2>
                 <label className="tdrive__check">
                   <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} aria-label={t('testdrive.consent', { defaultValue: 'Tôi đồng ý để VinFast liên hệ về lịch lái thử' })} {...invalid('consent')} />
@@ -413,7 +419,7 @@ export function TestDrive() {
                   <input type="checkbox" checked={marketing} onChange={(e) => setMarketing(e.target.checked)} aria-label={t('testdrive.marketing', { defaultValue: 'Tôi muốn nhận thông tin ưu đãi (không bắt buộc)' })} />
                   <span>{t('testdrive.marketing', { defaultValue: 'Tôi muốn nhận thông tin ưu đãi (không bắt buộc).' })}</span>
                 </label>
-              </section>
+              </motion.section>
 
               {error && (
                 <p role="alert" className="tdrive__error">

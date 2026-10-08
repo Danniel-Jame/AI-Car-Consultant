@@ -92,6 +92,8 @@ export interface RequestOptions {
   auth?: boolean;
   /** Abort timeout in ms (default 45000). */
   timeoutMs?: number;
+  /** Caller-owned abort signal (AI cancellation). Combined with the timeout. */
+  signal?: AbortSignal;
   /** form-urlencoded body (for OAuth2 password login). */
   form?: Record<string, string>;
 }
@@ -123,6 +125,7 @@ export async function request<T>(path: string, opts: RequestOptions = {}): Promi
     auth = true,
     timeoutMs = 45000,
     form,
+    signal: callerSignal,
   } = opts;
 
   const headers: Record<string, string> = {};
@@ -133,6 +136,10 @@ export async function request<T>(path: string, opts: RequestOptions = {}): Promi
 
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
+  if (callerSignal) {
+    if (callerSignal.aborted) controller.abort();
+    else callerSignal.addEventListener('abort', () => controller.abort(), { once: true });
+  }
   let res: Response;
   try {
     res = await fetch(`${API_BASE}${buildUrl(path, query)}`, {
@@ -144,7 +151,9 @@ export async function request<T>(path: string, opts: RequestOptions = {}): Promi
   } catch (err) {
     clearTimeout(timer);
     if (err instanceof DOMException && err.name === 'AbortError') {
-      throw new ApiError(0, 'Request timed out — please retry.');
+      const aborted = new ApiError(0, 'Request timed out — please retry.');
+      if (callerSignal?.aborted) aborted.code = 'ABORTED';
+      throw aborted;
     }
     throw new ApiError(0, 'Backend unreachable — is the API server running?');
   }

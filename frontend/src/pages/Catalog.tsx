@@ -6,7 +6,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
 import { useAppStore } from '../store/useAppStore';
 import {
   getFilters,
@@ -23,8 +23,10 @@ import { FilterSidebar } from '../components/catalog/FilterSidebar';
 import { QuickTabs } from '../components/catalog/QuickTabs';
 import { formatPriceVnd } from '../lib/format';
 import { bodyTypeVi } from '../lib/catalogLabels';
-import { fadeUp } from '../lib/motion';
+import { fadeOnly, prefersSimplifiedMotion, staggerParent } from '../lib/motion';
 import { HeroKpi } from '../components/home/HeroKpi';
+import { HeroSearch } from '../components/home/HeroSearch';
+import { RevealText } from '../components/home/RevealText';
 import './Catalog.css';
 
 export const Catalog = () => {
@@ -59,6 +61,16 @@ export const Catalog = () => {
   const catalogResultsRef = useRef<HTMLDivElement>(null);
   const previousPage = useRef(catalogPage);
   const navigate = useNavigate();
+
+  // Showroom hero scroll parallax — matching homepage cinematic behavior
+  const heroRef = useRef<HTMLElement>(null);
+  const reduceMotion = useReducedMotion();
+  const [simplified] = useState(() => prefersSimplifiedMotion());
+  const { scrollYProgress } = useScroll({ target: heroRef, offset: ['start start', 'end start'] });
+  const heroBgScale = useTransform(scrollYProgress, [0, 0.3], [1, 1.03]);
+  const heroBgY = useTransform(scrollYProgress, [0, 0.3], [0, -24]);
+  const heroCopyOpacity = useTransform(scrollYProgress, [0, 0.3], [1, 0.25]);
+  const heroMotionOff = reduceMotion || simplified;
 
   useEffect(() => {
     if (!sheetOpen) return;
@@ -116,12 +128,11 @@ export const Catalog = () => {
     load();
   }, [filters, t]);
 
-  // Progressive color dots: backend keeps colors on the vehicle detail
-  // payload only, so fetch them lazily per listed vehicle (cached, silent).
+  // The summary API omits colors; fetch the count from each listed detail.
   useEffect(() => {
     let cancelled = false;
     (async () => {
-      const missing = vehicles.filter((v) => !fetchedColors.current.has(v.id)).slice(0, 12);
+      const missing = vehicles.filter((v) => !fetchedColors.current.has(v.id));
       if (missing.length === 0) return;
       for (const v of missing) fetchedColors.current.add(v.id);
       const entries = await Promise.all(
@@ -265,41 +276,71 @@ export const Catalog = () => {
         || a.name.localeCompare(b.name, 'vi'),
       )
     : matchedVehicles;
-  const pageSize = 6;
+  const pageSize = 20;
   const pageCount = Math.max(1, Math.ceil(visibleVehicles.length / pageSize));
   const pageVehicles = visibleVehicles.slice((catalogPage - 1) * pageSize, catalogPage * pageSize);
 
   return (
     <div className="inv">
-      {/* Editorial header */}
-      <header className="inv__head">
-        <div className="inv__head-copy">
-          <p className="v-eyebrow">{t('catalog.eyebrow')}</p>
-          <h1 className="v-h1">
-            {t('catalog.titleA')} {t('catalog.titleB')}
-          </h1>
-          <div className="inv__head-bottom">
-            <p className="v-lede">{loading ? t('common.loading') : t('catalog.count', { n: visibleVehicles.length })}</p>
-            <a href="#catalog-inventory" className="v-btn">{t('home.explore')}<span className="v-btn__arrow" aria-hidden="true">→</span></a>
-          </div>
-        </div>
-        <div className="inv__head-actions">
-          <div className="inv__head-badges">
-            <HeroKpi metric={loading ? '–' : visibleVehicles.length} label={t('home.models')} />
-            <HeroKpi metric="AI" label={t('home.aiConsult')} />
-          </div>
-          <button
-            type="button"
-            className="v-pillbtn"
-            onClick={toggleCompareMode}
-            aria-pressed={compareMode}
-          >
-            {compareMode ? t('catalog.cancelCompare') : t('catalog.compare')}
-          </button>
-        </div>
-      </header>
+      {/* Cinematic Showroom Header — matching homepage canvas with VF9, VF3, VF Wild in ultra-luxury showroom */}
+      <section className="home-cine catalog-cine" ref={heroRef} aria-label={t('catalog.eyebrow')}>
+        <motion.img
+          src="/cinematic/vinfast-showroom-trio.webp"
+          alt="VinFast Luxury Showroom - VF 9, VF 3, VF Wild"
+          width={1376}
+          height={768}
+          className="home-cine__bg catalog-cine__bg"
+          fetchPriority="high"
+          style={heroMotionOff ? undefined : { scale: heroBgScale, y: heroBgY }}
+        />
+        <div className="home-cine__ambient catalog-cine__ambient" aria-hidden="true" />
+        <div className="home-cine__sweep catalog-cine__sweep" aria-hidden="true" />
+        <div className="home-cine__headlight catalog-cine__headlight" aria-hidden="true" />
+        <div className="home-cine__shade catalog-cine__shade" aria-hidden="true" />
 
-      <div className="inv__layout" id="catalog-inventory">
+        {/* Top-Left: Eyebrow + Display Title */}
+        <motion.div
+          className="home-cine__copy catalog-cine__copy"
+          style={heroMotionOff ? undefined : { opacity: heroCopyOpacity }}
+        >
+          <span className="home-cine__eyebrow">{t('catalog.eyebrow')}</span>
+          <h1 className="v-display">
+            <RevealText text={`${t('catalog.titleA')} ${t('catalog.titleB')}`} />
+          </h1>
+        </motion.div>
+
+        {/* Top-Right: Search + Compare Toggle */}
+        <div className="catalog-cine__top-actions inv__head-actions">
+          <HeroSearch
+            value={search}
+            onChange={(val) => { setSearch(val); setCatalogPage(1); }}
+            onSubmit={(e) => {
+              e.preventDefault();
+              catalogResultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }}
+            placeholder={t('home.searchPh')}
+            ariaLabel={t('catalog.quickSearch', { defaultValue: 'Tìm nhanh dòng xe' })}
+          />
+        </div>
+
+        {/* Bottom-Left: Subtitle Count + Explore CTA */}
+        <motion.div className="home-cine__bottom">
+
+          <div className="home-cine__actions">
+            <a href="#catalog-inventory" className="v-btn v-btn--light">
+              {t('home.explore')}
+              <span className="v-btn__arrow" aria-hidden="true">→</span>
+            </a>
+          </div>
+        </motion.div>
+
+        {/* Bottom-Right: Badges */}
+        <motion.div className="home-cine__badges" aria-label={t('home.highlights')}>
+          <HeroKpi metric={loading ? '–' : visibleVehicles.length} label={t('home.models')} />
+        </motion.div>
+      </section>
+
+      <div className="inv__layout" id="catalog-inventory" ref={catalogResultsRef}>
         {/* Left rail */}
         <aside className="inv__sidebar" aria-label={t('catalog.filters')}>
           <div className="inv__sidebar-sticky">{sidebar}</div>
@@ -309,9 +350,8 @@ export const Catalog = () => {
         <div className="inv__main">
           <div className="inv__toolbar">
             <QuickTabs filters={filters} bodyTypes={bodyTypes} onChange={applyFilters} />
-            <button type="button" className="v-pillbtn inv__clear" onClick={clearFilters}>
-              {t('catalog.clearFilters')}
-            </button>
+            <button type="button" className="inv__mode-button" aria-pressed={compareMode} onClick={toggleCompareMode}>Chọn xe để so sánh</button>
+
             <label className="inv__sort">
               <span>{t('catalog.sort')}</span>
               <select
@@ -388,7 +428,7 @@ export const Catalog = () => {
               className="inv__grid"
               initial="hidden"
               animate="show"
-              variants={{ hidden: {}, show: {} }}
+              variants={staggerParent(0.07, 0.02)}
             >
               {pageVehicles.map((v) => {
                 const prices = v.variants.map((x) => x.price_vnd);
@@ -396,7 +436,7 @@ export const Catalog = () => {
                 const ranges = v.variants.map((x) => x.range_km).filter((r): r is number => r !== null);
                 const firstVariant = v.variants[0]?.id;
                 return (
-                  <motion.div key={v.id} variants={fadeUp}>
+                  <motion.div key={v.id} variants={fadeOnly}>
                     <InventoryItem
                       imageUrl={v.primary_image_url}
                       bodyType={v.body_type ? bodyTypeVi(v.body_type) : null}

@@ -210,35 +210,35 @@ const Home = () => {
         </div>
         <div className="home-bento__grid">
           <Link to="/recommendations" className="home-bento__tile home-bento__tile--tall">
-            <img src="/images/bento/bento-ai-cockpit.webp" alt="" aria-hidden="true" loading="lazy" />
+            <img src="/images/bento/bento-ai-cockpit.webp" alt="AI tư vấn cá nhân hóa VinFast" loading="lazy" decoding="async" width={1376} height={768} />
             <span className="home-bento__shade" aria-hidden="true" />
             <span className="home-bento__text">
               <strong>{t('home.tileAi')}</strong>
             </span>
           </Link>
           <Link to="/compare" className="home-bento__tile">
-            <img src="/images/bento/bento-compare-lineup.webp" alt="" loading="lazy" width={800} height={480} />
+            <img src="/images/bento/bento-compare-lineup.webp" alt="So sánh dòng xe VinFast" loading="lazy" decoding="async" width={1376} height={768} />
             <span className="home-bento__shade" aria-hidden="true" />
             <span className="home-bento__text">
               <strong>{t('home.tileCompare')}</strong>
             </span>
           </Link>
           <Link to="/tco" className="home-bento__tile">
-            <img src="/images/bento/bento-tco-smart.webp" alt="" loading="lazy" width={800} height={480} />
+            <img src="/images/bento/bento-tco-smart.webp" alt="Tính chi phí sở hữu và sạc xe VinFast" loading="lazy" decoding="async" width={1376} height={768} />
             <span className="home-bento__shade" aria-hidden="true" />
             <span className="home-bento__text">
               <strong>{t('home.tileTco')}</strong>
             </span>
           </Link>
           <Link to="/catalog" className="home-bento__tile">
-            <img src="/images/bento/bento-tech-specs.webp" alt="" aria-hidden="true" loading="lazy" />
+            <img src="/images/bento/bento-tech-specs.webp" alt="Thông tin kỹ thuật nền tảng VinFast" loading="lazy" decoding="async" width={1376} height={768} />
             <span className="home-bento__shade" aria-hidden="true" />
             <span className="home-bento__text">
               <strong>{t('home.tileSpecs')}</strong>
             </span>
           </Link>
           <button type="button" className="home-bento__tile" onClick={() => toggleAiDrawer(true)}>
-            <img src="/images/bento/bento-advisor-head.webp" alt="" loading="lazy" />
+            <img src="/images/bento/bento-advisor-head.webp" alt="Kết nối chuyên viên tư vấn VinFast" loading="lazy" decoding="async" width={1376} height={768} />
             <span className="home-bento__shade" aria-hidden="true" />
             <span className="home-bento__text">
               <strong>{t('home.tileConnect')}</strong>

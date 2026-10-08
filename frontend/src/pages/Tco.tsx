@@ -51,7 +51,7 @@ export const TcoPage = () => {
     let mounted = true;
     (async () => {
       try {
-        const data = await listVehicles({ page_size: 50 });
+        const data = await listVehicles({ page_size: 100, include_inactive: true });
         if (!mounted) return;
         const flat: VariantOption[] = [];
         for (const veh of data.items || []) {
@@ -216,7 +216,12 @@ export const TcoPage = () => {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.3 }}
               >
-                <TcoCalculator variantId={current.id} />
+                <TcoCalculator
+                  variantId={current.id}
+                  priceVnd={current.price_vnd}
+                  vehicleName={`${current.vehicle_name} ${current.name}`}
+                  seats={current.seat_count}
+                />
               </motion.div>
             )}
           </div>

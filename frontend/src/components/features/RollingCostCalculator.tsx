@@ -6,7 +6,7 @@ const money = (value: number) => `${Math.round(value).toLocaleString('vi-VN')} �
 export function RollingCostCalculator({ priceVnd, seats }: { priceVnd: number; seats: number }) {
   const [region, setRegion] = useState<PlateRegion>('zone1');
   const result = calculateRollingCost({ priceVnd, seats, region });
-  const scheduleExpired = new Date() > new Date('2027-02-28T23:59:59+07:00');
+  const scheduleExpired = new Date() > new Date('2030-12-31T23:59:59+07:00');
 
   return (
     <section className="rolling-cost" aria-label="Ước tính chi phí lăn bánh">
@@ -23,28 +23,30 @@ export function RollingCostCalculator({ priceVnd, seats }: { priceVnd: number; s
         </select>
       </label>
       {scheduleExpired ? (
-        <p role="alert" className="rolling-cost__alert">Mức trước bạ 0% đã hết thời hạn 28/02/2027. Cần cập nhật biểu phí trước khi tính.</p>
+        <p role="alert" className="rolling-cost__alert">Mức trước bạ 0% đã hết thời hạn 31/12/2030. Cần cập nhật biểu phí trước khi tính.</p>
       ) : !result ? (
         <p role="status" className="rolling-cost__alert">Dữ liệu xe này chưa đủ điều kiện tính: cần giá hợp lệ và xe chở người từ 2 đến 9 chỗ.</p>
       ) : (
-        <div className="rolling-cost__result" aria-live="polite">
+        <div className="rolling-cost__result" aria-live="polite" key={region} style={{ animation: 'tco-in 300ms cubic-bezier(0.22, 1, 0.36, 1)' }}>
           <div className="rolling-cost__row"><span>Giá xe trong catalog</span><strong>{money(result.priceVnd)}</strong></div>
           <div className="rolling-cost__row"><span>Lệ phí trước bạ lần đầu · 0%</span><strong>{money(result.registrationVnd)}</strong></div>
           <div className="rolling-cost__row"><span>Đăng ký, cấp biển số</span><strong>{money(result.platesVnd)}</strong></div>
           <div className="rolling-cost__row"><span>Phí sử dụng đường bộ · 12 tháng</span><strong>{money(result.roadYearVnd)}</strong></div>
           <div className="rolling-cost__row"><span>Bảo hiểm TNDS bắt buộc · 12 tháng, gồm VAT 10%</span><strong>{money(result.liabilityInsuranceYearVnd)}</strong></div>
+          <div className="rolling-cost__row"><span>Lệ phí cấp tem & hồ sơ · miễn kiểm định lần đầu</span><strong>{money(result.inspectionVnd)}</strong></div>
           <div className="rolling-cost__row rolling-cost__row--fees"><span>Các khoản phí đã tính</span><strong>{money(result.knownFeesVnd)}</strong></div>
           <div className="rolling-cost__total"><span>Tạm tính lăn bánh</span><strong>{money(result.knownTotalVnd)}</strong></div>
-          <p className="rolling-cost__caveat">Chưa gồm phí lập hồ sơ/kiểm định, lựa chọn màu, ưu đãi, phụ kiện và khoản thu riêng của đại lý. </p>
+          <p className="rolling-cost__caveat">Chưa gồm lựa chọn màu sơn nâng cao, phụ kiện, bảo hiểm thân vỏ tự nguyện và ưu đãi riêng tại đại lý.</p>
         </div>
       )}
       <details className="rolling-cost__sources">
         <summary>Biểu phí và căn cứ áp dụng · kiểm tra 01/10/2026</summary>
         <ul>
-          <li><a href={ROLLING_SOURCES.registration} target="_blank" rel="noreferrer">Nghị định 51/2025 — trước bạ xe điện 0% đến 28/02/2027</a></li>
+          <li><a href={ROLLING_SOURCES.registrationExtension} target="_blank" rel="noreferrer">Nghị định 51/2025 & 202/2026 — trước bạ xe điện 0% đến 31/12/2030</a></li>
           <li><a href={ROLLING_SOURCES.plates} target="_blank" rel="noreferrer">Thông tư 155/2025 — lệ phí đăng ký, cấp biển từ 01/01/2026</a></li>
-          <li><a href={ROLLING_SOURCES.road} target="_blank" rel="noreferrer">Nghị định 364/2025 — phí sử dụng đường bộ từ 01/01/2026</a></li>
+          <li><a href={ROLLING_SOURCES.road} target="_blank" rel="noreferrer">Nghị định 364/2025 & 90/2023 — phí sử dụng đường bộ từ 01/01/2026</a></li>
           <li><a href={ROLLING_SOURCES.insurance} target="_blank" rel="noreferrer">Nghị định 67/2023 — biểu phí bảo hiểm TNDS bắt buộc</a> (<a href={ROLLING_SOURCES.insuranceAmendment} target="_blank" rel="noreferrer">sửa đổi 2026</a>)</li>
+          <li><a href={ROLLING_SOURCES.inspection} target="_blank" rel="noreferrer">Thông tư 08/2023 & Thông tư 55/2022 — miễn kiểm định xe mới, cấp tem 90.000 ₫</a></li>
           <li><a href={ROLLING_SOURCES.vat} target="_blank" rel="noreferrer">Chính sách VAT 2026 — bảo hiểm không thuộc diện giảm xuống 8%</a></li>
         </ul>
       </details>

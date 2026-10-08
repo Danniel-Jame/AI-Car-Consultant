@@ -9,7 +9,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { motion } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
 import { useAsync, useLocalStorage } from 'react-use';
 import { compareForSession, compareVariants } from '../api/compareApi';
 import { getFilters, getVariant, listVehicles } from '../api/catalogApi';
@@ -19,7 +19,6 @@ import { apiErrorMessage } from '../lib/api';
 import { PageHead } from '../components/layout/PageHead';
 import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
-import { Pill } from '../components/ui/Pill';
 import { EmptyState } from '../components/ui/EmptyState';
 import { Spinner } from '../components/ui/Spinner';
 import { VehicleImage } from '../components/vehicle/VehicleImage';
@@ -101,7 +100,7 @@ export const Compare = () => {
   );
   const idsKey = ids.join(',');
 
-  const catalog = useAsync(() => listVehicles({ page_size: 50 }), []);
+  const catalog = useAsync(() => listVehicles({ page_size: 100, include_inactive: true }), []);
   const bounds = useAsync(() => getFilters().catch(() => null), []);
   const backendSessionId = useAppStore((s) => s.sessionId);
   const result = useAsync(async () => {
@@ -288,6 +287,7 @@ export const Compare = () => {
     cells: Array<{ text: string; missing: boolean; star: boolean }>;
     differs: boolean;
     standard?: string | null;
+    note?: string;
   };
 
   const sections = useMemo(() => {
@@ -315,7 +315,17 @@ export const Compare = () => {
           return typeof s?.measurement_standard === 'string' ? s.measurement_standard : null;
         })
         .filter(Boolean);
-      return { key: `fact:${code}`, label: label ?? c?.label ?? code, cells, differs: c?.differs ?? (cells.some((x) => !x.missing) && cells.some((x) => x.missing)), standard: stds[0] ?? null };
+      const standards = [...new Set(stds)];
+      return {
+        key: `fact:${code}`,
+        label: code === 'range_km' ? 'Quãng đường di chuyển' : label ?? c?.label ?? code,
+        cells,
+        differs: c?.differs ?? (cells.some((x) => !x.missing) && cells.some((x) => x.missing)),
+        standard: standards.length === 1 ? standards[0] : null,
+        note: code === 'range_km' && standards.length > 1
+          ? `Các xe dùng chuẩn đo ${standards.join(' và ')}; quãng đường không thể đối chiếu trực tiếp.`
+          : undefined,
+      };
     };
 
     const specRow = (groupId: string, rowId: string): Row => {
@@ -523,6 +533,7 @@ export const Compare = () => {
 
       {/* Selected vehicle headers */}
       <motion.div className={`cmp__vehicles cmp__vehicles--${cmp.variants.length}`} variants={staggerParent(0.08, 0.05)} initial="hidden" animate="show">
+        <AnimatePresence initial={false}>
         {cmp.variants.map((v) => {
           const d = details[v.id];
           const vehicle = d ? vehicleById.get(d.vehicle_id) : undefined;
@@ -563,6 +574,7 @@ export const Compare = () => {
             </motion.div>
           );
         })}
+        </AnimatePresence>
         {ids.length < 3 && (
           <Card variant="outlined" padding="lg" className="cmp__add-card">
             <Button variant="secondary" className="cmp__choose" onClick={openPicker}>Chọn xe</Button>
@@ -587,11 +599,15 @@ export const Compare = () => {
 
       {/* Canonical accordion sections */}
       {visibleSections.map((s, si) => (
-        <section
+        <motion.section
           key={s.id}
           ref={(el) => { sectionRefs.current[s.id] = el; }}
           className="cmp__section"
           aria-label={groupLabel(s.id)}
+          variants={fadeUp}
+          initial="hidden"
+          whileInView="show"
+          viewport={{ once: true, amount: 0.05 }}
         >
           <button
             type="button"
@@ -620,6 +636,7 @@ export const Compare = () => {
                       <th scope="row">
                         {r.label}
                         {r.standard ? <small> ({r.standard})</small> : null}
+                        {r.note ? <small className="cmp__measurement-note">{r.note}</small> : null}
                       </th>
                       {r.cells.map((cell, ci) => (
                         <td key={ci} className={cell.missing ? 'is-missing' : undefined}>
@@ -627,7 +644,6 @@ export const Compare = () => {
                           {cell.text.includes('Phanh tái tạo năng lượng 3 cấp độ')
                             ? <span className="cmp__regen-nowrap">{cell.text}</span>
                             : cell.text}
-                          {r.differs && <Pill variant="blue" size="sm">{t('compare.different')}</Pill>}
                         </td>
                       ))}
                     </tr>
@@ -636,7 +652,7 @@ export const Compare = () => {
               </table>
             </div>
           )}
-        </section>
+        </motion.section>
       ))}
 
       {/* Personalized insights from backend */}
@@ -704,7 +720,7 @@ export const Compare = () => {
         .cmp__table tbody th { text-align: left; padding: 12px 20px; color: var(--vf-muted, #6b7280); font-weight: 600; font-size: 13px; width: 240px; vertical-align: top; }
         .cmp__table td { padding: 12px 20px; font-weight: 600; font-size: 14px; vertical-align: top; border-bottom: 1px solid var(--vf-line-soft, #eef0f3); }
         .cmp__table tr.is-diff td { background: linear-gradient(90deg, rgba(20, 108, 255, 0.14), rgba(20, 108, 255, 0.06)); font-weight: 750; border-bottom-color: rgba(20, 108, 255, 0.26); }
-        .cmp__table tr.is-diff td .vf-pill { margin-left: 8px; vertical-align: middle; }
+        .cmp__measurement-note { display: block; max-width: 34ch; margin-top: 6px; color: var(--vf-muted, #526173); font-size: 12px; line-height: 1.4; font-weight: 500; }
         .cmp__table td.is-missing { color: var(--vf-muted, #6b7280); font-weight: 500; }
         .cmp__regen-nowrap { white-space: nowrap; }
         .cmp__star { color: #b8860b; margin-right: 6px; }

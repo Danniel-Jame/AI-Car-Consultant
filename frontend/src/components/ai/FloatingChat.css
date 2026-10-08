@@ -6,21 +6,28 @@
   width: 58px;
   height: 58px;
   border-radius: 18px;
-  border: 0;
-  background: var(--v-accent);
-  color: #fff;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  background: #ffffff;
+  color: #0d1117;
   cursor: pointer;
   z-index: var(--v-z-chat);
-  box-shadow: var(--v-shadow-soft);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.22);
   display: flex;
   align-items: center;
   justify-content: center;
+  transition: transform 180ms ease, box-shadow 180ms ease;
+}
+
+.fchat-fab:hover {
+  transform: translateY(-2px) scale(1.05);
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.28);
 }
 
 .fchat-fab__mark {
   font-weight: 900;
   font-size: 26px;
   letter-spacing: -0.02em;
+  color: #1464f4;
 }
 
 .fchat-fab__badge {

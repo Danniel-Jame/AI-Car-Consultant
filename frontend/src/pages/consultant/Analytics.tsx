@@ -1,7 +1,7 @@
 /** Consultant-scoped funnel and workload analytics. */
 import { useAsyncRetry } from 'react-use';
 import { useTranslation } from 'react-i18next';
-import { getConversion } from '../../api/analyticsApi';
+import { getBehaviorOverview, getConversion } from '../../api/analyticsApi';
 import { apiErrorMessage } from '../../lib/api';
 import { Spinner } from '../../components/ui/Spinner';
 import { EmptyState } from '../../components/ui/EmptyState';
@@ -10,6 +10,7 @@ import { Button } from '../../components/ui/Button';
 export function ConsultantAnalytics() {
   const { t } = useTranslation();
   const data = useAsyncRetry(() => getConversion(), []);
+  const behavior = useAsyncRetry(() => getBehaviorOverview(7), []);
 
   if (data.loading) return <Spinner label={t('crm.loadingAnalytics')} />;
   if (data.error || !data.value) {
@@ -72,6 +73,22 @@ export function ConsultantAnalytics() {
         <section className="consult__panel">
           <h2>{t('crm.topVehicles', { defaultValue: 'Mẫu xe được quan tâm' })}</h2>
           <ChartRows rows={(m.top_vehicles ?? []).map((v) => ({ label: v.name, value: v.leads }))} total={Math.max(...(m.top_vehicles ?? []).map((v) => v.leads), 0)} />
+        </section>
+      )}
+      {behavior.value && behavior.value.total_events > 0 && (
+        <section className="consult__panel">
+          <h2>{t('crm.behaviorTitle', { defaultValue: 'Hành vi khám phá xe (7 ngày)' })}</h2>
+          <p className="consult__muted">
+            {t('crm.behaviorSub', { defaultValue: 'Số lượt tương tác ẩn danh theo xe và bộ phận — chỉ số lượng, không chấm điểm khách hàng.' })}
+          </p>
+          <ChartRows
+            rows={Object.entries(behavior.value.top_vehicles).map(([label, value]) => ({ label, value }))}
+            total={Math.max(...Object.values(behavior.value.top_vehicles), 0)}
+          />
+          <ChartRows
+            rows={Object.entries(behavior.value.top_parts).map(([label, value]) => ({ label, value }))}
+            total={Math.max(...Object.values(behavior.value.top_parts), 0)}
+          />
         </section>
       )}
     </div>
