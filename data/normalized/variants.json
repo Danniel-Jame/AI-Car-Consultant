@@ -10,7 +10,8 @@
       "status": "CURRENT",
       "source_ids": [
         "src_vf3_faq_2026",
-        "src_vinfast_compare_dataset_2026"
+        "src_vinfast_compare_dataset_2026",
+        "src_refresh_compare_20261006"
       ],
       "seat_count": 4,
       "source_edition": "TI1CV"
@@ -22,7 +23,8 @@
       "status": "CURRENT",
       "source_ids": [
         "src_vf3_faq_2026",
-        "src_vinfast_compare_dataset_2026"
+        "src_vinfast_compare_dataset_2026",
+        "src_refresh_compare_20261006"
       ],
       "seat_count": 4,
       "source_edition": "TI1BV"
@@ -34,7 +36,9 @@
       "status": "CURRENT",
       "source_ids": [
         "src_vf5_faq_2026",
-        "src_vinfast_compare_dataset_2026"
+        "src_vinfast_compare_dataset_2026",
+        "src_refresh_vf5_20261006",
+        "src_refresh_compare_20261006"
       ],
       "seat_count": 5,
       "source_edition": "GA12V"
@@ -47,7 +51,8 @@
       "source_ids": [
         "src_vf6_faq",
         "src_vf6_faq_addendum_2026",
-        "src_vinfast_compare_dataset_2026"
+        "src_vinfast_compare_dataset_2026",
+        "src_refresh_compare_20261006"
       ],
       "seat_count": 5,
       "source_edition": "JB10V"
@@ -60,7 +65,8 @@
       "source_ids": [
         "src_vf6_faq",
         "src_vf6_faq_addendum_2026",
-        "src_vinfast_compare_dataset_2026"
+        "src_vinfast_compare_dataset_2026",
+        "src_refresh_compare_20261006"
       ],
       "seat_count": 5,
       "source_edition": "JB12V"
@@ -72,7 +78,8 @@
       "status": "CURRENT",
       "source_ids": [
         "src_vf7_faq_2026",
-        "src_vinfast_compare_dataset_2026"
+        "src_vinfast_compare_dataset_2026",
+        "src_refresh_compare_20261006"
       ],
       "seat_count": 5,
       "source_edition": "GC15V"
@@ -113,7 +120,8 @@
       "status": "CURRENT",
       "source_ids": [
         "src_vf8_product_2026",
-        "src_vinfast_compare_dataset_2026"
+        "src_vinfast_compare_dataset_2026",
+        "src_refresh_compare_20261006"
       ],
       "seat_count": "5",
       "source_edition": "ND31V"
@@ -125,7 +133,8 @@
       "status": "CURRENT",
       "source_ids": [
         "src_vf8_product_2026",
-        "src_vinfast_compare_dataset_2026"
+        "src_vinfast_compare_dataset_2026",
+        "src_refresh_compare_20261006"
       ],
       "seat_count": "5",
       "source_edition": "ND32V"
@@ -138,7 +147,8 @@
       "source_ids": [
         "src_vf8_allnew_launch_2026",
         "src_vf8_allnew_product_2026",
-        "src_vinfast_price_20260919"
+        "src_vinfast_price_20260919",
+        "src_refresh_vf8_all_new_20261006"
       ]
     },
     {
@@ -149,7 +159,8 @@
       "source_ids": [
         "src_vf9_brochure_current",
         "src_vf9_product_2026",
-        "src_vinfast_compare_dataset_2026"
+        "src_vinfast_compare_dataset_2026",
+        "src_refresh_compare_20261006"
       ],
       "seat_count": 7,
       "source_edition": "NE3LV"
@@ -175,7 +186,8 @@
       "name": "Tiêu chuẩn (GI10V)",
       "status": "CURRENT",
       "source_ids": [
-        "src_vinfast_compare_dataset_2026"
+        "src_vinfast_compare_dataset_2026",
+        "src_refresh_compare_20261006"
       ],
       "seat_count": 4,
       "source_edition": "GI10V"
@@ -186,7 +198,8 @@
       "name": "Plus 7 chỗ (NE3MV)",
       "status": "CURRENT",
       "source_ids": [
-        "src_vinfast_compare_dataset_2026"
+        "src_vinfast_compare_dataset_2026",
+        "src_refresh_compare_20261006"
       ],
       "seat_count": 7,
       "source_edition": "NE3MV"
@@ -197,7 +210,8 @@
       "name": "Plus Ghế cơ trưởng 6 chỗ (NE3NV)",
       "status": "CURRENT",
       "source_ids": [
-        "src_vinfast_compare_dataset_2026"
+        "src_vinfast_compare_dataset_2026",
+        "src_refresh_compare_20261006"
       ],
       "seat_count": 6,
       "source_edition": "NE3NV"
@@ -208,7 +222,9 @@
       "name": "Tiêu chuẩn (TG10V)",
       "status": "CURRENT",
       "source_ids": [
-        "src_vinfast_compare_dataset_2026"
+        "src_vinfast_compare_dataset_2026",
+        "src_refresh_ecvan_20261006",
+        "src_refresh_compare_20261006"
       ],
       "seat_count": 2,
       "source_edition": "TG10V"
@@ -219,7 +235,8 @@
       "name": "Nâng cao Có cửa trượt (TG12V)",
       "status": "CURRENT",
       "source_ids": [
-        "src_vinfast_compare_dataset_2026"
+        "src_vinfast_compare_dataset_2026",
+        "src_refresh_compare_20261006"
       ],
       "seat_count": 2,
       "source_edition": "TG12V"
@@ -230,7 +247,8 @@
       "name": "Nâng cao Không cửa trượt (TG11V)",
       "status": "CURRENT",
       "source_ids": [
-        "src_vinfast_compare_dataset_2026"
+        "src_vinfast_compare_dataset_2026",
+        "src_refresh_compare_20261006"
       ],
       "seat_count": 2,
       "source_edition": "TG11V"
@@ -251,7 +269,8 @@
       "name": "Tiêu chuẩn",
       "status": "CURRENT",
       "source_ids": [
-        "src_completion_mpv7_brochure"
+        "src_completion_mpv7_brochure",
+        "src_refresh_vf_mpv7_20261006"
       ],
       "configuration_status": "PUBLISHED"
     },
@@ -260,7 +279,9 @@
       "vehicle_id": "vfe34",
       "name": "Thông tin mẫu xe",
       "status": "HISTORICAL_REFERENCE",
-      "source_ids": [],
+      "source_ids": [
+        "src_refresh_vfe34_lfp_20261006"
+      ],
       "configuration_status": "MODEL_LEVEL_REFERENCE"
     },
     {
@@ -293,7 +314,8 @@
       "name": "Tiêu chuẩn - 1 (GA1QV)",
       "status": "CURRENT",
       "source_ids": [
-        "src_vinfast_compare_dataset_2026"
+        "src_vinfast_compare_dataset_2026",
+        "src_refresh_compare_20261006"
       ],
       "seat_count": 5,
       "source_edition": "GA1QV"
@@ -304,7 +326,8 @@
       "name": "Tiêu chuẩn - 2 (GA1XV)",
       "status": "CURRENT",
       "source_ids": [
-        "src_vinfast_compare_dataset_2026"
+        "src_vinfast_compare_dataset_2026",
+        "src_refresh_compare_20261006"
       ],
       "seat_count": 5,
       "source_edition": "GA1XV"
@@ -315,7 +338,8 @@
       "name": "Tiêu chuẩn (SL1VV)",
       "status": "CURRENT",
       "source_ids": [
-        "src_vinfast_compare_dataset_2026"
+        "src_vinfast_compare_dataset_2026",
+        "src_refresh_compare_20261006"
       ],
       "seat_count": 7,
       "source_edition": "SL1VV"
@@ -326,7 +350,8 @@
       "name": "Tiêu chuẩn (TH12V)",
       "status": "CURRENT",
       "source_ids": [
-        "src_vinfast_compare_dataset_2026"
+        "src_vinfast_compare_dataset_2026",
+        "src_refresh_compare_20261006"
       ],
       "seat_count": 4,
       "source_edition": "TH12V"
@@ -339,7 +364,8 @@
       "source_ids": [
         "src_completion_nerio_brochure_cached",
         "src_completion_nerio_page",
-        "src_vinfast_compare_dataset_2026"
+        "src_vinfast_compare_dataset_2026",
+        "src_refresh_compare_20261006"
       ],
       "seat_count": 5,
       "source_edition": "GK1DV"
@@ -356,7 +382,7 @@
       "variant_id": "vf_wild_base",
       "vehicle_id": "vf_wild",
       "name": "VF Wild Tiêu chuẩn (REEV)",
-      "status": "UPCOMING",
+      "status": "CURRENT",
       "source_ids": [
         "src_vf_wild_launch_20260919"
       ],

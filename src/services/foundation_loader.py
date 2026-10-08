@@ -148,6 +148,8 @@ def load_foundation(session: Session) -> dict[str, int]:
     # --- Prices ---
     prices = _rows("normalized/prices.json", "prices")
     for row in prices:
+        if row["variant_id"] not in served_variants:
+            continue
         _upsert(session, Price, row["price_id"], variant_id=row["variant_id"], list_vnd=row["list_vnd"],
                 current_vnd=row.get("current_vnd"),
                 effective_from=row.get("effective_from") or row.get("retrieved_at"),

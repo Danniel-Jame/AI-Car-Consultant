@@ -32,6 +32,9 @@ class Settings(BaseSettings):
     llm_provider: Literal["openai", "gemini"] = "gemini"
     model_name: str = "gemini-3.5-flash-lite"
     llm_temperature: float = Field(default=0.7, ge=0.0, le=2.0)
+    # Vehicle Intelligence model routing (empty = reuse model_name).
+    vehicle_intel_model: str = ""
+    vehicle_intel_strong_model: str = ""
 
     # Database
     database_url: str = "postgresql+psycopg2://p088:p088_local_password@localhost:5433/p088"

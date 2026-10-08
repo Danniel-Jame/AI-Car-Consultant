@@ -45428,6 +45428,1494 @@
         "vf_wild_base"
       ],
       "measurement_assumptions": "Approximate combined gasoline and electric range in REEV mode."
+    },
+    {
+      "fact_id": "vf5_plus_battery_usable_kwh",
+      "vehicle_id": "vf5",
+      "variant_id": "vf5_plus",
+      "field": "battery_usable_kwh",
+      "value": 37.23,
+      "unit": "kWh",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_refresh_vf5_20261006",
+      "source_locator": {
+        "capture": "raw/vinfast/general/reviewed_refresh_20261006.json",
+        "section": "src_refresh_vf5_20261006_1",
+        "original": "raw/vinfast/refresh_20261006/vf5.html"
+      },
+      "source_context": "VF 5 Vietnam product page; GA12V configuration corroborated by dimensions, power and battery",
+      "retrieved_at": "2026-10-06T15:16:03.651047+00:00",
+      "captured_at": "2026-10-06T15:16:03.651047+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "vf5_plus"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "vf8_all_new_base_battery_usable_kwh",
+      "vehicle_id": "vf8_all_new",
+      "variant_id": "vf8_all_new_base",
+      "field": "battery_usable_kwh",
+      "value": 60.13,
+      "unit": "kWh",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_refresh_vf8_all_new_20261006",
+      "source_locator": {
+        "capture": "raw/vinfast/general/reviewed_refresh_20261006.json",
+        "section": "src_refresh_vf8_all_new_20261006_2",
+        "original": "raw/vinfast/refresh_20261006/vf8_all_new.html"
+      },
+      "source_context": "VF 8 All-New Vietnam; do not apply to prior VF 8 Eco/Plus",
+      "retrieved_at": "2026-10-06T15:16:03.651047+00:00",
+      "captured_at": "2026-10-06T15:16:03.651047+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "vf8_all_new_base"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "vf8_all_new_base_airbag_count",
+      "vehicle_id": "vf8_all_new",
+      "variant_id": "vf8_all_new_base",
+      "field": "airbag_count",
+      "value": 6,
+      "unit": "airbags",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_refresh_vf8_all_new_20261006",
+      "source_locator": {
+        "capture": "raw/vinfast/general/reviewed_refresh_20261006.json",
+        "section": "src_refresh_vf8_all_new_20261006_3",
+        "original": "raw/vinfast/refresh_20261006/vf8_all_new.html"
+      },
+      "source_context": "VF 8 All-New Vietnam; do not apply to prior VF 8 Eco/Plus",
+      "retrieved_at": "2026-10-06T15:16:03.651047+00:00",
+      "captured_at": "2026-10-06T15:16:03.651047+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "vf8_all_new_base"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "vf8_all_new_base_seat_count",
+      "vehicle_id": "vf8_all_new",
+      "variant_id": "vf8_all_new_base",
+      "field": "seat_count",
+      "value": 5,
+      "unit": "seats",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_refresh_vf8_all_new_20261006",
+      "source_locator": {
+        "capture": "raw/vinfast/general/reviewed_refresh_20261006.json",
+        "section": "src_refresh_vf8_all_new_20261006_4",
+        "original": "raw/vinfast/refresh_20261006/vf8_all_new.html"
+      },
+      "source_context": "VF 8 All-New Vietnam; do not apply to prior VF 8 Eco/Plus",
+      "retrieved_at": "2026-10-06T15:16:03.651047+00:00",
+      "captured_at": "2026-10-06T15:16:03.651047+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "vf8_all_new_base"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "vf_mpv7_base_battery_usable_kwh",
+      "vehicle_id": "vf_mpv7",
+      "variant_id": "vf_mpv7_base",
+      "field": "battery_usable_kwh",
+      "value": 60.13,
+      "unit": "kWh",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_refresh_vf_mpv7_20261006",
+      "source_locator": {
+        "capture": "raw/vinfast/general/reviewed_refresh_20261006.json",
+        "section": "src_refresh_vf_mpv7_20261006_5",
+        "original": "raw/vinfast/refresh_20261006/vf_mpv7.html"
+      },
+      "source_context": "VF MPV 7 Vietnam product page",
+      "retrieved_at": "2026-10-06T15:16:03.651047+00:00",
+      "captured_at": "2026-10-06T15:16:03.651047+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "vf_mpv7_base"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "vf_mpv7_base_seat_count",
+      "vehicle_id": "vf_mpv7",
+      "variant_id": "vf_mpv7_base",
+      "field": "seat_count",
+      "value": 7,
+      "unit": "seats",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_refresh_vf_mpv7_20261006",
+      "source_locator": {
+        "capture": "raw/vinfast/general/reviewed_refresh_20261006.json",
+        "section": "src_refresh_vf_mpv7_20261006_6",
+        "original": "raw/vinfast/refresh_20261006/vf_mpv7.html"
+      },
+      "source_context": "VF MPV 7 Vietnam product page",
+      "retrieved_at": "2026-10-06T15:16:03.651047+00:00",
+      "captured_at": "2026-10-06T15:16:03.651047+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "vf_mpv7_base"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "ecvan_base_cargo_capacity_l",
+      "vehicle_id": "ecvan",
+      "variant_id": "ecvan_base",
+      "field": "cargo_capacity_l",
+      "value": 2600,
+      "unit": "L",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_refresh_ecvan_20261006",
+      "source_locator": {
+        "capture": "raw/vinfast/general/reviewed_refresh_20261006.json",
+        "section": "src_refresh_ecvan_20261006_7",
+        "original": "raw/vinfast/refresh_20261006/ecvan.html"
+      },
+      "source_context": "EC Van product page; model-level cargo volume, standard trim only; capacity 18.23 not assumed equivalent to comparison pack rating 18.28",
+      "retrieved_at": "2026-10-06T15:16:03.651047+00:00",
+      "captured_at": "2026-10-06T15:16:03.651047+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "ecvan_base"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "vfe34_base_wheelbase_mm",
+      "vehicle_id": "vfe34",
+      "variant_id": "vfe34_base",
+      "field": "wheelbase_mm",
+      "value": 2610.8,
+      "unit": "mm",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_refresh_vfe34_lfp_20261006",
+      "source_locator": {
+        "capture": "raw/vinfast/general/reviewed_refresh_20261006.json",
+        "section": "src_refresh_vfe34_lfp_20261006_8",
+        "original": "raw/vinfast/refresh_20261006/e34_pdf.pdf"
+      },
+      "source_context": "VF e34 historical LFP brochure; 41.9 kWh usable / 318.6 km NEDC; not the early 42 kWh / 285 km edition",
+      "retrieved_at": "2026-10-06T15:16:03.651047+00:00",
+      "captured_at": "2026-10-06T15:16:03.651047+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "vfe34_base"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "vfe34_base_length_mm",
+      "vehicle_id": "vfe34",
+      "variant_id": "vfe34_base",
+      "field": "length_mm",
+      "value": 4300,
+      "unit": "mm",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_refresh_vfe34_lfp_20261006",
+      "source_locator": {
+        "capture": "raw/vinfast/general/reviewed_refresh_20261006.json",
+        "section": "src_refresh_vfe34_lfp_20261006_9",
+        "original": "raw/vinfast/refresh_20261006/e34_pdf.pdf"
+      },
+      "source_context": "VF e34 historical LFP brochure; 41.9 kWh usable / 318.6 km NEDC; not the early 42 kWh / 285 km edition",
+      "retrieved_at": "2026-10-06T15:16:03.651047+00:00",
+      "captured_at": "2026-10-06T15:16:03.651047+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "vfe34_base"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "vfe34_base_width_mm",
+      "vehicle_id": "vfe34",
+      "variant_id": "vfe34_base",
+      "field": "width_mm",
+      "value": 1768,
+      "unit": "mm",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_refresh_vfe34_lfp_20261006",
+      "source_locator": {
+        "capture": "raw/vinfast/general/reviewed_refresh_20261006.json",
+        "section": "src_refresh_vfe34_lfp_20261006_9",
+        "original": "raw/vinfast/refresh_20261006/e34_pdf.pdf"
+      },
+      "source_context": "VF e34 historical LFP brochure; 41.9 kWh usable / 318.6 km NEDC; not the early 42 kWh / 285 km edition",
+      "retrieved_at": "2026-10-06T15:16:03.651047+00:00",
+      "captured_at": "2026-10-06T15:16:03.651047+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "vfe34_base"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "vfe34_base_height_mm",
+      "vehicle_id": "vfe34",
+      "variant_id": "vfe34_base",
+      "field": "height_mm",
+      "value": 1613,
+      "unit": "mm",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_refresh_vfe34_lfp_20261006",
+      "source_locator": {
+        "capture": "raw/vinfast/general/reviewed_refresh_20261006.json",
+        "section": "src_refresh_vfe34_lfp_20261006_9",
+        "original": "raw/vinfast/refresh_20261006/e34_pdf.pdf"
+      },
+      "source_context": "VF e34 historical LFP brochure; 41.9 kWh usable / 318.6 km NEDC; not the early 42 kWh / 285 km edition",
+      "retrieved_at": "2026-10-06T15:16:03.651047+00:00",
+      "captured_at": "2026-10-06T15:16:03.651047+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "vfe34_base"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "vfe34_base_ground_clearance_mm",
+      "vehicle_id": "vfe34",
+      "variant_id": "vfe34_base",
+      "field": "ground_clearance_mm",
+      "value": 180,
+      "unit": "mm",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_refresh_vfe34_lfp_20261006",
+      "source_locator": {
+        "capture": "raw/vinfast/general/reviewed_refresh_20261006.json",
+        "section": "src_refresh_vfe34_lfp_20261006_10",
+        "original": "raw/vinfast/refresh_20261006/e34_pdf.pdf"
+      },
+      "source_context": "VF e34 historical LFP brochure; 41.9 kWh usable / 318.6 km NEDC; not the early 42 kWh / 285 km edition",
+      "retrieved_at": "2026-10-06T15:16:03.651047+00:00",
+      "captured_at": "2026-10-06T15:16:03.651047+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "vfe34_base"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "vfe34_base_curb_weight_kg",
+      "vehicle_id": "vfe34",
+      "variant_id": "vfe34_base",
+      "field": "curb_weight_kg",
+      "value": 1536,
+      "unit": "kg",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_refresh_vfe34_lfp_20261006",
+      "source_locator": {
+        "capture": "raw/vinfast/general/reviewed_refresh_20261006.json",
+        "section": "src_refresh_vfe34_lfp_20261006_11",
+        "original": "raw/vinfast/refresh_20261006/e34_pdf.pdf"
+      },
+      "source_context": "VF e34 historical LFP brochure; 41.9 kWh usable / 318.6 km NEDC; not the early 42 kWh / 285 km edition",
+      "retrieved_at": "2026-10-06T15:16:03.651047+00:00",
+      "captured_at": "2026-10-06T15:16:03.651047+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "vfe34_base"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "vfe34_base_payload_kg",
+      "vehicle_id": "vfe34",
+      "variant_id": "vfe34_base",
+      "field": "payload_kg",
+      "value": 325,
+      "unit": "kg",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_refresh_vfe34_lfp_20261006",
+      "source_locator": {
+        "capture": "raw/vinfast/general/reviewed_refresh_20261006.json",
+        "section": "src_refresh_vfe34_lfp_20261006_12",
+        "original": "raw/vinfast/refresh_20261006/e34_pdf.pdf"
+      },
+      "source_context": "VF e34 historical LFP brochure; 41.9 kWh usable / 318.6 km NEDC; not the early 42 kWh / 285 km edition",
+      "retrieved_at": "2026-10-06T15:16:03.651047+00:00",
+      "captured_at": "2026-10-06T15:16:03.651047+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "vfe34_base"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "vfe34_base_max_power_kw",
+      "vehicle_id": "vfe34",
+      "variant_id": "vfe34_base",
+      "field": "max_power_kw",
+      "value": 110,
+      "unit": "kW",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_refresh_vfe34_lfp_20261006",
+      "source_locator": {
+        "capture": "raw/vinfast/general/reviewed_refresh_20261006.json",
+        "section": "src_refresh_vfe34_lfp_20261006_13",
+        "original": "raw/vinfast/refresh_20261006/e34_pdf.pdf"
+      },
+      "source_context": "VF e34 historical LFP brochure; 41.9 kWh usable / 318.6 km NEDC; not the early 42 kWh / 285 km edition",
+      "retrieved_at": "2026-10-06T15:16:03.651047+00:00",
+      "captured_at": "2026-10-06T15:16:03.651047+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "vfe34_base"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "vfe34_base_max_torque_nm",
+      "vehicle_id": "vfe34",
+      "variant_id": "vfe34_base",
+      "field": "max_torque_nm",
+      "value": 242,
+      "unit": "Nm",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_refresh_vfe34_lfp_20261006",
+      "source_locator": {
+        "capture": "raw/vinfast/general/reviewed_refresh_20261006.json",
+        "section": "src_refresh_vfe34_lfp_20261006_14",
+        "original": "raw/vinfast/refresh_20261006/e34_pdf.pdf"
+      },
+      "source_context": "VF e34 historical LFP brochure; 41.9 kWh usable / 318.6 km NEDC; not the early 42 kWh / 285 km edition",
+      "retrieved_at": "2026-10-06T15:16:03.651047+00:00",
+      "captured_at": "2026-10-06T15:16:03.651047+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "vfe34_base"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "vfe34_base_battery_usable_kwh",
+      "vehicle_id": "vfe34",
+      "variant_id": "vfe34_base",
+      "field": "battery_usable_kwh",
+      "value": 41.9,
+      "unit": "kWh",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_refresh_vfe34_lfp_20261006",
+      "source_locator": {
+        "capture": "raw/vinfast/general/reviewed_refresh_20261006.json",
+        "section": "src_refresh_vfe34_lfp_20261006_15",
+        "original": "raw/vinfast/refresh_20261006/e34_pdf.pdf"
+      },
+      "source_context": "VF e34 historical LFP brochure; 41.9 kWh usable / 318.6 km NEDC; not the early 42 kWh / 285 km edition",
+      "retrieved_at": "2026-10-06T15:16:03.651047+00:00",
+      "captured_at": "2026-10-06T15:16:03.651047+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "vfe34_base"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "vfe34_base_range_km",
+      "vehicle_id": "vfe34",
+      "variant_id": "vfe34_base",
+      "field": "range_km",
+      "value": 318.6,
+      "unit": "km",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_refresh_vfe34_lfp_20261006",
+      "source_locator": {
+        "capture": "raw/vinfast/general/reviewed_refresh_20261006.json",
+        "section": "src_refresh_vfe34_lfp_20261006_16",
+        "original": "raw/vinfast/refresh_20261006/e34_pdf.pdf"
+      },
+      "source_context": "VF e34 historical LFP brochure; 41.9 kWh usable / 318.6 km NEDC; not the early 42 kWh / 285 km edition",
+      "retrieved_at": "2026-10-06T15:16:03.651047+00:00",
+      "captured_at": "2026-10-06T15:16:03.651047+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "vfe34_base"
+      ],
+      "measurement_standard": "NEDC"
+    },
+    {
+      "fact_id": "vfe34_base_fast_charge_10_70_min",
+      "vehicle_id": "vfe34",
+      "variant_id": "vfe34_base",
+      "field": "fast_charge_10_70_min",
+      "value": 27,
+      "unit": "min",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_refresh_vfe34_lfp_20261006",
+      "source_locator": {
+        "capture": "raw/vinfast/general/reviewed_refresh_20261006.json",
+        "section": "src_refresh_vfe34_lfp_20261006_17",
+        "original": "raw/vinfast/refresh_20261006/e34_pdf.pdf"
+      },
+      "source_context": "VF e34 historical LFP brochure; 41.9 kWh usable / 318.6 km NEDC; not the early 42 kWh / 285 km edition",
+      "retrieved_at": "2026-10-06T15:16:03.651047+00:00",
+      "captured_at": "2026-10-06T15:16:03.651047+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "vfe34_base"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "vfe34_base_drivetrain",
+      "vehicle_id": "vfe34",
+      "variant_id": "vfe34_base",
+      "field": "drivetrain",
+      "value": "FWD",
+      "unit": null,
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_refresh_vfe34_lfp_20261006",
+      "source_locator": {
+        "capture": "raw/vinfast/general/reviewed_refresh_20261006.json",
+        "section": "src_refresh_vfe34_lfp_20261006_18",
+        "original": "raw/vinfast/refresh_20261006/e34_pdf.pdf"
+      },
+      "source_context": "VF e34 historical LFP brochure; 41.9 kWh usable / 318.6 km NEDC; not the early 42 kWh / 285 km edition",
+      "retrieved_at": "2026-10-06T15:16:03.651047+00:00",
+      "captured_at": "2026-10-06T15:16:03.651047+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "vfe34_base"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "vfe34_base_seat_count",
+      "vehicle_id": "vfe34",
+      "variant_id": "vfe34_base",
+      "field": "seat_count",
+      "value": 5,
+      "unit": "seats",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_refresh_vfe34_lfp_20261006",
+      "source_locator": {
+        "capture": "raw/vinfast/general/reviewed_refresh_20261006.json",
+        "section": "src_refresh_vfe34_lfp_20261006_19",
+        "original": "raw/vinfast/refresh_20261006/e34_pdf.pdf"
+      },
+      "source_context": "VF e34 historical LFP brochure; 41.9 kWh usable / 318.6 km NEDC; not the early 42 kWh / 285 km edition",
+      "retrieved_at": "2026-10-06T15:16:03.651047+00:00",
+      "captured_at": "2026-10-06T15:16:03.651047+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "vfe34_base"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "vfe34_base_airbag_count",
+      "vehicle_id": "vfe34",
+      "variant_id": "vfe34_base",
+      "field": "airbag_count",
+      "value": 6,
+      "unit": "airbags",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_refresh_vfe34_lfp_20261006",
+      "source_locator": {
+        "capture": "raw/vinfast/general/reviewed_refresh_20261006.json",
+        "section": "src_refresh_vfe34_lfp_20261006_20",
+        "original": "raw/vinfast/refresh_20261006/e34_pdf.pdf"
+      },
+      "source_context": "VF e34 historical LFP brochure; 41.9 kWh usable / 318.6 km NEDC; not the early 42 kWh / 285 km edition",
+      "retrieved_at": "2026-10-06T15:16:03.651047+00:00",
+      "captured_at": "2026-10-06T15:16:03.651047+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "vfe34_base"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "ecvan_base_drivetrain",
+      "vehicle_id": "ecvan",
+      "variant_id": "ecvan_base",
+      "field": "drivetrain",
+      "value": "RWD",
+      "unit": null,
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_refresh_compare_20261006",
+      "source_locator": {
+        "capture": "raw/vinfast/general/reviewed_refresh_20261006.json",
+        "section": "src_refresh_compare_20261006_21",
+        "original": "raw/vinfast/general/comparison_data.json"
+      },
+      "source_context": "Official comparison snapshot; exact OEM edition codes; single-configuration values only",
+      "retrieved_at": "2026-10-01T06:00:38.019044+00:00",
+      "captured_at": "2026-10-01T06:00:38.019044+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "ecvan_base"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "ecvan_base_airbag_count",
+      "vehicle_id": "ecvan",
+      "variant_id": "ecvan_base",
+      "field": "airbag_count",
+      "value": 0,
+      "unit": "airbags",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_refresh_compare_20261006",
+      "source_locator": {
+        "capture": "raw/vinfast/general/reviewed_refresh_20261006.json",
+        "section": "src_refresh_compare_20261006_22",
+        "original": "raw/vinfast/general/comparison_data.json"
+      },
+      "source_context": "Official comparison snapshot; exact OEM edition codes; single-configuration values only",
+      "retrieved_at": "2026-10-01T06:00:38.019044+00:00",
+      "captured_at": "2026-10-01T06:00:38.019044+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "ecvan_base"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "ecvan_sliding_door_drivetrain",
+      "vehicle_id": "ecvan",
+      "variant_id": "ecvan_sliding_door",
+      "field": "drivetrain",
+      "value": "RWD",
+      "unit": null,
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_refresh_compare_20261006",
+      "source_locator": {
+        "capture": "raw/vinfast/general/reviewed_refresh_20261006.json",
+        "section": "src_refresh_compare_20261006_23",
+        "original": "raw/vinfast/general/comparison_data.json"
+      },
+      "source_context": "Official comparison snapshot; exact OEM edition codes; single-configuration values only",
+      "retrieved_at": "2026-10-01T06:00:38.019044+00:00",
+      "captured_at": "2026-10-01T06:00:38.019044+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "ecvan_sliding_door"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "ecvan_sliding_door_airbag_count",
+      "vehicle_id": "ecvan",
+      "variant_id": "ecvan_sliding_door",
+      "field": "airbag_count",
+      "value": 0,
+      "unit": "airbags",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_refresh_compare_20261006",
+      "source_locator": {
+        "capture": "raw/vinfast/general/reviewed_refresh_20261006.json",
+        "section": "src_refresh_compare_20261006_24",
+        "original": "raw/vinfast/general/comparison_data.json"
+      },
+      "source_context": "Official comparison snapshot; exact OEM edition codes; single-configuration values only",
+      "retrieved_at": "2026-10-01T06:00:38.019044+00:00",
+      "captured_at": "2026-10-01T06:00:38.019044+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "ecvan_sliding_door"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "ecvan_no_sliding_door_drivetrain",
+      "vehicle_id": "ecvan",
+      "variant_id": "ecvan_no_sliding_door",
+      "field": "drivetrain",
+      "value": "RWD",
+      "unit": null,
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_refresh_compare_20261006",
+      "source_locator": {
+        "capture": "raw/vinfast/general/reviewed_refresh_20261006.json",
+        "section": "src_refresh_compare_20261006_25",
+        "original": "raw/vinfast/general/comparison_data.json"
+      },
+      "source_context": "Official comparison snapshot; exact OEM edition codes; single-configuration values only",
+      "retrieved_at": "2026-10-01T06:00:38.019044+00:00",
+      "captured_at": "2026-10-01T06:00:38.019044+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "ecvan_no_sliding_door"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "ecvan_no_sliding_door_airbag_count",
+      "vehicle_id": "ecvan",
+      "variant_id": "ecvan_no_sliding_door",
+      "field": "airbag_count",
+      "value": 0,
+      "unit": "airbags",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_refresh_compare_20261006",
+      "source_locator": {
+        "capture": "raw/vinfast/general/reviewed_refresh_20261006.json",
+        "section": "src_refresh_compare_20261006_26",
+        "original": "raw/vinfast/general/comparison_data.json"
+      },
+      "source_context": "Official comparison snapshot; exact OEM edition codes; single-configuration values only",
+      "retrieved_at": "2026-10-01T06:00:38.019044+00:00",
+      "captured_at": "2026-10-01T06:00:38.019044+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "ecvan_no_sliding_door"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "herio_green_ga1qv_drivetrain",
+      "vehicle_id": "herio_green",
+      "variant_id": "herio_green_ga1qv",
+      "field": "drivetrain",
+      "value": "FWD",
+      "unit": null,
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_refresh_compare_20261006",
+      "source_locator": {
+        "capture": "raw/vinfast/general/reviewed_refresh_20261006.json",
+        "section": "src_refresh_compare_20261006_27",
+        "original": "raw/vinfast/general/comparison_data.json"
+      },
+      "source_context": "Official comparison snapshot; exact OEM edition codes; single-configuration values only",
+      "retrieved_at": "2026-10-01T06:00:38.019044+00:00",
+      "captured_at": "2026-10-01T06:00:38.019044+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "herio_green_ga1qv"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "herio_green_ga1qv_airbag_count",
+      "vehicle_id": "herio_green",
+      "variant_id": "herio_green_ga1qv",
+      "field": "airbag_count",
+      "value": 2,
+      "unit": "airbags",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_refresh_compare_20261006",
+      "source_locator": {
+        "capture": "raw/vinfast/general/reviewed_refresh_20261006.json",
+        "section": "src_refresh_compare_20261006_28",
+        "original": "raw/vinfast/general/comparison_data.json"
+      },
+      "source_context": "Official comparison snapshot; exact OEM edition codes; single-configuration values only",
+      "retrieved_at": "2026-10-01T06:00:38.019044+00:00",
+      "captured_at": "2026-10-01T06:00:38.019044+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "herio_green_ga1qv"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "herio_green_ga1xv_drivetrain",
+      "vehicle_id": "herio_green",
+      "variant_id": "herio_green_ga1xv",
+      "field": "drivetrain",
+      "value": "FWD",
+      "unit": null,
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_refresh_compare_20261006",
+      "source_locator": {
+        "capture": "raw/vinfast/general/reviewed_refresh_20261006.json",
+        "section": "src_refresh_compare_20261006_29",
+        "original": "raw/vinfast/general/comparison_data.json"
+      },
+      "source_context": "Official comparison snapshot; exact OEM edition codes; single-configuration values only",
+      "retrieved_at": "2026-10-01T06:00:38.019044+00:00",
+      "captured_at": "2026-10-01T06:00:38.019044+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "herio_green_ga1xv"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "herio_green_ga1xv_airbag_count",
+      "vehicle_id": "herio_green",
+      "variant_id": "herio_green_ga1xv",
+      "field": "airbag_count",
+      "value": 2,
+      "unit": "airbags",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_refresh_compare_20261006",
+      "source_locator": {
+        "capture": "raw/vinfast/general/reviewed_refresh_20261006.json",
+        "section": "src_refresh_compare_20261006_30",
+        "original": "raw/vinfast/general/comparison_data.json"
+      },
+      "source_context": "Official comparison snapshot; exact OEM edition codes; single-configuration values only",
+      "retrieved_at": "2026-10-01T06:00:38.019044+00:00",
+      "captured_at": "2026-10-01T06:00:38.019044+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "herio_green_ga1xv"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "limo_green_sl1vv_drivetrain",
+      "vehicle_id": "limo_green",
+      "variant_id": "limo_green_sl1vv",
+      "field": "drivetrain",
+      "value": "FWD",
+      "unit": null,
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_refresh_compare_20261006",
+      "source_locator": {
+        "capture": "raw/vinfast/general/reviewed_refresh_20261006.json",
+        "section": "src_refresh_compare_20261006_31",
+        "original": "raw/vinfast/general/comparison_data.json"
+      },
+      "source_context": "Official comparison snapshot; exact OEM edition codes; single-configuration values only",
+      "retrieved_at": "2026-10-01T06:00:38.019044+00:00",
+      "captured_at": "2026-10-01T06:00:38.019044+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "limo_green_sl1vv"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "limo_green_sl1vv_airbag_count",
+      "vehicle_id": "limo_green",
+      "variant_id": "limo_green_sl1vv",
+      "field": "airbag_count",
+      "value": 4,
+      "unit": "airbags",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_refresh_compare_20261006",
+      "source_locator": {
+        "capture": "raw/vinfast/general/reviewed_refresh_20261006.json",
+        "section": "src_refresh_compare_20261006_32",
+        "original": "raw/vinfast/general/comparison_data.json"
+      },
+      "source_context": "Official comparison snapshot; exact OEM edition codes; single-configuration values only",
+      "retrieved_at": "2026-10-01T06:00:38.019044+00:00",
+      "captured_at": "2026-10-01T06:00:38.019044+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "limo_green_sl1vv"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "minio_green_th12v_drivetrain",
+      "vehicle_id": "minio_green",
+      "variant_id": "minio_green_th12v",
+      "field": "drivetrain",
+      "value": "RWD",
+      "unit": null,
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_refresh_compare_20261006",
+      "source_locator": {
+        "capture": "raw/vinfast/general/reviewed_refresh_20261006.json",
+        "section": "src_refresh_compare_20261006_33",
+        "original": "raw/vinfast/general/comparison_data.json"
+      },
+      "source_context": "Official comparison snapshot; exact OEM edition codes; single-configuration values only",
+      "retrieved_at": "2026-10-01T06:00:38.019044+00:00",
+      "captured_at": "2026-10-01T06:00:38.019044+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "minio_green_th12v"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "minio_green_th12v_airbag_count",
+      "vehicle_id": "minio_green",
+      "variant_id": "minio_green_th12v",
+      "field": "airbag_count",
+      "value": 1,
+      "unit": "airbags",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_refresh_compare_20261006",
+      "source_locator": {
+        "capture": "raw/vinfast/general/reviewed_refresh_20261006.json",
+        "section": "src_refresh_compare_20261006_34",
+        "original": "raw/vinfast/general/comparison_data.json"
+      },
+      "source_context": "Official comparison snapshot; exact OEM edition codes; single-configuration values only",
+      "retrieved_at": "2026-10-01T06:00:38.019044+00:00",
+      "captured_at": "2026-10-01T06:00:38.019044+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "minio_green_th12v"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "nerio_green_gk1dv_drivetrain",
+      "vehicle_id": "nerio_green",
+      "variant_id": "nerio_green_gk1dv",
+      "field": "drivetrain",
+      "value": "FWD",
+      "unit": null,
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_refresh_compare_20261006",
+      "source_locator": {
+        "capture": "raw/vinfast/general/reviewed_refresh_20261006.json",
+        "section": "src_refresh_compare_20261006_35",
+        "original": "raw/vinfast/general/comparison_data.json"
+      },
+      "source_context": "Official comparison snapshot; exact OEM edition codes; single-configuration values only",
+      "retrieved_at": "2026-10-01T06:00:38.019044+00:00",
+      "captured_at": "2026-10-01T06:00:38.019044+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "nerio_green_gk1dv"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "nerio_green_gk1dv_airbag_count",
+      "vehicle_id": "nerio_green",
+      "variant_id": "nerio_green_gk1dv",
+      "field": "airbag_count",
+      "value": 2,
+      "unit": "airbags",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_refresh_compare_20261006",
+      "source_locator": {
+        "capture": "raw/vinfast/general/reviewed_refresh_20261006.json",
+        "section": "src_refresh_compare_20261006_36",
+        "original": "raw/vinfast/general/comparison_data.json"
+      },
+      "source_context": "Official comparison snapshot; exact OEM edition codes; single-configuration values only",
+      "retrieved_at": "2026-10-01T06:00:38.019044+00:00",
+      "captured_at": "2026-10-01T06:00:38.019044+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "nerio_green_gk1dv"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "vf3_base_drivetrain",
+      "vehicle_id": "vf3",
+      "variant_id": "vf3_base",
+      "field": "drivetrain",
+      "value": "RWD",
+      "unit": null,
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_refresh_compare_20261006",
+      "source_locator": {
+        "capture": "raw/vinfast/general/reviewed_refresh_20261006.json",
+        "section": "src_refresh_compare_20261006_37",
+        "original": "raw/vinfast/general/comparison_data.json"
+      },
+      "source_context": "Official comparison snapshot; exact OEM edition codes; single-configuration values only",
+      "retrieved_at": "2026-10-01T06:00:38.019044+00:00",
+      "captured_at": "2026-10-01T06:00:38.019044+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "vf3_base"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "vf3_base_airbag_count",
+      "vehicle_id": "vf3",
+      "variant_id": "vf3_base",
+      "field": "airbag_count",
+      "value": 1,
+      "unit": "airbags",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_refresh_compare_20261006",
+      "source_locator": {
+        "capture": "raw/vinfast/general/reviewed_refresh_20261006.json",
+        "section": "src_refresh_compare_20261006_38",
+        "original": "raw/vinfast/general/comparison_data.json"
+      },
+      "source_context": "Official comparison snapshot; exact OEM edition codes; single-configuration values only",
+      "retrieved_at": "2026-10-01T06:00:38.019044+00:00",
+      "captured_at": "2026-10-01T06:00:38.019044+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "vf3_base"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "vf3_eco_drivetrain",
+      "vehicle_id": "vf3",
+      "variant_id": "vf3_eco",
+      "field": "drivetrain",
+      "value": "RWD",
+      "unit": null,
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_refresh_compare_20261006",
+      "source_locator": {
+        "capture": "raw/vinfast/general/reviewed_refresh_20261006.json",
+        "section": "src_refresh_compare_20261006_39",
+        "original": "raw/vinfast/general/comparison_data.json"
+      },
+      "source_context": "Official comparison snapshot; exact OEM edition codes; single-configuration values only",
+      "retrieved_at": "2026-10-01T06:00:38.019044+00:00",
+      "captured_at": "2026-10-01T06:00:38.019044+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "vf3_eco"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "vf3_eco_airbag_count",
+      "vehicle_id": "vf3",
+      "variant_id": "vf3_eco",
+      "field": "airbag_count",
+      "value": 1,
+      "unit": "airbags",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_refresh_compare_20261006",
+      "source_locator": {
+        "capture": "raw/vinfast/general/reviewed_refresh_20261006.json",
+        "section": "src_refresh_compare_20261006_40",
+        "original": "raw/vinfast/general/comparison_data.json"
+      },
+      "source_context": "Official comparison snapshot; exact OEM edition codes; single-configuration values only",
+      "retrieved_at": "2026-10-01T06:00:38.019044+00:00",
+      "captured_at": "2026-10-01T06:00:38.019044+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "vf3_eco"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "vf3_plus_drivetrain",
+      "vehicle_id": "vf3",
+      "variant_id": "vf3_plus",
+      "field": "drivetrain",
+      "value": "RWD",
+      "unit": null,
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_refresh_compare_20261006",
+      "source_locator": {
+        "capture": "raw/vinfast/general/reviewed_refresh_20261006.json",
+        "section": "src_refresh_compare_20261006_41",
+        "original": "raw/vinfast/general/comparison_data.json"
+      },
+      "source_context": "Official comparison snapshot; exact OEM edition codes; single-configuration values only",
+      "retrieved_at": "2026-10-01T06:00:38.019044+00:00",
+      "captured_at": "2026-10-01T06:00:38.019044+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "vf3_plus"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "vf3_plus_airbag_count",
+      "vehicle_id": "vf3",
+      "variant_id": "vf3_plus",
+      "field": "airbag_count",
+      "value": 1,
+      "unit": "airbags",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_refresh_compare_20261006",
+      "source_locator": {
+        "capture": "raw/vinfast/general/reviewed_refresh_20261006.json",
+        "section": "src_refresh_compare_20261006_42",
+        "original": "raw/vinfast/general/comparison_data.json"
+      },
+      "source_context": "Official comparison snapshot; exact OEM edition codes; single-configuration values only",
+      "retrieved_at": "2026-10-01T06:00:38.019044+00:00",
+      "captured_at": "2026-10-01T06:00:38.019044+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "vf3_plus"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "vf5_plus_drivetrain",
+      "vehicle_id": "vf5",
+      "variant_id": "vf5_plus",
+      "field": "drivetrain",
+      "value": "FWD",
+      "unit": null,
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_refresh_compare_20261006",
+      "source_locator": {
+        "capture": "raw/vinfast/general/reviewed_refresh_20261006.json",
+        "section": "src_refresh_compare_20261006_43",
+        "original": "raw/vinfast/general/comparison_data.json"
+      },
+      "source_context": "Official comparison snapshot; exact OEM edition codes; single-configuration values only",
+      "retrieved_at": "2026-10-01T06:00:38.019044+00:00",
+      "captured_at": "2026-10-01T06:00:38.019044+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "vf5_plus"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "vf5_plus_airbag_count",
+      "vehicle_id": "vf5",
+      "variant_id": "vf5_plus",
+      "field": "airbag_count",
+      "value": 6,
+      "unit": "airbags",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_refresh_compare_20261006",
+      "source_locator": {
+        "capture": "raw/vinfast/general/reviewed_refresh_20261006.json",
+        "section": "src_refresh_compare_20261006_44",
+        "original": "raw/vinfast/general/comparison_data.json"
+      },
+      "source_context": "Official comparison snapshot; exact OEM edition codes; single-configuration values only",
+      "retrieved_at": "2026-10-01T06:00:38.019044+00:00",
+      "captured_at": "2026-10-01T06:00:38.019044+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "vf5_plus"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "vf6_eco_drivetrain",
+      "vehicle_id": "vf6",
+      "variant_id": "vf6_eco",
+      "field": "drivetrain",
+      "value": "FWD",
+      "unit": null,
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_refresh_compare_20261006",
+      "source_locator": {
+        "capture": "raw/vinfast/general/reviewed_refresh_20261006.json",
+        "section": "src_refresh_compare_20261006_45",
+        "original": "raw/vinfast/general/comparison_data.json"
+      },
+      "source_context": "Official comparison snapshot; exact OEM edition codes; single-configuration values only",
+      "retrieved_at": "2026-10-01T06:00:38.019044+00:00",
+      "captured_at": "2026-10-01T06:00:38.019044+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "vf6_eco"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "vf6_eco_airbag_count",
+      "vehicle_id": "vf6",
+      "variant_id": "vf6_eco",
+      "field": "airbag_count",
+      "value": 4,
+      "unit": "airbags",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_refresh_compare_20261006",
+      "source_locator": {
+        "capture": "raw/vinfast/general/reviewed_refresh_20261006.json",
+        "section": "src_refresh_compare_20261006_46",
+        "original": "raw/vinfast/general/comparison_data.json"
+      },
+      "source_context": "Official comparison snapshot; exact OEM edition codes; single-configuration values only",
+      "retrieved_at": "2026-10-01T06:00:38.019044+00:00",
+      "captured_at": "2026-10-01T06:00:38.019044+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "vf6_eco"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "vf6_plus_drivetrain",
+      "vehicle_id": "vf6",
+      "variant_id": "vf6_plus",
+      "field": "drivetrain",
+      "value": "FWD",
+      "unit": null,
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_refresh_compare_20261006",
+      "source_locator": {
+        "capture": "raw/vinfast/general/reviewed_refresh_20261006.json",
+        "section": "src_refresh_compare_20261006_47",
+        "original": "raw/vinfast/general/comparison_data.json"
+      },
+      "source_context": "Official comparison snapshot; exact OEM edition codes; single-configuration values only",
+      "retrieved_at": "2026-10-01T06:00:38.019044+00:00",
+      "captured_at": "2026-10-01T06:00:38.019044+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "vf6_plus"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "vf6_plus_airbag_count",
+      "vehicle_id": "vf6",
+      "variant_id": "vf6_plus",
+      "field": "airbag_count",
+      "value": 7,
+      "unit": "airbags",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_refresh_compare_20261006",
+      "source_locator": {
+        "capture": "raw/vinfast/general/reviewed_refresh_20261006.json",
+        "section": "src_refresh_compare_20261006_48",
+        "original": "raw/vinfast/general/comparison_data.json"
+      },
+      "source_context": "Official comparison snapshot; exact OEM edition codes; single-configuration values only",
+      "retrieved_at": "2026-10-01T06:00:38.019044+00:00",
+      "captured_at": "2026-10-01T06:00:38.019044+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "vf6_plus"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "vf7_eco_drivetrain",
+      "vehicle_id": "vf7",
+      "variant_id": "vf7_eco",
+      "field": "drivetrain",
+      "value": "FWD",
+      "unit": null,
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_refresh_compare_20261006",
+      "source_locator": {
+        "capture": "raw/vinfast/general/reviewed_refresh_20261006.json",
+        "section": "src_refresh_compare_20261006_49",
+        "original": "raw/vinfast/general/comparison_data.json"
+      },
+      "source_context": "Official comparison snapshot; exact OEM edition codes; single-configuration values only",
+      "retrieved_at": "2026-10-01T06:00:38.019044+00:00",
+      "captured_at": "2026-10-01T06:00:38.019044+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "vf7_eco"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "vf7_eco_airbag_count",
+      "vehicle_id": "vf7",
+      "variant_id": "vf7_eco",
+      "field": "airbag_count",
+      "value": 4,
+      "unit": "airbags",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_refresh_compare_20261006",
+      "source_locator": {
+        "capture": "raw/vinfast/general/reviewed_refresh_20261006.json",
+        "section": "src_refresh_compare_20261006_50",
+        "original": "raw/vinfast/general/comparison_data.json"
+      },
+      "source_context": "Official comparison snapshot; exact OEM edition codes; single-configuration values only",
+      "retrieved_at": "2026-10-01T06:00:38.019044+00:00",
+      "captured_at": "2026-10-01T06:00:38.019044+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "vf7_eco"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "vf8_eco_drivetrain",
+      "vehicle_id": "vf8",
+      "variant_id": "vf8_eco",
+      "field": "drivetrain",
+      "value": "FWD",
+      "unit": null,
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_refresh_compare_20261006",
+      "source_locator": {
+        "capture": "raw/vinfast/general/reviewed_refresh_20261006.json",
+        "section": "src_refresh_compare_20261006_51",
+        "original": "raw/vinfast/general/comparison_data.json"
+      },
+      "source_context": "Official comparison snapshot; exact OEM edition codes; single-configuration values only",
+      "retrieved_at": "2026-10-01T06:00:38.019044+00:00",
+      "captured_at": "2026-10-01T06:00:38.019044+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "vf8_eco"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "vf8_eco_airbag_count",
+      "vehicle_id": "vf8",
+      "variant_id": "vf8_eco",
+      "field": "airbag_count",
+      "value": 10,
+      "unit": "airbags",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_refresh_compare_20261006",
+      "source_locator": {
+        "capture": "raw/vinfast/general/reviewed_refresh_20261006.json",
+        "section": "src_refresh_compare_20261006_52",
+        "original": "raw/vinfast/general/comparison_data.json"
+      },
+      "source_context": "Official comparison snapshot; exact OEM edition codes; single-configuration values only",
+      "retrieved_at": "2026-10-01T06:00:38.019044+00:00",
+      "captured_at": "2026-10-01T06:00:38.019044+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "vf8_eco"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "vf8_plus_drivetrain",
+      "vehicle_id": "vf8",
+      "variant_id": "vf8_plus",
+      "field": "drivetrain",
+      "value": "AWD",
+      "unit": null,
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_refresh_compare_20261006",
+      "source_locator": {
+        "capture": "raw/vinfast/general/reviewed_refresh_20261006.json",
+        "section": "src_refresh_compare_20261006_53",
+        "original": "raw/vinfast/general/comparison_data.json"
+      },
+      "source_context": "Official comparison snapshot; exact OEM edition codes; single-configuration values only",
+      "retrieved_at": "2026-10-01T06:00:38.019044+00:00",
+      "captured_at": "2026-10-01T06:00:38.019044+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "vf8_plus"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "vf8_plus_airbag_count",
+      "vehicle_id": "vf8",
+      "variant_id": "vf8_plus",
+      "field": "airbag_count",
+      "value": 11,
+      "unit": "airbags",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_refresh_compare_20261006",
+      "source_locator": {
+        "capture": "raw/vinfast/general/reviewed_refresh_20261006.json",
+        "section": "src_refresh_compare_20261006_54",
+        "original": "raw/vinfast/general/comparison_data.json"
+      },
+      "source_context": "Official comparison snapshot; exact OEM edition codes; single-configuration values only",
+      "retrieved_at": "2026-10-01T06:00:38.019044+00:00",
+      "captured_at": "2026-10-01T06:00:38.019044+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "vf8_plus"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "vf9_eco_drivetrain",
+      "vehicle_id": "vf9",
+      "variant_id": "vf9_eco",
+      "field": "drivetrain",
+      "value": "AWD",
+      "unit": null,
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_refresh_compare_20261006",
+      "source_locator": {
+        "capture": "raw/vinfast/general/reviewed_refresh_20261006.json",
+        "section": "src_refresh_compare_20261006_55",
+        "original": "raw/vinfast/general/comparison_data.json"
+      },
+      "source_context": "Official comparison snapshot; exact OEM edition codes; single-configuration values only",
+      "retrieved_at": "2026-10-01T06:00:38.019044+00:00",
+      "captured_at": "2026-10-01T06:00:38.019044+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "vf9_eco"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "vf9_eco_airbag_count",
+      "vehicle_id": "vf9",
+      "variant_id": "vf9_eco",
+      "field": "airbag_count",
+      "value": 11,
+      "unit": "airbags",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_refresh_compare_20261006",
+      "source_locator": {
+        "capture": "raw/vinfast/general/reviewed_refresh_20261006.json",
+        "section": "src_refresh_compare_20261006_56",
+        "original": "raw/vinfast/general/comparison_data.json"
+      },
+      "source_context": "Official comparison snapshot; exact OEM edition codes; single-configuration values only",
+      "retrieved_at": "2026-10-01T06:00:38.019044+00:00",
+      "captured_at": "2026-10-01T06:00:38.019044+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "vf9_eco"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "vf9_plus_7_drivetrain",
+      "vehicle_id": "vf9",
+      "variant_id": "vf9_plus_7",
+      "field": "drivetrain",
+      "value": "AWD",
+      "unit": null,
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_refresh_compare_20261006",
+      "source_locator": {
+        "capture": "raw/vinfast/general/reviewed_refresh_20261006.json",
+        "section": "src_refresh_compare_20261006_57",
+        "original": "raw/vinfast/general/comparison_data.json"
+      },
+      "source_context": "Official comparison snapshot; exact OEM edition codes; single-configuration values only",
+      "retrieved_at": "2026-10-01T06:00:38.019044+00:00",
+      "captured_at": "2026-10-01T06:00:38.019044+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "vf9_plus_7"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "vf9_plus_7_airbag_count",
+      "vehicle_id": "vf9",
+      "variant_id": "vf9_plus_7",
+      "field": "airbag_count",
+      "value": 11,
+      "unit": "airbags",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_refresh_compare_20261006",
+      "source_locator": {
+        "capture": "raw/vinfast/general/reviewed_refresh_20261006.json",
+        "section": "src_refresh_compare_20261006_58",
+        "original": "raw/vinfast/general/comparison_data.json"
+      },
+      "source_context": "Official comparison snapshot; exact OEM edition codes; single-configuration values only",
+      "retrieved_at": "2026-10-01T06:00:38.019044+00:00",
+      "captured_at": "2026-10-01T06:00:38.019044+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "vf9_plus_7"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "vf9_plus_6_drivetrain",
+      "vehicle_id": "vf9",
+      "variant_id": "vf9_plus_6",
+      "field": "drivetrain",
+      "value": "AWD",
+      "unit": null,
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_refresh_compare_20261006",
+      "source_locator": {
+        "capture": "raw/vinfast/general/reviewed_refresh_20261006.json",
+        "section": "src_refresh_compare_20261006_59",
+        "original": "raw/vinfast/general/comparison_data.json"
+      },
+      "source_context": "Official comparison snapshot; exact OEM edition codes; single-configuration values only",
+      "retrieved_at": "2026-10-01T06:00:38.019044+00:00",
+      "captured_at": "2026-10-01T06:00:38.019044+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "vf9_plus_6"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "vf9_plus_6_airbag_count",
+      "vehicle_id": "vf9",
+      "variant_id": "vf9_plus_6",
+      "field": "airbag_count",
+      "value": 11,
+      "unit": "airbags",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_refresh_compare_20261006",
+      "source_locator": {
+        "capture": "raw/vinfast/general/reviewed_refresh_20261006.json",
+        "section": "src_refresh_compare_20261006_60",
+        "original": "raw/vinfast/general/comparison_data.json"
+      },
+      "source_context": "Official comparison snapshot; exact OEM edition codes; single-configuration values only",
+      "retrieved_at": "2026-10-01T06:00:38.019044+00:00",
+      "captured_at": "2026-10-01T06:00:38.019044+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "vf9_plus_6"
+      ],
+      "measurement_standard": null
     }
   ]
 }

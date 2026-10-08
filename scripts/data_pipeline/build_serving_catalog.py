@@ -39,6 +39,8 @@ def build():
                 "description": vehicle.get("generation"), "active": vehicle["status"] == "CURRENT",
                 "lifecycle_status": vehicle["status"], "variants": []}
         for variant in (v for v in variants if v["vehicle_id"] == vid):
+            if variant.get("status") == "SUPERSEDED" and variant.get("alias_of"):
+                continue  # Keep historical IDs in normalized data, not as duplicate choices.
             variant_id = variant["variant_id"]
             price = prices.get(variant_id)
             if not price or not price.get("list_vnd"):
@@ -89,7 +91,7 @@ def build():
                 if state.get("available") is True and state.get("verification_status") == "VERIFIED":
                     available.append({"code": feature["feature_id"], "name": feature["display_name"], "category": feature["category"]})
             item["variants"].append({"id": variant_id, "slug": variant_id.replace("_", "-"),
-                "name": ((vehicle["model"] + " " + variant["name"]) if variant.get("name") and not variant["name"].startswith(vehicle["model"]) else variant.get("name")) or variant_id.replace("_", " ").upper(),
+                "name": ((vehicle["model"] + " " + variant["name"]) if variant.get("name") and not variant["name"].startswith((vehicle["model"], "VF ")) else variant.get("name")) or variant_id.replace("_", " ").upper(),
                 "price_vnd": price["list_vnd"], "seat_count": variant.get("seat_count") or vehicle["seat_count"],
                 "range_km": verified.get("range_km", {}).get("value"),
                 "battery_kwh": verified.get("battery_capacity_kwh", {}).get("value"),

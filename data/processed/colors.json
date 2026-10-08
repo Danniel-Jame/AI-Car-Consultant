@@ -1234,6 +1234,900 @@
       "verification_status": "VERIFIED",
       "captured_at": "2026-10-02T03:10:44+00:00",
       "source_context": "Historical VF e34 launch palette; current production applicability is not claimed"
+    },
+    {
+      "color_id": "ecvan_urban_mint",
+      "available_variants": [
+        "ecvan_base",
+        "ecvan_sliding_door",
+        "ecvan_no_sliding_door"
+      ],
+      "vehicle_id": "ecvan",
+      "display_name": "Urban Mint",
+      "type": "exterior",
+      "approx_hex": null,
+      "approximate_color": true,
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_detail_ecvan_pdp_20261007",
+      "source_locator": {
+        "capture": "raw/vinfast/detail_20261007/ecvan.html",
+        "desktop_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/ec-van/hinh-anh-vinfast-ec-van-ngoai-that-mau-xanh-mint-deskstop.webp",
+        "mobile_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/ec-van/hinh-anh-vinfast-ec-van-ngoai-that-mau-xanh-mint-mobile.webp",
+        "swatch_url": "https://static-cms-prod.vinfastauto.com/statics/car/ec-van/hinh-anh-vinfast-ec-van-icon-dot-mau-xanh-mint.webp",
+        "alt": "VinFast EC Van màu Urban Mint"
+      },
+      "verification_status": "VERIFIED",
+      "hex": null,
+      "captured_at": "2026-10-07T04:23:36.381651+00:00"
+    },
+    {
+      "color_id": "ecvan_infinity_blanc",
+      "available_variants": [
+        "ecvan_base",
+        "ecvan_sliding_door",
+        "ecvan_no_sliding_door"
+      ],
+      "vehicle_id": "ecvan",
+      "display_name": "Infinity Blanc",
+      "type": "exterior",
+      "approx_hex": null,
+      "approximate_color": true,
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_detail_ecvan_pdp_20261007",
+      "source_locator": {
+        "capture": "raw/vinfast/detail_20261007/ecvan.html",
+        "desktop_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/ec-van/hinh-anh-vinfast-ec-van-ngoai-that-mau-trang-deskstop.webp",
+        "mobile_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/ec-van/hinh-anh-vinfast-ec-van-ngoai-that-mau-trang-mobile.webp",
+        "swatch_url": "https://static-cms-prod.vinfastauto.com/statics/car/ec-van/hinh-anh-vinfast-ec-van-icon-dot-mau-trang.webp",
+        "alt": "VinFast EC Van màu Infinity Blanc"
+      },
+      "verification_status": "VERIFIED",
+      "hex": null,
+      "captured_at": "2026-10-07T04:23:36.381651+00:00"
+    },
+    {
+      "color_id": "ecvan_yellow",
+      "available_variants": [
+        "ecvan_base",
+        "ecvan_sliding_door",
+        "ecvan_no_sliding_door"
+      ],
+      "vehicle_id": "ecvan",
+      "display_name": "Yellow",
+      "type": "exterior",
+      "approx_hex": null,
+      "approximate_color": true,
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_detail_ecvan_pdp_20261007",
+      "source_locator": {
+        "capture": "raw/vinfast/detail_20261007/ecvan.html",
+        "desktop_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/ec-van/hinh-anh-vinfast-ec-van-ngoai-that-mau-vang-deskstop.webp",
+        "mobile_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/ec-van/hinh-anh-vinfast-ec-van-ngoai-that-mau-vang-mobile.webp",
+        "swatch_url": "https://static-cms-prod.vinfastauto.com/statics/car/ec-van/hinh-anh-vinfast-ec-van-icon-dot-mau-vang.webp",
+        "alt": "VinFast EC Van màu Yellow"
+      },
+      "verification_status": "VERIFIED",
+      "hex": null,
+      "captured_at": "2026-10-07T04:23:36.381651+00:00"
+    },
+    {
+      "color_id": "ecvan_solar_ruby",
+      "available_variants": [
+        "ecvan_base",
+        "ecvan_sliding_door",
+        "ecvan_no_sliding_door"
+      ],
+      "vehicle_id": "ecvan",
+      "display_name": "Solar Ruby",
+      "type": "exterior",
+      "approx_hex": null,
+      "approximate_color": true,
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_detail_ecvan_pdp_20261007",
+      "source_locator": {
+        "capture": "raw/vinfast/detail_20261007/ecvan.html",
+        "desktop_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/ec-van/hinh-anh-vinfast-ec-van-ngoai-that-mau-do-deskstop.webp",
+        "mobile_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/ec-van/hinh-anh-vinfast-ec-van-ngoai-that-mau-do-mobile.webp",
+        "swatch_url": "https://static-cms-prod.vinfastauto.com/statics/car/ec-van/hinh-anh-vinfast-ec-van-icon-dot-mau-do.webp",
+        "alt": "VinFast EC Van màu Solar Ruby"
+      },
+      "verification_status": "VERIFIED",
+      "hex": null,
+      "captured_at": "2026-10-07T04:23:36.381651+00:00"
+    },
+    {
+      "color_id": "minio_green_infinity_blanc",
+      "available_variants": [
+        "minio_green_th12v"
+      ],
+      "vehicle_id": "minio_green",
+      "display_name": "Infinity Blanc",
+      "type": "exterior",
+      "approx_hex": null,
+      "approximate_color": true,
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_detail_minio_green_pdp_20261007",
+      "source_locator": {
+        "capture": "raw/vinfast/detail_20261007/minio_green.html",
+        "desktop_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/minio-green/hinh-anh-vinfast-minio-green-exterior-mau-trang-desktop.webp",
+        "mobile_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/minio-green/hinh-anh-vinfast-minio-green-exterior-mau-trang-mobile.webp",
+        "swatch_url": "https://static-cms-prod.vinfastauto.com/icon-vehicle-color-infinity-blanc.webp",
+        "alt": "VinFast Minio Green màu Infinity Blanc"
+      },
+      "verification_status": "VERIFIED",
+      "hex": null,
+      "captured_at": "2026-10-07T04:23:36.381651+00:00"
+    },
+    {
+      "color_id": "minio_green_jet_black",
+      "available_variants": [
+        "minio_green_th12v"
+      ],
+      "vehicle_id": "minio_green",
+      "display_name": "Jet Black",
+      "type": "exterior",
+      "approx_hex": null,
+      "approximate_color": true,
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_detail_minio_green_pdp_20261007",
+      "source_locator": {
+        "capture": "raw/vinfast/detail_20261007/minio_green.html",
+        "desktop_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/minio-green/hinh-anh-vinfast-minio-green-exterior-mau-den-desktop.webp",
+        "mobile_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/minio-green/hinh-anh-vinfast-minio-green-exterior-mau-den-mobile.webp",
+        "swatch_url": "https://static-cms-prod.vinfastauto.com/icon-vehicle-jet-black.webp",
+        "alt": "VinFast Minio Green màu Jet Black"
+      },
+      "verification_status": "VERIFIED",
+      "hex": null,
+      "captured_at": "2026-10-07T04:23:36.381651+00:00"
+    },
+    {
+      "color_id": "minio_green_solar_ruby",
+      "available_variants": [
+        "minio_green_th12v"
+      ],
+      "vehicle_id": "minio_green",
+      "display_name": "Solar Ruby",
+      "type": "exterior",
+      "approx_hex": null,
+      "approximate_color": true,
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_detail_minio_green_pdp_20261007",
+      "source_locator": {
+        "capture": "raw/vinfast/detail_20261007/minio_green.html",
+        "desktop_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/minio-green/hinh-anh-vinfast-minio-green-exterior-mau-do-desktop.webp",
+        "mobile_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/minio-green/hinh-anh-vinfast-minio-green-exterior-mau-do-mobile.webp",
+        "swatch_url": "https://static-cms-prod.vinfastauto.com/icon-vehicle-color-solar-ruby.webp",
+        "alt": "VinFast Minio Green màu Solar Ruby"
+      },
+      "verification_status": "VERIFIED",
+      "hex": null,
+      "captured_at": "2026-10-07T04:23:36.381651+00:00"
+    },
+    {
+      "color_id": "minio_green_rose_metallic",
+      "available_variants": [
+        "minio_green_th12v"
+      ],
+      "vehicle_id": "minio_green",
+      "display_name": "Rose Metallic",
+      "type": "exterior",
+      "approx_hex": null,
+      "approximate_color": true,
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_detail_minio_green_pdp_20261007",
+      "source_locator": {
+        "capture": "raw/vinfast/detail_20261007/minio_green.html",
+        "desktop_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/minio-green/hinh-anh-vinfast-minio-green-exterior-mau-hong-desktop.webp",
+        "mobile_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/minio-green/hinh-anh-vinfast-minio-green-exterior-mau-hong-mobile.webp",
+        "swatch_url": "https://static-cms-prod.vinfastauto.com/icon-vehicle-color-rose-metallic.webp",
+        "alt": "VinFast Minio Green màu Rose Metallic"
+      },
+      "verification_status": "VERIFIED",
+      "hex": null,
+      "captured_at": "2026-10-07T04:23:36.381651+00:00"
+    },
+    {
+      "color_id": "minio_green_tropical_jade",
+      "available_variants": [
+        "minio_green_th12v"
+      ],
+      "vehicle_id": "minio_green",
+      "display_name": "Tropical Jade",
+      "type": "exterior",
+      "approx_hex": null,
+      "approximate_color": true,
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_detail_minio_green_pdp_20261007",
+      "source_locator": {
+        "capture": "raw/vinfast/detail_20261007/minio_green.html",
+        "desktop_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/minio-green/hinh-anh-vinfast-minio-green-exterior-mau-xanh-mint-desktop.webp",
+        "mobile_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/minio-green/hinh-anh-vinfast-minio-green-exterior-mau-xanh-mint-mobile.webp",
+        "swatch_url": "https://static-cms-prod.vinfastauto.com/icon-vehicle-color-tropical-jade.webp",
+        "alt": "VinFast Minio Green màu Tropical Jade"
+      },
+      "verification_status": "VERIFIED",
+      "hex": null,
+      "captured_at": "2026-10-07T04:23:36.381651+00:00"
+    },
+    {
+      "color_id": "minio_green_tropical_jade_body_desat_silver_roof",
+      "available_variants": [
+        "minio_green_th12v"
+      ],
+      "vehicle_id": "minio_green",
+      "display_name": "Tropical Jade Body - Desat Silver Roof",
+      "type": "exterior",
+      "approx_hex": null,
+      "approximate_color": true,
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_detail_minio_green_pdp_20261007",
+      "source_locator": {
+        "capture": "raw/vinfast/detail_20261007/minio_green.html",
+        "desktop_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/minio-green/hinh-anh-vinfast-minio-green-exterior-mau-xanh-mint-noc-trang-desktop.webp",
+        "mobile_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/minio-green/hinh-anh-vinfast-minio-green-exterior-mau-xanh-mint-noc-trang-mobile.webp",
+        "swatch_url": "https://static-cms-prod.vinfastauto.com/statics/car/minio-green/hinh-anh-vinfast-minio-green-icon-mau-xanh-mint-noc-trang.webp",
+        "alt": "VinFast Minio Green màu Tropical Jade Body - Desat Silver Roof"
+      },
+      "verification_status": "VERIFIED",
+      "hex": null,
+      "captured_at": "2026-10-07T04:23:36.381651+00:00"
+    },
+    {
+      "color_id": "minio_green_tropical_jade_body_summer_yellow_roof",
+      "available_variants": [
+        "minio_green_th12v"
+      ],
+      "vehicle_id": "minio_green",
+      "display_name": "Tropical Jade Body - Summer Yellow Roof",
+      "type": "exterior",
+      "approx_hex": null,
+      "approximate_color": true,
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_detail_minio_green_pdp_20261007",
+      "source_locator": {
+        "capture": "raw/vinfast/detail_20261007/minio_green.html",
+        "desktop_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/minio-green/hinh-anh-vinfast-minio-green-exterior-mau-xanh-mint-noc-vang-desktop.webp",
+        "mobile_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/minio-green/hinh-anh-vinfast-minio-green-exterior-mau-xanh-mint-noc-vang-mobile.webp",
+        "swatch_url": "https://static-cms-prod.vinfastauto.com/statics/car/minio-green/hinh-anh-vinfast-minio-green-icon-mau-xanh-mint-noc-vang.webp",
+        "alt": "VinFast Minio Green màu Tropical Jade Body - Summer Yellow Roof"
+      },
+      "verification_status": "VERIFIED",
+      "hex": null,
+      "captured_at": "2026-10-07T04:23:36.381651+00:00"
+    },
+    {
+      "color_id": "minio_green_solar_ruby_body_infinity_blanc_roof",
+      "available_variants": [
+        "minio_green_th12v"
+      ],
+      "vehicle_id": "minio_green",
+      "display_name": "Solar Ruby Body - Infinity Blanc Roof",
+      "type": "exterior",
+      "approx_hex": null,
+      "approximate_color": true,
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_detail_minio_green_pdp_20261007",
+      "source_locator": {
+        "capture": "raw/vinfast/detail_20261007/minio_green.html",
+        "desktop_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/minio-green/hinh-anh-vinfast-minio-green-exterior-mau-do-noc-trang-desktop.webp",
+        "mobile_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/minio-green/hinh-anh-vinfast-minio-green-exterior-mau-do-noc-trang-mobile.webp",
+        "swatch_url": "https://static-cms-prod.vinfastauto.com/statics/car/minio-green/hinh-anh-vinfast-minio-green-icon-mau-do-noc-trang.webp",
+        "alt": "VinFast Minio Green màu Solar Ruby Body - Infinity Blanc Roof"
+      },
+      "verification_status": "VERIFIED",
+      "hex": null,
+      "captured_at": "2026-10-07T04:23:36.381651+00:00"
+    },
+    {
+      "color_id": "minio_green_rose_metallic_body_desat_silver_roof",
+      "available_variants": [
+        "minio_green_th12v"
+      ],
+      "vehicle_id": "minio_green",
+      "display_name": "Rose Metallic Body - Desat Silver Roof",
+      "type": "exterior",
+      "approx_hex": null,
+      "approximate_color": true,
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_detail_minio_green_pdp_20261007",
+      "source_locator": {
+        "capture": "raw/vinfast/detail_20261007/minio_green.html",
+        "desktop_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/minio-green/hinh-anh-vinfast-minio-green-exterior-mau-tim-noc-trang-desktop.webp",
+        "mobile_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/minio-green/hinh-anh-vinfast-minio-green-exterior-mau-tim-noc-trang-mobile.webp",
+        "swatch_url": "https://static-cms-prod.vinfastauto.com/statics/car/minio-green/hinh-anh-vinfast-minio-green-icon-mau-tim-noc-trang.webp",
+        "alt": "VinFast Minio Green màu Rose Metallic Body - Desat Silver Roof"
+      },
+      "verification_status": "VERIFIED",
+      "hex": null,
+      "captured_at": "2026-10-07T04:23:36.381651+00:00"
+    },
+    {
+      "color_id": "minio_green_rose_metallic_body_aqua_blue_roof",
+      "available_variants": [
+        "minio_green_th12v"
+      ],
+      "vehicle_id": "minio_green",
+      "display_name": "Rose Metallic Body - Aqua Blue Roof",
+      "type": "exterior",
+      "approx_hex": null,
+      "approximate_color": true,
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_detail_minio_green_pdp_20261007",
+      "source_locator": {
+        "capture": "raw/vinfast/detail_20261007/minio_green.html",
+        "desktop_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/minio-green/hinh-anh-vinfast-minio-green-exterior-mau-tim-noc-xanh-duong-desktop.webp",
+        "mobile_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/minio-green/hinh-anh-vinfast-minio-green-exterior-mau-tim-noc-xanh-duong-mobile.webp",
+        "swatch_url": "https://static-cms-prod.vinfastauto.com/statics/car/minio-green/hinh-anh-vinfast-minio-green-icon-mau-tim-noc-xanh-duong.webp",
+        "alt": "VinFast Minio Green màu Rose Metallic Body - Aqua Blue Roof"
+      },
+      "verification_status": "VERIFIED",
+      "hex": null,
+      "captured_at": "2026-10-07T04:23:36.381651+00:00"
+    },
+    {
+      "color_id": "minio_green_jet_black_body_summer_yellow_roof",
+      "available_variants": [
+        "minio_green_th12v"
+      ],
+      "vehicle_id": "minio_green",
+      "display_name": "Jet Black Body - Summer Yellow Roof",
+      "type": "exterior",
+      "approx_hex": null,
+      "approximate_color": true,
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_detail_minio_green_pdp_20261007",
+      "source_locator": {
+        "capture": "raw/vinfast/detail_20261007/minio_green.html",
+        "desktop_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/minio-green/hinh-anh-vinfast-minio-green-exterior-mau-den-noc-vang-desktop.webp",
+        "mobile_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/minio-green/hinh-anh-vinfast-minio-green-exterior-mau-den-noc-vang-mobile.webp",
+        "swatch_url": "https://static-cms-prod.vinfastauto.com/statics/car/minio-green/hinh-anh-vinfast-minio-green-icon-mau-den-noc-vang.webp",
+        "alt": "VinFast Minio Green màu Jet Black Body - Summer Yellow Roof"
+      },
+      "verification_status": "VERIFIED",
+      "hex": null,
+      "captured_at": "2026-10-07T04:23:36.381651+00:00"
+    },
+    {
+      "color_id": "minio_green_desat_silver_body_jet_black_roof",
+      "available_variants": [
+        "minio_green_th12v"
+      ],
+      "vehicle_id": "minio_green",
+      "display_name": "Desat Silver Body - Jet Black Roof",
+      "type": "exterior",
+      "approx_hex": null,
+      "approximate_color": true,
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_detail_minio_green_pdp_20261007",
+      "source_locator": {
+        "capture": "raw/vinfast/detail_20261007/minio_green.html",
+        "desktop_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/minio-green/hinh-anh-vinfast-minio-green-exterior-mau-trang-noc-den-desktop.webp",
+        "mobile_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/minio-green/hinh-anh-vinfast-minio-green-exterior-mau-trang-noc-den-mobile.webp",
+        "swatch_url": "https://static-cms-prod.vinfastauto.com/statics/car/minio-green/hinh-anh-vinfast-minio-green-icon-mau-trang-noc-den.webp",
+        "alt": "VinFast Minio Green màu Desat Silver Body - Jet Black Roof"
+      },
+      "verification_status": "VERIFIED",
+      "hex": null,
+      "captured_at": "2026-10-07T04:23:36.381651+00:00"
+    },
+    {
+      "color_id": "vf2_infinity_blanc",
+      "available_variants": [
+        "vf2_base"
+      ],
+      "vehicle_id": "vf2",
+      "display_name": "Infinity Blanc",
+      "type": "exterior",
+      "approx_hex": null,
+      "approximate_color": true,
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_detail_vf2_pdp_20261007",
+      "source_locator": {
+        "capture": "raw/vinfast/detail_20261007/vf2.html",
+        "desktop_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf2/hinh-anh-vinfast-vf2-ngoai-that-mau-trang-desktop.webp",
+        "mobile_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf2/hinh-anh-vinfast-vf2-ngoai-that-mau-trang-mobile.webp",
+        "swatch_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf2/vinfast-vf2-icon-mau-trang.webp",
+        "alt": "Infinity Blanc",
+        "color_range_corroboration_url": "https://vinfastauto.com/vn_vi/vinfast-vf-2-chinh-thuc-nhan-dat-coc-uu-dai-8-trieu-dong-trong-3-ngay-vang"
+      },
+      "verification_status": "VERIFIED",
+      "hex": null,
+      "captured_at": "2026-10-07T04:34:53.491236+00:00"
+    },
+    {
+      "color_id": "vf2_desat_silver",
+      "available_variants": [
+        "vf2_base"
+      ],
+      "vehicle_id": "vf2",
+      "display_name": "Desat Silver",
+      "type": "exterior",
+      "approx_hex": null,
+      "approximate_color": true,
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_detail_vf2_pdp_20261007",
+      "source_locator": {
+        "capture": "raw/vinfast/detail_20261007/vf2.html",
+        "desktop_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf2/hinh-anh-vinfast-vf2-ngoai-that-mau-xam-desktop.webp",
+        "mobile_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf2/hinh-anh-vinfast-vf2-ngoai-that-mau-xam-mobile.webp",
+        "swatch_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf2/vinfast-vf2-icon-mau-xam.webp",
+        "alt": "Desat Silver",
+        "color_range_corroboration_url": "https://vinfastauto.com/vn_vi/vinfast-vf-2-chinh-thuc-nhan-dat-coc-uu-dai-8-trieu-dong-trong-3-ngay-vang"
+      },
+      "verification_status": "VERIFIED",
+      "hex": null,
+      "captured_at": "2026-10-07T04:34:53.491236+00:00"
+    },
+    {
+      "color_id": "vf2_solar_ruby",
+      "available_variants": [
+        "vf2_base"
+      ],
+      "vehicle_id": "vf2",
+      "display_name": "Solar Ruby",
+      "type": "exterior",
+      "approx_hex": null,
+      "approximate_color": true,
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_detail_vf2_pdp_20261007",
+      "source_locator": {
+        "capture": "raw/vinfast/detail_20261007/vf2.html",
+        "desktop_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf2/hinh-anh-vinfast-vf2-ngoai-that-mau-do-desktop.webp",
+        "mobile_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf2/hinh-anh-vinfast-vf2-ngoai-that-mau-do-mobile.webp",
+        "swatch_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf2/vinfast-vf2-icon-mau-do.webp",
+        "alt": "Solar Ruby",
+        "color_range_corroboration_url": "https://vinfastauto.com/vn_vi/vinfast-vf-2-chinh-thuc-nhan-dat-coc-uu-dai-8-trieu-dong-trong-3-ngay-vang"
+      },
+      "verification_status": "VERIFIED",
+      "hex": null,
+      "captured_at": "2026-10-07T04:34:53.491236+00:00"
+    },
+    {
+      "color_id": "vf2_yellow",
+      "available_variants": [
+        "vf2_base"
+      ],
+      "vehicle_id": "vf2",
+      "display_name": "Yellow",
+      "type": "exterior",
+      "approx_hex": null,
+      "approximate_color": true,
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_detail_vf2_pdp_20261007",
+      "source_locator": {
+        "capture": "raw/vinfast/detail_20261007/vf2.html",
+        "desktop_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf2/hinh-anh-vinfast-vf2-ngoai-that-mau-vang-desktop.webp",
+        "mobile_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf2/hinh-anh-vinfast-vf2-ngoai-that-mau-vang-mobile.webp",
+        "swatch_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf2/vinfast-vf2-icon-mau-vang.webp",
+        "alt": "Yellow",
+        "color_range_corroboration_url": "https://vinfastauto.com/vn_vi/vinfast-vf-2-chinh-thuc-nhan-dat-coc-uu-dai-8-trieu-dong-trong-3-ngay-vang"
+      },
+      "verification_status": "VERIFIED",
+      "hex": null,
+      "captured_at": "2026-10-07T04:34:53.491236+00:00"
+    },
+    {
+      "color_id": "vf2_sky_blue",
+      "available_variants": [
+        "vf2_base"
+      ],
+      "vehicle_id": "vf2",
+      "display_name": "Sky Blue",
+      "type": "exterior",
+      "approx_hex": null,
+      "approximate_color": true,
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_detail_vf2_pdp_20261007",
+      "source_locator": {
+        "capture": "raw/vinfast/detail_20261007/vf2.html",
+        "desktop_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf2/hinh-anh-vinfast-vf2-ngoai-that-mau-xanh-duong-desktop.webp",
+        "mobile_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf2/hinh-anh-vinfast-vf2-ngoai-that-mau-xanh-duong-mobile.webp",
+        "swatch_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf2/vinfast-vf2-icon-mau-xanh-duong.webp",
+        "alt": "Sky Blue",
+        "color_range_corroboration_url": "https://vinfastauto.com/vn_vi/vinfast-vf-2-chinh-thuc-nhan-dat-coc-uu-dai-8-trieu-dong-trong-3-ngay-vang"
+      },
+      "verification_status": "VERIFIED",
+      "hex": null,
+      "captured_at": "2026-10-07T04:34:53.491236+00:00"
+    },
+    {
+      "color_id": "vf2_urban_mint",
+      "available_variants": [
+        "vf2_base"
+      ],
+      "vehicle_id": "vf2",
+      "display_name": "Urban Mint",
+      "type": "exterior",
+      "approx_hex": null,
+      "approximate_color": true,
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_detail_vf2_pdp_20261007",
+      "source_locator": {
+        "capture": "raw/vinfast/detail_20261007/vf2.html",
+        "desktop_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf2/hinh-anh-vinfast-vf2-ngoai-that-mau-xanh-mint-desktop.webp",
+        "mobile_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf2/hinh-anh-vinfast-vf2-ngoai-that-mau-xanh-mint-mobile.webp",
+        "swatch_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf2/vinfast-vf2-icon-mau-xanh-mint.webp",
+        "alt": "Urban Mint",
+        "color_range_corroboration_url": "https://vinfastauto.com/vn_vi/vinfast-vf-2-chinh-thuc-nhan-dat-coc-uu-dai-8-trieu-dong-trong-3-ngay-vang"
+      },
+      "verification_status": "VERIFIED",
+      "hex": null,
+      "captured_at": "2026-10-07T04:34:53.491236+00:00"
+    },
+    {
+      "color_id": "vf2_rose_pink",
+      "available_variants": [
+        "vf2_base"
+      ],
+      "vehicle_id": "vf2",
+      "display_name": "Rose Pink",
+      "type": "exterior",
+      "approx_hex": null,
+      "approximate_color": true,
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_detail_vf2_pdp_20261007",
+      "source_locator": {
+        "capture": "raw/vinfast/detail_20261007/vf2.html",
+        "desktop_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf2/hinh-anh-vinfast-vf2-ngoai-that-mau-hong-desktop.webp",
+        "mobile_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf2/hinh-anh-vinfast-vf2-ngoai-that-mau-hong-mobile.webp",
+        "swatch_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf2/vinfast-vf2-icon-mau-hong.webp",
+        "alt": "Rose Pink",
+        "color_range_corroboration_url": "https://vinfastauto.com/vn_vi/vinfast-vf-2-chinh-thuc-nhan-dat-coc-uu-dai-8-trieu-dong-trong-3-ngay-vang"
+      },
+      "verification_status": "VERIFIED",
+      "hex": null,
+      "captured_at": "2026-10-07T04:34:53.491236+00:00"
+    },
+    {
+      "color_id": "vf2_be_pebble",
+      "available_variants": [
+        "vf2_base"
+      ],
+      "vehicle_id": "vf2",
+      "display_name": "Be Pebble",
+      "type": "exterior",
+      "approx_hex": null,
+      "approximate_color": true,
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_detail_vf2_pdp_20261007",
+      "source_locator": {
+        "capture": "raw/vinfast/detail_20261007/vf2.html",
+        "desktop_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf2/hinh-anh-vinfast-vf2-ngoai-that-mau-be-desktop.webp",
+        "mobile_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf2/hinh-anh-vinfast-vf2-ngoai-that-mau-be-mobile.webp",
+        "swatch_url": "https://static-cms-prod.vinfastauto.com/statics/car/vf2/vinfast-vf2-icon-mau-be-kem.webp",
+        "alt": "Be Pebble",
+        "color_range_corroboration_url": "https://vinfastauto.com/vn_vi/vinfast-vf-2-chinh-thuc-nhan-dat-coc-uu-dai-8-trieu-dong-trong-3-ngay-vang"
+      },
+      "verification_status": "VERIFIED",
+      "hex": null,
+      "captured_at": "2026-10-07T04:34:53.491236+00:00"
+    },
+    {
+      "color_id": "herio_green_jet_black",
+      "available_variants": [
+        "herio_green_ga1qv",
+        "herio_green_ga1xv"
+      ],
+      "vehicle_id": "herio_green",
+      "display_name": "Jet Black",
+      "type": "exterior",
+      "approx_hex": null,
+      "approximate_color": true,
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_detail_herio_green_pdp_20261007",
+      "source_locator": {
+        "capture": "raw/vinfast/detail_20261007/herio_green.html",
+        "desktop_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/herio-green/hinh-anh-vinfast-herio-green-ngoai-that-mau-den-desktop.webp",
+        "mobile_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/herio-green/hinh-anh-vinfast-herio-green-ngoai-that-mau-den-mobile.webp",
+        "swatch_url": "https://static-cms-prod.vinfastauto.com/statics/car/herio-green/hinh-anh-vinfast-herio-green-icon-dot-mau-den.webp",
+        "alt": "VinFast Herio Green màu Jet Black"
+      },
+      "verification_status": "VERIFIED",
+      "hex": null,
+      "captured_at": "2026-10-07T13:15:03.672628+00:00"
+    },
+    {
+      "color_id": "herio_green_desat_silver",
+      "available_variants": [
+        "herio_green_ga1qv",
+        "herio_green_ga1xv"
+      ],
+      "vehicle_id": "herio_green",
+      "display_name": "Desat Silver",
+      "type": "exterior",
+      "approx_hex": null,
+      "approximate_color": true,
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_detail_herio_green_pdp_20261007",
+      "source_locator": {
+        "capture": "raw/vinfast/detail_20261007/herio_green.html",
+        "desktop_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/herio-green/hinh-anh-vinfast-herio-green-ngoai-that-mau-bac-desktop.webp",
+        "mobile_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/herio-green/hinh-anh-vinfast-herio-green-ngoai-that-mau-bac-mobile.webp",
+        "swatch_url": "https://static-cms-prod.vinfastauto.com/statics/car/herio-green/hinh-anh-vinfast-herio-green-icon-dot-mau-bac.webp",
+        "alt": "VinFast Herio Green màu Desat Silver"
+      },
+      "verification_status": "VERIFIED",
+      "hex": null,
+      "captured_at": "2026-10-07T13:15:03.672628+00:00"
+    },
+    {
+      "color_id": "herio_green_solar_ruby",
+      "available_variants": [
+        "herio_green_ga1qv",
+        "herio_green_ga1xv"
+      ],
+      "vehicle_id": "herio_green",
+      "display_name": "Solar Ruby",
+      "type": "exterior",
+      "approx_hex": null,
+      "approximate_color": true,
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_detail_herio_green_pdp_20261007",
+      "source_locator": {
+        "capture": "raw/vinfast/detail_20261007/herio_green.html",
+        "desktop_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/herio-green/hinh-anh-vinfast-herio-green-ngoai-that-mau-do-desktop.webp",
+        "mobile_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/herio-green/hinh-anh-vinfast-herio-green-ngoai-that-mau-do-mobile.webp",
+        "swatch_url": "https://static-cms-prod.vinfastauto.com/statics/car/herio-green/hinh-anh-vinfast-herio-green-icon-dot-mau-do.webp",
+        "alt": "VinFast Herio Green màu Solar Ruby"
+      },
+      "verification_status": "VERIFIED",
+      "hex": null,
+      "captured_at": "2026-10-07T13:15:03.672628+00:00"
+    },
+    {
+      "color_id": "herio_green_infinity_blanc",
+      "available_variants": [
+        "herio_green_ga1qv",
+        "herio_green_ga1xv"
+      ],
+      "vehicle_id": "herio_green",
+      "display_name": "Infinity Blanc",
+      "type": "exterior",
+      "approx_hex": null,
+      "approximate_color": true,
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_detail_herio_green_pdp_20261007",
+      "source_locator": {
+        "capture": "raw/vinfast/detail_20261007/herio_green.html",
+        "desktop_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/herio-green/hinh-anh-vinfast-herio-green-ngoai-that-mau-trang-desktop.webp",
+        "mobile_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/herio-green/hinh-anh-vinfast-herio-green-ngoai-that-mau-trang-mobile.webp",
+        "swatch_url": "https://static-cms-prod.vinfastauto.com/statics/car/herio-green/hinh-anh-vinfast-herio-green-icon-dot-mau-trang.webp",
+        "alt": "VinFast Herio Green màu Infinity Blanc"
+      },
+      "verification_status": "VERIFIED",
+      "hex": null,
+      "captured_at": "2026-10-07T13:15:03.672628+00:00"
+    },
+    {
+      "color_id": "vf_mpv7_infinity_blanc",
+      "available_variants": [
+        "vf_mpv7_base"
+      ],
+      "vehicle_id": "vf_mpv7",
+      "display_name": "Infinity Blanc",
+      "type": "exterior",
+      "approx_hex": null,
+      "approximate_color": true,
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_detail_vf_mpv7_pdp_20261007",
+      "source_locator": {
+        "capture": "raw/vinfast/detail_20261007/vf_mpv7.html",
+        "desktop_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/mpv7/hinh-anh-vinfast-mpv7-exterior-mau-trang-desktop.webp",
+        "mobile_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/mpv7/hinh-anh-vinfast-mpv7-exterior-mau-trang-mobile.webp",
+        "swatch_url": "https://static-cms-prod.vinfastauto.com/statics/car/mpv7/vinfast-vfmpv7-ngoai-that-mau-trang-thumb.webp",
+        "alt": "VinFast VF MPV 7 màu Infinity Blanc"
+      },
+      "verification_status": "VERIFIED",
+      "hex": null,
+      "captured_at": "2026-10-07T13:15:03.672628+00:00"
+    },
+    {
+      "color_id": "vf_mpv7_zenith_grey",
+      "available_variants": [
+        "vf_mpv7_base"
+      ],
+      "vehicle_id": "vf_mpv7",
+      "display_name": "Zenith Grey",
+      "type": "exterior",
+      "approx_hex": null,
+      "approximate_color": true,
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_detail_vf_mpv7_pdp_20261007",
+      "source_locator": {
+        "capture": "raw/vinfast/detail_20261007/vf_mpv7.html",
+        "desktop_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/mpv7/hinh-anh-vinfast-mpv7-exterior-mau-xam-desktop.webp",
+        "mobile_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/mpv7/hinh-anh-vinfast-mpv7-exterior-mau-xam-mobile.webp",
+        "swatch_url": "https://static-cms-prod.vinfastauto.com/statics/car/mpv7/vinfast-vfmpv7-ngoai-that-mau-xam-thumb.webp",
+        "alt": "VinFast VF MPV 7 màu Zenith Grey"
+      },
+      "verification_status": "VERIFIED",
+      "hex": null,
+      "captured_at": "2026-10-07T13:15:03.672628+00:00"
+    },
+    {
+      "color_id": "vf_mpv7_jet_black",
+      "available_variants": [
+        "vf_mpv7_base"
+      ],
+      "vehicle_id": "vf_mpv7",
+      "display_name": "Jet Black",
+      "type": "exterior",
+      "approx_hex": null,
+      "approximate_color": true,
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_detail_vf_mpv7_pdp_20261007",
+      "source_locator": {
+        "capture": "raw/vinfast/detail_20261007/vf_mpv7.html",
+        "desktop_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/mpv7/hinh-anh-vinfast-mpv7-exterior-mau-den-desktop.webp",
+        "mobile_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/mpv7/hinh-anh-vinfast-mpv7-exterior-mau-den-mobile.webp",
+        "swatch_url": "https://static-cms-prod.vinfastauto.com/statics/car/mpv7/vinfast-vfmpv7-ngoai-that-mau-den-thumb.webp",
+        "alt": "VinFast VF MPV 7 màu Jet Black"
+      },
+      "verification_status": "VERIFIED",
+      "hex": null,
+      "captured_at": "2026-10-07T13:15:03.672628+00:00"
+    },
+    {
+      "color_id": "vf_mpv7_solar_ruby",
+      "available_variants": [
+        "vf_mpv7_base"
+      ],
+      "vehicle_id": "vf_mpv7",
+      "display_name": "Solar Ruby",
+      "type": "exterior",
+      "approx_hex": null,
+      "approximate_color": true,
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_detail_vf_mpv7_pdp_20261007",
+      "source_locator": {
+        "capture": "raw/vinfast/detail_20261007/vf_mpv7.html",
+        "desktop_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/mpv7/hinh-anh-vinfast-mpv7-exterior-mau-do-desktop.webp",
+        "mobile_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/mpv7/hinh-anh-vinfast-mpv7-exterior-mau-do-mobile.webp",
+        "swatch_url": "https://static-cms-prod.vinfastauto.com/statics/car/mpv7/vinfast-vfmpv7-ngoai-that-mau-do-thumb.webp",
+        "alt": "VinFast VF MPV 7 màu Solar Ruby"
+      },
+      "verification_status": "VERIFIED",
+      "hex": null,
+      "captured_at": "2026-10-07T13:15:03.672628+00:00"
+    },
+    {
+      "color_id": "vf_mpv7_moonlit_ocean",
+      "available_variants": [
+        "vf_mpv7_base"
+      ],
+      "vehicle_id": "vf_mpv7",
+      "display_name": "Moonlit Ocean",
+      "type": "exterior",
+      "approx_hex": null,
+      "approximate_color": true,
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_detail_vf_mpv7_pdp_20261007",
+      "source_locator": {
+        "capture": "raw/vinfast/detail_20261007/vf_mpv7.html",
+        "desktop_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/mpv7/hinh-anh-vinfast-mpv7-exterior-mau-xanh-duong-desktop.webp",
+        "mobile_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/mpv7/hinh-anh-vinfast-mpv7-exterior-mau-xanh-duong-mobile.webp",
+        "swatch_url": "https://static-cms-prod.vinfastauto.com/statics/car/mpv7/vinfast-vfmpv7-ngoai-that-mau-xanh-thumb.webp",
+        "alt": "VinFast VF MPV 7 màu Moonlit Ocean"
+      },
+      "verification_status": "VERIFIED",
+      "hex": null,
+      "captured_at": "2026-10-07T13:15:03.672628+00:00"
+    },
+    {
+      "color_id": "vf_mpv7_introspective_brown",
+      "available_variants": [
+        "vf_mpv7_base"
+      ],
+      "vehicle_id": "vf_mpv7",
+      "display_name": "Introspective Brown",
+      "type": "exterior",
+      "approx_hex": null,
+      "approximate_color": true,
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_detail_vf_mpv7_pdp_20261007",
+      "source_locator": {
+        "capture": "raw/vinfast/detail_20261007/vf_mpv7.html",
+        "desktop_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/mpv7/hinh-anh-vinfast-mpv7-exterior-mau-nau-desktop.webp",
+        "mobile_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/mpv7/hinh-anh-vinfast-mpv7-exterior-mau-nau-mobile.webp",
+        "swatch_url": "https://static-cms-prod.vinfastauto.com/statics/car/mpv7/vinfast-vfmpv7-ngoai-that-mau-nau-thumb.webp",
+        "alt": "VinFast VF MPV 7 màu Introspective Brown"
+      },
+      "verification_status": "VERIFIED",
+      "hex": null,
+      "captured_at": "2026-10-07T13:15:03.672628+00:00"
+    },
+    {
+      "color_id": "limo_green_infinity_blanc",
+      "available_variants": [
+        "limo_green_sl1vv"
+      ],
+      "vehicle_id": "limo_green",
+      "display_name": "Infinity Blanc",
+      "type": "exterior",
+      "approx_hex": null,
+      "approximate_color": true,
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_detail_limo_green_pdp_20261007",
+      "source_locator": {
+        "capture": "raw/vinfast/detail_20261007/limo_green.html",
+        "desktop_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/limo-green/limo-green-color-infinity-blanc-desktop-20250910.webp",
+        "mobile_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/limo-green/limo-green-color-infinity-blanc-mobile-20250910.webp",
+        "swatch_url": "https://static-cms-prod.vinfastauto.com/statics/car/limo-green/hinh-anh-vinfast-limo-green-icon-dot-mau-trang.webp",
+        "alt": "VinFast Limo Green màu Infinity Blanc"
+      },
+      "verification_status": "VERIFIED",
+      "hex": null,
+      "captured_at": "2026-10-07T13:15:03.672628+00:00"
+    },
+    {
+      "color_id": "limo_green_desat_silver",
+      "available_variants": [
+        "limo_green_sl1vv"
+      ],
+      "vehicle_id": "limo_green",
+      "display_name": "Desat Silver",
+      "type": "exterior",
+      "approx_hex": null,
+      "approximate_color": true,
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_detail_limo_green_pdp_20261007",
+      "source_locator": {
+        "capture": "raw/vinfast/detail_20261007/limo_green.html",
+        "desktop_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/limo-green/limo-green-color-desat-silver-desktop-20250910.webp",
+        "mobile_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/limo-green/limo-green-color-desat-silver-mobile-20250910.webp",
+        "swatch_url": "https://static-cms-prod.vinfastauto.com/statics/car/limo-green/hinh-anh-vinfast-limo-green-icon-dot-mau-bac.webp",
+        "alt": "VinFast Limo Green màu Desat Silver"
+      },
+      "verification_status": "VERIFIED",
+      "hex": null,
+      "captured_at": "2026-10-07T13:15:03.672628+00:00"
+    },
+    {
+      "color_id": "limo_green_jet_black",
+      "available_variants": [
+        "limo_green_sl1vv"
+      ],
+      "vehicle_id": "limo_green",
+      "display_name": "Jet Black",
+      "type": "exterior",
+      "approx_hex": null,
+      "approximate_color": true,
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_detail_limo_green_pdp_20261007",
+      "source_locator": {
+        "capture": "raw/vinfast/detail_20261007/limo_green.html",
+        "desktop_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/limo-green/limo-green-color-jet-black-desktop-20250910.webp",
+        "mobile_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/limo-green/limo-green-color-jet-black-mobile-20250910.webp",
+        "swatch_url": "https://static-cms-prod.vinfastauto.com/statics/limo-green/color-dot-jet-black.webp",
+        "alt": "VinFast Limo Green màu Jet Black"
+      },
+      "verification_status": "VERIFIED",
+      "hex": null,
+      "captured_at": "2026-10-07T13:15:03.672628+00:00"
+    },
+    {
+      "color_id": "limo_green_solar_ruby",
+      "available_variants": [
+        "limo_green_sl1vv"
+      ],
+      "vehicle_id": "limo_green",
+      "display_name": "Solar Ruby",
+      "type": "exterior",
+      "approx_hex": null,
+      "approximate_color": true,
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_detail_limo_green_pdp_20261007",
+      "source_locator": {
+        "capture": "raw/vinfast/detail_20261007/limo_green.html",
+        "desktop_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/limo-green/limo-green-color-solar-ruby-desktop-20250910.webp",
+        "mobile_image_url": "https://static-cms-prod.vinfastauto.com/statics/car/limo-green/limo-green-color-solar-ruby-mobile-20250910.webp",
+        "swatch_url": "https://static-cms-prod.vinfastauto.com/statics/limo-green/color-dot-solar-ruby.webp",
+        "alt": "VinFast Limo Green màu Solar Ruby"
+      },
+      "verification_status": "VERIFIED",
+      "hex": null,
+      "captured_at": "2026-10-07T13:15:03.672628+00:00"
     }
   ]
 }

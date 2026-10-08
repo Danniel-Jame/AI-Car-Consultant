@@ -1,3 +1,4 @@
+from src.models.behavior import BehaviorEvent
 from src.models.catalog import (
     CatalogFact,
     Feature,
@@ -35,5 +36,5 @@ __all__ = [
     "VehicleVariant",
     "MessageFeedback",
     "Color", "ColorVariant", "Document", "DocumentChunk", "Part", "PartFeature", "PartVehicle", "Price", "Warranty",
-    "Lead", "LeadRecommendationReview", "LeadVehicle", "TestDriveRequest", "ConversationMessage", "SessionStateRecord", "SessionVariant", "User", "CustomerProfileRecord",
+    "Lead", "LeadRecommendationReview", "LeadVehicle", "TestDriveRequest", "BehaviorEvent", "ConversationMessage", "SessionStateRecord", "SessionVariant", "User", "CustomerProfileRecord",
 ]
