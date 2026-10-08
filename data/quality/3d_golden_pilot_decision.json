@@ -1,0 +1,53 @@
+{
+  "generated_at": "2026-10-07T00:00:00+07:00",
+  "baseline": [
+    "docs/3d-asset-decision-report.md",
+    "data/quality/3d_asset_registry.json",
+    "data/quality/3d_implementation_priority.json"
+  ],
+  "method": "live listing inspection with real browser (screenshots + page text); no assets purchased or downloaded; no code modified",
+  "contenders": {
+    "vf7": {
+      "candidate_id": "sketchfab-leotran-vf7",
+      "url": "https://sketchfab.com/3d-models/vinfast-vf7-0267de9d28c3420db5fc525b9d241007",
+      "triangles": 1800000,
+      "vertices": 911200,
+      "visual_score": 64,
+      "visual_confidence": "LOW-MEDIUM",
+      "retopo_class": "MANUAL_RETOPO_REQUIRED",
+      "optimization_cost": "VERY_HIGH",
+      "license": "UNKNOWN",
+      "downloadable": "DOUBTFUL",
+      "weighted_total": 49.2
+    },
+    "vf3": {
+      "candidate_id": "sketchfab-hoanghuy-vf3-plus-2026",
+      "url": "https://sketchfab.com/3d-models/vinfast-vf3-plus-2026-aa87e1cd1fdd42ae92e5a397e3d5b125",
+      "triangles": 263000,
+      "vertices": 135100,
+      "downloads": 226,
+      "visual_score": 76,
+      "visual_confidence": "MEDIUM",
+      "retopo_class": "DECIMATION_SAFE",
+      "optimization_cost": "LOW",
+      "license": "CC-BY (LICENSE_OK)",
+      "downloadable": "CONFIRMED",
+      "weighted_total": 85.8
+    }
+  },
+  "winners": {
+    "visual": "vf3",
+    "performance": "vf3",
+    "license": "vf3",
+    "optimization": "vf3",
+    "overall": "vf3"
+  },
+  "decision": "B",
+  "decision_text": "VF3 — PROCEED TO ACQUISITION (free CC-BY download; verify license text + identity/dimensions post-download before any production use)",
+  "pilot_effort": "LOW",
+  "fallbacks": ["cgtrader-vf3-2024 ($35.99, RF-no-AI, no GLB)", "vf7-leotran (unverified license/download, 1.8M retopo)"],
+  "device_plan": {
+    "desktop_glb": "~263k triangles cleaned, 8-20MB target, 1-2K textures",
+    "mobile_glb": "~130k triangles (~2x decimation), DPR<=1, 1K textures, no shadows"
+  }
+}

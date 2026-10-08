@@ -1,0 +1,150 @@
+{
+  "generated_at": "2026-10-06T19:09:23.807667+00:00",
+  "catalog_source": "data/catalog/catalog_normalized.json",
+  "catalog_source_sha256": "c5e52eee23a2b74c8dc4e1f1cf535a11962bdb772dec64157d8247b1f67441a7",
+  "catalog_vehicle_count": 20,
+  "vehicles": [
+    {
+      "vehicle_id": "vf3",
+      "display_name": "VF 3",
+      "variants": [
+        "vf3_eco",
+        "vf3_plus",
+        "vf3_base"
+      ]
+    },
+    {
+      "vehicle_id": "vf5",
+      "display_name": "VF 5",
+      "variants": [
+        "vf5_plus"
+      ]
+    },
+    {
+      "vehicle_id": "vf6",
+      "display_name": "VF 6",
+      "variants": [
+        "vf6_eco",
+        "vf6_plus"
+      ]
+    },
+    {
+      "vehicle_id": "vf7",
+      "display_name": "VF 7",
+      "variants": [
+        "vf7_eco",
+        "vf7_plus",
+        "vf7_plus_panoramic"
+      ]
+    },
+    {
+      "vehicle_id": "vf8",
+      "display_name": "VF 8",
+      "variants": [
+        "vf8_eco",
+        "vf8_plus"
+      ]
+    },
+    {
+      "vehicle_id": "vf8_all_new",
+      "display_name": "VF 8 Thế Hệ Mới",
+      "variants": [
+        "vf8_all_new_base"
+      ]
+    },
+    {
+      "vehicle_id": "vf9",
+      "display_name": "VF 9",
+      "variants": [
+        "vf9_eco",
+        "vf9_plus",
+        "vf9_plus_7",
+        "vf9_plus_6"
+      ]
+    },
+    {
+      "vehicle_id": "ecvan",
+      "display_name": "EC VAN",
+      "variants": [
+        "ecvan_base",
+        "ecvan_sliding_door",
+        "ecvan_no_sliding_door"
+      ]
+    },
+    {
+      "vehicle_id": "vf2",
+      "display_name": "VF 2",
+      "variants": [
+        "vf2_base"
+      ]
+    },
+    {
+      "vehicle_id": "vf_mpv7",
+      "display_name": "VF MPV 7",
+      "variants": [
+        "vf_mpv7_base"
+      ]
+    },
+    {
+      "vehicle_id": "minio_green",
+      "display_name": "Minio Green",
+      "variants": [
+        "minio_green_th12v"
+      ]
+    },
+    {
+      "vehicle_id": "herio_green",
+      "display_name": "Herio Green",
+      "variants": [
+        "herio_green_ga1qv",
+        "herio_green_ga1xv"
+      ]
+    },
+    {
+      "vehicle_id": "nerio_green",
+      "display_name": "Nerio Green",
+      "variants": [
+        "nerio_green_gk1dv"
+      ]
+    },
+    {
+      "vehicle_id": "limo_green",
+      "display_name": "Limo Green",
+      "variants": [
+        "limo_green_sl1vv"
+      ]
+    },
+    {
+      "vehicle_id": "vfe34",
+      "display_name": "VF e34",
+      "variants": []
+    },
+    {
+      "vehicle_id": "lac_hong_900lx",
+      "display_name": "Lạc Hồng 900 LX",
+      "variants": []
+    },
+    {
+      "vehicle_id": "lac_hong_800s",
+      "display_name": "Lạc Hồng 800S",
+      "variants": []
+    },
+    {
+      "vehicle_id": "lac_hong_900s",
+      "display_name": "Lạc Hồng 900S",
+      "variants": []
+    },
+    {
+      "vehicle_id": "vf_wild",
+      "display_name": "VF Wild",
+      "variants": [
+        "vf_wild_base"
+      ]
+    },
+    {
+      "vehicle_id": "vinbus",
+      "display_name": "VinBus",
+      "variants": []
+    }
+  ]
+}
