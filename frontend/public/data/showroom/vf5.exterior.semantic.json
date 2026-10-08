@@ -1,0 +1,71 @@
+{
+  "schema_version": "1.0",
+  "vehicle_id": "vf5",
+  "view": "exterior_side",
+  "image": "/vehicles/crawl/vf5/vf5_showroom_hero.webp",
+  "viewBox": "0 0 1600 900",
+  "notes": [
+    "SVG semantic regions for VF5 exterior side view.",
+    "Regions map to canonical part_id from parts.json — NO technical facts embedded.",
+    "Coordinates are in viewBox space (1600x900). SVG scales responsively with image.",
+    "Each region uses data-part-id for interaction mapping to Part API."
+  ],
+  "regions": [
+    {
+      "part_id": "front_headlight",
+      "type": "path",
+      "d": "M1380,400 Q1420,370 1460,400 Q1490,440 1450,470 Q1400,490 1360,460 Q1330,420 1380,400 Z",
+      "label": "Cụm đèn trước",
+      "hitTarget": { "type": "ellipse", "cx": 1410, "cy": 440, "rx": 75, "ry": 55 }
+    },
+    {
+      "part_id": "front_wheel",
+      "type": "path",
+      "d": "M1020,680 Q1020,580 1120,580 Q1220,580 1220,680 Q1220,780 1120,780 Q1020,780 1020,680 Z",
+      "label": "Bánh xe trước",
+      "hitTarget": { "type": "ellipse", "cx": 1120, "cy": 680, "rx": 95, "ry": 95 }
+    },
+    {
+      "part_id": "rear_wheel",
+      "type": "path",
+      "d": "M320,680 Q320,580 420,580 Q520,580 520,680 Q520,780 420,780 Q320,780 320,680 Z",
+      "label": "Bánh xe sau",
+      "hitTarget": { "type": "ellipse", "cx": 420, "cy": 680, "rx": 95, "ry": 95 }
+    },
+    {
+      "part_id": "front_door",
+      "type": "path",
+      "d": "M680,260 L950,260 Q990,260 990,300 L990,560 Q990,600 950,600 L680,600 Q640,600 640,560 L640,300 Q640,260 680,260 Z",
+      "label": "Cửa trước",
+      "hitTarget": { "type": "rect", "x": 660, "y": 280, "width": 320, "height": 300, "rx": 8 }
+    },
+    {
+      "part_id": "rear_light",
+      "type": "path",
+      "d": "M140,340 Q120,320 100,350 Q90,380 105,410 Q125,430 145,400 Q155,370 145,340 Q135,320 140,340 Z",
+      "label": "Cụm đèn hậu",
+      "hitTarget": { "type": "ellipse", "cx": 125, "cy": 380, "rx": 35, "ry": 45 }
+    },
+    {
+      "part_id": "side_mirror",
+      "type": "path",
+      "d": "M750,240 Q730,220 690,230 Q670,240 680,260 Q690,290 730,280 Q750,260 750,240 Z",
+      "label": "Gương chiếu hậu",
+      "hitTarget": { "type": "ellipse", "cx": 710, "cy": 250, "rx": 40, "ry": 35 }
+    },
+    {
+      "part_id": "charging_port",
+      "type": "path",
+      "d": "M550,500 Q530,480 520,510 Q510,540 530,560 Q550,580 570,560 Q590,540 580,510 Q570,480 550,500 Z",
+      "label": "Cổng sạc",
+      "hitTarget": { "type": "ellipse", "cx": 550, "cy": 530, "rx": 35, "ry": 40 }
+    },
+    {
+      "part_id": "roof",
+      "type": "path",
+      "d": "M500,180 Q800,150 1100,170 Q1200,190 1250,240 L1250,280 Q1200,240 900,220 Q600,200 500,220 L500,180 Z",
+      "label": "Nóc xe",
+      "hitTarget": { "type": "rect", "x": 500, "y": 160, "width": 750, "height": 100 }
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "schema_version": "1.0",
+  "vehicle_id": "vf7",
+  "view": "interior_driver",
+  "image": "/vehicles/crawl/vf7/vf7_interior_banner.webp",
+  "viewBox": "0 0 1600 900",
+  "notes": [
+    "SVG semantic regions for VF7 interior driver view.",
+    "Regions map to canonical part_id from parts.json — NO technical facts embedded.",
+    "Coordinates are in viewBox space (1600x900). SVG scales responsively with image.",
+    "Each region uses data-part-id for interaction mapping to Part API.",
+    "Regions derived from existing manifest hotspots (normalized 0-1) converted to viewBox coordinates."
+  ],
+  "regions": [
+    {
+      "part_id": "steering_wheel",
+      "type": "ellipse",
+      "cx": 480,
+      "cy": 495,
+      "rx": 120,
+      "ry": 100,
+      "label": "Vô lăng",
+      "hitTarget": { "type": "ellipse", "cx": 480, "cy": 495, "rx": 140, "ry": 120 }
+    },
+    {
+      "part_id": "center_display",
+      "type": "rect",
+      "x": 650,
+      "y": 300,
+      "width": 300,
+      "height": 300,
+      "label": "Màn hình trung tâm",
+      "hitTarget": { "type": "rect", "x": 630, "y": 280, "width": 340, "height": 340 }
+    },
+    {
+      "part_id": "climate_control",
+      "type": "rect",
+      "x": 650,
+      "y": 540,
+      "width": 300,
+      "height": 120,
+      "label": "Hệ thống điều hòa",
+      "hitTarget": { "type": "rect", "x": 630, "y": 520, "width": 340, "height": 160 }
+    },
+    {
+      "part_id": "center_console",
+      "type": "rect",
+      "x": 600,
+      "y": 680,
+      "width": 400,
+      "height": 180,
+      "label": "Bệ trung tâm",
+      "hitTarget": { "type": "rect", "x": 580, "y": 660, "width": 440, "height": 220 }
+    },
+    {
+      "part_id": "driver_seat",
+      "type": "path",
+      "d": "M200,580 Q200,480 350,480 L500,480 Q650,480 650,580 L650,850 Q650,920 500,920 L350,920 Q200,920 200,850 L200,580 Z",
+      "label": "Ghế người lái",
+      "hitTarget": { "type": "rect", "x": 180, "y": 460, "width": 500, "height": 500 }
+    }
+  ]
+}

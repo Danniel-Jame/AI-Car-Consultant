@@ -1,0 +1,63 @@
+{
+  "schema_version": "1.0",
+  "vehicle_id": "vf5",
+  "view": "interior_driver",
+  "image": "/vehicles/crawl/vf5/interior-20261007-2.webp",
+  "viewBox": "0 0 1600 900",
+  "notes": [
+    "SVG semantic regions for VF5 interior driver view.",
+    "Regions map to canonical part_id from parts.json — NO technical facts embedded.",
+    "Coordinates are in viewBox space (1600x900). SVG scales responsively with image.",
+    "Each region uses data-part-id for interaction mapping to Part API.",
+    "Regions derived from actual VF5 interior driver photography."
+  ],
+  "regions": [
+    {
+      "part_id": "steering_wheel",
+      "type": "ellipse",
+      "cx": 450,
+      "cy": 520,
+      "rx": 110,
+      "ry": 95,
+      "label": "Vô lăng",
+      "hitTarget": { "type": "ellipse", "cx": 450, "cy": 520, "rx": 130, "ry": 115 }
+    },
+    {
+      "part_id": "center_display",
+      "type": "rect",
+      "x": 680,
+      "y": 280,
+      "width": 280,
+      "height": 280,
+      "label": "Màn hình trung tâm",
+      "hitTarget": { "type": "rect", "x": 660, "y": 260, "width": 320, "height": 320 }
+    },
+    {
+      "part_id": "climate_control",
+      "type": "rect",
+      "x": 680,
+      "y": 550,
+      "width": 280,
+      "height": 110,
+      "label": "Hệ thống điều hòa",
+      "hitTarget": { "type": "rect", "x": 660, "y": 530, "width": 320, "height": 150 }
+    },
+    {
+      "part_id": "center_console",
+      "type": "rect",
+      "x": 600,
+      "y": 680,
+      "width": 400,
+      "height": 180,
+      "label": "Bệ trung tâm",
+      "hitTarget": { "type": "rect", "x": 580, "y": 660, "width": 440, "height": 220 }
+    },
+    {
+      "part_id": "driver_seat",
+      "type": "path",
+      "d": "M180,520 Q180,420 330,420 L480,420 Q630,420 630,520 L630,820 Q630,890 480,890 L330,890 Q180,890 180,820 L180,520 Z",
+      "label": "Ghế người lái",
+      "hitTarget": { "type": "rect", "x": 160, "y": 400, "width": 500, "height": 520 }
+    }
+  ]
+}
