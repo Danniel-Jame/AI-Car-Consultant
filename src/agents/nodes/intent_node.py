@@ -27,8 +27,9 @@ Dựa vào tin nhắn hiện tại và lịch sử hội thoại (nếu có), ph
    - Ví dụ: "so sánh VF6 và VF7", "VF5 với VF6 khác gì nhau", "nên lấy Eco hay Plus", "con nào đi xa hơn giữa VF 8 và VF 9"
    - Ưu tiên cao: Nếu có bất kỳ so sánh 2 xe trở lên thì LUÔN là compare.
 
-2. **consultant_handoff** - Khách hàng muốn liên hệ tư vấn viên, lái thử, báo giá lăn bánh tận nơi:
-   - Ví dụ: "gặp tư vấn viên", "cần người hỗ trợ", "gọi cho tôi", "đặt lịch lái thử", "showroom gần nhất"
+2. **consultant_handoff** - Khách hàng muốn liên hệ trực tiếp với CON NGƯỜI / TƯ VẤN VIÊN SHOWROOM, lái thử xe, hoặc để lại số điện thoại:
+   - Ví dụ: "gặp tư vấn viên", "chuyển người hỗ trợ", "gọi cho tôi", "đặt lịch lái thử", "showroom gần nhất", "gọi vào số 0912345678"
+   - LƯU Ý ĐẶC BIỆT: Nếu khách nói "tư vấn xe", "cần tư vấn", "t cần m tư vấn", "mày tư vấn đi", "tư vấn cho tôi", "tư vấn giúp mình"... thì đây là NHỜ AI TƯ VẤN -> BẮT BUỘC phân loại là recommendation, TUYỆT ĐỐI KHÔNG phân loại là consultant_handoff!
 
 3. **factual_qa** - Khách hàng hỏi thông tin kỹ thuật, pin, sạc, chi phí, giá bán, trả góp, chính sách bảo hành, độ bền xe, phản đối/lo lắng chất lượng (objection), phong thủy màu xe (lifestyle), tình huống sử dụng cụ thể (Grab, đường núi, chở hàng, mua xe tặng):
    - Ví dụ: "VF9 sạc bao lâu đầy", "Tôi sợ xe VinFast không bền như Toyota", "Tôi mệnh thủy nên chọn xe màu gì", "Tôi muốn mua xe chạy Grab", "Mua VF6 trả góp mỗi tháng bao nhiêu", "VF5 Plus có tiết kiệm hơn xăng thật không", "VF 8 giá bao nhiêu"
@@ -36,8 +37,8 @@ Dựa vào tin nhắn hiện tại và lịch sử hội thoại (nếu có), ph
 4. **profile_update** - Khách hàng chỉ cung cấp hoặc điều chỉnh ngân sách, số chỗ, nhu cầu cá nhân:
    - Ví dụ: "ngân sách mình 800 triệu", "nhà mình có 4 người", "mình cần xe 7 chỗ", "mình tăng ngân sách lên 1 tỷ"
 
-5. **recommendation** - Khách hàng nhờ tư vấn dòng xe phù hợp với nhu cầu tổng thể:
-   - Ví dụ: "tư vấn giúp tôi một xe đi làm", "mình đang tìm xe gia đình", "ngân sách 700tr nên mua xe gì", "gợi ý xe phù hợp"
+5. **recommendation** - Khách hàng nhờ AI tư vấn dòng xe phù hợp, hỏi nên mua xe nào, hoặc mới bắt đầu cuộc trò chuyện tìm xe:
+   - Ví dụ: "chào bạn, tôi cần tư vấn xe", "t cần m tư vấn", "tư vấn giúp tôi một xe đi làm", "mình đang tìm xe gia đình", "ngân sách 700tr nên mua xe gì", "gợi ý xe phù hợp", "tôi muốn mua xe VinFast"
 
 6. **feedback_summary** - Khách hàng hỏi về mức độ hài lòng / đánh giá chung của người dùng với tư vấn viên AI:
    - Ví dụ: "mọi người đánh giá thế nào về tư vấn viên", "khách hàng có hài lòng không", "tỷ lệ hài lòng bao nhiêu"
@@ -83,6 +84,33 @@ async def intent_node(state: AgentState) -> dict:
         }
         return _inject_topic(result, query)
 
+    # Fast check: user explicitly asks AI to consult / advise on vehicles
+    # (Must precede handoff check so queries like "t cần m tư vấn" never enter consultant_handoff)
+    wants_ai_or_cancel_handoff = any(k in q_lower for k in [
+        "m tư vấn", "may tu van", "mày tư vấn", "bot tư vấn", "em tư vấn", "bạn tư vấn",
+        "t cần m", "toi can may", "tự tư vấn", "tu tu van",
+        "không cần gọi", "khong can goi", "không cần tư vấn viên", "khong can tu van vien",
+        "không cần người", "khong can nguoi", "không để lại số", "khong de lai so",
+    ])
+    ai_consult_signals = [
+        "cần tư vấn xe", "can tu van xe", "tư vấn xe", "tu van xe",
+        "cần tư vấn", "can tu van", "tư vấn giúp", "tu van giup",
+        "tư vấn giùm", "tu van gium", "tư vấn cho", "tu van cho",
+        "hỗ trợ chọn xe", "ho tro chon xe", "tìm xe", "tim xe",
+        "mua xe gì", "mua xe gi", "nên mua xe nào", "nen mua xe nao",
+    ]
+    is_explicit_human_request = any(k in q_lower for k in [
+        "tư vấn viên", "tu van vien", "người thật", "nguoi that", "nhân viên", "nhan vien",
+        "gặp người", "gap nguoi", "gọi điện", "goi dien", "gọi lại", "goi lai", "lái thử", "lai thu",
+        "đặt lịch", "dat lich", "showroom"
+    ])
+    if wants_ai_or_cancel_handoff or (not is_explicit_human_request and any(k in q_lower for k in ai_consult_signals)):
+        result = {
+            "intent": "recommendation",
+            "metadata": {"source": "fast_rule_recommendation", "confidence": 1.0},
+        }
+        return _inject_topic(result, query)
+
     # Fast check for handoff / lead submission
     has_phone = bool(re.search(r"(?:0|\+84)(?:3|5|7|8|9)\d{8}", q_lower))
     handoff_keywords = [
@@ -91,7 +119,7 @@ async def intent_node(state: AgentState) -> dict:
         "showroom", "liên hệ", "lien he", "kết nối", "ket noi", "nói chuyện với tư vấn",
         "bao gia tan noi", "báo giá tận nơi",
     ]
-    if has_phone or any(k in q_lower for k in handoff_keywords):
+    if (has_phone or any(k in q_lower for k in handoff_keywords)) and not wants_ai_or_cancel_handoff:
         result = {
             "intent": "consultant_handoff",
             "metadata": {"source": "fast_rule_handoff", "confidence": 1.0},
@@ -286,8 +314,12 @@ def _rule_based_intent(query: str) -> str:
     ):
         return "factual_qa"
 
+    if any(p in query_lower for p in ["m tư vấn", "may tu van", "mày tư vấn", "bot tư vấn", "cần tư vấn xe", "can tu van xe", "tư vấn xe", "tu van xe", "cần tư vấn", "can tu van"]):
+        return "recommendation"
+
     if any(p in query_lower for p in ["gặp", "tư vấn viên", "gọi điện", "lái thử"]):
-        return "consultant_handoff"
+        if not any(k in query_lower for k in ["m tư vấn", "may tu van", "bot tư vấn", "không cần"]):
+            return "consultant_handoff"
 
     if any(p in query_lower for p in ["sạc", "pin", "kwh", "thông số", "dung lượng", "bảo hành"]):
         return "factual_qa"

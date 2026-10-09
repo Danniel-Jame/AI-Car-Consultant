@@ -79,6 +79,8 @@ def calculate_tco(variant_id: str, daily_distance_km: float, electricity_price_v
         ).order_by(CatalogFact.effective_from.desc()))
         verified_fact = fact if fact and fact.value_numeric is not None else None
         consumption = float(verified_fact.value_numeric) if verified_fact else assumed_kwh_per_100km
+        if (consumption is None or consumption <= 0) and variant.battery_kwh and variant.range_km and variant.range_km > 0:
+            consumption = round((float(variant.battery_kwh) / float(variant.range_km)) * 100, 2)
         if consumption is None or consumption <= 0:
             return {"error": "Consumption unavailable; provide assumed_kwh_per_100km"}
         if resale_value_vnd is not None and resale_value_vnd > variant.price_vnd:

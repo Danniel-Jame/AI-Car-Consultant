@@ -170,3 +170,42 @@ async def test_lead_fallback_jsonl():
         with open(backup_file, "r", encoding="utf-8") as f:
             lines = f.readlines()
         assert len(lines) >= initial_count
+
+
+def test_vietnamese_shorthand_t_ten_extraction():
+    assert _extract_customer_name("T tên Nhật, ở Hà Nội") == "Nhật"
+    assert _extract_customer_name("t là Minh ở Hải Phòng") == "Minh"
+
+
+@pytest.mark.asyncio
+async def test_handoff_breaks_out_when_user_wants_ai_consulting():
+    state = {
+        "query": "t cần m tư vấn",
+        "history": [
+            {"role": "user", "content": "chào m, t cần tư vấn xe"},
+            {"role": "assistant", "content": "Để chuyên viên liên hệ, vui lòng để lại số điện thoại"},
+        ],
+    }
+    result = await _handle_consultant_handoff(state)
+    # Must NOT ask for phone number or say will transfer to human consultant
+    assert "chuyển nhu cầu" not in result["response"]
+    assert "chuyên viên tư vấn của showroom vinfast sẽ liên hệ" not in result["response"].lower()
+    # In test environment with auto-mocked LLM, verifies that LLM was invoked via _handle_general_consultation
+    assert result["response"] == "Mocked LLM response"
+
+
+@pytest.mark.asyncio
+async def test_handoff_remembers_name_and_location_from_history():
+    history = [
+        {"role": "user", "content": "T tên Nhật, ở Hà Nội"},
+        {"role": "assistant", "content": "Dạ em chào anh/chị Nhật! Cho em xin số điện thoại"},
+    ]
+    state = {
+        "query": "0394984160",
+        "history": history,
+    }
+    result = await _handle_consultant_handoff(state)
+    assert result.get("lead_captured") is True
+    assert result.get("lead_phone") == "0394984160"
+    assert "Nhật" in result["response"]
+    assert "xe đang tìm hiểu" not in result["response"]
