@@ -13,17 +13,34 @@ from langchain_openai import ChatOpenAI
 from src.config import get_settings
 
 
+def _normalize_model_name(name: str) -> str:
+    cleaned = (name or "").strip().lower().replace("_", "-")
+    if cleaned in ("gpt6-luna", "gpt6luna", "gpt-6-luna"):
+        return "gpt-6-luna"
+    return name
+
+
+def _is_fixed_temperature_model(model_name: str) -> bool:
+    m = (model_name or "").lower()
+    return any(k in m for k in ("luna", "o1", "o3"))
+
+
 def get_llm(temperature: float = 0.3) -> BaseChatModel:
     """Return appropriate LLM instance based on configuration."""
     settings = get_settings()
+    openai_kwargs: dict[str, Any] = {}
+    if settings.openai_base_url:
+        openai_kwargs["base_url"] = settings.openai_base_url
 
     # 1. If provider is explicitly OpenAI or ChatGoogleGenerativeAI is not available
     if (settings.llm_provider == "openai" or not ChatGoogleGenerativeAI) and settings.openai_api_key:
-        model = settings.model_name if "gpt" in settings.model_name.lower() else "gpt-4o-mini"
+        model = _normalize_model_name(settings.model_name or "gpt-4o-mini")
+        eff_temp = 1.0 if _is_fixed_temperature_model(model) else temperature
         return ChatOpenAI(
             model=model,
             api_key=settings.openai_api_key,
-            temperature=temperature,
+            temperature=eff_temp,
+            **openai_kwargs,
         )
 
     # 2. If provider is Gemini or has Google API key and ChatGoogleGenerativeAI is available
@@ -37,11 +54,13 @@ def get_llm(temperature: float = 0.3) -> BaseChatModel:
 
     # 3. Fallback to OpenAI if key available
     if settings.openai_api_key:
-        model = settings.model_name if "gpt" in settings.model_name.lower() else "gpt-4o-mini"
+        model = _normalize_model_name(settings.model_name or "gpt-4o-mini")
+        eff_temp = 1.0 if _is_fixed_temperature_model(model) else temperature
         return ChatOpenAI(
             model=model,
             api_key=settings.openai_api_key,
-            temperature=temperature,
+            temperature=eff_temp,
+            **openai_kwargs,
         )
 
     # 4. Default fallback
@@ -52,10 +71,13 @@ def get_llm(temperature: float = 0.3) -> BaseChatModel:
             temperature=temperature,
         )
 
+    model = _normalize_model_name(settings.model_name or "gpt-4o-mini")
+    eff_temp = 1.0 if _is_fixed_temperature_model(model) else temperature
     return ChatOpenAI(
-        model="gpt-4o-mini",
+        model=model,
         api_key=settings.openai_api_key or "sk-dummy",
-        temperature=temperature,
+        temperature=eff_temp,
+        **openai_kwargs,
     )
 
 

@@ -144,14 +144,12 @@ class TwoStageRecommender:
         max_range = max((v.range_km or 0.0 for v in eligible), default=0.0)
         max_seats = max((v.seat_count for v in eligible), default=0)
         top3 = ranked_variants[:3]
-
         candidates: list[RecommendationCandidate] = []
         for variant, ltr_score in zip(top3, ranked_scores[:3]):
             reasons, trade_offs = self.heuristic_service.build_explanation(
                 variant, profile, highest_range=max_range, highest_seat_count=max_seats,
             )
-            # Inject LTR confidence as a match reason
-            reasons = [f"LTR score: {ltr_score:.2f}"] + reasons
+            # Do not leak internal ML debug score (LTR score) into customer match reasons
             candidates.append(
                 RecommendationCandidate(
                     vehicle_id=variant.vehicle_id,

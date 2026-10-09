@@ -28,9 +28,10 @@ class Settings(BaseSettings):
 
     # LLM
     openai_api_key: str = ""
+    openai_base_url: str | None = None
     google_api_key: str = ""
-    llm_provider: Literal["openai", "gemini"] = "gemini"
-    model_name: str = "gemini-3.5-flash-lite"
+    llm_provider: Literal["openai", "gemini"] = "openai"
+    model_name: str = "gpt-6-luna"
     llm_temperature: float = Field(default=0.7, ge=0.0, le=2.0)
 
     # Database

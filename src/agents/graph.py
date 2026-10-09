@@ -180,8 +180,13 @@ def build_graph() -> StateGraph:
             return {"intent": "lead", "current_state": "LEAD"}
         if "so sanh" in query or re.search(r"\bvs\b", query):
             return {"intent": "compare", "current_state": "COMPARE"}
+        if any(k in query for k in ["t can m tu van", "m tu van", "may tu van", "bot tu van", "tu van xe"]):
+            result = await _intent_node(state)
+            result["current_state"] = "NEED_DISCOVERY"
+            return result
         if "tu van vien" in query or "gap nhan vien" in query:
-            return {"intent": "consultant_handoff", "current_state": "LEAD"}
+            if not any(k in query for k in ["khong can", "khong muon", "m tu van", "may tu van", "bot tu van"]):
+                return {"intent": "consultant_handoff", "current_state": "LEAD"}
         # A named model plus a genuine spec question is a factual lookup. Phrases that
         # merely *mention* charging as a customer attribute ("co sac tai nha") must stay a
         # profile update so the extractor can capture them.

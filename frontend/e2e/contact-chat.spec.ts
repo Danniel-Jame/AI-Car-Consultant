@@ -49,9 +49,9 @@ test('assistant identity is consumer-facing', async ({ page }) => {
   await page.goto('/vehicles/vf3?variant=vf3_plus');
   await expect(page.getByRole('heading', { name: 'VF 3' }).first()).toBeVisible({ timeout: 30_000 });
   await page.locator('.fchat-fab').click();
-  const dialog = page.getByRole('dialog', { name: 'Trợ lý tư vấn VinFast' });
+  const dialog = page.getByRole('dialog', { name: /Trợ lý tư vấn (VinFast|P088)/ });
   await expect(dialog).toBeVisible({ timeout: 10_000 });
-  await expect(dialog.getByText('Trợ lý V Showroom')).toBeVisible();
+  await expect(dialog.getByText(/Trợ lý (P088|V Showroom)/)).toBeVisible();
   await expect(dialog.getByText('Tư vấn xe VinFast')).toBeVisible();
   await expect(dialog.getByText('AICopilot')).toHaveCount(0);
   await expect(dialog.getByText('AI chatbot')).toHaveCount(0);

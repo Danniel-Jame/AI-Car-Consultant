@@ -1,31 +1,84 @@
-.vf-chat-input {
+/* ============================================================
+   ChatInput — Futuristic Floating Composer Dock
+   ============================================================ */
+
+.vf-chat-input-dock {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: var(--vf-space-3);
-  padding: 8px 8px 8px 16px;
-  background: var(--vf-surface);
-  border: 1px solid var(--vf-line);
-  border-radius: var(--vf-radius-full);
-  transition: border-color var(--vf-dur-fast), box-shadow var(--vf-dur-fast);
+  gap: 8px;
+  padding: 6px 6px 6px 14px;
+  background: #ffffff;
+  border: 1.5px solid rgba(215, 226, 242, 0.95);
+  border-radius: 999px;
+  box-shadow: 0 4px 16px rgba(7, 21, 46, 0.05);
+  transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.vf-chat-input.is-focused {
-  border-color: var(--vf-blue-500);
-  box-shadow: 0 0 0 4px rgba(20, 108, 255, 0.12);
+.vf-chat-input-dock:focus-within,
+.vf-chat-input-dock.is-focused {
+  border-color: #146cff;
+  box-shadow:
+    0 0 0 3.5px rgba(20, 108, 255, 0.16),
+    0 8px 24px rgba(20, 108, 255, 0.1);
 }
 
-.vf-chat-input input {
+.vf-chat-input-dock.is-disabled {
+  opacity: 0.6;
+  background: #f8fafc;
+  cursor: not-allowed;
+}
+
+.vf-chat-input-dock__field,
+.vf-chat-input-dock__field:focus,
+.vf-chat-input-dock__field:focus-visible {
   flex: 1;
   min-width: 0;
-  border: 0;
-  outline: none;
+  border: 0 !important;
+  outline: none !important;
+  outline-offset: 0 !important;
+  box-shadow: none !important;
   background: transparent;
-  font-size: var(--vf-text-base);
-  color: var(--vf-ink);
-  height: 40px;
-  letter-spacing: var(--vf-tracking-tight);
+  font-size: 13.5px;
+  color: #07152e;
+  height: 38px;
+  letter-spacing: -0.01em;
+  font-family: inherit;
 }
 
-.vf-chat-input input::placeholder {
-  color: var(--vf-muted-soft);
+.vf-chat-input-dock__field::placeholder {
+  color: #94a3b8;
+  font-size: 13px;
+}
+
+.vf-chat-input-dock__send {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 0;
+  background: #e2e8f0;
+  color: #94a3b8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.vf-chat-input-dock__send.has-content {
+  background: linear-gradient(135deg, #092352 0%, #146cff 100%);
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(20, 108, 255, 0.38);
+}
+
+.vf-chat-input-dock__send-icon {
+  width: 17px;
+  height: 17px;
+  transform: translate(1px, -1px);
+}
+
+.vf-chat-input-dock__send:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
 }
