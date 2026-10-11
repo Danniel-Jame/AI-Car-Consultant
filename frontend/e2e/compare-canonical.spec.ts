@@ -72,7 +72,8 @@ test('picker search + body-type filters work', async ({ page }) => {
 test('both-missing rows render the missing label on both sides', async ({ page }) => {
   await page.goto(`/compare?ids=${IDS2}`);
   await openAllSections(page);
-  const row = page.locator('.cmp__table tbody tr', { hasText: 'Khối lượng không tải' });
+  // A field neither VF 8 Eco nor VF 6 Plus has catalog data for.
+  const row = page.locator('.cmp__table tbody tr', { hasText: 'Hệ thống quản lý nhiệt tích hợp' });
   await expect(row).toBeVisible({ timeout: 30_000 });
   expect(await row.locator('td', { hasText: 'Chưa có thông tin' }).count()).toBe(2);
 });
@@ -131,7 +132,7 @@ test('no stepper anywhere on Compare', async ({ page }) => {
 
 test('card grid stages selection; CTA exactly “So sánh” applies it', async ({ page }) => {
   await page.goto('/compare');
-  await page.getByRole('button', { name: 'Chọn xe so sánh' }).click();
+  await page.getByRole('button', { name: 'Chọn xe', exact: true }).click();
   const picker = page.getByRole('dialog');
   await expect(picker.locator('.vpc__card').first()).toBeVisible({ timeout: 15_000 });
   const cta = page.getByRole('button', { name: /^So sánh(?: \(\d+\))?$/ });
@@ -149,7 +150,7 @@ test('card grid stages selection; CTA exactly “So sánh” applies it', async 
 });
 test('card grid shows 3 per row on desktop', async ({ page }) => {
   await page.goto('/compare');
-  await page.getByRole('button', { name: 'Chọn xe so sánh' }).click();
+  await page.getByRole('button', { name: 'Chọn xe', exact: true }).click();
   const picker = page.getByRole('dialog');
   await expect(picker.locator('.vpc__card').first()).toBeVisible({ timeout: 15_000 });
   const cols = await picker.locator('.vpc__grid').evaluate((el) => getComputedStyle(el).gridTemplateColumns.split(' ').length);

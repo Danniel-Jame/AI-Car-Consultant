@@ -43,7 +43,7 @@ def test_latest_prices_seating_unknowns_and_body_type(db_session):
     assert service.get_variant("vf7_plus").battery_kwh is None
     assert service.get_variant("vf7_plus").range_km is None
     assert service.get_variant("vf7_plus").spec_groups
-    assert set(service.get_filters().body_types) == {"MiniCar", "SUV", "Van", "MPV"}
+    assert set(service.get_filters().body_types) == {"MiniCar", "SUV", "Van", "MPV", "Pickup"}
     comparison = service.compare(["vf7_plus", "vf6_plus"])
     assert next(c for c in comparison.criteria if c.code == "battery_kwh").values["vf7_plus"] is None
 

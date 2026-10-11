@@ -5,6 +5,7 @@
 import { test, expect } from '@playwright/test';
 
 test('mobile: home → catalog → vehicle → compare have no overflow', async ({ page }) => {
+  test.setTimeout(120_000); // five full page loads at network idle
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'Tìm chiếc VinFast phù hợp với' })).toBeVisible();
   await expect(page).toHaveURL(/\//);

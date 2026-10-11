@@ -33,14 +33,14 @@ test('guest quota: 5 free turns, then gated login', async ({ page }) => {
     await sendChat(page, `Cho tôi hỏi về xe VinFast (${i + 1})`);
   }
   // Remaining-turn countdown rendered after turns.
-  await expect(page.getByText(/lượt còn lại/)).toBeVisible({ timeout: 10_000 });
+  await expect(page.getByText(/Còn \d+ lượt tư vấn miễn phí/)).toBeVisible({ timeout: 10_000 });
   // Sixth turn is server-rejected with the gated state.
   const input = page.getByPlaceholder('Hỏi về xe VinFast…');
   await input.fill('Thêm một câu nữa');
   await input.press('Enter');
   await expect(page.getByText(/dùng hết lượt tư vấn miễn phí/)).toBeVisible({ timeout: 60_000 });
   await expect(page.getByRole('button', { name: 'Đăng nhập' }).first()).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Vẫn xem xe' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Đóng thông báo' })).toBeVisible();
 });
 
 test('handoff: human-support intent surfaces lead action', async ({ page }) => {
@@ -56,7 +56,7 @@ test('handoff: human-support intent surfaces lead action', async ({ page }) => {
   await openCopilot(page);
   await sendChat(page, 'Tôi muốn gặp sale để lái thử');
   // Short handoff confirmation (not an essay).
-  await expect(page.getByText(/chuyển nhu cầu của bạn cho tư vấn viên/)).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByText(/kết nối anh\/chị với chuyên viên tư vấn/)).toBeVisible({ timeout: 60_000 });
   // Clear action to create the lead.
-  await expect(page.getByRole('button', { name: 'Nhờ tư vấn viên' })).toBeVisible();
+  await expect(page.getByRole('button', { name: /Nhờ tư vấn viên/ })).toBeVisible();
 });

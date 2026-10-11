@@ -17,8 +17,8 @@ def test_normalized_loader_is_idempotent(db_session):
         snapshots.append(tuple(db_session.scalar(select(func.count()).select_from(model)) for model in
                                (Vehicle, Feature, VariantFeature, PartFeature, Color, Price, Warranty, DocumentChunk)))
     assert snapshots[0] == snapshots[1]
-    assert snapshots[0][0] == 12
-    assert snapshots[0][4] == 46
-    assert snapshots[0][5] == 24
+    assert snapshots[0][0] == 20
+    assert snapshots[0][4] == 106
+    assert snapshots[0][5] == 30
     assert db_session.scalar(select(func.count()).select_from(VariantFeature)
                              .where(VariantFeature.available.is_(None))) > 0

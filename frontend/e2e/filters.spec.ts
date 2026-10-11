@@ -3,26 +3,59 @@
  * price / price+seats / price+seats+range / feature / clear-one /
  * clear-all / no-results / reload-from-URL / quick tabs.
  */
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
+
+/** Resolves once the catalog list request carrying `param` has answered. */
+const catalogRefetch = (page: Page, param: string) =>
+  page.waitForResponse((r) => r.url().includes('/catalog/vehicles') && r.url().includes(param));
+
+/** Every vehicle name in the current result set, across all catalog pages. */
+async function catalogNames(page: Page): Promise<string[]> {
+  // Filters refetch the list; read only after the catalog request settles.
+  await page.waitForLoadState('networkidle');
+  const names = page.locator('.inv-item__name');
+  const empty = page.getByText('Không có xe phù hợp');
+  await expect(names.first().or(empty)).toBeVisible({ timeout: 20_000 });
+  const pager = page.locator('.inv__pagination');
+  if (await pager.count()) {
+    const first = pager.getByRole('button', { name: '1', exact: true });
+    if (await first.isEnabled() && (await first.getAttribute('aria-current')) !== 'page') await first.dispatchEvent('click');
+  }
+  const all: string[] = [];
+  for (;;) {
+    all.push(...(await names.allInnerTexts()).map((n) => n.trim()));
+    const next = pager.getByRole('button', { name: 'Sau →' });
+    if (!(await pager.count()) || !(await next.isEnabled())) break;
+    const before = await names.first().innerText();
+    // Page changes smooth-scroll the list; dispatch the click so the moving
+    // button is not chased (this helper reads data, it does not test scrolling).
+    await next.dispatchEvent('click');
+    await expect(names.first()).not.toHaveText(before);
+  }
+  return all;
+}
 
 test.describe('catalog filter matrix', () => {
+  test.describe.configure({ timeout: 120_000 });
   test.beforeEach(async ({ page }) => {
     await page.goto('/catalog');
-    await expect(page.getByText('VF 9', { exact: false }).first()).toBeVisible({ timeout: 20_000 });
+    await expect(page.locator('.inv-item__name').first()).toBeVisible({ timeout: 20_000 });
   });
 
   test('price preset → chips + URL sync', async ({ page }) => {
-    await page.getByRole('button', { name: 'Dưới 900 triệu' }).click();
-    await expect(page.getByText('VF 9', { exact: false })).toHaveCount(0, { timeout: 15_000 });
-    await expect(page.getByText('VF 3', { exact: false }).first()).toBeVisible();
+    await Promise.all([catalogRefetch(page, 'max_price=900000000'), page.getByRole('button', { name: 'Dưới 900 triệu' }).click()]);
     await expect(page).toHaveURL(/max_price=900000000/);
+    const names = await catalogNames(page);
+    expect(names).not.toContain('VF 9');
+    expect(names).toContain('VF 3');
     await expect(page.locator('.ffilterbar__chip').first()).toBeVisible();
   });
 
   test('price + seats + range narrows to VF 9 class', async ({ page }) => {
     await page.goto('/catalog?max_price=1500000000&seat_count=7&min_range_km=600');
-    await expect(page.getByText('VF 9', { exact: false }).first()).toBeVisible({ timeout: 15_000 });
-    await expect(page.getByText('VF 3', { exact: false })).toHaveCount(0);
+    const names = await catalogNames(page);
+    expect(names).toContain('VF 9');
+    expect(names).not.toContain('VF 3');
     await expect(page.locator('.ffilterbar__chip')).toHaveCount(3);
   });
 
@@ -38,29 +71,27 @@ test.describe('catalog filter matrix', () => {
 
   test('seat filter is exact, not minimum', async ({ page }) => {
     await page.goto('/catalog?seat_count=2');
-    await expect(page.getByText('EC VAN', { exact: false }).first()).toBeVisible({ timeout: 15_000 });
-    await expect(page.getByText('VF 3', { exact: false })).toHaveCount(0);
-    await expect(page.getByText('VF 9', { exact: false })).toHaveCount(0);
+    let names = await catalogNames(page);
+    expect(names).toContain('EC VAN');
+    expect(names).not.toContain('VF 3');
+    expect(names).not.toContain('VF 9');
     await expect(page).toHaveURL(/seat_count=2/);
     await page.goto('/catalog?seat_count=7');
-    await expect(page.getByText('VF 9', { exact: false }).first()).toBeVisible({ timeout: 15_000 });
-    await expect(page.getByText('VF 8', { exact: false })).toHaveCount(0);
+    names = await catalogNames(page);
+    expect(names).toContain('VF 9');
+    expect(names).not.toContain('VF 8');
   });
 
   test('search filters the list and never navigates', async ({ page }) => {
-    await page.goto('/catalog');
-    await expect(page.getByText('VF 9', { exact: false }).first()).toBeVisible({ timeout: 20_000 });
     await page.getByLabel('Tìm mẫu xe theo tên').fill('VF 3');
     await expect(page).not.toHaveURL(/\/vehicles\//);
-    await expect(page.getByText('VF 9', { exact: false })).toHaveCount(0);
     await expect(page.locator('.inv-item__name', { hasText: 'VF 3' }).first()).toBeVisible();
+    expect(await catalogNames(page)).not.toContain('VF 9');
     await page.getByLabel('Tìm mẫu xe theo tên').fill('');
-    await expect(page.getByText('VF 9', { exact: false }).first()).toBeVisible();
+    expect(await catalogNames(page)).toContain('VF 9');
   });
 
   test('feature filters support multi-select', async ({ page }) => {
-    await page.goto('/catalog');
-    await expect(page.getByText('VF 9', { exact: false }).first()).toBeVisible({ timeout: 20_000 });
     const filters = await page.request
       .get('http://127.0.0.1:8000/api/v1/catalog/filters')
       .then((r) => r.json());
@@ -92,9 +123,9 @@ test.describe('catalog filter matrix', () => {
     // values from GET /catalog/filters, never fabricated categories.
     const suv = page.getByRole('button', { name: 'SUV' });
     if (await suv.count()) {
-      await suv.first().click();
+      await Promise.all([catalogRefetch(page, 'body_type=SUV'), suv.first().click()]);
       await expect(page).toHaveURL(/body_type=SUV/, { timeout: 15_000 });
-      await expect(page.getByText('VF 3', { exact: false })).toHaveCount(0);
+      expect(await catalogNames(page)).not.toContain('VF 3');
       await page.getByRole('button', { name: 'Tất cả' }).first().click();
       await expect(page).not.toHaveURL(/body_type/);
     } else {
@@ -122,9 +153,10 @@ test.describe('catalog filter matrix', () => {
 
   test('reload from URL keeps filters applied', async ({ page }) => {
     await page.goto('/catalog?max_price=700000000');
-    await expect(page.getByText('VF 9', { exact: false })).toHaveCount(0, { timeout: 15_000 });
+    expect(await catalogNames(page)).not.toContain('VF 9');
     await page.reload();
-    await expect(page.getByText('VF 9', { exact: false })).toHaveCount(0, { timeout: 15_000 });
-    await expect(page.getByText('VF 6', { exact: false }).first()).toBeVisible();
+    const names = await catalogNames(page);
+    expect(names).not.toContain('VF 9');
+    expect(names).toContain('VF 6');
   });
 });

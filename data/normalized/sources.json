@@ -1384,6 +1384,17 @@
       "language": "vi",
       "captured_at": "2026-10-11T00:00:00+00:00",
       "status": "ARCHIVED_EVIDENCE"
+    },
+    {
+      "source_id": "src_pic_curated_collection",
+      "source_type": "curated_official_photo",
+      "url": "https://vinfastauto.com",
+      "title": "VinFast Curated Photo Collection",
+      "market": "VN",
+      "language": "vi",
+      "raw_capture": "",
+      "captured_at": "2026-10-11T00:00:00+00:00",
+      "status": "ARCHIVED_EVIDENCE"
     }
   ]
 }

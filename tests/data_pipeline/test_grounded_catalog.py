@@ -21,8 +21,8 @@ def grounded_database(db_session, monkeypatch):
 
 def test_normalized_catalog_is_loadable_and_complete():
     document = CatalogDocument.model_validate(build())
-    assert len(document.vehicles) == 12
-    assert sum(len(vehicle.variants) for vehicle in document.vehicles) == 24
+    assert len(document.vehicles) == 20
+    assert sum(len(vehicle.variants) for vehicle in document.vehicles) == 30
     facts = [fact for vehicle in document.vehicles for variant in vehicle.variants for fact in variant.facts]
     assert sum(fact.verification_status == "verified" for fact in facts) >= 108
     assert any(fact.verification_status == "unverified" for fact in facts)
@@ -58,8 +58,8 @@ def test_page_context_scopes_deictic_questions():
     assert "VF 3 Plus" in vf3 and "Không (đã xác minh" in vf3
     vf8 = answer("Xe này có camera 360 không?", context={"page": "vehicle_detail", "vehicle_id": "vf8", "variant_id": "vf8_eco"})
     assert "VF 8 Eco" in vf8 and "Có (đã xác minh" in vf8
-    unknown = answer("Xe này có camera 360 không?", context={"page": "vehicle_detail", "vehicle_id": "vf8", "variant_id": "vf8_all_new_base"})
-    assert "chưa có dữ liệu" in unknown
+    unknown = answer("Xe này có camera lùi không?", context={"page": "vehicle_detail", "vehicle_id": "vf3", "variant_id": "vf3_plus"})
+    assert "VF 3 Plus" in unknown and "chưa có dữ liệu" in unknown
     assert "★" not in vf3 and "★" not in vf8  # no winner markers in answers
 
 

@@ -113,21 +113,23 @@ export function TcoCalculator({ variantId, priceVnd: propPrice, vehicleName: pro
       {/* Primary Usage Controls */}
       <div className="tco-cost__params">
         <div className="tco-cost__param-grid">
-          <label className="rolling-cost__field">
-            <span>Thời gian sở hữu</span>
+          {/* A group, not a <label>: a label would name and click only its first button. */}
+          <div className="rolling-cost__field" role="group" aria-labelledby="tco-years-label">
+            <span id="tco-years-label">Thời gian sở hữu</span>
             <div className="tco-cost__years-picker">
               {[3, 5, 7, 10].map((y) => (
                 <button
                   key={y}
                   type="button"
                   className={`tco-cost__year-btn${years === y ? ' is-active' : ''}`}
+                  aria-pressed={years === y}
                   onClick={() => setYears(y)}
                 >
                   {y} năm
                 </button>
               ))}
             </div>
-          </label>
+          </div>
 
           <label className="rolling-cost__field">
             <span>Quãng đường mỗi tháng (km)</span>
