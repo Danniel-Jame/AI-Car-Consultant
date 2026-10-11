@@ -161,19 +161,20 @@
       "vehicle_id": "vf7",
       "variant_id": "vf7_plus",
       "field": "battery_capacity_kwh",
-      "value": null,
+      "value": 70.0,
       "unit": "kWh",
       "measurement_standard": null,
       "origin": "CRAWLED_OFFICIAL",
-      "source_id": "src_vinfast_battery_replacement_2026",
+      "source_id": "src_vinfast_compare_dataset_20261012",
       "source_locator": {
-        "page": null,
-        "section": "Bảng giá pin thay thế > VF 7 Plus"
+        "capture": "raw/vinfast/specs_20261012/products.json",
+        "json_path": "products.Products-Car-VF7.GC12V",
+        "source_field": "specs.powertrain.batteryCapacity"
       },
-      "retrieved_at": "2026-09-27T00:00:00Z",
-      "effective_from": null,
+      "retrieved_at": "2026-10-12T00:00:00Z",
+      "effective_from": "2026-10-12T00:00:00Z",
       "effective_to": null,
-      "verification_status": "CONFLICT",
+      "verification_status": "VERIFIED",
       "candidates": [
         {
           "fact_id": "vf7_plus_battery_capacity_kwh",
@@ -1737,17 +1738,18 @@
       "vehicle_id": "vf7",
       "variant_id": "vf7_eco",
       "field": "range_km",
-      "value": 498.0,
+      "value": 440.0,
       "unit": "km",
       "measurement_standard": "NEDC",
       "origin": "CRAWLED_OFFICIAL",
-      "source_id": "src_vinfast_compare_dataset_2026",
+      "source_id": "src_vinfast_compare_dataset_20261012",
       "source_locator": {
-        "capture": "raw/vinfast/general/comparison_data.json",
-        "json_path": "products.Products-Car-VF7.GC15V"
+        "capture": "raw/vinfast/specs_20261012/products.json",
+        "json_path": "products.Products-Car-VF7.GC15V",
+        "source_field": "specs.powertrain.distance"
       },
-      "retrieved_at": "2026-10-01T00:00:00Z",
-      "effective_from": "2026-10-01T00:00:00Z",
+      "retrieved_at": "2026-10-12T00:00:00Z",
+      "effective_from": "2026-10-12T00:00:00Z",
       "effective_to": null,
       "verification_status": "VERIFIED",
       "corroborating_sources": [
@@ -1857,19 +1859,20 @@
       "vehicle_id": "vf7",
       "variant_id": "vf7_eco",
       "field": "dc_max_kw",
-      "value": null,
+      "value": 100.0,
       "unit": "kW",
       "measurement_standard": null,
       "origin": "CRAWLED_OFFICIAL",
-      "source_id": "src_vf7_faq_2026",
+      "source_id": "src_vinfast_compare_dataset_20261012",
       "source_locator": {
-        "page": null,
-        "section": "Công suất sạc Pin tối đa trên VinFast VF 7 là bao nhiêu?"
+        "capture": "raw/vinfast/specs_20261012/products.json",
+        "json_path": "products.Products-Car-VF7.GC15V",
+        "source_field": "specs.powertrain.maxDCCharging"
       },
-      "retrieved_at": "2026-09-27T00:00:00Z",
-      "effective_from": null,
+      "retrieved_at": "2026-10-12T00:00:00Z",
+      "effective_from": "2026-10-12T00:00:00Z",
       "effective_to": null,
-      "verification_status": "CONFLICT",
+      "verification_status": "VERIFIED",
       "candidates": [
         {
           "fact_id": "vf7_eco_dc_max_kw",
@@ -2396,19 +2399,20 @@
       "vehicle_id": "vf8",
       "variant_id": "vf8_eco",
       "field": "range_km",
-      "value": null,
+      "value": 635.0,
       "unit": "km",
       "measurement_standard": "NEDC",
       "origin": "CRAWLED_OFFICIAL",
-      "source_id": "src_vf8_product_2026",
+      "source_id": "src_vinfast_compare_dataset_20261012",
       "source_locator": {
-        "page": null,
-        "section": "Thông số sản phẩm > Pin & Sạc"
+        "capture": "raw/vinfast/specs_20261012/products.json",
+        "json_path": "products.Products-Car-VF8.ND31V",
+        "source_field": "specs.powertrain.distance"
       },
-      "retrieved_at": "2026-09-27T00:00:00Z",
-      "effective_from": null,
+      "retrieved_at": "2026-10-12T00:00:00Z",
+      "effective_from": "2026-10-12T00:00:00Z",
       "effective_to": null,
-      "verification_status": "CONFLICT",
+      "verification_status": "VERIFIED",
       "candidates": [
         {
           "fact_id": "vf8_eco_range_km",
@@ -2511,19 +2515,20 @@
       "vehicle_id": "vf8",
       "variant_id": "vf8_plus",
       "field": "range_km",
-      "value": null,
+      "value": 475.0,
       "unit": "km",
       "measurement_standard": "NEDC",
       "origin": "CRAWLED_OFFICIAL",
-      "source_id": "src_vf8_product_2026",
+      "source_id": "src_vinfast_compare_dataset_20261012",
       "source_locator": {
-        "page": null,
-        "section": "Thông số sản phẩm > Pin & Sạc"
+        "capture": "raw/vinfast/specs_20261012/products.json",
+        "json_path": "products.Products-Car-VF8.ND32V",
+        "source_field": "specs.powertrain.distance"
       },
-      "retrieved_at": "2026-09-27T00:00:00Z",
-      "effective_from": null,
+      "retrieved_at": "2026-10-12T00:00:00Z",
+      "effective_from": "2026-10-12T00:00:00Z",
       "effective_to": null,
-      "verification_status": "CONFLICT",
+      "verification_status": "VERIFIED",
       "candidates": [
         {
           "fact_id": "vf8_plus_range_km",
@@ -3589,19 +3594,20 @@
       "vehicle_id": "vf6",
       "variant_id": "vf6_eco",
       "field": "range_km",
-      "value": null,
+      "value": 485.0,
       "unit": "km",
       "measurement_standard": "NEDC",
       "origin": "CRAWLED_OFFICIAL",
-      "source_id": "src_vf6_faq",
+      "source_id": "src_vinfast_compare_dataset_20261012",
       "source_locator": {
-        "page": null,
-        "section": "Quãng đường di chuyển 1 lần sạc của VinFast VF6 là bao nhiêu?"
+        "capture": "raw/vinfast/specs_20261012/products.json",
+        "json_path": "products.Products-Car-VF6.JB10V",
+        "source_field": "specs.powertrain.distance"
       },
-      "retrieved_at": "2026-09-26T00:00:00Z",
-      "effective_from": null,
+      "retrieved_at": "2026-10-12T00:00:00Z",
+      "effective_from": "2026-10-12T00:00:00Z",
       "effective_to": null,
-      "verification_status": "CONFLICT",
+      "verification_status": "VERIFIED",
       "candidates": [
         {
           "fact_id": "vf6_eco_range_km",
@@ -4490,15 +4496,16 @@
       "vehicle_id": "limo_green",
       "variant_id": "limo_green_sl1vv",
       "field": "range_km",
-      "value": 450.0,
+      "value": 457.0,
       "unit": "km",
-      "source_id": "src_vinfast_compare_dataset_2026",
+      "source_id": "src_vinfast_compare_dataset_20261012",
       "source_locator": {
-        "capture": "raw/vinfast/general/comparison_data.json",
-        "json_path": "products.Products-Car-LimoGreen.SL1VV"
+        "capture": "raw/vinfast/specs_20261012/products.json",
+        "json_path": "products.Products-Car-LimoGreen.SL1VV",
+        "source_field": "specs.powertrain.distance"
       },
-      "retrieved_at": "2026-10-01T00:00:00Z",
-      "effective_from": "2026-10-01T00:00:00Z",
+      "retrieved_at": "2026-10-12T00:00:00Z",
+      "effective_from": "2026-10-12T00:00:00Z",
       "verification_status": "VERIFIED",
       "measurement_standard": "NEDC",
       "origin": "CRAWLED_OFFICIAL",
@@ -4735,15 +4742,16 @@
       "vehicle_id": "nerio_green",
       "variant_id": "nerio_green_gk1dv",
       "field": "range_km",
-      "value": 318.6,
+      "value": 277.0,
       "unit": "km",
-      "source_id": "src_vinfast_compare_dataset_2026",
+      "source_id": "src_vinfast_compare_dataset_20261012",
       "source_locator": {
-        "capture": "raw/vinfast/general/comparison_data.json",
-        "json_path": "products.Products-Car-NerioGreen.GK1DV"
+        "capture": "raw/vinfast/specs_20261012/products.json",
+        "json_path": "products.Products-Car-NerioGreen.GK1DV",
+        "source_field": "specs.powertrain.distance"
       },
-      "retrieved_at": "2026-10-01T00:00:00Z",
-      "effective_from": "2026-10-01T00:00:00Z",
+      "retrieved_at": "2026-10-12T00:00:00Z",
+      "effective_from": "2026-10-12T00:00:00Z",
       "verification_status": "VERIFIED",
       "measurement_standard": "NEDC",
       "origin": "CRAWLED_OFFICIAL",
@@ -48800,6 +48808,819 @@
         "vf3_plus"
       ],
       "measurement_standard": null
+    },
+    {
+      "fact_id": "ecvan_sliding_door_curb_weight_kg",
+      "vehicle_id": "ecvan",
+      "variant_id": "ecvan_sliding_door",
+      "field": "curb_weight_kg",
+      "value": 940.0,
+      "unit": "kg",
+      "source_id": "src_vinfast_compare_dataset_20261012",
+      "source_locator": {
+        "capture": "raw/vinfast/specs_20261012/products.json",
+        "json_path": "products.Products-Car-ECVAN.TG12V",
+        "source_field": "specs.dimension.kurbWeightPayload"
+      },
+      "retrieved_at": "2026-10-12T00:00:00Z",
+      "effective_from": "2026-10-12T00:00:00Z",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "ecvan_no_sliding_door_curb_weight_kg",
+      "vehicle_id": "ecvan",
+      "variant_id": "ecvan_no_sliding_door",
+      "field": "curb_weight_kg",
+      "value": 934.0,
+      "unit": "kg",
+      "source_id": "src_vinfast_compare_dataset_20261012",
+      "source_locator": {
+        "capture": "raw/vinfast/specs_20261012/products.json",
+        "json_path": "products.Products-Car-ECVAN.TG11V",
+        "source_field": "specs.dimension.kurbWeightPayload"
+      },
+      "retrieved_at": "2026-10-12T00:00:00Z",
+      "effective_from": "2026-10-12T00:00:00Z",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "ecvan_base_curb_weight_kg",
+      "vehicle_id": "ecvan",
+      "variant_id": "ecvan_base",
+      "field": "curb_weight_kg",
+      "value": 910.0,
+      "unit": "kg",
+      "source_id": "src_vinfast_compare_dataset_20261012",
+      "source_locator": {
+        "capture": "raw/vinfast/specs_20261012/products.json",
+        "json_path": "products.Products-Car-ECVAN.TG10V",
+        "source_field": "specs.dimension.kurbWeightPayload"
+      },
+      "retrieved_at": "2026-10-12T00:00:00Z",
+      "effective_from": "2026-10-12T00:00:00Z",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "herio_green_ga1qv_curb_weight_kg",
+      "vehicle_id": "herio_green",
+      "variant_id": "herio_green_ga1qv",
+      "field": "curb_weight_kg",
+      "value": 1340.0,
+      "unit": "kg",
+      "source_id": "src_vinfast_compare_dataset_20261012",
+      "source_locator": {
+        "capture": "raw/vinfast/specs_20261012/products.json",
+        "json_path": "products.Products-Car-HerioGreen.GA1QV",
+        "source_field": "specs.dimension.kurbWeightPayload"
+      },
+      "retrieved_at": "2026-10-12T00:00:00Z",
+      "effective_from": "2026-10-12T00:00:00Z",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "herio_green_ga1xv_curb_weight_kg",
+      "vehicle_id": "herio_green",
+      "variant_id": "herio_green_ga1xv",
+      "field": "curb_weight_kg",
+      "value": 1340.0,
+      "unit": "kg",
+      "source_id": "src_vinfast_compare_dataset_20261012",
+      "source_locator": {
+        "capture": "raw/vinfast/specs_20261012/products.json",
+        "json_path": "products.Products-Car-HerioGreen.GA1XV",
+        "source_field": "specs.dimension.kurbWeightPayload"
+      },
+      "retrieved_at": "2026-10-12T00:00:00Z",
+      "effective_from": "2026-10-12T00:00:00Z",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "limo_green_sl1vv_curb_weight_kg",
+      "vehicle_id": "limo_green",
+      "variant_id": "limo_green_sl1vv",
+      "field": "curb_weight_kg",
+      "value": 1875.0,
+      "unit": "kg",
+      "source_id": "src_vinfast_compare_dataset_20261012",
+      "source_locator": {
+        "capture": "raw/vinfast/specs_20261012/products.json",
+        "json_path": "products.Products-Car-LimoGreen.SL1VV",
+        "source_field": "specs.dimension.kurbWeightPayload"
+      },
+      "retrieved_at": "2026-10-12T00:00:00Z",
+      "effective_from": "2026-10-12T00:00:00Z",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "minio_green_th12v_curb_weight_kg",
+      "vehicle_id": "minio_green",
+      "variant_id": "minio_green_th12v",
+      "field": "curb_weight_kg",
+      "value": 820.0,
+      "unit": "kg",
+      "source_id": "src_vinfast_compare_dataset_20261012",
+      "source_locator": {
+        "capture": "raw/vinfast/specs_20261012/products.json",
+        "json_path": "products.Products-Car-MinioGreen.TH12V",
+        "source_field": "specs.dimension.kurbWeightPayload"
+      },
+      "retrieved_at": "2026-10-12T00:00:00Z",
+      "effective_from": "2026-10-12T00:00:00Z",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "nerio_green_gk1dv_curb_weight_kg",
+      "vehicle_id": "nerio_green",
+      "variant_id": "nerio_green_gk1dv",
+      "field": "curb_weight_kg",
+      "value": 1536.0,
+      "unit": "kg",
+      "source_id": "src_vinfast_compare_dataset_20261012",
+      "source_locator": {
+        "capture": "raw/vinfast/specs_20261012/products.json",
+        "json_path": "products.Products-Car-NerioGreen.GK1DV",
+        "source_field": "specs.dimension.kurbWeightPayload"
+      },
+      "retrieved_at": "2026-10-12T00:00:00Z",
+      "effective_from": "2026-10-12T00:00:00Z",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "vf2_base_battery_capacity_kwh",
+      "vehicle_id": "vf2",
+      "variant_id": "vf2_base",
+      "field": "battery_capacity_kwh",
+      "value": 18.3,
+      "unit": "kWh",
+      "source_id": "src_vinfast_compare_dataset_20261012",
+      "source_locator": {
+        "capture": "raw/vinfast/specs_20261012/products.json",
+        "json_path": "products.Products-Car-VF2.TH14V",
+        "source_field": "specs.powertrain.batteryCapacity"
+      },
+      "retrieved_at": "2026-10-12T00:00:00Z",
+      "effective_from": "2026-10-12T00:00:00Z",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "vf2_base_curb_weight_kg",
+      "vehicle_id": "vf2",
+      "variant_id": "vf2_base",
+      "field": "curb_weight_kg",
+      "value": 820.0,
+      "unit": "kg",
+      "source_id": "src_vinfast_compare_dataset_20261012",
+      "source_locator": {
+        "capture": "raw/vinfast/specs_20261012/products.json",
+        "json_path": "products.Products-Car-VF2.TH14V",
+        "source_field": "specs.dimension.kurbWeightPayload"
+      },
+      "retrieved_at": "2026-10-12T00:00:00Z",
+      "effective_from": "2026-10-12T00:00:00Z",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "vf3_base_curb_weight_kg",
+      "vehicle_id": "vf3",
+      "variant_id": "vf3_base",
+      "field": "curb_weight_kg",
+      "value": 857.0,
+      "unit": "kg",
+      "source_id": "src_vinfast_compare_dataset_20261012",
+      "source_locator": {
+        "capture": "raw/vinfast/specs_20261012/products.json",
+        "json_path": "products.Products-Car-VF3.GI10V",
+        "source_field": "specs.dimension.kurbWeightPayload"
+      },
+      "retrieved_at": "2026-10-12T00:00:00Z",
+      "effective_from": "2026-10-12T00:00:00Z",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "vf5_plus_curb_weight_kg",
+      "vehicle_id": "vf5",
+      "variant_id": "vf5_plus",
+      "field": "curb_weight_kg",
+      "value": 1340.0,
+      "unit": "kg",
+      "source_id": "src_vinfast_compare_dataset_20261012",
+      "source_locator": {
+        "capture": "raw/vinfast/specs_20261012/products.json",
+        "json_path": "products.Products-Car-VF5.GA12V",
+        "source_field": "specs.dimension.kurbWeightPayload"
+      },
+      "retrieved_at": "2026-10-12T00:00:00Z",
+      "effective_from": "2026-10-12T00:00:00Z",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "vf6_eco_curb_weight_kg",
+      "vehicle_id": "vf6",
+      "variant_id": "vf6_eco",
+      "field": "curb_weight_kg",
+      "value": 1962.0,
+      "unit": "kg",
+      "source_id": "src_vinfast_compare_dataset_20261012",
+      "source_locator": {
+        "capture": "raw/vinfast/specs_20261012/products.json",
+        "json_path": "products.Products-Car-VF6.JB10V",
+        "source_field": "specs.dimension.kurbWeightPayload"
+      },
+      "retrieved_at": "2026-10-12T00:00:00Z",
+      "effective_from": "2026-10-12T00:00:00Z",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "vf6_plus_curb_weight_kg",
+      "vehicle_id": "vf6",
+      "variant_id": "vf6_plus",
+      "field": "curb_weight_kg",
+      "value": 2020.0,
+      "unit": "kg",
+      "source_id": "src_vinfast_compare_dataset_20261012",
+      "source_locator": {
+        "capture": "raw/vinfast/specs_20261012/products.json",
+        "json_path": "products.Products-Car-VF6.JB12V",
+        "source_field": "specs.dimension.kurbWeightPayload"
+      },
+      "retrieved_at": "2026-10-12T00:00:00Z",
+      "effective_from": "2026-10-12T00:00:00Z",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "vf7_eco_curb_weight_kg",
+      "vehicle_id": "vf7",
+      "variant_id": "vf7_eco",
+      "field": "curb_weight_kg",
+      "value": 2085.0,
+      "unit": "kg",
+      "source_id": "src_vinfast_compare_dataset_20261012",
+      "source_locator": {
+        "capture": "raw/vinfast/specs_20261012/products.json",
+        "json_path": "products.Products-Car-VF7.GC15V",
+        "source_field": "specs.dimension.kurbWeightPayload"
+      },
+      "retrieved_at": "2026-10-12T00:00:00Z",
+      "effective_from": "2026-10-12T00:00:00Z",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "vf_wild_base_battery_capacity_kwh",
+      "vehicle_id": "vf_wild",
+      "variant_id": "vf_wild_base",
+      "field": "battery_capacity_kwh",
+      "value": 46.4,
+      "unit": "kWh",
+      "source_id": "src_vinfast_compare_dataset_20261012",
+      "source_locator": {
+        "capture": "raw/vinfast/specs_20261012/products.json",
+        "json_path": "products.Products-Car-VFWILD.HJ01V",
+        "source_field": "specs.powertrain.batteryCapacity"
+      },
+      "retrieved_at": "2026-10-12T00:00:00Z",
+      "effective_from": "2026-10-12T00:00:00Z",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "vf_wild_base_ac_max_kw",
+      "vehicle_id": "vf_wild",
+      "variant_id": "vf_wild_base",
+      "field": "ac_max_kw",
+      "value": 6.6,
+      "unit": "kW",
+      "source_id": "src_vinfast_compare_dataset_20261012",
+      "source_locator": {
+        "capture": "raw/vinfast/specs_20261012/products.json",
+        "json_path": "products.Products-Car-VFWILD.HJ01V",
+        "source_field": "specs.powertrain.maxACCharging"
+      },
+      "retrieved_at": "2026-10-12T00:00:00Z",
+      "effective_from": "2026-10-12T00:00:00Z",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "vf_wild_base_dc_max_kw",
+      "vehicle_id": "vf_wild",
+      "variant_id": "vf_wild_base",
+      "field": "dc_max_kw",
+      "value": 90.0,
+      "unit": "kW",
+      "source_id": "src_vinfast_compare_dataset_20261012",
+      "source_locator": {
+        "capture": "raw/vinfast/specs_20261012/products.json",
+        "json_path": "products.Products-Car-VFWILD.HJ01V",
+        "source_field": "specs.powertrain.maxDCCharging"
+      },
+      "retrieved_at": "2026-10-12T00:00:00Z",
+      "effective_from": "2026-10-12T00:00:00Z",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "vf_wild_base_curb_weight_kg",
+      "vehicle_id": "vf_wild",
+      "variant_id": "vf_wild_base",
+      "field": "curb_weight_kg",
+      "value": 2390.0,
+      "unit": "kg",
+      "source_id": "src_vinfast_compare_dataset_20261012",
+      "source_locator": {
+        "capture": "raw/vinfast/specs_20261012/products.json",
+        "json_path": "products.Products-Car-VFWILD.HJ01V",
+        "source_field": "specs.dimension.kurbWeightPayload"
+      },
+      "retrieved_at": "2026-10-12T00:00:00Z",
+      "effective_from": "2026-10-12T00:00:00Z",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "vf7_eco_cargo_capacity_l",
+      "vehicle_id": "vf7",
+      "variant_id": "vf7_eco",
+      "field": "cargo_capacity_l",
+      "value": 403,
+      "unit": "L",
+      "measurement_standard": null,
+      "origin": "THIRD_PARTY_PUBLICATION",
+      "source_id": "src_press_didongviet_vf7",
+      "source_locator": {
+        "capture": "raw/press_20261012/src_press_didongviet_vf7.json",
+        "original": "raw/press_20261012/src_press_didongviet_vf7.html",
+        "section": "403 lít; 1.275 lít khi gập hàng ghế sau",
+        "quote": "403 lít; 1.275 lít khi gập hàng ghế sau"
+      },
+      "retrieved_at": "2026-10-12T00:00:00Z",
+      "effective_from": null,
+      "verification_status": "VERIFIED",
+      "corroborating_sources": [],
+      "captured_at": "2026-10-12",
+      "variant_applicability": [
+        "vf7_eco"
+      ]
+    },
+    {
+      "fact_id": "vf7_plus_cargo_capacity_l",
+      "vehicle_id": "vf7",
+      "variant_id": "vf7_plus",
+      "field": "cargo_capacity_l",
+      "value": 403,
+      "unit": "L",
+      "measurement_standard": null,
+      "origin": "THIRD_PARTY_PUBLICATION",
+      "source_id": "src_press_didongviet_vf7",
+      "source_locator": {
+        "capture": "raw/press_20261012/src_press_didongviet_vf7.json",
+        "original": "raw/press_20261012/src_press_didongviet_vf7.html",
+        "section": "403 lít; 1.275 lít khi gập hàng ghế sau",
+        "quote": "403 lít; 1.275 lít khi gập hàng ghế sau"
+      },
+      "retrieved_at": "2026-10-12T00:00:00Z",
+      "effective_from": null,
+      "verification_status": "VERIFIED",
+      "corroborating_sources": [],
+      "captured_at": "2026-10-12",
+      "variant_applicability": [
+        "vf7_plus"
+      ]
+    },
+    {
+      "fact_id": "vf7_plus_awd_cargo_capacity_l",
+      "vehicle_id": "vf7",
+      "variant_id": "vf7_plus_awd",
+      "field": "cargo_capacity_l",
+      "value": 403,
+      "unit": "L",
+      "measurement_standard": null,
+      "origin": "THIRD_PARTY_PUBLICATION",
+      "source_id": "src_press_didongviet_vf7",
+      "source_locator": {
+        "capture": "raw/press_20261012/src_press_didongviet_vf7.json",
+        "original": "raw/press_20261012/src_press_didongviet_vf7.html",
+        "section": "403 lít; 1.275 lít khi gập hàng ghế sau",
+        "quote": "403 lít; 1.275 lít khi gập hàng ghế sau"
+      },
+      "retrieved_at": "2026-10-12T00:00:00Z",
+      "effective_from": null,
+      "verification_status": "VERIFIED",
+      "corroborating_sources": [],
+      "captured_at": "2026-10-12",
+      "variant_applicability": [
+        "vf7_plus_awd"
+      ]
+    },
+    {
+      "fact_id": "vf7_plus_panoramic_cargo_capacity_l",
+      "vehicle_id": "vf7",
+      "variant_id": "vf7_plus_panoramic",
+      "field": "cargo_capacity_l",
+      "value": 403,
+      "unit": "L",
+      "measurement_standard": null,
+      "origin": "THIRD_PARTY_PUBLICATION",
+      "source_id": "src_press_didongviet_vf7",
+      "source_locator": {
+        "capture": "raw/press_20261012/src_press_didongviet_vf7.json",
+        "original": "raw/press_20261012/src_press_didongviet_vf7.html",
+        "section": "403 lít; 1.275 lít khi gập hàng ghế sau",
+        "quote": "403 lít; 1.275 lít khi gập hàng ghế sau"
+      },
+      "retrieved_at": "2026-10-12T00:00:00Z",
+      "effective_from": null,
+      "verification_status": "VERIFIED",
+      "corroborating_sources": [],
+      "captured_at": "2026-10-12",
+      "variant_applicability": [
+        "vf7_plus_panoramic"
+      ]
+    },
+    {
+      "fact_id": "vf7_eco_cargo_capacity_seats_folded_l",
+      "vehicle_id": "vf7",
+      "variant_id": "vf7_eco",
+      "field": "cargo_capacity_seats_folded_l",
+      "value": 1275,
+      "unit": "L",
+      "measurement_standard": null,
+      "origin": "THIRD_PARTY_PUBLICATION",
+      "source_id": "src_press_didongviet_vf7",
+      "source_locator": {
+        "capture": "raw/press_20261012/src_press_didongviet_vf7.json",
+        "original": "raw/press_20261012/src_press_didongviet_vf7.html",
+        "section": "1.275 lít khi gập hàng ghế sau",
+        "quote": "1.275 lít khi gập hàng ghế sau"
+      },
+      "retrieved_at": "2026-10-12T00:00:00Z",
+      "effective_from": null,
+      "verification_status": "VERIFIED",
+      "corroborating_sources": [],
+      "captured_at": "2026-10-12",
+      "variant_applicability": [
+        "vf7_eco"
+      ]
+    },
+    {
+      "fact_id": "vf7_plus_cargo_capacity_seats_folded_l",
+      "vehicle_id": "vf7",
+      "variant_id": "vf7_plus",
+      "field": "cargo_capacity_seats_folded_l",
+      "value": 1275,
+      "unit": "L",
+      "measurement_standard": null,
+      "origin": "THIRD_PARTY_PUBLICATION",
+      "source_id": "src_press_didongviet_vf7",
+      "source_locator": {
+        "capture": "raw/press_20261012/src_press_didongviet_vf7.json",
+        "original": "raw/press_20261012/src_press_didongviet_vf7.html",
+        "section": "1.275 lít khi gập hàng ghế sau",
+        "quote": "1.275 lít khi gập hàng ghế sau"
+      },
+      "retrieved_at": "2026-10-12T00:00:00Z",
+      "effective_from": null,
+      "verification_status": "VERIFIED",
+      "corroborating_sources": [],
+      "captured_at": "2026-10-12",
+      "variant_applicability": [
+        "vf7_plus"
+      ]
+    },
+    {
+      "fact_id": "vf7_plus_awd_cargo_capacity_seats_folded_l",
+      "vehicle_id": "vf7",
+      "variant_id": "vf7_plus_awd",
+      "field": "cargo_capacity_seats_folded_l",
+      "value": 1275,
+      "unit": "L",
+      "measurement_standard": null,
+      "origin": "THIRD_PARTY_PUBLICATION",
+      "source_id": "src_press_didongviet_vf7",
+      "source_locator": {
+        "capture": "raw/press_20261012/src_press_didongviet_vf7.json",
+        "original": "raw/press_20261012/src_press_didongviet_vf7.html",
+        "section": "1.275 lít khi gập hàng ghế sau",
+        "quote": "1.275 lít khi gập hàng ghế sau"
+      },
+      "retrieved_at": "2026-10-12T00:00:00Z",
+      "effective_from": null,
+      "verification_status": "VERIFIED",
+      "corroborating_sources": [],
+      "captured_at": "2026-10-12",
+      "variant_applicability": [
+        "vf7_plus_awd"
+      ]
+    },
+    {
+      "fact_id": "vf7_plus_panoramic_cargo_capacity_seats_folded_l",
+      "vehicle_id": "vf7",
+      "variant_id": "vf7_plus_panoramic",
+      "field": "cargo_capacity_seats_folded_l",
+      "value": 1275,
+      "unit": "L",
+      "measurement_standard": null,
+      "origin": "THIRD_PARTY_PUBLICATION",
+      "source_id": "src_press_didongviet_vf7",
+      "source_locator": {
+        "capture": "raw/press_20261012/src_press_didongviet_vf7.json",
+        "original": "raw/press_20261012/src_press_didongviet_vf7.html",
+        "section": "1.275 lít khi gập hàng ghế sau",
+        "quote": "1.275 lít khi gập hàng ghế sau"
+      },
+      "retrieved_at": "2026-10-12T00:00:00Z",
+      "effective_from": null,
+      "verification_status": "VERIFIED",
+      "corroborating_sources": [],
+      "captured_at": "2026-10-12",
+      "variant_applicability": [
+        "vf7_plus_panoramic"
+      ]
+    },
+    {
+      "fact_id": "herio_green_ga1qv_cargo_capacity_l",
+      "vehicle_id": "herio_green",
+      "variant_id": "herio_green_ga1qv",
+      "field": "cargo_capacity_l",
+      "value": 260,
+      "unit": "L",
+      "measurement_standard": null,
+      "origin": "THIRD_PARTY_PUBLICATION",
+      "source_id": "src_press_bonbanh_herio_green",
+      "source_locator": {
+        "capture": "raw/press_20261012/src_press_bonbanh_herio_green.json",
+        "original": "raw/press_20261012/src_press_bonbanh_herio_green.html",
+        "section": "Dung tích khoang hành lý 260 - 900 lít",
+        "quote": "Dung tích khoang hành lý 260 - 900 lít"
+      },
+      "retrieved_at": "2026-10-12T00:00:00Z",
+      "effective_from": null,
+      "verification_status": "VERIFIED",
+      "corroborating_sources": [],
+      "captured_at": "2026-10-12",
+      "variant_applicability": [
+        "herio_green_ga1qv"
+      ]
+    },
+    {
+      "fact_id": "herio_green_ga1xv_cargo_capacity_l",
+      "vehicle_id": "herio_green",
+      "variant_id": "herio_green_ga1xv",
+      "field": "cargo_capacity_l",
+      "value": 260,
+      "unit": "L",
+      "measurement_standard": null,
+      "origin": "THIRD_PARTY_PUBLICATION",
+      "source_id": "src_press_bonbanh_herio_green",
+      "source_locator": {
+        "capture": "raw/press_20261012/src_press_bonbanh_herio_green.json",
+        "original": "raw/press_20261012/src_press_bonbanh_herio_green.html",
+        "section": "Dung tích khoang hành lý 260 - 900 lít",
+        "quote": "Dung tích khoang hành lý 260 - 900 lít"
+      },
+      "retrieved_at": "2026-10-12T00:00:00Z",
+      "effective_from": null,
+      "verification_status": "VERIFIED",
+      "corroborating_sources": [],
+      "captured_at": "2026-10-12",
+      "variant_applicability": [
+        "herio_green_ga1xv"
+      ]
+    },
+    {
+      "fact_id": "herio_green_ga1qv_cargo_capacity_seats_folded_l",
+      "vehicle_id": "herio_green",
+      "variant_id": "herio_green_ga1qv",
+      "field": "cargo_capacity_seats_folded_l",
+      "value": 900,
+      "unit": "L",
+      "measurement_standard": null,
+      "origin": "THIRD_PARTY_PUBLICATION",
+      "source_id": "src_press_bonbanh_herio_green",
+      "source_locator": {
+        "capture": "raw/press_20261012/src_press_bonbanh_herio_green.json",
+        "original": "raw/press_20261012/src_press_bonbanh_herio_green.html",
+        "section": "Dung tích khoang hành lý 260 - 900 lít",
+        "quote": "Dung tích khoang hành lý 260 - 900 lít"
+      },
+      "retrieved_at": "2026-10-12T00:00:00Z",
+      "effective_from": null,
+      "verification_status": "VERIFIED",
+      "corroborating_sources": [],
+      "captured_at": "2026-10-12",
+      "variant_applicability": [
+        "herio_green_ga1qv"
+      ]
+    },
+    {
+      "fact_id": "herio_green_ga1xv_cargo_capacity_seats_folded_l",
+      "vehicle_id": "herio_green",
+      "variant_id": "herio_green_ga1xv",
+      "field": "cargo_capacity_seats_folded_l",
+      "value": 900,
+      "unit": "L",
+      "measurement_standard": null,
+      "origin": "THIRD_PARTY_PUBLICATION",
+      "source_id": "src_press_bonbanh_herio_green",
+      "source_locator": {
+        "capture": "raw/press_20261012/src_press_bonbanh_herio_green.json",
+        "original": "raw/press_20261012/src_press_bonbanh_herio_green.html",
+        "section": "Dung tích khoang hành lý 260 - 900 lít",
+        "quote": "Dung tích khoang hành lý 260 - 900 lít"
+      },
+      "retrieved_at": "2026-10-12T00:00:00Z",
+      "effective_from": null,
+      "verification_status": "VERIFIED",
+      "corroborating_sources": [],
+      "captured_at": "2026-10-12",
+      "variant_applicability": [
+        "herio_green_ga1xv"
+      ]
+    },
+    {
+      "fact_id": "nerio_green_gk1dv_cargo_capacity_l",
+      "vehicle_id": "nerio_green",
+      "variant_id": "nerio_green_gk1dv",
+      "field": "cargo_capacity_l",
+      "value": 290,
+      "unit": "L",
+      "measurement_standard": null,
+      "origin": "THIRD_PARTY_PUBLICATION",
+      "source_id": "src_press_baohatinh_nerio_green",
+      "source_locator": {
+        "capture": "raw/press_20261012/src_press_baohatinh_nerio_green.json",
+        "original": "raw/press_20261012/src_press_baohatinh_nerio_green.html",
+        "section": "khoang chứa đồ khoảng 290 lít",
+        "quote": "khoang chứa đồ khoảng 290 lít"
+      },
+      "retrieved_at": "2026-10-12T00:00:00Z",
+      "effective_from": null,
+      "verification_status": "VERIFIED",
+      "corroborating_sources": [],
+      "captured_at": "2026-10-12",
+      "variant_applicability": [
+        "nerio_green_gk1dv"
+      ]
+    },
+    {
+      "fact_id": "vf2_base_cargo_capacity_l",
+      "vehicle_id": "vf2",
+      "variant_id": "vf2_base",
+      "field": "cargo_capacity_l",
+      "value": 47,
+      "unit": "L",
+      "measurement_standard": null,
+      "origin": "THIRD_PARTY_PUBLICATION",
+      "source_id": "src_press_chotot_vf2",
+      "source_locator": {
+        "capture": "raw/press_20261012/src_press_chotot_vf2.json",
+        "original": "raw/press_20261012/src_press_chotot_vf2.html",
+        "section": "khoảng 47 lít; tới 542 lít khi gập hàng ghế sau",
+        "quote": "khoảng 47 lít; tới 542 lít khi gập hàng ghế sau"
+      },
+      "retrieved_at": "2026-10-12T00:00:00Z",
+      "effective_from": null,
+      "verification_status": "VERIFIED",
+      "corroborating_sources": [],
+      "captured_at": "2026-10-12",
+      "variant_applicability": [
+        "vf2_base"
+      ]
+    },
+    {
+      "fact_id": "vf2_base_cargo_capacity_seats_folded_l",
+      "vehicle_id": "vf2",
+      "variant_id": "vf2_base",
+      "field": "cargo_capacity_seats_folded_l",
+      "value": 542,
+      "unit": "L",
+      "measurement_standard": null,
+      "origin": "THIRD_PARTY_PUBLICATION",
+      "source_id": "src_press_chotot_vf2",
+      "source_locator": {
+        "capture": "raw/press_20261012/src_press_chotot_vf2.json",
+        "original": "raw/press_20261012/src_press_chotot_vf2.html",
+        "section": "tới 542 lít khi gập hàng ghế sau",
+        "quote": "tới 542 lít khi gập hàng ghế sau"
+      },
+      "retrieved_at": "2026-10-12T00:00:00Z",
+      "effective_from": null,
+      "verification_status": "VERIFIED",
+      "corroborating_sources": [],
+      "captured_at": "2026-10-12",
+      "variant_applicability": [
+        "vf2_base"
+      ]
+    },
+    {
+      "fact_id": "vf_mpv7_base_cargo_capacity_seats_folded_l",
+      "vehicle_id": "vf_mpv7",
+      "variant_id": "vf_mpv7_base",
+      "field": "cargo_capacity_seats_folded_l",
+      "value": 1240,
+      "unit": "L",
+      "measurement_standard": null,
+      "origin": "THIRD_PARTY_PUBLICATION",
+      "source_id": "src_press_sggp_vf_mpv7",
+      "source_locator": {
+        "capture": "raw/press_20261012/src_press_sggp_vf_mpv7.json",
+        "original": "raw/press_20261012/src_press_sggp_vf_mpv7.html",
+        "section": "1.240 lít khi gập các hàng ghế sau",
+        "quote": "1.240 lít khi gập các hàng ghế sau"
+      },
+      "retrieved_at": "2026-10-12T00:00:00Z",
+      "effective_from": null,
+      "verification_status": "VERIFIED",
+      "corroborating_sources": [],
+      "captured_at": "2026-10-12",
+      "variant_applicability": [
+        "vf_mpv7_base"
+      ]
+    },
+    {
+      "fact_id": "vf3_base_cargo_capacity_l",
+      "vehicle_id": "vf3",
+      "variant_id": "vf3_base",
+      "field": "cargo_capacity_l",
+      "value": 36,
+      "unit": "L",
+      "measurement_standard": null,
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_vf3_faq_2026",
+      "source_locator": {
+        "page": null,
+        "section": "Dung tích khoang hành lý trên VinFast VF 3 như thế nào?"
+      },
+      "retrieved_at": "2026-09-27T00:00:00Z",
+      "effective_from": null,
+      "effective_to": null,
+      "verification_status": "VERIFIED",
+      "corroborating_sources": [],
+      "captured_at": "2026-09-27",
+      "variant_applicability": [
+        "vf3_base"
+      ],
+      "inherited_from": "vf3_eco"
+    },
+    {
+      "fact_id": "vf3_base_cargo_capacity_seats_folded_l",
+      "vehicle_id": "vf3",
+      "variant_id": "vf3_base",
+      "field": "cargo_capacity_seats_folded_l",
+      "value": 285,
+      "unit": "L",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_review_20261011_vf3_brochure",
+      "source_locator": {
+        "capture": "raw/vinfast/review_20261011/reviewed_visual_gaps.json",
+        "section": "src_review_20261011_vf3_brochure_p9_load",
+        "original": "raw/vinfast/review_20261011/brochures/vf3_brochure_20260616.pdf",
+        "page": 9,
+        "visual_transcription": true
+      },
+      "source_context": "VF 3 official brochure 16/06/2026; spec table on page 9 is an embedded image (VF 3 / VF 3 Plus)",
+      "retrieved_at": "2026-10-11T10:00:00+00:00",
+      "captured_at": "2026-10-11T10:00:00+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "vf3_base"
+      ],
+      "measurement_standard": null,
+      "inherited_from": "vf3_eco"
     }
   ]
 }

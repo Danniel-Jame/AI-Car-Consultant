@@ -70,7 +70,7 @@ def test_null_handling_and_no_ai_generated():
     for fact in facts.get("facts", []):
         assert fact["value"] is not None if fact["verification_status"] == "VERIFIED" else fact["value"] is None
         assert fact["origin"] != "AI_GENERATED"
-        assert fact["origin"] in ["CRAWLED_OFFICIAL", "DERIVED_DETERMINISTIC", "LEGACY", "MANUFACTURER_BROCHURE_DEALER_MIRROR", "OFFICIAL_PRESS_ANNOUNCEMENT", "OFFICIAL_PAGE_FIELD_CAPTURE"]
+        assert fact["origin"] in ["CRAWLED_OFFICIAL", "DERIVED_DETERMINISTIC", "LEGACY", "MANUFACTURER_BROCHURE_DEALER_MIRROR", "OFFICIAL_PRESS_ANNOUNCEMENT", "OFFICIAL_PAGE_FIELD_CAPTURE", "THIRD_PARTY_PUBLICATION"]
         if fact["verification_status"] == "VERIFIED":
             assert any((fact.get("source_locator") or {}).values())
 

@@ -56,6 +56,12 @@ def match(row, sources, kind="facts", key=None, variant=None, data=DATA):
                 for component in field.split("."):
                     value = value.get(component) if isinstance(value, dict) else None
                 if kind == "features":
+                    if row.get("derived_from"):
+                        # Owner-approved derivation (derive_features_from_specs): rerun the same rule on the raw text.
+                        from scripts.data_pipeline.derive_features_from_specs import RULES
+                        rule = RULES.get(key)
+                        derived = rule[2](clean(value) or "") if rule else None
+                        return derived is not None and bool(derived) == row.get("available")
                     expected, _ = feature_value(key, clean(value))
                     return expected is not None and expected == row.get("available")
                 if "." in row["field"]:
@@ -76,7 +82,14 @@ def match(row, sources, kind="facts", key=None, variant=None, data=DATA):
                 return clean(value) == row["value"]
             # Older comparison scalar rows are validated by the same parser used at import.
             from scripts.data_pipeline.normalize_showroom import numeric, with_unit
-            power = product.get("specs", {}).get("powertrain", {})
+            power = dict(product.get("specs", {}).get("powertrain", {}))
+            if locator.get("option"):
+                # Sub-variant rows pick one side of "A · Tùy chọn: B" (derive_subvariant_specs).
+                from scripts.data_pipeline.derive_subvariant_specs import pick
+                power = {k: pick(v, locator["option"]) for k, v in power.items()}
+            if row["field"] == "curb_weight_kg":
+                from scripts.data_pipeline.import_compare_20261012 import kerb_weight
+                return kerb_weight(product.get("specs", {}).get("dimension", {}).get("kurbWeightPayload")) == row["value"]
             fields = {"battery_capacity_kwh": "batteryCapacity", "max_torque_nm": "maxTorque", "ac_max_kw": "maxACCharging", "dc_max_kw": "maxDCCharging"}
             if row["field"] in fields:
                 value = power.get(fields[row["field"]])
@@ -99,7 +112,10 @@ def match(row, sources, kind="facts", key=None, variant=None, data=DATA):
                 return all(section.get("colors_by_variant", {}).get(v, {}).get(row["color_id"]) == row["display_name"] for v in row["available_variants"])
             if kind == "prices":
                 return section.get("prices_by_variant", {}).get(variant, {}).get("list_vnd") == row["list_vnd"]
-            return section.get("facts_by_variant", {}).get(variant, section.get("facts", {})).get(row["field"]) == row["value"]
+            by_variant = section.get("facts_by_variant", {})
+            # A variant sharing its base edition's figure (inherited_from) is checked against the base row.
+            raw_values = by_variant.get(variant) or by_variant.get(row.get("inherited_from")) or section.get("facts", {})
+            return raw_values.get(row["field"]) == row["value"]
         for doc in raw.get("documents", []):
             if doc.get("source_id") != row["source_id"]:
                 continue

@@ -1395,6 +1395,72 @@
       "raw_capture": "",
       "captured_at": "2026-10-11T00:00:00+00:00",
       "status": "ARCHIVED_EVIDENCE"
+    },
+    {
+      "source_id": "src_vinfast_compare_dataset_20261012",
+      "title": "VinFast comparison dataset (2026-10-12 capture)",
+      "url": "https://shop.vinfastauto.com/vn_vi/so-sanh-xe-vinfast#window.data.products",
+      "raw_capture": "raw/vinfast/specs_20261012/products.json",
+      "source_type": "official_dataset",
+      "market": "VN",
+      "language": "vi",
+      "captured_at": "2026-10-12T00:00:00Z",
+      "status": "ARCHIVED_EVIDENCE"
+    },
+    {
+      "source_id": "src_press_didongviet_vf7",
+      "title": "Di Động Việt — VinFast VF 7 thông số",
+      "url": "https://didongviet.vn/xe-dien/vinfast-vf-7-eco.html",
+      "source_type": "third_party_publication",
+      "market": "VN",
+      "language": "vi",
+      "captured_at": "2026-10-12T00:00:00Z",
+      "status": "ARCHIVED_EVIDENCE",
+      "raw_capture": "raw/press_20261012/src_press_didongviet_vf7.json"
+    },
+    {
+      "source_id": "src_press_bonbanh_herio_green",
+      "title": "Bonbanh — Thông số kỹ thuật VinFast Herio Green",
+      "url": "https://bonbanh.com/thong-so-ky-thuat-xe-vinfast-herio-green",
+      "source_type": "third_party_publication",
+      "market": "VN",
+      "language": "vi",
+      "captured_at": "2026-10-12T00:00:00Z",
+      "status": "ARCHIVED_EVIDENCE",
+      "raw_capture": "raw/press_20261012/src_press_bonbanh_herio_green.json"
+    },
+    {
+      "source_id": "src_press_baohatinh_nerio_green",
+      "title": "Báo Hà Tĩnh — VinFast Nerio Green",
+      "url": "https://baohatinh.vn/tv/vinfast-nerio-green-lua-chon-suv-dien-c-segment-toi-uu-chi-phi-va-cong-nghe-48255.html",
+      "source_type": "third_party_publication",
+      "market": "VN",
+      "language": "vi",
+      "captured_at": "2026-10-12T00:00:00Z",
+      "status": "ARCHIVED_EVIDENCE",
+      "raw_capture": "raw/press_20261012/src_press_baohatinh_nerio_green.json"
+    },
+    {
+      "source_id": "src_press_chotot_vf2",
+      "title": "Chợ Tốt Xe — Nội thất VinFast VF 2",
+      "url": "https://xe.chotot.com/kinh-nghiem/noi-that-vf2.html",
+      "source_type": "third_party_publication",
+      "market": "VN",
+      "language": "vi",
+      "captured_at": "2026-10-12T00:00:00Z",
+      "status": "ARCHIVED_EVIDENCE",
+      "raw_capture": "raw/press_20261012/src_press_chotot_vf2.json"
+    },
+    {
+      "source_id": "src_press_sggp_vf_mpv7",
+      "title": "SGGP — VF MPV 7 với thiết kế chuyên biệt cho gia đình",
+      "url": "https://www.sggp.org.vn/vf-mpv-7-voi-thiet-ke-chuyen-biet-cho-gia-dinh-post834393.html",
+      "source_type": "third_party_publication",
+      "market": "VN",
+      "language": "vi",
+      "captured_at": "2026-10-12T00:00:00Z",
+      "status": "ARCHIVED_EVIDENCE",
+      "raw_capture": "raw/press_20261012/src_press_sggp_vf_mpv7.json"
     }
   ]
 }

@@ -40,12 +40,13 @@ def test_latest_prices_seating_unknowns_and_body_type(db_session):
     service = CatalogService(db_session)
     assert service.get_variant("vf3_plus").price_vnd == 304000000
     assert service.get_variant("vf9_plus_6").seat_count == 6
-    assert service.get_variant("vf7_plus").battery_kwh is None
+    # The 2026-10-12 official capture resolves the earlier 75.3/75.6 kWh contradiction to 70 kWh.
+    assert service.get_variant("vf7_plus").battery_kwh == 70
     assert service.get_variant("vf7_plus").range_km is None
     assert service.get_variant("vf7_plus").spec_groups
     assert set(service.get_filters().body_types) == {"MiniCar", "SUV", "Van", "MPV", "Pickup"}
     comparison = service.compare(["vf7_plus", "vf6_plus"])
-    assert next(c for c in comparison.criteria if c.code == "battery_kwh").values["vf7_plus"] is None
+    assert next(c for c in comparison.criteria if c.code == "battery_kwh").values["vf7_plus"] == 70.0
 
 
 def test_color_preview_and_vehicle_specific_assets_reach_api(db_session):

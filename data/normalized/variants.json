@@ -11,7 +11,9 @@
       "source_ids": [
         "src_vf3_faq_2026",
         "src_vinfast_compare_dataset_2026",
-        "src_refresh_compare_20261006"
+        "src_refresh_compare_20261006",
+        "src_vinfast_compare_dataset_20261012",
+        "src_review_20261011_vf3_brochure"
       ],
       "seat_count": 4,
       "source_edition": "TI1CV"
@@ -24,7 +26,9 @@
       "source_ids": [
         "src_vf3_faq_2026",
         "src_vinfast_compare_dataset_2026",
-        "src_refresh_compare_20261006"
+        "src_refresh_compare_20261006",
+        "src_vinfast_compare_dataset_20261012",
+        "src_review_20261011_vf3_brochure"
       ],
       "seat_count": 4,
       "source_edition": "TI1BV"
@@ -38,7 +42,8 @@
         "src_vf5_faq_2026",
         "src_vinfast_compare_dataset_2026",
         "src_refresh_vf5_20261006",
-        "src_refresh_compare_20261006"
+        "src_refresh_compare_20261006",
+        "src_vinfast_compare_dataset_20261012"
       ],
       "seat_count": 5,
       "source_edition": "GA12V"
@@ -53,7 +58,8 @@
         "src_vf6_faq_addendum_2026",
         "src_vinfast_compare_dataset_2026",
         "src_refresh_compare_20261006",
-        "src_review_20261011_vf6_pdp"
+        "src_review_20261011_vf6_pdp",
+        "src_vinfast_compare_dataset_20261012"
       ],
       "seat_count": 5,
       "source_edition": "JB10V"
@@ -68,7 +74,8 @@
         "src_vf6_faq_addendum_2026",
         "src_vinfast_compare_dataset_2026",
         "src_refresh_compare_20261006",
-        "src_review_20261011_vf6_pdp"
+        "src_review_20261011_vf6_pdp",
+        "src_vinfast_compare_dataset_20261012"
       ],
       "seat_count": 5,
       "source_edition": "JB12V"
@@ -82,7 +89,9 @@
         "src_vf7_faq_2026",
         "src_vinfast_compare_dataset_2026",
         "src_refresh_compare_20261006",
-        "src_review_20261011_vf7_pdp"
+        "src_review_20261011_vf7_pdp",
+        "src_vinfast_compare_dataset_20261012",
+        "src_press_didongviet_vf7"
       ],
       "seat_count": 5,
       "source_edition": "GC15V"
@@ -96,7 +105,9 @@
         "src_vf7_faq_2026",
         "src_vinfast_battery_replacement_2026",
         "src_vinfast_compare_dataset_2026",
-        "src_review_20261011_price_policy"
+        "src_review_20261011_price_policy",
+        "src_vinfast_compare_dataset_20261012",
+        "src_press_didongviet_vf7"
       ],
       "seat_count": 5,
       "source_edition": "GC12V"
@@ -113,7 +124,9 @@
         "src_vf7_brochure_2025",
         "src_vf7_faq_2026",
         "src_vinfast_battery_replacement_2026",
-        "src_vinfast_price_20260919"
+        "src_vinfast_price_20260919",
+        "src_press_didongviet_vf7",
+        "src_vinfast_compare_dataset_20261012"
       ],
       "configuration_status": "EDITION_NOT_ESTABLISHED_BY_CURRENT_CAPTURE"
     },
@@ -127,7 +140,8 @@
         "src_vinfast_compare_dataset_2026",
         "src_refresh_compare_20261006",
         "src_review_20261011_vf8_pdp",
-        "src_review_20261011_vf8_brochure"
+        "src_review_20261011_vf8_brochure",
+        "src_vinfast_compare_dataset_20261012"
       ],
       "seat_count": "5",
       "source_edition": "ND31V"
@@ -142,7 +156,8 @@
         "src_vinfast_compare_dataset_2026",
         "src_refresh_compare_20261006",
         "src_review_20261011_vf8_pdp",
-        "src_review_20261011_vf8_brochure"
+        "src_review_20261011_vf8_brochure",
+        "src_vinfast_compare_dataset_20261012"
       ],
       "seat_count": "5",
       "source_edition": "ND32V"
@@ -157,8 +172,11 @@
         "src_vf8_allnew_product_2026",
         "src_vinfast_price_20260919",
         "src_refresh_vf8_all_new_20261006",
-        "src_review_20261011_vf8an_brochure"
-      ]
+        "src_review_20261011_vf8an_brochure",
+        "src_vinfast_compare_dataset_20261012",
+        "src_vinfast_compare_dataset_2026"
+      ],
+      "source_edition": "HC11V"
     },
     {
       "variant_id": "vf9_eco",
@@ -171,7 +189,8 @@
         "src_vinfast_compare_dataset_2026",
         "src_refresh_compare_20261006",
         "src_review_20261011_vf9_pdp",
-        "src_review_20261011_vf9_brochure"
+        "src_review_20261011_vf9_brochure",
+        "src_vinfast_compare_dataset_20261012"
       ],
       "seat_count": 7,
       "source_edition": "NE3LV"
@@ -184,7 +203,10 @@
       "source_ids": [
         "src_vinfast_compare_dataset_2026",
         "src_refresh_compare_20261006",
-        "src_review_20261011_vf3_pdp"
+        "src_review_20261011_vf3_pdp",
+        "src_vinfast_compare_dataset_20261012",
+        "src_vf3_faq_2026",
+        "src_review_20261011_vf3_brochure"
       ],
       "seat_count": 4,
       "source_edition": "GI10V"
@@ -198,7 +220,9 @@
         "src_vinfast_compare_dataset_2026",
         "src_refresh_compare_20261006",
         "src_review_20261011_vf9_pdp",
-        "src_review_20261011_vf9_brochure"
+        "src_review_20261011_vf9_brochure",
+        "src_vinfast_compare_dataset_20261012",
+        "src_vf9_product_2026"
       ],
       "seat_count": 7,
       "source_edition": "NE3MV"
@@ -212,7 +236,8 @@
         "src_vinfast_compare_dataset_2026",
         "src_refresh_compare_20261006",
         "src_review_20261011_vf9_pdp",
-        "src_review_20261011_vf9_brochure"
+        "src_review_20261011_vf9_brochure",
+        "src_vinfast_compare_dataset_20261012"
       ],
       "seat_count": 6,
       "source_edition": "NE3NV"
@@ -227,7 +252,8 @@
         "src_refresh_ecvan_20261006",
         "src_refresh_compare_20261006",
         "src_review_20261011_ecvan_pdp",
-        "src_review_20261011_ecvan_brochure"
+        "src_review_20261011_ecvan_brochure",
+        "src_vinfast_compare_dataset_20261012"
       ],
       "seat_count": 2,
       "source_edition": "TG10V"
@@ -241,7 +267,8 @@
         "src_vinfast_compare_dataset_2026",
         "src_refresh_compare_20261006",
         "src_review_20261011_ecvan_pdp",
-        "src_review_20261011_ecvan_brochure"
+        "src_review_20261011_ecvan_brochure",
+        "src_vinfast_compare_dataset_20261012"
       ],
       "seat_count": 2,
       "source_edition": "TG12V"
@@ -255,7 +282,8 @@
         "src_vinfast_compare_dataset_2026",
         "src_refresh_compare_20261006",
         "src_review_20261011_ecvan_pdp",
-        "src_review_20261011_ecvan_brochure"
+        "src_review_20261011_ecvan_brochure",
+        "src_vinfast_compare_dataset_20261012"
       ],
       "seat_count": 2,
       "source_edition": "TG11V"
@@ -267,9 +295,13 @@
       "status": "CURRENT",
       "source_ids": [
         "src_completion_vf2_brochure",
-        "src_review_20261011_vf2_pdp"
+        "src_review_20261011_vf2_pdp",
+        "src_vinfast_compare_dataset_20261012",
+        "src_press_chotot_vf2",
+        "src_vinfast_compare_dataset_2026"
       ],
-      "configuration_status": "PUBLISHED"
+      "configuration_status": "PUBLISHED",
+      "source_edition": "TH14V"
     },
     {
       "variant_id": "vf_mpv7_base",
@@ -278,9 +310,12 @@
       "status": "CURRENT",
       "source_ids": [
         "src_completion_mpv7_brochure",
-        "src_refresh_vf_mpv7_20261006"
+        "src_refresh_vf_mpv7_20261006",
+        "src_vinfast_compare_dataset_20261012",
+        "src_press_sggp_vf_mpv7"
       ],
-      "configuration_status": "PUBLISHED"
+      "configuration_status": "PUBLISHED",
+      "source_edition": "SL1WV"
     },
     {
       "variant_id": "vfe34_base",
@@ -288,7 +323,8 @@
       "name": "VF e34",
       "status": "HISTORICAL_REFERENCE",
       "source_ids": [
-        "src_refresh_vfe34_lfp_20261006"
+        "src_refresh_vfe34_lfp_20261006",
+        "src_vinfast_compare_dataset_2026"
       ],
       "configuration_status": "MODEL_LEVEL_REFERENCE"
     },
@@ -297,7 +333,9 @@
       "vehicle_id": "lac_hong_900lx",
       "name": "Lạc Hồng 900 LX",
       "status": "SPECIAL_ORDER",
-      "source_ids": [],
+      "source_ids": [
+        "src_vinfast_compare_dataset_2026"
+      ],
       "configuration_status": "MODEL_LEVEL_REFERENCE",
       "seat_count": 4
     },
@@ -328,7 +366,9 @@
         "src_vinfast_compare_dataset_2026",
         "src_refresh_compare_20261006",
         "src_review_20261011_herio_pdp",
-        "src_review_20261011_herio_brochure"
+        "src_review_20261011_herio_brochure",
+        "src_vinfast_compare_dataset_20261012",
+        "src_press_bonbanh_herio_green"
       ],
       "seat_count": 5,
       "source_edition": "GA1QV"
@@ -342,7 +382,9 @@
         "src_vinfast_compare_dataset_2026",
         "src_refresh_compare_20261006",
         "src_review_20261011_herio_pdp",
-        "src_review_20261011_herio_brochure"
+        "src_review_20261011_herio_brochure",
+        "src_vinfast_compare_dataset_20261012",
+        "src_press_bonbanh_herio_green"
       ],
       "seat_count": 5,
       "source_edition": "GA1XV"
@@ -356,7 +398,8 @@
         "src_vinfast_compare_dataset_2026",
         "src_refresh_compare_20261006",
         "src_review_20261011_limo_brochure",
-        "src_review_20261011_limo_pdp"
+        "src_review_20261011_limo_pdp",
+        "src_vinfast_compare_dataset_20261012"
       ],
       "seat_count": 7,
       "source_edition": "SL1VV"
@@ -371,7 +414,8 @@
         "src_refresh_compare_20261006",
         "src_review_20261011_minio_pdp",
         "src_review_20261011_minio_brochure",
-        "src_review_20261011_minio_pdp_battery"
+        "src_review_20261011_minio_pdp_battery",
+        "src_vinfast_compare_dataset_20261012"
       ],
       "seat_count": 4,
       "source_edition": "TH12V"
@@ -385,7 +429,9 @@
         "src_completion_nerio_brochure_cached",
         "src_completion_nerio_page",
         "src_vinfast_compare_dataset_2026",
-        "src_refresh_compare_20261006"
+        "src_refresh_compare_20261006",
+        "src_vinfast_compare_dataset_20261012",
+        "src_press_baohatinh_nerio_green"
       ],
       "seat_count": 5,
       "source_edition": "GK1DV"
@@ -397,7 +443,9 @@
       "status": "CURRENT",
       "source_ids": [
         "src_review_20261011_vf7_pdp",
-        "src_review_20261011_vf7_brochure"
+        "src_review_20261011_vf7_brochure",
+        "src_press_didongviet_vf7",
+        "src_vinfast_compare_dataset_20261012"
       ],
       "configuration_status": "PUBLISHED_ON_PRODUCT_PAGE"
     },
@@ -407,9 +455,12 @@
       "name": "VF Wild Tiêu chuẩn (REEV)",
       "status": "CURRENT",
       "source_ids": [
-        "src_vf_wild_launch_20260919"
+        "src_vf_wild_launch_20260919",
+        "src_vinfast_compare_dataset_20261012",
+        "src_vinfast_compare_dataset_2026"
       ],
-      "configuration_status": "PUBLISHED"
+      "configuration_status": "PUBLISHED",
+      "source_edition": "HJ01V"
     }
   ]
 }
