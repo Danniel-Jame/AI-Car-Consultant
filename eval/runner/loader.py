@@ -10,7 +10,16 @@ CASE_GROUPS = {
     "comparison": ["GC-05", "GC-10"],
     "tco": ["GC-13"],
     "safety_memory": ["GC-14", "GC-15", "GC-16"],
-    "sales": [],  # Populated later (GC-SALES-* cases, Phase 6)
+    "sales": [
+        "GC-SALES-01",
+        "GC-SALES-02",
+        "GC-SALES-03",
+        "GC-SALES-04",
+        "GC-SALES-05",
+        "GC-AFTERSALES-01",
+        "GC-FINANCIAL-DISCLAIMER-01",
+        "GC-OBJECTION-DISCLAIMER-01",
+    ],
 }
 
 
@@ -43,6 +52,11 @@ def filter_cases(
         filtered = [c for c in filtered if c.id.upper() == target_id]
 
     # Filter by priority group
+    elif group and group.lower() == "sales":
+        filtered = [c for c in filtered if c.category in (
+            "sales", "objection", "lifestyle", "aftersales", "closing", "scenario", "financial", "competitor", "technical", "handoff"
+        ) or c.id.startswith(("GC-SALES-", "GC-AFTERSALES-", "GC-FINANCIAL-", "GC-OBJECTION-", "GC-TECH-", "GC-FIN-", "GC-LIFE-", "GC-SCEN-", "GC-COMP-", "GC-OBJ-", "GC-AFTER-", "GC-CLOSE-", "GC-HANDOFF-"))]
+
     elif group and group.lower() in CASE_GROUPS:
         allowed_ids = set(CASE_GROUPS[group.lower()])
         filtered = [c for c in filtered if c.id in allowed_ids]

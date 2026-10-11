@@ -37,8 +37,9 @@ class RecommendationService:
         return [
             variant
             for variant in variants
-            if (profile.budget_max_vnd is None or variant.price_vnd <= profile.budget_max_vnd)
+            if (profile.budget_max_vnd is None or (variant.price_vnd > 0 and variant.price_vnd <= profile.budget_max_vnd))
             and (profile.required_seats is None or variant.seat_count >= profile.required_seats)
+            and (profile.range_min_km is None or (variant.range_km is not None and variant.range_km >= profile.range_min_km))
             and required_features.issubset(self._feature_codes(variant))
         ]
 
@@ -127,31 +128,31 @@ class RecommendationService:
         trade_offs: list[str] = []
 
         if profile.budget_max_vnd is not None:
-            reasons.append(f"Within the {profile.budget_max_vnd:,} VND budget at {variant.price_vnd:,} VND")
+            reasons.append(f"Phù hợp ngân sách {profile.budget_max_vnd:,} VNĐ (giá xe: {variant.price_vnd:,} VNĐ)")
             if variant.price_vnd >= profile.budget_max_vnd * 0.9:
-                trade_offs.append("Price is close to the maximum budget")
+                trade_offs.append("Giá sát mức ngân sách tối đa")
         if profile.required_seats is not None:
-            reasons.append(f"Provides {variant.seat_count} seats, meeting the {profile.required_seats}-seat requirement")
+            reasons.append(f"Đáp ứng đủ {variant.seat_count} chỗ ngồi theo nhu cầu ({profile.required_seats} chỗ)")
         for feature in profile.required_features:
-            reasons.append(f"Includes required feature {feature}")
+            reasons.append(f"Trang bị tính năng yêu cầu: {feature}")
 
         if profile.usage == UsageType.FAMILY:
-            reasons.append(f"Provides {variant.seat_count} seats for family use")
+            reasons.append(f"Không gian {variant.seat_count} chỗ rộng rãi cho gia đình")
         elif profile.usage == UsageType.URBAN and profile.budget_max_vnd is not None:
             headroom = profile.budget_max_vnd - variant.price_vnd
-            reasons.append(f"Leaves {headroom:,} VND below the maximum budget for urban use")
+            reasons.append(f"Tiết kiệm {headroom:,} VNĐ dưới mức ngân sách tối đa cho nhu cầu đi phố")
         elif profile.usage in {UsageType.LONG_DISTANCE, UsageType.MIXED} and variant.range_km is not None:
-            reasons.append(f"Catalog driving range is {variant.range_km:g} km for {profile.usage.value} use")
+            reasons.append(f"Tầm hoạt động catalog đạt {variant.range_km:g} km/lần sạc")
 
         if not reasons:
-            reasons.append("Active variant from the current Catalog")
+            reasons.append("Mẫu xe tối ưu từ danh mục VinFast")
 
         if variant.range_km is None:
-            trade_offs.append("Driving range is not available in the Catalog")
+            trade_offs.append("Tầm hoạt động chưa có trong Catalog")
         elif variant.range_km < highest_range:
-            trade_offs.append("Driving range is lower than the highest eligible alternative")
+            trade_offs.append("Tầm hoạt động thấp hơn phiên bản cao nhất")
         if profile.usage == UsageType.FAMILY and variant.seat_count < highest_seat_count:
-            trade_offs.append("Seat capacity is lower than the largest eligible alternative")
+            trade_offs.append("Số chỗ ngồi ít hơn so với lựa chọn lớn nhất")
 
         return reasons, trade_offs
 
@@ -180,6 +181,15 @@ class RecommendationService:
                 RecommendationConflict(
                     constraint="seat_count",
                     message="Không có mẫu xe nào đáp ứng số chỗ ngồi yêu cầu.",
+                )
+            )
+        if profile.range_min_km is not None and not any(
+            variant.range_km is not None and variant.range_km >= profile.range_min_km for variant in variants
+        ):
+            conflicts.append(
+                RecommendationConflict(
+                    constraint="range_min_km",
+                    message="Không có mẫu xe nào đáp ứng quãng đường di chuyển tối thiểu yêu cầu.",
                 )
             )
 

@@ -106,19 +106,20 @@ def route_after_extractor(state: AgentState) -> Literal["questioner", "retrieval
         return bool(d.get("usage"))
 
     has_usage = _has_usage(extracted_dict) or _has_usage(current_dict)
+    has_range = bool(extracted_dict.get("range_min_km") or current_dict.get("range_min_km"))
 
     # Decision matrix:
-    # - intent == "recommendation": need budget + seats + usage. Missing ANY -> questioner.
-    # - intent == "profile_update": only re-confirm if usage_modes still missing
-    #   (cheap slots like budget/seats are easy to update). Missing usage -> questioner.
+    # - intent == "recommendation": need budget + seats + (usage or range). Missing ANY -> questioner.
+    # - intent == "profile_update": only re-confirm if usage/range still missing
+    #   (cheap slots like budget/seats are easy to update). Missing usage/range -> questioner.
     # - All other intents that reach here: skip questioning.
     intent = state.get("intent")
     if intent == "profile_update":
-        if not has_usage:
+        if not has_usage and not has_range:
             return "questioner"
         return "retrieval"
 
-    if not has_budget or not has_seats or not has_usage:
+    if not has_budget or not has_seats or (not has_usage and not has_range):
         return "questioner"
 
     return "retrieval"
@@ -179,8 +180,13 @@ def build_graph() -> StateGraph:
             return {"intent": "lead", "current_state": "LEAD"}
         if "so sanh" in query or re.search(r"\bvs\b", query):
             return {"intent": "compare", "current_state": "COMPARE"}
+        if any(k in query for k in ["t can m tu van", "m tu van", "may tu van", "bot tu van", "tu van xe"]):
+            result = await _intent_node(state)
+            result["current_state"] = "NEED_DISCOVERY"
+            return result
         if "tu van vien" in query or "gap nhan vien" in query:
-            return {"intent": "consultant_handoff", "current_state": "LEAD"}
+            if not any(k in query for k in ["khong can", "khong muon", "m tu van", "may tu van", "bot tu van"]):
+                return {"intent": "consultant_handoff", "current_state": "LEAD"}
         # A named model plus a genuine spec question is a factual lookup. Phrases that
         # merely *mention* charging as a customer attribute ("co sac tai nha") must stay a
         # profile update so the extractor can capture them.

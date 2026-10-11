@@ -39,6 +39,7 @@ class CustomerProfile(BaseModel):
     family_size: int | None = Field(default=None, gt=0)
     seat_count: int | None = Field(default=None, gt=0)
     daily_distance_km: float | None = Field(default=None, gt=0)
+    range_min_km: float | None = Field(default=None, gt=0)
     required_features: list[FeatureCode] = Field(default_factory=list)
     usage: UsageType | None = None
     usage_modes: list[UsageType] | None = None

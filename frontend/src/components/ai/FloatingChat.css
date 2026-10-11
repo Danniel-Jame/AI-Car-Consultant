@@ -1,33 +1,56 @@
-/* === Closed: floating bot button, bottom-right === */
-.fchat-fab {
+/* ============================================================
+   FloatingChat — World-Class Automotive AI Copilot Styling
+   ============================================================ */
+
+/* === FAB Launcher (Bottom-Right) === */
+.fchat-fab-wrap {
   position: fixed;
-  right: 22px;
-  bottom: calc(22px + env(safe-area-inset-bottom, 0px));
-  width: 58px;
-  height: 58px;
-  border-radius: 18px;
-  border: 1px solid rgba(0, 0, 0, 0.08);
-  background: #ffffff;
-  color: #0d1117;
+  right: 24px;
+  bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+  z-index: var(--vf-z-chat, 85);
+  display: flex;
+  align-items: center;
+}
+
+.fchat-fab__aura {
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(20, 108, 255, 0.45) 0%, rgba(56, 189, 248, 0.15) 50%, transparent 75%);
+  animation: fchat-fab-pulse 2.8s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.fchat-fab {
+  position: relative;
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: linear-gradient(135deg, #07193b 0%, #0d326f 50%, #146cff 100%);
+  color: #ffffff;
   cursor: pointer;
-  z-index: var(--v-z-chat);
-  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.22);
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: transform 180ms ease, box-shadow 180ms ease;
+  box-shadow:
+    0 12px 32px rgba(7, 25, 60, 0.35),
+    0 4px 12px rgba(20, 108, 255, 0.3),
+    inset 0 1px 1px rgba(255, 255, 255, 0.4);
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease;
 }
 
 .fchat-fab:hover {
-  transform: translateY(-2px) scale(1.05);
-  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.28);
+  box-shadow:
+    0 16px 40px rgba(7, 25, 60, 0.45),
+    0 6px 20px rgba(20, 108, 255, 0.45),
+    inset 0 1px 1px rgba(255, 255, 255, 0.6);
 }
 
-.fchat-fab__mark {
-  font-weight: 900;
-  font-size: 26px;
-  letter-spacing: -0.02em;
-  color: #1464f4;
+.fchat-fab__wing {
+  width: 28px;
+  height: 28px;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.3));
 }
 
 .fchat-fab__badge {
@@ -36,218 +59,613 @@
   right: -2px;
   min-width: 22px;
   height: 22px;
-  padding: 0 5px;
+  padding: 0 6px;
   border-radius: 999px;
-  background: #d92d20;
+  background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
   color: #fff;
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 800;
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 2px solid #fff;
+  border: 2px solid #ffffff;
+  box-shadow: 0 3px 8px rgba(220, 38, 38, 0.4);
 }
 
-/* === Open: compact chat box === */
+/* Tooltip on hover */
+.fchat-fab__tooltip {
+  position: absolute;
+  right: 74px;
+  white-space: nowrap;
+  background: rgba(7, 21, 46, 0.88);
+  backdrop-filter: blur(12px);
+  color: #ffffff;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 650;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+  pointer-events: none;
+  opacity: 0;
+  transform: translateX(8px);
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.fchat-fab__tooltip-sparkle {
+  color: #38bdf8;
+  font-size: 11px;
+}
+
+.fchat-fab-wrap:hover .fchat-fab__tooltip {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+@keyframes fchat-fab-pulse {
+  0%, 100% {
+    transform: scale(0.96);
+    opacity: 0.6;
+  }
+  50% {
+    transform: scale(1.15);
+    opacity: 1;
+  }
+}
+
+/* === Chat Modal Dialog Container === */
 .fchat {
   position: fixed;
-  right: 22px;
-  bottom: calc(22px + env(safe-area-inset-bottom, 0px));
-  width: min(400px, calc(100vw - 32px));
-  height: min(620px, calc(100dvh - 110px));
+  right: 24px;
+  bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+  width: min(425px, calc(100vw - 32px));
+  height: min(670px, calc(100dvh - 100px));
   display: flex;
   flex-direction: column;
-  background: var(--vf-surface);
-  border: 1px solid var(--vf-line);
-  border-radius: 18px;
-  box-shadow: var(--vf-shadow-5);
-  z-index: var(--vf-z-chat);
+  background: #ffffff;
+  border: 1px solid rgba(215, 226, 242, 0.95);
+  border-radius: 20px;
+  box-shadow:
+    0 24px 64px rgba(7, 21, 46, 0.24),
+    0 4px 16px rgba(7, 21, 46, 0.08);
+  z-index: var(--vf-z-chat, 85);
   overflow: hidden;
+  transition: width 0.25s cubic-bezier(0.16, 1, 0.3, 1), height 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+.fchat--expanded {
+  width: min(640px, calc(100vw - 32px));
+  height: min(780px, calc(100dvh - 60px));
+}
+
+/* === Header === */
 .fchat__head {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 12px 12px 12px 14px;
-  background: var(--vf-navy-900);
-  color: #fff;
+  gap: 12px;
+  padding: 14px 16px;
+  background: linear-gradient(135deg, #07152e 0%, #0c234b 60%, #10346c 100%);
+  color: #ffffff;
+  flex-shrink: 0;
+  position: relative;
+}
+
+.fchat__avatar-wrap {
+  position: relative;
   flex-shrink: 0;
 }
 
 .fchat__avatar {
-  width: 34px;
-  height: 34px;
-  border-radius: 9px;
-  background: #fff;
-  color: var(--v-accent);
-  font-weight: 900;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.15) 0%, rgba(255, 255, 255, 0.05) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.25);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 17px;
-  flex-shrink: 0;
+  backdrop-filter: blur(8px);
+}
+
+.fchat__avatar-svg {
+  width: 20px;
+  height: 20px;
+  filter: drop-shadow(0 0 4px rgba(56, 189, 248, 0.8));
+}
+
+.fchat__status-pulse {
+  position: absolute;
+  bottom: -1px;
+  right: -1px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #10b981;
+  border: 2px solid #07152e;
+  box-shadow: 0 0 6px rgba(16, 185, 129, 0.7);
 }
 
 .fchat__title {
   display: flex;
   flex-direction: column;
-  line-height: 1.25;
   min-width: 0;
   flex: 1;
+  gap: 2px;
 }
 
-.fchat__title strong {
-  font-size: 14px;
+.fchat__title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
-.fchat__title small {
-  font-size: 12px;
-  color: rgba(255, 255, 255, 0.72);
+.fchat__title-row strong {
+  font-size: 15px;
+  font-weight: 750;
+  letter-spacing: -0.015em;
+  color: #ffffff;
+}
+
+.fchat__model-tag {
+  background: rgba(56, 189, 248, 0.15);
+  color: #38bdf8;
+  font-size: 10.5px;
+  font-weight: 750;
+  padding: 1.5px 7px;
+  border-radius: 999px;
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  letter-spacing: 0.02em;
+}
+
+.fchat__subtitle {
+  font-size: 11.5px;
+  color: rgba(255, 255, 255, 0.75);
   display: flex;
   align-items: center;
   gap: 6px;
 }
 
 .fchat__dot {
-  width: 7px;
-  height: 7px;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
-  background: #32d583;
-  display: inline-block;
+  background: #34d399;
 }
 
 .fchat__controls {
   display: flex;
-  gap: 2px;
+  align-items: center;
+  gap: 4px;
 }
 
-.fchat__controls button {
-  width: 32px;
-  height: 32px;
+.fchat__ctrl-btn {
+  width: 30px;
+  height: 30px;
   border-radius: 8px;
   border: 0;
   background: transparent;
-  color: rgba(255, 255, 255, 0.85);
-  font-size: 18px;
-  cursor: pointer;
-  line-height: 1;
-}
-
-.fchat__controls button:hover {
-  background: rgba(255, 255, 255, 0.12);
-}
-
-.fchat__gate {
-  padding: 24px 18px;
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 15px;
   display: flex;
-  flex-direction: column;
-  gap: 12px;
-  align-items: flex-start;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.15s ease;
 }
 
+.fchat__ctrl-btn:hover {
+  background: rgba(255, 255, 255, 0.15);
+  color: #ffffff;
+}
+
+.fchat__ctrl-icon {
+  width: 16px;
+  height: 16px;
+}
+
+/* Glowing Accent Aurora Line */
+.fchat__aurora-line {
+  height: 2px;
+  width: 100%;
+  background: linear-gradient(90deg, #146cff 0%, #38bdf8 50%, #818cf8 100%);
+  flex-shrink: 0;
+}
+
+/* === Body === */
 .fchat__body {
   flex: 1;
   overflow-y: auto;
-  padding: 14px;
+  overflow-x: hidden;
+  padding: 16px 14px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
   overscroll-behavior: contain;
+  background: #fbfcfe;
 }
 
-.fchat__welcome {
-  color: var(--vf-muted);
-  font-size: 14px;
+.fchat__body::-webkit-scrollbar {
+  width: 5px;
 }
 
-.fchat__welcome p {
-  margin: 0 0 10px;
+.fchat__body::-webkit-scrollbar-track {
+  background: transparent;
 }
 
-.fchat__quick {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.fchat__chip {
-  padding: 8px 12px;
+.fchat__body::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.35);
   border-radius: 999px;
-  border: 1px solid var(--vf-blue-200);
-  background: var(--vf-blue-50);
-  color: var(--vf-blue-700);
-  font-size: 13px;
+}
+
+.fchat__body::-webkit-scrollbar-thumb:hover {
+  background: rgba(20, 108, 255, 0.45);
+}
+
+/* Notice / Quota Pills */
+.fchat__notice-pill {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+  color: #475569;
+  font-size: 12px;
+}
+
+.fchat__remaining-pill {
+  padding: 5px 10px;
+  border-radius: 6px;
+  background: #fff7ed;
+  border: 1px solid #fed7aa;
+  color: #c2410c;
+  font-size: 11.5px;
   font-weight: 600;
+  text-align: center;
+}
+
+/* === Welcome Hero Screen === */
+.fchat__welcome-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 14px 4px 6px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.fchat__hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: rgba(20, 108, 255, 0.08);
+  border: 1px solid rgba(20, 108, 255, 0.2);
+  color: #0b55e6;
+  font-size: 11.5px;
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+
+.fchat__hero-sparkle {
+  font-size: 11px;
+}
+
+.fchat__hero-headline {
+  margin: 0 0 6px;
+  font-size: 17px;
+  font-weight: 800;
+  color: #07152e;
+  letter-spacing: -0.02em;
+}
+
+.fchat__hero-subhead {
+  margin: 0 0 16px;
+  font-size: 12.5px;
+  color: #64748b;
+  line-height: 1.5;
+  max-width: 340px;
+}
+
+.fchat__starters-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.fchat__starter-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #ffffff;
+  border: 1px solid rgba(215, 226, 242, 0.85);
+  box-shadow: 0 2px 8px rgba(7, 21, 46, 0.03);
   cursor: pointer;
-  min-height: 36px;
+  text-align: left;
+  transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+  width: 100%;
+  box-sizing: border-box;
 }
 
-.fchat__chip:hover {
-  border-color: var(--vf-blue-500);
+.fchat__starter-card:hover {
+  border-color: #146cff;
+  box-shadow: 0 6px 18px rgba(20, 108, 255, 0.12);
+  transform: translateY(-1.5px);
 }
 
+.fchat__starter-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: #f1f5f9;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  flex-shrink: 0;
+}
+
+.fchat__starter-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.fchat__starter-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: #07152e;
+  line-height: 1.3;
+}
+
+.fchat__starter-desc {
+  font-size: 11.5px;
+  color: #64748b;
+  line-height: 1.4;
+  white-space: normal;
+  word-break: break-word;
+  margin-top: 2px;
+}
+
+.fchat__starter-arrow {
+  color: #94a3b8;
+  font-size: 14px;
+  transition: transform 0.18s ease;
+}
+
+.fchat__starter-card:hover .fchat__starter-arrow {
+  color: #146cff;
+  transform: translateX(3px);
+}
+
+/* === Recommendations Box in Chat === */
 .fchat__recs {
   display: flex;
   flex-direction: column;
   gap: 8px;
+  margin-top: 4px;
 }
 
-.fchat__recs-head {
-  margin: 0;
+.fchat__recs-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 2px;
+}
+
+.fchat__recs-title {
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 800;
+  color: #07152e;
   text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--vf-muted);
+  letter-spacing: 0.04em;
 }
 
-.fchat__error {
+.fchat__recs-hint {
+  font-size: 11px;
+  color: #94a3b8;
+}
+
+.fchat__recs-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* === Handoff CTA Box === */
+.fchat__handoff-box {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.fchat__handoff-label {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #64748b;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.fchat__handoff-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.fchat__handoff-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+  border: 1px solid rgba(215, 226, 242, 0.95);
+  background: #ffffff;
+  color: #07152e;
+  transition: all 0.15s ease;
+  box-shadow: 0 2px 6px rgba(7, 21, 46, 0.04);
+}
+
+.fchat__handoff-btn:hover {
+  border-color: #146cff;
+  color: #146cff;
+  transform: translateY(-1px);
+}
+
+.fchat__handoff-btn--primary {
+  background: linear-gradient(135deg, #07152e 0%, #146cff 100%);
+  color: #ffffff;
+  border-color: transparent;
+}
+
+.fchat__handoff-btn--primary:hover {
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(20, 108, 255, 0.28);
+}
+
+.fchat__handoff-btn--accent {
+  background: linear-gradient(135deg, #0284c7 0%, #06b6d4 100%);
+  color: #ffffff;
+  border-color: transparent;
+}
+
+.fchat__handoff-btn--accent:hover {
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(6, 182, 212, 0.28);
+}
+
+/* === Error Card === */
+.fchat__error-card {
   background: #fef2f2;
   border: 1px solid #fecaca;
   color: #991b1b;
-  border-radius: 10px;
+  border-radius: 12px;
   padding: 10px 12px;
-  font-size: 13px;
-  margin: 0;
+  font-size: 12.5px;
 }
 
+.fchat__error-msg {
+  line-height: 1.45;
+}
+
+.fchat__error-btns {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+  flex-wrap: wrap;
+}
+
+.fchat__btn-sm {
+  padding: 4px 10px;
+  border-radius: 6px;
+  border: 1px solid #f87171;
+  background: #fee2e2;
+  color: #991b1b;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.fchat__btn-sm--ghost {
+  background: transparent;
+  border-color: transparent;
+  color: #7f1d1d;
+}
+
+/* === Quick Suggestions Bar (Active Chat) === */
+.fchat__quick-suggestions {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 6px 14px;
+  background: #f1f5f9;
+  border-top: 1px solid rgba(226, 232, 240, 0.8);
+  flex-shrink: 0;
+  scrollbar-width: none;
+}
+
+.fchat__quick-suggestions::-webkit-scrollbar {
+  display: none;
+}
+
+.fchat__sug-chip {
+  white-space: nowrap;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #334155;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.fchat__sug-chip:hover:not(:disabled) {
+  border-color: #146cff;
+  color: #0b55e6;
+  background: #eff6ff;
+}
+
+/* === Composer Footer === */
 .fchat__compose {
-  padding: 10px 12px calc(12px + env(safe-area-inset-bottom, 0px));
-  border-top: 1px solid var(--vf-line-soft);
-  background: var(--vf-surface);
+  padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px));
+  background: #ffffff;
+  border-top: 1px solid rgba(226, 232, 240, 0.8);
   flex-shrink: 0;
 }
 
-.fchat__reset {
-  background: none;
-  border: 0;
-  color: var(--vf-muted);
-  font-size: 12px;
-  cursor: pointer;
+.fchat__compose-foot {
+  display: flex;
+  justify-content: center;
+  align-items: center;
   margin-top: 6px;
-  padding: 4px;
 }
 
-/* === Mobile: nearly full-screen sheet === */
+.fchat__tech-label {
+  font-size: 10px;
+  color: #94a3b8;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+/* === Mobile Responsiveness === */
 @media (max-width: 640px) {
   .fchat {
     right: 0;
     left: 0;
     bottom: 0;
     width: 100%;
-    height: 92dvh;
-    border-radius: 18px 18px 0 0;
+    height: 94dvh;
+    border-radius: 20px 20px 0 0;
   }
-  .fchat-fab {
+  .fchat-fab-wrap {
     right: 16px;
     bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  }
+  .fchat-fab__tooltip {
+    display: none;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .fchat-fab,
-  .fchat {
+  .fchat,
+  .fchat-fab__aura {
     animation: none;
+    transition: none;
   }
 }

@@ -42,14 +42,25 @@ def stage(name: str):
 
 
 async def invoke_llm(llm, messages, name: str):
+    import asyncio
     trace = _trace.get()
     if trace is None:
-        return await llm.ainvoke(messages)
+        try:
+            return await llm.ainvoke(messages)
+        except Exception:
+            await asyncio.sleep(1.0)
+            return await llm.ainvoke(messages)
+
     trace["llm_calls"] += 1
     input_chars = sum(len(str(message.content)) for message in messages)
     started = perf_counter()
     try:
-        response = await llm.ainvoke(messages)
+        try:
+            response = await llm.ainvoke(messages)
+        except Exception:
+            await asyncio.sleep(1.0)
+            response = await llm.ainvoke(messages)
+
         usage = getattr(response, "usage_metadata", None) or {}
         trace["stages"].append({"name": name, "ms": round((perf_counter() - started) * 1000, 1),
                                 "input_chars": input_chars, "input_tokens": usage.get("input_tokens"),

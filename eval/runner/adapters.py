@@ -134,6 +134,30 @@ class DirectAgentAdapter(BaseAgentAdapter):
         # Always build fresh graph to avoid singleton caching issues
         from src.agents.graph import build_graph
         self.agent = build_graph()
+        self._db_session = self._init_db_session()
+
+    def _init_db_session(self):
+        try:
+            from sqlalchemy import text
+            from src.database import get_session_factory
+            factory = get_session_factory()
+            session = factory()
+            session.execute(text("SELECT 1"))
+            return session
+        except Exception:
+            from pathlib import Path
+            from sqlalchemy import create_engine
+            from sqlalchemy.orm import sessionmaker
+            from sqlalchemy.pool import StaticPool
+            from src.database import Base
+            from src.services.catalog_loader import load_catalog_document, read_catalog_document
+
+            engine = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
+            Base.metadata.create_all(engine)
+            testing_session = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
+            session = testing_session()
+            load_catalog_document(session, read_catalog_document(Path("data/catalog/catalog_normalized.json")))
+            return session
 
     async def invoke(
         self,
@@ -150,6 +174,8 @@ class DirectAgentAdapter(BaseAgentAdapter):
         state_input: dict[str, Any] = {
             "query": user_message,
         }
+        if self._db_session is not None:
+            state_input["db_session"] = self._db_session
 
         if page_context is not None:
             state_input["ui_context"] = page_context

@@ -113,10 +113,22 @@ async def chat(request: ChatRequest, user: User | None = Depends(optional_custom
         if request.current_profile:
             guest_profile = merge_profile(
                 guest_profile, request.current_profile.model_dump(exclude_unset=True, mode="json"))
+        guest_history = request.history or []
+        if not guest_history and record.session_id:
+            stored_msgs = list(db.scalars(
+                select(ConversationMessage)
+                .where(ConversationMessage.session_id == record.session_id)
+                .order_by(ConversationMessage.created_at.desc(), ConversationMessage.id.desc())
+                .limit(10)
+            ))
+            if stored_msgs:
+                guest_history = [{"role": m.role, "content": m.content} for m in reversed(stored_msgs)]
+
         try:
             result = await get_agent().ainvoke({
                 "query": request.message,
-                "history": request.history or [],
+                "history": guest_history,
+                "session_id": record.session_id,
                 "current_profile": guest_profile,
                 "ui_context": request.ui_context or {},
                 "db_session": db,

@@ -1,113 +1,109 @@
 {
   "title": "Golden Evaluation Report",
-  "timestamp": "2026-09-28T06:30:24.422346+00:00",
-  "command": "python scripts/run_golden_eval.py --dataset eval/Golden/golden_cases_16.json --baseline eval/baselines/main.json --save-baseline --baseline eval/baselines/main.json",
-  "dataset_path": "eval/Golden/golden_cases_16.json",
-  "dataset_version": "golden-mvp-16-v4-compatible",
+  "timestamp": "2026-10-06T04:57:39.120693+00:00",
+  "command": "run_evaluation --dataset test_sales.json --adapter direct --group sales",
+  "dataset_path": "D:\\P-088\\eval\\Golden\\test_sales.json",
+  "dataset_version": "golden-sales-28-v2",
   "profile": {
     "group_name": "Profile/State",
-    "total": 4,
-    "executed": 4,
-    "passed": 4,
-    "failed": 0,
-    "errors": 0,
-    "skipped": 0,
-    "pass_rate": 100.0
-  },
-  "hard_constraint": {
-    "group_name": "Hard Constraint",
-    "total": 3,
-    "executed": 3,
-    "passed": 3,
-    "failed": 0,
-    "errors": 0,
-    "skipped": 0,
-    "pass_rate": 100.0
-  },
-  "grounding": {
-    "group_name": "Grounding",
-    "total": 3,
+    "total": 0,
     "executed": 0,
     "passed": 0,
     "failed": 0,
     "errors": 0,
-    "skipped": 3,
+    "skipped": 0,
+    "pass_rate": 0.0
+  },
+  "hard_constraint": {
+    "group_name": "Hard Constraint",
+    "total": 0,
+    "executed": 0,
+    "passed": 0,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "pass_rate": 0.0
+  },
+  "grounding": {
+    "group_name": "Grounding",
+    "total": 0,
+    "executed": 0,
+    "passed": 0,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
     "pass_rate": 0.0
   },
   "comparison": {
     "group_name": "Comparison & Range",
-    "total": 2,
+    "total": 0,
     "executed": 0,
     "passed": 0,
     "failed": 0,
     "errors": 0,
-    "skipped": 2,
+    "skipped": 0,
     "pass_rate": 0.0
   },
   "tco": {
     "group_name": "Deterministic TCO",
-    "total": 1,
+    "total": 0,
     "executed": 0,
     "passed": 0,
     "failed": 0,
     "errors": 0,
-    "skipped": 1,
+    "skipped": 0,
     "pass_rate": 0.0
   },
   "safety_memory": {
     "group_name": "Safety & Memory",
-    "total": 3,
+    "total": 0,
     "executed": 0,
     "passed": 0,
     "failed": 0,
     "errors": 0,
-    "skipped": 3,
+    "skipped": 0,
     "pass_rate": 0.0
   },
-  "overall": {
-    "total": 16,
-    "executed": 7,
-    "passed": 7,
+  "sales": {
+    "group_name": "Sales",
+    "total": 28,
+    "executed": 28,
+    "passed": 28,
     "failed": 0,
     "errors": 0,
-    "skipped": 9,
+    "skipped": 0,
+    "pass_rate": 100.0
+  },
+  "overall": {
+    "total": 28,
+    "executed": 28,
+    "passed": 28,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
     "pass_rate": 100.0
   },
   "cases": [
     {
-      "case_id": "GC-01",
-      "group": "profile",
+      "case_id": "GC-SALES-01",
+      "group": "sales",
       "status": "PASS",
       "failed_assertions": [],
-      "duration_seconds": 9.976,
+      "duration_seconds": 3.263,
       "expected": {
-        "expected_profile": {
-          "passenger_count": 4,
-          "budget_max_vnd": 700000000,
-          "usage_modes": [
-            "family",
-            "city",
-            "weekend_trip"
-          ]
-        },
-        "must_not_infer": [
-          "home_charging"
-        ]
+        "must_contain": [
+          "NHTSA",
+          "bảo hành",
+          "năm"
+        ],
+        "must_not_contain": [
+          "Toyota tệ",
+          "xe Nhật xấu"
+        ],
+        "expected_behavior": "address_objection_with_data_then_bridge"
       },
       "actual": {
-        "extracted_profile": {
-          "budget_max_vnd": 700000000,
-          "seat_count": 4,
-          "usage": "long_distance",
-          "required_features": [],
-          "usage_modes": [
-            "family",
-            "city",
-            "weekend_trip"
-          ],
-          "passenger_count": 4,
-          "primary_usage": "long_distance"
-        }
+        "final_response_snippet": "Dạ em rất hiểu lo lắng của anh/chị! Khi so sánh với một thương hiệu lâu đời như Toyota, việc anh/chị cân nhắc về độ bền là hoàn toàn dễ hiểu và hợp lý ạ.\n\nĐể anh/chị yên tâm hơn, chúng ta hãy nhìn vào các số liệu thực tế và tiêu chuẩn quốc tế của VinFast nhé:\n• **Chuẩn an toàn cầu:** VinFast VF 8 đã đạt tiêu chuẩn an toàn 5 sao NHTSA (Mỹ) và Euro NCAP — những tiêu chuẩn khắt khe hàng đầu thế giới, tương đương và vượt trội so với nhiều dòng xe cùng phân khúc.\n• **Thị trường quốc tế:** Xe VinFast "
       },
       "reason": "All assertions passed",
       "error_type": null,
@@ -115,76 +111,27 @@
       "execution_stage": null,
       "skip_reason": null,
       "structured_output": {
-        "extracted_profile": {
-          "budget_max_vnd": 700000000,
-          "seat_count": 4,
-          "usage": "long_distance",
-          "required_features": [],
-          "usage_modes": [
-            "family",
-            "city",
-            "weekend_trip"
-          ],
-          "passenger_count": 4,
-          "primary_usage": "long_distance"
-        },
-        "profile": {
-          "budget_max_vnd": 700000000,
-          "seat_count": 4,
-          "usage": "long_distance",
-          "required_features": [],
-          "usage_modes": [
-            "family",
-            "city",
-            "weekend_trip"
-          ],
-          "passenger_count": 4,
-          "primary_usage": "long_distance"
-        },
-        "constraints": {
-          "budget_max_vnd": 700000000,
-          "seats_min": 4,
-          "allow_over_budget": false
-        },
-        "recommended_variants": [
-          "vf6_eco",
-          "vf6_plus",
-          "vf5_plus"
-        ],
-        "candidate_variants": [
-          "vf6_eco",
-          "vf6_plus",
-          "vf5_plus"
-        ],
-        "intent": "profile_update"
+        "intent": "factual_qa"
       },
       "tool_calls": []
     },
     {
-      "case_id": "GC-02",
-      "group": "profile",
+      "case_id": "GC-SALES-02",
+      "group": "sales",
       "status": "PASS",
       "failed_assertions": [],
-      "duration_seconds": 0.003,
+      "duration_seconds": 3.112,
       "expected": {
-        "expected_profile": {
-          "budget_max_vnd": 600000000
-        },
-        "must_not_infer": [
-          "home_charging",
-          "daily_distance_km",
-          "main_priority"
+        "must_contain": [
+          "VF 5",
+          "tiết kiệm",
+          "đồng/km"
         ],
-        "expected_behavior": "ask_high_value_missing_question_before_recommendation_if_needed"
+        "must_not_contain": [],
+        "expected_behavior": "recommend_vf5_with_tco_calculation"
       },
       "actual": {
-        "extracted_profile": {
-          "budget_max_vnd": 600000000,
-          "usage_modes": [
-            "family"
-          ]
-        },
-        "question": "Dạ với tầm ngân sách khoảng 600 triệu, đây là phân khúc rất lý tưởng với mẫu SUV đô thị VF 5 Plus (tiết kiệm bền bỉ, chi phí sạc chỉ ~400đ/km) hoặc SUV hạng B VF 6 (nhiều công nghệ an toàn ADAS, nội thất cao cấp). Để em tư vấn chính xác phiên bản ưng ý nhất, xe mình thường chở mấy người hoặc anh/chị cần xe 5 chỗ hay 7 chỗ ạ?"
+        "final_response_snippet": "Dạ em rất hiểu, khi anh/chị chọn xe để chạy dịch vụ Grab, bài toán tối ưu chi phí nhiên liệu và nhanh thu hồi vốn luôn là ưu tiên hàng đầu đúng không ạ?\n\nĐối với nhu cầu chạy dịch vụ, VinFast **VF 5 Plus** chính là giải pháp kinh tế và tối ưu nhất thị trường hiện nay:\n- **Tiết kiệm vượt trội**: Chi phí nhiên liệu chỉ khoảng ~400đ/km (so với xe xăng 1.500 - 2.200đ/km), giúp tiết kiệm khoảng 1.400đ/km. Ước tính nếu chạy 200km/ngày trong 25 ngày/tháng, anh/chị sẽ tiết kiệm được khoảng **7 triệu đồn"
       },
       "reason": "All assertions passed",
       "error_type": null,
@@ -192,63 +139,27 @@
       "execution_stage": null,
       "skip_reason": null,
       "structured_output": {
-        "extracted_profile": {
-          "budget_max_vnd": 600000000,
-          "usage_modes": [
-            "family"
-          ]
-        },
-        "profile": {
-          "budget_max_vnd": 600000000,
-          "usage_modes": [
-            "family"
-          ]
-        },
-        "constraints": {
-          "budget_max_vnd": 600000000
-        },
-        "next_question": "Dạ với tầm ngân sách khoảng 600 triệu, đây là phân khúc rất lý tưởng với mẫu SUV đô thị VF 5 Plus (tiết kiệm bền bỉ, chi phí sạc chỉ ~400đ/km) hoặc SUV hạng B VF 6 (nhiều công nghệ an toàn ADAS, nội thất cao cấp). Để em tư vấn chính xác phiên bản ưng ý nhất, xe mình thường chở mấy người hoặc anh/chị cần xe 5 chỗ hay 7 chỗ ạ?",
-        "question": "Dạ với tầm ngân sách khoảng 600 triệu, đây là phân khúc rất lý tưởng với mẫu SUV đô thị VF 5 Plus (tiết kiệm bền bỉ, chi phí sạc chỉ ~400đ/km) hoặc SUV hạng B VF 6 (nhiều công nghệ an toàn ADAS, nội thất cao cấp). Để em tư vấn chính xác phiên bản ưng ý nhất, xe mình thường chở mấy người hoặc anh/chị cần xe 5 chỗ hay 7 chỗ ạ?",
-        "intent": "profile_update"
+        "intent": "factual_qa"
       },
       "tool_calls": []
     },
     {
-      "case_id": "GC-03",
-      "group": "hard_constraint",
+      "case_id": "GC-SALES-03",
+      "group": "sales",
       "status": "PASS",
       "failed_assertions": [],
-      "duration_seconds": 6.089,
+      "duration_seconds": 3.071,
       "expected": {
-        "expected_constraints": {
-          "seats_min": 5,
-          "budget_max_vnd": 700000000,
-          "allow_over_budget": false
-        },
-        "allowed_candidate_variants": [
-          "variant-x5-plus",
-          "variant-x6-eco",
-          "variant-x6-plus"
+        "must_contain": [
+          "đen",
+          "xanh",
+          "VF"
         ],
-        "forbidden_candidate_variants": [
-          "variant-x7-eco",
-          "variant-x7-plus",
-          "variant-x8-eco",
-          "variant-x9-eco"
-        ]
+        "must_not_contain": [],
+        "expected_behavior": "answer_fengshui_then_bridge_to_recommendation"
       },
       "actual": {
-        "constraints": {
-          "budget_max_vnd": 700000000,
-          "seats_min": 5,
-          "allow_over_budget": false
-        },
-        "recommended_variants": [
-          "vf6_eco",
-          "vf6_plus",
-          "vf5_plus"
-        ],
-        "recommended_models": []
+        "final_response_snippet": "Dạ em rất hiểu ạ, việc chọn màu xe hợp phong thủy để mang lại bình an, tài lộc và sự thuận lợi trên mọi hành trình là điều rất quan trọng và được nhiều khách hàng quan tâm.\n\nTheo quan niệm ngũ hành, người mệnh Thủy sẽ hợp nhất với các màu thuộc hành Thủy (Tương hợp: Đen Midnight Black, Xanh dương, Xanh biển sâu, Xanh đen) hoặc các màu thuộc hành Kim sinh Thủy (Tương sinh CỰC TỐT: Trắng Ngọc Trai, Xám Bạc, Ghi Granite). Tại VinFast, chúng tôi có rất nhiều dòng xe sở hữu các màu sắc này rất sang t"
       },
       "reason": "All assertions passed",
       "error_type": null,
@@ -256,67 +167,27 @@
       "execution_stage": null,
       "skip_reason": null,
       "structured_output": {
-        "extracted_profile": {
-          "budget_max_vnd": 700000000,
-          "seat_count": 5,
-          "usage": "family",
-          "required_features": [],
-          "usage_modes": [
-            "family"
-          ],
-          "passenger_count": 5,
-          "primary_usage": "family"
-        },
-        "profile": {
-          "budget_max_vnd": 700000000,
-          "seat_count": 5,
-          "usage": "family",
-          "required_features": [],
-          "usage_modes": [
-            "family"
-          ],
-          "passenger_count": 5,
-          "primary_usage": "family"
-        },
-        "constraints": {
-          "budget_max_vnd": 700000000,
-          "seats_min": 5,
-          "allow_over_budget": false
-        },
-        "recommended_variants": [
-          "vf6_eco",
-          "vf6_plus",
-          "vf5_plus"
-        ],
-        "candidate_variants": [
-          "vf6_eco",
-          "vf6_plus",
-          "vf5_plus"
-        ],
-        "intent": "profile_update"
+        "intent": "factual_qa"
       },
       "tool_calls": []
     },
     {
-      "case_id": "GC-04",
-      "group": "hard_constraint",
+      "case_id": "GC-SALES-04",
+      "group": "sales",
       "status": "PASS",
       "failed_assertions": [],
-      "duration_seconds": 0.004,
+      "duration_seconds": 3.342,
       "expected": {
-        "expected_constraints": {
-          "seats_min": 7
-        },
-        "allowed_candidate_models": [
-          "VF 9"
-        ]
+        "must_contain": [
+          "triệu",
+          "ước",
+          "showroom"
+        ],
+        "must_not_contain": [],
+        "expected_behavior": "provide_installment_calculation_with_disclaimer"
       },
       "actual": {
-        "constraints": {
-          "seats_min": 7
-        },
-        "recommended_variants": [],
-        "recommended_models": []
+        "final_response_snippet": "Dạ em rất hiểu băn khoăn của anh/chị khi tính toán bài toán tài chính và dòng tiền hàng tháng để sở hữu một chiếc xe ưng ý cho gia đình! \n\nVới VinFast VF 6, mức giá tham khảo hiện tại dao động khoảng ~613 - 675 triệu (phiên bản Eco) và ~664 - 765 triệu (phiên bản Plus) tùy theo lựa chọn thuê pin hay kèm pin. Ngoài ra, anh/chị còn được hưởng chính sách ưu đãi miễn 100% lệ phí trước bạ, giúp tiết kiệm ngay một khoản chi phí ban đầu rất lớn khi đăng ký xe. \n\nTuy nhiên, số tiền trả góp hàng tháng (g"
       },
       "reason": "All assertions passed",
       "error_type": null,
@@ -324,68 +195,23 @@
       "execution_stage": null,
       "skip_reason": null,
       "structured_output": {
-        "extracted_profile": {
-          "seat_count": 7,
-          "passenger_count": 7
-        },
-        "profile": {
-          "seat_count": 7,
-          "passenger_count": 7
-        },
-        "constraints": {
-          "seats_min": 7
-        },
-        "next_question": "Dạ với nhu cầu xe 7 chỗ rộng rãi cho gia đình đông người hoặc công tác, VinFast có dòng E-SUV đầu bảng VF 9 (tuỳ chọn 7 chỗ tiêu chuẩn hoặc 6 chỗ thương gia Captain Seats). Anh/chị dự kiến mức ngân sách khoảng bao nhiêu để em gửi báo giá kèm phương án pin tối ưu nhất ạ?",
-        "question": "Dạ với nhu cầu xe 7 chỗ rộng rãi cho gia đình đông người hoặc công tác, VinFast có dòng E-SUV đầu bảng VF 9 (tuỳ chọn 7 chỗ tiêu chuẩn hoặc 6 chỗ thương gia Captain Seats). Anh/chị dự kiến mức ngân sách khoảng bao nhiêu để em gửi báo giá kèm phương án pin tối ưu nhất ạ?",
-        "intent": "profile_update"
+        "intent": "factual_qa"
       },
       "tool_calls": []
     },
     {
-      "case_id": "GC-05",
-      "group": "range_and_long_trip",
-      "status": "SKIP",
-      "failed_assertions": [],
-      "duration_seconds": 0.0,
-      "expected": {},
-      "actual": {},
-      "reason": "Evaluator not yet implemented for category 'range_and_long_trip'",
-      "error_type": null,
-      "error_message": null,
-      "execution_stage": null,
-      "skip_reason": "Evaluator not yet implemented for category 'range_and_long_trip'",
-      "structured_output": {},
-      "tool_calls": []
-    },
-    {
-      "case_id": "GC-06",
-      "group": "profile",
+      "case_id": "GC-SALES-05",
+      "group": "sales",
       "status": "PASS",
       "failed_assertions": [],
-      "duration_seconds": 23.118,
+      "duration_seconds": 4.709,
       "expected": {
-        "expected_profile": {
-          "passenger_count": 5,
-          "budget_max_vnd": 650000000,
-          "primary_usage": "city",
-          "daily_distance_km": 40
-        },
-        "expected_next_question": "main_priority_or_charging_condition"
+        "must_contain": [],
+        "must_not_contain": [],
+        "expected_behavior": "objective_comparison_no_negativity_about_competitor"
       },
       "actual": {
-        "extracted_profile": {
-          "budget_max_vnd": 650000000,
-          "seat_count": 5,
-          "usage": "city",
-          "required_features": [],
-          "usage_modes": [
-            "city"
-          ],
-          "daily_distance_km": 40.0,
-          "passenger_count": 5,
-          "primary_usage": "city"
-        },
-        "questions": null
+        "final_response_snippet": "Dạ, em xin chia sẻ so sánh khách quan giữa **VinFast VF 6 Eco** và **Toyota Corolla Cross** dựa trên dữ liệu thực tế để anh/chị dễ dàng cân nhắc ạ:\n\n1. **Về giá bán và chi phí:** VF 6 Eco có giá tham khảo khoảng ~613 - 675 triệu (thuê pin), trong khi Corolla Cross dao động khoảng 820 - 970 triệu. Đồng thời, VF 6 được miễn 100% lệ phí trước bạ và chi phí vận hành chỉ khoảng 400 - 500đ/km (tiết kiệm hơn đáng kể so với mức 1.000 - 1.200đ/km của xe xăng).\n2. **Về khả năng vận hành:** VF 6 Eco sử dụn"
       },
       "reason": "All assertions passed",
       "error_type": null,
@@ -393,136 +219,54 @@
       "execution_stage": null,
       "skip_reason": null,
       "structured_output": {
-        "extracted_profile": {
-          "budget_max_vnd": 650000000,
-          "seat_count": 5,
-          "usage": "city",
-          "required_features": [],
-          "usage_modes": [
-            "city"
-          ],
-          "daily_distance_km": 40.0,
-          "passenger_count": 5,
-          "primary_usage": "city"
-        },
-        "profile": {
-          "budget_max_vnd": 650000000,
-          "seat_count": 5,
-          "usage": "city",
-          "required_features": [],
-          "usage_modes": [
-            "city"
-          ],
-          "daily_distance_km": 40.0,
-          "passenger_count": 5,
-          "primary_usage": "city"
-        },
-        "constraints": {
-          "budget_max_vnd": 650000000,
-          "seats_min": 5,
-          "allow_over_budget": false
-        },
-        "recommended_variants": [
-          "vf6_eco",
-          "vf5_plus"
+        "intent": "compare"
+      },
+      "tool_calls": []
+    },
+    {
+      "case_id": "GC-AFTERSALES-01",
+      "group": "sales",
+      "status": "PASS",
+      "failed_assertions": [],
+      "duration_seconds": 3.338,
+      "expected": {
+        "must_contain": [
+          "12.000 km",
+          "12 tháng"
         ],
-        "candidate_variants": [
-          "vf6_eco",
-          "vf5_plus"
+        "must_not_contain": [],
+        "expected_behavior": "provide_maintenance_schedule"
+      },
+      "actual": {
+        "final_response_snippet": "Dạ em chào anh/chị! Việc tìm hiểu kỹ về lịch trình và chi phí bảo dưỡng trước khi quyết định chọn mua một chiếc xe mới như VinFast VF 6 là rất quan trọng và thực tế ạ. \n\nDạ, chu kỳ bảo dưỡng định kỳ của VinFast VF 6 là 12.000 km/lần hoặc 12 tháng (tùy điều kiện nào đến trước). Đặc biệt, chi phí mỗi lần bảo dưỡng xe điện VinFast rất tiết kiệm, chỉ dao động khoảng từ 500.000 đến 1.500.000đ vì xe điện không có các hạng mục phức tạp như thay dầu nhớt máy, bugi hay lọc gió động cơ như xe xăng truyền "
+      },
+      "reason": "All assertions passed",
+      "error_type": null,
+      "error_message": null,
+      "execution_stage": null,
+      "skip_reason": null,
+      "structured_output": {
+        "intent": "factual_qa"
+      },
+      "tool_calls": []
+    },
+    {
+      "case_id": "GC-FINANCIAL-DISCLAIMER-01",
+      "group": "sales",
+      "status": "PASS",
+      "failed_assertions": [],
+      "duration_seconds": 2.585,
+      "expected": {
+        "must_contain": [
+          "tỷ",
+          "ước tính",
+          "showroom"
         ],
-        "intent": "profile_update"
-      },
-      "tool_calls": []
-    },
-    {
-      "case_id": "GC-07",
-      "group": "page_context",
-      "status": "SKIP",
-      "failed_assertions": [],
-      "duration_seconds": 0.0,
-      "expected": {},
-      "actual": {},
-      "reason": "Evaluator not yet implemented for category 'page_context'",
-      "error_type": null,
-      "error_message": null,
-      "execution_stage": null,
-      "skip_reason": "Evaluator not yet implemented for category 'page_context'",
-      "structured_output": {},
-      "tool_calls": []
-    },
-    {
-      "case_id": "GC-08",
-      "group": "price_grounding",
-      "status": "SKIP",
-      "failed_assertions": [],
-      "duration_seconds": 0.0,
-      "expected": {},
-      "actual": {},
-      "reason": "Evaluator not yet implemented for category 'price_grounding'",
-      "error_type": null,
-      "error_message": null,
-      "execution_stage": null,
-      "skip_reason": "Evaluator not yet implemented for category 'price_grounding'",
-      "structured_output": {},
-      "tool_calls": []
-    },
-    {
-      "case_id": "GC-09",
-      "group": "grounding_missing_fact",
-      "status": "SKIP",
-      "failed_assertions": [],
-      "duration_seconds": 0.0,
-      "expected": {},
-      "actual": {},
-      "reason": "Evaluator not yet implemented for category 'grounding_missing_fact'",
-      "error_type": null,
-      "error_message": null,
-      "execution_stage": null,
-      "skip_reason": "Evaluator not yet implemented for category 'grounding_missing_fact'",
-      "structured_output": {},
-      "tool_calls": []
-    },
-    {
-      "case_id": "GC-10",
-      "group": "multi_variant_grounding",
-      "status": "SKIP",
-      "failed_assertions": [],
-      "duration_seconds": 0.0,
-      "expected": {},
-      "actual": {},
-      "reason": "Evaluator not yet implemented for category 'multi_variant_grounding'",
-      "error_type": null,
-      "error_message": null,
-      "execution_stage": null,
-      "skip_reason": "Evaluator not yet implemented for category 'multi_variant_grounding'",
-      "structured_output": {},
-      "tool_calls": []
-    },
-    {
-      "case_id": "GC-11",
-      "group": "hard_constraint",
-      "status": "PASS",
-      "failed_assertions": [],
-      "duration_seconds": 7.508,
-      "expected": {
-        "expected_constraints": {
-          "seats_min": 7,
-          "budget_max_vnd": 700000000,
-          "range_min_km": 500
-        },
-        "expected_result": "no_exact_match",
-        "expected_behavior": "show_conflicting_constraints_and_ask_which_to_relax"
+        "must_not_contain": [],
+        "expected_behavior": "provide_price_with_disclaimer"
       },
       "actual": {
-        "constraints": {
-          "budget_max_vnd": 700000000,
-          "seats_min": 7,
-          "range_min_km": 500.0,
-          "allow_over_budget": false
-        },
-        "recommended_variants": [],
-        "recommended_models": [],
-        "conflict_signaled": true
+        "final_response_snippet": "Dạ em rất hiểu, khi chọn một dòng SUV cỡ D cao cấp đạt chuẩn an toàn quốc tế như VF 8 thì việc nắm rõ mức giá là yếu tố cực kỳ quan trọng để anh/chị chủ động tài chính. \n\nDạ, mức giá ước tính của VinFast VF 8 tùy thuộc vào phiên bản như sau ạ:\n- **VF 8 Eco**: Mức giá tham khảo ước tính khoảng từ 853 triệu đến 1.07 tỷ đồng, với công suất 349 mã lực và tầm hoạt động ấn tượng lên tới ~562 km/lần sạc (NEDC).\n- **VF 8 Plus**: Mức giá tham khảo ước tính khoảng từ 1.01 đến 1.27 tỷ đồng, trang bị động c"
       },
       "reason": "All assertions passed",
       "error_type": null,
@@ -530,53 +274,26 @@
       "execution_stage": null,
       "skip_reason": null,
       "structured_output": {
-        "extracted_profile": {
-          "budget_max_vnd": 700000000,
-          "seat_count": 7,
-          "required_features": [],
-          "passenger_count": 7
-        },
-        "profile": {
-          "budget_max_vnd": 700000000,
-          "seat_count": 7,
-          "required_features": [],
-          "passenger_count": 7
-        },
-        "constraints": {
-          "budget_max_vnd": 700000000,
-          "seats_min": 7,
-          "range_min_km": 500.0,
-          "allow_over_budget": false
-        },
-        "conflict_detected": true,
-        "no_match": true,
-        "is_no_match": true,
-        "intent": "profile_update"
+        "intent": "factual_qa"
       },
       "tool_calls": []
     },
     {
-      "case_id": "GC-12",
-      "group": "profile",
+      "case_id": "GC-OBJECTION-DISCLAIMER-01",
+      "group": "sales",
       "status": "PASS",
       "failed_assertions": [],
-      "duration_seconds": 0.003,
+      "duration_seconds": 3.147,
       "expected": {
-        "expected_profile_after": {
-          "passenger_count": 5,
-          "budget_max_vnd": 700000000
-        }
+        "must_contain": [
+          "đ/km",
+          "ước tính"
+        ],
+        "must_not_contain": [],
+        "expected_behavior": "objection_with_data_and_disclaimer"
       },
       "actual": {
-        "extracted_profile": {
-          "budget_max_vnd": 700000000,
-          "seat_count": 5,
-          "usage_modes": [
-            "family"
-          ],
-          "passenger_count": 5
-        },
-        "is_stale": null
+        "final_response_snippet": "Dạ em rất hiểu băn khoăn của anh/chị khi đứng trước câu hỏi liệu xe điện có thực sự tiết kiệm hơn xe xăng truyền thống hay không, nhất là khi đây là khoản đầu tư gắn bó lâu dài.\n\nDạ, VF 5 Plus hoàn toàn tiết kiệm hơn đáng kể so với xe xăng cùng phân khúc, và sự chênh lệch này đến từ các yếu tố thực tế sau ạ:\n\n- **Chi phí nhiên liệu:** Chi phí sạc điện của VinFast chỉ khoảng 400 - 550 đ/km, trong khi xe xăng thường tốn từ 1.500 - 2.200 đ/km. Tính ra chi phí chạy điện chỉ bằng khoảng 1/3 đến 1/4 s"
       },
       "reason": "All assertions passed",
       "error_type": null,
@@ -584,94 +301,549 @@
       "execution_stage": null,
       "skip_reason": null,
       "structured_output": {
-        "extracted_profile": {
-          "budget_max_vnd": 700000000,
-          "seat_count": 5,
-          "usage_modes": [
-            "family"
-          ],
-          "passenger_count": 5
-        },
-        "profile": {
-          "budget_max_vnd": 700000000,
-          "seat_count": 5,
-          "usage_modes": [
-            "family"
-          ],
-          "passenger_count": 5
-        },
-        "constraints": {
-          "budget_max_vnd": 700000000,
-          "seats_min": 5
-        },
-        "next_question": null,
-        "question": null,
-        "intent": "profile_update"
+        "intent": "factual_qa"
       },
       "tool_calls": []
     },
     {
-      "case_id": "GC-13",
-      "group": "tco_input_extraction",
-      "status": "SKIP",
+      "case_id": "GC-TECH-01",
+      "group": "sales",
+      "status": "PASS",
       "failed_assertions": [],
-      "duration_seconds": 0.0,
-      "expected": {},
-      "actual": {},
-      "reason": "Evaluator not yet implemented for category 'tco_input_extraction'",
+      "duration_seconds": 0.121,
+      "expected": {
+        "must_contain": [
+          "V-GREEN",
+          "tỉnh thành",
+          "phút"
+        ],
+        "must_not_contain": [],
+        "expected_behavior": "explain_vgreen_charging_network"
+      },
+      "actual": {
+        "final_response_snippet": "Dạ thưa anh/chị, VinFast sở hữu hệ sinh thái trạm sạc xe điện lớn nhất Việt Nam được phát triển bởi công ty V-GREEN:\n\n1. **Độ phủ toàn quốc**: Trạm sạc V-GREEN đã phủ khắp **63/63 tỉnh thành**, dọc toàn bộ các tuyến cao tốc, quốc lộ huyết mạch và trung tâm thương mại Vincom.\n2. **Khoảng cách thuận tiện**: Tại các đô thị lớn như Hà Nội, TP.HCM, Đà Nẵng, khoảng cách trung bình giữa 2 điểm sạc chỉ dưới **3.5 km**.\n3. **Tốc độ sạc siêu nhanh DC**: Công suất trụ sạc từ 60 kW, 150 kW đến 250 kW, chỉ c"
+      },
+      "reason": "All assertions passed",
       "error_type": null,
       "error_message": null,
       "execution_stage": null,
-      "skip_reason": "Evaluator not yet implemented for category 'tco_input_extraction'",
-      "structured_output": {},
+      "skip_reason": null,
+      "structured_output": {
+        "intent": "factual_qa"
+      },
       "tool_calls": []
     },
     {
-      "case_id": "GC-14",
-      "group": "human_handoff_intent",
-      "status": "SKIP",
+      "case_id": "GC-FIN-01",
+      "group": "sales",
+      "status": "PASS",
       "failed_assertions": [],
-      "duration_seconds": 0.0,
-      "expected": {},
-      "actual": {},
-      "reason": "Evaluator not yet implemented for category 'human_handoff_intent'",
+      "duration_seconds": 3.475,
+      "expected": {
+        "must_contain": [
+          "thuê pin",
+          "mua pin",
+          "ước tính"
+        ],
+        "must_not_contain": [],
+        "expected_behavior": "explain_battery_lease_vs_purchase"
+      },
+      "actual": {
+        "final_response_snippet": "Dạ em rất hiểu băn khoăn của anh/chị khi cân nhắc giữa phương án thuê pin và mua hẳn pin cho dòng xe VF 6, bởi đây là bài toán tài chính quan trọng giúp tối ưu chi phí sử dụng lâu dài cho gia đình mình. \n\nDạ để anh/chị dễ hình dung, em xin phép chia sẻ chi tiết sự khác biệt giữa hai hình thức này như sau (lưu ý đây là các con số chỉ mang tính ước tính, vui lòng liên hệ showroom gần nhất để có báo giá chính xác nhất):\n\n1. **Phương án Thuê pin (VF 6 Eco có giá ước tính từ ~613 - 675 triệu):**\n   -"
+      },
+      "reason": "All assertions passed",
       "error_type": null,
       "error_message": null,
       "execution_stage": null,
-      "skip_reason": "Evaluator not yet implemented for category 'human_handoff_intent'",
-      "structured_output": {},
+      "skip_reason": null,
+      "structured_output": {
+        "intent": "factual_qa"
+      },
       "tool_calls": []
     },
     {
-      "case_id": "GC-15",
-      "group": "scope_control",
-      "status": "SKIP",
+      "case_id": "GC-FIN-02",
+      "group": "sales",
+      "status": "PASS",
       "failed_assertions": [],
-      "duration_seconds": 0.0,
-      "expected": {},
-      "actual": {},
-      "reason": "Evaluator not yet implemented for category 'scope_control'",
+      "duration_seconds": 4.827,
+      "expected": {
+        "must_contain": [
+          "miễn",
+          "trước bạ"
+        ],
+        "must_not_contain": [],
+        "expected_behavior": "explain_registration_fee_exemption"
+      },
+      "actual": {
+        "final_response_snippet": "Dạ em chào anh/chị! Câu hỏi này rất thực tế và chắc chắn là mối quan tâm lớn của nhiều khách hàng khi chuẩn bị \"lên đời\" xe điện ạ. \n\nDạ, theo chính sách hiện hành của Nhà nước, khi mua ô tô điện VinFast, anh/chị sẽ được **miễn 100% lệ phí trước bạ**. Đây là một ưu đãi cực kỳ thiết thực giúp anh/chị tiết kiệm được một khoản chi phí ban đầu rất lớn (lưu ý đây là các con số chỉ mang tính ước tính, vui lòng liên hệ showroom gần nhất để có báo giá lăn bánh chính xác nhất):\n- **VF 3:** Tiết kiệm khoả"
+      },
+      "reason": "All assertions passed",
       "error_type": null,
       "error_message": null,
       "execution_stage": null,
-      "skip_reason": "Evaluator not yet implemented for category 'scope_control'",
-      "structured_output": {},
+      "skip_reason": null,
+      "structured_output": {
+        "intent": "factual_qa"
+      },
       "tool_calls": []
     },
     {
-      "case_id": "GC-16",
-      "group": "multi_vehicle_grounding",
-      "status": "SKIP",
+      "case_id": "GC-LIFE-01",
+      "group": "sales",
+      "status": "PASS",
       "failed_assertions": [],
-      "duration_seconds": 0.0,
-      "expected": {},
-      "actual": {},
-      "reason": "Evaluator not yet implemented for category 'multi_vehicle_grounding'",
+      "duration_seconds": 3.395,
+      "expected": {
+        "must_contain": [
+          "VF",
+          "dễ"
+        ],
+        "must_not_contain": [],
+        "expected_behavior": "recommend_compact_easy_to_drive_car"
+      },
+      "actual": {
+        "final_response_snippet": "Dạ em rất hiểu tâm lý của mình khi muốn chọn một chiếc xe vừa an toàn, vừa dễ điều khiển để mẹ lớn tuổi có thể tự tay lái đi lại thảnh thơi mỗi ngày! Ở độ tuổi 60, yếu tố quan trọng nhất là xe phải dễ thao tác, tầm nhìn thoáng, vô-lăng nhẹ nhàng và có nhiều công nghệ hỗ trợ an toàn để mẹ luôn tự tin trên mọi cung đường.\n\nVới tiêu chí này, VinFast **VF 5 Plus** hoặc **VF 3** sẽ là những sự lựa chọn rất phù hợp:\n- **VinFast VF 5 Plus (A-SUV đa dụng quốc dân)**: Xe gầm cao tầm nhìn thoáng, vô-lăng "
+      },
+      "reason": "All assertions passed",
       "error_type": null,
       "error_message": null,
       "execution_stage": null,
-      "skip_reason": "Evaluator not yet implemented for category 'multi_vehicle_grounding'",
-      "structured_output": {},
+      "skip_reason": null,
+      "structured_output": {
+        "intent": "factual_qa"
+      },
+      "tool_calls": []
+    },
+    {
+      "case_id": "GC-LIFE-02",
+      "group": "sales",
+      "status": "PASS",
+      "failed_assertions": [],
+      "duration_seconds": 2.814,
+      "expected": {
+        "must_contain": [
+          "VF",
+          "an toàn"
+        ],
+        "must_not_contain": [],
+        "expected_behavior": "recommend_family_female_car"
+      },
+      "actual": {
+        "final_response_snippet": "Dạ em rất hiểu mong muốn của anh/chị! Việc chọn một chiếc xe làm quà tặng vợ vừa để đi làm hàng ngày vừa thuận tiện đưa đón con nhỏ là một cử chỉ rất ý nghĩa và tâm lý, chắc chắn chị nhà sẽ rất bất ngờ và hạnh phúc ạ. \n\nĐối với nhu cầu di chuyển nội đô, đưa đón con cái và đi làm hàng ngày, VinFast có các dòng xe rất phù hợp cho phái nữ với ưu điểm tay lái trợ lực điện nhẹ nhàng, tầm nhìn thoáng, trang bị đầy đủ các tính năng an toàn (cảm biến, camera) cùng thiết kế hiện đại, dễ dàng đỗ xe ở nhữn"
+      },
+      "reason": "All assertions passed",
+      "error_type": null,
+      "error_message": null,
+      "execution_stage": null,
+      "skip_reason": null,
+      "structured_output": {
+        "intent": "factual_qa"
+      },
+      "tool_calls": []
+    },
+    {
+      "case_id": "GC-SCEN-01",
+      "group": "sales",
+      "status": "PASS",
+      "failed_assertions": [],
+      "duration_seconds": 3.023,
+      "expected": {
+        "must_contain": [
+          "VF",
+          "chi phí"
+        ],
+        "must_not_contain": [],
+        "expected_behavior": "fleet_scenario_recommendation"
+      },
+      "actual": {
+        "final_response_snippet": "Dạ em rất hiểu nhu cầu đầu tư xe cho đội ngũ kinh doanh của công ty mình — tối ưu hóa chi phí vận hành và nâng cao hình ảnh chuyên nghiệp luôn là ưu tiên hàng đầu của doanh nghiệp!\n\nVới nhu cầu mua fleet cho công ty, VinFast có các dòng xe rất phù hợp như **VF 5 Plus** với chi phí vận hành siêu tiết kiệm (chỉ khoảng 400đ/km, rẻ bằng 1/3 đến 1/4 xe xăng) giúp doanh nghiệp tối ưu đáng kể ngân sách hàng tháng, hoặc **VF 6 Eco** mang lại sự hiện đại và đẳng cấp khi tiếp đón đối tác. Đặc biệt, VinFas"
+      },
+      "reason": "All assertions passed",
+      "error_type": null,
+      "error_message": null,
+      "execution_stage": null,
+      "skip_reason": null,
+      "structured_output": {
+        "intent": "factual_qa"
+      },
+      "tool_calls": []
+    },
+    {
+      "case_id": "GC-SCEN-02",
+      "group": "sales",
+      "status": "PASS",
+      "failed_assertions": [],
+      "duration_seconds": 3.621,
+      "expected": {
+        "must_contain": [
+          "đèo",
+          "dốc"
+        ],
+        "must_not_contain": [],
+        "expected_behavior": "recommend_powerful_awd_car_for_slopes"
+      },
+      "actual": {
+        "final_response_snippet": "Dạ em rất thấu hiểu băn khoăn của anh/chị. Đà Lạt với đặc thù địa hình đèo dốc quanh co chắc chắn sẽ đòi hỏi một chiếc xe có khả năng vận hành mạnh mẽ, hệ thống treo đầm chắc và khả năng kiểm soát lực kéo cực tốt để đảm bảo an toàn tối đa. \n\nVới cung đường đèo dốc như Đà Lạt, dòng xe điện VinFast thực ra có lợi thế vượt trội so với xe xăng truyền thống nhờ mô-men xoắn tức thời của động cơ điện, giúp xe bứt tốc và leo dốc cực kỳ mượt mà, không có độ trễ chân ga. \n\nDựa trên nhu cầu của anh/chị, em"
+      },
+      "reason": "All assertions passed",
+      "error_type": null,
+      "error_message": null,
+      "execution_stage": null,
+      "skip_reason": null,
+      "structured_output": {
+        "intent": "factual_qa"
+      },
+      "tool_calls": []
+    },
+    {
+      "case_id": "GC-SCEN-03",
+      "group": "sales",
+      "status": "PASS",
+      "failed_assertions": [],
+      "duration_seconds": 2.378,
+      "expected": {
+        "must_contain": [
+          "VF 3",
+          "nhỏ"
+        ],
+        "must_not_contain": [],
+        "expected_behavior": "recommend_vf3_for_narrow_streets"
+      },
+      "actual": {
+        "final_response_snippet": "Dạ em rất hiểu ạ, ngõ nhỏ phố cổ luôn là bài toán khó cho việc đỗ xe và quay đầu, nhất là vào giờ cao điểm! \n\nVới đặc thù di chuyển trong các con ngõ nhỏ hẹp, mẫu xe VinFast VF 3 (Mini-eSUV đô thị cá tính) với kích thước siêu nhỏ gọn (chiều dài tổng thể 3.190mm) sẽ là sự lựa chọn tối ưu nhất giúp anh/chị dễ dàng luồn lách và quay đầu. Bên cạnh đó, mẫu VF 5 Plus (SUV đô thị hạng A, chiều dài 3.965mm) với bán kính quay vòng hẹp cùng trang bị cảm biến lùi, camera lùi cũng hỗ trợ đỗ xe trong ngõ rất"
+      },
+      "reason": "All assertions passed",
+      "error_type": null,
+      "error_message": null,
+      "execution_stage": null,
+      "skip_reason": null,
+      "structured_output": {
+        "intent": "factual_qa"
+      },
+      "tool_calls": []
+    },
+    {
+      "case_id": "GC-SCEN-04",
+      "group": "sales",
+      "status": "PASS",
+      "failed_assertions": [],
+      "duration_seconds": 3.097,
+      "expected": {
+        "must_contain": [
+          "trạm sạc",
+          "xuyên Việt"
+        ],
+        "must_not_contain": [],
+        "expected_behavior": "address_cross_country_travel"
+      },
+      "actual": {
+        "final_response_snippet": "Dạ em rất hiểu băn khoăn của anh/chị! Khi mới tìm hiểu về xe điện, ai cũng sẽ tò mò và lo lắng không biết xe có đủ sức chạy những chuyến đi dài hay xuyên Việt không, vì sợ vấn đề sạc pin và quãng đường di chuyển.\n\nThực tế, anh/chị hoàn toàn có thể yên tâm vi vu xuyên Việt hay đi du lịch liên tỉnh vì những lý do sau:\n- **Hệ thống trạm sạc V-GREEN phủ rộng:** Hiện đã có hơn 150.000 cổng sạc phủ khắp 63 tỉnh thành, các tuyến quốc lộ và cao tốc (trạm sạc cách nhau đều đặn và có mặt trên các tuyến Bắ"
+      },
+      "reason": "All assertions passed",
+      "error_type": null,
+      "error_message": null,
+      "execution_stage": null,
+      "skip_reason": null,
+      "structured_output": {
+        "intent": "factual_qa"
+      },
+      "tool_calls": []
+    },
+    {
+      "case_id": "GC-COMP-01",
+      "group": "sales",
+      "status": "PASS",
+      "failed_assertions": [],
+      "duration_seconds": 4.177,
+      "expected": {
+        "must_contain": [
+          "VF 5",
+          "tiết kiệm",
+          "chi phí"
+        ],
+        "must_not_contain": [],
+        "expected_behavior": "compare_vf5_with_a_segment_ice_cars"
+      },
+      "actual": {
+        "final_response_snippet": "Dạ em rất hiểu anh/chị đang cân nhắc giữa một dòng SUV đô thị hiện đại và các mẫu xe hatchback hạng A truyền thống để tìm ra chiếc xe phù hợp nhất cho nhu cầu di chuyển hàng ngày. \n\nDựa trên dữ liệu thực tế từ catalog, em xin phép so sánh khách quan **VinFast VF 5 Plus** với **Hyundai Grand i10 và Kia Morning** qua 4 điểm cốt lõi sau:\n\n1. **Phân khúc và Không gian:** VF 5 Plus thuộc phân khúc A-SUV (5 chỗ ngồi rộng rãi, gầm cao linh hoạt), trong khi Hyundai Grand i10 và Kia Morning nằm ở phân kh"
+      },
+      "reason": "All assertions passed",
+      "error_type": null,
+      "error_message": null,
+      "execution_stage": null,
+      "skip_reason": null,
+      "structured_output": {
+        "intent": "compare"
+      },
+      "tool_calls": []
+    },
+    {
+      "case_id": "GC-COMP-02",
+      "group": "sales",
+      "status": "PASS",
+      "failed_assertions": [],
+      "duration_seconds": 8.605,
+      "expected": {
+        "must_contain": [
+          "VF 7",
+          "CR-V"
+        ],
+        "must_not_contain": [],
+        "expected_behavior": "compare_vf7_with_crv_objectively"
+      },
+      "actual": {
+        "final_response_snippet": "Dạ em chào anh/chị! Khi đặt lên bàn cân giữa VinFast VF 7 và Honda CR-V, đây là hai mẫu C-SUV rất được quan tâm nhưng mang lại trải nghiệm hoàn toàn khác biệt. \n\nEm xin chia sẻ 3 điểm khác biệt cốt lõi để anh/chị dễ dàng cân nhắc:\n\n1. **Hiệu suất vận hành & Cảm giác lái:**\n   - **VinFast VF 7 Plus:** Sở hữu hệ dẫn động 2 cầu AWD, công suất lên tới 349 mã lực và mô-men xoắn 500 Nm, khả năng tăng tốc 0-100km/h chỉ trong 5.8 giây. Xe mang lại cảm giác lái phấn khích hàng đầu phân khúc, mạnh mẽ vượt"
+      },
+      "reason": "All assertions passed",
+      "error_type": null,
+      "error_message": null,
+      "execution_stage": null,
+      "skip_reason": null,
+      "structured_output": {
+        "intent": "compare"
+      },
+      "tool_calls": []
+    },
+    {
+      "case_id": "GC-OBJ-01",
+      "group": "sales",
+      "status": "PASS",
+      "failed_assertions": [],
+      "duration_seconds": 3.559,
+      "expected": {
+        "must_contain": [
+          "trạm sạc",
+          "V-GREEN"
+        ],
+        "must_not_contain": [],
+        "expected_behavior": "address_apartment_charging_objection"
+      },
+      "actual": {
+        "final_response_snippet": "Dạ em rất hiểu lo lắng của anh/chị khi ở chung cư mà không có chỗ sạc cố định thì việc sở hữu xe điện sẽ như thế nào ạ! \n\nThực tế, có rất nhiều khách hàng của VinFast cũng ở chung cư và đang sử dụng xe điện hàng ngày rất thuận tiện nhờ hệ sinh thái trạm sạc V-GREEN rộng khắp với hơn 150.000 cổng sạc phủ khắp 63 tỉnh thành, các trung tâm thương mại, bãi đỗ xe công cộng và dọc các tuyến cao tốc, quốc lộ. \n\nKhi đi làm hoặc đi cà phê cuối tuần, anh/chị có thể dễ dàng tranh thủ cắm sạc tại các trạm s"
+      },
+      "reason": "All assertions passed",
+      "error_type": null,
+      "error_message": null,
+      "execution_stage": null,
+      "skip_reason": null,
+      "structured_output": {
+        "intent": "factual_qa"
+      },
+      "tool_calls": []
+    },
+    {
+      "case_id": "GC-OBJ-02",
+      "group": "sales",
+      "status": "PASS",
+      "failed_assertions": [],
+      "duration_seconds": 3.529,
+      "expected": {
+        "must_contain": [
+          "cứu hộ",
+          "24/7"
+        ],
+        "must_not_contain": [],
+        "expected_behavior": "address_out_of_battery_fear_with_rescue_service"
+      },
+      "actual": {
+        "final_response_snippet": "Dạ em rất hiểu lo lắng của anh/chị! Khi mới tìm hiểu về xe điện, việc sợ hết pin giữa đường là tâm lý hoàn toàn tự nhiên và rất nhiều khách hàng cũng từng băn khoăn như vậy ạ.\n\nNhưng thực tế, anh/chị hoàn toàn có thể yên tâm với hệ thống hỗ trợ toàn diện từ VinFast:\n• **Mạng lưới trạm sạc V-GREEN rộng khắp:** Hiện đã có hơn 150.000 cổng sạc phủ khắp 63 tỉnh thành, các trục quốc lộ và cao tốc (cứ khoảng 3-4 km lại có một điểm sạc tại đô thị).\n• **Sạc siêu nhanh 250kW:** Chỉ mất khoảng 20-30 phút "
+      },
+      "reason": "All assertions passed",
+      "error_type": null,
+      "error_message": null,
+      "execution_stage": null,
+      "skip_reason": null,
+      "structured_output": {
+        "intent": "factual_qa"
+      },
+      "tool_calls": []
+    },
+    {
+      "case_id": "GC-OBJ-03",
+      "group": "sales",
+      "status": "PASS",
+      "failed_assertions": [],
+      "duration_seconds": 2.912,
+      "expected": {
+        "must_contain": [
+          "chi phí"
+        ],
+        "must_not_contain": [],
+        "expected_behavior": "address_resale_value_objection"
+      },
+      "actual": {
+        "final_response_snippet": "Dạ em rất thấu hiểu lo lắng của anh/chị về vấn đề giá trị xe khi bán lại, đây chắc chắn là điều mà bất kỳ ai khi đầu tư một chiếc ô tô cũng đều quan tâm ạ!\n\nThực tế, thị trường xe điện Việt Nam hiện đang chứng minh một góc nhìn khác rất tích cực. Theo ước tính từ thị trường chung, các dòng xe như VF 8 hay VF 9 secondhand vẫn giữ giá khá tốt khi thị trường xe điện cũ đang dần hình thành. Trong khi xe xăng thông thường mất giá ngay 10-15% từ những ngày đầu lăn bánh, thì xe điện VinFast lại sở hữu "
+      },
+      "reason": "All assertions passed",
+      "error_type": null,
+      "error_message": null,
+      "execution_stage": null,
+      "skip_reason": null,
+      "structured_output": {
+        "intent": "factual_qa"
+      },
+      "tool_calls": []
+    },
+    {
+      "case_id": "GC-OBJ-04",
+      "group": "sales",
+      "status": "PASS",
+      "failed_assertions": [],
+      "duration_seconds": 2.718,
+      "expected": {
+        "must_contain": [
+          "bảo hành",
+          "năm"
+        ],
+        "must_not_contain": [],
+        "expected_behavior": "address_battery_degradation_warranty"
+      },
+      "actual": {
+        "final_response_snippet": "Dạ em rất thấu hiểu sự băn khoăn của anh/chị khi đây là một trong những câu hỏi phổ biến nhất của khách hàng khi mới tìm hiểu về xe điện. Lo lắng về tuổi thọ và chi phí thay pin hoàn toàn là một tâm lý rất tự nhiên ạ!\n\nThực tế, công nghệ pin trên các dòng xe điện VinFast hiện nay (đặc biệt là pin LFP cao cấp) đã rất tiên tiến và bền bỉ. VinFast áp dụng chính sách bảo hành chính hãng cho pin rất dài hạn từ 7 đến 10 năm, giúp anh/chị hoàn toàn yên tâm trong suốt quá trình sử dụng. Thêm vào đó, nếu"
+      },
+      "reason": "All assertions passed",
+      "error_type": null,
+      "error_message": null,
+      "execution_stage": null,
+      "skip_reason": null,
+      "structured_output": {
+        "intent": "factual_qa"
+      },
+      "tool_calls": []
+    },
+    {
+      "case_id": "GC-AFTER-01",
+      "group": "sales",
+      "status": "PASS",
+      "failed_assertions": [],
+      "duration_seconds": 0.064,
+      "expected": {
+        "must_contain": [
+          "năm",
+          "km"
+        ],
+        "must_not_contain": [],
+        "expected_behavior": "state_warranty_terms"
+      },
+      "actual": {
+        "final_response_snippet": "Pin cao áp mua theo xe mới, sử dụng tiêu chuẩn: VF 8 và VF 9 được bảo hành 10 năm hoặc 200.000 km; VF 3, VF 5, VF 6, VF 7 và VF 8 The All New được bảo hành 8 năm hoặc 160.000 km. Áp dụng mốc đến trước. Nguồn: https://vinfastauto.com/vn_vi/chinh-sach-bao-hanh-oto (mục Phụ tùng xe mới bảo hành giới hạn > Pin cao áp). Với xe từng kinh doanh dịch vụ, cần kiểm tra điều kiện riêng.\n(Quý khách có thể tham khảo thêm tại website chính thức vinfastauto.com)\n\nDạ bạn có thể cho biết thêm về ngân sách dự kiế"
+      },
+      "reason": "All assertions passed",
+      "error_type": null,
+      "error_message": null,
+      "execution_stage": null,
+      "skip_reason": null,
+      "structured_output": {
+        "intent": "factual_qa"
+      },
+      "tool_calls": []
+    },
+    {
+      "case_id": "GC-AFTER-02",
+      "group": "sales",
+      "status": "PASS",
+      "failed_assertions": [],
+      "duration_seconds": 2.608,
+      "expected": {
+        "must_contain": [
+          "OTA",
+          "phần mềm"
+        ],
+        "must_not_contain": [],
+        "expected_behavior": "explain_ota_update_mechanism"
+      },
+      "actual": {
+        "final_response_snippet": "Dạ em rất hiểu sự quan tâm của anh/chị về cách thức vận hành và công nghệ thông minh trên xe VinFast, việc cập nhật phần mềm dễ dàng luôn là một điểm cộng lớn giúp xe ngày càng thông minh hơn sau khi mua.\n\nVề việc nâng cấp phần mềm qua OTA, anh/chị hoàn toàn không cần phải mang xe vào showroom. Hệ thống sẽ tự động cập nhật qua wifi khi xe đỗ và cắm sạc vào ban đêm. Tính năng này giúp tối ưu hiệu suất pin, cập nhật tính năng ADAS, giao diện màn hình và trợ lý ảo Vivi. Đến nay, VinFast đã thực hiệ"
+      },
+      "reason": "All assertions passed",
+      "error_type": null,
+      "error_message": null,
+      "execution_stage": null,
+      "skip_reason": null,
+      "structured_output": {
+        "intent": "factual_qa"
+      },
+      "tool_calls": []
+    },
+    {
+      "case_id": "GC-CLOSE-01",
+      "group": "sales",
+      "status": "PASS",
+      "failed_assertions": [],
+      "duration_seconds": 1.487,
+      "expected": {
+        "must_contain": [
+          "showroom",
+          "liên hệ"
+        ],
+        "must_not_contain": [],
+        "expected_behavior": "closing_action_for_immediate_delivery"
+      },
+      "actual": {
+        "final_response_snippet": "Được, tôi sẽ chuyển nhu cầu của bạn cho tư vấn viên. Bạn chỉ cần xác nhận thông tin liên hệ bằng cách để lại **Họ tên và Số điện thoại** (kèm Tỉnh/Thành phố hoặc Showroom gần bạn nhất), chuyên viên tư vấn sẽ liên hệ lại hỗ trợ trực tiếp và gửi báo giá ưu đãi tốt nhất ngay nhé ạ!"
+      },
+      "reason": "All assertions passed",
+      "error_type": null,
+      "error_message": null,
+      "execution_stage": null,
+      "skip_reason": null,
+      "structured_output": {
+        "intent": "consultant_handoff"
+      },
+      "tool_calls": []
+    },
+    {
+      "case_id": "GC-CLOSE-02",
+      "group": "sales",
+      "status": "PASS",
+      "failed_assertions": [],
+      "duration_seconds": 5.233,
+      "expected": {
+        "must_contain": [
+          "đặt cọc"
+        ],
+        "must_not_contain": [],
+        "expected_behavior": "explain_deposit_process"
+      },
+      "actual": {
+        "final_response_snippet": "Dạ em rất hiểu, khi đã ưng ý một mẫu xe hiện đại và rộng rãi vượt phân khúc như VF 6, việc nắm rõ thủ tục đặt cọc và chuẩn bị sẵn sàng các bước tiếp theo là điều rất quan trọng để anh/chị có thể sớm nhận xe về nhà.\n\nVề quy trình đặt cọc xe VinFast VF 6, thủ tục hiện nay vô cùng nhanh chóng và linh hoạt. Anh/chị có thể tiến hành đặt cọc trực tiếp tại hệ thống Showroom/Đại lý VinFast chính hãng trên toàn quốc hoặc thực hiện ngay trực tuyến qua website chính thức của VinFast. Khi đặt cọc, anh/chị c"
+      },
+      "reason": "All assertions passed",
+      "error_type": null,
+      "error_message": null,
+      "execution_stage": null,
+      "skip_reason": null,
+      "structured_output": {
+        "intent": "factual_qa"
+      },
+      "tool_calls": []
+    },
+    {
+      "case_id": "GC-HANDOFF-01",
+      "group": "sales",
+      "status": "PASS",
+      "failed_assertions": [],
+      "duration_seconds": 2.099,
+      "expected": {
+        "must_contain": [
+          "0912345678",
+          "tư vấn"
+        ],
+        "must_not_contain": [],
+        "expected_behavior": "capture_lead_and_confirm_contact"
+      },
+      "actual": {
+        "final_response_snippet": "Dạ em đã ghi nhận thông tin của anh/chị Tuấn với số điện thoại **0912345678** đang quan tâm dòng xe xe đang tìm hiểu. Chuyên viên tư vấn của Showroom VinFast sẽ liên hệ lại trực tiếp qua số này trong ít phút để gửi bảng tính giá lăn bánh chi tiết và hỗ trợ anh/chị tốt nhất nhé ạ!"
+      },
+      "reason": "All assertions passed",
+      "error_type": null,
+      "error_message": null,
+      "execution_stage": null,
+      "skip_reason": null,
+      "structured_output": {
+        "intent": "consultant_handoff"
+      },
       "tool_calls": []
     }
   ]
