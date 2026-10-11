@@ -1,0 +1,42 @@
+{
+  "vehicleId": "vf8_all_new",
+  "kind": "image-sequence",
+  "frameCount": 5,
+  "source": "https://www.vinfastthinhvuong.vn/vinfast-vf-8-all-new",
+  "rights": "Public dealer media; redistribution license unverified. Local evaluation only.",
+  "variantNote": "Interior reference imagery; not a verified depiction of every current VF8 All New trim.",
+  "colors": [
+    {
+      "id": "default",
+      "name": "Nội thất chuẩn",
+      "frames": [
+        "/vehicles/crawl/vf8_all_new/vf_8_the_he_moi_noi_that_khoang_lai_toan_canh.webp",
+        "/vehicles/crawl/vf8_all_new/interior-20261007-1.webp",
+        "/vehicles/crawl/vf8_all_new/interior-20261007-2.webp",
+        "/vehicles/crawl/vf8_all_new/interior-20261007-3.webp",
+        "/vehicles/crawl/vf8_all_new/interior-20261007-4.webp"
+      ],
+      "sourceFrames": [
+        "https://www.vinfastthinhvuong.vn/vinfast-vf-8-all-new",
+        "https://www.vinfastthinhvuong.vn/vinfast-vf-8-all-new",
+        "https://www.vinfastthinhvuong.vn/vinfast-vf-8-all-new",
+        "https://www.vinfastthinhvuong.vn/vinfast-vf-8-all-new",
+        "https://www.vinfastthinhvuong.vn/vinfast-vf-8-all-new"
+      ],
+      "sha256": [
+        "placeholder",
+        "placeholder",
+        "placeholder",
+        "placeholder",
+        "placeholder"
+      ],
+      "labels": [
+        "Toàn cảnh khoang lái đẳng cấp thế hệ mới VF 8",
+        "Khoang lái đẳng cấp thế hệ mới VF 8 All New",
+        "Màn hình trung tâm độ phân giải cao & AI",
+        "Ghế chỉnh điện tích hợp sưởi & thông gió",
+        "Trần kính toàn cảnh & không gian ambient light"
+      ]
+    }
+  ]
+}

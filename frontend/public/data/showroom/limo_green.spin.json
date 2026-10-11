@@ -1,0 +1,86 @@
+{
+  "vehicleId": "limo_green",
+  "kind": "image-sequence",
+  "frameCount": 6,
+  "source": "https://www.vinfastthinhvuong.vn/limo-green",
+  "rights": "Public dealer media; redistribution license unverified. Local evaluation only.",
+  "variantNote": "Reference imagery has steel wheels; not a verified depiction of every current Limo Green trim.",
+  "colors": [
+    {
+      "id": "infinity_blanc",
+      "name": "Trắng Infinity Blanc",
+      "frames": [
+        "/vehicles/crawl/limo_green/limo_green_showroom_hero.webp",
+        "/vehicles/crawl/limo_green/exterior-reviewed-20261008-1.webp",
+        "/vehicles/crawl/limo_green/exterior-reviewed-20261008-4.webp",
+        "/vehicles/crawl/limo_green/limo_green_editorial_banner.webp"
+      ],
+      "labels": [
+        "Trắng Infinity Blanc góc chéo trước sang trọng",
+        "Trắng Infinity Blanc góc chéo trước",
+        "Trắng Infinity Blanc góc nhìn sau vững chãi",
+        "Trắng Infinity Blanc giải pháp vận chuyển cao cấp"
+      ]
+    },
+    {
+      "id": "desat_silver",
+      "name": "Bạc Desat Silver",
+      "frames": [
+        "/vehicles/crawl/limo_green/limo_green_bac_studio_goc_truoc_2k.webp",
+        "/vehicles/crawl/limo_green/limo_green_bac_studio_goc_truoc.webp",
+        "/vehicles/crawl/limo_green/limo_green_bac_studio_goc_cao_truoc.webp",
+        "/vehicles/crawl/limo_green/limo_green_bac_do_thi_goc_truoc.webp",
+        "/vehicles/crawl/limo_green/limo_green_desat_silver.webp",
+        "/vehicles/crawl/limo_green/exterior-reviewed-20261008-2.webp",
+        "/vehicles/crawl/limo_green/exterior-reviewed-20261008-3.webp",
+        "/vehicles/crawl/limo_green/limo_green_editorial_banner.webp"
+      ],
+      "labels": [
+        "Bạc Desat Silver studio 2K góc trước",
+        "Bạc Desat Silver studio góc trước",
+        "Bạc Desat Silver studio góc cao trước",
+        "Bạc Desat Silver đô thị góc trước",
+        "Bạc Desat Silver góc chéo trước",
+        "Bạc Desat Silver góc chéo sau thực dụng",
+        "Bạc Desat Silver góc nhìn ngang thân xe 7 chỗ",
+        "Bạc Desat Silver giải pháp vận chuyển cao cấp"
+      ]
+    },
+    {
+      "id": "jet_black",
+      "name": "Đen Jet Black",
+      "frames": [
+        "/vehicles/crawl/limo_green/limo_green_jet_black.webp",
+        "/vehicles/crawl/limo_green/limo_green_ext_detail_1.webp",
+        "/vehicles/crawl/limo_green/limo_green_ext_detail_2.webp",
+        "/vehicles/crawl/limo_green/limo_green_editorial_banner.webp"
+      ],
+      "labels": [
+        "Đen Jet Black góc chéo trước lịch lãm",
+        "Đen Jet Black chi tiết đầu xe",
+        "Đen Jet Black thân xe 7 chỗ bề thế",
+        "Đen Jet Black dịch vụ cao cấp"
+      ]
+    },
+    {
+      "id": "solar_ruby",
+      "name": "Đỏ Solar Ruby",
+      "frames": [
+        "/vehicles/crawl/limo_green/limo_green_do_studio_goc_sau.webp",
+        "/vehicles/crawl/limo_green/limo_green_do_banner_chuyen_dong_duong_dua.webp",
+        "/vehicles/crawl/limo_green/limo_green_solar_ruby.webp",
+        "/vehicles/crawl/limo_green/exterior-reviewed-20261008-1.webp",
+        "/vehicles/crawl/limo_green/limo_green_ext_detail_3.webp",
+        "/vehicles/crawl/limo_green/limo_green_editorial_banner.webp"
+      ],
+      "labels": [
+        "Đỏ Solar Ruby studio góc sau",
+        "Đỏ Solar Ruby đường đua banner",
+        "Đỏ Solar Ruby góc chéo trước nổi bật",
+        "Đỏ Solar Ruby góc chéo trước",
+        "Đỏ Solar Ruby chi tiết khoang hành lý sau",
+        "Đỏ Solar Ruby giải pháp vận chuyển cao cấp"
+      ]
+    }
+  ]
+}

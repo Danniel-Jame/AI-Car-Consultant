@@ -1,0 +1,42 @@
+{
+  "vehicleId": "herio_green",
+  "kind": "image-sequence",
+  "frameCount": 5,
+  "source": "https://www.vinfastthinhvuong.vn/herio-green",
+  "rights": "Public dealer media; redistribution license unverified. Local evaluation only.",
+  "variantNote": "Interior reference imagery; not a verified depiction of every current Herio Green trim.",
+  "colors": [
+    {
+      "id": "default",
+      "name": "Nội thất chuẩn",
+      "frames": [
+        "/vehicles/crawl/herio_green/herio_green_noi_that_khoang_lai_toan_canh.webp",
+        "/vehicles/crawl/herio_green/interior-20261007-1.webp",
+        "/vehicles/crawl/herio_green/interior-20261007-2.webp",
+        "/vehicles/crawl/herio_green/interior-20261007-3.webp",
+        "/vehicles/crawl/herio_green/interior-20261007-4.webp"
+      ],
+      "sourceFrames": [
+        "https://www.vinfastthinhvuong.vn/herio-green",
+        "https://www.vinfastthinhvuong.vn/herio-green",
+        "https://www.vinfastthinhvuong.vn/herio-green",
+        "https://www.vinfastthinhvuong.vn/herio-green",
+        "https://www.vinfastthinhvuong.vn/herio-green"
+      ],
+      "sha256": [
+        "placeholder",
+        "placeholder",
+        "placeholder",
+        "placeholder",
+        "placeholder"
+      ],
+      "labels": [
+        "Toàn cảnh khoang lái Herio Green",
+        "Khoang lái thông minh & vô-lăng thể thao Herio Green",
+        "Màn hình cảm ứng giải trí đa phương tiện",
+        "Không gian hàng ghế & các chi tiết ốp nội thất",
+        "Cần số điện tử & bệ tỳ tay trung tâm"
+      ]
+    }
+  ]
+}

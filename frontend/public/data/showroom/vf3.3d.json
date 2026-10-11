@@ -1,0 +1,20 @@
+{
+  "schema_version": "1.0",
+  "vehicle_id": "vf3",
+  "available": true,
+  "model_url": "/models/vf3/vf3-studio.glb",
+  "quality_status": "prototype_not_accepted",
+  "poster": "/vehicles/crawl/vf3/vf3_showroom_hero.webp",
+  "source_url": "https://sketchfab.com/3d-models/vinfast-vf3-plus-2026-aa87e1cd1fdd42ae92e5a397e3d5b125",
+  "author": "Hoàng Huy",
+  "license": "CC BY 4.0 · P-088: tối ưu GLB, hiệu chỉnh vật liệu và chiều dài",
+  "hotspots": [
+    { "part_id": "front_headlight", "position": [0.53, 0.8, 1.497] },
+    { "part_id": "rear_light", "position": [0.549, 0.898, -1.549] },
+    { "part_id": "side_mirror", "position": [0.871, 1.137, 0.427] },
+    { "part_id": "front_wheel", "position": [0.751, 0.34, 1.03] },
+    { "part_id": "rear_wheel", "position": [0.76, 0.34, -1.01] },
+    { "part_id": "windshield", "position": [0.35, 1.25, 0.606] },
+    { "part_id": "front_door", "position": [0.754, 0.81, 0.15] }
+  ]
+}

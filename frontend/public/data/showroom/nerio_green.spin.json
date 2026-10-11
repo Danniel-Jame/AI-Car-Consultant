@@ -1,0 +1,82 @@
+{
+  "vehicleId": "nerio_green",
+  "kind": "image-sequence",
+  "frameCount": 5,
+  "source": "https://www.vinfastthinhvuong.vn/nerio-green",
+  "rights": "Public dealer media; redistribution license unverified. Local evaluation only.",
+  "variantNote": "Reference imagery has steel wheels; not a verified depiction of every current Nerio Green trim.",
+  "colors": [
+    {
+      "id": "infinity_blanc",
+      "name": "Trắng Infinity Blanc",
+      "frames": [
+        "/vehicles/crawl/nerio_green/nerio_green_showroom_hero.webp",
+        "/vehicles/crawl/nerio_green/nerio_green_exterior_01.webp",
+        "/vehicles/crawl/nerio_green/nerio_green_exterior_02.webp",
+        "/vehicles/crawl/nerio_green/nerio_green_editorial_banner.webp"
+      ],
+      "labels": [
+        "Trắng Infinity Blanc góc chéo trước thanh lịch",
+        "Trắng Infinity Blanc góc nhìn bên hông",
+        "Trắng Infinity Blanc góc chéo sau",
+        "Trắng Infinity Blanc di chuyển thông minh"
+      ]
+    },
+    {
+      "id": "desat_silver",
+      "name": "Bạc Desat Silver",
+      "frames": [
+        "/vehicles/crawl/nerio_green/nerio_green_trang_bac_studio_goc_truoc.webp",
+        "/vehicles/crawl/nerio_green/nerio_green_trang_bac_studio_goc_ngang.webp",
+        "/vehicles/crawl/nerio_green/nerio_green_trang_bac_studio_goc_sau.webp",
+        "/vehicles/crawl/nerio_green/nerio_green_exterior_01.webp",
+        "/vehicles/crawl/nerio_green/nerio_green_exterior_02.webp",
+        "/vehicles/crawl/nerio_green/nerio_green_exterior_03.webp",
+        "/vehicles/crawl/nerio_green/nerio_green_editorial_banner.webp"
+      ],
+      "labels": [
+        "Bạc Desat Silver studio góc trước",
+        "Bạc Desat Silver studio góc ngang",
+        "Bạc Desat Silver studio góc sau",
+        "Bạc Desat Silver góc chéo trước",
+        "Bạc Desat Silver góc nhìn bên hông khí động học",
+        "Bạc Desat Silver góc chéo sau vững chãi",
+        "Bạc Desat Silver di chuyển thông minh"
+      ]
+    },
+    {
+      "id": "jet_black",
+      "name": "Đen Jet Black",
+      "frames": [
+        "/vehicles/crawl/nerio_green/nerio_green_den_studio_goc_truoc.webp",
+        "/vehicles/crawl/nerio_green/nerio_green_exterior_02.webp",
+        "/vehicles/crawl/nerio_green/nerio_green_exterior_03.webp",
+        "/vehicles/crawl/nerio_green/nerio_green_showroom_hero.webp",
+        "/vehicles/crawl/nerio_green/nerio_green_editorial_banner.webp"
+      ],
+      "labels": [
+        "Đen Jet Black studio góc trước",
+        "Đen Jet Black góc chéo trước",
+        "Đen Jet Black góc chéo sau vững chãi",
+        "Đen Jet Black trên sàn trưng bày",
+        "Đen Jet Black di chuyển thông minh"
+      ]
+    },
+    {
+      "id": "solar_ruby",
+      "name": "Đỏ Solar Ruby",
+      "frames": [
+        "/vehicles/crawl/nerio_green/nerio_green_exterior_03.webp",
+        "/vehicles/crawl/nerio_green/nerio_green_exterior_01.webp",
+        "/vehicles/crawl/nerio_green/nerio_green_showroom_hero.webp",
+        "/vehicles/crawl/nerio_green/nerio_green_editorial_banner.webp"
+      ],
+      "labels": [
+        "Đỏ Solar Ruby góc chéo trước nổi bật",
+        "Đỏ Solar Ruby góc nhìn bên hông",
+        "Đỏ Solar Ruby trưng bày showroom",
+        "Đỏ Solar Ruby di chuyển thông minh"
+      ]
+    }
+  ]
+}

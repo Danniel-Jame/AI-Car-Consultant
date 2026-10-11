@@ -1,0 +1,66 @@
+{
+  "vehicleId": "vf3",
+  "kind": "image-sequence",
+  "frameCount": 11,
+  "source": "https://www.vinfastthinhvuong.vn/vinfast-vf-3",
+  "rights": "Public dealer media; redistribution license unverified. Local evaluation only.",
+  "variantNote": "Interior reference imagery; not a verified depiction of every current VF3 trim.",
+  "colors": [
+    {
+      "id": "default",
+      "name": "Nội thất chuẩn",
+      "frames": [
+        "/vehicles/crawl/vf3/vf3_interior_cockpit.webp",
+        "/vehicles/crawl/vf3/vf_3_noi_that_khoang_lai_toan_canh_vnexpress.webp",
+        "/vehicles/crawl/vf3/vf_3_noi_that_khoang_lai_goc_cheo.webp",
+        "/vehicles/crawl/vf3/vf_3_noi_that_khoang_lai_goc_cheo_gold.webp",
+        "/vehicles/crawl/vf3/vf_3_noi_that_tap_lo_truc_dien_official.webp",
+        "/vehicles/crawl/vf3/vf_3_noi_that_tap_lo_truc_dien_3d.webp",
+        "/vehicles/crawl/vf3/vf_3_noi_that_hang_ghe_sau_official.webp",
+        "/vehicles/crawl/vf3/vf_3_noi_that_cua_hau_nhin_vao.webp",
+        "/vehicles/crawl/vf3/interior-concept-driver-door.webp",
+        "/vehicles/crawl/vf3/interior-concept-rear-bench.webp",
+        "/vehicles/crawl/vf3/interior-concept-rear-hatch.webp"
+      ],
+      "sourceFrames": [
+        "https://www.vinfastthinhvuong.vn/vinfast-vf-3",
+        "https://www.vinfastthinhvuong.vn/vinfast-vf-3",
+        "https://www.vinfastthinhvuong.vn/vinfast-vf-3",
+        "https://www.vinfastthinhvuong.vn/vinfast-vf-3",
+        "https://www.vinfastthinhvuong.vn/vinfast-vf-3",
+        "https://www.vinfastthinhvuong.vn/vinfast-vf-3",
+        "https://www.vinfastthinhvuong.vn/vinfast-vf-3",
+        "https://www.vinfastthinhvuong.vn/vinfast-vf-3",
+        "https://www.vinfastthinhvuong.vn/vinfast-vf-3",
+        "https://www.vinfastthinhvuong.vn/vinfast-vf-3",
+        "https://www.vinfastthinhvuong.vn/vinfast-vf-3"
+      ],
+      "sha256": [
+        "placeholder",
+        "placeholder",
+        "placeholder",
+        "placeholder",
+        "placeholder",
+        "placeholder",
+        "placeholder",
+        "placeholder",
+        "placeholder",
+        "placeholder",
+        "placeholder"
+      ],
+      "labels": [
+        "Vô lăng & bảng đồng hồ - góc nhìn người lái",
+        "Toàn cảnh khoang lái VF 3 hiện đại",
+        "Vị trí người lái & góc chéo khoang cabin",
+        "Khoang lái phối điểm nhấn viền vàng Gold cá tính",
+        "Táp-lô & màn hình hiển thị trung tâm chính hãng",
+        "Thiết kế táp-lô trực diện 3D trực quan",
+        "Hàng ghế sau bọc nỉ êm ái chính hãng",
+        "Không gian cabin nhìn từ cửa hậu vào",
+        "Cửa người lái - khái niệm thiết kế",
+        "Hàng ghế sau - khái niệm thiết kế",
+        "Cửa hậu - khái niệm thiết kế"
+      ]
+    }
+  ]
+}

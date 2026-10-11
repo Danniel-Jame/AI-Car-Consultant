@@ -2,12 +2,12 @@
   "schema_version": "2.0",
   "generated_at": "2026-09-26T15:30:00+07:00",
   "notes": [
-    "3D models are NOT available. This registry tracks readiness.",
-    "Do NOT download random 3D models from third-party sources.",
-    "When authorized GLB files become available, update this registry."
+    "VF 3 has a CC BY 4.0 community studio prototype. Availability is not visual acceptance; production quality and 1:1 AR remain unapproved.",
+    "Other vehicles have no 3D models. Their image experiences remain available.",
+    "Do not present the VF 3 community mesh or illustrative brake geometry as OEM CAD."
   ],
   "vehicles": [
-    { "vehicle_id": "vf3", "viewer_type": "3d", "model_available": false, "glb_path": null, "license": null, "model_version": null, "parts_metadata_path": null, "fallback_viewer": "image_gallery" },
+    { "vehicle_id": "vf3", "viewer_type": "3d", "model_available": true, "glb_path": "/models/vf3/vf3-studio.glb", "license": "CC BY 4.0", "model_version": "community-vf3-studio-prototype-20261009", "parts_metadata_path": "/data/showroom/vf3.3d.json", "fallback_viewer": "image_gallery" },
     { "vehicle_id": "vf5", "viewer_type": "3d", "model_available": false, "glb_path": null, "license": null, "model_version": null, "parts_metadata_path": null, "fallback_viewer": "image_gallery" },
     { "vehicle_id": "vf6", "viewer_type": "3d", "model_available": false, "glb_path": null, "license": null, "model_version": null, "parts_metadata_path": null, "fallback_viewer": "image_gallery" },
     { "vehicle_id": "vf7", "viewer_type": "3d", "model_available": false, "glb_path": null, "license": null, "model_version": null, "parts_metadata_path": null, "fallback_viewer": "image_gallery" },

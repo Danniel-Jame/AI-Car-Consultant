@@ -1,0 +1,46 @@
+{
+  "vehicleId": "vf9",
+  "kind": "image-sequence",
+  "frameCount": 6,
+  "source": "https://www.vinfastthinhvuong.vn/vinfast-vf-9",
+  "rights": "Public dealer media; redistribution license unverified. Local evaluation only.",
+  "variantNote": "Interior reference imagery; not a verified depiction of every current VF9 trim.",
+  "colors": [
+    {
+      "id": "default",
+      "name": "Nội thất chuẩn",
+      "frames": [
+        "/vehicles/crawl/vf9/vf_9_noi_that_khoang_lai_toan_canh.webp",
+        "/vehicles/crawl/vf9/vf_9_noi_that_khoang_lai_goc_cheo_nau.webp",
+        "/vehicles/crawl/vf9/vf_9_noi_that_khoang_lai_paris.webp",
+        "/vehicles/crawl/vf9/interior-20261007-1.webp",
+        "/vehicles/crawl/vf9/interior-20261007-2.webp",
+        "/vehicles/crawl/vf9/interior-20261007-3.webp"
+      ],
+      "sourceFrames": [
+        "https://www.vinfastthinhvuong.vn/vinfast-vf-9",
+        "https://www.vinfastthinhvuong.vn/vinfast-vf-9",
+        "https://www.vinfastthinhvuong.vn/vinfast-vf-9",
+        "https://www.vinfastthinhvuong.vn/vinfast-vf-9",
+        "https://www.vinfastthinhvuong.vn/vinfast-vf-9",
+        "https://www.vinfastthinhvuong.vn/vinfast-vf-9"
+      ],
+      "sha256": [
+        "placeholder",
+        "placeholder",
+        "placeholder",
+        "placeholder",
+        "placeholder",
+        "placeholder"
+      ],
+      "labels": [
+        "Toàn cảnh khoang lái E-SUV Full-size VF 9",
+        "Khoang lái bọc da nâu Saddle Brown cao cấp",
+        "Khoang lái triển lãm Paris Motor Show",
+        "Khoang lái E-SUV Full-size đẳng cấp hàng đầu VF 9",
+        "Màn hình cảm ứng 15.6 inch & âm thanh vòm",
+        "Hàng ghế cơ trưởng Captain Seat với massage"
+      ]
+    }
+  ]
+}

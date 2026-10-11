@@ -1,0 +1,42 @@
+{
+  "vehicleId": "lac_hong_900s",
+  "kind": "image-sequence",
+  "frameCount": 6,
+  "source": "https://www.vinfastthinhvuong.vn/lac-hong-900s",
+  "rights": "Public dealer media; redistribution license unverified. Local evaluation only.",
+  "variantNote": "Reference imagery has steel wheels; not a verified depiction of every current Lạc Hồng 900S trim.",
+  "colors": [
+    {
+      "id": "imperial_black",
+      "name": "Đen Imperial Black",
+      "frames": [
+        "/vehicles/crawl/lac_hong_900s/lac_hong_900s_banner_ra_mat_chinh_hang.webp",
+        "/vehicles/crawl/lac_hong_900s/lac_hong_900s_official_hero.webp",
+        "/vehicles/crawl/lac_hong_900s/lac_hong_900s_exterior_01.webp",
+        "/vehicles/crawl/lac_hong_900s/lac_hong_900s_exterior_02.webp",
+        "/vehicles/crawl/lac_hong_900s/lac_hong_900s_exterior_03.webp",
+        "/vehicles/crawl/lac_hong_900s/lac_hong_900s_editorial_banner.webp"
+      ],
+      "labels": [
+        "Đen Imperial Black banner ra mắt chính hãng",
+        "Đen Imperial Black phong thái lãnh đạo tối thượng",
+        "Đen Imperial Black góc chéo trước kiêu hãnh",
+        "Đen Imperial Black góc nhìn bên hông",
+        "Đen Imperial Black góc nhìn chéo sau sang trọng",
+        "Đen Imperial Black biểu tượng quyền lực & tinh hoa Việt"
+      ]
+    },
+    {
+      "id": "platinum_white",
+      "name": "Trắng Platinum White",
+      "frames": [
+        "/vehicles/crawl/lac_hong_900s/lac_hong_900s_showroom_hero.webp",
+        "/vehicles/crawl/lac_hong_900s/lac_hong_900s_vang_champagne_goc_truoc.webp"
+      ],
+      "labels": [
+        "Trắng Platinum White showroom hero",
+        "Trắng Platinum White vàng champagne góc trước"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "vehicleId": "vf_wild",
+  "kind": "image-sequence",
+  "frameCount": 6,
+  "source": "https://www.vinfastthinhvuong.vn/vinfast-vf-wild",
+  "rights": "Public dealer media; redistribution license unverified. Local evaluation only.",
+  "variantNote": "Interior reference imagery; not a verified depiction of every current VF Wild trim.",
+  "colors": [
+    {
+      "id": "default",
+      "name": "Nội thất chuẩn",
+      "frames": [
+        "/vehicles/crawl/vf_wild/vf_wild_noi_that_khoang_lai_toan_canh.webp",
+        "/vehicles/crawl/vf_wild/vf_wild_noi_that_hang_ghe_sau.webp",
+        "/vehicles/crawl/vf_wild/vf_wild_noi_that_khoang_hanh_khach_goc_ngang.webp",
+        "/vehicles/crawl/vf_wild/vf_wild_interior_01.webp",
+        "/vehicles/crawl/vf_wild/vf_wild_interior_02.webp",
+        "/vehicles/crawl/vf_wild/vf_wild_interior_03.webp"
+      ],
+      "sourceFrames": [
+        "https://www.vinfastthinhvuong.vn/vinfast-vf-wild",
+        "https://www.vinfastthinhvuong.vn/vinfast-vf-wild",
+        "https://www.vinfastthinhvuong.vn/vinfast-vf-wild",
+        "https://www.vinfastthinhvuong.vn/vinfast-vf-wild",
+        "https://www.vinfastthinhvuong.vn/vinfast-vf-wild",
+        "https://www.vinfastthinhvuong.vn/vinfast-vf-wild"
+      ],
+      "sha256": [
+        "placeholder",
+        "placeholder",
+        "placeholder",
+        "placeholder",
+        "placeholder",
+        "placeholder"
+      ],
+      "labels": [
+        "Toàn cảnh khoang lái bán tải điện dã ngoại VF Wild",
+        "Hàng ghế sau phiêu lưu dã ngoại VF Wild",
+        "Khoang hành khách góc nhìn ngang thể thao",
+        "Khoang lái bán tải điện phong cách dã ngoại",
+        "Ghế thể thao bọc da địa hình",
+        "Không gian cabin dã ngoại đa biến"
+      ]
+    }
+  ]
+}

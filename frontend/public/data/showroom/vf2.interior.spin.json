@@ -1,0 +1,34 @@
+{
+  "vehicleId": "vf2",
+  "kind": "image-sequence",
+  "frameCount": 3,
+  "source": "https://www.vinfastthinhvuong.vn/vinfast-vf-2",
+  "rights": "Public dealer media; redistribution license unverified. Local evaluation only.",
+  "variantNote": "Interior reference imagery; not a verified depiction of every current VF2 trim.",
+  "colors": [
+    {
+      "id": "default",
+      "name": "Nội thất chuẩn",
+      "frames": [
+        "/vehicles/crawl/vf2/interior-20261007-1.webp",
+        "/vehicles/crawl/vf2/interior-20261007-3.webp",
+        "/vehicles/crawl/vf2/interior-20261007-5.webp"
+      ],
+      "sourceFrames": [
+        "https://www.vinfastthinhvuong.vn/vinfast-vf-2",
+        "https://www.vinfastthinhvuong.vn/vinfast-vf-2",
+        "https://www.vinfastthinhvuong.vn/vinfast-vf-2"
+      ],
+      "sha256": [
+        "placeholder",
+        "placeholder",
+        "placeholder"
+      ],
+      "labels": [
+        "Khoang lái nhỏ gọn & tối ưu không gian đô thị VF 2",
+        "Bảng đồng hồ hiển thị & vô-lăng hiện đại",
+        "Không gian hàng ghế & các hộc chứa đồ tiện dụng"
+      ]
+    }
+  ]
+}

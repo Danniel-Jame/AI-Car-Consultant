@@ -1,0 +1,38 @@
+{
+  "vehicleId": "vf8",
+  "kind": "image-sequence",
+  "frameCount": 4,
+  "source": "https://www.vinfastthinhvuong.vn/vinfast-vf-8",
+  "rights": "Public dealer media; redistribution license unverified. Local evaluation only.",
+  "variantNote": "Interior reference imagery; not a verified depiction of every current VF8 trim.",
+  "colors": [
+    {
+      "id": "default",
+      "name": "Nội thất chuẩn",
+      "frames": [
+        "/vehicles/crawl/vf8/vf_8_noi_that_khoang_lai_toan_canh.webp",
+        "/vehicles/crawl/vf8/interior-article-20261007-1.jpg",
+        "/vehicles/crawl/vf8/interior-article-20261007-2.jpg",
+        "/vehicles/crawl/vf8/interior-article-20261007-3.jpg"
+      ],
+      "sourceFrames": [
+        "https://www.vinfastthinhvuong.vn/vinfast-vf-8",
+        "https://www.vinfastthinhvuong.vn/vinfast-vf-8",
+        "https://www.vinfastthinhvuong.vn/vinfast-vf-8",
+        "https://www.vinfastthinhvuong.vn/vinfast-vf-8"
+      ],
+      "sha256": [
+        "placeholder",
+        "placeholder",
+        "placeholder",
+        "placeholder"
+      ],
+      "labels": [
+        "Toàn cảnh khoang lái D-SUV sang trọng VF 8",
+        "Khoang lái sang trọng D-SUV VF 8",
+        "Màn hình cảm ứng trung tâm 15.6 inch sắc nét",
+        "Cần số dạng nút bấm & bệ trung tâm cao cấp"
+      ]
+    }
+  ]
+}

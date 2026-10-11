@@ -1,0 +1,38 @@
+{
+  "vehicleId": "nerio_green",
+  "kind": "image-sequence",
+  "frameCount": 4,
+  "source": "https://www.vinfastthinhvuong.vn/nerio-green",
+  "rights": "Public dealer media; redistribution license unverified. Local evaluation only.",
+  "variantNote": "Interior reference imagery; not a verified depiction of every current Nerio Green trim.",
+  "colors": [
+    {
+      "id": "default",
+      "name": "Nội thất chuẩn",
+      "frames": [
+        "/vehicles/crawl/nerio_green/nerio_green_interior_01.webp",
+        "/vehicles/crawl/nerio_green/nerio_green_interior_02.webp",
+        "/vehicles/crawl/nerio_green/nerio_green_interior_03.webp",
+        "/vehicles/crawl/nerio_green/interior-concept-ai.png"
+      ],
+      "sourceFrames": [
+        "https://www.vinfastthinhvuong.vn/nerio-green",
+        "https://www.vinfastthinhvuong.vn/nerio-green",
+        "https://www.vinfastthinhvuong.vn/nerio-green",
+        "https://www.vinfastthinhvuong.vn/nerio-green"
+      ],
+      "sha256": [
+        "placeholder",
+        "placeholder",
+        "placeholder",
+        "placeholder"
+      ],
+      "labels": [
+        "Khoang lái đô thị Nerio Green",
+        "Màn hình trung tâm & vô lăng gọn gàng",
+        "Không gian hàng ghế sau",
+        "Khái niệm nội thất AI"
+      ]
+    }
+  ]
+}
