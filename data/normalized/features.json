@@ -396,6 +396,16 @@
           "equipment": "standard",
           "source_display_text": "Camera lùi",
           "source_context": "2026-02-05 brochure; some software features may activate after delivery"
+        },
+        "vfe34_base": {
+          "available": true,
+          "value": true,
+          "equipment": "standard",
+          "verification_status": "VERIFIED",
+          "source_id": "src_vinfast_compare_dataset_2026",
+          "source_locator": {
+            "capture": "raw/vinfast/general/comparison_data.json"
+          }
         }
       },
       "benefits": [
@@ -789,6 +799,26 @@
           "applicability": "variant-specific",
           "source_display_text": "Có",
           "captured_at": "2026-10-01T06:00:38.019044+00:00"
+        },
+        "vfe34_base": {
+          "available": true,
+          "value": true,
+          "equipment": "standard",
+          "verification_status": "VERIFIED",
+          "source_id": "src_vinfast_compare_dataset_2026",
+          "source_locator": {
+            "capture": "raw/vinfast/general/spec_sheet_standard.json"
+          }
+        },
+        "vf_wild_base": {
+          "available": true,
+          "value": true,
+          "equipment": "standard",
+          "verification_status": "VERIFIED",
+          "source_id": "src_vinfast_compare_dataset_2026",
+          "source_locator": {
+            "capture": "raw/vinfast/general/spec_sheet_standard.json"
+          }
         }
       },
       "benefits": [
@@ -1318,6 +1348,26 @@
           "equipment": "standard",
           "source_display_text": "Hệ thống phanh tái sinh",
           "source_context": "2026-02-05 brochure; some software features may activate after delivery"
+        },
+        "vfe34_base": {
+          "available": true,
+          "value": true,
+          "equipment": "standard",
+          "verification_status": "VERIFIED",
+          "source_id": "src_vinfast_compare_dataset_2026",
+          "source_locator": {
+            "capture": "raw/vinfast/general/spec_sheet_standard.json"
+          }
+        },
+        "vf_wild_base": {
+          "available": true,
+          "value": true,
+          "equipment": "standard",
+          "verification_status": "VERIFIED",
+          "source_id": "src_vinfast_compare_dataset_2026",
+          "source_locator": {
+            "capture": "raw/vinfast/general/spec_sheet_standard.json"
+          }
         }
       },
       "benefits": [
@@ -1840,6 +1890,36 @@
           "applicability": "variant-specific",
           "source_display_text": "Có",
           "captured_at": "2026-10-01T06:00:38.019044+00:00"
+        },
+        "lac_hong_900lx_base": {
+          "available": true,
+          "value": true,
+          "equipment": "standard",
+          "verification_status": "VERIFIED",
+          "source_id": "src_vinfast_compare_dataset_2026",
+          "source_locator": {
+            "capture": "raw/vinfast/general/comparison_data.json"
+          }
+        },
+        "vf_wild_base": {
+          "available": true,
+          "value": true,
+          "equipment": "standard",
+          "verification_status": "VERIFIED",
+          "source_id": "src_vinfast_compare_dataset_2026",
+          "source_locator": {
+            "capture": "raw/vinfast/general/comparison_data.json"
+          }
+        },
+        "vf8_all_new_base": {
+          "available": true,
+          "value": true,
+          "equipment": "standard",
+          "verification_status": "VERIFIED",
+          "source_id": "src_vinfast_compare_dataset_2026",
+          "source_locator": {
+            "capture": "raw/vinfast/general/comparison_data.json"
+          }
         }
       },
       "benefits": [
@@ -1939,7 +2019,7 @@
       "display_name": "Màn hình 8 inch hàng ghế sau",
       "category": "infotainment",
       "availability": {
-        "vf9_plus": {
+        "vf9_plus_7": {
           "available": true,
           "source_id": "src_vf9_product_2026",
           "source_locator": {
@@ -2872,6 +2952,36 @@
           "equipment": "standard",
           "source_display_text": "CẢM BIẾN ĐỖ XE PHÍA SAU",
           "source_context": "2026-02-05 brochure; some software features may activate after delivery"
+        },
+        "vfe34_base": {
+          "available": true,
+          "value": true,
+          "equipment": "standard",
+          "verification_status": "VERIFIED",
+          "source_id": "src_vinfast_compare_dataset_2026",
+          "source_locator": {
+            "capture": "raw/vinfast/general/spec_sheet_standard.json"
+          }
+        },
+        "vf_wild_base": {
+          "available": true,
+          "value": true,
+          "equipment": "standard",
+          "verification_status": "VERIFIED",
+          "source_id": "src_vinfast_compare_dataset_2026",
+          "source_locator": {
+            "capture": "raw/vinfast/general/spec_sheet_standard.json"
+          }
+        },
+        "vf2_base": {
+          "available": true,
+          "value": true,
+          "equipment": "standard",
+          "verification_status": "VERIFIED",
+          "source_id": "src_vinfast_compare_dataset_2026",
+          "source_locator": {
+            "capture": "raw/vinfast/general/spec_sheet_standard.json"
+          }
         }
       },
       "benefits": [
@@ -3530,6 +3640,16 @@
           "equipment": "standard",
           "source_display_text": "ĐIỀU KHIỂN XE BẰNG GIỌNG NÓI",
           "source_context": "2026-02-05 brochure; some software features may activate after delivery"
+        },
+        "vfe34_base": {
+          "available": true,
+          "value": true,
+          "equipment": "standard",
+          "verification_status": "VERIFIED",
+          "source_id": "src_vinfast_compare_dataset_2026",
+          "source_locator": {
+            "capture": "raw/vinfast/general/spec_sheet_standard.json"
+          }
         }
       },
       "benefits": [],
@@ -3876,6 +3996,16 @@
           "applicability": "variant-specific",
           "unit": null,
           "captured_at": "2026-10-01T06:00:38.019044+00:00"
+        },
+        "vf_wild_base": {
+          "available": true,
+          "value": true,
+          "equipment": "standard",
+          "verification_status": "VERIFIED",
+          "source_id": "src_vinfast_compare_dataset_2026",
+          "source_locator": {
+            "capture": "raw/vinfast/general/spec_sheet_standard.json"
+          }
         }
       },
       "benefits": [],
@@ -4306,6 +4436,46 @@
           "applicability": "variant-specific",
           "source_display_text": "Có",
           "captured_at": "2026-10-01T06:00:38.019044+00:00"
+        },
+        "vfe34_base": {
+          "available": true,
+          "value": true,
+          "equipment": "standard",
+          "verification_status": "VERIFIED",
+          "source_id": "src_vinfast_compare_dataset_2026",
+          "source_locator": {
+            "capture": "raw/vinfast/general/comparison_data.json"
+          }
+        },
+        "lac_hong_900lx_base": {
+          "available": true,
+          "value": true,
+          "equipment": "standard",
+          "verification_status": "VERIFIED",
+          "source_id": "src_vinfast_compare_dataset_2026",
+          "source_locator": {
+            "capture": "raw/vinfast/general/comparison_data.json"
+          }
+        },
+        "vf_wild_base": {
+          "available": true,
+          "value": true,
+          "equipment": "standard",
+          "verification_status": "VERIFIED",
+          "source_id": "src_vinfast_compare_dataset_2026",
+          "source_locator": {
+            "capture": "raw/vinfast/general/comparison_data.json"
+          }
+        },
+        "vf8_all_new_base": {
+          "available": true,
+          "value": true,
+          "equipment": "standard",
+          "verification_status": "VERIFIED",
+          "source_id": "src_vinfast_compare_dataset_2026",
+          "source_locator": {
+            "capture": "raw/vinfast/general/comparison_data.json"
+          }
         }
       },
       "feature_key": "abs",
@@ -4735,6 +4905,46 @@
           "applicability": "variant-specific",
           "source_display_text": "Có",
           "captured_at": "2026-10-01T06:00:38.019044+00:00"
+        },
+        "vfe34_base": {
+          "available": true,
+          "value": true,
+          "equipment": "standard",
+          "verification_status": "VERIFIED",
+          "source_id": "src_vinfast_compare_dataset_2026",
+          "source_locator": {
+            "capture": "raw/vinfast/general/comparison_data.json"
+          }
+        },
+        "lac_hong_900lx_base": {
+          "available": true,
+          "value": true,
+          "equipment": "standard",
+          "verification_status": "VERIFIED",
+          "source_id": "src_vinfast_compare_dataset_2026",
+          "source_locator": {
+            "capture": "raw/vinfast/general/comparison_data.json"
+          }
+        },
+        "vf_wild_base": {
+          "available": true,
+          "value": true,
+          "equipment": "standard",
+          "verification_status": "VERIFIED",
+          "source_id": "src_vinfast_compare_dataset_2026",
+          "source_locator": {
+            "capture": "raw/vinfast/general/comparison_data.json"
+          }
+        },
+        "vf8_all_new_base": {
+          "available": true,
+          "value": true,
+          "equipment": "standard",
+          "verification_status": "VERIFIED",
+          "source_id": "src_vinfast_compare_dataset_2026",
+          "source_locator": {
+            "capture": "raw/vinfast/general/comparison_data.json"
+          }
         }
       },
       "feature_key": "ebd",
@@ -5164,6 +5374,46 @@
           "applicability": "variant-specific",
           "source_display_text": "Có",
           "captured_at": "2026-10-01T06:00:38.019044+00:00"
+        },
+        "vfe34_base": {
+          "available": true,
+          "value": true,
+          "equipment": "standard",
+          "verification_status": "VERIFIED",
+          "source_id": "src_vinfast_compare_dataset_2026",
+          "source_locator": {
+            "capture": "raw/vinfast/general/comparison_data.json"
+          }
+        },
+        "lac_hong_900lx_base": {
+          "available": true,
+          "value": true,
+          "equipment": "standard",
+          "verification_status": "VERIFIED",
+          "source_id": "src_vinfast_compare_dataset_2026",
+          "source_locator": {
+            "capture": "raw/vinfast/general/comparison_data.json"
+          }
+        },
+        "vf_wild_base": {
+          "available": true,
+          "value": true,
+          "equipment": "standard",
+          "verification_status": "VERIFIED",
+          "source_id": "src_vinfast_compare_dataset_2026",
+          "source_locator": {
+            "capture": "raw/vinfast/general/comparison_data.json"
+          }
+        },
+        "vf8_all_new_base": {
+          "available": true,
+          "value": true,
+          "equipment": "standard",
+          "verification_status": "VERIFIED",
+          "source_id": "src_vinfast_compare_dataset_2026",
+          "source_locator": {
+            "capture": "raw/vinfast/general/comparison_data.json"
+          }
         }
       },
       "feature_key": "traction_control",
@@ -5773,6 +6023,26 @@
           "applicability": "variant-specific",
           "source_display_text": "Có",
           "captured_at": "2026-10-01T06:00:38.019044+00:00"
+        },
+        "vfe34_base": {
+          "available": true,
+          "value": true,
+          "equipment": "standard",
+          "verification_status": "VERIFIED",
+          "source_id": "src_vinfast_compare_dataset_2026",
+          "source_locator": {
+            "capture": "raw/vinfast/general/spec_sheet_standard.json"
+          }
+        },
+        "vf_wild_base": {
+          "available": true,
+          "value": true,
+          "equipment": "standard",
+          "verification_status": "VERIFIED",
+          "source_id": "src_vinfast_compare_dataset_2026",
+          "source_locator": {
+            "capture": "raw/vinfast/general/spec_sheet_standard.json"
+          }
         }
       },
       "feature_key": "brake_assist",
@@ -6181,6 +6451,26 @@
           "applicability": "variant-specific",
           "source_display_text": "Có",
           "captured_at": "2026-10-01T06:00:38.019044+00:00"
+        },
+        "vfe34_base": {
+          "available": true,
+          "value": true,
+          "equipment": "standard",
+          "verification_status": "VERIFIED",
+          "source_id": "src_vinfast_compare_dataset_2026",
+          "source_locator": {
+            "capture": "raw/vinfast/general/spec_sheet_standard.json"
+          }
+        },
+        "vf_wild_base": {
+          "available": true,
+          "value": true,
+          "equipment": "standard",
+          "verification_status": "VERIFIED",
+          "source_id": "src_vinfast_compare_dataset_2026",
+          "source_locator": {
+            "capture": "raw/vinfast/general/spec_sheet_standard.json"
+          }
         }
       },
       "feature_key": "esc",
@@ -6589,6 +6879,36 @@
           "applicability": "variant-specific",
           "source_display_text": "Có",
           "captured_at": "2026-10-01T06:00:38.019044+00:00"
+        },
+        "vfe34_base": {
+          "available": true,
+          "value": true,
+          "equipment": "standard",
+          "verification_status": "VERIFIED",
+          "source_id": "src_vinfast_compare_dataset_2026",
+          "source_locator": {
+            "capture": "raw/vinfast/general/spec_sheet_standard.json"
+          }
+        },
+        "vf_wild_base": {
+          "available": true,
+          "value": true,
+          "equipment": "standard",
+          "verification_status": "VERIFIED",
+          "source_id": "src_vinfast_compare_dataset_2026",
+          "source_locator": {
+            "capture": "raw/vinfast/general/spec_sheet_standard.json"
+          }
+        },
+        "vf2_base": {
+          "available": true,
+          "value": true,
+          "equipment": "standard",
+          "verification_status": "VERIFIED",
+          "source_id": "src_vinfast_compare_dataset_2026",
+          "source_locator": {
+            "capture": "raw/vinfast/general/spec_sheet_standard.json"
+          }
         }
       },
       "feature_key": "hill_start_assist",
@@ -7297,6 +7617,26 @@
           "applicability": "variant-specific",
           "source_display_text": "Giám sát hành trình cơ bản",
           "captured_at": "2026-10-01T06:00:38.019044+00:00"
+        },
+        "vfe34_base": {
+          "available": true,
+          "value": true,
+          "equipment": "standard",
+          "verification_status": "VERIFIED",
+          "source_id": "src_vinfast_compare_dataset_2026",
+          "source_locator": {
+            "capture": "raw/vinfast/general/spec_sheet_standard.json"
+          }
+        },
+        "vf_wild_base": {
+          "available": true,
+          "value": true,
+          "equipment": "standard",
+          "verification_status": "VERIFIED",
+          "source_id": "src_vinfast_compare_dataset_2026",
+          "source_locator": {
+            "capture": "raw/vinfast/general/spec_sheet_standard.json"
+          }
         }
       },
       "feature_key": "cruise_control",

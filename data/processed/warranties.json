@@ -2,7 +2,8 @@
   "schema_version": "2.1",
   "source_ids": [
     "src_vinfast_warranty",
-    "src_vinfast_charging_20260919"
+    "src_vinfast_charging_20260919",
+    "src_review_20261011_warranty_page"
   ],
   "notes": [
     "Derived from the reviewed warranty excerpt; recheck the live policy before commercial use.",
@@ -67,6 +68,153 @@
       "effective_from": null,
       "variant_applicability": [],
       "source_context": "Policy captured on None; not universal historical terms"
+    },
+    {
+      "vehicle_ids": [
+        "vfe34",
+        "minio_green",
+        "nerio_green",
+        "herio_green",
+        "vf_mpv7",
+        "limo_green"
+      ],
+      "vehicle_warranty": {
+        "years": 7,
+        "km": 160000
+      },
+      "battery_warranty": {
+        "years": 8,
+        "km": 160000
+      },
+      "usage_type": "personal",
+      "source_id": "src_review_20261011_warranty_page",
+      "source_locator": {
+        "original": "raw/vinfast/general/warranty.html",
+        "excerpts": [
+          "VF 3, VF 5, VF 6, VF 7, VF e34, VF Minio Green, VF Nerio Green, VF Herio Green, VF MPV7, VF Limo Green, VF 8 The All New 7 năm hoặc 160.000 km",
+          "VF 3, VF 5, VF 6, VF 7, VF Minio Green, VF Herio Green, VF MPV7, VF e34, VF Nerio Green, VF Limo Green, VF 8 The All New: 8 năm hoặc 160.000 km"
+        ]
+      },
+      "verification_status": "VERIFIED",
+      "captured_at": "2026-09-27T04:30:38.840621+00:00",
+      "effective_from": null,
+      "variant_applicability": [],
+      "source_context": "VinFast car warranty policy page, standard and commercial use groups (archived 2026-09-27)"
+    },
+    {
+      "vehicle_ids": [
+        "lac_hong_900lx"
+      ],
+      "vehicle_warranty": {
+        "years": 10,
+        "km": 200000
+      },
+      "battery_warranty": {
+        "years": 10,
+        "km": 200000
+      },
+      "usage_type": "personal",
+      "source_id": "src_review_20261011_warranty_page",
+      "source_locator": {
+        "original": "raw/vinfast/general/warranty.html",
+        "excerpts": [
+          "Fadil, Lux A 2.0, Lux SA 2.0, President, VF 8, VF 9, Lạc Hồng 900LX 10 năm hoặc 200.000 km",
+          "VF 8, VF 9, Lạc Hồng 900 LX: 10 năm hoặc 200.000 km"
+        ]
+      },
+      "verification_status": "VERIFIED",
+      "captured_at": "2026-09-27T04:30:38.840621+00:00",
+      "effective_from": null,
+      "variant_applicability": [],
+      "source_context": "VinFast car warranty policy page, standard and commercial use groups (archived 2026-09-27)"
+    },
+    {
+      "vehicle_ids": [
+        "ecvan"
+      ],
+      "vehicle_warranty": {
+        "years": 5,
+        "km": 130000
+      },
+      "battery_warranty": {
+        "years": 7,
+        "km": 160000
+      },
+      "usage_type": "personal",
+      "source_id": "src_review_20261011_warranty_page",
+      "source_locator": {
+        "original": "raw/vinfast/general/warranty.html",
+        "excerpts": [
+          "VF EC Van 5 năm hoặc 130.000 km",
+          "VF EC Van: 7 năm hoặc 160.000 km"
+        ]
+      },
+      "verification_status": "VERIFIED",
+      "captured_at": "2026-09-27T04:30:38.840621+00:00",
+      "effective_from": null,
+      "variant_applicability": [],
+      "source_context": "VinFast car warranty policy page, standard and commercial use groups (archived 2026-09-27)"
+    },
+    {
+      "vehicle_ids": [
+        "vf3",
+        "vf7",
+        "vf8",
+        "vf9",
+        "vf8_all_new"
+      ],
+      "vehicle_warranty": {
+        "years": 3,
+        "km": 100000
+      },
+      "battery_warranty": {
+        "years": 3,
+        "km": 100000
+      },
+      "usage_type": "commercial",
+      "source_id": "src_review_20261011_warranty_page",
+      "source_locator": {
+        "original": "raw/vinfast/general/warranty.html",
+        "excerpts": [
+          "VF 3, VF 7, VF 8, VF 9, VF 8 The All New 3 năm hoặc 100.000 km",
+          "VF 3, VF 7, VF 8, VF 9, VF 8 The All New: 3 năm hoặc 100.000 km tùy điều kiện nào đến trước"
+        ]
+      },
+      "verification_status": "VERIFIED",
+      "captured_at": "2026-09-27T04:30:38.840621+00:00",
+      "effective_from": null,
+      "variant_applicability": [],
+      "source_context": "VinFast car warranty policy page, standard and commercial use groups (archived 2026-09-27)"
+    },
+    {
+      "vehicle_ids": [
+        "vf2"
+      ],
+      "vehicle_warranty": {
+        "years": 7,
+        "km": 160000
+      },
+      "battery_warranty": {
+        "years": null,
+        "km": null
+      },
+      "usage_type": "personal",
+      "source_id": "src_review_20261011_vf2_pdp_warranty",
+      "source_locator": {
+        "original": "raw/vinfast/detail_20261008/exterior/vf2.html",
+        "excerpts": [
+          "7 năm hoặc 160.000km (Tuỳ điều kiện nào đến trước) Bảo hành"
+        ]
+      },
+      "verification_status": "VERIFIED",
+      "captured_at": "2026-10-08T00:00:00+00:00",
+      "effective_from": null,
+      "variant_applicability": [],
+      "source_context": "VF 2 VinFast CMS product page warranty badge (archived 2026-10-08); battery term not stated",
+      "verification_by_field": {
+        "vehicle_warranty": "VERIFIED",
+        "battery_warranty": "MISSING_SOURCE"
+      }
     }
   ],
   "charging_policy": {

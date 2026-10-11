@@ -3153,174 +3153,6 @@
       ]
     },
     {
-      "fact_id": "vf9_plus_length_mm",
-      "vehicle_id": "vf9",
-      "variant_id": "vf9_plus",
-      "field": "length_mm",
-      "value": 5119,
-      "unit": "mm",
-      "measurement_standard": null,
-      "origin": "CRAWLED_OFFICIAL",
-      "source_id": "src_vf9_brochure_current",
-      "source_locator": {
-        "page": null,
-        "section": "Thông số kỹ thuật > Kích thước & tải trọng > page 14"
-      },
-      "retrieved_at": "2026-09-27T00:00:00Z",
-      "effective_from": null,
-      "effective_to": null,
-      "verification_status": "VERIFIED",
-      "corroborating_sources": [],
-      "captured_at": "2026-09-27",
-      "variant_applicability": [
-        "vf9_plus"
-      ]
-    },
-    {
-      "fact_id": "vf9_plus_width_mm",
-      "vehicle_id": "vf9",
-      "variant_id": "vf9_plus",
-      "field": "width_mm",
-      "value": 2254,
-      "unit": "mm",
-      "measurement_standard": null,
-      "origin": "CRAWLED_OFFICIAL",
-      "source_id": "src_vf9_brochure_current",
-      "source_locator": {
-        "page": null,
-        "section": "Thông số kỹ thuật > Kích thước & tải trọng > page 14"
-      },
-      "retrieved_at": "2026-09-27T00:00:00Z",
-      "effective_from": null,
-      "effective_to": null,
-      "verification_status": "VERIFIED",
-      "corroborating_sources": [],
-      "captured_at": "2026-09-27",
-      "variant_applicability": [
-        "vf9_plus"
-      ]
-    },
-    {
-      "fact_id": "vf9_plus_height_mm",
-      "vehicle_id": "vf9",
-      "variant_id": "vf9_plus",
-      "field": "height_mm",
-      "value": 1697,
-      "unit": "mm",
-      "measurement_standard": null,
-      "origin": "CRAWLED_OFFICIAL",
-      "source_id": "src_vf9_brochure_current",
-      "source_locator": {
-        "page": null,
-        "section": "Thông số kỹ thuật > Kích thước & tải trọng > page 14"
-      },
-      "retrieved_at": "2026-09-27T00:00:00Z",
-      "effective_from": null,
-      "effective_to": null,
-      "verification_status": "VERIFIED",
-      "corroborating_sources": [],
-      "captured_at": "2026-09-27",
-      "variant_applicability": [
-        "vf9_plus"
-      ]
-    },
-    {
-      "fact_id": "vf9_plus_wheelbase_mm",
-      "vehicle_id": "vf9",
-      "variant_id": "vf9_plus",
-      "field": "wheelbase_mm",
-      "value": 3149,
-      "unit": "mm",
-      "measurement_standard": null,
-      "origin": "CRAWLED_OFFICIAL",
-      "source_id": "src_vf9_product_2026",
-      "source_locator": {
-        "page": null,
-        "section": "Thông số sản phẩm > Kích thước"
-      },
-      "retrieved_at": "2026-09-27T00:00:00Z",
-      "effective_from": null,
-      "effective_to": null,
-      "verification_status": "VERIFIED",
-      "corroborating_sources": [],
-      "captured_at": "2026-09-27",
-      "variant_applicability": [
-        "vf9_plus"
-      ]
-    },
-    {
-      "fact_id": "vf9_plus_ground_clearance_mm",
-      "vehicle_id": "vf9",
-      "variant_id": "vf9_plus",
-      "field": "ground_clearance_mm",
-      "value": 184,
-      "unit": "mm",
-      "measurement_standard": null,
-      "origin": "CRAWLED_OFFICIAL",
-      "source_id": "src_vf9_brochure_current",
-      "source_locator": {
-        "page": null,
-        "section": "Thông số kỹ thuật > Kích thước & tải trọng > page 14"
-      },
-      "retrieved_at": "2026-09-27T00:00:00Z",
-      "effective_from": null,
-      "effective_to": null,
-      "verification_status": "VERIFIED",
-      "corroborating_sources": [],
-      "captured_at": "2026-09-27",
-      "variant_applicability": [
-        "vf9_plus"
-      ]
-    },
-    {
-      "fact_id": "vf9_plus_cargo_capacity_l",
-      "vehicle_id": "vf9",
-      "variant_id": "vf9_plus",
-      "field": "cargo_capacity_l",
-      "value": 212,
-      "unit": "L",
-      "measurement_standard": null,
-      "origin": "CRAWLED_OFFICIAL",
-      "source_id": "src_vf9_brochure_current",
-      "source_locator": {
-        "page": null,
-        "section": "Thông số kỹ thuật > Kích thước & tải trọng > page 14"
-      },
-      "retrieved_at": "2026-09-27T00:00:00Z",
-      "effective_from": null,
-      "effective_to": null,
-      "verification_status": "VERIFIED",
-      "corroborating_sources": [],
-      "captured_at": "2026-09-27",
-      "variant_applicability": [
-        "vf9_plus"
-      ]
-    },
-    {
-      "fact_id": "vf9_plus_curb_weight_kg",
-      "vehicle_id": "vf9",
-      "variant_id": "vf9_plus",
-      "field": "curb_weight_kg",
-      "value": 2968,
-      "unit": "kg",
-      "measurement_standard": null,
-      "origin": "CRAWLED_OFFICIAL",
-      "source_id": "src_vf9_brochure_current",
-      "source_locator": {
-        "page": null,
-        "section": "Thông số kỹ thuật > Kích thước & tải trọng > page 14"
-      },
-      "retrieved_at": "2026-09-27T00:00:00Z",
-      "effective_from": null,
-      "effective_to": null,
-      "verification_status": "VERIFIED",
-      "corroborating_sources": [],
-      "captured_at": "2026-09-27",
-      "variant_applicability": [
-        "vf9_plus"
-      ]
-    },
-    {
       "fact_id": "vf9_eco_max_power_kw",
       "vehicle_id": "vf9",
       "variant_id": "vf9_eco",
@@ -3370,54 +3202,6 @@
       "captured_at": "2026-10-01T06:00:38.019044+00:00",
       "variant_applicability": [
         "vf9_eco"
-      ]
-    },
-    {
-      "fact_id": "vf9_plus_max_power_kw",
-      "vehicle_id": "vf9",
-      "variant_id": "vf9_plus",
-      "field": "max_power_kw",
-      "value": 300,
-      "unit": "kW",
-      "measurement_standard": null,
-      "origin": "CRAWLED_OFFICIAL",
-      "source_id": "src_vf9_brochure_current",
-      "source_locator": {
-        "page": null,
-        "section": "Thông số kỹ thuật > Hệ thống truyền động > page 14"
-      },
-      "retrieved_at": "2026-09-27T00:00:00Z",
-      "effective_from": null,
-      "effective_to": null,
-      "verification_status": "VERIFIED",
-      "corroborating_sources": [],
-      "captured_at": "2026-09-27",
-      "variant_applicability": [
-        "vf9_plus"
-      ]
-    },
-    {
-      "fact_id": "vf9_plus_max_torque_nm",
-      "vehicle_id": "vf9",
-      "variant_id": "vf9_plus",
-      "field": "max_torque_nm",
-      "value": 620,
-      "unit": "Nm",
-      "measurement_standard": null,
-      "origin": "CRAWLED_OFFICIAL",
-      "source_id": "src_vf9_product_2026",
-      "source_locator": {
-        "page": null,
-        "section": "Thông số sản phẩm > Kích thước"
-      },
-      "retrieved_at": "2026-09-27T00:00:00Z",
-      "effective_from": null,
-      "effective_to": null,
-      "verification_status": "VERIFIED",
-      "corroborating_sources": [],
-      "captured_at": "2026-09-27",
-      "variant_applicability": [
-        "vf9_plus"
       ]
     },
     {
@@ -3494,78 +3278,6 @@
       "captured_at": "2026-09-27",
       "variant_applicability": [
         "vf9_eco"
-      ]
-    },
-    {
-      "fact_id": "vf9_plus_range_km",
-      "vehicle_id": "vf9",
-      "variant_id": "vf9_plus",
-      "field": "range_km",
-      "value": 602,
-      "unit": "km",
-      "measurement_standard": "WLTP",
-      "origin": "CRAWLED_OFFICIAL",
-      "source_id": "src_vf9_product_2026",
-      "source_locator": {
-        "page": null,
-        "section": "Thông số sản phẩm > Pin & Sạc"
-      },
-      "retrieved_at": "2026-09-27T00:00:00Z",
-      "effective_from": null,
-      "effective_to": null,
-      "verification_status": "VERIFIED",
-      "corroborating_sources": [],
-      "captured_at": "2026-09-27",
-      "variant_applicability": [
-        "vf9_plus"
-      ]
-    },
-    {
-      "fact_id": "vf9_plus_battery_capacity_kwh",
-      "vehicle_id": "vf9",
-      "variant_id": "vf9_plus",
-      "field": "battery_capacity_kwh",
-      "value": 123,
-      "unit": "kWh",
-      "measurement_standard": null,
-      "origin": "CRAWLED_OFFICIAL",
-      "source_id": "src_vf9_product_2026",
-      "source_locator": {
-        "page": null,
-        "section": "Thông số sản phẩm > Pin & Sạc"
-      },
-      "retrieved_at": "2026-09-27T00:00:00Z",
-      "effective_from": null,
-      "effective_to": null,
-      "verification_status": "VERIFIED",
-      "corroborating_sources": [],
-      "captured_at": "2026-09-27",
-      "variant_applicability": [
-        "vf9_plus"
-      ]
-    },
-    {
-      "fact_id": "vf9_plus_fast_charge_10_70_min",
-      "vehicle_id": "vf9",
-      "variant_id": "vf9_plus",
-      "field": "fast_charge_10_70_min",
-      "value": 35,
-      "unit": "min",
-      "measurement_standard": null,
-      "origin": "CRAWLED_OFFICIAL",
-      "source_id": "src_vf9_product_2026",
-      "source_locator": {
-        "page": null,
-        "section": "Thông số sản phẩm > Pin & Sạc"
-      },
-      "retrieved_at": "2026-09-27T00:00:00Z",
-      "effective_from": null,
-      "effective_to": null,
-      "verification_status": "VERIFIED",
-      "corroborating_sources": [],
-      "captured_at": "2026-09-27",
-      "variant_applicability": [
-        "vf9_plus"
       ]
     },
     {
@@ -46914,6 +46626,2178 @@
       "effective_from": null,
       "variant_applicability": [
         "vf9_plus_6"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "vf7_plus_awd_length_mm",
+      "vehicle_id": "vf7",
+      "variant_id": "vf7_plus_awd",
+      "field": "length_mm",
+      "value": 4545,
+      "unit": "mm",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_review_20261011_vf7_pdp",
+      "source_locator": {
+        "capture": "raw/vinfast/review_20261011/reviewed_archived_gaps.json",
+        "section": "src_review_20261011_vf7_pdp_1",
+        "original": "raw/vinfast/detail_20261008/exterior/vf7.html"
+      },
+      "source_context": "VF 7 Vietnam product page spec table (archived 2026-10-08); per-edition columns Eco / Plus / Plus AWD",
+      "retrieved_at": "2026-10-08T00:00:00+00:00",
+      "captured_at": "2026-10-08T00:00:00+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "vf7_plus_awd"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "vf7_plus_awd_width_mm",
+      "vehicle_id": "vf7",
+      "variant_id": "vf7_plus_awd",
+      "field": "width_mm",
+      "value": 1890,
+      "unit": "mm",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_review_20261011_vf7_pdp",
+      "source_locator": {
+        "capture": "raw/vinfast/review_20261011/reviewed_archived_gaps.json",
+        "section": "src_review_20261011_vf7_pdp_1",
+        "original": "raw/vinfast/detail_20261008/exterior/vf7.html"
+      },
+      "source_context": "VF 7 Vietnam product page spec table (archived 2026-10-08); per-edition columns Eco / Plus / Plus AWD",
+      "retrieved_at": "2026-10-08T00:00:00+00:00",
+      "captured_at": "2026-10-08T00:00:00+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "vf7_plus_awd"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "vf7_plus_awd_height_mm",
+      "vehicle_id": "vf7",
+      "variant_id": "vf7_plus_awd",
+      "field": "height_mm",
+      "value": 1635.75,
+      "unit": "mm",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_review_20261011_vf7_pdp",
+      "source_locator": {
+        "capture": "raw/vinfast/review_20261011/reviewed_archived_gaps.json",
+        "section": "src_review_20261011_vf7_pdp_1",
+        "original": "raw/vinfast/detail_20261008/exterior/vf7.html"
+      },
+      "source_context": "VF 7 Vietnam product page spec table (archived 2026-10-08); per-edition columns Eco / Plus / Plus AWD",
+      "retrieved_at": "2026-10-08T00:00:00+00:00",
+      "captured_at": "2026-10-08T00:00:00+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "vf7_plus_awd"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "vf7_plus_awd_wheelbase_mm",
+      "vehicle_id": "vf7",
+      "variant_id": "vf7_plus_awd",
+      "field": "wheelbase_mm",
+      "value": 2840,
+      "unit": "mm",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_review_20261011_vf7_pdp",
+      "source_locator": {
+        "capture": "raw/vinfast/review_20261011/reviewed_archived_gaps.json",
+        "section": "src_review_20261011_vf7_pdp_1",
+        "original": "raw/vinfast/detail_20261008/exterior/vf7.html"
+      },
+      "source_context": "VF 7 Vietnam product page spec table (archived 2026-10-08); per-edition columns Eco / Plus / Plus AWD",
+      "retrieved_at": "2026-10-08T00:00:00+00:00",
+      "captured_at": "2026-10-08T00:00:00+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "vf7_plus_awd"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "vf7_plus_awd_max_torque_nm",
+      "vehicle_id": "vf7",
+      "variant_id": "vf7_plus_awd",
+      "field": "max_torque_nm",
+      "value": 500,
+      "unit": "Nm",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_review_20261011_vf7_pdp",
+      "source_locator": {
+        "capture": "raw/vinfast/review_20261011/reviewed_archived_gaps.json",
+        "section": "src_review_20261011_vf7_pdp_1",
+        "original": "raw/vinfast/detail_20261008/exterior/vf7.html"
+      },
+      "source_context": "VF 7 Vietnam product page spec table (archived 2026-10-08); per-edition columns Eco / Plus / Plus AWD",
+      "retrieved_at": "2026-10-08T00:00:00+00:00",
+      "captured_at": "2026-10-08T00:00:00+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "vf7_plus_awd"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "vf7_plus_awd_max_power_kw",
+      "vehicle_id": "vf7",
+      "variant_id": "vf7_plus_awd",
+      "field": "max_power_kw",
+      "value": 260,
+      "unit": "kW",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_review_20261011_vf7_pdp",
+      "source_locator": {
+        "capture": "raw/vinfast/review_20261011/reviewed_archived_gaps.json",
+        "section": "src_review_20261011_vf7_pdp_1",
+        "original": "raw/vinfast/detail_20261008/exterior/vf7.html"
+      },
+      "source_context": "VF 7 Vietnam product page spec table (archived 2026-10-08); per-edition columns Eco / Plus / Plus AWD",
+      "retrieved_at": "2026-10-08T00:00:00+00:00",
+      "captured_at": "2026-10-08T00:00:00+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "vf7_plus_awd"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "vf7_plus_awd_seat_count",
+      "vehicle_id": "vf7",
+      "variant_id": "vf7_plus_awd",
+      "field": "seat_count",
+      "value": 5,
+      "unit": "seats",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_review_20261011_vf7_pdp",
+      "source_locator": {
+        "capture": "raw/vinfast/review_20261011/reviewed_archived_gaps.json",
+        "section": "src_review_20261011_vf7_pdp_1",
+        "original": "raw/vinfast/detail_20261008/exterior/vf7.html"
+      },
+      "source_context": "VF 7 Vietnam product page spec table (archived 2026-10-08); per-edition columns Eco / Plus / Plus AWD",
+      "retrieved_at": "2026-10-08T00:00:00+00:00",
+      "captured_at": "2026-10-08T00:00:00+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "vf7_plus_awd"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "vf7_plus_awd_range_km",
+      "vehicle_id": "vf7",
+      "variant_id": "vf7_plus_awd",
+      "field": "range_km",
+      "value": 469,
+      "unit": "km",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_review_20261011_vf7_pdp",
+      "source_locator": {
+        "capture": "raw/vinfast/review_20261011/reviewed_archived_gaps.json",
+        "section": "src_review_20261011_vf7_pdp_2",
+        "original": "raw/vinfast/detail_20261008/exterior/vf7.html"
+      },
+      "source_context": "VF 7 Vietnam product page spec table (archived 2026-10-08); per-edition columns Eco / Plus / Plus AWD",
+      "retrieved_at": "2026-10-08T00:00:00+00:00",
+      "captured_at": "2026-10-08T00:00:00+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "vf7_plus_awd"
+      ],
+      "measurement_standard": "NEDC"
+    },
+    {
+      "fact_id": "vf7_plus_awd_battery_usable_kwh",
+      "vehicle_id": "vf7",
+      "variant_id": "vf7_plus_awd",
+      "field": "battery_usable_kwh",
+      "value": 70,
+      "unit": "kWh",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_review_20261011_vf7_pdp",
+      "source_locator": {
+        "capture": "raw/vinfast/review_20261011/reviewed_archived_gaps.json",
+        "section": "src_review_20261011_vf7_pdp_3",
+        "original": "raw/vinfast/detail_20261008/exterior/vf7.html"
+      },
+      "source_context": "VF 7 Vietnam product page spec table (archived 2026-10-08); per-edition columns Eco / Plus / Plus AWD",
+      "retrieved_at": "2026-10-08T00:00:00+00:00",
+      "captured_at": "2026-10-08T00:00:00+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "vf7_plus_awd"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "vf7_plus_awd_ac_max_kw",
+      "vehicle_id": "vf7",
+      "variant_id": "vf7_plus_awd",
+      "field": "ac_max_kw",
+      "value": 7.2,
+      "unit": "kW",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_review_20261011_vf7_pdp",
+      "source_locator": {
+        "capture": "raw/vinfast/review_20261011/reviewed_archived_gaps.json",
+        "section": "src_review_20261011_vf7_pdp_3",
+        "original": "raw/vinfast/detail_20261008/exterior/vf7.html"
+      },
+      "source_context": "VF 7 Vietnam product page spec table (archived 2026-10-08); per-edition columns Eco / Plus / Plus AWD",
+      "retrieved_at": "2026-10-08T00:00:00+00:00",
+      "captured_at": "2026-10-08T00:00:00+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "vf7_plus_awd"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "vf7_plus_awd_dc_max_kw",
+      "vehicle_id": "vf7",
+      "variant_id": "vf7_plus_awd",
+      "field": "dc_max_kw",
+      "value": 110,
+      "unit": "kW",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_review_20261011_vf7_pdp",
+      "source_locator": {
+        "capture": "raw/vinfast/review_20261011/reviewed_archived_gaps.json",
+        "section": "src_review_20261011_vf7_pdp_3",
+        "original": "raw/vinfast/detail_20261008/exterior/vf7.html"
+      },
+      "source_context": "VF 7 Vietnam product page spec table (archived 2026-10-08); per-edition columns Eco / Plus / Plus AWD",
+      "retrieved_at": "2026-10-08T00:00:00+00:00",
+      "captured_at": "2026-10-08T00:00:00+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "vf7_plus_awd"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "vf7_plus_awd_drivetrain",
+      "vehicle_id": "vf7",
+      "variant_id": "vf7_plus_awd",
+      "field": "drivetrain",
+      "value": "AWD",
+      "unit": null,
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_review_20261011_vf7_pdp",
+      "source_locator": {
+        "capture": "raw/vinfast/review_20261011/reviewed_archived_gaps.json",
+        "section": "src_review_20261011_vf7_pdp_4",
+        "original": "raw/vinfast/detail_20261008/exterior/vf7.html"
+      },
+      "source_context": "VF 7 Vietnam product page spec table (archived 2026-10-08); per-edition columns Eco / Plus / Plus AWD",
+      "retrieved_at": "2026-10-08T00:00:00+00:00",
+      "captured_at": "2026-10-08T00:00:00+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "vf7_plus_awd"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "vf7_eco_battery_usable_kwh",
+      "vehicle_id": "vf7",
+      "variant_id": "vf7_eco",
+      "field": "battery_usable_kwh",
+      "value": 59.6,
+      "unit": "kWh",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_review_20261011_vf7_pdp",
+      "source_locator": {
+        "capture": "raw/vinfast/review_20261011/reviewed_archived_gaps.json",
+        "section": "src_review_20261011_vf7_pdp_5",
+        "original": "raw/vinfast/detail_20261008/exterior/vf7.html"
+      },
+      "source_context": "VF 7 Vietnam product page spec table (archived 2026-10-08); per-edition columns Eco / Plus / Plus AWD",
+      "retrieved_at": "2026-10-08T00:00:00+00:00",
+      "captured_at": "2026-10-08T00:00:00+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "vf7_eco"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "vf6_eco_battery_usable_kwh",
+      "vehicle_id": "vf6",
+      "variant_id": "vf6_eco",
+      "field": "battery_usable_kwh",
+      "value": 59.6,
+      "unit": "kWh",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_review_20261011_vf6_pdp",
+      "source_locator": {
+        "capture": "raw/vinfast/review_20261011/reviewed_archived_gaps.json",
+        "section": "src_review_20261011_vf6_pdp_1",
+        "original": "raw/vinfast/detail_20261008/exterior/vf6.html"
+      },
+      "source_context": "VF 6 Vietnam product page spec table (archived 2026-10-08); Eco and Plus columns",
+      "retrieved_at": "2026-10-08T00:00:00+00:00",
+      "captured_at": "2026-10-08T00:00:00+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "vf6_eco"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "vf6_plus_battery_usable_kwh",
+      "vehicle_id": "vf6",
+      "variant_id": "vf6_plus",
+      "field": "battery_usable_kwh",
+      "value": 59.6,
+      "unit": "kWh",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_review_20261011_vf6_pdp",
+      "source_locator": {
+        "capture": "raw/vinfast/review_20261011/reviewed_archived_gaps.json",
+        "section": "src_review_20261011_vf6_pdp_2",
+        "original": "raw/vinfast/detail_20261008/exterior/vf6.html"
+      },
+      "source_context": "VF 6 Vietnam product page spec table (archived 2026-10-08); Eco and Plus columns",
+      "retrieved_at": "2026-10-08T00:00:00+00:00",
+      "captured_at": "2026-10-08T00:00:00+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "vf6_plus"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "vf8_eco_battery_usable_kwh",
+      "vehicle_id": "vf8",
+      "variant_id": "vf8_eco",
+      "field": "battery_usable_kwh",
+      "value": 87.7,
+      "unit": "kWh",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_review_20261011_vf8_pdp",
+      "source_locator": {
+        "capture": "raw/vinfast/review_20261011/reviewed_archived_gaps.json",
+        "section": "src_review_20261011_vf8_pdp_1",
+        "original": "raw/vinfast/detail_20261008/exterior/vf8.html"
+      },
+      "source_context": "VF 8 Vietnam product page spec table (archived 2026-10-08); Eco and Plus columns; AC max is the 3-phase rating",
+      "retrieved_at": "2026-10-08T00:00:00+00:00",
+      "captured_at": "2026-10-08T00:00:00+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "vf8_eco"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "vf8_eco_ac_max_kw",
+      "vehicle_id": "vf8",
+      "variant_id": "vf8_eco",
+      "field": "ac_max_kw",
+      "value": 11,
+      "unit": "kW",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_review_20261011_vf8_pdp",
+      "source_locator": {
+        "capture": "raw/vinfast/review_20261011/reviewed_archived_gaps.json",
+        "section": "src_review_20261011_vf8_pdp_1",
+        "original": "raw/vinfast/detail_20261008/exterior/vf8.html"
+      },
+      "source_context": "VF 8 Vietnam product page spec table (archived 2026-10-08); Eco and Plus columns; AC max is the 3-phase rating",
+      "retrieved_at": "2026-10-08T00:00:00+00:00",
+      "captured_at": "2026-10-08T00:00:00+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "vf8_eco"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "vf8_plus_battery_usable_kwh",
+      "vehicle_id": "vf8",
+      "variant_id": "vf8_plus",
+      "field": "battery_usable_kwh",
+      "value": 87.7,
+      "unit": "kWh",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_review_20261011_vf8_pdp",
+      "source_locator": {
+        "capture": "raw/vinfast/review_20261011/reviewed_archived_gaps.json",
+        "section": "src_review_20261011_vf8_pdp_2",
+        "original": "raw/vinfast/detail_20261008/exterior/vf8.html"
+      },
+      "source_context": "VF 8 Vietnam product page spec table (archived 2026-10-08); Eco and Plus columns; AC max is the 3-phase rating",
+      "retrieved_at": "2026-10-08T00:00:00+00:00",
+      "captured_at": "2026-10-08T00:00:00+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "vf8_plus"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "vf8_plus_ac_max_kw",
+      "vehicle_id": "vf8",
+      "variant_id": "vf8_plus",
+      "field": "ac_max_kw",
+      "value": 11,
+      "unit": "kW",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_review_20261011_vf8_pdp",
+      "source_locator": {
+        "capture": "raw/vinfast/review_20261011/reviewed_archived_gaps.json",
+        "section": "src_review_20261011_vf8_pdp_2",
+        "original": "raw/vinfast/detail_20261008/exterior/vf8.html"
+      },
+      "source_context": "VF 8 Vietnam product page spec table (archived 2026-10-08); Eco and Plus columns; AC max is the 3-phase rating",
+      "retrieved_at": "2026-10-08T00:00:00+00:00",
+      "captured_at": "2026-10-08T00:00:00+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "vf8_plus"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "vf9_eco_battery_usable_kwh",
+      "vehicle_id": "vf9",
+      "variant_id": "vf9_eco",
+      "field": "battery_usable_kwh",
+      "value": 123,
+      "unit": "kWh",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_review_20261011_vf9_pdp",
+      "source_locator": {
+        "capture": "raw/vinfast/review_20261011/reviewed_archived_gaps.json",
+        "section": "src_review_20261011_vf9_pdp_1",
+        "original": "raw/vinfast/detail_20261008/exterior/vf9.html"
+      },
+      "source_context": "VF 9 Vietnam product page spec table (archived 2026-10-08); Eco and Plus columns; AC max is the 3-phase rating",
+      "retrieved_at": "2026-10-08T00:00:00+00:00",
+      "captured_at": "2026-10-08T00:00:00+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "vf9_eco"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "vf9_eco_ac_max_kw",
+      "vehicle_id": "vf9",
+      "variant_id": "vf9_eco",
+      "field": "ac_max_kw",
+      "value": 11,
+      "unit": "kW",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_review_20261011_vf9_pdp",
+      "source_locator": {
+        "capture": "raw/vinfast/review_20261011/reviewed_archived_gaps.json",
+        "section": "src_review_20261011_vf9_pdp_1",
+        "original": "raw/vinfast/detail_20261008/exterior/vf9.html"
+      },
+      "source_context": "VF 9 Vietnam product page spec table (archived 2026-10-08); Eco and Plus columns; AC max is the 3-phase rating",
+      "retrieved_at": "2026-10-08T00:00:00+00:00",
+      "captured_at": "2026-10-08T00:00:00+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "vf9_eco"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "vf9_plus_7_battery_usable_kwh",
+      "vehicle_id": "vf9",
+      "variant_id": "vf9_plus_7",
+      "field": "battery_usable_kwh",
+      "value": 123,
+      "unit": "kWh",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_review_20261011_vf9_pdp",
+      "source_locator": {
+        "capture": "raw/vinfast/review_20261011/reviewed_archived_gaps.json",
+        "section": "src_review_20261011_vf9_pdp_2",
+        "original": "raw/vinfast/detail_20261008/exterior/vf9.html"
+      },
+      "source_context": "VF 9 Vietnam product page spec table (archived 2026-10-08); Eco and Plus columns; AC max is the 3-phase rating",
+      "retrieved_at": "2026-10-08T00:00:00+00:00",
+      "captured_at": "2026-10-08T00:00:00+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "vf9_plus_7"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "vf9_plus_7_ac_max_kw",
+      "vehicle_id": "vf9",
+      "variant_id": "vf9_plus_7",
+      "field": "ac_max_kw",
+      "value": 11,
+      "unit": "kW",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_review_20261011_vf9_pdp",
+      "source_locator": {
+        "capture": "raw/vinfast/review_20261011/reviewed_archived_gaps.json",
+        "section": "src_review_20261011_vf9_pdp_2",
+        "original": "raw/vinfast/detail_20261008/exterior/vf9.html"
+      },
+      "source_context": "VF 9 Vietnam product page spec table (archived 2026-10-08); Eco and Plus columns; AC max is the 3-phase rating",
+      "retrieved_at": "2026-10-08T00:00:00+00:00",
+      "captured_at": "2026-10-08T00:00:00+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "vf9_plus_7"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "vf9_plus_7_fast_charge_10_70_min",
+      "vehicle_id": "vf9",
+      "variant_id": "vf9_plus_7",
+      "field": "fast_charge_10_70_min",
+      "value": 35,
+      "unit": "min",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_review_20261011_vf9_pdp",
+      "source_locator": {
+        "capture": "raw/vinfast/review_20261011/reviewed_archived_gaps.json",
+        "section": "src_review_20261011_vf9_pdp_2",
+        "original": "raw/vinfast/detail_20261008/exterior/vf9.html"
+      },
+      "source_context": "VF 9 Vietnam product page spec table (archived 2026-10-08); Eco and Plus columns; AC max is the 3-phase rating",
+      "retrieved_at": "2026-10-08T00:00:00+00:00",
+      "captured_at": "2026-10-08T00:00:00+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "vf9_plus_7"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "vf9_plus_6_battery_usable_kwh",
+      "vehicle_id": "vf9",
+      "variant_id": "vf9_plus_6",
+      "field": "battery_usable_kwh",
+      "value": 123,
+      "unit": "kWh",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_review_20261011_vf9_pdp",
+      "source_locator": {
+        "capture": "raw/vinfast/review_20261011/reviewed_archived_gaps.json",
+        "section": "src_review_20261011_vf9_pdp_2",
+        "original": "raw/vinfast/detail_20261008/exterior/vf9.html"
+      },
+      "source_context": "VF 9 Vietnam product page spec table (archived 2026-10-08); Eco and Plus columns; AC max is the 3-phase rating",
+      "retrieved_at": "2026-10-08T00:00:00+00:00",
+      "captured_at": "2026-10-08T00:00:00+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "vf9_plus_6"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "vf9_plus_6_ac_max_kw",
+      "vehicle_id": "vf9",
+      "variant_id": "vf9_plus_6",
+      "field": "ac_max_kw",
+      "value": 11,
+      "unit": "kW",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_review_20261011_vf9_pdp",
+      "source_locator": {
+        "capture": "raw/vinfast/review_20261011/reviewed_archived_gaps.json",
+        "section": "src_review_20261011_vf9_pdp_2",
+        "original": "raw/vinfast/detail_20261008/exterior/vf9.html"
+      },
+      "source_context": "VF 9 Vietnam product page spec table (archived 2026-10-08); Eco and Plus columns; AC max is the 3-phase rating",
+      "retrieved_at": "2026-10-08T00:00:00+00:00",
+      "captured_at": "2026-10-08T00:00:00+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "vf9_plus_6"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "vf9_plus_6_fast_charge_10_70_min",
+      "vehicle_id": "vf9",
+      "variant_id": "vf9_plus_6",
+      "field": "fast_charge_10_70_min",
+      "value": 35,
+      "unit": "min",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_review_20261011_vf9_pdp",
+      "source_locator": {
+        "capture": "raw/vinfast/review_20261011/reviewed_archived_gaps.json",
+        "section": "src_review_20261011_vf9_pdp_2",
+        "original": "raw/vinfast/detail_20261008/exterior/vf9.html"
+      },
+      "source_context": "VF 9 Vietnam product page spec table (archived 2026-10-08); Eco and Plus columns; AC max is the 3-phase rating",
+      "retrieved_at": "2026-10-08T00:00:00+00:00",
+      "captured_at": "2026-10-08T00:00:00+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "vf9_plus_6"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "vf9_eco_cargo_capacity_seats_folded_l",
+      "vehicle_id": "vf9",
+      "variant_id": "vf9_eco",
+      "field": "cargo_capacity_seats_folded_l",
+      "value": 926,
+      "unit": "L",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_review_20261011_vf9_brochure",
+      "source_locator": {
+        "capture": "raw/vinfast/review_20261011/reviewed_archived_gaps.json",
+        "section": "src_review_20261011_vf9_brochure_1",
+        "original": "raw/vinfast/vf9/official_brochure.pdf"
+      },
+      "source_context": "VF 9 official brochure page 14 (dimensions and load); Plus curb weight and payload split by 7-seat and 6-seat",
+      "retrieved_at": "2026-09-27T00:00:00+00:00",
+      "captured_at": "2026-09-27T00:00:00+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "vf9_eco"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "vf9_eco_front_trunk_capacity_l",
+      "vehicle_id": "vf9",
+      "variant_id": "vf9_eco",
+      "field": "front_trunk_capacity_l",
+      "value": 100,
+      "unit": "L",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_review_20261011_vf9_brochure",
+      "source_locator": {
+        "capture": "raw/vinfast/review_20261011/reviewed_archived_gaps.json",
+        "section": "src_review_20261011_vf9_brochure_1",
+        "original": "raw/vinfast/vf9/official_brochure.pdf"
+      },
+      "source_context": "VF 9 official brochure page 14 (dimensions and load); Plus curb weight and payload split by 7-seat and 6-seat",
+      "retrieved_at": "2026-09-27T00:00:00+00:00",
+      "captured_at": "2026-09-27T00:00:00+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "vf9_eco"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "vf9_eco_payload_kg",
+      "vehicle_id": "vf9",
+      "variant_id": "vf9_eco",
+      "field": "payload_kg",
+      "value": 550,
+      "unit": "kg",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_review_20261011_vf9_brochure",
+      "source_locator": {
+        "capture": "raw/vinfast/review_20261011/reviewed_archived_gaps.json",
+        "section": "src_review_20261011_vf9_brochure_1",
+        "original": "raw/vinfast/vf9/official_brochure.pdf"
+      },
+      "source_context": "VF 9 official brochure page 14 (dimensions and load); Plus curb weight and payload split by 7-seat and 6-seat",
+      "retrieved_at": "2026-09-27T00:00:00+00:00",
+      "captured_at": "2026-09-27T00:00:00+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "vf9_eco"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "vf9_plus_7_cargo_capacity_l",
+      "vehicle_id": "vf9",
+      "variant_id": "vf9_plus_7",
+      "field": "cargo_capacity_l",
+      "value": 212,
+      "unit": "L",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_review_20261011_vf9_brochure",
+      "source_locator": {
+        "capture": "raw/vinfast/review_20261011/reviewed_archived_gaps.json",
+        "section": "src_review_20261011_vf9_brochure_2",
+        "original": "raw/vinfast/vf9/official_brochure.pdf"
+      },
+      "source_context": "VF 9 official brochure page 14 (dimensions and load); Plus curb weight and payload split by 7-seat and 6-seat",
+      "retrieved_at": "2026-09-27T00:00:00+00:00",
+      "captured_at": "2026-09-27T00:00:00+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "vf9_plus_7"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "vf9_plus_7_cargo_capacity_seats_folded_l",
+      "vehicle_id": "vf9",
+      "variant_id": "vf9_plus_7",
+      "field": "cargo_capacity_seats_folded_l",
+      "value": 926,
+      "unit": "L",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_review_20261011_vf9_brochure",
+      "source_locator": {
+        "capture": "raw/vinfast/review_20261011/reviewed_archived_gaps.json",
+        "section": "src_review_20261011_vf9_brochure_2",
+        "original": "raw/vinfast/vf9/official_brochure.pdf"
+      },
+      "source_context": "VF 9 official brochure page 14 (dimensions and load); Plus curb weight and payload split by 7-seat and 6-seat",
+      "retrieved_at": "2026-09-27T00:00:00+00:00",
+      "captured_at": "2026-09-27T00:00:00+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "vf9_plus_7"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "vf9_plus_7_front_trunk_capacity_l",
+      "vehicle_id": "vf9",
+      "variant_id": "vf9_plus_7",
+      "field": "front_trunk_capacity_l",
+      "value": 100,
+      "unit": "L",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_review_20261011_vf9_brochure",
+      "source_locator": {
+        "capture": "raw/vinfast/review_20261011/reviewed_archived_gaps.json",
+        "section": "src_review_20261011_vf9_brochure_2",
+        "original": "raw/vinfast/vf9/official_brochure.pdf"
+      },
+      "source_context": "VF 9 official brochure page 14 (dimensions and load); Plus curb weight and payload split by 7-seat and 6-seat",
+      "retrieved_at": "2026-09-27T00:00:00+00:00",
+      "captured_at": "2026-09-27T00:00:00+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "vf9_plus_7"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "vf9_plus_7_curb_weight_kg",
+      "vehicle_id": "vf9",
+      "variant_id": "vf9_plus_7",
+      "field": "curb_weight_kg",
+      "value": 2968,
+      "unit": "kg",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_review_20261011_vf9_brochure",
+      "source_locator": {
+        "capture": "raw/vinfast/review_20261011/reviewed_archived_gaps.json",
+        "section": "src_review_20261011_vf9_brochure_2",
+        "original": "raw/vinfast/vf9/official_brochure.pdf"
+      },
+      "source_context": "VF 9 official brochure page 14 (dimensions and load); Plus curb weight and payload split by 7-seat and 6-seat",
+      "retrieved_at": "2026-09-27T00:00:00+00:00",
+      "captured_at": "2026-09-27T00:00:00+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "vf9_plus_7"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "vf9_plus_7_payload_kg",
+      "vehicle_id": "vf9",
+      "variant_id": "vf9_plus_7",
+      "field": "payload_kg",
+      "value": 550,
+      "unit": "kg",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_review_20261011_vf9_brochure",
+      "source_locator": {
+        "capture": "raw/vinfast/review_20261011/reviewed_archived_gaps.json",
+        "section": "src_review_20261011_vf9_brochure_2",
+        "original": "raw/vinfast/vf9/official_brochure.pdf"
+      },
+      "source_context": "VF 9 official brochure page 14 (dimensions and load); Plus curb weight and payload split by 7-seat and 6-seat",
+      "retrieved_at": "2026-09-27T00:00:00+00:00",
+      "captured_at": "2026-09-27T00:00:00+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "vf9_plus_7"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "vf9_plus_6_cargo_capacity_l",
+      "vehicle_id": "vf9",
+      "variant_id": "vf9_plus_6",
+      "field": "cargo_capacity_l",
+      "value": 212,
+      "unit": "L",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_review_20261011_vf9_brochure",
+      "source_locator": {
+        "capture": "raw/vinfast/review_20261011/reviewed_archived_gaps.json",
+        "section": "src_review_20261011_vf9_brochure_2",
+        "original": "raw/vinfast/vf9/official_brochure.pdf"
+      },
+      "source_context": "VF 9 official brochure page 14 (dimensions and load); Plus curb weight and payload split by 7-seat and 6-seat",
+      "retrieved_at": "2026-09-27T00:00:00+00:00",
+      "captured_at": "2026-09-27T00:00:00+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "vf9_plus_6"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "vf9_plus_6_cargo_capacity_seats_folded_l",
+      "vehicle_id": "vf9",
+      "variant_id": "vf9_plus_6",
+      "field": "cargo_capacity_seats_folded_l",
+      "value": 926,
+      "unit": "L",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_review_20261011_vf9_brochure",
+      "source_locator": {
+        "capture": "raw/vinfast/review_20261011/reviewed_archived_gaps.json",
+        "section": "src_review_20261011_vf9_brochure_2",
+        "original": "raw/vinfast/vf9/official_brochure.pdf"
+      },
+      "source_context": "VF 9 official brochure page 14 (dimensions and load); Plus curb weight and payload split by 7-seat and 6-seat",
+      "retrieved_at": "2026-09-27T00:00:00+00:00",
+      "captured_at": "2026-09-27T00:00:00+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "vf9_plus_6"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "vf9_plus_6_front_trunk_capacity_l",
+      "vehicle_id": "vf9",
+      "variant_id": "vf9_plus_6",
+      "field": "front_trunk_capacity_l",
+      "value": 100,
+      "unit": "L",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_review_20261011_vf9_brochure",
+      "source_locator": {
+        "capture": "raw/vinfast/review_20261011/reviewed_archived_gaps.json",
+        "section": "src_review_20261011_vf9_brochure_2",
+        "original": "raw/vinfast/vf9/official_brochure.pdf"
+      },
+      "source_context": "VF 9 official brochure page 14 (dimensions and load); Plus curb weight and payload split by 7-seat and 6-seat",
+      "retrieved_at": "2026-09-27T00:00:00+00:00",
+      "captured_at": "2026-09-27T00:00:00+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "vf9_plus_6"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "vf9_plus_6_curb_weight_kg",
+      "vehicle_id": "vf9",
+      "variant_id": "vf9_plus_6",
+      "field": "curb_weight_kg",
+      "value": 2932,
+      "unit": "kg",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_review_20261011_vf9_brochure",
+      "source_locator": {
+        "capture": "raw/vinfast/review_20261011/reviewed_archived_gaps.json",
+        "section": "src_review_20261011_vf9_brochure_2",
+        "original": "raw/vinfast/vf9/official_brochure.pdf"
+      },
+      "source_context": "VF 9 official brochure page 14 (dimensions and load); Plus curb weight and payload split by 7-seat and 6-seat",
+      "retrieved_at": "2026-09-27T00:00:00+00:00",
+      "captured_at": "2026-09-27T00:00:00+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "vf9_plus_6"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "vf9_plus_6_payload_kg",
+      "vehicle_id": "vf9",
+      "variant_id": "vf9_plus_6",
+      "field": "payload_kg",
+      "value": 475,
+      "unit": "kg",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_review_20261011_vf9_brochure",
+      "source_locator": {
+        "capture": "raw/vinfast/review_20261011/reviewed_archived_gaps.json",
+        "section": "src_review_20261011_vf9_brochure_2",
+        "original": "raw/vinfast/vf9/official_brochure.pdf"
+      },
+      "source_context": "VF 9 official brochure page 14 (dimensions and load); Plus curb weight and payload split by 7-seat and 6-seat",
+      "retrieved_at": "2026-09-27T00:00:00+00:00",
+      "captured_at": "2026-09-27T00:00:00+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "vf9_plus_6"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "vf3_base_fast_charge_10_70_min",
+      "vehicle_id": "vf3",
+      "variant_id": "vf3_base",
+      "field": "fast_charge_10_70_min",
+      "value": 36,
+      "unit": "min",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_review_20261011_vf3_pdp",
+      "source_locator": {
+        "capture": "raw/vinfast/review_20261011/reviewed_archived_gaps.json",
+        "section": "src_review_20261011_vf3_pdp_1",
+        "original": "raw/vinfast/detail_20261008/exterior/vf3.html"
+      },
+      "source_context": "VF 3 Vietnam product page spec table (archived 2026-10-08); model-level values",
+      "retrieved_at": "2026-10-08T00:00:00+00:00",
+      "captured_at": "2026-10-08T00:00:00+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "vf3_base"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "herio_green_ga1qv_fast_charge_10_70_min",
+      "vehicle_id": "herio_green",
+      "variant_id": "herio_green_ga1qv",
+      "field": "fast_charge_10_70_min",
+      "value": 33,
+      "unit": "min",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_review_20261011_herio_pdp",
+      "source_locator": {
+        "capture": "raw/vinfast/review_20261011/reviewed_archived_gaps.json",
+        "section": "src_review_20261011_herio_pdp_1",
+        "original": "raw/vinfast/detail_20261008/exterior/herio_green.html"
+      },
+      "source_context": "Herio Green VinFast CMS product page spec table (archived 2026-10-08); model-level; DC maximum stated as approximately 50 kW",
+      "retrieved_at": "2026-10-08T00:00:00+00:00",
+      "captured_at": "2026-10-08T00:00:00+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "herio_green_ga1qv"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "herio_green_ga1qv_dc_max_kw",
+      "vehicle_id": "herio_green",
+      "variant_id": "herio_green_ga1qv",
+      "field": "dc_max_kw",
+      "value": 50,
+      "unit": "kW",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_review_20261011_herio_pdp",
+      "source_locator": {
+        "capture": "raw/vinfast/review_20261011/reviewed_archived_gaps.json",
+        "section": "src_review_20261011_herio_pdp_1",
+        "original": "raw/vinfast/detail_20261008/exterior/herio_green.html"
+      },
+      "source_context": "Herio Green VinFast CMS product page spec table (archived 2026-10-08); model-level; DC maximum stated as approximately 50 kW",
+      "retrieved_at": "2026-10-08T00:00:00+00:00",
+      "captured_at": "2026-10-08T00:00:00+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "herio_green_ga1qv"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "herio_green_ga1xv_fast_charge_10_70_min",
+      "vehicle_id": "herio_green",
+      "variant_id": "herio_green_ga1xv",
+      "field": "fast_charge_10_70_min",
+      "value": 33,
+      "unit": "min",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_review_20261011_herio_pdp",
+      "source_locator": {
+        "capture": "raw/vinfast/review_20261011/reviewed_archived_gaps.json",
+        "section": "src_review_20261011_herio_pdp_1",
+        "original": "raw/vinfast/detail_20261008/exterior/herio_green.html"
+      },
+      "source_context": "Herio Green VinFast CMS product page spec table (archived 2026-10-08); model-level; DC maximum stated as approximately 50 kW",
+      "retrieved_at": "2026-10-08T00:00:00+00:00",
+      "captured_at": "2026-10-08T00:00:00+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "herio_green_ga1xv"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "herio_green_ga1xv_dc_max_kw",
+      "vehicle_id": "herio_green",
+      "variant_id": "herio_green_ga1xv",
+      "field": "dc_max_kw",
+      "value": 50,
+      "unit": "kW",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_review_20261011_herio_pdp",
+      "source_locator": {
+        "capture": "raw/vinfast/review_20261011/reviewed_archived_gaps.json",
+        "section": "src_review_20261011_herio_pdp_1",
+        "original": "raw/vinfast/detail_20261008/exterior/herio_green.html"
+      },
+      "source_context": "Herio Green VinFast CMS product page spec table (archived 2026-10-08); model-level; DC maximum stated as approximately 50 kW",
+      "retrieved_at": "2026-10-08T00:00:00+00:00",
+      "captured_at": "2026-10-08T00:00:00+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "herio_green_ga1xv"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "minio_green_th12v_height_mm",
+      "vehicle_id": "minio_green",
+      "variant_id": "minio_green_th12v",
+      "field": "height_mm",
+      "value": 1663.2,
+      "unit": "mm",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_review_20261011_minio_pdp",
+      "source_locator": {
+        "capture": "raw/vinfast/review_20261011/reviewed_archived_gaps.json",
+        "section": "src_review_20261011_minio_pdp_1",
+        "original": "raw/vinfast/detail_20261008/exterior/minio_green.html"
+      },
+      "source_context": "Minio Green Vietnam product page spec table (archived 2026-10-08); DC maximum stated as approximately 24 kW",
+      "retrieved_at": "2026-10-08T00:00:00+00:00",
+      "captured_at": "2026-10-08T00:00:00+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "minio_green_th12v"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "minio_green_th12v_fast_charge_10_70_min",
+      "vehicle_id": "minio_green",
+      "variant_id": "minio_green_th12v",
+      "field": "fast_charge_10_70_min",
+      "value": 34,
+      "unit": "min",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_review_20261011_minio_pdp",
+      "source_locator": {
+        "capture": "raw/vinfast/review_20261011/reviewed_archived_gaps.json",
+        "section": "src_review_20261011_minio_pdp_2",
+        "original": "raw/vinfast/detail_20261008/exterior/minio_green.html"
+      },
+      "source_context": "Minio Green Vietnam product page spec table (archived 2026-10-08); DC maximum stated as approximately 24 kW",
+      "retrieved_at": "2026-10-08T00:00:00+00:00",
+      "captured_at": "2026-10-08T00:00:00+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "minio_green_th12v"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "minio_green_th12v_dc_max_kw",
+      "vehicle_id": "minio_green",
+      "variant_id": "minio_green_th12v",
+      "field": "dc_max_kw",
+      "value": 24,
+      "unit": "kW",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_review_20261011_minio_pdp",
+      "source_locator": {
+        "capture": "raw/vinfast/review_20261011/reviewed_archived_gaps.json",
+        "section": "src_review_20261011_minio_pdp_2",
+        "original": "raw/vinfast/detail_20261008/exterior/minio_green.html"
+      },
+      "source_context": "Minio Green Vietnam product page spec table (archived 2026-10-08); DC maximum stated as approximately 24 kW",
+      "retrieved_at": "2026-10-08T00:00:00+00:00",
+      "captured_at": "2026-10-08T00:00:00+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "minio_green_th12v"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "vf2_base_seat_count",
+      "vehicle_id": "vf2",
+      "variant_id": "vf2_base",
+      "field": "seat_count",
+      "value": 4,
+      "unit": "seats",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_review_20261011_vf2_pdp",
+      "source_locator": {
+        "capture": "raw/vinfast/review_20261011/reviewed_archived_gaps.json",
+        "section": "src_review_20261011_vf2_pdp_1",
+        "original": "raw/vinfast/detail_20261008/exterior/vf2.html"
+      },
+      "source_context": "VF 2 VinFast CMS product page spec table (archived 2026-10-08); DC maximum stated as approximately 24 kW",
+      "retrieved_at": "2026-10-08T00:00:00+00:00",
+      "captured_at": "2026-10-08T00:00:00+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "vf2_base"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "vf2_base_ac_max_kw",
+      "vehicle_id": "vf2",
+      "variant_id": "vf2_base",
+      "field": "ac_max_kw",
+      "value": 3.3,
+      "unit": "kW",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_review_20261011_vf2_pdp",
+      "source_locator": {
+        "capture": "raw/vinfast/review_20261011/reviewed_archived_gaps.json",
+        "section": "src_review_20261011_vf2_pdp_2",
+        "original": "raw/vinfast/detail_20261008/exterior/vf2.html"
+      },
+      "source_context": "VF 2 VinFast CMS product page spec table (archived 2026-10-08); DC maximum stated as approximately 24 kW",
+      "retrieved_at": "2026-10-08T00:00:00+00:00",
+      "captured_at": "2026-10-08T00:00:00+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "vf2_base"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "vf2_base_dc_max_kw",
+      "vehicle_id": "vf2",
+      "variant_id": "vf2_base",
+      "field": "dc_max_kw",
+      "value": 24,
+      "unit": "kW",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_review_20261011_vf2_pdp",
+      "source_locator": {
+        "capture": "raw/vinfast/review_20261011/reviewed_archived_gaps.json",
+        "section": "src_review_20261011_vf2_pdp_2",
+        "original": "raw/vinfast/detail_20261008/exterior/vf2.html"
+      },
+      "source_context": "VF 2 VinFast CMS product page spec table (archived 2026-10-08); DC maximum stated as approximately 24 kW",
+      "retrieved_at": "2026-10-08T00:00:00+00:00",
+      "captured_at": "2026-10-08T00:00:00+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "vf2_base"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "vf2_base_airbag_count",
+      "vehicle_id": "vf2",
+      "variant_id": "vf2_base",
+      "field": "airbag_count",
+      "value": 1,
+      "unit": "airbags",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_review_20261011_vf2_pdp",
+      "source_locator": {
+        "capture": "raw/vinfast/review_20261011/reviewed_archived_gaps.json",
+        "section": "src_review_20261011_vf2_pdp_2",
+        "original": "raw/vinfast/detail_20261008/exterior/vf2.html"
+      },
+      "source_context": "VF 2 VinFast CMS product page spec table (archived 2026-10-08); DC maximum stated as approximately 24 kW",
+      "retrieved_at": "2026-10-08T00:00:00+00:00",
+      "captured_at": "2026-10-08T00:00:00+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "vf2_base"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "ecvan_base_battery_usable_kwh",
+      "vehicle_id": "ecvan",
+      "variant_id": "ecvan_base",
+      "field": "battery_usable_kwh",
+      "value": 18.23,
+      "unit": "kWh",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_review_20261011_ecvan_pdp",
+      "source_locator": {
+        "capture": "raw/vinfast/review_20261011/reviewed_archived_gaps.json",
+        "section": "src_review_20261011_ecvan_pdp_1",
+        "original": "raw/vinfast/detail_20261007/ecvan.html"
+      },
+      "source_context": "EC Van Vietnam product page spec table (archived 2026-10-07); model-level values shared by all editions",
+      "retrieved_at": "2026-10-07T00:00:00+00:00",
+      "captured_at": "2026-10-07T00:00:00+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "ecvan_base"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "ecvan_base_fast_charge_10_70_min",
+      "vehicle_id": "ecvan",
+      "variant_id": "ecvan_base",
+      "field": "fast_charge_10_70_min",
+      "value": 42,
+      "unit": "min",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_review_20261011_ecvan_pdp",
+      "source_locator": {
+        "capture": "raw/vinfast/review_20261011/reviewed_archived_gaps.json",
+        "section": "src_review_20261011_ecvan_pdp_1",
+        "original": "raw/vinfast/detail_20261007/ecvan.html"
+      },
+      "source_context": "EC Van Vietnam product page spec table (archived 2026-10-07); model-level values shared by all editions",
+      "retrieved_at": "2026-10-07T00:00:00+00:00",
+      "captured_at": "2026-10-07T00:00:00+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "ecvan_base"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "ecvan_sliding_door_battery_usable_kwh",
+      "vehicle_id": "ecvan",
+      "variant_id": "ecvan_sliding_door",
+      "field": "battery_usable_kwh",
+      "value": 18.23,
+      "unit": "kWh",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_review_20261011_ecvan_pdp",
+      "source_locator": {
+        "capture": "raw/vinfast/review_20261011/reviewed_archived_gaps.json",
+        "section": "src_review_20261011_ecvan_pdp_1",
+        "original": "raw/vinfast/detail_20261007/ecvan.html"
+      },
+      "source_context": "EC Van Vietnam product page spec table (archived 2026-10-07); model-level values shared by all editions",
+      "retrieved_at": "2026-10-07T00:00:00+00:00",
+      "captured_at": "2026-10-07T00:00:00+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "ecvan_sliding_door"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "ecvan_sliding_door_fast_charge_10_70_min",
+      "vehicle_id": "ecvan",
+      "variant_id": "ecvan_sliding_door",
+      "field": "fast_charge_10_70_min",
+      "value": 42,
+      "unit": "min",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_review_20261011_ecvan_pdp",
+      "source_locator": {
+        "capture": "raw/vinfast/review_20261011/reviewed_archived_gaps.json",
+        "section": "src_review_20261011_ecvan_pdp_1",
+        "original": "raw/vinfast/detail_20261007/ecvan.html"
+      },
+      "source_context": "EC Van Vietnam product page spec table (archived 2026-10-07); model-level values shared by all editions",
+      "retrieved_at": "2026-10-07T00:00:00+00:00",
+      "captured_at": "2026-10-07T00:00:00+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "ecvan_sliding_door"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "ecvan_no_sliding_door_battery_usable_kwh",
+      "vehicle_id": "ecvan",
+      "variant_id": "ecvan_no_sliding_door",
+      "field": "battery_usable_kwh",
+      "value": 18.23,
+      "unit": "kWh",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_review_20261011_ecvan_pdp",
+      "source_locator": {
+        "capture": "raw/vinfast/review_20261011/reviewed_archived_gaps.json",
+        "section": "src_review_20261011_ecvan_pdp_1",
+        "original": "raw/vinfast/detail_20261007/ecvan.html"
+      },
+      "source_context": "EC Van Vietnam product page spec table (archived 2026-10-07); model-level values shared by all editions",
+      "retrieved_at": "2026-10-07T00:00:00+00:00",
+      "captured_at": "2026-10-07T00:00:00+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "ecvan_no_sliding_door"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "ecvan_no_sliding_door_fast_charge_10_70_min",
+      "vehicle_id": "ecvan",
+      "variant_id": "ecvan_no_sliding_door",
+      "field": "fast_charge_10_70_min",
+      "value": 42,
+      "unit": "min",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_review_20261011_ecvan_pdp",
+      "source_locator": {
+        "capture": "raw/vinfast/review_20261011/reviewed_archived_gaps.json",
+        "section": "src_review_20261011_ecvan_pdp_1",
+        "original": "raw/vinfast/detail_20261007/ecvan.html"
+      },
+      "source_context": "EC Van Vietnam product page spec table (archived 2026-10-07); model-level values shared by all editions",
+      "retrieved_at": "2026-10-07T00:00:00+00:00",
+      "captured_at": "2026-10-07T00:00:00+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "ecvan_no_sliding_door"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "ecvan_sliding_door_cargo_capacity_l",
+      "vehicle_id": "ecvan",
+      "variant_id": "ecvan_sliding_door",
+      "field": "cargo_capacity_l",
+      "value": 2600,
+      "unit": "L",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_review_20261011_ecvan_pdp",
+      "source_locator": {
+        "capture": "raw/vinfast/review_20261011/reviewed_archived_gaps.json",
+        "section": "src_review_20261011_ecvan_pdp_2",
+        "original": "raw/vinfast/detail_20261007/ecvan.html"
+      },
+      "source_context": "EC Van Vietnam product page spec table (archived 2026-10-07); model-level values shared by all editions",
+      "retrieved_at": "2026-10-07T00:00:00+00:00",
+      "captured_at": "2026-10-07T00:00:00+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "ecvan_sliding_door"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "ecvan_no_sliding_door_cargo_capacity_l",
+      "vehicle_id": "ecvan",
+      "variant_id": "ecvan_no_sliding_door",
+      "field": "cargo_capacity_l",
+      "value": 2600,
+      "unit": "L",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_review_20261011_ecvan_pdp",
+      "source_locator": {
+        "capture": "raw/vinfast/review_20261011/reviewed_archived_gaps.json",
+        "section": "src_review_20261011_ecvan_pdp_2",
+        "original": "raw/vinfast/detail_20261007/ecvan.html"
+      },
+      "source_context": "EC Van Vietnam product page spec table (archived 2026-10-07); model-level values shared by all editions",
+      "retrieved_at": "2026-10-07T00:00:00+00:00",
+      "captured_at": "2026-10-07T00:00:00+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "ecvan_no_sliding_door"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "vf8_eco_curb_weight_kg",
+      "vehicle_id": "vf8",
+      "variant_id": "vf8_eco",
+      "field": "curb_weight_kg",
+      "value": 2328,
+      "unit": "kg",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_review_20261011_vf8_brochure",
+      "source_locator": {
+        "capture": "raw/vinfast/review_20261011/reviewed_brochure_gaps.json",
+        "section": "src_review_20261011_vf8_brochure_1",
+        "original": "raw/vinfast/review_20261011/brochures/vf8_brochure_20260203.pdf"
+      },
+      "source_context": "VF 8 official brochure 03/02/2026, spec page 18; ECO and PLUS columns",
+      "retrieved_at": "2026-10-11T10:00:00+00:00",
+      "captured_at": "2026-10-11T10:00:00+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "vf8_eco"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "vf8_eco_cargo_capacity_l",
+      "vehicle_id": "vf8",
+      "variant_id": "vf8_eco",
+      "field": "cargo_capacity_l",
+      "value": 376,
+      "unit": "L",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_review_20261011_vf8_brochure",
+      "source_locator": {
+        "capture": "raw/vinfast/review_20261011/reviewed_brochure_gaps.json",
+        "section": "src_review_20261011_vf8_brochure_1",
+        "original": "raw/vinfast/review_20261011/brochures/vf8_brochure_20260203.pdf"
+      },
+      "source_context": "VF 8 official brochure 03/02/2026, spec page 18; ECO and PLUS columns",
+      "retrieved_at": "2026-10-11T10:00:00+00:00",
+      "captured_at": "2026-10-11T10:00:00+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "vf8_eco"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "vf8_eco_cargo_capacity_seats_folded_l",
+      "vehicle_id": "vf8",
+      "variant_id": "vf8_eco",
+      "field": "cargo_capacity_seats_folded_l",
+      "value": 1373,
+      "unit": "L",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_review_20261011_vf8_brochure",
+      "source_locator": {
+        "capture": "raw/vinfast/review_20261011/reviewed_brochure_gaps.json",
+        "section": "src_review_20261011_vf8_brochure_1",
+        "original": "raw/vinfast/review_20261011/brochures/vf8_brochure_20260203.pdf"
+      },
+      "source_context": "VF 8 official brochure 03/02/2026, spec page 18; ECO and PLUS columns",
+      "retrieved_at": "2026-10-11T10:00:00+00:00",
+      "captured_at": "2026-10-11T10:00:00+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "vf8_eco"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "vf8_eco_front_trunk_capacity_l",
+      "vehicle_id": "vf8",
+      "variant_id": "vf8_eco",
+      "field": "front_trunk_capacity_l",
+      "value": 88,
+      "unit": "L",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_review_20261011_vf8_brochure",
+      "source_locator": {
+        "capture": "raw/vinfast/review_20261011/reviewed_brochure_gaps.json",
+        "section": "src_review_20261011_vf8_brochure_1",
+        "original": "raw/vinfast/review_20261011/brochures/vf8_brochure_20260203.pdf"
+      },
+      "source_context": "VF 8 official brochure 03/02/2026, spec page 18; ECO and PLUS columns",
+      "retrieved_at": "2026-10-11T10:00:00+00:00",
+      "captured_at": "2026-10-11T10:00:00+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "vf8_eco"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "vf8_plus_curb_weight_kg",
+      "vehicle_id": "vf8",
+      "variant_id": "vf8_plus",
+      "field": "curb_weight_kg",
+      "value": 2520,
+      "unit": "kg",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_review_20261011_vf8_brochure",
+      "source_locator": {
+        "capture": "raw/vinfast/review_20261011/reviewed_brochure_gaps.json",
+        "section": "src_review_20261011_vf8_brochure_2",
+        "original": "raw/vinfast/review_20261011/brochures/vf8_brochure_20260203.pdf"
+      },
+      "source_context": "VF 8 official brochure 03/02/2026, spec page 18; ECO and PLUS columns",
+      "retrieved_at": "2026-10-11T10:00:00+00:00",
+      "captured_at": "2026-10-11T10:00:00+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "vf8_plus"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "vf8_plus_cargo_capacity_l",
+      "vehicle_id": "vf8",
+      "variant_id": "vf8_plus",
+      "field": "cargo_capacity_l",
+      "value": 376,
+      "unit": "L",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_review_20261011_vf8_brochure",
+      "source_locator": {
+        "capture": "raw/vinfast/review_20261011/reviewed_brochure_gaps.json",
+        "section": "src_review_20261011_vf8_brochure_2",
+        "original": "raw/vinfast/review_20261011/brochures/vf8_brochure_20260203.pdf"
+      },
+      "source_context": "VF 8 official brochure 03/02/2026, spec page 18; ECO and PLUS columns",
+      "retrieved_at": "2026-10-11T10:00:00+00:00",
+      "captured_at": "2026-10-11T10:00:00+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "vf8_plus"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "vf8_plus_cargo_capacity_seats_folded_l",
+      "vehicle_id": "vf8",
+      "variant_id": "vf8_plus",
+      "field": "cargo_capacity_seats_folded_l",
+      "value": 1373,
+      "unit": "L",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_review_20261011_vf8_brochure",
+      "source_locator": {
+        "capture": "raw/vinfast/review_20261011/reviewed_brochure_gaps.json",
+        "section": "src_review_20261011_vf8_brochure_2",
+        "original": "raw/vinfast/review_20261011/brochures/vf8_brochure_20260203.pdf"
+      },
+      "source_context": "VF 8 official brochure 03/02/2026, spec page 18; ECO and PLUS columns",
+      "retrieved_at": "2026-10-11T10:00:00+00:00",
+      "captured_at": "2026-10-11T10:00:00+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "vf8_plus"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "vf8_plus_front_trunk_capacity_l",
+      "vehicle_id": "vf8",
+      "variant_id": "vf8_plus",
+      "field": "front_trunk_capacity_l",
+      "value": 88,
+      "unit": "L",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_review_20261011_vf8_brochure",
+      "source_locator": {
+        "capture": "raw/vinfast/review_20261011/reviewed_brochure_gaps.json",
+        "section": "src_review_20261011_vf8_brochure_2",
+        "original": "raw/vinfast/review_20261011/brochures/vf8_brochure_20260203.pdf"
+      },
+      "source_context": "VF 8 official brochure 03/02/2026, spec page 18; ECO and PLUS columns",
+      "retrieved_at": "2026-10-11T10:00:00+00:00",
+      "captured_at": "2026-10-11T10:00:00+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "vf8_plus"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "vf8_eco_fast_charge_10_70_min",
+      "vehicle_id": "vf8",
+      "variant_id": "vf8_eco",
+      "field": "fast_charge_10_70_min",
+      "value": 31,
+      "unit": "min",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_review_20261011_vf8_brochure",
+      "source_locator": {
+        "capture": "raw/vinfast/review_20261011/reviewed_brochure_gaps.json",
+        "section": "src_review_20261011_vf8_brochure_3",
+        "original": "raw/vinfast/review_20261011/brochures/vf8_brochure_20260203.pdf"
+      },
+      "source_context": "VF 8 official brochure 03/02/2026, spec page 18; ECO and PLUS columns",
+      "retrieved_at": "2026-10-11T10:00:00+00:00",
+      "captured_at": "2026-10-11T10:00:00+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "vf8_eco"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "vf8_plus_fast_charge_10_70_min",
+      "vehicle_id": "vf8",
+      "variant_id": "vf8_plus",
+      "field": "fast_charge_10_70_min",
+      "value": 31,
+      "unit": "min",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_review_20261011_vf8_brochure",
+      "source_locator": {
+        "capture": "raw/vinfast/review_20261011/reviewed_brochure_gaps.json",
+        "section": "src_review_20261011_vf8_brochure_4",
+        "original": "raw/vinfast/review_20261011/brochures/vf8_brochure_20260203.pdf"
+      },
+      "source_context": "VF 8 official brochure 03/02/2026, spec page 18; ECO and PLUS columns",
+      "retrieved_at": "2026-10-11T10:00:00+00:00",
+      "captured_at": "2026-10-11T10:00:00+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "vf8_plus"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "vf8_all_new_base_curb_weight_kg",
+      "vehicle_id": "vf8_all_new",
+      "variant_id": "vf8_all_new_base",
+      "field": "curb_weight_kg",
+      "value": 1870,
+      "unit": "kg",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_review_20261011_vf8an_brochure",
+      "source_locator": {
+        "capture": "raw/vinfast/review_20261011/reviewed_brochure_gaps.json",
+        "section": "src_review_20261011_vf8an_brochure_1",
+        "original": "raw/vinfast/review_20261011/brochures/vf8_all_new_brochure_20260520.pdf"
+      },
+      "source_context": "VF 8 thế hệ mới official brochure 20/05/2026, spec page 6",
+      "retrieved_at": "2026-10-11T10:00:00+00:00",
+      "captured_at": "2026-10-11T10:00:00+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "vf8_all_new_base"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "vf8_all_new_base_drivetrain",
+      "vehicle_id": "vf8_all_new",
+      "variant_id": "vf8_all_new_base",
+      "field": "drivetrain",
+      "value": "FWD",
+      "unit": null,
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_review_20261011_vf8an_brochure",
+      "source_locator": {
+        "capture": "raw/vinfast/review_20261011/reviewed_brochure_gaps.json",
+        "section": "src_review_20261011_vf8an_brochure_2",
+        "original": "raw/vinfast/review_20261011/brochures/vf8_all_new_brochure_20260520.pdf"
+      },
+      "source_context": "VF 8 thế hệ mới official brochure 20/05/2026, spec page 6",
+      "retrieved_at": "2026-10-11T10:00:00+00:00",
+      "captured_at": "2026-10-11T10:00:00+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "vf8_all_new_base"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "vf7_plus_awd_ground_clearance_mm",
+      "vehicle_id": "vf7",
+      "variant_id": "vf7_plus_awd",
+      "field": "ground_clearance_mm",
+      "value": 190,
+      "unit": "mm",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_review_20261011_vf7_brochure",
+      "source_locator": {
+        "capture": "raw/vinfast/review_20261011/reviewed_brochure_gaps.json",
+        "section": "src_review_20261011_vf7_brochure_1",
+        "original": "raw/vinfast/review_20261011/brochures/vf7_brochure_20260410.pdf"
+      },
+      "source_context": "VF 7 official brochure 10/04/2026, spec page 13; Eco / Plus / Plus AWD columns",
+      "retrieved_at": "2026-10-11T10:00:00+00:00",
+      "captured_at": "2026-10-11T10:00:00+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "vf7_plus_awd"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "vf7_plus_awd_fast_charge_10_70_min",
+      "vehicle_id": "vf7",
+      "variant_id": "vf7_plus_awd",
+      "field": "fast_charge_10_70_min",
+      "value": 37,
+      "unit": "min",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_review_20261011_vf7_brochure",
+      "source_locator": {
+        "capture": "raw/vinfast/review_20261011/reviewed_brochure_gaps.json",
+        "section": "src_review_20261011_vf7_brochure_1",
+        "original": "raw/vinfast/review_20261011/brochures/vf7_brochure_20260410.pdf"
+      },
+      "source_context": "VF 7 official brochure 10/04/2026, spec page 13; Eco / Plus / Plus AWD columns",
+      "retrieved_at": "2026-10-11T10:00:00+00:00",
+      "captured_at": "2026-10-11T10:00:00+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "vf7_plus_awd"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "minio_green_th12v_ground_clearance_mm",
+      "vehicle_id": "minio_green",
+      "variant_id": "minio_green_th12v",
+      "field": "ground_clearance_mm",
+      "value": 166.3,
+      "unit": "mm",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_review_20261011_minio_brochure",
+      "source_locator": {
+        "capture": "raw/vinfast/review_20261011/reviewed_brochure_gaps.json",
+        "section": "src_review_20261011_minio_brochure_1",
+        "original": "raw/vinfast/review_20261011/brochures/minio_green_brochure_20260109.pdf"
+      },
+      "source_context": "Minio Green official brochure 09/01/2026, spec page 11",
+      "retrieved_at": "2026-10-11T10:00:00+00:00",
+      "captured_at": "2026-10-11T10:00:00+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "minio_green_th12v"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "ecvan_base_payload_kg",
+      "vehicle_id": "ecvan",
+      "variant_id": "ecvan_base",
+      "field": "payload_kg",
+      "value": 650,
+      "unit": "kg",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_review_20261011_ecvan_brochure",
+      "source_locator": {
+        "capture": "raw/vinfast/review_20261011/reviewed_brochure_gaps.json",
+        "section": "src_review_20261011_ecvan_brochure_1",
+        "original": "raw/vinfast/review_20261011/brochures/ecvan_brochure_20260704.pdf"
+      },
+      "source_context": "EC Van official brochure 04/07/2026, cargo page 3 (model-level payload)",
+      "retrieved_at": "2026-10-11T10:00:00+00:00",
+      "captured_at": "2026-10-11T10:00:00+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "ecvan_base"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "ecvan_sliding_door_payload_kg",
+      "vehicle_id": "ecvan",
+      "variant_id": "ecvan_sliding_door",
+      "field": "payload_kg",
+      "value": 650,
+      "unit": "kg",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_review_20261011_ecvan_brochure",
+      "source_locator": {
+        "capture": "raw/vinfast/review_20261011/reviewed_brochure_gaps.json",
+        "section": "src_review_20261011_ecvan_brochure_1",
+        "original": "raw/vinfast/review_20261011/brochures/ecvan_brochure_20260704.pdf"
+      },
+      "source_context": "EC Van official brochure 04/07/2026, cargo page 3 (model-level payload)",
+      "retrieved_at": "2026-10-11T10:00:00+00:00",
+      "captured_at": "2026-10-11T10:00:00+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "ecvan_sliding_door"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "ecvan_no_sliding_door_payload_kg",
+      "vehicle_id": "ecvan",
+      "variant_id": "ecvan_no_sliding_door",
+      "field": "payload_kg",
+      "value": 650,
+      "unit": "kg",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_review_20261011_ecvan_brochure",
+      "source_locator": {
+        "capture": "raw/vinfast/review_20261011/reviewed_brochure_gaps.json",
+        "section": "src_review_20261011_ecvan_brochure_1",
+        "original": "raw/vinfast/review_20261011/brochures/ecvan_brochure_20260704.pdf"
+      },
+      "source_context": "EC Van official brochure 04/07/2026, cargo page 3 (model-level payload)",
+      "retrieved_at": "2026-10-11T10:00:00+00:00",
+      "captured_at": "2026-10-11T10:00:00+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "ecvan_no_sliding_door"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "herio_green_ga1qv_battery_usable_kwh",
+      "vehicle_id": "herio_green",
+      "variant_id": "herio_green_ga1qv",
+      "field": "battery_usable_kwh",
+      "value": 37.23,
+      "unit": "kWh",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_review_20261011_herio_brochure",
+      "source_locator": {
+        "capture": "raw/vinfast/review_20261011/reviewed_brochure_gaps.json",
+        "section": "src_review_20261011_herio_brochure_1",
+        "original": "raw/vinfast/review_20261011/brochures/herio_green_brochure_20250806.pdf"
+      },
+      "source_context": "Herio Green official brochure 06/08/2025, spec page 5 (model-level)",
+      "retrieved_at": "2026-10-11T10:00:00+00:00",
+      "captured_at": "2026-10-11T10:00:00+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "herio_green_ga1qv"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "herio_green_ga1xv_battery_usable_kwh",
+      "vehicle_id": "herio_green",
+      "variant_id": "herio_green_ga1xv",
+      "field": "battery_usable_kwh",
+      "value": 37.23,
+      "unit": "kWh",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_review_20261011_herio_brochure",
+      "source_locator": {
+        "capture": "raw/vinfast/review_20261011/reviewed_brochure_gaps.json",
+        "section": "src_review_20261011_herio_brochure_1",
+        "original": "raw/vinfast/review_20261011/brochures/herio_green_brochure_20250806.pdf"
+      },
+      "source_context": "Herio Green official brochure 06/08/2025, spec page 5 (model-level)",
+      "retrieved_at": "2026-10-11T10:00:00+00:00",
+      "captured_at": "2026-10-11T10:00:00+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "herio_green_ga1xv"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "limo_green_sl1vv_fast_charge_10_70_min",
+      "vehicle_id": "limo_green",
+      "variant_id": "limo_green_sl1vv",
+      "field": "fast_charge_10_70_min",
+      "value": 30,
+      "unit": "min",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_review_20261011_limo_brochure",
+      "source_locator": {
+        "capture": "raw/vinfast/review_20261011/reviewed_brochure_gaps.json",
+        "section": "src_review_20261011_limo_brochure_1",
+        "original": "raw/vinfast/review_20261011/brochures/limo_green_brochure_20260109.pdf"
+      },
+      "source_context": "Limo Green official brochure 09/01/2026, performance page 6",
+      "retrieved_at": "2026-10-11T10:00:00+00:00",
+      "captured_at": "2026-10-11T10:00:00+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "limo_green_sl1vv"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "limo_green_sl1vv_battery_usable_kwh",
+      "vehicle_id": "limo_green",
+      "variant_id": "limo_green_sl1vv",
+      "field": "battery_usable_kwh",
+      "value": 60.13,
+      "unit": "kWh",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_review_20261011_limo_pdp",
+      "source_locator": {
+        "capture": "raw/vinfast/review_20261011/reviewed_brochure_gaps.json",
+        "section": "src_review_20261011_limo_pdp_1",
+        "original": "raw/vinfast/detail_20261008/exterior/limo_green.html"
+      },
+      "source_context": "Limo Green VinFast CMS product page spec table (archived 2026-10-08)",
+      "retrieved_at": "2026-10-08T00:00:00+00:00",
+      "captured_at": "2026-10-08T00:00:00+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "limo_green_sl1vv"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "minio_green_th12v_battery_usable_kwh",
+      "vehicle_id": "minio_green",
+      "variant_id": "minio_green_th12v",
+      "field": "battery_usable_kwh",
+      "value": 18.3,
+      "unit": "kWh",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_review_20261011_minio_pdp_battery",
+      "source_locator": {
+        "capture": "raw/vinfast/review_20261011/reviewed_brochure_gaps.json",
+        "section": "src_review_20261011_minio_pdp_battery_1",
+        "original": "raw/vinfast/detail_20261008/exterior/minio_green.html"
+      },
+      "source_context": "Minio Green Vietnam product page spec table (archived 2026-10-08)",
+      "retrieved_at": "2026-10-08T00:00:00+00:00",
+      "captured_at": "2026-10-08T00:00:00+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "minio_green_th12v"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "vf7_plus_drivetrain",
+      "vehicle_id": "vf7",
+      "variant_id": "vf7_plus",
+      "field": "drivetrain",
+      "value": "FWD",
+      "unit": null,
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_review_20261011_price_policy",
+      "source_locator": {
+        "capture": "raw/vinfast/review_20261011/reviewed_brochure_gaps.json",
+        "section": "src_review_20261011_price_policy_1",
+        "original": "raw/vinfast/general/price_policy.pdf"
+      },
+      "source_context": "VinFast price and option policy effective 2026-09-19; section E compares VF 7 Plus Tiêu chuẩn 3 (AWD) with Tiêu chuẩn 2 (FWD, catalog vf7_plus)",
+      "retrieved_at": "2026-09-27T04:30:35.338421+00:00",
+      "captured_at": "2026-09-27T04:30:35.338421+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "vf7_plus"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "vf3_eco_curb_weight_kg",
+      "vehicle_id": "vf3",
+      "variant_id": "vf3_eco",
+      "field": "curb_weight_kg",
+      "value": 857,
+      "unit": "kg",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_review_20261011_vf3_brochure",
+      "source_locator": {
+        "capture": "raw/vinfast/review_20261011/reviewed_visual_gaps.json",
+        "section": "src_review_20261011_vf3_brochure_p9_load",
+        "original": "raw/vinfast/review_20261011/brochures/vf3_brochure_20260616.pdf",
+        "page": 9,
+        "visual_transcription": true
+      },
+      "source_context": "VF 3 official brochure 16/06/2026; spec table on page 9 is an embedded image (VF 3 / VF 3 Plus)",
+      "retrieved_at": "2026-10-11T10:00:00+00:00",
+      "captured_at": "2026-10-11T10:00:00+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "vf3_eco"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "vf3_eco_payload_kg",
+      "vehicle_id": "vf3",
+      "variant_id": "vf3_eco",
+      "field": "payload_kg",
+      "value": 300,
+      "unit": "kg",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_review_20261011_vf3_brochure",
+      "source_locator": {
+        "capture": "raw/vinfast/review_20261011/reviewed_visual_gaps.json",
+        "section": "src_review_20261011_vf3_brochure_p9_load",
+        "original": "raw/vinfast/review_20261011/brochures/vf3_brochure_20260616.pdf",
+        "page": 9,
+        "visual_transcription": true
+      },
+      "source_context": "VF 3 official brochure 16/06/2026; spec table on page 9 is an embedded image (VF 3 / VF 3 Plus)",
+      "retrieved_at": "2026-10-11T10:00:00+00:00",
+      "captured_at": "2026-10-11T10:00:00+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "vf3_eco"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "vf3_eco_cargo_capacity_seats_folded_l",
+      "vehicle_id": "vf3",
+      "variant_id": "vf3_eco",
+      "field": "cargo_capacity_seats_folded_l",
+      "value": 285,
+      "unit": "L",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_review_20261011_vf3_brochure",
+      "source_locator": {
+        "capture": "raw/vinfast/review_20261011/reviewed_visual_gaps.json",
+        "section": "src_review_20261011_vf3_brochure_p9_load",
+        "original": "raw/vinfast/review_20261011/brochures/vf3_brochure_20260616.pdf",
+        "page": 9,
+        "visual_transcription": true
+      },
+      "source_context": "VF 3 official brochure 16/06/2026; spec table on page 9 is an embedded image (VF 3 / VF 3 Plus)",
+      "retrieved_at": "2026-10-11T10:00:00+00:00",
+      "captured_at": "2026-10-11T10:00:00+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "vf3_eco"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "vf3_plus_curb_weight_kg",
+      "vehicle_id": "vf3",
+      "variant_id": "vf3_plus",
+      "field": "curb_weight_kg",
+      "value": 857,
+      "unit": "kg",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_review_20261011_vf3_brochure",
+      "source_locator": {
+        "capture": "raw/vinfast/review_20261011/reviewed_visual_gaps.json",
+        "section": "src_review_20261011_vf3_brochure_p9_load",
+        "original": "raw/vinfast/review_20261011/brochures/vf3_brochure_20260616.pdf",
+        "page": 9,
+        "visual_transcription": true
+      },
+      "source_context": "VF 3 official brochure 16/06/2026; spec table on page 9 is an embedded image (VF 3 / VF 3 Plus)",
+      "retrieved_at": "2026-10-11T10:00:00+00:00",
+      "captured_at": "2026-10-11T10:00:00+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "vf3_plus"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "vf3_plus_payload_kg",
+      "vehicle_id": "vf3",
+      "variant_id": "vf3_plus",
+      "field": "payload_kg",
+      "value": 300,
+      "unit": "kg",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_review_20261011_vf3_brochure",
+      "source_locator": {
+        "capture": "raw/vinfast/review_20261011/reviewed_visual_gaps.json",
+        "section": "src_review_20261011_vf3_brochure_p9_load",
+        "original": "raw/vinfast/review_20261011/brochures/vf3_brochure_20260616.pdf",
+        "page": 9,
+        "visual_transcription": true
+      },
+      "source_context": "VF 3 official brochure 16/06/2026; spec table on page 9 is an embedded image (VF 3 / VF 3 Plus)",
+      "retrieved_at": "2026-10-11T10:00:00+00:00",
+      "captured_at": "2026-10-11T10:00:00+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "vf3_plus"
+      ],
+      "measurement_standard": null
+    },
+    {
+      "fact_id": "vf3_plus_cargo_capacity_seats_folded_l",
+      "vehicle_id": "vf3",
+      "variant_id": "vf3_plus",
+      "field": "cargo_capacity_seats_folded_l",
+      "value": 285,
+      "unit": "L",
+      "verification_status": "VERIFIED",
+      "origin": "CRAWLED_OFFICIAL",
+      "source_id": "src_review_20261011_vf3_brochure",
+      "source_locator": {
+        "capture": "raw/vinfast/review_20261011/reviewed_visual_gaps.json",
+        "section": "src_review_20261011_vf3_brochure_p9_load",
+        "original": "raw/vinfast/review_20261011/brochures/vf3_brochure_20260616.pdf",
+        "page": 9,
+        "visual_transcription": true
+      },
+      "source_context": "VF 3 official brochure 16/06/2026; spec table on page 9 is an embedded image (VF 3 / VF 3 Plus)",
+      "retrieved_at": "2026-10-11T10:00:00+00:00",
+      "captured_at": "2026-10-11T10:00:00+00:00",
+      "effective_from": null,
+      "variant_applicability": [
+        "vf3_plus"
       ],
       "measurement_standard": null
     }

@@ -21,7 +21,8 @@
       },
       "verification_status": "VERIFIED",
       "hex": null,
-      "captured_at": "2026-10-01T06:00:38.029566+00:00"
+      "captured_at": "2026-10-01T06:00:38.029566+00:00",
+      "image_url": "/vehicles/crawl/vf8_all_new/vf8an_infinity_blanc.webp"
     },
     {
       "color_id": "vf8an_starburst_blue",
@@ -44,7 +45,8 @@
       },
       "verification_status": "VERIFIED",
       "hex": null,
-      "captured_at": "2026-10-01T06:00:38.029566+00:00"
+      "captured_at": "2026-10-01T06:00:38.029566+00:00",
+      "image_url": "/vehicles/crawl/vf8_all_new/vf8an_starburst_blue.webp"
     },
     {
       "color_id": "vf8an_jet_black",
@@ -67,7 +69,8 @@
       },
       "verification_status": "VERIFIED",
       "hex": null,
-      "captured_at": "2026-10-01T06:00:38.029566+00:00"
+      "captured_at": "2026-10-01T06:00:38.029566+00:00",
+      "image_url": "/vehicles/crawl/vf8_all_new/vf8an_jet_black.webp"
     },
     {
       "color_id": "vf8an_solar_ruby",
@@ -90,7 +93,8 @@
       },
       "verification_status": "VERIFIED",
       "hex": null,
-      "captured_at": "2026-10-01T06:00:38.029566+00:00"
+      "captured_at": "2026-10-01T06:00:38.029566+00:00",
+      "image_url": "/vehicles/crawl/vf8_all_new/vf8an_solar_ruby.webp"
     },
     {
       "color_id": "vf8an_solar_ruby_black_roof",
@@ -113,7 +117,8 @@
       },
       "verification_status": "VERIFIED",
       "hex": null,
-      "captured_at": "2026-10-01T06:00:38.029566+00:00"
+      "captured_at": "2026-10-01T06:00:38.029566+00:00",
+      "image_url": "/vehicles/crawl/vf8_all_new/vf8an_solar_ruby_black_roof.webp"
     },
     {
       "color_id": "vf8an_vitality_orange_black_roof",
@@ -136,7 +141,8 @@
       },
       "verification_status": "VERIFIED",
       "hex": null,
-      "captured_at": "2026-10-01T06:00:38.029566+00:00"
+      "captured_at": "2026-10-01T06:00:38.029566+00:00",
+      "image_url": "/vehicles/crawl/vf8_all_new/vf8an_vitality_orange_black_roof.webp"
     },
     {
       "color_id": "vf8an_starburst_blue_white_roof",
@@ -159,7 +165,8 @@
       },
       "verification_status": "VERIFIED",
       "hex": null,
-      "captured_at": "2026-10-01T06:00:38.029566+00:00"
+      "captured_at": "2026-10-01T06:00:38.029566+00:00",
+      "image_url": "/vehicles/crawl/vf8_all_new/vf8an_starburst_blue_white_roof.webp"
     },
     {
       "color_id": "vf8an_mysterioso_purple_gray_roof",
@@ -182,7 +189,8 @@
       },
       "verification_status": "VERIFIED",
       "hex": null,
-      "captured_at": "2026-10-01T06:00:38.029566+00:00"
+      "captured_at": "2026-10-01T06:00:38.029566+00:00",
+      "image_url": "/vehicles/crawl/vf8_all_new/vf8an_mysterioso_purple_gray_roof.webp"
     },
     {
       "color_id": "vf8an_jet_black_gray_roof",
@@ -205,7 +213,8 @@
       },
       "verification_status": "VERIFIED",
       "hex": null,
-      "captured_at": "2026-10-01T06:00:38.029566+00:00"
+      "captured_at": "2026-10-01T06:00:38.029566+00:00",
+      "image_url": "/vehicles/crawl/vf8_all_new/vf8an_jet_black_gray_roof.webp"
     },
     {
       "color_id": "vf8an_vitality_orange_white_roof",
@@ -228,7 +237,8 @@
       },
       "verification_status": "VERIFIED",
       "hex": null,
-      "captured_at": "2026-10-01T06:00:38.029566+00:00"
+      "captured_at": "2026-10-01T06:00:38.029566+00:00",
+      "image_url": "/vehicles/crawl/vf8_all_new/vf8an_vitality_orange_white_roof.webp"
     },
     {
       "color_id": "vf8an_vitality_orange",
@@ -251,7 +261,8 @@
       },
       "verification_status": "VERIFIED",
       "hex": null,
-      "captured_at": "2026-10-01T06:00:38.029566+00:00"
+      "captured_at": "2026-10-01T06:00:38.029566+00:00",
+      "image_url": "/vehicles/crawl/vf8_all_new/vf8an_vitality_orange.webp"
     },
     {
       "color_id": "vf8an_mysterioso_purple",
@@ -274,7 +285,8 @@
       },
       "verification_status": "VERIFIED",
       "hex": null,
-      "captured_at": "2026-10-01T06:00:38.029566+00:00"
+      "captured_at": "2026-10-01T06:00:38.029566+00:00",
+      "image_url": "/vehicles/crawl/vf8_all_new/vf8an_mysterioso_purple.webp"
     },
     {
       "color_id": "vf3_infinity_blanc",
@@ -831,7 +843,8 @@
       },
       "verification_status": "VERIFIED",
       "origin": "CRAWLED_OFFICIAL",
-      "captured_at": "2026-10-01T06:00:38.027567+00:00"
+      "captured_at": "2026-10-01T06:00:38.027567+00:00",
+      "image_url": "/vehicles/crawl/vf8/vf8_infinity_blanc.webp"
     },
     {
       "color_id": "vf8_jet_black",
@@ -853,7 +866,8 @@
       },
       "verification_status": "VERIFIED",
       "origin": "CRAWLED_OFFICIAL",
-      "captured_at": "2026-10-01T06:00:38.027567+00:00"
+      "captured_at": "2026-10-01T06:00:38.027567+00:00",
+      "image_url": "/vehicles/crawl/vf8/vf8_jet_black.webp"
     },
     {
       "color_id": "vf8_crimson_red",
@@ -875,7 +889,8 @@
       },
       "verification_status": "VERIFIED",
       "origin": "CRAWLED_OFFICIAL",
-      "captured_at": "2026-10-01T06:00:38.027567+00:00"
+      "captured_at": "2026-10-01T06:00:38.027567+00:00",
+      "image_url": "/vehicles/crawl/vf8/vf8_crimson_red.webp"
     },
     {
       "color_id": "vf8_ivy_green",
@@ -897,7 +912,8 @@
       },
       "verification_status": "VERIFIED",
       "origin": "CRAWLED_OFFICIAL",
-      "captured_at": "2026-10-01T06:00:38.027567+00:00"
+      "captured_at": "2026-10-01T06:00:38.027567+00:00",
+      "image_url": "/vehicles/crawl/vf8/vf8_ivy_green.webp"
     },
     {
       "color_id": "vf9_infinity_blanc",
@@ -1075,7 +1091,7 @@
       "color_type": "exterior",
       "hex": null,
       "unit": null,
-      "image_url": "https://static-cms-prod.vinfastauto.com/mau-xe-vinfast-VF-e34-VinFast-Blue_1653033090.JPG",
+      "image_url": "/vehicles/crawl/vfe34/vfe34_vinfast_blue.webp",
       "available_variants": [
         "vfe34_base"
       ],
@@ -1096,7 +1112,7 @@
       "color_type": "exterior",
       "hex": null,
       "unit": null,
-      "image_url": "https://static-cms-prod.vinfastauto.com/vinfast-vf-e34-mau-xanh-deep-ocean_1646300015.png",
+      "image_url": "/vehicles/crawl/vfe34/vfe34_deep_ocean.webp",
       "available_variants": [
         "vfe34_base"
       ],
@@ -1117,7 +1133,7 @@
       "color_type": "exterior",
       "hex": null,
       "unit": null,
-      "image_url": "https://static-cms-prod.vinfastauto.com/vinfast-vf-e34-mau-trang_1646300036.png",
+      "image_url": "/vehicles/crawl/vfe34/vfe34_brahminy_white.webp",
       "available_variants": [
         "vfe34_base"
       ],
@@ -1138,7 +1154,7 @@
       "color_type": "exterior",
       "hex": null,
       "unit": null,
-      "image_url": "https://static-cms-prod.vinfastauto.com/vinfast-vf-e34-mau-bac-desat_1646300051.png",
+      "image_url": "/vehicles/crawl/vfe34/vfe34_desat_silver.webp",
       "available_variants": [
         "vfe34_base"
       ],
@@ -1159,7 +1175,7 @@
       "color_type": "exterior",
       "hex": null,
       "unit": null,
-      "image_url": null,
+      "image_url": "/vehicles/crawl/vfe34/vfe34_neptune_grey.webp",
       "available_variants": [
         "vfe34_base"
       ],
@@ -1180,7 +1196,7 @@
       "color_type": "exterior",
       "hex": null,
       "unit": null,
-      "image_url": null,
+      "image_url": "/vehicles/crawl/vfe34/vfe34_crimson_red.webp",
       "available_variants": [
         "vfe34_base"
       ],
@@ -1201,7 +1217,7 @@
       "color_type": "exterior",
       "hex": null,
       "unit": null,
-      "image_url": null,
+      "image_url": "/vehicles/crawl/vfe34/vfe34_sunset_orange.webp",
       "available_variants": [
         "vfe34_base"
       ],
@@ -1222,7 +1238,7 @@
       "color_type": "exterior",
       "hex": null,
       "unit": null,
-      "image_url": null,
+      "image_url": "/vehicles/crawl/vfe34/vfe34_jet_black.webp",
       "available_variants": [
         "vfe34_base"
       ],
@@ -1258,7 +1274,8 @@
       },
       "verification_status": "VERIFIED",
       "hex": null,
-      "captured_at": "2026-10-07T04:23:36.381651+00:00"
+      "captured_at": "2026-10-07T04:23:36.381651+00:00",
+      "image_url": "/vehicles/crawl/ecvan/ecvan_urban_mint.webp"
     },
     {
       "color_id": "ecvan_infinity_blanc",
@@ -1283,7 +1300,8 @@
       },
       "verification_status": "VERIFIED",
       "hex": null,
-      "captured_at": "2026-10-07T04:23:36.381651+00:00"
+      "captured_at": "2026-10-07T04:23:36.381651+00:00",
+      "image_url": "/vehicles/crawl/ecvan/ecvan_infinity_blanc.webp"
     },
     {
       "color_id": "ecvan_yellow",
@@ -1308,7 +1326,8 @@
       },
       "verification_status": "VERIFIED",
       "hex": null,
-      "captured_at": "2026-10-07T04:23:36.381651+00:00"
+      "captured_at": "2026-10-07T04:23:36.381651+00:00",
+      "image_url": "/vehicles/crawl/ecvan/ecvan_yellow.webp"
     },
     {
       "color_id": "ecvan_solar_ruby",
@@ -1333,7 +1352,8 @@
       },
       "verification_status": "VERIFIED",
       "hex": null,
-      "captured_at": "2026-10-07T04:23:36.381651+00:00"
+      "captured_at": "2026-10-07T04:23:36.381651+00:00",
+      "image_url": "/vehicles/crawl/ecvan/ecvan_solar_ruby.webp"
     },
     {
       "color_id": "minio_green_infinity_blanc",
@@ -1356,7 +1376,8 @@
       },
       "verification_status": "VERIFIED",
       "hex": null,
-      "captured_at": "2026-10-07T04:23:36.381651+00:00"
+      "captured_at": "2026-10-07T04:23:36.381651+00:00",
+      "image_url": "/vehicles/crawl/minio_green/minio_green_infinity_blanc.webp"
     },
     {
       "color_id": "minio_green_jet_black",
@@ -1379,7 +1400,8 @@
       },
       "verification_status": "VERIFIED",
       "hex": null,
-      "captured_at": "2026-10-07T04:23:36.381651+00:00"
+      "captured_at": "2026-10-07T04:23:36.381651+00:00",
+      "image_url": "/vehicles/crawl/minio_green/minio_green_jet_black.webp"
     },
     {
       "color_id": "minio_green_solar_ruby",
@@ -1402,7 +1424,8 @@
       },
       "verification_status": "VERIFIED",
       "hex": null,
-      "captured_at": "2026-10-07T04:23:36.381651+00:00"
+      "captured_at": "2026-10-07T04:23:36.381651+00:00",
+      "image_url": "/vehicles/crawl/minio_green/minio_green_solar_ruby.webp"
     },
     {
       "color_id": "minio_green_rose_metallic",
@@ -1425,7 +1448,8 @@
       },
       "verification_status": "VERIFIED",
       "hex": null,
-      "captured_at": "2026-10-07T04:23:36.381651+00:00"
+      "captured_at": "2026-10-07T04:23:36.381651+00:00",
+      "image_url": "/vehicles/crawl/minio_green/minio_green_rose_metallic.webp"
     },
     {
       "color_id": "minio_green_tropical_jade",
@@ -1448,7 +1472,8 @@
       },
       "verification_status": "VERIFIED",
       "hex": null,
-      "captured_at": "2026-10-07T04:23:36.381651+00:00"
+      "captured_at": "2026-10-07T04:23:36.381651+00:00",
+      "image_url": "/vehicles/crawl/minio_green/minio_green_tropical_jade.webp"
     },
     {
       "color_id": "minio_green_tropical_jade_body_desat_silver_roof",
@@ -1471,7 +1496,8 @@
       },
       "verification_status": "VERIFIED",
       "hex": null,
-      "captured_at": "2026-10-07T04:23:36.381651+00:00"
+      "captured_at": "2026-10-07T04:23:36.381651+00:00",
+      "image_url": "/vehicles/crawl/minio_green/minio_green_tropical_jade_body_desat_silver_roof.webp"
     },
     {
       "color_id": "minio_green_tropical_jade_body_summer_yellow_roof",
@@ -1494,7 +1520,8 @@
       },
       "verification_status": "VERIFIED",
       "hex": null,
-      "captured_at": "2026-10-07T04:23:36.381651+00:00"
+      "captured_at": "2026-10-07T04:23:36.381651+00:00",
+      "image_url": "/vehicles/crawl/minio_green/minio_green_tropical_jade_body_summer_yellow_roof.webp"
     },
     {
       "color_id": "minio_green_solar_ruby_body_infinity_blanc_roof",
@@ -1517,7 +1544,8 @@
       },
       "verification_status": "VERIFIED",
       "hex": null,
-      "captured_at": "2026-10-07T04:23:36.381651+00:00"
+      "captured_at": "2026-10-07T04:23:36.381651+00:00",
+      "image_url": "/vehicles/crawl/minio_green/minio_green_solar_ruby_body_infinity_blanc_roof.webp"
     },
     {
       "color_id": "minio_green_rose_metallic_body_desat_silver_roof",
@@ -1540,7 +1568,8 @@
       },
       "verification_status": "VERIFIED",
       "hex": null,
-      "captured_at": "2026-10-07T04:23:36.381651+00:00"
+      "captured_at": "2026-10-07T04:23:36.381651+00:00",
+      "image_url": "/vehicles/crawl/minio_green/minio_green_rose_metallic_body_desat_silver_roof.webp"
     },
     {
       "color_id": "minio_green_rose_metallic_body_aqua_blue_roof",
@@ -1563,7 +1592,8 @@
       },
       "verification_status": "VERIFIED",
       "hex": null,
-      "captured_at": "2026-10-07T04:23:36.381651+00:00"
+      "captured_at": "2026-10-07T04:23:36.381651+00:00",
+      "image_url": "/vehicles/crawl/minio_green/minio_green_rose_metallic_body_aqua_blue_roof.webp"
     },
     {
       "color_id": "minio_green_jet_black_body_summer_yellow_roof",
@@ -1586,7 +1616,8 @@
       },
       "verification_status": "VERIFIED",
       "hex": null,
-      "captured_at": "2026-10-07T04:23:36.381651+00:00"
+      "captured_at": "2026-10-07T04:23:36.381651+00:00",
+      "image_url": "/vehicles/crawl/minio_green/minio_green_jet_black_body_summer_yellow_roof.webp"
     },
     {
       "color_id": "minio_green_desat_silver_body_jet_black_roof",
@@ -1609,7 +1640,8 @@
       },
       "verification_status": "VERIFIED",
       "hex": null,
-      "captured_at": "2026-10-07T04:23:36.381651+00:00"
+      "captured_at": "2026-10-07T04:23:36.381651+00:00",
+      "image_url": "/vehicles/crawl/minio_green/minio_green_desat_silver_body_jet_black_roof.webp"
     },
     {
       "color_id": "vf2_infinity_blanc",
@@ -1633,7 +1665,8 @@
       },
       "verification_status": "VERIFIED",
       "hex": null,
-      "captured_at": "2026-10-07T04:34:53.491236+00:00"
+      "captured_at": "2026-10-07T04:34:53.491236+00:00",
+      "image_url": "/vehicles/crawl/vf2/vf2_showroom_hero.webp"
     },
     {
       "color_id": "vf2_desat_silver",
@@ -1657,7 +1690,8 @@
       },
       "verification_status": "VERIFIED",
       "hex": null,
-      "captured_at": "2026-10-07T04:34:53.491236+00:00"
+      "captured_at": "2026-10-07T04:34:53.491236+00:00",
+      "image_url": "/vehicles/crawl/vf2/exterior-reviewed-20261008-1.webp"
     },
     {
       "color_id": "vf2_solar_ruby",
@@ -1681,7 +1715,8 @@
       },
       "verification_status": "VERIFIED",
       "hex": null,
-      "captured_at": "2026-10-07T04:34:53.491236+00:00"
+      "captured_at": "2026-10-07T04:34:53.491236+00:00",
+      "image_url": "/vehicles/crawl/vf2/exterior-reviewed-20261008-2.webp"
     },
     {
       "color_id": "vf2_yellow",
@@ -1705,7 +1740,8 @@
       },
       "verification_status": "VERIFIED",
       "hex": null,
-      "captured_at": "2026-10-07T04:34:53.491236+00:00"
+      "captured_at": "2026-10-07T04:34:53.491236+00:00",
+      "image_url": "/vehicles/crawl/vf2/vf2_ngoai_that_mau_vang_be.webp"
     },
     {
       "color_id": "vf2_sky_blue",
@@ -1729,7 +1765,8 @@
       },
       "verification_status": "VERIFIED",
       "hex": null,
-      "captured_at": "2026-10-07T04:34:53.491236+00:00"
+      "captured_at": "2026-10-07T04:34:53.491236+00:00",
+      "image_url": "/vehicles/crawl/vf2/vf2_ngoai_that_mau_xanh_duong.webp"
     },
     {
       "color_id": "vf2_urban_mint",
@@ -1753,7 +1790,8 @@
       },
       "verification_status": "VERIFIED",
       "hex": null,
-      "captured_at": "2026-10-07T04:34:53.491236+00:00"
+      "captured_at": "2026-10-07T04:34:53.491236+00:00",
+      "image_url": "/vehicles/crawl/vf2/vf2_ngoai_that_mau_xanh_mint.webp"
     },
     {
       "color_id": "vf2_rose_pink",
@@ -1777,7 +1815,8 @@
       },
       "verification_status": "VERIFIED",
       "hex": null,
-      "captured_at": "2026-10-07T04:34:53.491236+00:00"
+      "captured_at": "2026-10-07T04:34:53.491236+00:00",
+      "image_url": "/vehicles/crawl/vf2/vf2_ngoai_that_mau_hong.webp"
     },
     {
       "color_id": "vf2_be_pebble",
@@ -1801,7 +1840,8 @@
       },
       "verification_status": "VERIFIED",
       "hex": null,
-      "captured_at": "2026-10-07T04:34:53.491236+00:00"
+      "captured_at": "2026-10-07T04:34:53.491236+00:00",
+      "image_url": "/vehicles/crawl/vf2/vf2_ngoai_that_mau_vang_be.webp"
     },
     {
       "color_id": "herio_green_jet_black",
@@ -1825,7 +1865,8 @@
       },
       "verification_status": "VERIFIED",
       "hex": null,
-      "captured_at": "2026-10-07T13:15:03.672628+00:00"
+      "captured_at": "2026-10-07T13:15:03.672628+00:00",
+      "image_url": "/vehicles/crawl/herio_green/herio_green_mau_den.webp"
     },
     {
       "color_id": "herio_green_desat_silver",
@@ -1849,7 +1890,8 @@
       },
       "verification_status": "VERIFIED",
       "hex": null,
-      "captured_at": "2026-10-07T13:15:03.672628+00:00"
+      "captured_at": "2026-10-07T13:15:03.672628+00:00",
+      "image_url": "/vehicles/crawl/herio_green/herio_green_mau_bac.webp"
     },
     {
       "color_id": "herio_green_solar_ruby",
@@ -1873,7 +1915,8 @@
       },
       "verification_status": "VERIFIED",
       "hex": null,
-      "captured_at": "2026-10-07T13:15:03.672628+00:00"
+      "captured_at": "2026-10-07T13:15:03.672628+00:00",
+      "image_url": "/vehicles/crawl/herio_green/herio_green_mau_do.webp"
     },
     {
       "color_id": "herio_green_infinity_blanc",
@@ -1897,7 +1940,8 @@
       },
       "verification_status": "VERIFIED",
       "hex": null,
-      "captured_at": "2026-10-07T13:15:03.672628+00:00"
+      "captured_at": "2026-10-07T13:15:03.672628+00:00",
+      "image_url": "/vehicles/crawl/herio_green/herio_green_mau_trang.webp"
     },
     {
       "color_id": "vf_mpv7_infinity_blanc",
@@ -1920,7 +1964,8 @@
       },
       "verification_status": "VERIFIED",
       "hex": null,
-      "captured_at": "2026-10-07T13:15:03.672628+00:00"
+      "captured_at": "2026-10-07T13:15:03.672628+00:00",
+      "image_url": "/vehicles/crawl/vf_mpv7/vfmpv7_mau_trang.webp"
     },
     {
       "color_id": "vf_mpv7_zenith_grey",
@@ -1943,7 +1988,8 @@
       },
       "verification_status": "VERIFIED",
       "hex": null,
-      "captured_at": "2026-10-07T13:15:03.672628+00:00"
+      "captured_at": "2026-10-07T13:15:03.672628+00:00",
+      "image_url": "/vehicles/crawl/vf_mpv7/vfmpv7_mau_xam.webp"
     },
     {
       "color_id": "vf_mpv7_jet_black",
@@ -1966,7 +2012,8 @@
       },
       "verification_status": "VERIFIED",
       "hex": null,
-      "captured_at": "2026-10-07T13:15:03.672628+00:00"
+      "captured_at": "2026-10-07T13:15:03.672628+00:00",
+      "image_url": "/vehicles/crawl/vf_mpv7/vfmpv7_mau_den.webp"
     },
     {
       "color_id": "vf_mpv7_solar_ruby",
@@ -1989,7 +2036,8 @@
       },
       "verification_status": "VERIFIED",
       "hex": null,
-      "captured_at": "2026-10-07T13:15:03.672628+00:00"
+      "captured_at": "2026-10-07T13:15:03.672628+00:00",
+      "image_url": "/vehicles/crawl/vf_mpv7/vfmpv7_mau_do.webp"
     },
     {
       "color_id": "vf_mpv7_moonlit_ocean",
@@ -2012,7 +2060,8 @@
       },
       "verification_status": "VERIFIED",
       "hex": null,
-      "captured_at": "2026-10-07T13:15:03.672628+00:00"
+      "captured_at": "2026-10-07T13:15:03.672628+00:00",
+      "image_url": "/vehicles/crawl/vf_mpv7/vfmpv7_mau_xanh_duong.webp"
     },
     {
       "color_id": "vf_mpv7_introspective_brown",
@@ -2035,7 +2084,8 @@
       },
       "verification_status": "VERIFIED",
       "hex": null,
-      "captured_at": "2026-10-07T13:15:03.672628+00:00"
+      "captured_at": "2026-10-07T13:15:03.672628+00:00",
+      "image_url": "/vehicles/crawl/vf_mpv7/vfmpv7_mau_nau.webp"
     },
     {
       "color_id": "limo_green_infinity_blanc",
@@ -2058,7 +2108,8 @@
       },
       "verification_status": "VERIFIED",
       "hex": null,
-      "captured_at": "2026-10-07T13:15:03.672628+00:00"
+      "captured_at": "2026-10-07T13:15:03.672628+00:00",
+      "image_url": "/vehicles/crawl/limo_green/limo_green_showroom_hero.webp"
     },
     {
       "color_id": "limo_green_desat_silver",
@@ -2081,7 +2132,8 @@
       },
       "verification_status": "VERIFIED",
       "hex": null,
-      "captured_at": "2026-10-07T13:15:03.672628+00:00"
+      "captured_at": "2026-10-07T13:15:03.672628+00:00",
+      "image_url": "/vehicles/crawl/limo_green/exterior-reviewed-20261008-1.webp"
     },
     {
       "color_id": "limo_green_jet_black",
@@ -2104,7 +2156,8 @@
       },
       "verification_status": "VERIFIED",
       "hex": null,
-      "captured_at": "2026-10-07T13:15:03.672628+00:00"
+      "captured_at": "2026-10-07T13:15:03.672628+00:00",
+      "image_url": "/vehicles/crawl/limo_green/exterior-reviewed-20261008-2.webp"
     },
     {
       "color_id": "limo_green_solar_ruby",
@@ -2127,7 +2180,8 @@
       },
       "verification_status": "VERIFIED",
       "hex": null,
-      "captured_at": "2026-10-07T13:15:03.672628+00:00"
+      "captured_at": "2026-10-07T13:15:03.672628+00:00",
+      "image_url": "/vehicles/crawl/limo_green/exterior-reviewed-20261008-3.webp"
     },
     {
       "color_id": "vf_wild_solar_ruby",
@@ -2212,6 +2266,140 @@
       "verification_status": "VERIFIED",
       "origin": "OFFICIAL_ORDER_PAGE",
       "captured_at": "2026-10-07T19:26:02.890567+00:00"
+    },
+    {
+      "color_id": "nerio_green_infinity_blanc",
+      "vehicle_id": "nerio_green",
+      "display_name": "Infinity Blanc",
+      "type": "exterior",
+      "available_variants": [
+        "nerio_green_gk1dv"
+      ],
+      "verification_status": "VERIFIED",
+      "source_id": "src_vinfast_price_20260919",
+      "image_url": "/vehicles/crawl/nerio_green/nerio_green_showroom_hero.webp",
+      "hex": null,
+      "source_locator": {
+        "capture": "raw/vinfast/nerio_green/official_product_page.html"
+      }
+    },
+    {
+      "color_id": "nerio_green_desat_silver",
+      "vehicle_id": "nerio_green",
+      "display_name": "Desat Silver",
+      "type": "exterior",
+      "available_variants": [
+        "nerio_green_gk1dv"
+      ],
+      "verification_status": "VERIFIED",
+      "source_id": "src_vinfast_price_20260919",
+      "image_url": "/vehicles/crawl/nerio_green/nerio_green_exterior_01.webp",
+      "hex": null,
+      "source_locator": {
+        "capture": "raw/vinfast/nerio_green/official_product_page.html"
+      }
+    },
+    {
+      "color_id": "nerio_green_jet_black",
+      "vehicle_id": "nerio_green",
+      "display_name": "Jet Black",
+      "type": "exterior",
+      "available_variants": [
+        "nerio_green_gk1dv"
+      ],
+      "verification_status": "VERIFIED",
+      "source_id": "src_vinfast_price_20260919",
+      "image_url": "/vehicles/crawl/nerio_green/nerio_green_exterior_02.webp",
+      "hex": null,
+      "source_locator": {
+        "capture": "raw/vinfast/nerio_green/official_product_page.html"
+      }
+    },
+    {
+      "color_id": "nerio_green_solar_ruby",
+      "vehicle_id": "nerio_green",
+      "display_name": "Solar Ruby",
+      "type": "exterior",
+      "available_variants": [
+        "nerio_green_gk1dv"
+      ],
+      "verification_status": "VERIFIED",
+      "source_id": "src_vinfast_price_20260919",
+      "image_url": "/vehicles/crawl/nerio_green/nerio_green_exterior_03.webp",
+      "hex": null,
+      "source_locator": {
+        "capture": "raw/vinfast/nerio_green/official_product_page.html"
+      }
+    },
+    {
+      "color_id": "lh800s_imperial_black",
+      "vehicle_id": "lac_hong_800s",
+      "display_name": "Đen Hoàng Gia (Imperial Black)",
+      "type": "exterior",
+      "available_variants": [],
+      "verification_status": "VERIFIED",
+      "source_id": "src_vinfast_price_20260919",
+      "image_url": "/vehicles/crawl/lac_hong_800s/lac_hong_800s_showroom_hero.webp",
+      "hex": null
+    },
+    {
+      "color_id": "lh800s_platinum_white",
+      "vehicle_id": "lac_hong_800s",
+      "display_name": "Trắng Bạch Kim (Platinum White)",
+      "type": "exterior",
+      "available_variants": [],
+      "verification_status": "VERIFIED",
+      "source_id": "src_vinfast_price_20260919",
+      "image_url": "/vehicles/crawl/lac_hong_800s/lac_hong_800s_exterior_01.webp",
+      "hex": null
+    },
+    {
+      "color_id": "lh900s_imperial_black",
+      "vehicle_id": "lac_hong_900s",
+      "display_name": "Đen Hoàng Gia (Imperial Black)",
+      "type": "exterior",
+      "available_variants": [],
+      "verification_status": "VERIFIED",
+      "source_id": "src_vinfast_price_20260919",
+      "image_url": "/vehicles/crawl/lac_hong_900s/lac_hong_900s_showroom_hero.webp",
+      "hex": null
+    },
+    {
+      "color_id": "lh900s_platinum_white",
+      "vehicle_id": "lac_hong_900s",
+      "display_name": "Trắng Bạch Kim (Platinum White)",
+      "type": "exterior",
+      "available_variants": [],
+      "verification_status": "VERIFIED",
+      "source_id": "src_vinfast_price_20260919",
+      "image_url": "/vehicles/crawl/lac_hong_900s/lac_hong_900s_exterior_01.webp",
+      "hex": null
+    },
+    {
+      "color_id": "lh900lx_presidential_black",
+      "vehicle_id": "lac_hong_900lx",
+      "display_name": "Đen Tổng Thống (Presidential Obsidian)",
+      "type": "exterior",
+      "available_variants": [
+        "lac_hong_900lx_base"
+      ],
+      "verification_status": "VERIFIED",
+      "source_id": "src_vinfast_price_20260919",
+      "image_url": "/vehicles/crawl/lac_hong_900lx/lac_hong_900lx_showroom_hero.webp",
+      "hex": null
+    },
+    {
+      "color_id": "lh900lx_armor_silver",
+      "vehicle_id": "lac_hong_900lx",
+      "display_name": "Bạc Giáp Bọc Thép (Armor Titanium)",
+      "type": "exterior",
+      "available_variants": [
+        "lac_hong_900lx_base"
+      ],
+      "verification_status": "VERIFIED",
+      "source_id": "src_vinfast_price_20260919",
+      "image_url": "/vehicles/crawl/lac_hong_900lx/lac_hong_900lx_exterior_01.webp",
+      "hex": null
     }
   ]
 }

@@ -48,6 +48,13 @@ def load_foundation(session: Session) -> dict[str, int]:
             session.add(vehicle)
     session.flush()
 
+    # --- Sources ---
+    sources = _rows("normalized/sources.json", "sources")
+    for row in sources:
+        _upsert(session, Source, row["source_id"], name=row.get("name") or row["source_id"].replace("_", " ").title(),
+                url=row.get("url"), priority=row.get("priority", 50))
+    session.flush()
+
     # --- Normalized facts (dimensions, power, charging, etc.) ---
     facts = _rows("normalized/facts.json", "facts")
     now = datetime.now(UTC)
@@ -74,7 +81,7 @@ def load_foundation(session: Session) -> dict[str, int]:
 
         # Ensure the source exists (some facts reference sources not in the catalog)
         if not session.get(Source, row["source_id"]):
-            session.add(Source(id=row["source_id"], name=row["source_id"].replace("_", " ").title(), priority=50))
+            _upsert(session, Source, row["source_id"], name=row["source_id"].replace("_", " ").title(), priority=50)
     session.flush()
 
     # --- Features ---
@@ -85,13 +92,13 @@ def load_foundation(session: Session) -> dict[str, int]:
         _upsert(session, Feature, key, code=row["feature_id"], name=row["display_name"],
                 category=row.get("category") or "unclassified")
     session.flush()
-    # Snapshot reconciliation: drop features absent from the canonical set
-    # so removed capabilities never resurface in compare or filters.
+    # Snapshot reconciliation: clear links before dropping features absent from the canonical set
+    session.query(VariantFeature).delete(synchronize_session=False)
+    session.flush()
     canonical_feature_ids = {"feature-" + row["feature_id"] for row in features}
     for feature in session.scalars(select(Feature).where(Feature.id.not_in(canonical_feature_ids))).all():
         session.delete(feature)
     session.flush()
-    session.query(VariantFeature).delete(synchronize_session=False)
     for row in features:
         for variant_id, state in row["availability"].items():
             if variant_id not in variants:

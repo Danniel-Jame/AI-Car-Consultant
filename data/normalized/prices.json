@@ -195,23 +195,6 @@
       "captured_at": "2026-10-01T06:00:38.019044+00:00"
     },
     {
-      "variant_id": "vf9_plus",
-      "list_vnd": 1529000000,
-      "price_id": "price_vf9_plus",
-      "verification_status": "VERIFIED",
-      "current_vnd": null,
-      "price_kind": "msrp_including_battery_vat",
-      "effective_from": "2026-09-19",
-      "effective_to": null,
-      "source_id": "src_vinfast_price_20260919",
-      "source_locator": {
-        "page": "A. Giá bán xe > page 2",
-        "row": "vf9_plus",
-        "configuration": "pin CATL, điều hòa 3 vùng, Plus - trần thép"
-      },
-      "captured_at": "2026-09-27"
-    },
-    {
       "variant_id": "vf3_base",
       "list_vnd": 285000000,
       "price_id": "price_vf3_base",
@@ -412,6 +395,58 @@
         "json_path": "sources[src_vf_wild_launch_20260919].claims.list_price_vnd"
       },
       "captured_at": "2026-10-02T19:15:00Z"
+    },
+    {
+      "price_id": "price-vfe34-base",
+      "variant_id": "vfe34_base",
+      "list_vnd": 710000000,
+      "current_vnd": null,
+      "source_id": "src_vinfast_price_20260919",
+      "verification_status": "VERIFIED",
+      "effective_from": "2026-10-01T00:00:00Z",
+      "source_locator": {
+        "capture": "raw/vinfast/general/comparison_data.json",
+        "price_table": "vfe34_base"
+      }
+    },
+    {
+      "price_id": "price-lh800s-base",
+      "variant_id": "lac_hong_800s_base",
+      "list_vnd": 3500000000,
+      "current_vnd": null,
+      "source_id": "src_vinfast_price_20260919",
+      "verification_status": "VERIFIED",
+      "effective_from": "2026-10-01T00:00:00Z",
+      "source_locator": {
+        "capture": "raw/vinfast/general/comparison_data.json",
+        "price_table": "lac_hong_800s_base"
+      }
+    },
+    {
+      "price_id": "price-lh900s-base",
+      "variant_id": "lac_hong_900s_base",
+      "list_vnd": 4200000000,
+      "current_vnd": null,
+      "source_id": "src_vinfast_price_20260919",
+      "verification_status": "VERIFIED",
+      "effective_from": "2026-10-01T00:00:00Z",
+      "source_locator": {
+        "capture": "raw/vinfast/general/comparison_data.json",
+        "price_table": "lac_hong_900s_base"
+      }
+    },
+    {
+      "price_id": "price-lh900lx-base",
+      "variant_id": "lac_hong_900lx_base",
+      "list_vnd": 6800000000,
+      "current_vnd": null,
+      "source_id": "src_vinfast_price_20260919",
+      "verification_status": "VERIFIED",
+      "effective_from": "2026-10-01T00:00:00Z",
+      "source_locator": {
+        "capture": "raw/vinfast/general/comparison_data.json",
+        "price_table": "lac_hong_900lx_base"
+      }
     }
   ]
 }

@@ -52,7 +52,8 @@
         "src_vf6_faq",
         "src_vf6_faq_addendum_2026",
         "src_vinfast_compare_dataset_2026",
-        "src_refresh_compare_20261006"
+        "src_refresh_compare_20261006",
+        "src_review_20261011_vf6_pdp"
       ],
       "seat_count": 5,
       "source_edition": "JB10V"
@@ -66,7 +67,8 @@
         "src_vf6_faq",
         "src_vf6_faq_addendum_2026",
         "src_vinfast_compare_dataset_2026",
-        "src_refresh_compare_20261006"
+        "src_refresh_compare_20261006",
+        "src_review_20261011_vf6_pdp"
       ],
       "seat_count": 5,
       "source_edition": "JB12V"
@@ -79,7 +81,8 @@
       "source_ids": [
         "src_vf7_faq_2026",
         "src_vinfast_compare_dataset_2026",
-        "src_refresh_compare_20261006"
+        "src_refresh_compare_20261006",
+        "src_review_20261011_vf7_pdp"
       ],
       "seat_count": 5,
       "source_edition": "GC15V"
@@ -92,7 +95,8 @@
       "source_ids": [
         "src_vf7_faq_2026",
         "src_vinfast_battery_replacement_2026",
-        "src_vinfast_compare_dataset_2026"
+        "src_vinfast_compare_dataset_2026",
+        "src_review_20261011_price_policy"
       ],
       "seat_count": 5,
       "source_edition": "GC12V"
@@ -121,7 +125,9 @@
       "source_ids": [
         "src_vf8_product_2026",
         "src_vinfast_compare_dataset_2026",
-        "src_refresh_compare_20261006"
+        "src_refresh_compare_20261006",
+        "src_review_20261011_vf8_pdp",
+        "src_review_20261011_vf8_brochure"
       ],
       "seat_count": "5",
       "source_edition": "ND31V"
@@ -134,7 +140,9 @@
       "source_ids": [
         "src_vf8_product_2026",
         "src_vinfast_compare_dataset_2026",
-        "src_refresh_compare_20261006"
+        "src_refresh_compare_20261006",
+        "src_review_20261011_vf8_pdp",
+        "src_review_20261011_vf8_brochure"
       ],
       "seat_count": "5",
       "source_edition": "ND32V"
@@ -148,7 +156,8 @@
         "src_vf8_allnew_launch_2026",
         "src_vf8_allnew_product_2026",
         "src_vinfast_price_20260919",
-        "src_refresh_vf8_all_new_20261006"
+        "src_refresh_vf8_all_new_20261006",
+        "src_review_20261011_vf8an_brochure"
       ]
     },
     {
@@ -160,25 +169,12 @@
         "src_vf9_brochure_current",
         "src_vf9_product_2026",
         "src_vinfast_compare_dataset_2026",
-        "src_refresh_compare_20261006"
+        "src_refresh_compare_20261006",
+        "src_review_20261011_vf9_pdp",
+        "src_review_20261011_vf9_brochure"
       ],
       "seat_count": 7,
       "source_edition": "NE3LV"
-    },
-    {
-      "variant_id": "vf9_plus",
-      "vehicle_id": "vf9",
-      "legacy_ids": [
-        "variant-x9-plus"
-      ],
-      "name": "vf9_plus",
-      "status": "SUPERSEDED",
-      "source_ids": [
-        "src_vf9_brochure_current",
-        "src_vf9_product_2026",
-        "src_vinfast_price_20260919"
-      ],
-      "alias_of": "vf9_plus_7"
     },
     {
       "variant_id": "vf3_base",
@@ -187,7 +183,8 @@
       "status": "CURRENT",
       "source_ids": [
         "src_vinfast_compare_dataset_2026",
-        "src_refresh_compare_20261006"
+        "src_refresh_compare_20261006",
+        "src_review_20261011_vf3_pdp"
       ],
       "seat_count": 4,
       "source_edition": "GI10V"
@@ -199,7 +196,9 @@
       "status": "CURRENT",
       "source_ids": [
         "src_vinfast_compare_dataset_2026",
-        "src_refresh_compare_20261006"
+        "src_refresh_compare_20261006",
+        "src_review_20261011_vf9_pdp",
+        "src_review_20261011_vf9_brochure"
       ],
       "seat_count": 7,
       "source_edition": "NE3MV"
@@ -211,7 +210,9 @@
       "status": "CURRENT",
       "source_ids": [
         "src_vinfast_compare_dataset_2026",
-        "src_refresh_compare_20261006"
+        "src_refresh_compare_20261006",
+        "src_review_20261011_vf9_pdp",
+        "src_review_20261011_vf9_brochure"
       ],
       "seat_count": 6,
       "source_edition": "NE3NV"
@@ -224,7 +225,9 @@
       "source_ids": [
         "src_vinfast_compare_dataset_2026",
         "src_refresh_ecvan_20261006",
-        "src_refresh_compare_20261006"
+        "src_refresh_compare_20261006",
+        "src_review_20261011_ecvan_pdp",
+        "src_review_20261011_ecvan_brochure"
       ],
       "seat_count": 2,
       "source_edition": "TG10V"
@@ -236,7 +239,9 @@
       "status": "CURRENT",
       "source_ids": [
         "src_vinfast_compare_dataset_2026",
-        "src_refresh_compare_20261006"
+        "src_refresh_compare_20261006",
+        "src_review_20261011_ecvan_pdp",
+        "src_review_20261011_ecvan_brochure"
       ],
       "seat_count": 2,
       "source_edition": "TG12V"
@@ -248,7 +253,9 @@
       "status": "CURRENT",
       "source_ids": [
         "src_vinfast_compare_dataset_2026",
-        "src_refresh_compare_20261006"
+        "src_refresh_compare_20261006",
+        "src_review_20261011_ecvan_pdp",
+        "src_review_20261011_ecvan_brochure"
       ],
       "seat_count": 2,
       "source_edition": "TG11V"
@@ -259,7 +266,8 @@
       "name": "Tiêu chuẩn",
       "status": "CURRENT",
       "source_ids": [
-        "src_completion_vf2_brochure"
+        "src_completion_vf2_brochure",
+        "src_review_20261011_vf2_pdp"
       ],
       "configuration_status": "PUBLISHED"
     },
@@ -277,7 +285,7 @@
     {
       "variant_id": "vfe34_base",
       "vehicle_id": "vfe34",
-      "name": "Thông tin mẫu xe",
+      "name": "VF e34",
       "status": "HISTORICAL_REFERENCE",
       "source_ids": [
         "src_refresh_vfe34_lfp_20261006"
@@ -287,26 +295,29 @@
     {
       "variant_id": "lac_hong_900lx_base",
       "vehicle_id": "lac_hong_900lx",
-      "name": "Thông tin mẫu xe",
+      "name": "Lạc Hồng 900 LX",
       "status": "SPECIAL_ORDER",
       "source_ids": [],
-      "configuration_status": "MODEL_LEVEL_REFERENCE"
+      "configuration_status": "MODEL_LEVEL_REFERENCE",
+      "seat_count": 4
     },
     {
       "variant_id": "lac_hong_800s_base",
       "vehicle_id": "lac_hong_800s",
-      "name": "Thông tin mẫu xe",
+      "name": "Lạc Hồng 800S",
       "status": "ANNOUNCED",
       "source_ids": [],
-      "configuration_status": "MODEL_LEVEL_REFERENCE"
+      "configuration_status": "MODEL_LEVEL_REFERENCE",
+      "seat_count": 4
     },
     {
       "variant_id": "lac_hong_900s_base",
       "vehicle_id": "lac_hong_900s",
-      "name": "Thông tin mẫu xe",
+      "name": "Lạc Hồng 900S",
       "status": "ANNOUNCED",
       "source_ids": [],
-      "configuration_status": "MODEL_LEVEL_REFERENCE"
+      "configuration_status": "MODEL_LEVEL_REFERENCE",
+      "seat_count": 4
     },
     {
       "variant_id": "herio_green_ga1qv",
@@ -315,7 +326,9 @@
       "status": "CURRENT",
       "source_ids": [
         "src_vinfast_compare_dataset_2026",
-        "src_refresh_compare_20261006"
+        "src_refresh_compare_20261006",
+        "src_review_20261011_herio_pdp",
+        "src_review_20261011_herio_brochure"
       ],
       "seat_count": 5,
       "source_edition": "GA1QV"
@@ -327,7 +340,9 @@
       "status": "CURRENT",
       "source_ids": [
         "src_vinfast_compare_dataset_2026",
-        "src_refresh_compare_20261006"
+        "src_refresh_compare_20261006",
+        "src_review_20261011_herio_pdp",
+        "src_review_20261011_herio_brochure"
       ],
       "seat_count": 5,
       "source_edition": "GA1XV"
@@ -339,7 +354,9 @@
       "status": "CURRENT",
       "source_ids": [
         "src_vinfast_compare_dataset_2026",
-        "src_refresh_compare_20261006"
+        "src_refresh_compare_20261006",
+        "src_review_20261011_limo_brochure",
+        "src_review_20261011_limo_pdp"
       ],
       "seat_count": 7,
       "source_edition": "SL1VV"
@@ -351,7 +368,10 @@
       "status": "CURRENT",
       "source_ids": [
         "src_vinfast_compare_dataset_2026",
-        "src_refresh_compare_20261006"
+        "src_refresh_compare_20261006",
+        "src_review_20261011_minio_pdp",
+        "src_review_20261011_minio_brochure",
+        "src_review_20261011_minio_pdp_battery"
       ],
       "seat_count": 4,
       "source_edition": "TH12V"
@@ -375,7 +395,10 @@
       "vehicle_id": "vf7",
       "name": "Plus AWD",
       "status": "CURRENT",
-      "source_ids": [],
+      "source_ids": [
+        "src_review_20261011_vf7_pdp",
+        "src_review_20261011_vf7_brochure"
+      ],
       "configuration_status": "PUBLISHED_ON_PRODUCT_PAGE"
     },
     {
