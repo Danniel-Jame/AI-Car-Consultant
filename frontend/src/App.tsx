@@ -21,14 +21,27 @@ import { Button } from './components/ui/Button';
 import { Pill } from './components/ui/Pill';
 import { Spinner } from './components/ui/Spinner';
 import { ShowcaseCard } from './components/vehicle/ShowcaseCard';
-import { RequireConsultant, RequireCustomer } from './auth/RequireAuth';
+import { RequireAdmin, RequireConsultant, RequireCustomer } from './auth/RequireAuth';
 import { PublicLayout } from './layouts/PublicLayout';
 import { ConsultantLayout } from './layouts/ConsultantLayout';
+import { AdminLayout } from './layouts/AdminLayout';
 import { HeroCta } from './components/home/HeroCta';
 import { HeroSearch } from './components/home/HeroSearch';
 import { HeroKpi } from './components/home/HeroKpi';
 import { Testimonials, TeamAndBlog, HomeFaq } from './components/home/HomeSections';
 import { TestDriveBanner } from './components/layout/TestDriveBanner';
+import { SectionRail, type RailSection } from './components/layout/SectionRail';
+
+const homeSections: RailSection[] = [
+  { label: 'Trang đầu', selector: '.home-cine' },
+  { label: 'Xe nổi bật', selector: '.home-featured' },
+  { label: 'Tiện ích', selector: '.home-bento' },
+  { label: 'Khách hàng', selector: '.home-testimonials' },
+  { label: 'Đội ngũ', selector: '.home-team' },
+  { label: 'Tin tức', selector: '.home-blog' },
+  { label: 'Lái thử', selector: '.home .v-cta-banner' },
+  { label: 'Hỏi đáp', selector: '.home-faq' },
+];
 import { RevealText } from './components/home/RevealText';
 import { ProfileConfirmation } from './pages/ProfileConfirmation';
 import { Catalog } from './pages/Catalog';
@@ -43,16 +56,25 @@ import { ConsultantDashboard } from './pages/consultant/Dashboard';
 import { ConsultantLeads } from './pages/consultant/Leads';
 import { ConsultantLeadDetail } from './pages/consultant/LeadDetail';
 import { ConsultantAnalytics } from './pages/consultant/Analytics';
+import { AdminLogin } from './pages/AdminLogin';
+import { AdminDashboard } from './pages/admin/AdminDashboard';
+import { AdminCatalog } from './pages/admin/AdminCatalog';
+import { AdminMedia } from './pages/admin/AdminMedia';
+import { AdminLeads } from './pages/admin/AdminLeads';
 import { TcoPage } from './pages/Tco';
 import { TestDrive } from './pages/TestDrive';
 import { Contact } from './pages/Contact';
 import { NotFound } from './pages/NotFound';
+import { MercedesAMGDemo } from './pages/MercedesAMGDemo';
 import { fadeUp, prefersSimplifiedMotion, staggerParent } from './lib/motion';
+import { useCinematicVideo } from './lib/cinematicVideo';
+import { useSectionPager } from './lib/sectionPager';
 import './styles/tokens.css';
 import './styles/base.css';
 import './styles/v-showroom.css';
 import './App.css';
 import './styles/motion.css';
+import './pages/MercedesAMGDemo.css';
 
 initAuth();
 
@@ -101,6 +123,8 @@ const Home = () => {
   // Cinematic hero scroll response (§6): subtle scale/settle tied to
   // scroll 0→30%. Disabled for reduced-motion and simplified (mobile).
   const heroRef = useRef<HTMLElement>(null);
+  const homeRef = useRef<HTMLDivElement>(null);
+  useSectionPager(homeRef);
   const reduceMotion = useReducedMotion();
   const [simplified] = useState(() => prefersSimplifiedMotion());
   const { scrollYProgress } = useScroll({ target: heroRef, offset: ['start start', 'end start'] });
@@ -108,29 +132,34 @@ const Home = () => {
   const heroBgY = useTransform(scrollYProgress, [0, 0.3], [0, -24]);
   const heroCopyOpacity = useTransform(scrollYProgress, [0, 0.3], [1, 0.25]);
   const heroMotionOff = reduceMotion || simplified;
+  const heroVideoRef = useCinematicVideo();
 
   return (
     <motion.div
+      ref={homeRef}
       className="home"
       variants={staggerParent(0.08, 0.05)}
       initial="hidden"
       animate="show"
     >
+      <SectionRail sections={homeSections} />
       {/* Cinematic hero — VF9 reveal from shadow (§§5–6, 28–30).
-          Decorative overlays only; source imagery untouched. */}
+          Higgsfield clip plays once and holds its lit final frame. */}
       <section className="home-cine" ref={heroRef} aria-label={t('home.heroSubA')}>
-        <motion.img
-          src="/cinematic/vf9-cinematic-reveal.webp"
-          alt="VinFast VF 9"
-          width={2544}
-          height={1500}
-          className="home-cine__bg"
-          fetchPriority="high"
+        <motion.video
+          ref={heroVideoRef}
+          src="/videos/vf9-black-reveal.mp4"
+          poster="/cinematic/vf9-reveal-1-darkness.webp"
+          aria-label="VinFast VF 9"
+          width={1280}
+          height={720}
+          className="home-cine__bg home-cine__bg--video"
+          muted
+          playsInline
+          preload="auto"
           style={heroMotionOff ? undefined : { scale: heroBgScale, y: heroBgY }}
         />
         <div className="home-cine__ambient" aria-hidden="true" />
-        <div className="home-cine__sweep" aria-hidden="true" />
-        <div className="home-cine__headlight" aria-hidden="true" />
         <div className="home-cine__shade" aria-hidden="true" />
         <motion.div
           className="home-cine__copy"
@@ -249,7 +278,7 @@ const Home = () => {
 
       <Testimonials />
       <TeamAndBlog />
-      <TestDriveBanner />
+      <TestDriveBanner videoUrl="/videos/vf9-white-turntable.mp4" />
       <HomeFaq />
 
       {/* Quick profile */}
@@ -303,9 +332,11 @@ function App() {
           <Route path="/tco" element={<TcoPage />} />
           <Route path="/test-drive" element={<TestDrive />} />
           <Route path="/contact" element={<Contact />} />
+          <Route path="/mercedes-amg" element={<MercedesAMGDemo />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
           <Route path="/consultant/login" element={<ConsultantLogin />} />
+          <Route path="/admin/login" element={<AdminLogin />} />
           <Route element={<RequireCustomer />}>
             <Route path="/profile" element={<ProfileConfirmation />} />
             <Route path="/recommendations" element={<Recommendations />} />
@@ -324,7 +355,17 @@ function App() {
           </Route>
         </Route>
 
-        <Route path="*" element={<Navigate to="/consultant" replace />} />
+        {/* Admin Portal */}
+        <Route element={<RequireAdmin />}>
+          <Route element={<AdminLayout />}>
+            <Route path="/admin" element={<AdminDashboard />} />
+            <Route path="/admin/catalog" element={<AdminCatalog />} />
+            <Route path="/admin/media" element={<AdminMedia />} />
+            <Route path="/admin/leads" element={<AdminLeads />} />
+          </Route>
+        </Route>
+
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </Router>
     </MotionConfig>
