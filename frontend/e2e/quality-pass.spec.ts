@@ -79,7 +79,7 @@ test('unknown spec displays as unavailable, not zero', async ({ page }) => {
   expect(await cells.filter({ hasText: /^0$/ }).count()).toBe(0);
   // Canonical missing label is used.
   await page.getByRole('button', { name: /Kích thước/ }).first().click();
-  await expect(page.locator('.cmp__table td', { hasText: 'Chưa có thông tin' }).first()).toBeVisible();
+  await expect(page.locator('.cmp__table td', { hasText: 'Không công bố' }).first()).toBeVisible();
 });
 
 test('404 catches invalid routes', async ({ page }) => {

@@ -518,6 +518,7 @@ function VehicleDetailContent() {
       ANNOUNCED: 'Chưa mở bán',
       SPECIAL_ORDER: 'Chưa mở bán',
       HISTORICAL_REFERENCE: 'Mẫu tham khảo',
+      DISCONTINUED: 'Đã ngừng bán',
     };
     return (
       <motion.div className="vdetail" variants={fadeUp} initial="hidden" animate="show">
@@ -525,7 +526,7 @@ function VehicleDetailContent() {
         <div className="vdetail__hero vdetail__hero--no-variant">
           <div className="vdetail__intro"><p className="v-eyebrow">{t('vehicle.catalogCrumb')} / {vehicle.name}</p><h1 className="v-h1 vdetail__title">{vehicle.name}</h1>
             <p className="v-lede">{vehicle.description ?? 'Thông tin phiên bản và thông số kỹ thuật đang được cập nhật.'}</p>
-            <span className="inv-item__status">{status[vehicle.lifecycle_status ?? ''] ?? 'Thông tin đang cập nhật'}</span>
+            <span className={`inv-item__status inv-item__status--${(vehicle.lifecycle_status ?? '').toLowerCase()}`}>{status[vehicle.lifecycle_status ?? ''] ?? 'Thông tin đang cập nhật'}</span>
           </div>
           <div className="vdetail__stage vdetail__stage--no-variant">{referenceFrame ? <img src={referenceFrame.url} alt={referenceFrame.label} className="vdetail__photo" /> : <div className="vdetail__media-missing"><strong>Ảnh đang cập nhật</strong></div>}
             {referenceFrame?.illustrative && <span className="vdetail__concept-note">Phác họa AI · không phải ảnh xe thật</span>}
@@ -612,6 +613,12 @@ function VehicleDetailContent() {
       <div className="vdetail__intro vdetail__intro--center">
         <div>
           <p className="v-eyebrow">{t('vehicle.catalogCrumb')} / {vehicle.name}</p>
+          {vehicle.lifecycle_status === 'DISCONTINUED' && (
+            <p className="vdetail__discontinued" role="note">
+              <span className="inv-item__status inv-item__status--discontinued">Đã ngừng bán</span>
+              Mẫu xe này không còn được VinFast phân phối mới. Giá và thông số chỉ để tham khảo.
+            </p>
+          )}
           <div className="vdetail__title-row">
             <h1 className="v-h1 vdetail__title">{vehicle.name}</h1>
             <div className="vdetail__price" aria-label={`${t('common.priceFrom')} ${formatPriceVnd(variant.price_vnd)}`}>
@@ -787,7 +794,7 @@ function VehicleDetailContent() {
         </div>
         <div className="vdetail__spec-content">
           <div className="vdetail__spec-visual" style={specVisual ? { backgroundImage: `linear-gradient(0deg, rgba(7, 18, 34, .72), transparent 60%), url(${specVisual})` } : undefined}><span>{vehicle.name}</span></div>
-          <div className="vdetail__spec-panel" role="tabpanel" id="vehicle-spec-panel" aria-labelledby={`spec-tab-${activeSpecGroup.id}`}><h3>{activeSpecGroup.label}</h3><dl className="vdetail__rows">{activeSpecGroup.rows.map((row) => <div className="vdetail__row" key={row.id}><dt>{row.label}</dt><dd>{row.value ?? 'Chưa có thông tin'}</dd></div>)}</dl></div>
+          <div className="vdetail__spec-panel" role="tabpanel" id="vehicle-spec-panel" aria-labelledby={`spec-tab-${activeSpecGroup.id}`}><h3>{activeSpecGroup.label}</h3><dl className="vdetail__rows">{activeSpecGroup.rows.map((row) => <div className="vdetail__row" key={row.id}><dt>{row.label}</dt><dd>{row.value ?? (vehicle.lifecycle_status === 'ANNOUNCED' || vehicle.lifecycle_status === 'UPCOMING' ? 'Chưa công bố' : 'Không công bố')}</dd></div>)}</dl></div>
         </div>
       </motion.section>}
 

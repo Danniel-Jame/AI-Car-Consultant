@@ -72,10 +72,10 @@ test('picker search + body-type filters work', async ({ page }) => {
 test('both-missing rows render the missing label on both sides', async ({ page }) => {
   await page.goto(`/compare?ids=${IDS2}`);
   await openAllSections(page);
-  // A field neither VF 8 Eco nor VF 6 Plus has catalog data for.
+  // A field neither VF 8 Eco nor VF 6 Plus publishes (shown as "Không công bố" for on-sale models).
   const row = page.locator('.cmp__table tbody tr', { hasText: 'Hệ thống quản lý nhiệt tích hợp' });
   await expect(row).toBeVisible({ timeout: 30_000 });
-  expect(await row.locator('td', { hasText: 'Chưa có thông tin' }).count()).toBe(2);
+  expect(await row.locator('td', { hasText: 'Không công bố' }).count()).toBe(2);
 });
 
 test('explicit false renders Không; verified split gets a star', async ({ page }) => {
@@ -90,7 +90,7 @@ test('explicit false renders Không; verified split gets a star', async ({ page 
 test('unknown opposite side never gets a unique marker', async ({ page }) => {
   await page.goto(`/compare?ids=${IDS2}`);
   await openAllSections(page);
-  const rows = page.locator('.cmp__table tbody tr', { hasText: 'Chưa có thông tin' });
+  const rows = page.locator('.cmp__table tbody tr', { hasText: 'Không công bố' });
   expect(await rows.count()).toBeGreaterThan(0);
   expect(await rows.evaluateAll((els) => els.every((el) => !el.querySelector('.cmp__star')))).toBe(true);
 });

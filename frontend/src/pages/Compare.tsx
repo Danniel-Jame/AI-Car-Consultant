@@ -1,8 +1,8 @@
 /**
  * Compare — continuous comparison workspace (no stepper).
  *
- * Canonical schema: every row always renders. Missing data shows
- * "Chưa có thông tin"; verified-absent shows "Không". A unique marker (★)
+ * Canonical schema: every row always renders. Data the maker has not published shows
+ * "Không công bố" ("Chưa công bố" for models not yet on sale); verified-absent shows "Không". A unique marker (★)
  * appears only for VERIFIED present-vs-absent splits — never vs unknown.
  * All structured values come from the backend compare API + variant details.
  */
@@ -27,7 +27,8 @@ import { Modal } from '../components/ui/Modal';
 import { fadeUp, staggerParent } from '../lib/motion';
 import type { CompareResponse, FilterOptions, VariantDetail, VehicleSummary } from '../types/api';
 
-const MISSING = 'Chưa có thông tin';
+/** Unpublished data: not-yet-on-sale models have not announced it, current models do not publish it. */
+const missingText = (lifecycle?: string) => (lifecycle === 'ANNOUNCED' || lifecycle === 'UPCOMING' ? 'Chưa công bố' : 'Không công bố');
 const ABSENT = 'Không';
 const PRESENT = 'Có';
 
@@ -293,6 +294,7 @@ export const Compare = () => {
   const sections = useMemo(() => {
     if (!cmp) return [];
     const variantIds = cmp.variants.map((v) => v.id);
+    const missing = (id: string) => missingText(vehicleById.get(details[id]?.vehicle_id ?? '')?.lifecycle_status);
     const buildCells = (get: (id: string) => { text: string; missing: boolean; star: boolean }): Row['cells'] =>
       variantIds.map((id) => get(id));
 
@@ -307,7 +309,7 @@ export const Compare = () => {
           const fallback = specValue(id, fb.group, fb.row);
           if (fallback !== null) return { text: fallback, missing: false, star: false };
         }
-        return { text: MISSING, missing: true, star: false };
+        return { text: missing(id), missing: true, star: false };
       });
       const stds = variantIds
         .map((id) => {
@@ -331,7 +333,7 @@ export const Compare = () => {
     const specRow = (groupId: string, rowId: string): Row => {
       const cells = buildCells((id) => {
         const v = specValue(id, groupId, rowId);
-        return v === null ? { text: MISSING, missing: true, star: false } : { text: v, missing: false, star: false };
+        return v === null ? { text: missing(id), missing: true, star: false } : { text: v, missing: false, star: false };
       });
       const distinct = new Set(cells.map((x) => (x.missing ? '∅' : x.text)));
       return { key: `spec:${groupId}:${rowId}`, label: specLabel(groupId, rowId), cells, differs: distinct.size > 1 };
@@ -349,8 +351,8 @@ export const Compare = () => {
       });
       const hasYes = states.includes('yes');
       const hasNo = states.includes('no');
-      const cells = states.map((s) => ({
-        text: s === 'yes' ? PRESENT : s === 'no' ? ABSENT : MISSING,
+      const cells = states.map((s, i) => ({
+        text: s === 'yes' ? PRESENT : s === 'no' ? ABSENT : missing(variantIds[i]),
         missing: s === 'unknown',
         star: s === 'yes' && hasNo, // unique only vs verified-absent, never vs unknown
       }));
@@ -408,7 +410,7 @@ export const Compare = () => {
       { id: 'thong_minh', rows: (FEATURE_GROUPS.thong_minh ?? []).map((code) => featureRow(code)) },
     ];
     return defs;
-  }, [cmp, criteriaByCode, details, specValue, specLabel]);
+  }, [cmp, criteriaByCode, details, specValue, specLabel, vehicleById]);
 
   const [onlyDifferences, setOnlyDifferences] = useState(false);
   const [openSections, setOpenSections] = useState<Record<string, boolean>>({ tong_quan: true });
@@ -554,11 +556,11 @@ export const Compare = () => {
                   <p className="cmp__model">{vehicle?.name ?? d?.vehicle_id ?? ''}</p>
                   <h3>{v.name}</h3>
                   <p className="cmp__sub">
-                    {[vehicle?.body_type, typeof v.seat_count === 'number' ? `${v.seat_count} chỗ` : null].filter(Boolean).join(' · ') || MISSING}
+                    {[vehicle?.body_type, typeof v.seat_count === 'number' ? `${v.seat_count} chỗ` : null].filter(Boolean).join(' · ') || missingText(vehicle?.lifecycle_status)}
                   </p>
                   <p className="cmp__price">
                     <span>{t('compare.price')}</span>
-                    <strong>{typeof v.price_vnd === 'number' ? `${v.price_vnd.toLocaleString('vi-VN')} ₫` : MISSING}</strong>
+                    <strong>{typeof v.price_vnd === 'number' ? `${v.price_vnd.toLocaleString('vi-VN')} ₫` : missingText(vehicle?.lifecycle_status)}</strong>
                   </p>
                   <div className="cmp__card-actions">
                     {d?.vehicle_id && (

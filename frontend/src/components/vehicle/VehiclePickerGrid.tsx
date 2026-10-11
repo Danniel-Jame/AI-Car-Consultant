@@ -150,11 +150,11 @@ export function VehiclePickerGrid({
               <span className="vpc__price">
                 {typeof x.price_vnd === 'number'
                   ? `${x.price_vnd.toLocaleString('vi-VN')} ₫`
-                  : t('compare.unknownPrice', { defaultValue: 'Chưa có thông tin' })}
+                  : t('compare.unknownPrice', { defaultValue: 'Chưa công bố' })}
               </span>
               <span className="vpc__meta">
                 {[x.bodyType, x.seat_count != null ? `${x.seat_count} chỗ` : null].filter(Boolean).join(' · ') ||
-                  t('compare.unknownPrice', { defaultValue: 'Chưa có thông tin' })}
+                  t('compare.unknownPrice', { defaultValue: 'Chưa công bố' })}
               </span>
             </button>
           );
