@@ -57,7 +57,7 @@ def _fold(value):
 
 def _load(db=None):
     def read(session):
-        from src.models.catalog import Feature, VariantFeature
+        from src.models.catalog import VariantFeature
 
         sources = {row.id: {"url": row.url} for row in session.scalars(select(Source))}
         rows = session.scalars(select(VehicleVariant).join(VehicleVariant.vehicle)

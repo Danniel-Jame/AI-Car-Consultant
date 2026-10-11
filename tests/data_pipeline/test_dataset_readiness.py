@@ -17,8 +17,8 @@ def test_dataset_audit_reports_real_coverage():
     assert report["errors"] == []
     assert report["status"] == "PARTIAL"
     assert report["summary"]["verified_facts"] >= 150
-    assert report["summary"]["verified_prices"] == 24
-    assert report["summary"]["reviewed_text_extracts"] == 17
+    assert report["summary"]["verified_prices"] == 27
+    assert report["summary"]["reviewed_text_extracts"] == 20
     assert report["summary"]["archived_original_documents"] >= 14
     assert next(row for row in report["vehicle_coverage"] if row["vehicle_id"] == "vf8_all_new")["verified_color_count"] == 12
 

@@ -1,9 +1,7 @@
-import pytest
 
 from src.agents.knowledge import VINFAST_KNOWLEDGE_SUMMARY, get_knowledge_for_topics
-from src.agents.persona import SENIOR_CONSULTANT_PERSONA, compose_persona
-from src.agents.topic import detect_topic, detect_topics
-from src.agents.state import AgentState
+from src.agents.persona import SENIOR_CONSULTANT_PERSONA
+from src.agents.topic import detect_topic
 
 
 def test_vinfast_knowledge_summary_accessible():

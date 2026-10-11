@@ -1,3 +1,5 @@
+from datetime import UTC
+
 import pytest
 
 from src.services.catalog import CatalogService, CatalogValidationError
@@ -49,7 +51,8 @@ def test_compare_vf8_eco_and_vf6_plus_preserves_requested_order(seeded_catalog):
 
 
 def test_compare_range_with_mixed_standards_keeps_clean_label_and_provenance(seeded_catalog):
-    from datetime import datetime, timezone
+    from datetime import datetime
+
     from src.models.catalog import CatalogFact, Source
 
     source = seeded_catalog.query(Source).first()
@@ -61,8 +64,8 @@ def test_compare_range_with_mixed_standards_keeps_clean_label_and_provenance(see
         seeded_catalog.add(CatalogFact(
             id=f"range-standard-{variant_id}", vehicle_variant_id=variant_id,
             attribute="range_km", value_numeric=distance, value_text=None, unit="km",
-            source_id=source.id, effective_from=datetime(2026, 1, 1, tzinfo=timezone.utc),
-            last_verified_at=datetime(2026, 1, 1, tzinfo=timezone.utc),
+            source_id=source.id, effective_from=datetime(2026, 1, 1, tzinfo=UTC),
+            last_verified_at=datetime(2026, 1, 1, tzinfo=UTC),
             verification_status="verified", measurement_standard=standard,
         ))
     seeded_catalog.flush()

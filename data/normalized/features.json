@@ -252,16 +252,6 @@
             "field": "specs.safety.reverseCamera"
           }
         },
-        "vfe34_base": {
-          "available": true,
-          "value": true,
-          "equipment": "standard",
-          "verification_status": "VERIFIED",
-          "source_id": "src_vinfast_compare_dataset_2026",
-          "source_locator": {
-            "capture": "raw/vinfast/general/comparison_data.json"
-          }
-        },
         "vf2_base": {
           "available": false,
           "verification_status": "VERIFIED",
@@ -522,10 +512,13 @@
           "value": true,
           "equipment": "standard",
           "verification_status": "VERIFIED",
-          "source_id": "src_vinfast_compare_dataset_2026",
+          "source_id": "src_review_20261012_vfe34_overview",
           "source_locator": {
-            "capture": "raw/vinfast/general/spec_sheet_standard.json"
-          }
+            "capture": "raw/vinfast/review_20261012/reviewed_source_repair.json",
+            "section": "vfe34_overview_adas",
+            "original": "raw/vinfast/detail_20261007/interior/vfe34.html"
+          },
+          "captured_at": "2026-10-07T05:25:01.774527+00:00"
         },
         "vf_wild_base": {
           "available": false,
@@ -1348,20 +1341,14 @@
           "value": true,
           "equipment": "standard",
           "verification_status": "VERIFIED",
-          "source_id": "src_vinfast_compare_dataset_2026",
+          "source_id": "src_review_20261012_vfe34_brochure",
           "source_locator": {
-            "capture": "raw/vinfast/general/spec_sheet_standard.json"
-          }
-        },
-        "vf_wild_base": {
-          "available": true,
-          "value": true,
-          "equipment": "standard",
-          "verification_status": "VERIFIED",
-          "source_id": "src_vinfast_compare_dataset_2026",
-          "source_locator": {
-            "capture": "raw/vinfast/general/spec_sheet_standard.json"
-          }
+            "capture": "raw/vinfast/review_20261012/reviewed_source_repair.json",
+            "section": "vfe34_brochure_p5_regen",
+            "original": "raw/vinfast/refresh_20261006/e34_pdf.pdf",
+            "page": 5
+          },
+          "captured_at": "2026-10-06T15:16:03.651047+00:00"
         }
       },
       "benefits": [
@@ -2123,16 +2110,6 @@
             "field": "specs.safety.360Camera"
           }
         },
-        "lac_hong_900lx_base": {
-          "available": true,
-          "value": true,
-          "equipment": "standard",
-          "verification_status": "VERIFIED",
-          "source_id": "src_vinfast_compare_dataset_2026",
-          "source_locator": {
-            "capture": "raw/vinfast/general/comparison_data.json"
-          }
-        },
         "vf_wild_base": {
           "available": false,
           "verification_status": "VERIFIED",
@@ -2544,18 +2521,17 @@
         },
         "vf7_plus_panoramic": {
           "available": true,
+          "value": true,
+          "equipment": "standard",
           "verification_status": "VERIFIED",
-          "source_id": "src_vinfast_compare_dataset_20261012",
+          "source_id": "src_review_20261012_price_policy_vf7_glass",
           "source_locator": {
-            "capture": "raw/vinfast/specs_20261012/products.json",
-            "json_path": "products.Products-Car-VF7.GC12V",
-            "field": "specs.exterior.sunroof"
+            "capture": "raw/vinfast/review_20261012/reviewed_source_repair.json",
+            "section": "price_policy_p7_vf7_glass",
+            "original": "raw/vinfast/general/price_policy.pdf",
+            "page": 7
           },
-          "derived_from": {
-            "spec_row": "exterior.sunroof",
-            "text": "Có · Trần kính toàn cảnh",
-            "rule": "derive_features_from_specs"
-          }
+          "captured_at": "2026-09-27T04:30:35.338421+00:00"
         }
       },
       "benefits": [
@@ -2937,20 +2913,6 @@
       "display_name": "Màn hình 8 inch hàng ghế sau",
       "category": "infotainment",
       "availability": {
-        "vf9_plus_7": {
-          "available": true,
-          "source_id": "src_vf9_product_2026",
-          "source_locator": {
-            "section": "Thông số sản phẩm > Công nghệ trang bị"
-          },
-          "verification_status": "VERIFIED",
-          "variant_ids": [
-            "vf9_plus"
-          ],
-          "applicability": "variant-specific",
-          "unit": null,
-          "captured_at": "2026-09-27"
-        },
         "ecvan_base": {
           "available": false,
           "verification_status": "VERIFIED",
@@ -3338,6 +3300,21 @@
           "derived_from": {
             "spec_row": "interior.informationCenter",
             "text": "12,9 inch",
+            "rule": "derive_features_from_specs"
+          }
+        },
+        "vf9_plus_7": {
+          "available": true,
+          "verification_status": "VERIFIED",
+          "source_id": "src_vinfast_compare_dataset_20261012",
+          "source_locator": {
+            "capture": "raw/vinfast/specs_20261012/products.json",
+            "json_path": "products.Products-Car-VF9.NE3MV",
+            "field": "specs.interior.informationCenter"
+          },
+          "derived_from": {
+            "spec_row": "interior.informationCenter",
+            "text": "15,6 inch phía trước · 8 inch phía sau",
             "rule": "derive_features_from_specs"
           }
         }
@@ -3960,16 +3937,6 @@
             "capture": "raw/vinfast/specs_20261012/products.json",
             "json_path": "products.Products-Car-VFMPV7.SL1WV",
             "field": "specs.safety.rearParkingSensor"
-          }
-        },
-        "vfe34_base": {
-          "available": true,
-          "value": true,
-          "equipment": "standard",
-          "verification_status": "VERIFIED",
-          "source_id": "src_vinfast_compare_dataset_2026",
-          "source_locator": {
-            "capture": "raw/vinfast/general/spec_sheet_standard.json"
           }
         },
         "vf_wild_base": {
@@ -10143,10 +10110,13 @@
           "value": true,
           "equipment": "standard",
           "verification_status": "VERIFIED",
-          "source_id": "src_vinfast_compare_dataset_2026",
+          "source_id": "src_review_20261012_vfe34_overview",
           "source_locator": {
-            "capture": "raw/vinfast/general/spec_sheet_standard.json"
-          }
+            "capture": "raw/vinfast/review_20261012/reviewed_source_repair.json",
+            "section": "vfe34_overview_assistant",
+            "original": "raw/vinfast/detail_20261007/interior/vfe34.html"
+          },
+          "captured_at": "2026-10-07T05:25:01.774527+00:00"
         }
       },
       "benefits": [],
@@ -10843,40 +10813,13 @@
           "value": true,
           "equipment": "standard",
           "verification_status": "VERIFIED",
-          "source_id": "src_vinfast_compare_dataset_2026",
+          "source_id": "src_review_20261012_vfe34_overview",
           "source_locator": {
-            "capture": "raw/vinfast/general/comparison_data.json"
-          }
-        },
-        "lac_hong_900lx_base": {
-          "available": true,
-          "value": true,
-          "equipment": "standard",
-          "verification_status": "VERIFIED",
-          "source_id": "src_vinfast_compare_dataset_2026",
-          "source_locator": {
-            "capture": "raw/vinfast/general/comparison_data.json"
-          }
-        },
-        "vf_wild_base": {
-          "available": true,
-          "value": true,
-          "equipment": "standard",
-          "verification_status": "VERIFIED",
-          "source_id": "src_vinfast_compare_dataset_2026",
-          "source_locator": {
-            "capture": "raw/vinfast/general/comparison_data.json"
-          }
-        },
-        "vf8_all_new_base": {
-          "available": true,
-          "value": true,
-          "equipment": "standard",
-          "verification_status": "VERIFIED",
-          "source_id": "src_vinfast_compare_dataset_2026",
-          "source_locator": {
-            "capture": "raw/vinfast/general/comparison_data.json"
-          }
+            "capture": "raw/vinfast/review_20261012/reviewed_source_repair.json",
+            "section": "vfe34_overview_safety",
+            "original": "raw/vinfast/detail_20261007/interior/vfe34.html"
+          },
+          "captured_at": "2026-10-07T05:25:01.774527+00:00"
         },
         "vf7_plus_awd": {
           "available": true,
@@ -10900,6 +10843,36 @@
           "source_locator": {
             "capture": "raw/vinfast/specs_20261012/products.json",
             "json_path": "products.Products-Car-VF7.GC12V",
+            "field": "specs.safety.abs"
+          },
+          "derived_from": {
+            "spec_row": "safety.abs",
+            "text": "Có",
+            "rule": "derive_features_from_specs"
+          }
+        },
+        "vf_wild_base": {
+          "available": true,
+          "verification_status": "VERIFIED",
+          "source_id": "src_vinfast_compare_dataset_20261012",
+          "source_locator": {
+            "capture": "raw/vinfast/specs_20261012/products.json",
+            "json_path": "products.Products-Car-VFWILD.HJ01V",
+            "field": "specs.safety.abs"
+          },
+          "derived_from": {
+            "spec_row": "safety.abs",
+            "text": "Có",
+            "rule": "derive_features_from_specs"
+          }
+        },
+        "vf8_all_new_base": {
+          "available": true,
+          "verification_status": "VERIFIED",
+          "source_id": "src_vinfast_compare_dataset_20261012",
+          "source_locator": {
+            "capture": "raw/vinfast/specs_20261012/products.json",
+            "json_path": "products.Products-Car-VF8-THE-ALL-NEW.HC11V",
             "field": "specs.safety.abs"
           },
           "derived_from": {
@@ -11342,40 +11315,13 @@
           "value": true,
           "equipment": "standard",
           "verification_status": "VERIFIED",
-          "source_id": "src_vinfast_compare_dataset_2026",
+          "source_id": "src_review_20261012_vfe34_overview",
           "source_locator": {
-            "capture": "raw/vinfast/general/comparison_data.json"
-          }
-        },
-        "lac_hong_900lx_base": {
-          "available": true,
-          "value": true,
-          "equipment": "standard",
-          "verification_status": "VERIFIED",
-          "source_id": "src_vinfast_compare_dataset_2026",
-          "source_locator": {
-            "capture": "raw/vinfast/general/comparison_data.json"
-          }
-        },
-        "vf_wild_base": {
-          "available": true,
-          "value": true,
-          "equipment": "standard",
-          "verification_status": "VERIFIED",
-          "source_id": "src_vinfast_compare_dataset_2026",
-          "source_locator": {
-            "capture": "raw/vinfast/general/comparison_data.json"
-          }
-        },
-        "vf8_all_new_base": {
-          "available": true,
-          "value": true,
-          "equipment": "standard",
-          "verification_status": "VERIFIED",
-          "source_id": "src_vinfast_compare_dataset_2026",
-          "source_locator": {
-            "capture": "raw/vinfast/general/comparison_data.json"
-          }
+            "capture": "raw/vinfast/review_20261012/reviewed_source_repair.json",
+            "section": "vfe34_overview_safety",
+            "original": "raw/vinfast/detail_20261007/interior/vfe34.html"
+          },
+          "captured_at": "2026-10-07T05:25:01.774527+00:00"
         },
         "vf7_plus_awd": {
           "available": true,
@@ -11399,6 +11345,36 @@
           "source_locator": {
             "capture": "raw/vinfast/specs_20261012/products.json",
             "json_path": "products.Products-Car-VF7.GC12V",
+            "field": "specs.safety.ebd"
+          },
+          "derived_from": {
+            "spec_row": "safety.ebd",
+            "text": "Có",
+            "rule": "derive_features_from_specs"
+          }
+        },
+        "vf_wild_base": {
+          "available": true,
+          "verification_status": "VERIFIED",
+          "source_id": "src_vinfast_compare_dataset_20261012",
+          "source_locator": {
+            "capture": "raw/vinfast/specs_20261012/products.json",
+            "json_path": "products.Products-Car-VFWILD.HJ01V",
+            "field": "specs.safety.ebd"
+          },
+          "derived_from": {
+            "spec_row": "safety.ebd",
+            "text": "Có",
+            "rule": "derive_features_from_specs"
+          }
+        },
+        "vf8_all_new_base": {
+          "available": true,
+          "verification_status": "VERIFIED",
+          "source_id": "src_vinfast_compare_dataset_20261012",
+          "source_locator": {
+            "capture": "raw/vinfast/specs_20261012/products.json",
+            "json_path": "products.Products-Car-VF8-THE-ALL-NEW.HC11V",
             "field": "specs.safety.ebd"
           },
           "derived_from": {
@@ -11841,40 +11817,13 @@
           "value": true,
           "equipment": "standard",
           "verification_status": "VERIFIED",
-          "source_id": "src_vinfast_compare_dataset_2026",
+          "source_id": "src_review_20261012_vfe34_overview",
           "source_locator": {
-            "capture": "raw/vinfast/general/comparison_data.json"
-          }
-        },
-        "lac_hong_900lx_base": {
-          "available": true,
-          "value": true,
-          "equipment": "standard",
-          "verification_status": "VERIFIED",
-          "source_id": "src_vinfast_compare_dataset_2026",
-          "source_locator": {
-            "capture": "raw/vinfast/general/comparison_data.json"
-          }
-        },
-        "vf_wild_base": {
-          "available": true,
-          "value": true,
-          "equipment": "standard",
-          "verification_status": "VERIFIED",
-          "source_id": "src_vinfast_compare_dataset_2026",
-          "source_locator": {
-            "capture": "raw/vinfast/general/comparison_data.json"
-          }
-        },
-        "vf8_all_new_base": {
-          "available": true,
-          "value": true,
-          "equipment": "standard",
-          "verification_status": "VERIFIED",
-          "source_id": "src_vinfast_compare_dataset_2026",
-          "source_locator": {
-            "capture": "raw/vinfast/general/comparison_data.json"
-          }
+            "capture": "raw/vinfast/review_20261012/reviewed_source_repair.json",
+            "section": "vfe34_overview_safety",
+            "original": "raw/vinfast/detail_20261007/interior/vfe34.html"
+          },
+          "captured_at": "2026-10-07T05:25:01.774527+00:00"
         },
         "vf7_plus_awd": {
           "available": true,
@@ -11898,6 +11847,36 @@
           "source_locator": {
             "capture": "raw/vinfast/specs_20261012/products.json",
             "json_path": "products.Products-Car-VF7.GC12V",
+            "field": "specs.safety.tcs"
+          },
+          "derived_from": {
+            "spec_row": "safety.tcs",
+            "text": "Có",
+            "rule": "derive_features_from_specs"
+          }
+        },
+        "vf_wild_base": {
+          "available": true,
+          "verification_status": "VERIFIED",
+          "source_id": "src_vinfast_compare_dataset_20261012",
+          "source_locator": {
+            "capture": "raw/vinfast/specs_20261012/products.json",
+            "json_path": "products.Products-Car-VFWILD.HJ01V",
+            "field": "specs.safety.tcs"
+          },
+          "derived_from": {
+            "spec_row": "safety.tcs",
+            "text": "Có",
+            "rule": "derive_features_from_specs"
+          }
+        },
+        "vf8_all_new_base": {
+          "available": true,
+          "verification_status": "VERIFIED",
+          "source_id": "src_vinfast_compare_dataset_20261012",
+          "source_locator": {
+            "capture": "raw/vinfast/specs_20261012/products.json",
+            "json_path": "products.Products-Car-VF8-THE-ALL-NEW.HC11V",
             "field": "specs.safety.tcs"
           },
           "derived_from": {
@@ -12910,20 +12889,13 @@
           "value": true,
           "equipment": "standard",
           "verification_status": "VERIFIED",
-          "source_id": "src_vinfast_compare_dataset_2026",
+          "source_id": "src_review_20261012_vfe34_overview",
           "source_locator": {
-            "capture": "raw/vinfast/general/spec_sheet_standard.json"
-          }
-        },
-        "vf_wild_base": {
-          "available": true,
-          "value": true,
-          "equipment": "standard",
-          "verification_status": "VERIFIED",
-          "source_id": "src_vinfast_compare_dataset_2026",
-          "source_locator": {
-            "capture": "raw/vinfast/general/spec_sheet_standard.json"
-          }
+            "capture": "raw/vinfast/review_20261012/reviewed_source_repair.json",
+            "section": "vfe34_overview_safety",
+            "original": "raw/vinfast/detail_20261007/interior/vfe34.html"
+          },
+          "captured_at": "2026-10-07T05:25:01.774527+00:00"
         },
         "vf2_base": {
           "available": false,
@@ -12977,6 +12949,21 @@
           "source_locator": {
             "capture": "raw/vinfast/specs_20261012/products.json",
             "json_path": "products.Products-Car-VF7.GC12V",
+            "field": "specs.safety.ba"
+          },
+          "derived_from": {
+            "spec_row": "safety.ba",
+            "text": "Có",
+            "rule": "derive_features_from_specs"
+          }
+        },
+        "vf_wild_base": {
+          "available": true,
+          "verification_status": "VERIFIED",
+          "source_id": "src_vinfast_compare_dataset_20261012",
+          "source_locator": {
+            "capture": "raw/vinfast/specs_20261012/products.json",
+            "json_path": "products.Products-Car-VFWILD.HJ01V",
             "field": "specs.safety.ba"
           },
           "derived_from": {
@@ -13398,20 +13385,13 @@
           "value": true,
           "equipment": "standard",
           "verification_status": "VERIFIED",
-          "source_id": "src_vinfast_compare_dataset_2026",
+          "source_id": "src_review_20261012_vfe34_overview",
           "source_locator": {
-            "capture": "raw/vinfast/general/spec_sheet_standard.json"
-          }
-        },
-        "vf_wild_base": {
-          "available": true,
-          "value": true,
-          "equipment": "standard",
-          "verification_status": "VERIFIED",
-          "source_id": "src_vinfast_compare_dataset_2026",
-          "source_locator": {
-            "capture": "raw/vinfast/general/spec_sheet_standard.json"
-          }
+            "capture": "raw/vinfast/review_20261012/reviewed_source_repair.json",
+            "section": "vfe34_overview_safety",
+            "original": "raw/vinfast/detail_20261007/interior/vfe34.html"
+          },
+          "captured_at": "2026-10-07T05:25:01.774527+00:00"
         },
         "vf2_base": {
           "available": false,
@@ -13465,6 +13445,21 @@
           "source_locator": {
             "capture": "raw/vinfast/specs_20261012/products.json",
             "json_path": "products.Products-Car-VF7.GC12V",
+            "field": "specs.safety.esc"
+          },
+          "derived_from": {
+            "spec_row": "safety.esc",
+            "text": "Có",
+            "rule": "derive_features_from_specs"
+          }
+        },
+        "vf_wild_base": {
+          "available": true,
+          "verification_status": "VERIFIED",
+          "source_id": "src_vinfast_compare_dataset_20261012",
+          "source_locator": {
+            "capture": "raw/vinfast/specs_20261012/products.json",
+            "json_path": "products.Products-Car-VFWILD.HJ01V",
             "field": "specs.safety.esc"
           },
           "derived_from": {
@@ -13886,30 +13881,13 @@
           "value": true,
           "equipment": "standard",
           "verification_status": "VERIFIED",
-          "source_id": "src_vinfast_compare_dataset_2026",
+          "source_id": "src_review_20261012_vfe34_overview",
           "source_locator": {
-            "capture": "raw/vinfast/general/spec_sheet_standard.json"
-          }
-        },
-        "vf_wild_base": {
-          "available": true,
-          "value": true,
-          "equipment": "standard",
-          "verification_status": "VERIFIED",
-          "source_id": "src_vinfast_compare_dataset_2026",
-          "source_locator": {
-            "capture": "raw/vinfast/general/spec_sheet_standard.json"
-          }
-        },
-        "vf2_base": {
-          "available": true,
-          "value": true,
-          "equipment": "standard",
-          "verification_status": "VERIFIED",
-          "source_id": "src_vinfast_compare_dataset_2026",
-          "source_locator": {
-            "capture": "raw/vinfast/general/spec_sheet_standard.json"
-          }
+            "capture": "raw/vinfast/review_20261012/reviewed_source_repair.json",
+            "section": "vfe34_overview_safety",
+            "original": "raw/vinfast/detail_20261007/interior/vfe34.html"
+          },
+          "captured_at": "2026-10-07T05:25:01.774527+00:00"
         },
         "vf8_all_new_base": {
           "available": true,
@@ -13948,6 +13926,36 @@
           "source_locator": {
             "capture": "raw/vinfast/specs_20261012/products.json",
             "json_path": "products.Products-Car-VF7.GC12V",
+            "field": "specs.safety.has"
+          },
+          "derived_from": {
+            "spec_row": "safety.has",
+            "text": "Có",
+            "rule": "derive_features_from_specs"
+          }
+        },
+        "vf2_base": {
+          "available": false,
+          "verification_status": "VERIFIED",
+          "source_id": "src_vinfast_compare_dataset_20261012",
+          "source_locator": {
+            "capture": "raw/vinfast/specs_20261012/products.json",
+            "json_path": "products.Products-Car-VF2.TH14V",
+            "field": "specs.safety.has"
+          },
+          "derived_from": {
+            "spec_row": "safety.has",
+            "text": "Không",
+            "rule": "derive_features_from_specs"
+          }
+        },
+        "vf_wild_base": {
+          "available": true,
+          "verification_status": "VERIFIED",
+          "source_id": "src_vinfast_compare_dataset_20261012",
+          "source_locator": {
+            "capture": "raw/vinfast/specs_20261012/products.json",
+            "json_path": "products.Products-Car-VFWILD.HJ01V",
             "field": "specs.safety.has"
           },
           "derived_from": {
@@ -14744,20 +14752,13 @@
           "value": true,
           "equipment": "standard",
           "verification_status": "VERIFIED",
-          "source_id": "src_vinfast_compare_dataset_2026",
+          "source_id": "src_review_20261012_vfe34_overview",
           "source_locator": {
-            "capture": "raw/vinfast/general/spec_sheet_standard.json"
-          }
-        },
-        "vf_wild_base": {
-          "available": true,
-          "value": true,
-          "equipment": "standard",
-          "verification_status": "VERIFIED",
-          "source_id": "src_vinfast_compare_dataset_2026",
-          "source_locator": {
-            "capture": "raw/vinfast/general/spec_sheet_standard.json"
-          }
+            "capture": "raw/vinfast/review_20261012/reviewed_source_repair.json",
+            "section": "vfe34_overview_steering",
+            "original": "raw/vinfast/detail_20261007/interior/vfe34.html"
+          },
+          "captured_at": "2026-10-07T05:25:01.774527+00:00"
         },
         "vf6_plus": {
           "available": true,
@@ -14906,6 +14907,21 @@
           "derived_from": {
             "spec_row": "adas.cruiseControl",
             "text": "Giám sát hành trình thích ứng",
+            "rule": "derive_features_from_specs"
+          }
+        },
+        "vf_wild_base": {
+          "available": true,
+          "verification_status": "VERIFIED",
+          "source_id": "src_vinfast_compare_dataset_20261012",
+          "source_locator": {
+            "capture": "raw/vinfast/specs_20261012/products.json",
+            "json_path": "products.Products-Car-VFWILD.HJ01V",
+            "field": "specs.adas.cruiseControl"
+          },
+          "derived_from": {
+            "spec_row": "adas.cruiseControl",
+            "text": "Giám sát hành trình cơ bản",
             "rule": "derive_features_from_specs"
           }
         }

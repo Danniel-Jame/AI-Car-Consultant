@@ -401,52 +401,16 @@
       "variant_id": "vfe34_base",
       "list_vnd": 710000000,
       "current_vnd": null,
-      "source_id": "src_vinfast_price_20260919",
+      "source_id": "src_review_20261012_vfe34_shop_price",
       "verification_status": "VERIFIED",
       "effective_from": "2026-10-01T00:00:00Z",
       "source_locator": {
-        "capture": "raw/vinfast/general/comparison_data.json",
-        "price_table": "vfe34_base"
-      }
-    },
-    {
-      "price_id": "price-lh800s-base",
-      "variant_id": "lac_hong_800s_base",
-      "list_vnd": 3500000000,
-      "current_vnd": null,
-      "source_id": "src_vinfast_price_20260919",
-      "verification_status": "VERIFIED",
-      "effective_from": "2026-10-01T00:00:00Z",
-      "source_locator": {
-        "capture": "raw/vinfast/general/comparison_data.json",
-        "price_table": "lac_hong_800s_base"
-      }
-    },
-    {
-      "price_id": "price-lh900s-base",
-      "variant_id": "lac_hong_900s_base",
-      "list_vnd": 4200000000,
-      "current_vnd": null,
-      "source_id": "src_vinfast_price_20260919",
-      "verification_status": "VERIFIED",
-      "effective_from": "2026-10-01T00:00:00Z",
-      "source_locator": {
-        "capture": "raw/vinfast/general/comparison_data.json",
-        "price_table": "lac_hong_900s_base"
-      }
-    },
-    {
-      "price_id": "price-lh900lx-base",
-      "variant_id": "lac_hong_900lx_base",
-      "list_vnd": 6800000000,
-      "current_vnd": null,
-      "source_id": "src_vinfast_price_20260919",
-      "verification_status": "VERIFIED",
-      "effective_from": "2026-10-01T00:00:00Z",
-      "source_locator": {
-        "capture": "raw/vinfast/general/comparison_data.json",
-        "price_table": "lac_hong_900lx_base"
-      }
+        "capture": "raw/vinfast/review_20261012/reviewed_source_repair.json",
+        "section": "vfe34_shop_smart_price",
+        "original": "raw/vinfast/detail_20261008/vf_wild/order.html",
+        "page": "vfe34_shop_smart_price"
+      },
+      "captured_at": "2026-10-07T19:26:02.890567+00:00"
     }
   ]
 }

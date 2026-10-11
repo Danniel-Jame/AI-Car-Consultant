@@ -364,6 +364,70 @@
         "json_path": "products.Products-Car-NerioGreen.GK1DV"
       },
       "captured_at": "2026-10-01T06:00:38.019044+00:00"
+    },
+    {
+      "variant_id": "vf2_base",
+      "list_vnd": 188000000,
+      "price_id": "price_vf2_base",
+      "verification_status": "VERIFIED",
+      "current_vnd": null,
+      "price_kind": "msrp_including_battery_vat",
+      "effective_from": "2026-07-05T00:00:00Z",
+      "effective_to": null,
+      "source_id": "src_vf2_launch_20261002",
+      "source_locator": {
+        "capture": "raw/vinfast/completion/official_pages_vehicle_detail_2026-10-03.json",
+        "json_path": "sources[src_vf2_launch_20261002].claims.list_price_vnd"
+      },
+      "captured_at": "2026-10-02T19:15:00Z"
+    },
+    {
+      "variant_id": "vf_mpv7_base",
+      "list_vnd": 750000000,
+      "price_id": "price_vf_mpv7_base",
+      "verification_status": "VERIFIED",
+      "current_vnd": null,
+      "price_kind": "msrp_including_battery_vat",
+      "effective_from": "2026-10-02T19:15:00Z",
+      "effective_to": null,
+      "source_id": "src_vf_mpv7_live_20261003",
+      "source_locator": {
+        "capture": "raw/vinfast/completion/official_pages_vehicle_detail_2026-10-03.json",
+        "json_path": "sources[src_vf_mpv7_live_20261003].claims.list_price_vnd"
+      },
+      "captured_at": "2026-10-02T19:15:00Z"
+    },
+    {
+      "variant_id": "vf_wild_base",
+      "list_vnd": 860000000,
+      "price_id": "price_vf_wild_base",
+      "verification_status": "VERIFIED",
+      "current_vnd": null,
+      "price_kind": "msrp_including_battery_vat",
+      "effective_from": "2026-09-19T00:00:00Z",
+      "effective_to": null,
+      "source_id": "src_vf_wild_launch_20260919",
+      "source_locator": {
+        "capture": "raw/vinfast/completion/official_pages_vehicle_detail_2026-10-03.json",
+        "json_path": "sources[src_vf_wild_launch_20260919].claims.list_price_vnd"
+      },
+      "captured_at": "2026-10-02T19:15:00Z"
+    },
+    {
+      "price_id": "price-vfe34-base",
+      "variant_id": "vfe34_base",
+      "list_vnd": 710000000,
+      "current_vnd": null,
+      "source_id": "src_review_20261012_vfe34_shop_price",
+      "verification_status": "VERIFIED",
+      "effective_from": "2026-10-01T00:00:00Z",
+      "source_locator": {
+        "capture": "raw/vinfast/review_20261012/reviewed_source_repair.json",
+        "section": "vfe34_shop_smart_price",
+        "original": "raw/vinfast/detail_20261008/vf_wild/order.html",
+        "page": "vfe34_shop_smart_price"
+      },
+      "captured_at": "2026-10-07T19:26:02.890567+00:00"
     }
   ]
 }

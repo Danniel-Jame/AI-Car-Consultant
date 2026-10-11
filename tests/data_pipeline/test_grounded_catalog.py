@@ -22,7 +22,7 @@ def grounded_database(db_session, monkeypatch):
 def test_normalized_catalog_is_loadable_and_complete():
     document = CatalogDocument.model_validate(build())
     assert len(document.vehicles) == 20
-    assert sum(len(vehicle.variants) for vehicle in document.vehicles) == 30
+    assert sum(len(vehicle.variants) for vehicle in document.vehicles) == 27
     facts = [fact for vehicle in document.vehicles for variant in vehicle.variants for fact in variant.facts]
     assert sum(fact.verification_status == "verified" for fact in facts) >= 108
     assert any(fact.verification_status == "unverified" for fact in facts)
@@ -65,8 +65,8 @@ def test_page_context_scopes_deictic_questions():
 
 
 def test_resolve_variant_id_falls_back_to_page_context():
-    from src.services.grounded_answers import _load
     from src.agents.nodes.respond_node import _resolve_variant_id
+    from src.services.grounded_answers import _load
 
     variants, _ = _load()
     by_id = {v["id"]: v for v in variants}

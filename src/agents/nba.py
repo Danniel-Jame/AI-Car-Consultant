@@ -1,7 +1,6 @@
 """NBA (Next Best Action) level detection and CTA guidance for VinFast Sales Agent."""
 from __future__ import annotations
 
-import re
 from typing import Final
 
 BUYING_SIGNALS: Final = (

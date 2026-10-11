@@ -1,4 +1,3 @@
-import pytest
 
 from src.agents.nba import detect_nba_level
 

@@ -4,10 +4,10 @@ import re as _re
 
 from langchain_core.messages import HumanMessage, SystemMessage
 
-from src.agents.llm import extract_llm_text, get_llm
-from src.agents.persona import compose_persona
 from src.agents.knowledge import get_knowledge_for_topics
+from src.agents.llm import extract_llm_text, get_llm
 from src.agents.nba import detect_nba_level, get_nba_cta_instruction
+from src.agents.persona import compose_persona
 from src.agents.state import AgentState
 from src.agents.timing import invoke_llm
 from src.services.grounded_answers import answer as grounded_answer
@@ -22,13 +22,13 @@ def _sanitize_response(text: str) -> str:
     s = text
 
     # 0. Redact leaked system identifiers FIRST
-    LEAK_PATTERNS = [
+    leak_patterns = [
         _re.compile(r"sk-[A-Za-z0-9]{20,}"),                  # API keys
         _re.compile(r"Bearer\s+[A-Za-z0-9\-._]{20,}"),         # Tokens
         _re.compile(r"postgresql\+psycopg2://\S+"),            # DB URLs
         _re.compile(r"SENIOR_CONSULTANT_PERSONA|SystemMessage|secret_key|API_KEY", _re.IGNORECASE),
     ]
-    for pattern in LEAK_PATTERNS:
+    for pattern in leak_patterns:
         s = pattern.sub("[REDACTED]", s)
 
     # 1. Strip template tokens like <Nrecommendation-data>, <foo>, </bar>
@@ -325,6 +325,7 @@ def _resolve_variant_id(query: str, context: dict, db, history: list | None = No
         return None
     try:
         from sqlalchemy import select
+
         from src.models.catalog import Vehicle, VehicleVariant
 
         q = (query or "").lower().replace("-", " ").replace("_", " ")

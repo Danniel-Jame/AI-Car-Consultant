@@ -1461,6 +1461,62 @@
       "captured_at": "2026-10-12T00:00:00Z",
       "status": "ARCHIVED_EVIDENCE",
       "raw_capture": "raw/press_20261012/src_press_sggp_vf_mpv7.json"
+    },
+    {
+      "source_id": "src_review_20261012_vfe34_overview",
+      "url": "https://vinfastauto.com/vn_vi/tong-quan-o-to-dien-vinfast-vf-e34",
+      "edition": "VinFast VF e34 official overview article, safety and cabin feature list (archived 2026-10-07)",
+      "original_capture": "raw/vinfast/detail_20261007/interior/vfe34.html",
+      "sha256": "1b1fca7108307bebd0167ed81809030b77bceba026898b08f4c532f048732f1e",
+      "captured_at": "2026-10-07T05:25:01.774527+00:00",
+      "raw_capture": "raw/vinfast/review_20261012/reviewed_source_repair.json",
+      "title": "VinFast VF e34 official overview article, safety and cabin feature list (archived 2026-10-07)",
+      "market": "VN",
+      "language": "vi",
+      "status": "ARCHIVED_EVIDENCE",
+      "source_type": "reviewed_official_extraction"
+    },
+    {
+      "source_id": "src_review_20261012_vfe34_brochure",
+      "url": "https://reserve.vinfastauto.com/on/demandware.static/-/Sites-app_vinfast_vn-Library/vi_VN/dw149c4ab6/Document/VF.e34.Brochure_ver.pdf",
+      "edition": "VinFast VF e34 historical LFP brochure, specification page (archived 2026-10-06)",
+      "original_capture": "raw/vinfast/refresh_20261006/e34_pdf.pdf",
+      "sha256": "a2ef3f13231d341377d6aafbeb5ae0f57a762fc330b61168c05ca08855aa770f",
+      "captured_at": "2026-10-06T15:16:03.651047+00:00",
+      "raw_capture": "raw/vinfast/review_20261012/reviewed_source_repair.json",
+      "title": "VinFast VF e34 historical LFP brochure, specification page (archived 2026-10-06)",
+      "market": "VN",
+      "language": "vi",
+      "status": "ARCHIVED_EVIDENCE",
+      "source_type": "reviewed_official_extraction"
+    },
+    {
+      "source_id": "src_review_20261012_vfe34_shop_price",
+      "url": "https://shop.vinfastauto.com/vn_vi/dat-coc-o-to-dien-vinfast.html?modelId=Products-Car-VFWILD",
+      "edition": "VinFast online shop order page listing VF e34 SMART from 710.000.000 VNĐ (archived 2026-10-07)",
+      "original_capture": "raw/vinfast/detail_20261008/vf_wild/order.html",
+      "sha256": "21890389df59cdf604e9e9e234bae909d29b1b19024d7535d229d54fa5eaee92",
+      "captured_at": "2026-10-07T19:26:02.890567+00:00",
+      "raw_capture": "raw/vinfast/review_20261012/reviewed_source_repair.json",
+      "title": "VinFast online shop order page listing VF e34 SMART from 710.000.000 VNĐ (archived 2026-10-07)",
+      "market": "VN",
+      "language": "vi",
+      "status": "ARCHIVED_EVIDENCE",
+      "source_type": "reviewed_official_extraction"
+    },
+    {
+      "source_id": "src_review_20261012_price_policy_vf7_glass",
+      "url": "https://static-cms-prod.vinfastauto.com/20260919_thong-bao-chinh-sach-gia-ban-cac-dong-xe-vinfast-thang-09.2026.pdf",
+      "edition": "VinFast price policy effective 2026-09-19; VF 7 Plus is sold as separate trần thép and trần kính configurations",
+      "original_capture": "raw/vinfast/general/price_policy.pdf",
+      "sha256": "637b4ea23faad334a0076398a74f4fa99d2b3b976cab5912a1858013fc0bc774",
+      "captured_at": "2026-09-27T04:30:35.338421+00:00",
+      "raw_capture": "raw/vinfast/review_20261012/reviewed_source_repair.json",
+      "title": "VinFast price policy effective 2026-09-19; VF 7 Plus is sold as separate trần thép and trần kính configurations",
+      "market": "VN",
+      "language": "vi",
+      "status": "ARCHIVED_EVIDENCE",
+      "source_type": "reviewed_official_extraction"
     }
   ]
 }

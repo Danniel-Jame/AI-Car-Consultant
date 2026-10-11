@@ -1,10 +1,7 @@
-import uuid
 import pytest
 from httpx import ASGITransport, AsyncClient
 
 from src.main import app
-from src.models.catalog import Vehicle, VehicleVariant, VehicleAsset, CatalogFact
-from src.models.foundation import Color
 from src.models.lead import Lead
 from src.models.user import User, UserRole
 from src.services.auth import create_access_token, get_password_hash
@@ -204,7 +201,7 @@ async def test_admin_lead_reassignment(auth_headers, seeded_catalog):
         res = await client.get("/api/v1/admin/leads", headers=auth_headers["admin"])
         assert res.status_code == 200
         leads = res.json()
-        assert any(l["lead_id"] == "test-lead-for-assign" for l in leads)
+        assert any(lead["lead_id"] == "test-lead-for-assign" for lead in leads)
 
         # Reassign to consultant
         consultant_id = auth_headers["consultant_user"].id

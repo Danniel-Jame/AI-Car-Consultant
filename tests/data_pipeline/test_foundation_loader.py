@@ -19,6 +19,6 @@ def test_normalized_loader_is_idempotent(db_session):
     assert snapshots[0] == snapshots[1]
     assert snapshots[0][0] == 20
     assert snapshots[0][4] == 106
-    assert snapshots[0][5] == 30
+    assert snapshots[0][5] == 27
     assert db_session.scalar(select(func.count()).select_from(VariantFeature)
                              .where(VariantFeature.available.is_(None))) > 0

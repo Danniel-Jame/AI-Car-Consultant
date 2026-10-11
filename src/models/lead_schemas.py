@@ -1,6 +1,6 @@
+import re
 from datetime import date, datetime
 from enum import StrEnum
-import re
 from typing import Annotated
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator

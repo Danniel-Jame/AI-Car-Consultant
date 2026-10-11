@@ -1,4 +1,3 @@
-import pytest
 
 from src.agents.persona import compose_persona
 

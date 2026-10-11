@@ -126,7 +126,8 @@
         "src_vinfast_battery_replacement_2026",
         "src_vinfast_price_20260919",
         "src_press_didongviet_vf7",
-        "src_vinfast_compare_dataset_20261012"
+        "src_vinfast_compare_dataset_20261012",
+        "src_review_20261012_price_policy_vf7_glass"
       ],
       "configuration_status": "EDITION_NOT_ESTABLISHED_BY_CURRENT_CAPTURE"
     },
@@ -324,7 +325,10 @@
       "status": "HISTORICAL_REFERENCE",
       "source_ids": [
         "src_refresh_vfe34_lfp_20261006",
-        "src_vinfast_compare_dataset_2026"
+        "src_vinfast_compare_dataset_2026",
+        "src_review_20261012_vfe34_overview",
+        "src_review_20261012_vfe34_brochure",
+        "src_review_20261012_vfe34_shop_price"
       ],
       "configuration_status": "MODEL_LEVEL_REFERENCE"
     },

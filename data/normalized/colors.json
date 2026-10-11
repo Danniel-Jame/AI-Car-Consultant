@@ -2275,13 +2275,10 @@
       "available_variants": [
         "nerio_green_gk1dv"
       ],
-      "verification_status": "VERIFIED",
-      "source_id": "src_vinfast_price_20260919",
+      "verification_status": "UNVERIFIED",
       "image_url": "/vehicles/crawl/nerio_green/nerio_green_showroom_hero.webp",
       "hex": null,
-      "source_locator": {
-        "capture": "raw/vinfast/nerio_green/official_product_page.html"
-      }
+      "verification_note": "No archived official document lists this color (audit 2026-10-12)."
     },
     {
       "color_id": "nerio_green_desat_silver",
@@ -2291,13 +2288,10 @@
       "available_variants": [
         "nerio_green_gk1dv"
       ],
-      "verification_status": "VERIFIED",
-      "source_id": "src_vinfast_price_20260919",
+      "verification_status": "UNVERIFIED",
       "image_url": "/vehicles/crawl/nerio_green/nerio_green_exterior_01.webp",
       "hex": null,
-      "source_locator": {
-        "capture": "raw/vinfast/nerio_green/official_product_page.html"
-      }
+      "verification_note": "No archived official document lists this color (audit 2026-10-12)."
     },
     {
       "color_id": "nerio_green_jet_black",
@@ -2307,13 +2301,10 @@
       "available_variants": [
         "nerio_green_gk1dv"
       ],
-      "verification_status": "VERIFIED",
-      "source_id": "src_vinfast_price_20260919",
+      "verification_status": "UNVERIFIED",
       "image_url": "/vehicles/crawl/nerio_green/nerio_green_exterior_02.webp",
       "hex": null,
-      "source_locator": {
-        "capture": "raw/vinfast/nerio_green/official_product_page.html"
-      }
+      "verification_note": "No archived official document lists this color (audit 2026-10-12)."
     },
     {
       "color_id": "nerio_green_solar_ruby",
@@ -2323,13 +2314,10 @@
       "available_variants": [
         "nerio_green_gk1dv"
       ],
-      "verification_status": "VERIFIED",
-      "source_id": "src_vinfast_price_20260919",
+      "verification_status": "UNVERIFIED",
       "image_url": "/vehicles/crawl/nerio_green/nerio_green_exterior_03.webp",
       "hex": null,
-      "source_locator": {
-        "capture": "raw/vinfast/nerio_green/official_product_page.html"
-      }
+      "verification_note": "No archived official document lists this color (audit 2026-10-12)."
     },
     {
       "color_id": "lh800s_imperial_black",
@@ -2337,10 +2325,10 @@
       "display_name": "Đen Hoàng Gia (Imperial Black)",
       "type": "exterior",
       "available_variants": [],
-      "verification_status": "VERIFIED",
-      "source_id": "src_vinfast_price_20260919",
+      "verification_status": "UNVERIFIED",
       "image_url": "/vehicles/crawl/lac_hong_800s/lac_hong_800s_showroom_hero.webp",
-      "hex": null
+      "hex": null,
+      "verification_note": "No archived official document lists this color (audit 2026-10-12)."
     },
     {
       "color_id": "lh800s_platinum_white",
@@ -2348,10 +2336,10 @@
       "display_name": "Trắng Bạch Kim (Platinum White)",
       "type": "exterior",
       "available_variants": [],
-      "verification_status": "VERIFIED",
-      "source_id": "src_vinfast_price_20260919",
+      "verification_status": "UNVERIFIED",
       "image_url": "/vehicles/crawl/lac_hong_800s/lac_hong_800s_exterior_01.webp",
-      "hex": null
+      "hex": null,
+      "verification_note": "No archived official document lists this color (audit 2026-10-12)."
     },
     {
       "color_id": "lh900s_imperial_black",
@@ -2359,10 +2347,10 @@
       "display_name": "Đen Hoàng Gia (Imperial Black)",
       "type": "exterior",
       "available_variants": [],
-      "verification_status": "VERIFIED",
-      "source_id": "src_vinfast_price_20260919",
+      "verification_status": "UNVERIFIED",
       "image_url": "/vehicles/crawl/lac_hong_900s/lac_hong_900s_showroom_hero.webp",
-      "hex": null
+      "hex": null,
+      "verification_note": "No archived official document lists this color (audit 2026-10-12)."
     },
     {
       "color_id": "lh900s_platinum_white",
@@ -2370,10 +2358,10 @@
       "display_name": "Trắng Bạch Kim (Platinum White)",
       "type": "exterior",
       "available_variants": [],
-      "verification_status": "VERIFIED",
-      "source_id": "src_vinfast_price_20260919",
+      "verification_status": "UNVERIFIED",
       "image_url": "/vehicles/crawl/lac_hong_900s/lac_hong_900s_exterior_01.webp",
-      "hex": null
+      "hex": null,
+      "verification_note": "No archived official document lists this color (audit 2026-10-12)."
     },
     {
       "color_id": "lh900lx_presidential_black",
@@ -2383,10 +2371,10 @@
       "available_variants": [
         "lac_hong_900lx_base"
       ],
-      "verification_status": "VERIFIED",
-      "source_id": "src_vinfast_price_20260919",
+      "verification_status": "UNVERIFIED",
       "image_url": "/vehicles/crawl/lac_hong_900lx/lac_hong_900lx_showroom_hero.webp",
-      "hex": null
+      "hex": null,
+      "verification_note": "No archived official document lists this color (audit 2026-10-12)."
     },
     {
       "color_id": "lh900lx_armor_silver",
@@ -2396,10 +2384,10 @@
       "available_variants": [
         "lac_hong_900lx_base"
       ],
-      "verification_status": "VERIFIED",
-      "source_id": "src_vinfast_price_20260919",
+      "verification_status": "UNVERIFIED",
       "image_url": "/vehicles/crawl/lac_hong_900lx/lac_hong_900lx_exterior_01.webp",
-      "hex": null
+      "hex": null,
+      "verification_note": "No archived official document lists this color (audit 2026-10-12)."
     }
   ]
 }

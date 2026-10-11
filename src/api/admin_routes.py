@@ -437,7 +437,7 @@ def list_admin_leads(
 
     leads = db.scalars(query).all()
     # Cache consultant names
-    consultant_ids = {l.consultant_id for l in leads if l.consultant_id}
+    consultant_ids = {lead.consultant_id for lead in leads if lead.consultant_id}
     consultants_map = {}
     if consultant_ids:
         users = db.scalars(select(User).where(User.id.in_(consultant_ids))).all()
@@ -445,19 +445,19 @@ def list_admin_leads(
 
     return [
         AdminLeadItem(
-            lead_id=l.lead_id,
-            name=l.name,
-            phone=l.phone,
-            email=l.email,
-            status=l.status,
-            consultant_id=l.consultant_id,
-            consultant_name=consultants_map.get(l.consultant_id) if l.consultant_id else None,
-            interested_vehicle_ids=l.interested_vehicle_ids or [],
-            preferred_contact_time=l.preferred_contact_time,
-            created_at=l.created_at,
-            updated_at=l.updated_at,
+            lead_id=lead.lead_id,
+            name=lead.name,
+            phone=lead.phone,
+            email=lead.email,
+            status=lead.status,
+            consultant_id=lead.consultant_id,
+            consultant_name=consultants_map.get(lead.consultant_id) if lead.consultant_id else None,
+            interested_vehicle_ids=lead.interested_vehicle_ids or [],
+            preferred_contact_time=lead.preferred_contact_time,
+            created_at=lead.created_at,
+            updated_at=lead.updated_at,
         )
-        for l in leads
+        for lead in leads
     ]
 
 
@@ -479,7 +479,6 @@ def assign_lead(
             raise HTTPException(status_code=422, detail="Invalid consultant ID")
         consultant_name = consultant.username
 
-    prev_consultant = lead.consultant_id
     lead.consultant_id = payload.consultant_id
 
     # Record lead history

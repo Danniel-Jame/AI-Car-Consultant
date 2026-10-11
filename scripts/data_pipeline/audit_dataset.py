@@ -204,8 +204,24 @@ def audit() -> dict:
                                 if row["usage_type"] == "personal" for vid in row["vehicle_ids"])
     expected_warranties = build_warranty()
     factual_policy_keys = ("vehicle_ids", "vehicle_warranty", "battery_warranty", "usage_type", "source_id", "verification_status")
-    project_policy = lambda doc: [{k: row.get(k) for k in factual_policy_keys} for row in doc["warranties"]]
-    if project_policy(warranties) != project_policy(expected_warranties) or any(
+    project_policy = lambda rows: [{k: row.get(k) for k in factual_policy_keys} for row in rows]
+    # Groups appended by import_review_20261011_policies carry their own source; re-check
+    # them against that script's fail-closed excerpts instead of the older two-group excerpt.
+    from scripts.data_pipeline import import_review_20261011_policies as policy_review
+    reviewed_policies = []
+    for vehicle_ids, usage, source_id, vehicle_term, battery_term, excerpts in policy_review.POLICIES:
+        for excerpt in excerpts:
+            try:
+                policy_review.check_excerpt(policy_review.SOURCES[source_id], {"excerpt": excerpt}, DATA)
+            except (OSError, ValueError):
+                errors.append(f"Reviewed warranty excerpt missing: {source_id}")
+        reviewed_policies.append({"vehicle_ids": vehicle_ids, "vehicle_warranty": policy_review.term(vehicle_term),
+                                  "battery_warranty": policy_review.term(battery_term), "usage_type": usage,
+                                  "source_id": source_id, "verification_status": "VERIFIED"})
+    reconciled = [row for row in warranties["warranties"] if row.get("source_id") in expected_warranties["source_ids"]]
+    appended = [row for row in warranties["warranties"] if row.get("source_id") not in expected_warranties["source_ids"]]
+    if project_policy(reconciled) != project_policy(expected_warranties["warranties"]) or any(
+            row not in project_policy(reviewed_policies) for row in project_policy(appended)) or any(
             {k: v for k, v in warranties.get(key, {}).items() if k not in {"source_locator", "captured_at"}} !=
             {k: v for k, v in expected_warranties.get(key, {}).items() if k not in {"source_locator", "captured_at"}}
             for key in ("charging_policy",)):

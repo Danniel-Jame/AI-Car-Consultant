@@ -15,7 +15,6 @@ from src.services.auth import (
     get_current_user,
     get_password_hash,
     require_admin,
-    require_consultant,
     require_staff,
     verify_password,
 )
