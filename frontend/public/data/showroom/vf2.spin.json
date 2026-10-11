@@ -1,0 +1,104 @@
+{
+  "vehicleId": "vf2",
+  "kind": "image-sequence",
+  "frameCount": 6,
+  "source": "https://www.vinfastthinhvuong.vn/vinfast-vf-2",
+  "rights": "Public dealer media; redistribution license unverified. Local evaluation only.",
+  "variantNote": "Reference imagery has steel wheels; not a verified depiction of every current VF2 trim.",
+  "colors": [
+    {
+      "id": "infinity_blanc",
+      "name": "Trắng Infinity Blanc",
+      "frames": [
+        "/vehicles/crawl/vf2/vf_2_trang_showroom_goc_truoc.webp",
+        "/vehicles/crawl/vf2/vf2_showroom_hero.webp",
+        "/vehicles/crawl/vf2/exterior-reviewed-20261008-3.webp",
+        "/vehicles/crawl/vf2/exterior-reviewed-20261008-5.webp",
+        "/vehicles/crawl/vf2/vf2_ngoai_that_mau_trang_ho_nui.webp",
+        "/vehicles/crawl/vf2/vf2_editorial_banner.webp"
+      ],
+      "labels": [
+        "Trắng Infinity Blanc showroom góc trước",
+        "Trắng Infinity Blanc góc chéo trước",
+        "Trắng Infinity Blanc trên phố",
+        "Trắng Infinity Blanc bên hồ",
+        "Trắng Infinity Blanc dã ngoại hồ núi",
+        "Trắng Infinity Blanc di chuyển đô thị nhỏ gọn"
+      ]
+    },
+    {
+      "id": "rose_pink",
+      "name": "Hồng Rose Pink",
+      "frames": [
+        "/vehicles/crawl/vf2/vf2_rose_pink.webp",
+        "/vehicles/crawl/vf2/vf2_ngoai_that_mau_hong.webp",
+        "/vehicles/crawl/vf2/exterior-reviewed-20261008-1.webp",
+        "/vehicles/crawl/vf2/vf2_editorial_banner.webp"
+      ],
+      "labels": [
+        "Hồng Rose Pink góc chéo trước ngọt ngào",
+        "Hồng Rose Pink ngoại thất studio trẻ trung",
+        "Hồng Rose Pink trên đường đô thị",
+        "Hồng Rose Pink di chuyển đô thị nhỏ gọn"
+      ]
+    },
+    {
+      "id": "sky_blue",
+      "name": "Xanh Sky Blue",
+      "frames": [
+        "/vehicles/crawl/vf2/vf2_sky_blue.webp",
+        "/vehicles/crawl/vf2/vf2_ngoai_that_mau_xanh_duong.webp",
+        "/vehicles/crawl/vf2/exterior-reviewed-20261008-1.webp",
+        "/vehicles/crawl/vf2/vf2_editorial_banner.webp"
+      ],
+      "labels": [
+        "Xanh Sky Blue góc chéo trước tươi mới",
+        "Xanh Sky Blue ngoại thất studio sắc nét",
+        "Xanh Sky Blue trên đường phố",
+        "Xanh Sky Blue di chuyển đô thị nhỏ gọn"
+      ]
+    },
+    {
+      "id": "urban_mint",
+      "name": "Xanh Urban Mint",
+      "frames": [
+        "/vehicles/crawl/vf2/vf2_urban_mint.webp",
+        "/vehicles/crawl/vf2/vf2_ngoai_that_mau_xanh_mint.webp",
+        "/vehicles/crawl/vf2/exterior-reviewed-20261008-1.webp",
+        "/vehicles/crawl/vf2/vf2_editorial_banner.webp"
+      ],
+      "labels": [
+        "Xanh Urban Mint góc chéo trước cá tính",
+        "Xanh Urban Mint ngoại thất studio sắc nét",
+        "Xanh Urban Mint trên đường phố",
+        "Xanh Urban Mint phong cách sống năng động"
+      ]
+    },
+    {
+      "id": "be_pebble",
+      "name": "Be Pebble",
+      "frames": [
+        "/vehicles/crawl/vf2/vf_2_vang_be_studio_goc_truoc.webp",
+        "/vehicles/crawl/vf2/vf2_be_pebble.webp"
+      ],
+      "labels": [
+        "Be Pebble studio góc trước",
+        "Be Pebble góc chéo trước cổ điển"
+      ]
+    },
+    {
+      "id": "summer_yellow",
+      "name": "Vàng Summer Yellow",
+      "frames": [
+        "/vehicles/crawl/vf2/vf2_ngoai_that_mau_vang_be.webp",
+        "/vehicles/crawl/vf2/vf_2_cac_phien_ban_mau_goc_truoc.webp",
+        "/vehicles/crawl/vf2/exterior-reviewed-20261008-2.webp"
+      ],
+      "labels": [
+        "Vàng Summer Yellow ngoại thấtスタジオ",
+        "Vàng Summer Yellow các phiên bản màu góc trước",
+        "Vàng Summer Yellow góc chéo trước"
+      ]
+    }
+  ]
+}

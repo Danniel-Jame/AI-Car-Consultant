@@ -200,11 +200,12 @@
       "question": "Quãng đường VF 6 ECO bao nhiêu?",
       "variant_id": "vf6_eco",
       "attribute": "range_km",
-      "expected_value": null,
+      "expected_value": 485.0,
       "unit": "km",
-      "source_id": "src_vinfast_compare_dataset_2026",
+      "source_id": "src_vinfast_compare_dataset_20261012",
       "source_url": "https://shop.vinfastauto.com/vn_vi/so-sanh-xe-vinfast#window.data.products",
-      "verification_status": "missing"
+      "verification_status": "verified",
+      "note": "2026-10-12 official compare capture publishes a single NEDC figure"
     },
     {
       "id": "CF-018",
@@ -320,11 +321,12 @@
       "question": "Quãng đường VF 7 ECO bao nhiêu?",
       "variant_id": "vf7_eco",
       "attribute": "range_km",
-      "expected_value": 498.0,
+      "expected_value": 440.0,
       "unit": "km",
-      "source_id": "src_vinfast_compare_dataset_2026",
+      "source_id": "src_vinfast_compare_dataset_20261012",
       "source_url": "https://shop.vinfastauto.com/vn_vi/so-sanh-xe-vinfast#window.data.products",
-      "verification_status": "verified"
+      "verification_status": "verified",
+      "note": "2026-10-12 official compare capture publishes a single NEDC figure"
     },
     {
       "id": "CF-028",
@@ -380,11 +382,12 @@
       "question": "Quãng đường VF 8 ECO bao nhiêu?",
       "variant_id": "vf8_eco",
       "attribute": "range_km",
-      "expected_value": null,
+      "expected_value": 635.0,
       "unit": "km",
-      "source_id": "src_vinfast_compare_dataset_2026",
+      "source_id": "src_vinfast_compare_dataset_20261012",
       "source_url": "https://shop.vinfastauto.com/vn_vi/so-sanh-xe-vinfast#window.data.products",
-      "verification_status": "missing"
+      "verification_status": "verified",
+      "note": "2026-10-12 official compare capture publishes a single NEDC figure"
     },
     {
       "id": "CF-033",
@@ -440,11 +443,12 @@
       "question": "Quãng đường VF 8 PLUS bao nhiêu?",
       "variant_id": "vf8_plus",
       "attribute": "range_km",
-      "expected_value": null,
+      "expected_value": 475.0,
       "unit": "km",
-      "source_id": "src_vinfast_compare_dataset_2026",
+      "source_id": "src_vinfast_compare_dataset_20261012",
       "source_url": "https://shop.vinfastauto.com/vn_vi/so-sanh-xe-vinfast#window.data.products",
-      "verification_status": "missing"
+      "verification_status": "verified",
+      "note": "2026-10-12 official compare capture publishes a single NEDC figure"
     },
     {
       "id": "CF-038",

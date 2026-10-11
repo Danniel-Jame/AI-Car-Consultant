@@ -22,6 +22,7 @@ interface AuthState {
   error: string | null;
   loginCustomer: (username: string, password: string) => Promise<AuthUser>;
   loginConsultant: (username: string, password: string) => Promise<AuthUser>;
+  loginAdmin: (username: string, password: string) => Promise<AuthUser>;
   registerAsCustomer: (username: string, password: string) => Promise<AuthUser>;
   logout: () => void;
   refresh: () => Promise<void>;
@@ -42,6 +43,8 @@ async function establish(token: string): Promise<AuthUser> {
     else setStoredToken(null);
     throw err;
   }
+  // A logout while /auth/me was in flight wins: never re-attach this user.
+  if (getStoredToken() !== token) throw new ApiError(401, 'Phiên đăng nhập đã kết thúc.');
   // Keep the pre-login guest conversation: attach it to the account that
   // just signed in (only when that account has no history of its own).
   useAppStore.getState().adoptGuestOnLogin(me.id);
@@ -52,6 +55,7 @@ async function establish(token: string): Promise<AuthUser> {
   } catch {
     // claim is best-effort; local history already migrated
   }
+  if (getStoredToken() !== token) throw new ApiError(401, 'Phiên đăng nhập đã kết thúc.');
   useAuthStore.setState({ token, user: me, status: 'authenticated', error: null });
   return me;
 }
@@ -90,6 +94,27 @@ export const useAuthStore = create<AuthState>((set) => ({
     } catch (err) {
       if (useAuthStore.getState().status === 'loading') {
         const message = err instanceof ApiError ? err.detail : 'Đăng nhập thất bại.';
+        set({ status: 'anonymous', error: message });
+      }
+      throw err;
+    }
+  },
+
+  loginAdmin: async (username, password) => {
+    set({ status: 'loading', error: null });
+    try {
+      const res = await login(username.trim(), password);
+      const me = await establish(res.access_token);
+      if (me.role !== 'admin') {
+        useAuthStore.getState().logout();
+        const message = 'Tài khoản này không có quyền quản trị viên.';
+        set({ status: 'anonymous', error: message });
+        throw new ApiError(403, message);
+      }
+      return me;
+    } catch (err) {
+      if (useAuthStore.getState().status === 'loading') {
+        const message = err instanceof ApiError ? err.detail : 'Đăng nhập quản trị thất bại.';
         set({ status: 'anonymous', error: message });
       }
       throw err;
@@ -156,6 +181,8 @@ export const useAuthStore = create<AuthState>((set) => ({
     }
     try {
       const me = await fetchMe();
+      // Logged out (or switched account) while restoring: drop this result.
+      if (getStoredToken() !== token) return;
       useAppStore.getState().adoptGuestOnLogin(me.id);
       useAppStore.getState().switchOwner(me.id);
       // Restore this owner's preserved draft (never another user's).
@@ -170,6 +197,8 @@ export const useAuthStore = create<AuthState>((set) => ({
       }
       set({ token, user: me, status: 'authenticated', error: null });
     } catch (err) {
+      // A newer login/logout already replaced this token; leave it alone.
+      if (getStoredToken() !== token) return;
       const status = err instanceof ApiError ? err.status : null;
       setStoredToken(null);
       useAppStore.getState().resetChatState();

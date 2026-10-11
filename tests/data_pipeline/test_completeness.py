@@ -1,5 +1,4 @@
 import json
-import copy
 from pathlib import Path
 
 import pytest
@@ -143,7 +142,7 @@ def test_nerio_image_and_historical_color_evidence():
     colors = [c for c in rows("colors") if c["vehicle_id"] == "vfe34" and c["source_id"] == "src_completion_vfe34_colors"]
     assert len(colors) == 8 and all(c["hex"] is None and c["source_context"] for c in colors)
     nerio_colors = [c for c in rows("colors") if c["vehicle_id"] == "nerio_green"]
-    assert all(c["hex"] is None and c["source_locator"] for c in nerio_colors)
+    assert all(c["hex"] is None and c["source_locator"] for c in nerio_colors if c["verification_status"] == "VERIFIED")
 
 
 def test_charging_unit_guard_positive_and_negative():

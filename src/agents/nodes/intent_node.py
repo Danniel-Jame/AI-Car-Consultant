@@ -84,6 +84,20 @@ async def intent_node(state: AgentState) -> dict:
         }
         return _inject_topic(result, query)
 
+    # Fast check for feedback/satisfaction summary requests — agent-level
+    # telemetry questions ("đánh giá của mọi người", "khách hàng nói gì").
+    # Two-condition gate so phrases like "đánh giá của khách" in unrelated
+    # contexts (e.g. resale value conversation) don't steal the request.
+    # Runs before the handoff check: "mọi người đánh giá tư vấn viên thế nào"
+    # mentions "tư vấn viên" but asks for aggregate satisfaction, not a human.
+    q_norm = normalize_text(query)
+    if _FEEDBACK_AGGREGATE_RE.search(q_norm) and _FEEDBACK_OPINION_RE.search(q_norm):
+        result = {
+            "intent": "feedback_summary",
+            "metadata": {"source": "fast_rule_feedback_summary", "confidence": 1.0},
+        }
+        return _inject_topic(result, query)
+
     # Fast check: user explicitly asks AI to consult / advise on vehicles
     # (Must precede handoff check so queries like "t cần m tư vấn" never enter consultant_handoff)
     wants_ai_or_cancel_handoff = any(k in q_lower for k in [
@@ -151,19 +165,6 @@ async def intent_node(state: AgentState) -> dict:
         result = {
             "intent": "factual_qa",
             "metadata": {"source": "fast_rule_sales_financial", "confidence": 1.0},
-        }
-        return _inject_topic(result, query)
-
-    # Fast check for feedback/satisfaction summary requests — agent-level
-    # telemetry questions ("đánh giá của mọi người", "khách hàng nói gì").
-    # Two-condition gate so phrases like "đánh giá của khách" in unrelated
-    # contexts (e.g. resale value conversation) don't steal the request.
-    # Compiled once at module import; case-insensitive whole-word alternation.
-    q_norm = normalize_text(query)
-    if _FEEDBACK_AGGREGATE_RE.search(q_norm) and _FEEDBACK_OPINION_RE.search(q_norm):
-        result = {
-            "intent": "feedback_summary",
-            "metadata": {"source": "fast_rule_feedback_summary", "confidence": 1.0},
         }
         return _inject_topic(result, query)
 

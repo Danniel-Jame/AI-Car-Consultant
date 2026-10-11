@@ -34,16 +34,21 @@ def audit() -> dict:
                           if path.is_file() and path.suffix.lower() in {".html", ".htm", ".pdf"}]
     captures = {row["source_id"]: row for row in raw_captures if isinstance(row, dict) and row.get("source_id")}
     from scripts.data_pipeline.normalize_showroom import EDITIONS, SOURCE, CAPTURE
-    comparison = read(DATA / CAPTURE)["products"]
+    from scripts.data_pipeline import import_compare_20261012 as refresh
+    from scripts.data_pipeline.derive_features_from_specs import RULES as DERIVED_RULES
+    comparisons = {SOURCE: (read(DATA / CAPTURE)["products"], EDITIONS),
+                   refresh.SOURCE: (read(DATA / refresh.CAPTURE)["products"], refresh.EDITION_MAP)}
 
     def comparison_row(row):
         locator = row.get("source_locator") or {}
         path = locator.get("json_path", "").split(".")
-        if row.get("source_id") != SOURCE or len(path) != 3 or path[0] != "products":
+        if row.get("source_id") not in comparisons or len(path) != 3 or path[0] != "products":
             return None
-        if EDITIONS.get(path[2]) != row.get("variant_id"):
+        products, editions = comparisons[row["source_id"]]
+        # Sub-variants inherit their base edition's row (derive_subvariant_specs).
+        if editions.get(path[2]) not in {row.get("variant_id"), row.get("inherited_from")}:
             return None
-        return comparison.get(path[1], {}).get(path[2])
+        return products.get(path[1], {}).get(path[2])
 
     vehicle_ids = {row["vehicle_id"] for row in vehicles}
     variant_map = {row["variant_id"]: row for row in variants}
@@ -95,6 +100,11 @@ def audit() -> dict:
                 continue
             if comparison_row(fact):
                 continue
+            if fact.get("origin") == "THIRD_PARTY_PUBLICATION" and (fact.get("source_locator") or {}).get("quote")                     and source_map.get(fact["source_id"], {}).get("url"):
+                continue
+            base_fact = next((f for f in facts if f["variant_id"] == fact.get("inherited_from") and f["field"] == fact["field"]), None)
+            if base_fact and base_fact.get("value") == fact.get("value"):
+                continue
             capture = captures.get(fact["source_id"])
             locator = (fact.get("source_locator") or {}).get("section")
             if not capture or locator not in {row["locator"] for row in capture.get("sections", [])}:
@@ -137,10 +147,23 @@ def audit() -> dict:
             if state.get("verification_status") == "VERIFIED":
                 if match(state, source_map, "features", feature["feature_id"], variant_id):
                     continue
+                inherited = variant_map.get(variant_id, {})
                 raw_feature = comparison_row({**state, "variant_id": variant_id})
+                if raw_feature is None and state.get("derived_from"):
+                    # Derived states may sit on sub-variants that inherit a base edition.
+                    path = (state.get("source_locator") or {}).get("json_path", "").split(".")
+                    if len(path) == 3 and state.get("source_id") in comparisons:
+                        raw_feature = comparisons[state["source_id"]][0].get(path[1], {}).get(path[2])
                 if raw_feature:
                     field = (state.get("source_locator") or {}).get("field", "").split(".")
                     actual = raw_feature.get("specs", {}).get(field[1], {}).get(field[2]) if len(field) == 3 else None
+                    if state.get("derived_from") and feature["feature_id"] in DERIVED_RULES:
+                        from scripts.data_pipeline.normalize_showroom import clean
+                        text = state["derived_from"].get("text")
+                        expected = DERIVED_RULES[feature["feature_id"]][2](text or "")
+                        if expected is None or bool(expected) != state.get("available") or (clean(actual) != text and not inherited):
+                            errors.append(f"Derived feature does not follow its rule: {feature['feature_id']}/{variant_id}")
+                        continue
                     if (actual == "Có") != state.get("available") or actual not in {"Có", "Không"}:
                         errors.append(f"Verified feature differs from comparison: {feature['feature_id']}/{variant_id}")
                     continue
@@ -181,8 +204,24 @@ def audit() -> dict:
                                 if row["usage_type"] == "personal" for vid in row["vehicle_ids"])
     expected_warranties = build_warranty()
     factual_policy_keys = ("vehicle_ids", "vehicle_warranty", "battery_warranty", "usage_type", "source_id", "verification_status")
-    project_policy = lambda doc: [{k: row.get(k) for k in factual_policy_keys} for row in doc["warranties"]]
-    if project_policy(warranties) != project_policy(expected_warranties) or any(
+    project_policy = lambda rows: [{k: row.get(k) for k in factual_policy_keys} for row in rows]
+    # Groups appended by import_review_20261011_policies carry their own source; re-check
+    # them against that script's fail-closed excerpts instead of the older two-group excerpt.
+    from scripts.data_pipeline import import_review_20261011_policies as policy_review
+    reviewed_policies = []
+    for vehicle_ids, usage, source_id, vehicle_term, battery_term, excerpts in policy_review.POLICIES:
+        for excerpt in excerpts:
+            try:
+                policy_review.check_excerpt(policy_review.SOURCES[source_id], {"excerpt": excerpt}, DATA)
+            except (OSError, ValueError):
+                errors.append(f"Reviewed warranty excerpt missing: {source_id}")
+        reviewed_policies.append({"vehicle_ids": vehicle_ids, "vehicle_warranty": policy_review.term(vehicle_term),
+                                  "battery_warranty": policy_review.term(battery_term), "usage_type": usage,
+                                  "source_id": source_id, "verification_status": "VERIFIED"})
+    reconciled = [row for row in warranties["warranties"] if row.get("source_id") in expected_warranties["source_ids"]]
+    appended = [row for row in warranties["warranties"] if row.get("source_id") not in expected_warranties["source_ids"]]
+    if project_policy(reconciled) != project_policy(expected_warranties["warranties"]) or any(
+            row not in project_policy(reviewed_policies) for row in project_policy(appended)) or any(
             {k: v for k, v in warranties.get(key, {}).items() if k not in {"source_locator", "captured_at"}} !=
             {k: v for k, v in expected_warranties.get(key, {}).items() if k not in {"source_locator", "captured_at"}}
             for key in ("charging_policy",)):

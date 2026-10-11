@@ -46,8 +46,10 @@ test('queue confirms drives; analytics renders real data in Vietnamese', async (
 
   // --- Pending queue with Vietnamese status + confirm action ---
   await expect(page.getByRole('heading', { name: 'Lịch lái thử cần xác nhận' })).toBeVisible({ timeout: 20_000 });
-  const queueTable = page.locator('.consult__table-wrapper').nth(0);
-  const row = queueTable.locator('tbody tr', { hasText: `OPS ${STAMP}` });
+  // Scope to the queue section: once it empties, its table is removed and the
+  // next table on the page (latest leads) also lists this customer.
+  const queue = page.locator('section', { has: page.getByRole('heading', { name: /Lịch lái thử cần xác nhận/ }) });
+  const row = queue.locator('tbody tr', { hasText: `OPS ${STAMP}` });
   await expect(row).toBeVisible({ timeout: 20_000 });
   await expect(row).toContainText('Chờ xác nhận');
   await row.getByRole('button', { name: 'Xác nhận' }).click();

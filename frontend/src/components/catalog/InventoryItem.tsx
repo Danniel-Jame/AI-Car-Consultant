@@ -46,14 +46,17 @@ export function InventoryItem({
 }: Props) {
   const { t } = useTranslation();
   const lifecycleLabels: Record<string, string> = {
-    CURRENT: 'Đang mở bán', UPCOMING: 'Sắp mở bán', HISTORICAL_REFERENCE: 'Mẫu tham khảo',
-    SPECIAL_ORDER: 'Đặt hàng riêng', ANNOUNCED: 'Sắp mở bán',
+    CURRENT: 'Đang mở bán',
+    UPCOMING: 'Chưa mở bán',
+    HISTORICAL_REFERENCE: 'Mẫu tham khảo',
+    SPECIAL_ORDER: 'Chưa mở bán',
+    ANNOUNCED: 'Chưa mở bán',
+    DISCONTINUED: 'Đã ngừng bán',
   };
   const meta = [
     bodyType,
     variantCount > 0 ? t('catalog.variants', { n: variantCount }) : 'Thông tin phiên bản đang cập nhật',
     seats !== null ? t('catalog.seatsValue', { v: seats }) : null,
-    rangeKm !== null ? `${Math.round(rangeKm)} km` : null,
   ]
     .filter(Boolean)
     .join(' · ');
@@ -99,19 +102,10 @@ export function InventoryItem({
           <span className="inv-item__price tnum">{minPrice !== null ? `${t('common.priceFrom')} ${formatPriceVnd(minPrice)}` : t('common.notAnnounced')}</span>
         </div>
         <p className="inv-item__meta">{meta}</p>
-        {colors && colors.length > 0 && (
-          <ul className="inv-item__colors" aria-label={t('vehicle.colors', { defaultValue: 'Màu sắc' })}>
-            {colors.slice(0, 7).map((c) => (
-              <li key={c.id} title={c.name} aria-label={c.name}>
-                <span aria-hidden="true" style={{ ...(c.hex ? { background: c.hex } : {}), ...(c.image_url ? { backgroundImage: `url("${c.image_url}")`, backgroundSize: 'cover' } : {}) }} />
-                <span className="inv-item__color-name">{c.name}</span>
-              </li>
-            ))}
-            {colors.length > 7 && (
-              <li className="inv-item__colors-more" aria-hidden="true">+{colors.length - 7}</li>
-            )}
-          </ul>
-        )}
+        <div className="inv-item__facts">
+          {colors && colors.length > 0 && <span className="inv-item__color-count">{colors.length} màu sắc</span>}
+          {rangeKm !== null && <span>Quãng đường di chuyển: {Math.round(rangeKm)} km</span>}
+        </div>
       </div>
     </motion.article>
   );

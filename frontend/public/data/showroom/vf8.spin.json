@@ -1,0 +1,98 @@
+{
+  "vehicleId": "vf8",
+  "kind": "image-sequence",
+  "frameCount": 6,
+  "source": "https://www.vinfastthinhvuong.vn/vinfast-vf-8",
+  "rights": "Public dealer media; redistribution license unverified. Local evaluation only.",
+  "variantNote": "Reference imagery has steel wheels; not a verified depiction of every current VF8 trim.",
+  "colors": [
+    {
+      "id": "infinity_blanc",
+      "name": "Trắng Infinity Blanc",
+      "frames": [
+        "/vehicles/crawl/vf8/vf8_infinity_blanc.webp",
+        "/vehicles/crawl/vf8/vf8_ngoai_that_mau_trang.webp",
+        "/vehicles/crawl/vf8/vf8_ext_detail_1.webp",
+        "/vehicles/crawl/vf8/vf8_bottom_banner.webp",
+        "/vehicles/crawl/vf8/vf8_primary.webp",
+        "/vehicles/crawl/vf8/vf8_showroom_hero.webp"
+      ],
+      "labels": [
+        "Trắng Infinity Blanc góc chéo trước bề thế",
+        "Trắng Infinity Blanc ngoại thất studio sang trọng",
+        "Trắng Infinity Blanc chi tiết dải đèn LED cánh chim",
+        "Trắng Infinity Blanc nhìn từ phía sau trên đường",
+        "Trắng Infinity Blanc hình ảnh chính",
+        "Trắng Infinity Blanc hero showroom"
+      ]
+    },
+    {
+      "id": "crimson_red",
+      "name": "Đỏ Crimson Red",
+      "frames": [
+        "/vehicles/crawl/vf8/vf_8_do_studio_goc_truoc.webp",
+        "/vehicles/crawl/vf8/vf_8_do_studio_goc_truoc_truc_dien.webp",
+        "/vehicles/crawl/vf8/vf_8_do_studio_goc_cao_truoc.webp",
+        "/vehicles/crawl/vf8/vf_8_do_showroom_truc_dien_goc_truoc.webp",
+        "/vehicles/crawl/vf8/vf_8_do_hoang_hon_goc_truoc.webp",
+        "/vehicles/crawl/vf8/vf_8_do_ngoai_canh_goc_truoc.webp",
+        "/vehicles/crawl/vf8/vf_8_do_banner_chuyen_dong.webp",
+        "/vehicles/crawl/vf8/vf_8_do_banner_chuyen_dong_do_thi.webp",
+        "/vehicles/crawl/vf8/vf8_crimson_red.webp",
+        "/vehicles/crawl/vf8/vf8_ngoai_that_mau_do.webp",
+        "/vehicles/crawl/vf8/vf8_lai_xe_do_thi_do.webp",
+        "/vehicles/crawl/vf8/vf8_exterior_highlight_banner.webp"
+      ],
+      "labels": [
+        "Đỏ Crimson Red studio góc trước",
+        "Đỏ Crimson Red studio trực diện trước",
+        "Đỏ Crimson Red studio góc cao trước",
+        "Đỏ Crimson Red showroom trực diện trước",
+        "Đỏ Crimson Red hoàng hôn góc trước",
+        "Đỏ Crimson Red ngoại cảnh góc trước",
+        "Đỏ Crimson Red banner chuyển động",
+        "Đỏ Crimson Red chuyển động đô thị",
+        "Đỏ Crimson Red sắc đỏ quyền lực chéo trước",
+        "Đỏ Crimson Red ngoại thất studio cao cấp",
+        "Đỏ Crimson Red vận hành mạnh mẽ trên phố",
+        "Đỏ Crimson Red chi tiết thiết kế khí động học"
+      ]
+    },
+    {
+      "id": "jet_black",
+      "name": "Đen Jet Black",
+      "frames": [
+        "/vehicles/crawl/vf8/vf_8_den_studio_goc_sau.webp",
+        "/vehicles/crawl/vf8/vf8_jet_black.webp",
+        "/vehicles/crawl/vf8/vf8_ngoai_that_mau_den.webp",
+        "/vehicles/crawl/vf8/exterior-reviewed-20261008-1.webp",
+        "/vehicles/crawl/vf8/vf8_bottom_banner.webp"
+      ],
+      "labels": [
+        "Đen Jet Black studio góc sau",
+        "Đen Jet Black góc chéo trước đẳng cấp",
+        "Đen Jet Black ngoại thất studio uy nghiêm",
+        "Đen Jet Black góc chéo trước bề thế trên hành trình",
+        "Đen Jet Black góc nhìn từ phía sau trên cao tốc"
+      ]
+    },
+    {
+      "id": "ivy_green",
+      "name": "Xanh Ivy Green",
+      "frames": [
+        "/vehicles/crawl/vf8/vf_8_xanh_luc_ngoai_canh_goc_truoc.webp",
+        "/vehicles/crawl/vf8/vf8_ivy_green.webp",
+        "/vehicles/crawl/vf8/vf8_ngoai_that_mau_xanh_reu.webp",
+        "/vehicles/crawl/vf8/vf8_ext_detail_2.webp",
+        "/vehicles/crawl/vf8/vf8_bottom_banner.webp"
+      ],
+      "labels": [
+        "Xanh Ivy Green ngoại cảnh góc trước",
+        "Xanh Ivy Green góc chéo trước tinh tế",
+        "Xanh Ivy Green ngoại thất studio cao cấp",
+        "Xanh Ivy Green chi tiết thân xe & mâm 20 inch",
+        "Xanh Ivy Green phong thái đĩnh đạc trên đường"
+      ]
+    }
+  ]
+}

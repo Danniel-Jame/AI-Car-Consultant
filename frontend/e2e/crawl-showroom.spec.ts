@@ -31,10 +31,10 @@ test('catalog data, exact vehicle banners and static color switching', async ({ 
   expect(filters.body_types).toContain('MiniCar');
 });
 
-test('Detail → Compare picker → refresh → TCO and Test Drive keep selection', async ({ page }) => {
-  await page.goto('/vehicles/vf6?variant=vf6_plus');
-  await page.getByRole('button', { name: 'So sánh', exact: true }).click();
+test('Compare picker → detail → refresh → Test Drive keep selection', async ({ page }) => {
+  await page.goto('/compare?ids=vf6_plus');
   await expect(page).toHaveURL(/\/compare\?ids=vf6_plus/);
+  await page.getByRole('button', { name: 'Chọn xe', exact: true }).click();
   const picker = page.getByRole('dialog');
   await expect(picker).toBeVisible({ timeout: 15_000 });
   await picker.locator('#vpc-search').fill('VF 7');
@@ -42,7 +42,7 @@ test('Detail → Compare picker → refresh → TCO and Test Drive keep selectio
   await page.getByRole('button', { name: 'So sánh (2)', exact: true }).click();
   await expect(page.locator('.cmp__card')).toHaveCount(2, { timeout: 30_000 });
   await expect(page.locator('.cmp__table').first()).toBeVisible();
-  await expect(page.locator('.cmp__table').first()).toContainText('Chưa có thông tin');
+  await expect(page.locator('.cmp__table').first()).toContainText('Không công bố');
   await page.locator('.cmp__card').filter({ hasText: 'VF 6 Plus' }).getByRole('link', { name: 'Chi tiết xe' }).click();
   await expect(page).toHaveURL(/\/vehicles\/vf6\?variant=vf6_plus/);
   await page.goBack();

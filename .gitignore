@@ -128,3 +128,5 @@ frontend/i18n-strings.json
 /i18n-strings.json
 # Keep raw crawl artifacts local/private
 data/raw/**
+scratch/
+frontend/scratch/

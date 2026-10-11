@@ -8,7 +8,7 @@ import { test, expect } from '@playwright/test';
 test.describe('catalog fidelity (ref 1)', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('/catalog');
-    await expect(page.getByText('VF 9', { exact: false }).first()).toBeVisible({ timeout: 20_000 });
+    await expect(page.locator('.inv-item__name').first()).toBeVisible({ timeout: 20_000 });
   });
 
   test('sidebar + tabs + 2 columns + arrows + baselines', async ({ page }) => {
@@ -101,7 +101,7 @@ test.describe('fidelity mobile counterparts', () => {
   test.use({ viewport: { width: 390, height: 844 } });
   test('catalog sheet + single column, home stacks', async ({ page }) => {
     await page.goto('/catalog');
-    await expect(page.getByText('VF 9', { exact: false }).first()).toBeVisible({ timeout: 20_000 });
+    await expect(page.locator('.inv-item__name').first()).toBeVisible({ timeout: 20_000 });
     await page.getByRole('button', { name: 'Bộ lọc' }).click();
     await expect(page.getByRole('dialog', { name: 'Bộ lọc danh mục' })).toBeVisible();
     await page.screenshot({ path: 'test-results/after-catalog-mobile.png' });

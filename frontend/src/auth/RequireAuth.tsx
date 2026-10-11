@@ -21,6 +21,7 @@ export function RequireCustomer() {
   if (status === 'expired' || status === 'anonymous' || !user) {
     return <Navigate to="/login" state={{ from: location.pathname + location.search }} replace />;
   }
+  if (user.role === 'admin') return <Navigate to="/admin" replace />;
   if (user.role !== 'customer') return <Navigate to="/consultant" replace />;
   return <Outlet />;
 }
@@ -36,9 +37,21 @@ export function RequireConsultant() {
   return <Outlet />;
 }
 
+export function RequireAdmin() {
+  const { status, user } = useAuthStore();
+  const location = useLocation();
+  if (status === 'loading') return <Loading />;
+  if (status === 'expired' || status === 'anonymous' || !user) {
+    return <Navigate to="/admin/login" state={{ from: location.pathname }} replace />;
+  }
+  if (user.role !== 'admin') return <Navigate to="/" replace />;
+  return <Outlet />;
+}
+
 export function RedirectIfAuthed() {
   const { status, user } = useAuthStore();
   if (status === 'loading') return <Loading />;
+  if (user?.role === 'admin') return <Navigate to="/admin" replace />;
   if (user?.role === 'consultant') return <Navigate to="/consultant" replace />;
   if (user?.role === 'customer') return <Outlet />;
   return <Outlet />;

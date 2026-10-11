@@ -21,11 +21,14 @@ async function register(page: import('@playwright/test').Page, u: { username: st
 async function logout(page: import('@playwright/test').Page) {
   await page.goto('/');
   const account = page.getByRole('button', { name: /Mở menu tài khoản|Đóng menu tài khoản/ });
+  const headerLogin = page.getByRole('banner').getByRole('link', { name: 'Đăng nhập' });
+  // Wait for the header to settle on an auth state before deciding to log out.
+  await expect(account.or(headerLogin).first()).toBeVisible({ timeout: 15_000 });
   if (await account.isVisible()) {
     await account.click();
     await page.getByRole('menuitem', { name: 'Đăng xuất' }).click();
   }
-  await expect(page.getByRole('link', { name: 'Đăng nhập' }).first()).toBeVisible({ timeout: 10_000 });
+  await expect(headerLogin).toBeVisible({ timeout: 10_000 });
 }
 
 async function login(page: import('@playwright/test').Page, u: { username: string; password: string }) {
@@ -54,11 +57,11 @@ async function messagesKey(page: import('@playwright/test').Page): Promise<strin
   return `vinfast_messages:${owner}`;
 }
 
-const WELCOME = 'Xin chào! Tôi giúp bạn';
+const WELCOME = 'Xin chào! Em là P088';
 
 async function openChat(page: import('@playwright/test').Page) {
   await page.locator('.fchat-fab').click();
-  await expect(page.getByRole('dialog', { name: 'Trợ lý tư vấn VinFast' })).toBeVisible({ timeout: 10_000 });
+  await expect(page.getByRole('dialog', { name: /Trợ lý tư vấn (VinFast|P088)/ })).toBeVisible({ timeout: 10_000 });
 }
 
 test('chat isolated between two users; logout clears private state', async ({ page }) => {

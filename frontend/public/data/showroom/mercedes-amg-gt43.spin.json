@@ -1,0 +1,85 @@
+{
+  "vehicleId": "mercedes-amg-gt43",
+  "vehicleName": "Mercedes-AMG GT 43 4MATIC+",
+  "modelCode": "X290",
+  "frameCount": 36,
+  "angleStep": 10,
+  "colors": [
+    {
+      "id": "obsidian-black",
+      "name": "Obsidian Black",
+      "label": "Đen Obsidian",
+      "hex": "#0d0d0d",
+      "finish": "metallic",
+      "frames": [],
+      "poster": "/vehicles/mercedes-amg-gt43/poster/obsidian-black.webp"
+    },
+    {
+      "id": "polar-white",
+      "name": "Polar White",
+      "label": "Trắng Polar",
+      "hex": "#f5f5f0",
+      "finish": "solid",
+      "frames": [],
+      "poster": "/vehicles/mercedes-amg-gt43/poster/polar-white.webp"
+    },
+    {
+      "id": "diamond-white",
+      "name": "Diamond White Bright",
+      "label": "Trắng Diamond Bright",
+      "hex": "#fafafa",
+      "finish": "metallic",
+      "frames": [],
+      "poster": "/vehicles/mercedes-amg-gt43/poster/diamond-white.webp"
+    },
+    {
+      "id": "selenite-grey",
+      "name": "Selenite Grey Magno",
+      "label": "Xám Selenite Magno",
+      "hex": "#7a7f83",
+      "finish": "matte",
+      "frames": [],
+      "poster": "/vehicles/mercedes-amg-gt43/poster/selenite-grey.webp"
+    },
+    {
+      "id": "graphite-grey",
+      "name": "Graphite Grey Metallic",
+      "label": "Xám Graphite Metallic",
+      "hex": "#4a4e52",
+      "finish": "metallic",
+      "frames": [],
+      "poster": "/vehicles/mercedes-amg-gt43/poster/graphite-grey.webp"
+    },
+    {
+      "id": "iridium-silver",
+      "name": "Iridium Silver Metallic",
+      "label": "Bạc Iridium Metallic",
+      "hex": "#9a9ea3",
+      "finish": "metallic",
+      "frames": [],
+      "poster": "/vehicles/mercedes-amg-gt43/poster/iridium-silver.webp"
+    },
+    {
+      "id": "patagonia-red",
+      "name": "Patagonia Red Metallic",
+      "label": "Đỏ Patagonia Metallic",
+      "hex": "#8b1a1a",
+      "finish": "metallic",
+      "frames": [],
+      "poster": "/vehicles/mercedes-amg-gt43/poster/patagonia-red.webp"
+    },
+    {
+      "id": "spectral-blue",
+      "name": "Spectral Blue Metallic",
+      "label": "Xanh Spectral Metallic",
+      "hex": "#1a3a5c",
+      "finish": "metallic",
+      "frames": [],
+      "poster": "/vehicles/mercedes-amg-gt43/poster/spectral-blue.webp"
+    }
+  ],
+  "interior": {
+    "cabinImage": "/vehicles/mercedes-amg-gt43/interior/cabin.webp",
+    "upholsteryImages": {}
+  }
+}

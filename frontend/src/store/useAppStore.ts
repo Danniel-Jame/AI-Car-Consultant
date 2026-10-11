@@ -24,6 +24,8 @@ export interface UiContext {
   variantIds?: string[];
   /** Catalog search text, when useful. */
   search?: string;
+  /** Interactive-showroom part selection (vehicle_detail explore mode). */
+  selectedPart?: { part_id: string; name: string } | null;
 }
 
 export interface Vehicle {

@@ -198,7 +198,7 @@ class CatalogService:
         "fast_charge_10_70_min": ("Sạc nhanh 10→70%", "phút"),
         "cargo_capacity_l": ("Thể tích khoang hành lý", "L"),
         "curb_weight_kg": ("Khối lượng không tải", "kg"),
-        "range_km": ("Quãng đường", "km"),
+        "range_km": ("Quãng đường di chuyển", "km"),
         "battery_capacity_kwh": ("Dung lượng pin", "kWh"),
         "battery_usable_kwh": ("Dung lượng pin khả dụng", "kWh"),
     }
@@ -252,7 +252,7 @@ class CatalogService:
                 differs=len({v.battery_kwh for v in ordered}) > 1,
             ),
             CompareCriterion(
-                code="range_km", label="Quãng đường", unit="km",
+                code="range_km", label="Quãng đường di chuyển", unit="km",
                 values={v.id: v.range_km for v in ordered},
                 differs=len({v.range_km for v in ordered}) > 1,
             ),
@@ -302,11 +302,7 @@ class CatalogService:
                 unique_stds = {s for s in stds.values() if s is not None}
                 if len(unique_stds) > 1:
                     criterion.differs = True
-                    criterion.label = (
-                        "Quãng đường ⚠️ chuẩn đo khác nhau ("
-                        + ", ".join(f"{v.id}: {stds[v.id]}" for v in ordered if stds.get(v.id))
-                        + ")"
-                    )
+                    criterion.label = "Quãng đường di chuyển"
 
             criteria.append(criterion)
 

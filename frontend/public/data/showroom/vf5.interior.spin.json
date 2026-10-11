@@ -1,0 +1,54 @@
+{
+  "vehicleId": "vf5",
+  "kind": "image-sequence",
+  "frameCount": 8,
+  "source": "https://www.vinfastthinhvuong.vn/vinfast-vf-5",
+  "rights": "Public dealer media; redistribution license unverified. Local evaluation only.",
+  "variantNote": "Interior reference imagery; not a verified depiction of every current VF5 trim.",
+  "colors": [
+    {
+      "id": "default",
+      "name": "Nội thất chuẩn",
+      "frames": [
+        "/vehicles/crawl/vf5/vf_5_noi_that_khoang_lai_toan_canh.webp",
+        "/vehicles/crawl/vf5/vf_5_noi_that_khoang_lai_studio_cam.webp",
+        "/vehicles/crawl/vf5/vf_5_noi_that_vo_lang_tap_lo.webp",
+        "/vehicles/crawl/vf5/interior-20261007-2.webp",
+        "/vehicles/crawl/vf5/interior-20261007-3.webp",
+        "/vehicles/crawl/vf5/interior-20261007-4.webp",
+        "/vehicles/crawl/vf5/interior-20261007-5.webp",
+        "/vehicles/crawl/vf5/vf5_interior_screen.webp"
+      ],
+      "sourceFrames": [
+        "https://www.vinfastthinhvuong.vn/vinfast-vf-5",
+        "https://www.vinfastthinhvuong.vn/vinfast-vf-5",
+        "https://www.vinfastthinhvuong.vn/vinfast-vf-5",
+        "https://www.vinfastthinhvuong.vn/vinfast-vf-5",
+        "https://www.vinfastthinhvuong.vn/vinfast-vf-5",
+        "https://www.vinfastthinhvuong.vn/vinfast-vf-5",
+        "https://www.vinfastthinhvuong.vn/vinfast-vf-5",
+        "https://www.vinfastthinhvuong.vn/vinfast-vf-5"
+      ],
+      "sha256": [
+        "placeholder",
+        "placeholder",
+        "placeholder",
+        "placeholder",
+        "placeholder",
+        "placeholder",
+        "placeholder",
+        "placeholder"
+      ],
+      "labels": [
+        "Toàn cảnh khoang lái VF 5 trẻ trung",
+        "Khoang lái phối viền thể thao studio",
+        "Vô-lăng D-cut & táp-lô hiển thị trung tâm",
+        "Khoang lái phong cách trẻ trung VF 5",
+        "Màn hình trung tâm & hiển thị đa thông tin",
+        "Hàng ghế sau rộng rãi trong phân khúc A-SUV",
+        "Chi tiết vô-lăng D-cut thể thao",
+        "Màn hình hiển thị thông tin lái xe"
+      ]
+    }
+  ]
+}

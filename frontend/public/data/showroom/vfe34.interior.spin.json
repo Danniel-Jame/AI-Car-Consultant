@@ -1,0 +1,26 @@
+{
+  "vehicleId": "vfe34",
+  "kind": "image-sequence",
+  "frameCount": 1,
+  "source": "https://www.vinfastthinhvuong.vn/vinfast-vf-e34",
+  "rights": "Public dealer media; redistribution license unverified. Local evaluation only.",
+  "variantNote": "Interior reference imagery; not a verified depiction of every current VF e34 trim.",
+  "colors": [
+    {
+      "id": "default",
+      "name": "Nội thất chuẩn",
+      "frames": [
+        "/vehicles/crawl/vfe34/interior-20261007-1.jpg"
+      ],
+      "sourceFrames": [
+        "https://www.vinfastthinhvuong.vn/vinfast-vf-e34"
+      ],
+      "sha256": [
+        "placeholder"
+      ],
+      "labels": [
+        "Khoang lái VF e34"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,80 @@
+{
+  "vehicleId": "herio_green",
+  "kind": "image-sequence",
+  "frameCount": 6,
+  "source": "https://www.vinfastthinhvuong.vn/herio-green",
+  "rights": "Public dealer media; redistribution license unverified. Local evaluation only.",
+  "variantNote": "Reference imagery has steel wheels; not a verified depiction of every current Herio Green trim.",
+  "colors": [
+    {
+      "id": "jet_black",
+      "name": "Đen Jet Black",
+      "frames": [
+        "/vehicles/crawl/herio_green/herio_green_mau_den.webp",
+        "/vehicles/crawl/herio_green/herio_green_ext_detail_1.webp",
+        "/vehicles/crawl/herio_green/herio_green_ext_detail_2.webp",
+        "/vehicles/crawl/herio_green/herio_green_editorial_banner.webp"
+      ],
+      "labels": [
+        "Đen Jet Black góc chéo trước",
+        "Đen Jet Black chi tiết đầu xe",
+        "Đen Jet Black chi tiết mâm và thân xe",
+        "Đen Jet Black di chuyển thông minh"
+      ]
+    },
+    {
+      "id": "desat_silver",
+      "name": "Bạc Desat Silver",
+      "frames": [
+        "/vehicles/crawl/herio_green/herio_green_mau_bac.webp",
+        "/vehicles/crawl/herio_green/exterior-reviewed-20261008-1.webp",
+        "/vehicles/crawl/herio_green/herio_green_ext_detail_3.webp",
+        "/vehicles/crawl/herio_green/herio_green_editorial_banner.webp"
+      ],
+      "labels": [
+        "Bạc Desat Silver góc chéo trước",
+        "Bạc Desat Silver góc chéo sau hiện đại",
+        "Bạc Desat Silver chi tiết đuôi xe",
+        "Bạc Desat Silver poster năng động"
+      ]
+    },
+    {
+      "id": "solar_ruby",
+      "name": "Đỏ Solar Ruby",
+      "frames": [
+        "/vehicles/crawl/herio_green/herio_green_do_studio_goc_truoc.webp",
+        "/vehicles/crawl/herio_green/herio_green_do_studio_goc_sau.webp",
+        "/vehicles/crawl/herio_green/herio_green_mau_do.webp",
+        "/vehicles/crawl/herio_green/exterior-reviewed-20261008-2.webp",
+        "/vehicles/crawl/herio_green/exterior-reviewed-20261008-3.webp",
+        "/vehicles/crawl/herio_green/herio_green_editorial_banner.webp"
+      ],
+      "labels": [
+        "Đỏ Solar Ruby studio góc trước",
+        "Đỏ Solar Ruby studio góc sau",
+        "Đỏ Solar Ruby góc chéo trước rực rỡ",
+        "Đỏ Solar Ruby trong không gian studio",
+        "Đỏ Solar Ruby trên sàn trưng bày showroom",
+        "Đỏ Solar Ruby năng động trên hành trình"
+      ]
+    },
+    {
+      "id": "infinity_blanc",
+      "name": "Trắng Infinity Blanc",
+      "frames": [
+        "/vehicles/crawl/herio_green/herio_green_trang_studio_goc_ngang.webp",
+        "/vehicles/crawl/herio_green/herio_green_mau_trang.webp",
+        "/vehicles/crawl/herio_green/exterior-reviewed-20261008-4.webp",
+        "/vehicles/crawl/herio_green/herio_green_ext_detail_1.webp",
+        "/vehicles/crawl/herio_green/herio_green_editorial_banner.webp"
+      ],
+      "labels": [
+        "Trắng Infinity Blanc studio góc ngang",
+        "Trắng Infinity Blanc góc chéo trước",
+        "Trắng Infinity Blanc góc chéo sau",
+        "Trắng Infinity Blanc chi tiết đầu xe",
+        "Trắng Infinity Blanc poster năng động"
+      ]
+    }
+  ]
+}

@@ -9,8 +9,9 @@ test('Hà Nội, xe điện mới 4 chỗ: áp đúng phí khu vực I và bảo
     platesVnd: 14_000_000,
     roadYearVnd: 1_560_000,
     liabilityInsuranceYearVnd: 480_700,
-    knownFeesVnd: 16_040_700,
-    knownTotalVnd: 301_040_700,
+    inspectionVnd: 90_000,
+    knownFeesVnd: 16_130_700,
+    knownTotalVnd: 301_130_700,
   });
 });
 
@@ -18,7 +19,8 @@ test('khu vực II, xe 7 chỗ: áp đúng biển số và bảo hiểm 6–11 c
   const result = calculateRollingCost({ priceVnd: 285_000_000, seats: 7, region: 'zone2' });
   assert.equal(result?.platesVnd, 140_000);
   assert.equal(result?.liabilityInsuranceYearVnd, 873_400);
-  assert.equal(result?.knownTotalVnd, 287_573_400);
+  assert.equal(result?.inspectionVnd, 90_000);
+  assert.equal(result?.knownTotalVnd, 287_663_400);
 });
 
 test('từ chối giá và phân hạng xe ngoài phạm vi đã đối chiếu', () => {

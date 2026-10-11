@@ -1,0 +1,122 @@
+{
+  "vehicleId": "minio_green",
+  "kind": "image-sequence",
+  "frameCount": 6,
+  "source": "https://www.vinfastthinhvuong.vn/minio-green",
+  "rights": "Public dealer media; redistribution license unverified. Local evaluation only.",
+  "variantNote": "Reference imagery has steel wheels; not a verified depiction of every current Minio Green trim.",
+  "colors": [
+    {
+      "id": "desat_silver",
+      "name": "Bạc Desat Silver",
+      "frames": [
+        "/vehicles/crawl/minio_green/minio_green_desat_silver_body_jet_black_roof.webp",
+        "/vehicles/crawl/minio_green/minio_green_showroom_hero.webp",
+        "/vehicles/crawl/minio_green/exterior-reviewed-20261008-2.webp",
+        "/vehicles/crawl/minio_green/exterior-green-banner.webp"
+      ],
+      "labels": [
+        "Bạc Desat Silver phối nóc đen Jet Black",
+        "Bạc Desat Silver trên sàn trưng bày showroom",
+        "Bạc Desat Silver nhìn chéo từ sau",
+        "Bạc Desat Silver phong cách sống xanh"
+      ]
+    },
+    {
+      "id": "infinity_blanc",
+      "name": "Trắng Infinity Blanc",
+      "frames": [
+        "/vehicles/crawl/minio_green/minio_green_trang_bac_studio_goc_truoc.webp",
+        "/vehicles/crawl/minio_green/minio_green_infinity_blanc.webp",
+        "/vehicles/crawl/minio_green/exterior-reviewed-20261008-2.webp",
+        "/vehicles/crawl/minio_green/exterior-green-banner.webp",
+        "/vehicles/crawl/minio_green/minio_green_showroom_hero.webp"
+      ],
+      "labels": [
+        "Trắng Infinity Blanc studio góc trước",
+        "Trắng Infinity Blanc góc chéo trước",
+        "Trắng Infinity Blanc nhìn chéo từ sau",
+        "Trắng Infinity Blanc phong cách sống xanh",
+        "Trắng Infinity Blanc trưng bày showroom"
+      ]
+    },
+    {
+      "id": "jet_black",
+      "name": "Đen Jet Black",
+      "frames": [
+        "/vehicles/crawl/minio_green/minio_green_jet_black.webp",
+        "/vehicles/crawl/minio_green/minio_green_jet_black_body_summer_yellow_roof.webp",
+        "/vehicles/crawl/minio_green/exterior-reviewed-20261008-2.webp",
+        "/vehicles/crawl/minio_green/exterior-green-banner.webp"
+      ],
+      "labels": [
+        "Đen Jet Black góc chéo trước",
+        "Đen Jet Black nóc vàng nổi bật",
+        "Đen Jet Black nhìn chéo từ sau",
+        "Đen Jet Black phong cách sống xanh"
+      ]
+    },
+    {
+      "id": "rose_metallic",
+      "name": "Hồng Rose Metallic",
+      "frames": [
+        "/vehicles/crawl/minio_green/minio_green_hong_studio_goc_truoc.webp",
+        "/vehicles/crawl/minio_green/minio_green_rose_metallic.webp",
+        "/vehicles/crawl/minio_green/minio_green_rose_metallic_body_desat_silver_roof.webp",
+        "/vehicles/crawl/minio_green/minio_green_rose_metallic_body_aqua_blue_roof.webp",
+        "/vehicles/crawl/minio_green/minio_green_mau_hong_hai_cua.webp",
+        "/vehicles/crawl/minio_green/exterior-reviewed-20261008-1.webp"
+      ],
+      "labels": [
+        "Hồng Rose Metallic studio góc trước",
+        "Hồng Rose Metallic góc chéo trước",
+        "Hồng Rose Metallic phối nóc bạc Desat Silver tương phản",
+        "Hồng Rose Metallic phối nóc xanh Aqua Blue tương phản",
+        "Hồng Rose Metallic cửa hông thể thao",
+        "Hồng Rose Metallic bên hồ ngoại ô"
+      ]
+    },
+    {
+      "id": "tropical_jade",
+      "name": "Xanh Tropical Jade",
+      "frames": [
+        "/vehicles/crawl/minio_green/minio_green_xanh_ngoc_studio_goc_truoc.webp",
+        "/vehicles/crawl/minio_green/minio_green_tropical_jade.webp",
+        "/vehicles/crawl/minio_green/minio_green_tropical_jade_body_desat_silver_roof.webp",
+        "/vehicles/crawl/minio_green/minio_green_tropical_jade_body_summer_yellow_roof.webp",
+        "/vehicles/crawl/minio_green/minio_green_mau_xanh_mint_chieu_dai.webp",
+        "/vehicles/crawl/minio_green/exterior-reviewed-20261008-3.webp"
+      ],
+      "labels": [
+        "Xanh Tropical Jade studio góc trước",
+        "Xanh Tropical Jade góc chéo trước",
+        "Xanh Tropical Jade phối nóc bạc Desat Silver tương phản",
+        "Xanh Tropical Jade phối nóc vàng Summer Yellow tương phản",
+        "Xanh Tropical Jade dáng xe nhỏ gọn",
+        "Xanh Tropical Jade nhìn chéo trước trên lối đi"
+      ]
+    },
+    {
+      "id": "solar_ruby",
+      "name": "Đỏ Solar Ruby",
+      "frames": [
+        "/vehicles/crawl/minio_green/minio_green_do_studio_goc_truoc.webp",
+        "/vehicles/crawl/minio_green/minio_green_do_studio_goc_ngang.webp",
+        "/vehicles/crawl/minio_green/minio_green_do_studio_goc_sau.webp",
+        "/vehicles/crawl/minio_green/minio_green_solar_ruby.webp",
+        "/vehicles/crawl/minio_green/minio_green_solar_ruby_body_infinity_blanc_roof.webp",
+        "/vehicles/crawl/minio_green/exterior-reviewed-20261008-2.webp",
+        "/vehicles/crawl/minio_green/exterior-green-banner.webp"
+      ],
+      "labels": [
+        "Đỏ Solar Ruby studio góc trước",
+        "Đỏ Solar Ruby studio góc ngang",
+        "Đỏ Solar Ruby studio góc sau",
+        "Đỏ Solar Ruby góc chéo trước",
+        "Đỏ Solar Ruby phối nóc trắng tương phản",
+        "Đỏ Solar Ruby nhìn chéo từ sau",
+        "Đỏ Solar Ruby phong cách sống xanh"
+      ]
+    }
+  ]
+}

@@ -17,8 +17,8 @@ def test_dataset_audit_reports_real_coverage():
     assert report["errors"] == []
     assert report["status"] == "PARTIAL"
     assert report["summary"]["verified_facts"] >= 150
-    assert report["summary"]["verified_prices"] == 24
-    assert report["summary"]["reviewed_text_extracts"] == 17
+    assert report["summary"]["verified_prices"] == 27
+    assert report["summary"]["reviewed_text_extracts"] == 20
     assert report["summary"]["archived_original_documents"] >= 14
     assert next(row for row in report["vehicle_coverage"] if row["vehicle_id"] == "vf8_all_new")["verified_color_count"] == 12
 
@@ -38,7 +38,8 @@ def test_vf7_plus_price_and_range_use_same_configuration():
     # serving specs omit the key entirely instead of publishing a guess.
     assert prices["vf7_plus"]["source_id"] == "src_vinfast_compare_dataset_2026"
     assert specs["vf7_plus"]["powertrain"].get("drivetrain") is None
-    assert specs["vf7_plus"]["battery"]["capacity_kwh"] is None
+    # Battery is a single figure for both motor options in the 2026-10-12 capture (70 kWh); range still differs.
+    assert specs["vf7_plus"]["battery"]["capacity_kwh"] == 70
     assert specs["vf7_plus"]["range"]["value_km"] is None
     assert "FWD" in prices["vf7_plus_panoramic"]["source_locator"]["configuration"]
     assert specs["vf7_plus_panoramic"]["range"]["value_km"] == 504

@@ -21,11 +21,18 @@ export const EASE = {
 export const DUR = {
   instant: 0.1,
   fast: 0.18,
+  micro: 0.15,
   base: 0.24,
+  standard: 0.3,
   slow: 0.38,
   slower: 0.6,
+  section: 0.6,
   glide: 0.9,
+  cinematic: 1.4,
 };
+
+/* Brief §3 timing tiers (seconds): micro 0.12–0.18, standard 0.22–0.34,
+   section 0.45–0.75, cinematic 0.9–1.8. DUR above stays within those. */
 
 /* ============================================================
    TRANSITIONS — reusable spring/tween configs
@@ -164,4 +171,85 @@ export const hoverGlow = {
 
 export const tap = {
   whileTap: { scale: 0.96, transition: { duration: 0.08 } },
+};
+
+/** True when the OS requests reduced motion. Consult before running
+ *  cinematic delays, parallax, sweeps, or long reveals. */
+export function prefersReducedMotion(): boolean {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false;
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+/** True on coarse-pointer / small screens where parallax is expensive. */
+export function prefersSimplifiedMotion(): boolean {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false;
+  return (
+    window.matchMedia('(max-width: 768px)').matches ||
+    window.matchMedia('(pointer: coarse)').matches
+  );
+}
+
+/* ============================================================
+   CINEMATIC SHOWROOM VARIANTS — additive, existing exports above
+   are unchanged. Durations follow brief §3 tiers.
+   ============================================================ */
+
+/** Hero vehicle reveal: slow opacity + gentle settle, no spring. */
+export const heroVehicle: Variants = {
+  hidden: { opacity: 0, scale: 1.015, filter: 'brightness(0.72) contrast(1.02)' },
+  show: {
+    opacity: 1,
+    scale: 1,
+    filter: 'brightness(1) contrast(1)',
+    transition: { duration: 1.4, ease: EASE.precision },
+  },
+};
+
+/** Hero copy: opacity + 16–24px rise + blur→sharp (brief §5). */
+export const heroCopy: Variants = {
+  hidden: { opacity: 0, y: 20, filter: 'blur(6px)' },
+  show: {
+    opacity: 1,
+    y: 0,
+    filter: 'blur(0px)',
+    transition: { duration: DUR.section, ease: EASE.precision },
+  },
+  exit: { opacity: 0, y: -8, transition: { duration: DUR.fast, ease: EASE.out } },
+};
+
+/** Hero meta row: shorter, calmer than copy. */
+export const heroMeta: Variants = {
+  hidden: { opacity: 0, y: 12 },
+  show: { opacity: 1, y: 0, transition: { duration: DUR.slow, ease: EASE.precision } },
+};
+
+/** Section reveal (editorial text pattern A): small Y + opacity, once. */
+export const sectionReveal: Variants = {
+  hidden: { opacity: 0, y: 18 },
+  show: { opacity: 1, y: 0, transition: { duration: DUR.section, ease: EASE.precision } },
+};
+
+/** Vehicle card entrance: card first, image slightly delayed by parent. */
+export const vehicleCard: Variants = {
+  hidden: { opacity: 0, y: 18 },
+  show: { opacity: 1, y: 0, transition: { duration: DUR.slow, ease: EASE.precision } },
+};
+
+/** Gallery crossfade: small scale settle, no horizontal slide (§10). */
+export const galleryImage: Variants = {
+  hidden: { opacity: 0, scale: 1.015 },
+  show: { opacity: 1, scale: 1, transition: { duration: DUR.slow, ease: EASE.precision } },
+  exit: { opacity: 0, scale: 0.995, transition: { duration: DUR.fast, ease: EASE.out } },
+};
+
+/** Assistant message entrance: small rise + opacity, never playful (§17). */
+export const messageIn: Variants = {
+  hidden: { opacity: 0, y: 8 },
+  show: { opacity: 1, y: 0, transition: { duration: DUR.base, ease: EASE.out } },
+};
+
+/** Functional fade for consultant/data UI: faster, no Y drift (§19). */
+export const functionalFade: Variants = {
+  hidden: { opacity: 0 },
+  show: { opacity: 1, transition: { duration: DUR.base, ease: EASE.out } },
 };

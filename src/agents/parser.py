@@ -144,8 +144,9 @@ def extract_range(query: str) -> float | None:
        re.search(r"quang duong\s*(?:di\s*)?(?:moi ngay|hang ngay)", q):
         return None
 
-    # Explicit range requirement, e.g. "range tối thiểu 500km", "tầm hoạt động 500km"
-    m = re.search(r"range\s*(?:it nhat|toi thieu|tren|cao|toi da)?\s*(\d+)\s*km", q)
+    # Explicit range requirement, e.g. "range tối thiểu 500km", "tầm hoạt động 500km".
+    # normalize_text rewrites "range" to "tam xa", so match both spellings.
+    m = re.search(r"(?:range|tam xa)\s*(?:it nhat|toi thieu|tren|cao|toi da)?\s*(\d+)\s*km", q)
     if m:
         return float(m.group(1))
     m = re.search(r"(?:tam hoat dong|quang duong)\s*(?:it nhat|toi thieu|tren|toi da|can|muon|co)?\s*(\d+)\s*km", q)

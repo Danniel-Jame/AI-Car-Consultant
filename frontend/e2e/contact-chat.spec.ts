@@ -21,7 +21,7 @@ test('contact page exists, validates, and submits one lead', async ({ page }) =>
   await customer(page);
   await page.goto('/contact?vehicle=vf8');
   await expect(page.getByRole('heading', { name: 'Nhờ tư vấn viên hỗ trợ' })).toBeVisible({ timeout: 15_000 });
-  await expect(page.locator('#contact-vehicle')).toHaveValue('vf8');
+  await expect(page.locator('#contact-vehicle')).toHaveValue('vf8', { timeout: 15_000 });
   // Invalid contact blocked, no request.
   let posts = 0;
   page.on('request', (req) => { if (req.method() === 'POST' && req.url().endsWith('/api/v1/leads')) posts += 1; });

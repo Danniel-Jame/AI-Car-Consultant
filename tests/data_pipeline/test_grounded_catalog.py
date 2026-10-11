@@ -21,8 +21,8 @@ def grounded_database(db_session, monkeypatch):
 
 def test_normalized_catalog_is_loadable_and_complete():
     document = CatalogDocument.model_validate(build())
-    assert len(document.vehicles) == 12
-    assert sum(len(vehicle.variants) for vehicle in document.vehicles) == 24
+    assert len(document.vehicles) == 20
+    assert sum(len(vehicle.variants) for vehicle in document.vehicles) == 27
     facts = [fact for vehicle in document.vehicles for variant in vehicle.variants for fact in variant.facts]
     assert sum(fact.verification_status == "verified" for fact in facts) >= 108
     assert any(fact.verification_status == "unverified" for fact in facts)
@@ -58,14 +58,15 @@ def test_page_context_scopes_deictic_questions():
     assert "VF 3 Plus" in vf3 and "Không (đã xác minh" in vf3
     vf8 = answer("Xe này có camera 360 không?", context={"page": "vehicle_detail", "vehicle_id": "vf8", "variant_id": "vf8_eco"})
     assert "VF 8 Eco" in vf8 and "Có (đã xác minh" in vf8
-    unknown = answer("Xe này có camera 360 không?", context={"page": "vehicle_detail", "vehicle_id": "vf8", "variant_id": "vf8_all_new_base"})
-    assert "chưa có dữ liệu" in unknown
+    # Camera lùi is now verified for VF 3 Plus (2026-10-12 capture); adaptive FSD suspension is still unpublished.
+    unknown = answer("Xe này có hệ thống treo thích ứng FSD không?", context={"page": "vehicle_detail", "vehicle_id": "vf3", "variant_id": "vf3_plus"})
+    assert "VF 3 Plus" in unknown and "chưa có dữ liệu" in unknown
     assert "★" not in vf3 and "★" not in vf8  # no winner markers in answers
 
 
 def test_resolve_variant_id_falls_back_to_page_context():
-    from src.services.grounded_answers import _load
     from src.agents.nodes.respond_node import _resolve_variant_id
+    from src.services.grounded_answers import _load
 
     variants, _ = _load()
     by_id = {v["id"]: v for v in variants}

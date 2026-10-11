@@ -1,0 +1,102 @@
+{
+  "vehicleId": "vfe34",
+  "kind": "image-sequence",
+  "frameCount": 6,
+  "source": "https://www.vinfastthinhvuong.vn/vinfast-vf-e34",
+  "rights": "Public dealer media; redistribution license unverified. Local evaluation only.",
+  "variantNote": "Reference imagery has steel wheels; not a verified depiction of every current VF e34 trim.",
+  "colors": [
+    {
+      "id": "vinfast_blue",
+      "name": "Xanh VinFast Blue",
+      "frames": [
+        "/vehicles/crawl/vfe34/vf_e34_xanh_duong_banner_chinh_hang.webp",
+        "/vehicles/crawl/vfe34/vfe34_official_hero.webp",
+        "/vehicles/crawl/vfe34/vfe34_vinfast_blue.webp",
+        "/vehicles/crawl/vfe34/vfe34_editorial_banner.webp"
+      ],
+      "labels": [
+        "Xanh VinFast Blue banner chính hãng",
+        "Xanh VinFast Blue góc chéo trước chính hãng",
+        "Xanh VinFast Blue màu đặc trưng",
+        "Xanh VinFast Blue mẫu SUV điện tiên phong tại Việt Nam"
+      ]
+    },
+    {
+      "id": "deep_ocean",
+      "name": "Xanh Deep Ocean",
+      "frames": [
+        "/vehicles/crawl/vfe34/vfe34_deep_ocean.webp"
+      ],
+      "labels": [
+        "Xanh Deep Ocean sang trọng"
+      ]
+    },
+    {
+      "id": "crimson_red",
+      "name": "Đỏ Crimson Red",
+      "frames": [
+        "/vehicles/crawl/vfe34/vf_e34_do_studio_goc_truoc.webp",
+        "/vehicles/crawl/vfe34/vf_e34_do_ngoai_canh_sac_pin_goc_truoc.webp"
+      ],
+      "labels": [
+        "Đỏ Crimson Red studio góc trước",
+        "Đỏ Crimson Red ngoại cảnh sạc pin góc trước"
+      ]
+    },
+    {
+      "id": "brabminy_white",
+      "name": "Trắng Brahminy White",
+      "frames": [
+        "/vehicles/crawl/vfe34/vf_e34_trang_ngoai_canh_goc_truoc.webp",
+        "/vehicles/crawl/vfe34/vf_e34_trang_ngoai_canh_goc_sau_truc_dien.webp",
+        "/vehicles/crawl/vfe34/vf_e34_trang_ngoai_canh_goc_truoc_truc_dien.webp"
+      ],
+      "labels": [
+        "Trắng Brahminy White ngoại cảnh góc trước",
+        "Trắng Brahminy White ngoại cảnh góc sau trực diện",
+        "Trắng Brahminy White ngoại cảnh góc trước trực diện"
+      ]
+    },
+    {
+      "id": "desat_silver",
+      "name": "Bạc Desat Silver",
+      "frames": [
+        "/vehicles/crawl/vfe34/vfe34_desat_silver.webp"
+      ],
+      "labels": [
+        "Bạc Desat Silver"
+      ]
+    },
+    {
+      "id": "neptune_grey",
+      "name": "Xám Neptune Grey",
+      "frames": [
+        "/vehicles/crawl/vfe34/vf_e34_xam_studio_goc_truoc.webp"
+      ],
+      "labels": [
+        "Xám Neptune Grey studio góc trước"
+      ]
+    },
+    {
+      "id": "sunset_orange",
+      "name": "Cam Sunset Orange",
+      "frames": [
+        "/vehicles/crawl/vfe34/vf_e34_nau_studio_goc_truoc.webp"
+      ],
+      "labels": [
+        "Cam Sunset Orange studio góc trước"
+      ]
+    },
+    {
+      "id": "jet_black",
+      "name": "Đen Jet Black",
+      "frames": [
+        "/vehicles/crawl/vfe34/vfe34_jet_black.webp"
+      ],
+      "labels": [
+        "Đen Jet Black"
+      ]
+    }
+  ]
+}

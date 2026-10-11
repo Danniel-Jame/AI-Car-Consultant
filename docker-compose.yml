@@ -111,6 +111,11 @@ services:
       CHAT_PROFILE_TIMING: ${CHAT_PROFILE_TIMING:-0}
       # Local tracing is opt-in; stale LangSmith credentials must not retry on chat requests.
       LANGCHAIN_TRACING_V2: ${LOCAL_LANGSMITH_TRACING:-false}
+      # Per-IP abuse limits. The browser E2E suite registers many accounts from one
+      # machine: run it with RATE_LIMIT_ENABLED=false.
+      RATE_LIMIT_ENABLED: ${RATE_LIMIT_ENABLED:-true}
+      # Requests arrive through the frontend nginx, which overwrites X-Real-IP.
+      TRUST_PROXY_HEADERS: "true"
       APP_HOST: 0.0.0.0
       APP_PORT: 8000
     networks:

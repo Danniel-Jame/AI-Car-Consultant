@@ -1,6 +1,6 @@
 /** Backend contract types (mirror src/models/*_schemas.py — backend wins). */
 
-export type Role = 'customer' | 'consultant';
+export type Role = 'customer' | 'consultant' | 'admin';
 
 export interface AuthUser {
   id: string;
@@ -119,7 +119,7 @@ export interface CatalogFact {
 }
 
 export interface VariantAsset {
-  metadata_json?: { vehicle_id?: string; source_id?: string; source_url?: string; alt_text?: string; width?: number; height?: number };
+  metadata_json?: { vehicle_id?: string; source_id?: string; source_url?: string; alt_text?: string; width?: number; height?: number; provenance?: string; view?: string };
   id?: string;
   asset_type: string;
   url: string;
@@ -350,3 +350,97 @@ export interface FeedbackSummary {
   satisfaction_rate: number;
   recent: unknown[];
 }
+
+export interface AdminStats {
+  total_vehicles: number;
+  total_variants: number;
+  total_assets: number;
+  total_colors: number;
+  total_leads: number;
+  leads_by_status: Record<string, number>;
+  total_test_drives: number;
+}
+
+export interface AdminVehicleItem {
+  id: string;
+  slug: string;
+  name: string;
+  brand: string;
+  generation?: string | null;
+  body_type?: string | null;
+  market: string;
+  description?: string | null;
+  active: boolean;
+  lifecycle_status: string;
+  variant_count: number;
+  asset_count: number;
+  color_count: number;
+}
+
+export interface AdminVariantItem {
+  id: string;
+  vehicle_id: string;
+  slug: string;
+  name: string;
+  price_vnd: number;
+  seat_count: number;
+  range_km?: number | null;
+  battery_kwh?: number | null;
+  active: boolean;
+  spec_groups: unknown[];
+  asset_count: number;
+  fact_count: number;
+}
+
+export interface AdminFactItem {
+  id: string;
+  vehicle_variant_id: string;
+  attribute: string;
+  value_text?: string | null;
+  value_numeric?: number | null;
+  unit?: string | null;
+  verification_status: string;
+  last_verified_at?: string | null;
+}
+
+export interface AdminColorItem {
+  id: string;
+  vehicle_id: string;
+  name: string;
+  color_type: string;
+  verification_status: string;
+}
+
+export interface AdminAssetItem {
+  id: string;
+  vehicle_variant_id: string;
+  asset_type: string;
+  url: string;
+  format: string;
+  color_code?: string | null;
+  is_primary: boolean;
+  sort_order: number;
+  metadata_json: Record<string, unknown>;
+}
+
+export interface AdminLeadItem {
+  lead_id: string;
+  name: string;
+  phone: string;
+  email?: string | null;
+  status: string;
+  consultant_id?: string | null;
+  consultant_name?: string | null;
+  interested_vehicle_ids: string[];
+  preferred_contact_time?: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface AdminConsultantItem {
+  id: string;
+  username: string;
+  active: boolean;
+  assigned_lead_count: number;
+}
+

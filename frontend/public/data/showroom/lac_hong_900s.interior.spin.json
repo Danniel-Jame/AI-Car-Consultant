@@ -1,0 +1,38 @@
+{
+  "vehicleId": "lac_hong_900s",
+  "kind": "image-sequence",
+  "frameCount": 4,
+  "source": "https://www.vinfastthinhvuong.vn/lac-hong-900s",
+  "rights": "Public dealer media; redistribution license unverified. Local evaluation only.",
+  "variantNote": "Interior reference imagery; not a verified depiction of every current Lạc Hồng 900S trim.",
+  "colors": [
+    {
+      "id": "default",
+      "name": "Nội thất chuẩn",
+      "frames": [
+        "/vehicles/crawl/lac_hong_900s/lac_hong_900s_noi_that_khoang_sau_nhin_truoc.webp",
+        "/vehicles/crawl/lac_hong_900s/lac_hong_900s_interior_01.webp",
+        "/vehicles/crawl/lac_hong_900s/lac_hong_900s_interior_02.webp",
+        "/vehicles/crawl/lac_hong_900s/lac_hong_900s_interior_03.webp"
+      ],
+      "sourceFrames": [
+        "https://www.vinfastthinhvuong.vn/lac-hong-900s",
+        "https://www.vinfastthinhvuong.vn/lac-hong-900s",
+        "https://www.vinfastthinhvuong.vn/lac-hong-900s",
+        "https://www.vinfastthinhvuong.vn/lac-hong-900s"
+      ],
+      "sha256": [
+        "placeholder",
+        "placeholder",
+        "placeholder",
+        "placeholder"
+      ],
+      "labels": [
+        "Khoang VIP First Class nhìn về phía trước",
+        "Khoang lái người điều khiển & HUD kính lái Lạc Hồng 900S",
+        "Táp-lô bọc da Nappa & trần kính starlight",
+        "Khoang ghế sau First Class & tiện ích cao cấp"
+      ]
+    }
+  ]
+}

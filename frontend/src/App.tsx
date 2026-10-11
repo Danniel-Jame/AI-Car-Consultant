@@ -10,9 +10,9 @@
 
 import { BrowserRouter as Router, Routes, Route, Link, Navigate, useNavigate } from 'react-router-dom';
 import { ScrollToTop } from './components/layout/ScrollToTop';
-import { useState } from 'react';
+import { lazy, Suspense, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { motion, MotionConfig } from 'framer-motion';
+import { motion, MotionConfig, useReducedMotion, useScroll, useTransform } from 'framer-motion';
 import { useAsync } from 'react-use';
 import { useAppStore } from './store/useAppStore';
 import { initAuth } from './store/authStore';
@@ -21,14 +21,27 @@ import { Button } from './components/ui/Button';
 import { Pill } from './components/ui/Pill';
 import { Spinner } from './components/ui/Spinner';
 import { ShowcaseCard } from './components/vehicle/ShowcaseCard';
-import { RequireConsultant, RequireCustomer } from './auth/RequireAuth';
+import { RequireAdmin, RequireConsultant, RequireCustomer } from './auth/RequireAuth';
 import { PublicLayout } from './layouts/PublicLayout';
 import { ConsultantLayout } from './layouts/ConsultantLayout';
+import { AdminLayout } from './layouts/AdminLayout';
 import { HeroCta } from './components/home/HeroCta';
 import { HeroSearch } from './components/home/HeroSearch';
 import { HeroKpi } from './components/home/HeroKpi';
 import { Testimonials, TeamAndBlog, HomeFaq } from './components/home/HomeSections';
 import { TestDriveBanner } from './components/layout/TestDriveBanner';
+import { SectionRail, type RailSection } from './components/layout/SectionRail';
+
+const homeSections: RailSection[] = [
+  { label: 'Trang đầu', selector: '.home-cine' },
+  { label: 'Xe nổi bật', selector: '.home-featured' },
+  { label: 'Tiện ích', selector: '.home-bento' },
+  { label: 'Khách hàng', selector: '.home-testimonials' },
+  { label: 'Đội ngũ', selector: '.home-team' },
+  { label: 'Tin tức', selector: '.home-blog' },
+  { label: 'Lái thử', selector: '.home .v-cta-banner' },
+  { label: 'Hỏi đáp', selector: '.home-faq' },
+];
 import { RevealText } from './components/home/RevealText';
 import { ProfileConfirmation } from './pages/ProfileConfirmation';
 import { Catalog } from './pages/Catalog';
@@ -39,19 +52,36 @@ import { MyLeads } from './pages/MyLeads';
 import { Login } from './pages/Login';
 import { Register } from './pages/Register';
 import { ConsultantLogin } from './pages/ConsultantLogin';
-import { ConsultantDashboard } from './pages/consultant/Dashboard';
 import { ConsultantLeads } from './pages/consultant/Leads';
 import { ConsultantLeadDetail } from './pages/consultant/LeadDetail';
-import { ConsultantAnalytics } from './pages/consultant/Analytics';
+import { ConsultantPipeline } from './pages/consultant/Pipeline';
+import { ConsultantDriveCalendar } from './pages/consultant/DriveCalendar';
+import { AdminLogin } from './pages/AdminLogin';
+import { AdminDashboard } from './pages/admin/AdminDashboard';
+import { AdminCatalog } from './pages/admin/AdminCatalog';
+import { AdminMedia } from './pages/admin/AdminMedia';
+import { AdminLeads } from './pages/admin/AdminLeads';
 import { TcoPage } from './pages/Tco';
 import { TestDrive } from './pages/TestDrive';
 import { Contact } from './pages/Contact';
 import { NotFound } from './pages/NotFound';
-import { fadeUp, staggerParent } from './lib/motion';
+import { MercedesAMGDemo } from './pages/MercedesAMGDemo';
+import { fadeUp, prefersSimplifiedMotion, staggerParent } from './lib/motion';
+import { useCinematicVideo } from './lib/cinematicVideo';
+import { useSectionPager } from './lib/sectionPager';
 import './styles/tokens.css';
 import './styles/base.css';
 import './styles/v-showroom.css';
 import './App.css';
+import './styles/motion.css';
+import './pages/MercedesAMGDemo.css';
+
+// Chart-heavy consultant pages load Recharts in their own chunk, not the public bundle.
+const ConsultantDashboard = lazy(() => import('./pages/consultant/Dashboard').then((m) => ({ default: m.ConsultantDashboard })));
+const ConsultantAnalytics = lazy(() => import('./pages/consultant/Analytics').then((m) => ({ default: m.ConsultantAnalytics })));
+function ChartPage({ children }: { children: ReactNode }) {
+  return <Suspense fallback={<Spinner />}>{children}</Suspense>;
+}
 
 initAuth();
 
@@ -74,6 +104,16 @@ const Home = () => {
 
   const vehicles = featured.value?.items ?? [];
 
+  // User requirement: Featured vehicles explicitly showcases VF 3, VF 9, and VF Wild
+  const featuredVehicles = useMemo(() => {
+    const targetIds = ['vf3', 'vf9', 'vf_wild'];
+    const map = new Map(vehicles.map((v) => [v.id, v]));
+    const picked = targetIds.map((id) => map.get(id)).filter((v): v is (typeof vehicles)[0] => Boolean(v));
+    if (picked.length === 3) return picked;
+    const remaining = vehicles.filter((v) => !picked.some((p) => p.id === v.id));
+    return [...picked, ...remaining].slice(0, 3);
+  }, [vehicles]);
+
   function searchModel(e: React.FormEvent) {
     e.preventDefault();
     const q = query.trim().toLowerCase().replace(/\s+/g, '');
@@ -87,25 +127,51 @@ const Home = () => {
     navigate(hit ? `/vehicles/${hit.id}` : '/catalog');
   }
 
+  // Cinematic hero scroll response (§6): subtle scale/settle tied to
+  // scroll 0→30%. Disabled for reduced-motion and simplified (mobile).
+  const heroRef = useRef<HTMLElement>(null);
+  const homeRef = useRef<HTMLDivElement>(null);
+  useSectionPager(homeRef);
+  const reduceMotion = useReducedMotion();
+  const [simplified] = useState(() => prefersSimplifiedMotion());
+  const { scrollYProgress } = useScroll({ target: heroRef, offset: ['start start', 'end start'] });
+  const heroBgScale = useTransform(scrollYProgress, [0, 0.3], [1, 1.03]);
+  const heroBgY = useTransform(scrollYProgress, [0, 0.3], [0, -24]);
+  const heroCopyOpacity = useTransform(scrollYProgress, [0, 0.3], [1, 0.25]);
+  const heroMotionOff = reduceMotion || simplified;
+  const heroVideoRef = useCinematicVideo();
+
   return (
     <motion.div
+      ref={homeRef}
       className="home"
       variants={staggerParent(0.08, 0.05)}
       initial="hidden"
       animate="show"
     >
-      {/* Cinematic hero */}
-      <section className="home-cine">
-        <img
-          src="/vehicles/vf9.webp"
-          alt="VinFast VF 9"
-          width={2544}
-          height={1500}
-          className="home-cine__bg"
-          fetchPriority="high"
+      <SectionRail sections={homeSections} />
+      {/* Cinematic hero — VF9 reveal from shadow (§§5–6, 28–30).
+          Higgsfield clip plays once and holds its lit final frame. */}
+      <section className="home-cine" ref={heroRef} aria-label={t('home.heroSubA')}>
+        <motion.video
+          ref={heroVideoRef}
+          src="/videos/vf9-black-reveal.mp4"
+          poster="/cinematic/vf9-reveal-1-darkness.webp"
+          aria-label="VinFast VF 9"
+          width={1280}
+          height={720}
+          className="home-cine__bg home-cine__bg--video"
+          muted
+          playsInline
+          preload="auto"
+          style={heroMotionOff ? undefined : { scale: heroBgScale, y: heroBgY }}
         />
+        <div className="home-cine__ambient" aria-hidden="true" />
         <div className="home-cine__shade" aria-hidden="true" />
-        <motion.div className="home-cine__copy" variants={fadeUp}>
+        <motion.div
+          className="home-cine__copy"
+          style={heroMotionOff ? undefined : { opacity: heroCopyOpacity }}
+        >
           <h1 className="v-display">
             <RevealText text={`${t('home.titleA')} ${t('home.titleB')}`} />
           </h1>
@@ -117,20 +183,19 @@ const Home = () => {
           placeholder={t('home.searchPh')}
           ariaLabel={t('home.searchLabel')}
         />
-        <motion.div className="home-cine__bottom" variants={fadeUp}>
+        <motion.div className="home-cine__bottom">
           <p className="home-cine__sub">{t('home.heroSubA')}<br />{t('home.heroSubB')}</p>
           <div className="home-cine__actions">
             <HeroCta to="/catalog" label={t('home.explore')} light />
           </div>
         </motion.div>
-        <motion.div className="home-cine__badges" variants={fadeUp} aria-label={t('home.highlights')}>
+        <motion.div className="home-cine__badges" aria-label={t('home.highlights')}>
           <HeroKpi metric={featured.value?.total ?? '–'} label={t('home.models')} />
-          <HeroKpi metric="AI" label={t('home.aiConsult')} />
         </motion.div>
       </section>
 
       {/* Featured Vehicles — live backend catalog */}
-      <motion.section className="home-featured" variants={fadeUp} initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.15 }}>
+      <motion.section className="home-featured" variants={fadeUp} initial="hidden" whileInView="show" viewport={{ once: false, amount: 0.15 }}>
         <header className="home-featured__head">
           <div>
             <span className="v-eyebrow">{t('home.featuredEyebrow')}</span>
@@ -141,27 +206,34 @@ const Home = () => {
         {featured.loading ? (
           <Spinner label={t('home.loadingFeatured')} />
         ) : (
-          <div className="home-featured__grid">
-            {vehicles.slice(0, 3).map((v) => {
+          <motion.div
+            className="home-featured__grid"
+            variants={staggerParent(0.08, 0.05)}
+            initial="hidden"
+            whileInView="show"
+            viewport={{ once: false, amount: 0.15 }}
+          >
+            {featuredVehicles.map((v) => {
               const prices = v.variants.map((x) => x.price_vnd);
               const ranges = v.variants.map((x) => x.range_km).filter((r): r is number => r !== null);
               return (
-                <ShowcaseCard
-                  key={v.id}
-                  vehicleId={v.id}
-                  name={v.name}
-                  variantCount={v.variants.length}
-                  minPrice={Math.min(...prices)}
-                  rangeKm={ranges.length > 0 ? Math.max(...ranges) : null}
-                />
+                <motion.div key={v.id} variants={fadeUp}>
+                  <ShowcaseCard
+                    vehicleId={v.id}
+                    name={v.name}
+                    variantCount={v.variants.length}
+                    minPrice={Math.min(...prices)}
+                    rangeKm={ranges.length > 0 ? Math.max(...ranges) : null}
+                  />
+                </motion.div>
               );
             })}
-          </div>
+          </motion.div>
         )}
       </motion.section>
 
       {/* Bento: P-088 strengths */}
-      <motion.section className="home-bento" variants={fadeUp} initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.15 }} aria-label={t('home.whyEyebrow')}>
+      <motion.section className="home-bento" variants={fadeUp} initial="hidden" whileInView="show" viewport={{ once: false, amount: 0.15 }} aria-label={t('home.whyEyebrow')}>
         <div className="home-bento__intro">
           <span className="v-eyebrow">{t('home.whyEyebrow')}</span>
           <h2 className="v-h2"><RevealText text={t('home.whyA')} /><br /><RevealText text={t('home.whyB')} /></h2>
@@ -174,34 +246,35 @@ const Home = () => {
         </div>
         <div className="home-bento__grid">
           <Link to="/recommendations" className="home-bento__tile home-bento__tile--tall">
-            <img src="/vehicles/vf5.webp" alt="" aria-hidden="true" loading="lazy" />
+            <img src="/images/bento/bento-ai-cockpit.webp" alt="AI tư vấn cá nhân hóa VinFast" loading="lazy" decoding="async" width={1376} height={768} />
             <span className="home-bento__shade" aria-hidden="true" />
             <span className="home-bento__text">
               <strong>{t('home.tileAi')}</strong>
             </span>
           </Link>
           <Link to="/compare" className="home-bento__tile">
-            <img src="/vehicles/vf8.webp" alt="" loading="lazy" width={2544} height={1500} />
+            <img src="/images/bento/bento-compare-lineup.webp" alt="So sánh dòng xe VinFast" loading="lazy" decoding="async" width={1376} height={768} />
             <span className="home-bento__shade" aria-hidden="true" />
             <span className="home-bento__text">
               <strong>{t('home.tileCompare')}</strong>
             </span>
           </Link>
           <Link to="/tco" className="home-bento__tile">
-            <span className="home-bento__brand" aria-hidden="true">V</span>
+            <img src="/images/bento/bento-tco-smart.webp" alt="Tính chi phí sở hữu và sạc xe VinFast" loading="lazy" decoding="async" width={1376} height={768} />
+            <span className="home-bento__shade" aria-hidden="true" />
             <span className="home-bento__text">
               <strong>{t('home.tileTco')}</strong>
             </span>
           </Link>
           <Link to="/catalog" className="home-bento__tile">
-            <img src="/vehicles/vf3.webp" alt="" aria-hidden="true" loading="lazy" />
+            <img src="/images/bento/bento-tech-specs.webp" alt="Thông tin kỹ thuật nền tảng VinFast" loading="lazy" decoding="async" width={1376} height={768} />
             <span className="home-bento__shade" aria-hidden="true" />
             <span className="home-bento__text">
               <strong>{t('home.tileSpecs')}</strong>
             </span>
           </Link>
           <button type="button" className="home-bento__tile" onClick={() => toggleAiDrawer(true)}>
-            <img src="/vehicles/vf6.webp" alt="" loading="lazy" width={2544} height={1500} />
+            <img src="/images/bento/bento-advisor-head.webp" alt="Kết nối chuyên viên tư vấn VinFast" loading="lazy" decoding="async" width={1376} height={768} />
             <span className="home-bento__shade" aria-hidden="true" />
             <span className="home-bento__text">
               <strong>{t('home.tileConnect')}</strong>
@@ -212,7 +285,7 @@ const Home = () => {
 
       <Testimonials />
       <TeamAndBlog />
-      <TestDriveBanner />
+      <TestDriveBanner videoUrl="/videos/vf9-white-turntable.mp4" />
       <HomeFaq />
 
       {/* Quick profile */}
@@ -266,9 +339,11 @@ function App() {
           <Route path="/tco" element={<TcoPage />} />
           <Route path="/test-drive" element={<TestDrive />} />
           <Route path="/contact" element={<Contact />} />
+          <Route path="/mercedes-amg" element={<MercedesAMGDemo />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
           <Route path="/consultant/login" element={<ConsultantLogin />} />
+          <Route path="/admin/login" element={<AdminLogin />} />
           <Route element={<RequireCustomer />}>
             <Route path="/profile" element={<ProfileConfirmation />} />
             <Route path="/recommendations" element={<Recommendations />} />
@@ -280,14 +355,26 @@ function App() {
         {/* Consultant CRM */}
         <Route element={<RequireConsultant />}>
           <Route element={<ConsultantLayout />}>
-            <Route path="/consultant" element={<ConsultantDashboard />} />
+            <Route path="/consultant" element={<ChartPage><ConsultantDashboard /></ChartPage>} />
             <Route path="/consultant/leads" element={<ConsultantLeads />} />
             <Route path="/consultant/leads/:leadId" element={<ConsultantLeadDetail />} />
-            <Route path="/consultant/analytics" element={<ConsultantAnalytics />} />
+            <Route path="/consultant/pipeline" element={<ConsultantPipeline />} />
+            <Route path="/consultant/test-drives" element={<ConsultantDriveCalendar />} />
+            <Route path="/consultant/analytics" element={<ChartPage><ConsultantAnalytics /></ChartPage>} />
           </Route>
         </Route>
 
-        <Route path="*" element={<Navigate to="/consultant" replace />} />
+        {/* Admin Portal */}
+        <Route element={<RequireAdmin />}>
+          <Route element={<AdminLayout />}>
+            <Route path="/admin" element={<AdminDashboard />} />
+            <Route path="/admin/catalog" element={<AdminCatalog />} />
+            <Route path="/admin/media" element={<AdminMedia />} />
+            <Route path="/admin/leads" element={<AdminLeads />} />
+          </Route>
+        </Route>
+
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </Router>
     </MotionConfig>

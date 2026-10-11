@@ -29,44 +29,57 @@
 .v-header__brand {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   text-decoration: none;
   color: var(--v-text);
   min-height: 48px;
-  font-size: 19px;
-  font-weight: 600;
-  letter-spacing: 0.01em;
+  transition: opacity 180ms ease-out;
 }
 
+.v-header__brand:hover {
+  opacity: 0.94;
+}
+
+/* Logo A · Hairline Silver — frameless silver emblem, hairline rule, tracked Jost wordmark */
 .v-header__mark {
-  width: 34px;
-  height: 34px;
-  border-radius: 9px;
-  background: var(--v-accent);
-  color: #fff;
-  font-weight: 900;
-  font-size: 19px;
   display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  letter-spacing: -0.02em;
+  flex-shrink: 0;
+  transition: transform 250ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.v-header__brand:hover .v-header__mark {
+  transform: translateY(-1px);
+}
+
+.v-header__rule {
+  width: 1px;
+  flex-shrink: 0;
+  background: currentColor;
+  opacity: 0.22;
 }
 
 .v-header__word {
-  display: flex;
-  flex-direction: column;
-  line-height: 1.1;
-  font-weight: inherit;
-  letter-spacing: inherit;
-  font-size: inherit;
+  display: grid;
+  gap: 6px;
+  line-height: 1;
+}
+
+.v-header__title {
+  font-family: 'Jost', var(--vf-font-sans);
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 0.34em;
+  color: var(--v-text, #111317);
 }
 
 .v-header__sub {
+  font-family: 'Jost', var(--vf-font-sans);
   font-size: 9px;
-  font-weight: 600;
-  letter-spacing: 0.16em;
+  font-weight: 300;
+  letter-spacing: 0.46em;
   text-transform: uppercase;
-  color: var(--v-text-muted);
+  color: var(--v-text, #111317);
+  opacity: 0.62;
 }
 
 .v-header__nav {
@@ -260,6 +273,12 @@
   .v-header__actions .v-header__cta {
     display: none;
   }
+}
+@media (max-width: 480px) {
+  .v-header__inner { grid-template-columns: minmax(0, 1fr) auto; padding-inline: 14px; }
+  .v-header__word, .v-header__rule { display: none; }
+  .v-header__brand { min-width: 0; }
+  .v-header__actions { gap: 5px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

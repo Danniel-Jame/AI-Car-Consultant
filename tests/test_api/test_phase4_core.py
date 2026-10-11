@@ -1,3 +1,4 @@
+from datetime import date, timedelta
 from uuid import uuid4
 
 import pytest
@@ -59,11 +60,12 @@ async def test_conversation_collects_full_profile_and_test_drive(client, seeded_
     assert profile["charging_availability"] == "home"
     assert profile["priorities"] == ["safety"]
     assert profile["required_features"] == ["camera_360"]
+    future_date = (date.today() + timedelta(days=7)).isoformat()
     drive = await client.post("/api/v1/test-drive-requests", json={"name": "Demo", "phone": "0900000001",
-        "session_id": session_id, "variant_id": "variant-x8-eco", "requested_date": "2026-10-10"}, headers=headers)
+        "session_id": session_id, "variant_id": "variant-x8-eco", "requested_date": future_date}, headers=headers)
     assert drive.status_code == 201, drive.text
     assert drive.json()["variant_id"] == "variant-x8-eco"
-    assert drive.json()["requested_date"] == "2026-10-10"
+    assert drive.json()["requested_date"] == future_date
 
 
 @pytest.mark.asyncio

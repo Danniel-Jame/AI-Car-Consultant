@@ -1,0 +1,190 @@
+{
+  "reviewed_at": "2026-10-06",
+  "scope": "Visual inspection of every primary image; file/reference validation of all catalog assets",
+  "rating_definition": "5: catalog-ready and uniform; 4: suitable with minor visual limitations; 3: recognisable but not uniform; 2: wrong visual role; 1: unusable",
+  "assets_checked": 87,
+  "primary_images_reviewed": 20,
+  "validation_errors": [],
+  "images": [
+    {
+      "vehicle_id": "lac_hong_900lx",
+      "url": "/vehicles/crawl/lac_hong_900lx/lac_hong_900lx_official_hero.webp",
+      "width": 1920,
+      "height": 1280,
+      "catalog_suitability_1_to_5": 3,
+      "visual_review": "Ảnh thực tế rõ mẫu xe nhưng nền ngoài trời; dùng tham khảo, chưa đồng nhất với card xe studio.",
+      "source_url": "https://static-cms-prod.vinfastauto.com/lac-hong-900-lx-6.jpeg"
+    },
+    {
+      "vehicle_id": "lac_hong_800s",
+      "url": "/vehicles/crawl/lac_hong_800s/lac_hong_800s_official_hero.webp",
+      "width": 1410,
+      "height": 650,
+      "catalog_suitability_1_to_5": 3,
+      "visual_review": "Ảnh giới thiệu chính hãng có nền trang trí; phù hợp trang giới thiệu, khác phong cách card nền trong suốt.",
+      "source_url": "https://static-cms-prod.vinfastauto.com/lac-hong-800s.jpg"
+    },
+    {
+      "vehicle_id": "lac_hong_900s",
+      "url": "/vehicles/crawl/lac_hong_900s/lac_hong_900s_official_hero.webp",
+      "width": 1410,
+      "height": 650,
+      "catalog_suitability_1_to_5": 3,
+      "visual_review": "Ảnh giới thiệu chính hãng có nền trang trí; phù hợp trang giới thiệu, khác phong cách card nền trong suốt.",
+      "source_url": "https://static-cms-prod.vinfastauto.com/lac-hong-900s.jpg"
+    },
+    {
+      "vehicle_id": "vinbus",
+      "url": "/vehicles/crawl/vinbus/vinbus_official_hero.webp",
+      "width": 800,
+      "height": 487,
+      "catalog_suitability_1_to_5": 3,
+      "visual_review": "Ảnh thực tế rõ mẫu xe nhưng nền ngoài trời; dùng tham khảo, chưa đồng nhất với card xe studio.",
+      "source_url": "https://static-cms-prod.vinfastauto.com/xe-buyt-dien-vinfast-1_1641283467.jpg"
+    },
+    {
+      "vehicle_id": "vf3",
+      "url": "/vehicles/crawl/vf3/vf3_showroom_hero.webp",
+      "width": 1920,
+      "height": 1040,
+      "catalog_suitability_1_to_5": 4,
+      "visual_review": "Toàn xe, góc ba phần tư, phù hợp card; mép tách nền cần xem lại khi dùng nền tối; không xác nhận trang bị của từng phiên bản từ ảnh.",
+      "source_url": "https://vinfast.danang.vn/wp-content/uploads/2024/02/vf3-plus-mau-trang.webp"
+    },
+    {
+      "vehicle_id": "vf5",
+      "url": "/vehicles/crawl/vf5/vf5_showroom_hero.webp",
+      "width": 890,
+      "height": 504,
+      "catalog_suitability_1_to_5": 3,
+      "visual_review": "Thấy toàn xe; mép tách nền và bóng dưới thân còn thô; độ phân giải 890×440 giới hạn ở card nhỏ.",
+      "source_url": "https://vinfast.danang.vn/wp-content/uploads/2025/03/vf5-trang.webp"
+    },
+    {
+      "vehicle_id": "vf6",
+      "url": "/vehicles/crawl/vf6/vf6_showroom_hero.webp",
+      "width": 1920,
+      "height": 1005,
+      "catalog_suitability_1_to_5": 4,
+      "visual_review": "Toàn xe, góc ba phần tư, phù hợp card; mép tách nền cần xem lại khi dùng nền tối; không xác nhận trang bị của từng phiên bản từ ảnh.",
+      "source_url": "https://vinfast.danang.vn/wp-content/uploads/2023/03/vf6-plus-trang-scaled.webp"
+    },
+    {
+      "vehicle_id": "vf7",
+      "url": "/vehicles/crawl/vf7/vf7_showroom_hero.webp",
+      "width": 1330,
+      "height": 696,
+      "catalog_suitability_1_to_5": 4,
+      "visual_review": "Toàn xe, góc ba phần tư, phù hợp card; mép tách nền cần xem lại khi dùng nền tối; không xác nhận trang bị của từng phiên bản từ ảnh.",
+      "source_url": "https://vinfast.danang.vn/wp-content/uploads/2025/02/vf7-plus-trang.webp"
+    },
+    {
+      "vehicle_id": "vf8",
+      "url": "/vehicles/crawl/vf8/vf8_showroom_hero.webp",
+      "width": 1290,
+      "height": 535,
+      "catalog_suitability_1_to_5": 4,
+      "visual_review": "Toàn xe, góc ba phần tư, phù hợp card; mép tách nền cần xem lại khi dùng nền tối; không xác nhận trang bị của từng phiên bản từ ảnh.",
+      "source_url": "https://vinfast.danang.vn/wp-content/uploads/2025/02/vf8-plus-trang-noc-xam.webp"
+    },
+    {
+      "vehicle_id": "vf8_all_new",
+      "url": "/vehicles/crawl/vf8_all_new/vf8_all_new_showroom_hero.webp",
+      "width": 1330,
+      "height": 696,
+      "catalog_suitability_1_to_5": 4,
+      "visual_review": "Toàn xe, góc ba phần tư, phù hợp card; mép tách nền cần xem lại khi dùng nền tối; không xác nhận trang bị của từng phiên bản từ ảnh.",
+      "source_url": "https://vinfast.danang.vn/wp-content/uploads/2026/05/vf8-mau-xanh-duong.webp"
+    },
+    {
+      "vehicle_id": "vf9",
+      "url": "/vehicles/crawl/vf9/vf9_showroom_hero.webp",
+      "width": 1330,
+      "height": 696,
+      "catalog_suitability_1_to_5": 4,
+      "visual_review": "Toàn xe, góc ba phần tư, phù hợp card; mép tách nền cần xem lại khi dùng nền tối; không xác nhận trang bị của từng phiên bản từ ảnh.",
+      "source_url": "https://vinfast.danang.vn/wp-content/uploads/2025/02/vf9-plus-trang.webp"
+    },
+    {
+      "vehicle_id": "ecvan",
+      "url": "/vehicles/crawl/ecvan/ecvan_showroom_hero.webp",
+      "width": 1920,
+      "height": 760,
+      "catalog_suitability_1_to_5": 4,
+      "visual_review": "Toàn xe, góc ba phần tư, phù hợp card; mép tách nền cần xem lại khi dùng nền tối; không xác nhận trang bị của từng phiên bản từ ảnh.",
+      "source_url": "https://vinfast.danang.vn/wp-content/uploads/2025/05/minivan-mau-trang.webp"
+    },
+    {
+      "vehicle_id": "vf2",
+      "url": "/vehicles/crawl/vf2/vf2_showroom_hero.webp",
+      "width": 1095,
+      "height": 600,
+      "catalog_suitability_1_to_5": 4,
+      "visual_review": "Toàn xe, góc ba phần tư, phù hợp card; mép tách nền cần xem lại khi dùng nền tối; không xác nhận trang bị của từng phiên bản từ ảnh.",
+      "source_url": "https://vinfast.danang.vn/wp-content/uploads/2026/07/vf2-infinity-blanc-car.webp"
+    },
+    {
+      "vehicle_id": "vf_mpv7",
+      "url": "/vehicles/crawl/vf_mpv7/vf_mpv7_showroom_hero.webp",
+      "width": 1330,
+      "height": 696,
+      "catalog_suitability_1_to_5": 4,
+      "visual_review": "Toàn xe, góc ba phần tư, phù hợp card; mép tách nền cần xem lại khi dùng nền tối; không xác nhận trang bị của từng phiên bản từ ảnh.",
+      "source_url": "https://vinfast.danang.vn/wp-content/uploads/2026/01/vf-mpv-7-mau-trang-CE18.webp"
+    },
+    {
+      "vehicle_id": "minio_green",
+      "url": "/vehicles/crawl/minio_green/minio_green_showroom_hero.webp",
+      "width": 1330,
+      "height": 696,
+      "catalog_suitability_1_to_5": 4,
+      "visual_review": "Toàn xe, góc ba phần tư, phù hợp card; mép tách nền cần xem lại khi dùng nền tối; không xác nhận trang bị của từng phiên bản từ ảnh.",
+      "source_url": "https://vinfast.danang.vn/wp-content/uploads/2025/03/minio-green-bac.webp"
+    },
+    {
+      "vehicle_id": "herio_green",
+      "url": "/vehicles/crawl/herio_green/herio_green_showroom_hero.webp",
+      "width": 1330,
+      "height": 696,
+      "catalog_suitability_1_to_5": 4,
+      "visual_review": "Toàn xe, góc ba phần tư, phù hợp card; mép tách nền cần xem lại khi dùng nền tối; không xác nhận trang bị của từng phiên bản từ ảnh.",
+      "source_url": "https://vinfast.danang.vn/wp-content/uploads/2025/03/herio-green-bac.webp"
+    },
+    {
+      "vehicle_id": "nerio_green",
+      "url": "/vehicles/crawl/nerio_green/nerio_green_showroom_hero.webp",
+      "width": 1330,
+      "height": 696,
+      "catalog_suitability_1_to_5": 4,
+      "visual_review": "Toàn xe, góc ba phần tư, phù hợp card; mép tách nền cần xem lại khi dùng nền tối; không xác nhận trang bị của từng phiên bản từ ảnh.",
+      "source_url": "https://vinfast.danang.vn/wp-content/uploads/2025/03/nerio-green-bac.webp"
+    },
+    {
+      "vehicle_id": "limo_green",
+      "url": "/vehicles/crawl/limo_green/limo_green_showroom_hero.webp",
+      "width": 1330,
+      "height": 696,
+      "catalog_suitability_1_to_5": 4,
+      "visual_review": "Toàn xe, góc ba phần tư, phù hợp card; mép tách nền cần xem lại khi dùng nền tối; không xác nhận trang bị của từng phiên bản từ ảnh.",
+      "source_url": "https://vinfast.danang.vn/wp-content/uploads/2025/03/limo-green-bac.webp"
+    },
+    {
+      "vehicle_id": "vf_wild",
+      "url": "/vehicles/crawl/vf_wild/vf_wild_showroom_hero.webp",
+      "width": 1330,
+      "height": 696,
+      "catalog_suitability_1_to_5": 3,
+      "visual_review": "Hình công bố mẫu xe; không dùng làm bằng chứng trang bị bản thương mại.",
+      "source_url": "https://vinfast.danang.vn/wp-content/uploads/2026/09/vf-wild-trang-CE18.webp"
+    },
+    {
+      "vehicle_id": "vfe34",
+      "url": "/vehicles/crawl/vfe34/vfe34_official_studio.png",
+      "width": 900,
+      "height": 506,
+      "catalog_suitability_1_to_5": 4,
+      "visual_review": "Ảnh studio chính hãng 900×506, thay ảnh đường phố; nền trắng cố định và góc trái; không kéo lớn thành hero toàn màn hình.",
+      "source_url": "https://storage.googleapis.com/vinfast-data-01/vinfast-vf-e34-mau-trang_1646300036.png"
+    }
+  ]
+}

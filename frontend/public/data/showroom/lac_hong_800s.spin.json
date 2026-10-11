@@ -1,0 +1,42 @@
+{
+  "vehicleId": "lac_hong_800s",
+  "kind": "image-sequence",
+  "frameCount": 5,
+  "source": "https://www.vinfastthinhvuong.vn/lac-hong-800s",
+  "rights": "Public dealer media; redistribution license unverified. Local evaluation only.",
+  "variantNote": "Reference imagery has steel wheels; not a verified depiction of every current Lạc Hồng 800S trim.",
+  "colors": [
+    {
+      "id": "imperial_black",
+      "name": "Đen Imperial Black",
+      "frames": [
+        "/vehicles/crawl/lac_hong_800s/lac_hong_800s_xanh_navy_goc_truoc.webp",
+        "/vehicles/crawl/lac_hong_800s/lac_hong_800s_xanh_navy_goc_ngang.webp",
+        "/vehicles/crawl/lac_hong_800s/lac_hong_800s_xanh_navy_goc_sau_truc_dien.webp"
+      ],
+      "labels": [
+        "Đen Imperial Black góc trước",
+        "Đen Imperial Black góc ngang",
+        "Đen Imperial Black góc sau trực diện"
+      ]
+    },
+    {
+      "id": "platinum_white",
+      "name": "Trắng Platinum White",
+      "frames": [
+        "/vehicles/crawl/lac_hong_800s/lac_hong_800s_official_hero.webp",
+        "/vehicles/crawl/lac_hong_800s/lac_hong_800s_exterior_01.webp",
+        "/vehicles/crawl/lac_hong_800s/lac_hong_800s_exterior_02.webp",
+        "/vehicles/crawl/lac_hong_800s/lac_hong_800s_exterior_03.webp",
+        "/vehicles/crawl/lac_hong_800s/lac_hong_800s_editorial_banner.webp"
+      ],
+      "labels": [
+        "Trắng Platinum White phiên bản Bespoke hoàng gia",
+        "Trắng Platinum White góc chéo trước bề thế",
+        "Trắng Platinum White góc nhìn bên hông uy quyền",
+        "Trắng Platinum White góc nhìn chéo sau",
+        "Trắng Platinum White đỉnh cao nghệ thuật chế tác thủ công"
+      ]
+    }
+  ]
+}

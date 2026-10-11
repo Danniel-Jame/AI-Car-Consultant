@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "status": "PARTIAL",
+  "status": "INVALID",
   "gaps": [
     "No verified personal warranty: ecvan",
     "No verified personal warranty: herio_green",
@@ -18,8 +18,6 @@
     "No verified specification facts: lac_hong_800s",
     "No verified specification facts: lac_hong_900lx",
     "No verified specification facts: lac_hong_900s",
-    "No verified specification facts: vf_wild",
-    "No verified specification facts: vfe34",
     "No verified specification facts: vinbus",
     "No verified variant feature availability: lac_hong_800s",
     "No verified variant feature availability: lac_hong_900lx",

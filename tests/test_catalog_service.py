@@ -1,3 +1,5 @@
+from datetime import UTC
+
 import pytest
 
 from src.services.catalog import CatalogService, CatalogValidationError
@@ -46,6 +48,34 @@ def test_compare_vf8_eco_and_vf6_plus_preserves_requested_order(seeded_catalog):
     price = next(item for item in result.criteria if item.code == "price_vnd")
     assert price.values[VF8_ECO_ID] == 853_100_000
     assert price.differs is True
+
+
+def test_compare_range_with_mixed_standards_keeps_clean_label_and_provenance(seeded_catalog):
+    from datetime import datetime
+
+    from src.models.catalog import CatalogFact, Source
+
+    source = seeded_catalog.query(Source).first()
+    seeded_catalog.query(CatalogFact).filter(
+        CatalogFact.vehicle_variant_id.in_([VF8_ECO_ID, VF6_PLUS_ID]),
+        CatalogFact.attribute == "range_km",
+    ).delete(synchronize_session=False)
+    for variant_id, standard, distance in [(VF8_ECO_ID, "WLTP", 500), (VF6_PLUS_ID, "NEDC", 510)]:
+        seeded_catalog.add(CatalogFact(
+            id=f"range-standard-{variant_id}", vehicle_variant_id=variant_id,
+            attribute="range_km", value_numeric=distance, value_text=None, unit="km",
+            source_id=source.id, effective_from=datetime(2026, 1, 1, tzinfo=UTC),
+            last_verified_at=datetime(2026, 1, 1, tzinfo=UTC),
+            verification_status="verified", measurement_standard=standard,
+        ))
+    seeded_catalog.flush()
+
+    result = CatalogService(seeded_catalog).compare([VF8_ECO_ID, VF6_PLUS_ID])
+    rows = [item for item in result.criteria if item.code == "range_km"]
+    assert all(row.label == "Quãng đường di chuyển" for row in rows), [row.label for row in rows]
+    row = rows[-1]
+    assert row.differs is True
+    assert {row.sources[v]["measurement_standard"] for v in (VF8_ECO_ID, VF6_PLUS_ID)} == {"WLTP", "NEDC"}
 
 
 def test_compare_rejects_duplicate_variants(seeded_catalog):

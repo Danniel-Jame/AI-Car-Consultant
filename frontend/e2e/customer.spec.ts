@@ -95,7 +95,7 @@ test('customer full journey: browse → consult → compare → TCO → lead →
     await sendChat(page, turn);
   }
   await sendChat(page, 'Tư vấn xe phù hợp');
-  await expect(page.getByText(/Gợi ý cho bạn · \d+ xe/)).toBeVisible({ timeout: 180_000 });
+  await expect(page.getByText(/Mẫu xe phù hợp nhất \(\d+\)/)).toBeVisible({ timeout: 180_000 });
   await page.screenshot({ path: 'test-results/customer-chat.png' });
   await page.keyboard.press('Escape');
 
@@ -117,13 +117,12 @@ test('customer full journey: browse → consult → compare → TCO → lead →
   // 10. Backend TCO (explicit consumption assumption)
   await page.goto('/tco?variant=vf8_eco');
   await page.getByRole('button', { name: 'Sử dụng dài hạn' }).click();
-  await page.getByLabel(/Mức tiêu thụ/).fill('17');
-  await page.getByLabel(/Quãng đường\/ngày/).fill('40');
-  await page.getByLabel(/Giá điện/).fill('3000');
-  await page.getByLabel(/Thời gian sở hữu/).fill('5');
-  await page.getByRole('button', { name: 'Tính chi phí' }).click();
-  await expect(page.getByText('Chi phí sạc mỗi tháng')).toBeVisible({ timeout: 30_000 });
-  await expect(page.getByText(/ƯỚC TÍNH/)).toBeVisible();
+  await page.getByLabel(/Mức tiêu thụ điện/).fill('17');
+  await page.getByLabel(/Quãng đường mỗi tháng/).fill('1200');
+  await page.getByLabel(/Đơn giá điện sạc/).fill('3000');
+  await page.getByRole('button', { name: '5 năm' }).click();
+  await expect(page.getByText('Tổng chi phí sở hữu sau 5 năm')).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByText(/DỰ TOÁN DÀI HẠN/)).toBeVisible();
   await page.screenshot({ path: 'test-results/customer-tco.png' });
 
   // 11. Contact page → my-leads confirmation

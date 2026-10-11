@@ -1,11 +1,10 @@
 """Tests for Sales edge cases: Vietnamese multi-word names, phone formats, guardrails false positives, feng shui, English code-switching, URL handling, concept vehicles, and lead fallback."""
 
 import os
-import json
+
 import pytest
-from src.agents.parser import normalize_text
+
 from src.agents.guardrails import Guardrails
-from src.agents.topic import detect_topics, TOPIC_LIFESTYLE, TOPIC_TECHNICAL
 from src.agents.knowledge import get_knowledge_for_topics
 from src.agents.nodes.respond_node import (
     _extract_customer_name,
@@ -13,6 +12,8 @@ from src.agents.nodes.respond_node import (
     _handle_consultant_handoff,
     _handle_factual_qa,
 )
+from src.agents.parser import normalize_text
+from src.agents.topic import TOPIC_LIFESTYLE, TOPIC_TECHNICAL, detect_topics
 
 
 def test_vietnamese_multi_word_names():
@@ -153,7 +154,7 @@ async def test_lead_fallback_jsonl():
     backup_file = "data/leads_backup.jsonl"
     initial_count = 0
     if os.path.exists(backup_file):
-        with open(backup_file, "r", encoding="utf-8") as f:
+        with open(backup_file, encoding="utf-8") as f:
             initial_count = len(f.readlines())
 
     # Hand off a lead via state dict
@@ -167,7 +168,7 @@ async def test_lead_fallback_jsonl():
 
     # Verify backup written if DB is unreachable or executed
     if os.path.exists(backup_file):
-        with open(backup_file, "r", encoding="utf-8") as f:
+        with open(backup_file, encoding="utf-8") as f:
             lines = f.readlines()
         assert len(lines) >= initial_count
 

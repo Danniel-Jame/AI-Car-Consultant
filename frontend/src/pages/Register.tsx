@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
 import { useAuthStore } from '../store/authStore';
 import { apiErrorMessage } from '../lib/api';
-import { sanitizeText, validatePassword, validateUsername } from '../lib/validators';
+import { NEW_PASSWORD_MIN, sanitizeText, validateNewPassword, validateUsername } from '../lib/validators';
 import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
 import { Input } from '../components/ui/Input';
@@ -29,7 +29,7 @@ export function Register() {
     setError(null);
     const errs: Record<string, string> = {};
     if (validateUsername(username)) errs.username = t('auth.errUsername', { defaultValue: 'Tên đăng nhập từ 3 đến 100 ký tự.' });
-    if (validatePassword(password)) errs.password = t('auth.errPassword', { defaultValue: 'Mật khẩu từ 6 đến 128 ký tự.' });
+    if (validateNewPassword(password)) errs.password = t('auth.errNewPassword', { defaultValue: 'Mật khẩu cần ít nhất 8 ký tự.' });
     setFieldErrors(errs);
     if (Object.keys(errs).length > 0) return;
     try {
@@ -63,8 +63,8 @@ export function Register() {
             onChange={(e) => setPassword(e.target.value)}
             autoComplete="new-password"
             required
-            maxLength={128}
-            minLength={6}
+            maxLength={72}
+            minLength={NEW_PASSWORD_MIN}
             aria-invalid={fieldErrors.password ? true : undefined}
             error={fieldErrors.password}
           />

@@ -41,7 +41,7 @@ test('catalog category filter reflects real backend data', async ({ page }) => {
 
 test('guest Compare picker, URL persistence, and public header navigation', async ({ page }) => {
   await page.goto('/compare');
-  await page.getByRole('button', { name: 'Chọn xe so sánh' }).click();
+  await page.getByRole('button', { name: 'Chọn xe', exact: true }).click();
   await expect(page.getByRole('dialog')).toBeVisible({ timeout: 15_000 });
   await expect(page.locator('.cmp__table')).toHaveCount(0);
   await page.goto('/compare?ids=vf8_eco,vf6_plus');
@@ -79,7 +79,7 @@ test('unknown spec displays as unavailable, not zero', async ({ page }) => {
   expect(await cells.filter({ hasText: /^0$/ }).count()).toBe(0);
   // Canonical missing label is used.
   await page.getByRole('button', { name: /Kích thước/ }).first().click();
-  await expect(page.locator('.cmp__table td', { hasText: 'Chưa có thông tin' }).first()).toBeVisible();
+  await expect(page.locator('.cmp__table td', { hasText: 'Không công bố' }).first()).toBeVisible();
 });
 
 test('404 catches invalid routes', async ({ page }) => {

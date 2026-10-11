@@ -1,0 +1,34 @@
+{
+  "vehicleId": "minio_green",
+  "kind": "image-sequence",
+  "frameCount": 3,
+  "source": "https://www.vinfastthinhvuong.vn/minio-green",
+  "rights": "Public dealer media; redistribution license unverified. Local evaluation only.",
+  "variantNote": "Interior reference imagery; not a verified depiction of every current Minio Green trim.",
+  "colors": [
+    {
+      "id": "default",
+      "name": "Nội thất chuẩn",
+      "frames": [
+        "/vehicles/crawl/minio_green/interior-20261007-1.webp",
+        "/vehicles/crawl/minio_green/interior-20261007-2.webp",
+        "/vehicles/crawl/minio_green/interior-20261007-3.webp"
+      ],
+      "sourceFrames": [
+        "https://www.vinfastthinhvuong.vn/minio-green",
+        "https://www.vinfastthinhvuong.vn/minio-green",
+        "https://www.vinfastthinhvuong.vn/minio-green"
+      ],
+      "sha256": [
+        "placeholder",
+        "placeholder",
+        "placeholder"
+      ],
+      "labels": [
+        "Vô-lăng & bảng đồng hồ kỹ thuật số Minio Green",
+        "Toàn cảnh khoang lái & bảng điều khiển trung tâm",
+        "Hàng ghế nỉ cao cấp & không gian nội thất đô thị"
+      ]
+    }
+  ]
+}

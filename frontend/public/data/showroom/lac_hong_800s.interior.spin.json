@@ -1,0 +1,42 @@
+{
+  "vehicleId": "lac_hong_800s",
+  "kind": "image-sequence",
+  "frameCount": 5,
+  "source": "https://www.vinfastthinhvuong.vn/lac-hong-800s",
+  "rights": "Public dealer media; redistribution license unverified. Local evaluation only.",
+  "variantNote": "Interior reference imagery; not a verified depiction of every current Lạc Hồng 800S trim.",
+  "colors": [
+    {
+      "id": "default",
+      "name": "Nội thất chuẩn",
+      "frames": [
+        "/vehicles/crawl/lac_hong_800s/lac_hong_800s_noi_that_khoang_lai_toan_canh.webp",
+        "/vehicles/crawl/lac_hong_800s/lac_hong_800s_noi_that_khoang_sau_nhin_truoc.webp",
+        "/vehicles/crawl/lac_hong_800s/lac_hong_800s_interior_01.webp",
+        "/vehicles/crawl/lac_hong_800s/lac_hong_800s_interior_02.webp",
+        "/vehicles/crawl/lac_hong_800s/lac_hong_800s_interior_03.webp"
+      ],
+      "sourceFrames": [
+        "https://www.vinfastthinhvuong.vn/lac-hong-800s",
+        "https://www.vinfastthinhvuong.vn/lac-hong-800s",
+        "https://www.vinfastthinhvuong.vn/lac-hong-800s",
+        "https://www.vinfastthinhvuong.vn/lac-hong-800s",
+        "https://www.vinfastthinhvuong.vn/lac-hong-800s"
+      ],
+      "sha256": [
+        "placeholder",
+        "placeholder",
+        "placeholder",
+        "placeholder",
+        "placeholder"
+      ],
+      "labels": [
+        "Toàn cảnh khoang lái hoàng gia Lạc Hồng 800S",
+        "Khoang sau thương gia nhìn về phía trước",
+        "Vị trí người lái & vô-lăng D-cut mạ chrome Lạc Hồng 800S",
+        "Toàn cảnh táp-lô & màn hình đôi trung tâm",
+        "Hàng ghế VIP thương gia & bệ điều khiển trung tâm"
+      ]
+    }
+  ]
+}

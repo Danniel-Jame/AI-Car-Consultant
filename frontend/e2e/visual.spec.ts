@@ -93,7 +93,7 @@ test.describe('compare unknown cell (fixture)', () => {
     await page.goto('/compare?ids=vf8_eco,vf6_plus');
     await expect(page.locator('.cmp__card')).toHaveCount(2, { timeout: 15_000 });
     await page.getByRole('button', { name: /Hệ thống hỗ trợ lái xe ADAS/ }).first().click();
-    await expect(page.getByText('Chưa có thông tin').first()).toBeVisible();
+    await expect(page.getByText('Không công bố').first()).toBeVisible();
     await page.screenshot({ path: 'test-results/visual-compare-unknown.png' });
   });
 });

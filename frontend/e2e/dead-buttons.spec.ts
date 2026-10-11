@@ -47,10 +47,15 @@ test('header, home and detail CTAs all land correctly', async ({ page }) => {
   await expect(page).toHaveURL(/\/tco/, { timeout: 15_000 });
   await expectLive(page, 'header-tco');
 
-  await page.goto('/vehicles/vf8?variant=vf8_eco');
-  await expect(page.getByRole('heading', { name: 'VF 8' }).first()).toBeVisible({ timeout: 30_000 });
-  await page.getByRole('button', { name: 'So sánh' }).first().click();
-  await expect(page).toHaveURL(/\/compare\?ids=vf8_eco/);
+  await page.goto('/compare');
+  await page.getByRole('button', { name: 'Chọn xe', exact: true }).click();
+  const picker = page.getByRole('dialog');
+  await picker.locator('#vpc-search').fill('VF 8');
+  await picker.locator('.vpc__card').first().click();
+  await picker.locator('#vpc-search').fill('VF 6');
+  await picker.locator('.vpc__card').first().click();
+  await page.getByRole('button', { name: /^So sánh(?: \(\d+\))?$/ }).click();
+  await expect(page).toHaveURL(/\/compare\?ids=/);
   await expectLive(page, 'detail-compare');
 
   await page.goto('/vehicles/vf8?variant=vf8_eco');

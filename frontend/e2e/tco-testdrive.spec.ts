@@ -21,21 +21,22 @@ function futureISO(days: number): string {
   return new Date(Date.now() + days * 86400_000).toISOString().slice(0, 10);
 }
 
-test('TCO has no stepper and blocks invalid numerics', async ({ page }) => {
-  let hits = 0;
-  page.on('request', (req) => { if (req.url().includes('/tco/calculate')) hits += 1; });
+test('TCO has no stepper and clamps invalid numerics', async ({ page }) => {
   await page.goto('/tco?variant=vf8_eco');
   await expect(page.locator('.wizard')).toHaveCount(0);
   await expect(page.getByText('Chốt lựa chọn')).toHaveCount(0);
   await page.getByRole('button', { name: 'Sử dụng dài hạn' }).click();
-  await page.getByLabel('Quãng đường/ngày (km)').fill('-5');
-  await page.getByRole('button', { name: 'Tính chi phí' }).click();
-  await expect(page.getByText('Giá trị phải từ 1 đến 500.')).toBeVisible();
-  expect(hits).toBe(0);
-  await page.getByLabel('Thời gian sở hữu (năm)').fill('99');
-  await page.getByRole('button', { name: 'Tính chi phí' }).click();
-  await expect(page.getByText('Giá trị phải từ 1 đến 15.')).toBeVisible();
-  expect(hits).toBe(0);
+  // The calculator recomputes live; out-of-range input is clamped, never used negative.
+  const monthlyKm = page.getByLabel(/Quãng đường mỗi tháng/);
+  await monthlyKm.fill('-5');
+  await expect(monthlyKm).toHaveValue('1');
+  const consumption = page.getByLabel(/Mức tiêu thụ điện/);
+  await consumption.fill('-3');
+  await expect(consumption).toHaveValue('1');
+  // Ownership period is a fixed choice, not free text.
+  await expect(page.getByRole('button', { name: '99 năm' })).toHaveCount(0);
+  await page.getByRole('button', { name: '10 năm' }).click();
+  await expect(page.getByText('Tổng chi phí sở hữu sau 10 năm')).toBeVisible();
 });
 
 test('TCO transfers vehicle, shows verified price and assumptions, invents no fees', async ({ page }) => {
@@ -44,14 +45,16 @@ test('TCO transfers vehicle, shows verified price and assumptions, invents no fe
   await expect(page.getByText('Chi phí ban đầu')).toBeVisible();
   await expect(page.locator('.tco-page__initial')).toContainText('Giá xe');
   await page.getByRole('button', { name: 'Sử dụng dài hạn' }).click();
-  await expect(page.locator('.tco-calc').getByText('trước bạ')).toHaveCount(0);
-  await page.getByLabel('Mức tiêu thụ (kWh/100km)').fill('16');
-  await page.getByLabel('Quãng đường/ngày (km)').fill('40');
-  await page.getByLabel('Giá điện (VND/kWh)').fill('3000');
-  await page.getByLabel('Thời gian sở hữu (năm)').fill('5');
-  await page.getByRole('button', { name: 'Tính chi phí' }).click();
-  await expect(page.getByText('Giả định hiện tại:').first()).toBeVisible({ timeout: 30_000 });
-  await expect(page.getByText('trả góp chưa được mô hình hóa')).toBeVisible();
+  await expect(page.locator('.tco-cost').getByText('trước bạ')).toHaveCount(0);
+  await page.getByLabel(/Mức tiêu thụ điện/).fill('16');
+  await page.getByLabel(/Quãng đường mỗi tháng/).fill('1200');
+  await page.getByLabel(/Đơn giá điện sạc/).fill('3000');
+  await page.getByRole('button', { name: '5 năm' }).click();
+  // 1200 km × 16 kWh/100km × 3000 ₫ = 576.000 ₫ charging per month.
+  await expect(page.getByText(/576\.000 ₫ \/ tháng/)).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByText('Tổng chi phí sở hữu sau 5 năm')).toBeVisible();
+  // Assumptions stay visible and editable.
+  await expect(page.getByText(/Ước tính theo công thức TCO chuẩn hóa/)).toBeVisible();
 });
 
 test('Test Drive has no wizard; all sections on one page', async ({ page }) => {

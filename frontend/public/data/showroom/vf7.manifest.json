@@ -1,0 +1,61 @@
+{
+  "schema_version": "1.0",
+  "vehicle_id": "vf7",
+  "model_version": "1",
+  "notes": [
+    "Pilot manifest for the Interactive AI Vehicle Showroom (P-088).",
+    "Hotspot x/y are UI navigation anchors (normalized 0-1) over the referenced photographic imagery — NOT CAD projections and NOT engineering claims.",
+    "Technical truth lives in the canonical catalog (Part API). This file maps interaction identity to part_id only; it embeds zero spec values.",
+    "3D model status mirrors data/processed/3d_asset_registry.json: no licensed GLB exists, so mode '3d' is intentionally absent."
+  ],
+  "model3d": {
+    "available": false,
+    "glb_path": null,
+    "license": null,
+    "notes": "No licensed VF7 GLB available as of 2026-10-06. When an authorized model lands, add mode '3d' here with mesh->part mapping; the part_id layer below is reused unchanged."
+  },
+  "views": {
+    "exterior": {
+      "image": "/vehicles/crawl/vf7/vf7_showroom_hero.webp",
+      "alt": "VinFast VF 7 — side profile",
+      "hotspots": [
+        { "part_id": "rear_light", "x": 0.077, "y": 0.39 },
+        { "part_id": "rear_wheel", "x": 0.14, "y": 0.75 },
+        { "part_id": "front_door", "x": 0.35, "y": 0.44 },
+        { "part_id": "roof", "x": 0.33, "y": 0.195 },
+        { "part_id": "side_mirror", "x": 0.527, "y": 0.35 },
+        { "part_id": "front_wheel", "x": 0.633, "y": 0.755 },
+        { "part_id": "front_headlight", "x": 0.864, "y": 0.54 }
+      ]
+    },
+    "interior": {
+      "image": "/vehicles/crawl/vf7/vf7_interior_banner.webp",
+      "alt": "VinFast VF 7 — interior driver view",
+      "hotspots": [
+        { "part_id": "steering_wheel", "x": 0.3, "y": 0.55 },
+        { "part_id": "center_display", "x": 0.5, "y": 0.5 },
+        { "part_id": "climate_control", "x": 0.5, "y": 0.61 },
+        { "part_id": "center_console", "x": 0.505, "y": 0.735 },
+        { "part_id": "driver_seat", "x": 0.3, "y": 0.83 }
+      ]
+    }
+  },
+  "suggested_questions": {
+    "front_headlight": "Cụm đèn trước của phiên bản này có công nghệ gì?",
+    "rear_light": "Cụm đèn hậu gồm những đèn chức năng nào?",
+    "side_mirror": "Gương chiếu hậu có những tính năng chỉnh/gập điện nào?",
+    "front_wheel": "Kích thước mâm và lốp của phiên bản này là bao nhiêu?",
+    "rear_wheel": "Kích thước mâm và lốp sau của phiên bản này là bao nhiêu?",
+    "front_door": "Cửa xe có tính năng đáng chú ý nào?",
+    "roof": "Phiên bản này có trần kính toàn cảnh không?",
+    "trunk": "Dung tích khoang hành lý của phiên bản này là bao nhiêu?",
+    "charging_port": "Cổng sạc của phiên bản này hỗ trợ sạc AC/DC ra sao?",
+    "steering_wheel": "Vô lăng tích hợp những nút bấm và tính năng gì?",
+    "center_display": "Màn hình trung tâm có những tính năng giải trí và kết nối gì?",
+    "driver_seat": "Ghế người lái chỉnh điện hay chỉnh tay, có sưởi/thông gió không?",
+    "climate_control": "Hệ thống điều hòa là tự động hay thủ công?",
+    "center_console": "Bệ trung tâm có những tiện ích sạc và chứa đồ gì?",
+    "battery": "Dung lượng pin và quãng đường di chuyển của phiên bản này?",
+    "adas": "Phiên bản này có những tính năng hỗ trợ lái ADAS nào?"
+  }
+}

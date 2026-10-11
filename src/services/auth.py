@@ -63,7 +63,7 @@ def _get_current_user(token: str, db: Session):
     except jwt.PyJWTError:
         raise credentials_exception
     user = db.query(User).filter(User.username == username).first()
-    if user is None or not user.active or user.role not in {UserRole.CUSTOMER, UserRole.CONSULTANT}:
+    if user is None or not user.active or user.role not in {UserRole.CUSTOMER, UserRole.CONSULTANT, UserRole.ADMIN}:
         raise credentials_exception
     return user
 
@@ -78,4 +78,10 @@ def require_customer(current_user: User = Depends(require_role([UserRole.CUSTOME
     return current_user
 
 def require_consultant(current_user: User = Depends(require_role([UserRole.CONSULTANT]))):
+    return current_user
+
+def require_admin(current_user: User = Depends(require_role([UserRole.ADMIN]))):
+    return current_user
+
+def require_staff(current_user: User = Depends(require_role([UserRole.ADMIN, UserRole.CONSULTANT]))):
     return current_user

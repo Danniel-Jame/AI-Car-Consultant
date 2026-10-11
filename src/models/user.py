@@ -8,8 +8,9 @@ from src.database import Base
 
 
 class UserRole(StrEnum):
-    CUSTOMER = "customer"
+    ADMIN = "admin"
     CONSULTANT = "consultant"
+    CUSTOMER = "customer"
 
 
 class User(Base):

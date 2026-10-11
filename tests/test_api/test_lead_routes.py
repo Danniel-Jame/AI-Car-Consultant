@@ -286,3 +286,43 @@ async def test_only_assigned_consultant_can_list_or_update(client, seeded_catalo
     assert (await client.patch(f"/api/v1/consultant/leads/{lead_id}", json={"status": "contacted"})).status_code == 403
     db_session.expire_all()
     assert db_session.get(Lead, lead_id).status == "new"
+
+
+@pytest.mark.asyncio
+async def test_consultant_trend_counts_own_leads_per_day(client, seeded_catalog, db_session, auth_context):
+    from datetime import UTC, datetime, timedelta
+
+    from src.models.lead import TestDriveRequest
+    from src.models.session import SessionStateRecord
+
+    other = User(id="trend-other", username="trend-other", password_hash=get_password_hash("test"),
+                 role=UserRole.CONSULTANT)
+    db_session.add(other)
+    now = datetime.now(UTC)
+    for lead_id, owner, days_ago in [("trend-1", "legacy-consultant", 0), ("trend-2", "legacy-consultant", 0),
+                                     ("trend-3", "legacy-consultant", 3), ("trend-4", "trend-other", 0),
+                                     ("trend-old", "legacy-consultant", 40)]:
+        db_session.add(SessionStateRecord(session_id=f"s-{lead_id}"))
+        db_session.flush()
+        db_session.add(Lead(lead_id=lead_id, name="Trend", phone="0900000199", session_id=f"s-{lead_id}",
+                            consultant_id=owner, interested_vehicle_ids=[VF8_ID], status="new",
+                            created_at=now - timedelta(days=days_ago)))
+    db_session.flush()
+    db_session.add(TestDriveRequest(id="trend-drive", lead_id="trend-1", variant_id=VF8_ECO_ID,
+                                    requested_date=now.date() + timedelta(days=2), status="requested"))
+    db_session.commit()
+
+    response = await client.get("/api/v1/consultant/analytics/trend", params={"days": 7}, headers=auth_context)
+    assert response.status_code == 200, response.text
+    rows = response.json()
+    assert len(rows) == 7
+    assert rows == sorted(rows, key=lambda row: row["date"])
+    # Only this consultant's leads, bucketed by day; the 40-day-old lead is out of range.
+    assert sum(row["leads"] for row in rows) == 3
+    assert sum(row["test_drives"] for row in rows) == 1
+    assert rows[-1]["leads"] == 2
+    assert all(row["leads"] == 0 for row in rows[:3])
+
+    assert (await client.get("/api/v1/consultant/analytics/trend", params={"days": 3},
+                             headers=auth_context)).status_code == 422
+    assert (await client.get("/api/v1/consultant/analytics/trend")).status_code == 403

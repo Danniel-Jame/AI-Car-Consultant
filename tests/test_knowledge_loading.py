@@ -1,4 +1,3 @@
-import pytest
 
 from src.agents.knowledge import get_knowledge_for_topics, is_module_enabled
 
