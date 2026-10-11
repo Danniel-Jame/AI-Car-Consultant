@@ -140,6 +140,7 @@
 .vdetail__title-row .vdetail__title { margin: 0; }
 .vdetail__title-row { align-items: flex-end; padding-bottom: 14px; border-bottom: 1px solid var(--v-line); }
 .vdetail__price { display: grid; justify-items: end; gap: 6px; padding-bottom: 6px; }
+.vdetail__discontinued { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 6px 0 10px; font-size: 13px; color: #7f1d1d; }
 .vdetail__price-label { font-size: 11px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--v-text-muted); }
 .vdetail__price-value { display: flex; align-items: baseline; gap: 8px; font-size: clamp(34px, 3.2vw, 50px); font-weight: 650; line-height: .95; letter-spacing: -.04em; color: var(--v-text); white-space: nowrap; }
 .vdetail__price-value small { font-size: 16px; font-weight: 500; letter-spacing: 0; color: var(--v-text-muted); }

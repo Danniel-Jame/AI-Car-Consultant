@@ -169,6 +169,7 @@
 .inv-item__status--current { background: #e9f6ef; color: #17653a; }
 .inv-item__status--special_order { background: #f4efff; color: #6b35a3; }
 .inv-item__status--historical_reference { background: #f1f3f5; color: #555d68; }
+.inv-item__status--discontinued { background: #fdecec; color: #9f1f1f; }
 
 .inv-item__price {
   font-weight: 800;

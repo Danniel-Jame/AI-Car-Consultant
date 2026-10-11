@@ -51,6 +51,7 @@ export function InventoryItem({
     HISTORICAL_REFERENCE: 'Mẫu tham khảo',
     SPECIAL_ORDER: 'Chưa mở bán',
     ANNOUNCED: 'Chưa mở bán',
+    DISCONTINUED: 'Đã ngừng bán',
   };
   const meta = [
     bodyType,
