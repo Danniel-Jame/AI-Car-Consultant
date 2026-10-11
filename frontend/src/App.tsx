@@ -10,7 +10,7 @@
 
 import { BrowserRouter as Router, Routes, Route, Link, Navigate, useNavigate } from 'react-router-dom';
 import { ScrollToTop } from './components/layout/ScrollToTop';
-import { useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { motion, MotionConfig, useReducedMotion, useScroll, useTransform } from 'framer-motion';
 import { useAsync } from 'react-use';
@@ -52,10 +52,10 @@ import { MyLeads } from './pages/MyLeads';
 import { Login } from './pages/Login';
 import { Register } from './pages/Register';
 import { ConsultantLogin } from './pages/ConsultantLogin';
-import { ConsultantDashboard } from './pages/consultant/Dashboard';
 import { ConsultantLeads } from './pages/consultant/Leads';
 import { ConsultantLeadDetail } from './pages/consultant/LeadDetail';
-import { ConsultantAnalytics } from './pages/consultant/Analytics';
+import { ConsultantPipeline } from './pages/consultant/Pipeline';
+import { ConsultantDriveCalendar } from './pages/consultant/DriveCalendar';
 import { AdminLogin } from './pages/AdminLogin';
 import { AdminDashboard } from './pages/admin/AdminDashboard';
 import { AdminCatalog } from './pages/admin/AdminCatalog';
@@ -75,6 +75,13 @@ import './styles/v-showroom.css';
 import './App.css';
 import './styles/motion.css';
 import './pages/MercedesAMGDemo.css';
+
+// Chart-heavy consultant pages load Recharts in their own chunk, not the public bundle.
+const ConsultantDashboard = lazy(() => import('./pages/consultant/Dashboard').then((m) => ({ default: m.ConsultantDashboard })));
+const ConsultantAnalytics = lazy(() => import('./pages/consultant/Analytics').then((m) => ({ default: m.ConsultantAnalytics })));
+function ChartPage({ children }: { children: ReactNode }) {
+  return <Suspense fallback={<Spinner />}>{children}</Suspense>;
+}
 
 initAuth();
 
@@ -348,10 +355,12 @@ function App() {
         {/* Consultant CRM */}
         <Route element={<RequireConsultant />}>
           <Route element={<ConsultantLayout />}>
-            <Route path="/consultant" element={<ConsultantDashboard />} />
+            <Route path="/consultant" element={<ChartPage><ConsultantDashboard /></ChartPage>} />
             <Route path="/consultant/leads" element={<ConsultantLeads />} />
             <Route path="/consultant/leads/:leadId" element={<ConsultantLeadDetail />} />
-            <Route path="/consultant/analytics" element={<ConsultantAnalytics />} />
+            <Route path="/consultant/pipeline" element={<ConsultantPipeline />} />
+            <Route path="/consultant/test-drives" element={<ConsultantDriveCalendar />} />
+            <Route path="/consultant/analytics" element={<ChartPage><ConsultantAnalytics /></ChartPage>} />
           </Route>
         </Route>
 

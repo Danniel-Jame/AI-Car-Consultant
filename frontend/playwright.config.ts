@@ -13,6 +13,9 @@ export default defineConfig({
   testDir: './e2e',
   outputDir: './test-results',
   fullyParallel: false,
+  // The local backend runs one uvicorn worker; parallel files with live LLM
+  // chat turns starve other requests and cause timeouts. Run files serially.
+  workers: 1,
   retries: 0,
   reporter: [['list']],
   use: {

@@ -11,6 +11,7 @@ from sqlalchemy.pool import StaticPool
 from src.database import Base, get_db
 from src.main import app
 from src.services.catalog_loader import load_catalog_document, read_catalog_document
+from src.services.rate_limit import reset_all as reset_rate_limits
 
 
 @pytest.fixture(autouse=True)
@@ -42,6 +43,15 @@ def mock_external_dependencies():
              "MKL_NUM_THREADS": "1",
          }):
         yield async_mock
+
+
+
+@pytest.fixture(autouse=True)
+def fresh_rate_limits():
+    """Abuse counters are process-global; each test starts from zero."""
+    reset_rate_limits()
+    yield
+    reset_rate_limits()
 
 
 @pytest.fixture

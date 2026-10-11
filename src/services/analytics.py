@@ -1,5 +1,8 @@
 """Database-derived consultation funnel metrics."""
 
+from datetime import UTC, date, datetime, timedelta
+from zoneinfo import ZoneInfo
+
 from sqlalchemy import distinct, func, select
 from sqlalchemy.orm import Session
 
@@ -89,3 +92,34 @@ def conversion_metrics(db: Session, consultant_id: str | None = None) -> dict:
         "conversation_to_lead_rate": converted_conversations / conversations if conversations else 0.0,
         "lead_to_test_drive_rate": converted_leads / leads if leads else 0.0,
     }
+
+
+# Day boundaries follow the showroom's local calendar, not UTC.
+SHOWROOM_TZ = ZoneInfo("Asia/Ho_Chi_Minh")
+
+
+def daily_trend(db: Session, consultant_id: str, days: int = 30, today: date | None = None) -> list[dict]:
+    """New leads and test-drive requests per local day, oldest first, zero-filled."""
+    today = today or datetime.now(SHOWROOM_TZ).date()
+    start = today - timedelta(days=days - 1)
+    since = datetime.combine(start, datetime.min.time(), SHOWROOM_TZ).astimezone(UTC)
+    lead_times = db.scalars(select(Lead.created_at).where(
+        Lead.consultant_id == consultant_id, Lead.created_at >= since)).all()
+    drive_times = db.scalars(
+        select(TestDriveRequest.created_at)
+        .join(Lead, Lead.lead_id == TestDriveRequest.lead_id)
+        .where(Lead.consultant_id == consultant_id, TestDriveRequest.created_at >= since)).all()
+    buckets = {start + timedelta(days=offset): {"leads": 0, "test_drives": 0} for offset in range(days)}
+
+    def local_day(moment: datetime) -> date:
+        # SQLite returns naive timestamps; they are stored as UTC.
+        aware = moment if moment.tzinfo else moment.replace(tzinfo=UTC)
+        return aware.astimezone(SHOWROOM_TZ).date()
+
+    for moment in lead_times:
+        if (day := local_day(moment)) in buckets:
+            buckets[day]["leads"] += 1
+    for moment in drive_times:
+        if (day := local_day(moment)) in buckets:
+            buckets[day]["test_drives"] += 1
+    return [{"date": day.isoformat(), **counts} for day, counts in buckets.items()]

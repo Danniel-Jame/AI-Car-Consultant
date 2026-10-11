@@ -26,6 +26,20 @@ class Settings(BaseSettings):
     jwt_algorithm: str = "HS256"
     jwt_expire_minutes: int = 1440  # 24 hours
 
+    # Abuse protection (per client IP, in-process; see src/services/rate_limit.py)
+    rate_limit_enabled: bool = True
+    # Only enable behind a proxy that overwrites X-Real-IP (the bundled nginx does).
+    trust_proxy_headers: bool = False
+    login_rate_per_minute: int = Field(default=10, ge=1)
+    register_rate_per_hour: int = Field(default=10, ge=1)
+    chat_rate_per_minute: int = Field(default=30, ge=1)
+    # Caps guest (signed-out) AI turns per IP, whatever guest_client_id is sent.
+    guest_chat_per_ip_per_day: int = Field(default=30, ge=1)
+    customer_password_min_length: int = Field(default=8, ge=1, le=72)
+    staff_password_min_length: int = Field(default=12, ge=1, le=72)
+    staff_lockout_attempts: int = Field(default=5, ge=1)
+    staff_lockout_minutes: int = Field(default=15, ge=1)
+
     # LLM
     openai_api_key: str = ""
     openai_base_url: str | None = None

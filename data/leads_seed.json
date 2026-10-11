@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "description": "Synthetic consultant-workspace demo data. No real customer information.",
+  "description": "Synthetic consultant-workspace demo data: 30 leads across every status, spread over 30 days, some with test drives. No real customer information.",
   "leads": [
     {
       "lead_id": "lead-demo-001",
@@ -8,7 +8,29 @@
       "phone": "0900000101",
       "session_id": "session-demo-001",
       "interested_vehicle_ids": ["vf8", "vf5"],
-      "status": "new"
+      "status": "new",
+      "days_ago": 2,
+      "profile": {
+        "budget_max_vnd": 1100000000,
+        "seat_count": 5,
+        "usage": "long_distance",
+        "daily_distance_km": 20,
+        "charging_availability": "home"
+      },
+      "conversation": [
+        {
+          "role": "user",
+          "content": "Mình cần xe 5 chỗ để hay đi đường dài, ngân sách khoảng 1100 triệu."
+        },
+        {
+          "role": "assistant",
+          "content": "Với nhu cầu này, VF 8 và VF 5 là lựa chọn phù hợp. Anh/chị muốn em so sánh chi phí sở hữu hay đặt lịch lái thử ạ?"
+        },
+        {
+          "role": "user",
+          "content": "Em để lại số, nhờ tư vấn viên gọi lại giúp em nhé."
+        }
+      ]
     },
     {
       "lead_id": "lead-demo-002",
@@ -16,7 +38,29 @@
       "phone": "0900000102",
       "session_id": "session-demo-002",
       "interested_vehicle_ids": ["vf6"],
-      "status": "new"
+      "status": "new",
+      "days_ago": 3,
+      "profile": {
+        "budget_max_vnd": 750000000,
+        "seat_count": 5,
+        "usage": "family",
+        "daily_distance_km": 35,
+        "charging_availability": "public_only"
+      },
+      "conversation": [
+        {
+          "role": "user",
+          "content": "Mình cần xe 5 chỗ để chở cả gia đình, ngân sách khoảng 750 triệu."
+        },
+        {
+          "role": "assistant",
+          "content": "Với nhu cầu này, VF 6 là lựa chọn phù hợp. Anh/chị muốn em so sánh chi phí sở hữu hay đặt lịch lái thử ạ?"
+        },
+        {
+          "role": "user",
+          "content": "Em để lại số, nhờ tư vấn viên gọi lại giúp em nhé."
+        }
+      ]
     },
     {
       "lead_id": "lead-demo-003",
@@ -24,7 +68,29 @@
       "phone": "0900000103",
       "session_id": "session-demo-003",
       "interested_vehicle_ids": ["vf7", "vf8"],
-      "status": "contacted"
+      "status": "contacted",
+      "days_ago": 9,
+      "profile": {
+        "budget_max_vnd": 900000000,
+        "seat_count": 5,
+        "usage": "mixed",
+        "daily_distance_km": 50,
+        "charging_availability": "home_and_workplace"
+      },
+      "conversation": [
+        {
+          "role": "user",
+          "content": "Mình cần xe 5 chỗ để vừa đi phố vừa đi xa, ngân sách khoảng 900 triệu."
+        },
+        {
+          "role": "assistant",
+          "content": "Với nhu cầu này, VF 7 và VF 8 là lựa chọn phù hợp. Anh/chị muốn em so sánh chi phí sở hữu hay đặt lịch lái thử ạ?"
+        },
+        {
+          "role": "user",
+          "content": "Tư vấn viên gọi rồi, em đang cân nhắc thêm về giá lăn bánh."
+        }
+      ]
     },
     {
       "lead_id": "lead-demo-004",
@@ -32,7 +98,34 @@
       "phone": "0900000104",
       "session_id": "session-demo-004",
       "interested_vehicle_ids": ["vf9"],
-      "status": "scheduled"
+      "status": "scheduled",
+      "days_ago": 13,
+      "test_drive": {
+        "variant_id": "vf9_eco",
+        "in_days": 3,
+        "status": "scheduled"
+      },
+      "profile": {
+        "budget_max_vnd": 1600000000,
+        "seat_count": 7,
+        "usage": "family",
+        "daily_distance_km": 80,
+        "charging_availability": "home"
+      },
+      "conversation": [
+        {
+          "role": "user",
+          "content": "Mình cần xe 7 chỗ để chở cả gia đình, ngân sách khoảng 1600 triệu."
+        },
+        {
+          "role": "assistant",
+          "content": "Với nhu cầu này, VF 9 là lựa chọn phù hợp. Anh/chị muốn em so sánh chi phí sở hữu hay đặt lịch lái thử ạ?"
+        },
+        {
+          "role": "user",
+          "content": "Em muốn đăng ký lái thử cuối tuần này."
+        }
+      ]
     },
     {
       "lead_id": "lead-demo-005",
@@ -40,7 +133,839 @@
       "phone": "0900000105",
       "session_id": "session-demo-005",
       "interested_vehicle_ids": ["vf6", "vf7"],
-      "status": "new"
+      "status": "new",
+      "days_ago": 6,
+      "profile": {
+        "budget_max_vnd": 750000000,
+        "seat_count": 5,
+        "usage": "family",
+        "daily_distance_km": 30,
+        "charging_availability": "workplace"
+      },
+      "conversation": [
+        {
+          "role": "user",
+          "content": "Mình cần xe 5 chỗ để chở cả gia đình, ngân sách khoảng 750 triệu."
+        },
+        {
+          "role": "assistant",
+          "content": "Với nhu cầu này, VF 6 và VF 7 là lựa chọn phù hợp. Anh/chị muốn em so sánh chi phí sở hữu hay đặt lịch lái thử ạ?"
+        },
+        {
+          "role": "user",
+          "content": "Em để lại số, nhờ tư vấn viên gọi lại giúp em nhé."
+        }
+      ]
+    },
+    {
+      "lead_id": "lead-demo-006",
+      "name": "Vu Thanh Demo",
+      "phone": "0900000106",
+      "session_id": "session-demo-006",
+      "interested_vehicle_ids": ["vf3"],
+      "status": "new",
+      "days_ago": 0,
+      "profile": {
+        "budget_max_vnd": 350000000,
+        "seat_count": 4,
+        "usage": "city",
+        "daily_distance_km": 20,
+        "charging_availability": "home"
+      },
+      "conversation": [
+        {
+          "role": "user",
+          "content": "Mình cần xe 4 chỗ để đi làm trong thành phố, ngân sách khoảng 350 triệu."
+        },
+        {
+          "role": "assistant",
+          "content": "Với nhu cầu này, VF 3 là lựa chọn phù hợp. Anh/chị muốn em so sánh chi phí sở hữu hay đặt lịch lái thử ạ?"
+        },
+        {
+          "role": "user",
+          "content": "Em để lại số, nhờ tư vấn viên gọi lại giúp em nhé."
+        }
+      ]
+    },
+    {
+      "lead_id": "lead-demo-007",
+      "name": "Hoang Yen Demo",
+      "phone": "0900000107",
+      "session_id": "session-demo-007",
+      "interested_vehicle_ids": ["vf5", "vf3"],
+      "status": "new",
+      "days_ago": 1,
+      "test_drive": {
+        "variant_id": "vf5_plus",
+        "in_days": 3,
+        "status": "requested"
+      },
+      "profile": {
+        "budget_max_vnd": 550000000,
+        "seat_count": 5,
+        "usage": "city",
+        "daily_distance_km": 35,
+        "charging_availability": "public_only"
+      },
+      "conversation": [
+        {
+          "role": "user",
+          "content": "Mình cần xe 5 chỗ để đi làm trong thành phố, ngân sách khoảng 550 triệu."
+        },
+        {
+          "role": "assistant",
+          "content": "Với nhu cầu này, VF 5 và VF 3 là lựa chọn phù hợp. Anh/chị muốn em so sánh chi phí sở hữu hay đặt lịch lái thử ạ?"
+        },
+        {
+          "role": "user",
+          "content": "Em để lại số, nhờ tư vấn viên gọi lại giúp em nhé."
+        }
+      ]
+    },
+    {
+      "lead_id": "lead-demo-008",
+      "name": "Bui Quang Demo",
+      "phone": "0900000108",
+      "session_id": "session-demo-008",
+      "interested_vehicle_ids": ["vf8_all_new"],
+      "status": "new",
+      "days_ago": 1,
+      "profile": {
+        "budget_max_vnd": 1200000000,
+        "seat_count": 5,
+        "usage": "long_distance",
+        "daily_distance_km": 50,
+        "charging_availability": "home_and_workplace"
+      },
+      "conversation": [
+        {
+          "role": "user",
+          "content": "Mình cần xe 5 chỗ để hay đi đường dài, ngân sách khoảng 1200 triệu."
+        },
+        {
+          "role": "assistant",
+          "content": "Với nhu cầu này, VF 8 Thế Hệ Mới là lựa chọn phù hợp. Anh/chị muốn em so sánh chi phí sở hữu hay đặt lịch lái thử ạ?"
+        },
+        {
+          "role": "user",
+          "content": "Em để lại số, nhờ tư vấn viên gọi lại giúp em nhé."
+        }
+      ]
+    },
+    {
+      "lead_id": "lead-demo-009",
+      "name": "Dang Thu Demo",
+      "phone": "0900000109",
+      "session_id": "session-demo-009",
+      "interested_vehicle_ids": ["herio_green"],
+      "status": "new",
+      "days_ago": 2,
+      "test_drive": {
+        "variant_id": "herio_green_ga1xv",
+        "in_days": 4,
+        "status": "requested"
+      },
+      "profile": {
+        "budget_max_vnd": 500000000,
+        "seat_count": 5,
+        "usage": "city",
+        "daily_distance_km": 80,
+        "charging_availability": "home"
+      },
+      "conversation": [
+        {
+          "role": "user",
+          "content": "Mình cần xe 5 chỗ để đi làm trong thành phố, ngân sách khoảng 500 triệu."
+        },
+        {
+          "role": "assistant",
+          "content": "Với nhu cầu này, Herio Green là lựa chọn phù hợp. Anh/chị muốn em so sánh chi phí sở hữu hay đặt lịch lái thử ạ?"
+        },
+        {
+          "role": "user",
+          "content": "Em để lại số, nhờ tư vấn viên gọi lại giúp em nhé."
+        }
+      ]
+    },
+    {
+      "lead_id": "lead-demo-010",
+      "name": "Ngo Duc Demo",
+      "phone": "0900000110",
+      "session_id": "session-demo-010",
+      "interested_vehicle_ids": ["vf_wild"],
+      "status": "new",
+      "days_ago": 3,
+      "profile": {
+        "budget_max_vnd": 1000000000,
+        "seat_count": 5,
+        "usage": "weekend_trip",
+        "daily_distance_km": 30,
+        "charging_availability": "workplace"
+      },
+      "conversation": [
+        {
+          "role": "user",
+          "content": "Mình cần xe 5 chỗ để đi chơi cuối tuần, ngân sách khoảng 1000 triệu."
+        },
+        {
+          "role": "assistant",
+          "content": "Với nhu cầu này, VF Wild là lựa chọn phù hợp. Anh/chị muốn em so sánh chi phí sở hữu hay đặt lịch lái thử ạ?"
+        },
+        {
+          "role": "user",
+          "content": "Em để lại số, nhờ tư vấn viên gọi lại giúp em nhé."
+        }
+      ]
+    },
+    {
+      "lead_id": "lead-demo-011",
+      "name": "Duong Mai Demo",
+      "phone": "0900000111",
+      "session_id": "session-demo-011",
+      "interested_vehicle_ids": ["minio_green", "vf2"],
+      "status": "new",
+      "days_ago": 4,
+      "profile": {
+        "budget_max_vnd": 250000000,
+        "seat_count": 4,
+        "usage": "city",
+        "daily_distance_km": 20,
+        "charging_availability": "home"
+      },
+      "conversation": [
+        {
+          "role": "user",
+          "content": "Mình cần xe 4 chỗ để đi làm trong thành phố, ngân sách khoảng 250 triệu."
+        },
+        {
+          "role": "assistant",
+          "content": "Với nhu cầu này, Minio Green và VF 2 là lựa chọn phù hợp. Anh/chị muốn em so sánh chi phí sở hữu hay đặt lịch lái thử ạ?"
+        },
+        {
+          "role": "user",
+          "content": "Em để lại số, nhờ tư vấn viên gọi lại giúp em nhé."
+        }
+      ]
+    },
+    {
+      "lead_id": "lead-demo-012",
+      "name": "Ly Khoa Demo",
+      "phone": "0900000112",
+      "session_id": "session-demo-012",
+      "interested_vehicle_ids": ["vf6"],
+      "status": "contacted",
+      "days_ago": 5,
+      "test_drive": {
+        "variant_id": "vf6_plus",
+        "in_days": 2,
+        "status": "requested"
+      },
+      "profile": {
+        "budget_max_vnd": 750000000,
+        "seat_count": 5,
+        "usage": "family",
+        "daily_distance_km": 35,
+        "charging_availability": "public_only"
+      },
+      "conversation": [
+        {
+          "role": "user",
+          "content": "Mình cần xe 5 chỗ để chở cả gia đình, ngân sách khoảng 750 triệu."
+        },
+        {
+          "role": "assistant",
+          "content": "Với nhu cầu này, VF 6 là lựa chọn phù hợp. Anh/chị muốn em so sánh chi phí sở hữu hay đặt lịch lái thử ạ?"
+        },
+        {
+          "role": "user",
+          "content": "Tư vấn viên gọi rồi, em đang cân nhắc thêm về giá lăn bánh."
+        }
+      ]
+    },
+    {
+      "lead_id": "lead-demo-013",
+      "name": "Trinh Nga Demo",
+      "phone": "0900000113",
+      "session_id": "session-demo-013",
+      "interested_vehicle_ids": ["vf7"],
+      "status": "contacted",
+      "days_ago": 6,
+      "profile": {
+        "budget_max_vnd": 900000000,
+        "seat_count": 5,
+        "usage": "mixed",
+        "daily_distance_km": 50,
+        "charging_availability": "home_and_workplace"
+      },
+      "conversation": [
+        {
+          "role": "user",
+          "content": "Mình cần xe 5 chỗ để vừa đi phố vừa đi xa, ngân sách khoảng 900 triệu."
+        },
+        {
+          "role": "assistant",
+          "content": "Với nhu cầu này, VF 7 là lựa chọn phù hợp. Anh/chị muốn em so sánh chi phí sở hữu hay đặt lịch lái thử ạ?"
+        },
+        {
+          "role": "user",
+          "content": "Tư vấn viên gọi rồi, em đang cân nhắc thêm về giá lăn bánh."
+        }
+      ]
+    },
+    {
+      "lead_id": "lead-demo-014",
+      "name": "Phan Hieu Demo",
+      "phone": "0900000114",
+      "session_id": "session-demo-014",
+      "interested_vehicle_ids": ["vf9", "vf_mpv7"],
+      "status": "contacted",
+      "days_ago": 7,
+      "test_drive": {
+        "variant_id": "vf9_plus_7",
+        "in_days": 6,
+        "status": "scheduled"
+      },
+      "profile": {
+        "budget_max_vnd": 1600000000,
+        "seat_count": 7,
+        "usage": "family",
+        "daily_distance_km": 80,
+        "charging_availability": "home"
+      },
+      "conversation": [
+        {
+          "role": "user",
+          "content": "Mình cần xe 7 chỗ để chở cả gia đình, ngân sách khoảng 1600 triệu."
+        },
+        {
+          "role": "assistant",
+          "content": "Với nhu cầu này, VF 9 và VF MPV 7 là lựa chọn phù hợp. Anh/chị muốn em so sánh chi phí sở hữu hay đặt lịch lái thử ạ?"
+        },
+        {
+          "role": "user",
+          "content": "Tư vấn viên gọi rồi, em đang cân nhắc thêm về giá lăn bánh."
+        }
+      ]
+    },
+    {
+      "lead_id": "lead-demo-015",
+      "name": "Cao Linh Demo",
+      "phone": "0900000115",
+      "session_id": "session-demo-015",
+      "interested_vehicle_ids": ["ecvan"],
+      "status": "contacted",
+      "days_ago": 8,
+      "profile": {
+        "budget_max_vnd": 300000000,
+        "seat_count": 2,
+        "usage": "urban",
+        "daily_distance_km": 30,
+        "charging_availability": "workplace"
+      },
+      "conversation": [
+        {
+          "role": "user",
+          "content": "Mình cần xe 2 chỗ để chở hàng nội đô, ngân sách khoảng 300 triệu."
+        },
+        {
+          "role": "assistant",
+          "content": "Với nhu cầu này, EC VAN là lựa chọn phù hợp. Anh/chị muốn em so sánh chi phí sở hữu hay đặt lịch lái thử ạ?"
+        },
+        {
+          "role": "user",
+          "content": "Tư vấn viên gọi rồi, em đang cân nhắc thêm về giá lăn bánh."
+        }
+      ]
+    },
+    {
+      "lead_id": "lead-demo-016",
+      "name": "Mai Phuc Demo",
+      "phone": "0900000116",
+      "session_id": "session-demo-016",
+      "interested_vehicle_ids": ["limo_green"],
+      "status": "contacted",
+      "days_ago": 9,
+      "profile": {
+        "budget_max_vnd": 800000000,
+        "seat_count": 7,
+        "usage": "family",
+        "daily_distance_km": 20,
+        "charging_availability": "home"
+      },
+      "conversation": [
+        {
+          "role": "user",
+          "content": "Mình cần xe 7 chỗ để chở cả gia đình, ngân sách khoảng 800 triệu."
+        },
+        {
+          "role": "assistant",
+          "content": "Với nhu cầu này, Limo Green là lựa chọn phù hợp. Anh/chị muốn em so sánh chi phí sở hữu hay đặt lịch lái thử ạ?"
+        },
+        {
+          "role": "user",
+          "content": "Tư vấn viên gọi rồi, em đang cân nhắc thêm về giá lăn bánh."
+        }
+      ]
+    },
+    {
+      "lead_id": "lead-demo-017",
+      "name": "Ha Trang Demo",
+      "phone": "0900000117",
+      "session_id": "session-demo-017",
+      "interested_vehicle_ids": ["vf8"],
+      "status": "contacted",
+      "days_ago": 10,
+      "test_drive": {
+        "variant_id": "vf8_plus",
+        "in_days": 5,
+        "status": "scheduled"
+      },
+      "profile": {
+        "budget_max_vnd": 1100000000,
+        "seat_count": 5,
+        "usage": "long_distance",
+        "daily_distance_km": 35,
+        "charging_availability": "public_only"
+      },
+      "conversation": [
+        {
+          "role": "user",
+          "content": "Mình cần xe 5 chỗ để hay đi đường dài, ngân sách khoảng 1100 triệu."
+        },
+        {
+          "role": "assistant",
+          "content": "Với nhu cầu này, VF 8 là lựa chọn phù hợp. Anh/chị muốn em so sánh chi phí sở hữu hay đặt lịch lái thử ạ?"
+        },
+        {
+          "role": "user",
+          "content": "Tư vấn viên gọi rồi, em đang cân nhắc thêm về giá lăn bánh."
+        }
+      ]
+    },
+    {
+      "lead_id": "lead-demo-018",
+      "name": "Luong Son Demo",
+      "phone": "0900000118",
+      "session_id": "session-demo-018",
+      "interested_vehicle_ids": ["vf7", "vf6"],
+      "status": "qualified",
+      "days_ago": 11,
+      "test_drive": {
+        "variant_id": "vf7_plus",
+        "in_days": 1,
+        "status": "scheduled"
+      },
+      "profile": {
+        "budget_max_vnd": 900000000,
+        "seat_count": 5,
+        "usage": "mixed",
+        "daily_distance_km": 50,
+        "charging_availability": "home_and_workplace"
+      },
+      "conversation": [
+        {
+          "role": "user",
+          "content": "Mình cần xe 5 chỗ để vừa đi phố vừa đi xa, ngân sách khoảng 900 triệu."
+        },
+        {
+          "role": "assistant",
+          "content": "Với nhu cầu này, VF 7 và VF 6 là lựa chọn phù hợp. Anh/chị muốn em so sánh chi phí sở hữu hay đặt lịch lái thử ạ?"
+        },
+        {
+          "role": "user",
+          "content": "Em muốn đăng ký lái thử cuối tuần này."
+        }
+      ]
+    },
+    {
+      "lead_id": "lead-demo-019",
+      "name": "Kieu Anh Demo",
+      "phone": "0900000119",
+      "session_id": "session-demo-019",
+      "interested_vehicle_ids": ["vf_mpv7"],
+      "status": "qualified",
+      "days_ago": 12,
+      "profile": {
+        "budget_max_vnd": 900000000,
+        "seat_count": 7,
+        "usage": "family",
+        "daily_distance_km": 80,
+        "charging_availability": "home"
+      },
+      "conversation": [
+        {
+          "role": "user",
+          "content": "Mình cần xe 7 chỗ để chở cả gia đình, ngân sách khoảng 900 triệu."
+        },
+        {
+          "role": "assistant",
+          "content": "Với nhu cầu này, VF MPV 7 là lựa chọn phù hợp. Anh/chị muốn em so sánh chi phí sở hữu hay đặt lịch lái thử ạ?"
+        },
+        {
+          "role": "user",
+          "content": "Em muốn đăng ký lái thử cuối tuần này."
+        }
+      ]
+    },
+    {
+      "lead_id": "lead-demo-020",
+      "name": "Dinh Tam Demo",
+      "phone": "0900000120",
+      "session_id": "session-demo-020",
+      "interested_vehicle_ids": ["nerio_green"],
+      "status": "qualified",
+      "days_ago": 14,
+      "test_drive": {
+        "variant_id": "nerio_green_gk1dv",
+        "in_days": 7,
+        "status": "requested"
+      },
+      "profile": {
+        "budget_max_vnd": 700000000,
+        "seat_count": 5,
+        "usage": "mixed",
+        "daily_distance_km": 30,
+        "charging_availability": "workplace"
+      },
+      "conversation": [
+        {
+          "role": "user",
+          "content": "Mình cần xe 5 chỗ để vừa đi phố vừa đi xa, ngân sách khoảng 700 triệu."
+        },
+        {
+          "role": "assistant",
+          "content": "Với nhu cầu này, Nerio Green là lựa chọn phù hợp. Anh/chị muốn em so sánh chi phí sở hữu hay đặt lịch lái thử ạ?"
+        },
+        {
+          "role": "user",
+          "content": "Em muốn đăng ký lái thử cuối tuần này."
+        }
+      ]
+    },
+    {
+      "lead_id": "lead-demo-021",
+      "name": "Quach Vy Demo",
+      "phone": "0900000121",
+      "session_id": "session-demo-021",
+      "interested_vehicle_ids": ["vf8_all_new", "vf8"],
+      "status": "qualified",
+      "days_ago": 15,
+      "test_drive": {
+        "variant_id": "vf8_all_new_base",
+        "in_days": -3,
+        "status": "completed"
+      },
+      "profile": {
+        "budget_max_vnd": 1200000000,
+        "seat_count": 5,
+        "usage": "long_distance",
+        "daily_distance_km": 20,
+        "charging_availability": "home"
+      },
+      "conversation": [
+        {
+          "role": "user",
+          "content": "Mình cần xe 5 chỗ để hay đi đường dài, ngân sách khoảng 1200 triệu."
+        },
+        {
+          "role": "assistant",
+          "content": "Với nhu cầu này, VF 8 Thế Hệ Mới và VF 8 là lựa chọn phù hợp. Anh/chị muốn em so sánh chi phí sở hữu hay đặt lịch lái thử ạ?"
+        },
+        {
+          "role": "user",
+          "content": "Em muốn đăng ký lái thử cuối tuần này."
+        }
+      ]
+    },
+    {
+      "lead_id": "lead-demo-022",
+      "name": "Ta Long Demo",
+      "phone": "0900000122",
+      "session_id": "session-demo-022",
+      "interested_vehicle_ids": ["vf9"],
+      "status": "qualified",
+      "days_ago": 17,
+      "profile": {
+        "budget_max_vnd": 1600000000,
+        "seat_count": 7,
+        "usage": "family",
+        "daily_distance_km": 35,
+        "charging_availability": "public_only"
+      },
+      "conversation": [
+        {
+          "role": "user",
+          "content": "Mình cần xe 7 chỗ để chở cả gia đình, ngân sách khoảng 1600 triệu."
+        },
+        {
+          "role": "assistant",
+          "content": "Với nhu cầu này, VF 9 là lựa chọn phù hợp. Anh/chị muốn em so sánh chi phí sở hữu hay đặt lịch lái thử ạ?"
+        },
+        {
+          "role": "user",
+          "content": "Em muốn đăng ký lái thử cuối tuần này."
+        }
+      ]
+    },
+    {
+      "lead_id": "lead-demo-023",
+      "name": "Lam Huong Demo",
+      "phone": "0900000123",
+      "session_id": "session-demo-023",
+      "interested_vehicle_ids": ["vf6"],
+      "status": "converted",
+      "days_ago": 18,
+      "test_drive": {
+        "variant_id": "vf6_eco",
+        "in_days": -8,
+        "status": "completed"
+      },
+      "profile": {
+        "budget_max_vnd": 750000000,
+        "seat_count": 5,
+        "usage": "family",
+        "daily_distance_km": 50,
+        "charging_availability": "home_and_workplace"
+      },
+      "conversation": [
+        {
+          "role": "user",
+          "content": "Mình cần xe 5 chỗ để chở cả gia đình, ngân sách khoảng 750 triệu."
+        },
+        {
+          "role": "assistant",
+          "content": "Với nhu cầu này, VF 6 là lựa chọn phù hợp. Anh/chị muốn em so sánh chi phí sở hữu hay đặt lịch lái thử ạ?"
+        },
+        {
+          "role": "user",
+          "content": "Em chốt đặt cọc rồi, cảm ơn em tư vấn nhiệt tình."
+        }
+      ]
+    },
+    {
+      "lead_id": "lead-demo-024",
+      "name": "Chu Bach Demo",
+      "phone": "0900000124",
+      "session_id": "session-demo-024",
+      "interested_vehicle_ids": ["vf3"],
+      "status": "converted",
+      "days_ago": 20,
+      "test_drive": {
+        "variant_id": "vf3_plus",
+        "in_days": -10,
+        "status": "completed"
+      },
+      "profile": {
+        "budget_max_vnd": 350000000,
+        "seat_count": 4,
+        "usage": "city",
+        "daily_distance_km": 80,
+        "charging_availability": "home"
+      },
+      "conversation": [
+        {
+          "role": "user",
+          "content": "Mình cần xe 4 chỗ để đi làm trong thành phố, ngân sách khoảng 350 triệu."
+        },
+        {
+          "role": "assistant",
+          "content": "Với nhu cầu này, VF 3 là lựa chọn phù hợp. Anh/chị muốn em so sánh chi phí sở hữu hay đặt lịch lái thử ạ?"
+        },
+        {
+          "role": "user",
+          "content": "Em chốt đặt cọc rồi, cảm ơn em tư vấn nhiệt tình."
+        }
+      ]
+    },
+    {
+      "lead_id": "lead-demo-025",
+      "name": "Doan Ngoc Demo",
+      "phone": "0900000125",
+      "session_id": "session-demo-025",
+      "interested_vehicle_ids": ["vf7"],
+      "status": "converted",
+      "days_ago": 22,
+      "test_drive": {
+        "variant_id": "vf7_eco",
+        "in_days": -12,
+        "status": "completed"
+      },
+      "profile": {
+        "budget_max_vnd": 900000000,
+        "seat_count": 5,
+        "usage": "mixed",
+        "daily_distance_km": 30,
+        "charging_availability": "workplace"
+      },
+      "conversation": [
+        {
+          "role": "user",
+          "content": "Mình cần xe 5 chỗ để vừa đi phố vừa đi xa, ngân sách khoảng 900 triệu."
+        },
+        {
+          "role": "assistant",
+          "content": "Với nhu cầu này, VF 7 là lựa chọn phù hợp. Anh/chị muốn em so sánh chi phí sở hữu hay đặt lịch lái thử ạ?"
+        },
+        {
+          "role": "user",
+          "content": "Em chốt đặt cọc rồi, cảm ơn em tư vấn nhiệt tình."
+        }
+      ]
+    },
+    {
+      "lead_id": "lead-demo-026",
+      "name": "Au Dung Demo",
+      "phone": "0900000126",
+      "session_id": "session-demo-026",
+      "interested_vehicle_ids": ["vf5"],
+      "status": "converted",
+      "days_ago": 24,
+      "profile": {
+        "budget_max_vnd": 550000000,
+        "seat_count": 5,
+        "usage": "city",
+        "daily_distance_km": 20,
+        "charging_availability": "home"
+      },
+      "conversation": [
+        {
+          "role": "user",
+          "content": "Mình cần xe 5 chỗ để đi làm trong thành phố, ngân sách khoảng 550 triệu."
+        },
+        {
+          "role": "assistant",
+          "content": "Với nhu cầu này, VF 5 là lựa chọn phù hợp. Anh/chị muốn em so sánh chi phí sở hữu hay đặt lịch lái thử ạ?"
+        },
+        {
+          "role": "user",
+          "content": "Em chốt đặt cọc rồi, cảm ơn em tư vấn nhiệt tình."
+        }
+      ]
+    },
+    {
+      "lead_id": "lead-demo-027",
+      "name": "Thai Kim Demo",
+      "phone": "0900000127",
+      "session_id": "session-demo-027",
+      "interested_vehicle_ids": ["vf8"],
+      "status": "lost",
+      "days_ago": 25,
+      "test_drive": {
+        "variant_id": "vf8_eco",
+        "in_days": -6,
+        "status": "cancelled"
+      },
+      "profile": {
+        "budget_max_vnd": 1100000000,
+        "seat_count": 5,
+        "usage": "long_distance",
+        "daily_distance_km": 35,
+        "charging_availability": "public_only"
+      },
+      "conversation": [
+        {
+          "role": "user",
+          "content": "Mình cần xe 5 chỗ để hay đi đường dài, ngân sách khoảng 1100 triệu."
+        },
+        {
+          "role": "assistant",
+          "content": "Với nhu cầu này, VF 8 là lựa chọn phù hợp. Anh/chị muốn em so sánh chi phí sở hữu hay đặt lịch lái thử ạ?"
+        },
+        {
+          "role": "user",
+          "content": "Thôi để em suy nghĩ thêm, tạm thời chưa mua."
+        }
+      ]
+    },
+    {
+      "lead_id": "lead-demo-028",
+      "name": "Giang Phong Demo",
+      "phone": "0900000128",
+      "session_id": "session-demo-028",
+      "interested_vehicle_ids": ["vf9"],
+      "status": "lost",
+      "days_ago": 26,
+      "profile": {
+        "budget_max_vnd": 1600000000,
+        "seat_count": 7,
+        "usage": "family",
+        "daily_distance_km": 50,
+        "charging_availability": "home_and_workplace"
+      },
+      "conversation": [
+        {
+          "role": "user",
+          "content": "Mình cần xe 7 chỗ để chở cả gia đình, ngân sách khoảng 1600 triệu."
+        },
+        {
+          "role": "assistant",
+          "content": "Với nhu cầu này, VF 9 là lựa chọn phù hợp. Anh/chị muốn em so sánh chi phí sở hữu hay đặt lịch lái thử ạ?"
+        },
+        {
+          "role": "user",
+          "content": "Thôi để em suy nghĩ thêm, tạm thời chưa mua."
+        }
+      ]
+    },
+    {
+      "lead_id": "lead-demo-029",
+      "name": "Tong Hanh Demo",
+      "phone": "0900000129",
+      "session_id": "session-demo-029",
+      "interested_vehicle_ids": ["vfe34"],
+      "status": "lost",
+      "days_ago": 28,
+      "profile": {
+        "budget_max_vnd": 700000000,
+        "seat_count": 5,
+        "usage": "mixed",
+        "daily_distance_km": 80,
+        "charging_availability": "home"
+      },
+      "conversation": [
+        {
+          "role": "user",
+          "content": "Mình cần xe 5 chỗ để vừa đi phố vừa đi xa, ngân sách khoảng 700 triệu."
+        },
+        {
+          "role": "assistant",
+          "content": "Với nhu cầu này, VF e34 là lựa chọn phù hợp. Anh/chị muốn em so sánh chi phí sở hữu hay đặt lịch lái thử ạ?"
+        },
+        {
+          "role": "user",
+          "content": "Thôi để em suy nghĩ thêm, tạm thời chưa mua."
+        }
+      ]
+    },
+    {
+      "lead_id": "lead-demo-030",
+      "name": "Ninh Tuan Demo",
+      "phone": "0900000130",
+      "session_id": "session-demo-030",
+      "interested_vehicle_ids": ["vf_wild", "vf9"],
+      "status": "lost",
+      "days_ago": 29,
+      "profile": {
+        "budget_max_vnd": 1000000000,
+        "seat_count": 5,
+        "usage": "weekend_trip",
+        "daily_distance_km": 30,
+        "charging_availability": "workplace"
+      },
+      "conversation": [
+        {
+          "role": "user",
+          "content": "Mình cần xe 5 chỗ để đi chơi cuối tuần, ngân sách khoảng 1000 triệu."
+        },
+        {
+          "role": "assistant",
+          "content": "Với nhu cầu này, VF Wild và VF 9 là lựa chọn phù hợp. Anh/chị muốn em so sánh chi phí sở hữu hay đặt lịch lái thử ạ?"
+        },
+        {
+          "role": "user",
+          "content": "Thôi để em suy nghĩ thêm, tạm thời chưa mua."
+        }
+      ]
     }
   ]
 }

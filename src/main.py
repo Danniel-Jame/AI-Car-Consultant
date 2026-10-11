@@ -28,6 +28,7 @@ from src.api.vehicle_intelligence_routes import router as vehicle_intelligence_r
 from src.config import DEV_JWT_SECRET, get_settings
 from src.database import get_db
 from src.observability import RequestContextMiddleware, configure_logging
+from src.services.rate_limit import RateLimitMiddleware
 
 configure_logging()
 
@@ -58,6 +59,8 @@ app = FastAPI(
     lifespan=lifespan,
 )
 app.add_middleware(RequestContextMiddleware)
+# Added after the context middleware so it runs first and rejects abuse before any work.
+app.add_middleware(RateLimitMiddleware)
 
 settings = get_settings()
 app.add_middleware(

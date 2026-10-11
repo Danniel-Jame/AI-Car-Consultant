@@ -85,3 +85,10 @@ export function validatePassword(raw: string): string | null {
   if (raw.length < 6 || raw.length > 128) return 'password';
   return null;
 }
+
+/** New customer passwords: at least 8 characters (backend default), at most 72 bytes (bcrypt). */
+export const NEW_PASSWORD_MIN = 8;
+export function validateNewPassword(raw: string): string | null {
+  if (raw.length < NEW_PASSWORD_MIN || new TextEncoder().encode(raw).length > 72) return 'password';
+  return null;
+}

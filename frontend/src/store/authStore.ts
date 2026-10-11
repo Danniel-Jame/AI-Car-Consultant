@@ -43,6 +43,8 @@ async function establish(token: string): Promise<AuthUser> {
     else setStoredToken(null);
     throw err;
   }
+  // A logout while /auth/me was in flight wins: never re-attach this user.
+  if (getStoredToken() !== token) throw new ApiError(401, 'Phiên đăng nhập đã kết thúc.');
   // Keep the pre-login guest conversation: attach it to the account that
   // just signed in (only when that account has no history of its own).
   useAppStore.getState().adoptGuestOnLogin(me.id);
@@ -53,6 +55,7 @@ async function establish(token: string): Promise<AuthUser> {
   } catch {
     // claim is best-effort; local history already migrated
   }
+  if (getStoredToken() !== token) throw new ApiError(401, 'Phiên đăng nhập đã kết thúc.');
   useAuthStore.setState({ token, user: me, status: 'authenticated', error: null });
   return me;
 }
@@ -178,6 +181,8 @@ export const useAuthStore = create<AuthState>((set) => ({
     }
     try {
       const me = await fetchMe();
+      // Logged out (or switched account) while restoring: drop this result.
+      if (getStoredToken() !== token) return;
       useAppStore.getState().adoptGuestOnLogin(me.id);
       useAppStore.getState().switchOwner(me.id);
       // Restore this owner's preserved draft (never another user's).
@@ -192,6 +197,8 @@ export const useAuthStore = create<AuthState>((set) => ({
       }
       set({ token, user: me, status: 'authenticated', error: null });
     } catch (err) {
+      // A newer login/logout already replaced this token; leave it alone.
+      if (getStoredToken() !== token) return;
       const status = err instanceof ApiError ? err.status : null;
       setStoredToken(null);
       useAppStore.getState().resetChatState();

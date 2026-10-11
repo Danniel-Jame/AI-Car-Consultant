@@ -1,5 +1,6 @@
 /**
- * Consultant shell — V SHOWROOM operational CRM (same design system, denser).
+ * Consultant shell — shares the admin portal frame (AdminLayout.css) so both
+ * staff areas look and navigate the same way.
  * Single polling owner: polls assigned leads every 30s, pauses on hidden
  * tab, refreshes on visibility return, stops on 401, cleans up on unmount.
  * New leads surface as a "Lead mới" badge + toast (no fake websockets).
@@ -12,6 +13,7 @@ import { listAssignedLeads } from '../api/leadApi';
 import { ApiError } from '../lib/api';
 import type { LeadResponse } from '../types/api';
 import { LanguageSwitcher } from '../i18n/LanguageSwitcher';
+import './AdminLayout.css';
 import './ConsultantLayout.css';
 
 interface LeadPollState {
@@ -37,9 +39,11 @@ export function useConsultantLeads(): LeadPollState {
 export function ConsultantLayout() {
   const { t } = useTranslation();
   const ITEMS = [
-    { to: '/consultant', label: t('crm.overview'), end: true },
-    { to: '/consultant/leads', label: t('crm.leadsNav', { defaultValue: 'Khách hàng / Leads' }) },
-    { to: '/consultant/analytics', label: t('crm.analytics') },
+    { to: '/consultant', label: t('crm.overview'), icon: '📊', end: true },
+    { to: '/consultant/leads', label: t('crm.leadsNav', { defaultValue: 'Khách hàng / Leads' }), icon: '👥' },
+    { to: '/consultant/pipeline', label: 'Pipeline', icon: '🗂️' },
+    { to: '/consultant/test-drives', label: 'Lịch lái thử', icon: '📅' },
+    { to: '/consultant/analytics', label: t('crm.analytics'), icon: '📈' },
   ];
   const user = useAuthStore((s) => s.user);
   const logout = useAuthStore((s) => s.logout);
@@ -98,40 +102,37 @@ export function ConsultantLayout() {
 
   return (
     <LeadPollContext.Provider value={{ leads, newLeadIds, newCount: newLeadIds.length, refresh: () => void poll(), dismissNew }}>
-      <div className="consult">
-        <aside className="consult__sidebar">
-          <div className="consult__brand">
-            <span className="consult__brand-mark" aria-hidden="true">V</span>
+      <div className="admin-layout consult">
+        <aside className="admin-sidebar">
+          <div className="admin-brand">
+            <span className="admin-brand-mark" aria-hidden="true">V</span>
             <div>
-              <strong>V SHOWROOM</strong>
-              <small>{t('crm.consultantRole', { defaultValue: 'Tư vấn viên' })} · {user?.username}</small>
+              <strong>V SHOWROOM CRM</strong>
+              <small>{t('crm.consultantRole', { defaultValue: 'Tư vấn viên' })}</small>
             </div>
           </div>
-          <nav className="consult__nav" aria-label="Consultant">
+          <nav className="admin-nav" aria-label="Consultant">
             {ITEMS.map((item) => (
               <NavLink
                 key={item.to}
                 to={item.to}
                 end={item.end}
-                className={({ isActive }) => `consult__link${isActive ? ' is-active' : ''}`}
+                className={({ isActive }) => `admin-nav-link${isActive ? ' is-active' : ''}`}
               >
-                {item.label}
+                <span className="admin-nav-icon" aria-hidden="true">{item.icon}</span>
+                <span>{item.label}</span>
                 {item.to === '/consultant/leads' && newLeadIds.length > 0 && (
-                  <span
-                    className="consult__badge"
-                    aria-label={t('crm.newLead', { defaultValue: 'Lead mới' })}
-                    style={{ marginLeft: 8, background: 'var(--vf-red-500, #dc2626)', color: '#fff', borderRadius: 999, padding: '1px 8px', fontSize: 12 }}
-                  >
+                  <span className="consult__badge" aria-label={t('crm.newLead', { defaultValue: 'Lead mới' })}>
                     {t('crm.newLead', { defaultValue: 'Lead mới' })} · {newLeadIds.length}
                   </span>
                 )}
               </NavLink>
             ))}
           </nav>
-          <div className="consult__footer">
-            <div className="consult__user">
-              <span className="consult__avatar" aria-hidden="true">{(user?.username ?? '?').slice(0, 1).toUpperCase()}</span>
-              <div>
+          <div className="admin-footer">
+            <div className="admin-user">
+              <span className="admin-avatar" aria-hidden="true">{(user?.username ?? '?').slice(0, 1).toUpperCase()}</span>
+              <div className="admin-user-info">
                 <strong>{user?.username}</strong>
                 <small>{t('crm.consultantRole', { defaultValue: 'Tư vấn viên' })}</small>
               </div>
@@ -139,7 +140,7 @@ export function ConsultantLayout() {
             <LanguageSwitcher compact />
             <button
               type="button"
-              className="consult__logout"
+              className="admin-logout-btn"
               onClick={() => {
                 logout();
                 navigate('/');
@@ -149,12 +150,8 @@ export function ConsultantLayout() {
             </button>
           </div>
         </aside>
-        <main className="consult__main">
-          {toast && (
-            <div role="status" style={{ background: 'var(--vf-amber-50, #fef3c7)', border: '1px solid var(--vf-amber-500, #f59e0b)', borderRadius: 10, padding: '10px 14px', marginBottom: 12 }}>
-              {toast}
-            </div>
-          )}
+        <main className="admin-main consult__main">
+          {toast && <div role="status" className="consult__toast">🔔 {toast}</div>}
           <Outlet />
         </main>
       </div>

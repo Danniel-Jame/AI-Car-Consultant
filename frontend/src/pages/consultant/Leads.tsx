@@ -9,6 +9,7 @@ import { Spinner } from '../../components/ui/Spinner';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { Input } from '../../components/ui/Input';
 import { leadStatusVi } from '../../lib/consultantLabels';
+import { useVehicleNames, vehicleLabel } from '../../lib/consultantTheme';
 import type { LeadStatus } from '../../types/api';
 
 export function ConsultantLeads() {
@@ -17,6 +18,7 @@ export function ConsultantLeads() {
   const [status, setStatus] = useState<'' | LeadStatus>('');
   const [query, setQuery] = useState('');
   const data = useAsync(() => listAssignedLeads(status || undefined), [status]);
+  const names = useVehicleNames();
 
   const rows = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -32,7 +34,13 @@ export function ConsultantLeads() {
 
   return (
     <div className="consult__page">
-      <header className="consult__page-head"><h1>{t('crm.leads')}</h1><p>{t('crm.assignedOnly')}</p></header>
+      <header className="consult__page-head consult__page-head--row">
+        <div><h1>{t('crm.leads')}</h1><p>{t('crm.assignedOnly')}</p></div>
+        <nav className="consult__view-switch" aria-label="Kiểu hiển thị">
+          <Link to="/consultant/leads" className="is-active" aria-current="page">☰ Danh sách</Link>
+          <Link to="/consultant/pipeline">🗂️ Pipeline</Link>
+        </nav>
+      </header>
       <div className="consult__filters">
         <label className="consult__field">
           {t('crm.status')}
@@ -74,7 +82,7 @@ export function ConsultantLeads() {
                 <tr key={l.lead_id}>
                   <td>{l.name}</td>
                   <td>{l.phone}</td>
-                  <td>{l.interested_vehicle_ids.join(', ')}</td>
+                  <td>{vehicleLabel(l.interested_vehicle_ids, names)}</td>
                   <td><span className={`status-pill status-pill--${l.status}`}>{leadStatusVi(l.status)}</span></td>
                   <td>{new Date(l.created_at).toLocaleDateString(locale)}</td>
                   <td><Link to={`/consultant/leads/${l.lead_id}`}>{t('crm.detail')}</Link></td>

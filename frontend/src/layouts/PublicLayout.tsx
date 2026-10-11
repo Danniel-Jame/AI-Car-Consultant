@@ -25,7 +25,9 @@ export function PublicLayout() {
   const conversationVersion = useAppStore((s) => s.conversationVersion);
   const appRef = useRef<HTMLDivElement>(null);
   // Home and vehicle detail run their own pager over full-screen sections.
-  useSectionPager(appRef, pathname !== '/' && !pathname.startsWith('/vehicles/'), pageBlocks);
+  // Compare is a long reading table: paging would jump past its detail rows.
+  const pagerOff = pathname === '/' || pathname.startsWith('/vehicles/') || pathname.startsWith('/compare');
+  useSectionPager(appRef, !pagerOff, pageBlocks);
   return (
     <div className="app" ref={appRef}>
       <TopBar />

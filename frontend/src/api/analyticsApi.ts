@@ -18,3 +18,14 @@ export interface BehaviorOverview {
 export function getBehaviorOverview(days = 7): Promise<BehaviorOverview> {
   return request<BehaviorOverview>('/consultant/behavior/overview', { query: { days } });
 }
+
+export interface TrendPoint {
+  date: string;
+  leads: number;
+  test_drives: number;
+}
+
+/** New leads and test-drive requests per local day for the signed-in consultant. */
+export function getTrend(days = 30): Promise<TrendPoint[]> {
+  return request<TrendPoint[]>('/consultant/analytics/trend', { query: { days } });
+}
