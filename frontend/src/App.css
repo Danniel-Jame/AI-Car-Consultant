@@ -30,11 +30,18 @@
 .home .v-h2 { font-size: clamp(26px, 2.8vw, 44px); line-height: 1.08; font-weight: 650; letter-spacing: -0.045em; }
 .home .v-eyebrow { display: block; margin-bottom: 18px; letter-spacing: 0; font-weight: 500; }
 
-/* Scroll-snap full-section presentation on desktop — fluid proximity feel */
+/* Desktop: every home section is exactly one screen below the sticky header
+   (base.css zooms <body> to .9, so viewport units are divided back out).
+   Wheel paging comes from lib/sectionPager.ts; CSS snap would fight its targets. */
+@media (min-width: 810px) {
+  .home { gap: 0; --home-screen: calc(100dvh / 0.9 - var(--v-header-height, 76px)); }
+  .home > * { min-height: var(--home-screen); box-sizing: border-box; }
+  .home > .home-cine, .home > .home-ready { height: var(--home-screen); min-height: var(--home-screen); }
+}
+
 @media (min-width: 769px) {
   html:has(.home) {
-    scroll-snap-type: y proximity;
-    scroll-padding-top: calc(var(--v-header-height, 76px) + 8px);
+    scroll-padding-top: calc(var(--v-header-height, 76px) * 0.9);
     scroll-behavior: smooth;
   }
 
@@ -51,7 +58,7 @@
   }
 
   .home-featured {
-    min-height: calc(100dvh - var(--v-header-height, 76px) - 32px);
+    min-height: var(--home-screen, calc(100dvh - var(--v-header-height, 76px) - 32px));
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -59,7 +66,7 @@
   }
 
   .home-bento {
-    min-height: calc(100dvh - var(--v-header-height, 76px) - 32px);
+    min-height: var(--home-screen, calc(100dvh - var(--v-header-height, 76px) - 32px));
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -67,7 +74,7 @@
   }
 
   .home-testimonials {
-    min-height: calc(100dvh - var(--v-header-height, 76px) - 32px);
+    min-height: var(--home-screen, calc(100dvh - var(--v-header-height, 76px) - 32px));
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -75,23 +82,24 @@
   }
 
   .home-team {
-    min-height: calc(100dvh - var(--v-header-height, 76px) - 32px);
+    min-height: var(--home-screen, calc(100dvh - var(--v-header-height, 76px) - 32px));
     align-content: center;
     padding-block: 24px;
   }
 
   .home-blog {
-    min-height: calc(100dvh - var(--v-header-height, 76px) - 32px);
+    min-height: var(--home-screen, calc(100dvh - var(--v-header-height, 76px) - 32px));
     align-content: center;
     padding-block: 24px;
   }
 
   .v-cta-banner--editorial {
-    width: 100%;
-    margin-inline: 0;
+    width: calc(100vw / 0.9);
+    margin-left: calc(50% - 50vw / 0.9);
+    margin-right: calc(50% - 50vw / 0.9);
     border-radius: 0;
-    min-height: calc((100dvh - var(--v-header-height, 76px)) / 0.9);
-    height: calc((100dvh - var(--v-header-height, 76px)) / 0.9);
+    min-height: calc(100dvh / 0.9 - var(--v-header-height, 76px));
+    height: calc(100dvh / 0.9 - var(--v-header-height, 76px));
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -100,7 +108,7 @@
   }
 
   .home-faq {
-    min-height: calc(100dvh - var(--v-header-height, 76px) - 32px);
+    min-height: var(--home-screen, calc(100dvh - var(--v-header-height, 76px) - 32px));
     align-content: center;
     padding-block: 24px;
   }
@@ -151,6 +159,9 @@
   will-change: transform;
   transform: translateZ(0);
 }
+
+/* Higgsfield reveal clip: the VF9 sits centre-right in frame */
+.home-cine__bg--video { object-position: 62% center; background: #050607; }
 
 .home-cine__shade {
   position: absolute;
@@ -873,5 +884,19 @@ img.vehicle-image.home-hero__photo {
   .home-quick header {
     flex-direction: column;
     align-items: flex-start;
+  }
+}
+
+/* The right dot rail (SectionRail, visible from 901px) needs a clear lane:
+   equal side gutters keep boxed sections centred and out from under it. */
+@media (min-width: 901px) {
+  .home-featured,
+  .home-bento,
+  .home-quick,
+  .home-team,
+  .home-testimonials,
+  .home-blog,
+  .home-faq {
+    margin-inline: 80px;
   }
 }

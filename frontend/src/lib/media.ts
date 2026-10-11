@@ -23,10 +23,10 @@ export const VEHICLE_IMAGES: Record<string, string> = {
   vf9: '/vehicles/crawl/vf9/vf9_showroom_hero.webp',
   vf_mpv7: '/vehicles/crawl/vf_mpv7/vf_mpv7_showroom_hero.webp',
   vf_wild: '/vehicles/crawl/vf_wild/vf_wild_showroom_hero.webp',
-  vfe34: '/vehicles/crawl/vfe34/vfe34_official_studio.png',
-  lac_hong_900lx: '/vehicles/crawl/lac_hong_900lx/lac_hong_900lx_official_hero.webp',
-  lac_hong_800s: '/vehicles/crawl/lac_hong_800s/lac_hong_800s_official_hero.webp',
-  lac_hong_900s: '/vehicles/crawl/lac_hong_900s/lac_hong_900s_official_hero.webp',
+  vfe34: '/vehicles/crawl/vfe34/vfe34_catalog_hero.webp',
+  lac_hong_900lx: '/vehicles/crawl/lac_hong_900lx/lac_hong_900lx_showroom_hero.webp',
+  lac_hong_800s: '/vehicles/crawl/lac_hong_800s/lac_hong_800s_showroom_hero.webp',
+  lac_hong_900s: '/vehicles/crawl/lac_hong_900s/lac_hong_900s_showroom_hero.webp',
   // Green line + EC Van use the product-page gallery image as their local
   // fallback; the normalized catalog owns the backend primary image as well.
   ecvan: '/vehicles/crawl/ecvan/ecvan_showroom_hero.webp',

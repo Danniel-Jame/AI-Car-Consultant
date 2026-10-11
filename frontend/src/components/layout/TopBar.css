@@ -40,68 +40,46 @@
   opacity: 0.94;
 }
 
+/* Logo A · Hairline Silver — frameless silver emblem, hairline rule, tracked Jost wordmark */
 .v-header__mark {
-  width: 38px;
-  height: 38px;
-  border-radius: 11px;
-  background: linear-gradient(145deg, #181b22, #0c0e12);
-  border: 1px solid rgba(255, 255, 255, 0.14);
   display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.2);
-  position: relative;
-  overflow: hidden;
   flex-shrink: 0;
-  transition: transform 250ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 250ms ease-out;
-}
-
-.v-header__mark::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(circle at 50% 0%, rgba(20, 108, 255, 0.28), transparent 72%);
-  pointer-events: none;
+  transition: transform 250ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .v-header__brand:hover .v-header__mark {
-  transform: translateY(-1px) scale(1.04);
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28), 0 0 14px rgba(20, 108, 255, 0.38);
+  transform: translateY(-1px);
+}
+
+.v-header__rule {
+  width: 1px;
+  flex-shrink: 0;
+  background: currentColor;
+  opacity: 0.22;
 }
 
 .v-header__word {
-  display: flex;
-  flex-direction: column;
-  line-height: 1.15;
+  display: grid;
+  gap: 6px;
+  line-height: 1;
 }
 
 .v-header__title {
-  font-size: 16px;
-  font-weight: 800;
-  letter-spacing: 0.04em;
+  font-family: 'Jost', var(--vf-font-sans);
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 0.34em;
   color: var(--v-text, #111317);
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  transition: color 200ms ease-out;
-}
-
-.v-header__dot {
-  width: 4px;
-  height: 4px;
-  border-radius: 50%;
-  background: var(--v-accent, #146cff);
-  display: inline-block;
-  box-shadow: 0 0 6px rgba(20, 108, 255, 0.65);
 }
 
 .v-header__sub {
-  font-size: 8.5px;
-  font-weight: 700;
-  letter-spacing: 0.16em;
+  font-family: 'Jost', var(--vf-font-sans);
+  font-size: 9px;
+  font-weight: 300;
+  letter-spacing: 0.46em;
   text-transform: uppercase;
-  color: var(--v-text-muted, #717682);
-  margin-top: 2px;
+  color: var(--v-text, #111317);
+  opacity: 0.62;
 }
 
 .v-header__nav {
@@ -298,7 +276,7 @@
 }
 @media (max-width: 480px) {
   .v-header__inner { grid-template-columns: minmax(0, 1fr) auto; padding-inline: 14px; }
-  .v-header__word { display: none; }
+  .v-header__word, .v-header__rule { display: none; }
   .v-header__brand { min-width: 0; }
   .v-header__actions { gap: 5px; }
 }

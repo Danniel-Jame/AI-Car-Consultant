@@ -361,6 +361,14 @@ export const en: ViKeys = {
   },
   footer: {
     cta: 'Chat with AI or book a test drive today.',
+    tagline: 'VinFast digital showroom with an AI assistant: browse models, compare, estimate ownership cost and book a test drive.',
+    explore: 'Explore',
+    account: 'Account',
+    compare: 'Compare models',
+    contact: 'Contact',
+    consultant: 'Consultant portal',
+    admin: 'System admin',
+    rights: '© 2026 VinFast V-Showroom · Project P-088',
   },
   misc: {
     feedback: 'Rate this answer',

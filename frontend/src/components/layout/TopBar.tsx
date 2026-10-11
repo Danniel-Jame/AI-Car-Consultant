@@ -80,6 +80,16 @@ export const TopBar = () => {
               {menuOpen && (
                 <div className="v-header__menu" role="menu">
                   <span className="v-header__menu-user">{user.username}</span>
+                  {user.role === 'admin' && (
+                    <Link to="/admin" role="menuitem" onClick={() => setMenuOpen(false)}>
+                      Trang Quản trị Admin
+                    </Link>
+                  )}
+                  {user.role === 'consultant' && (
+                    <Link to="/consultant" role="menuitem" onClick={() => setMenuOpen(false)}>
+                      Cổng Tư vấn viên
+                    </Link>
+                  )}
                   {user.role === 'customer' && (
                     <>
                       <Link to="/profile" role="menuitem" onClick={() => setMenuOpen(false)}>

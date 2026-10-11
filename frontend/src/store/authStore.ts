@@ -22,6 +22,7 @@ interface AuthState {
   error: string | null;
   loginCustomer: (username: string, password: string) => Promise<AuthUser>;
   loginConsultant: (username: string, password: string) => Promise<AuthUser>;
+  loginAdmin: (username: string, password: string) => Promise<AuthUser>;
   registerAsCustomer: (username: string, password: string) => Promise<AuthUser>;
   logout: () => void;
   refresh: () => Promise<void>;
@@ -90,6 +91,27 @@ export const useAuthStore = create<AuthState>((set) => ({
     } catch (err) {
       if (useAuthStore.getState().status === 'loading') {
         const message = err instanceof ApiError ? err.detail : 'Đăng nhập thất bại.';
+        set({ status: 'anonymous', error: message });
+      }
+      throw err;
+    }
+  },
+
+  loginAdmin: async (username, password) => {
+    set({ status: 'loading', error: null });
+    try {
+      const res = await login(username.trim(), password);
+      const me = await establish(res.access_token);
+      if (me.role !== 'admin') {
+        useAuthStore.getState().logout();
+        const message = 'Tài khoản này không có quyền quản trị viên.';
+        set({ status: 'anonymous', error: message });
+        throw new ApiError(403, message);
+      }
+      return me;
+    } catch (err) {
+      if (useAuthStore.getState().status === 'loading') {
+        const message = err instanceof ApiError ? err.detail : 'Đăng nhập quản trị thất bại.';
         set({ status: 'anonymous', error: message });
       }
       throw err;

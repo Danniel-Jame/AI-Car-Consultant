@@ -46,8 +46,11 @@ export function InventoryItem({
 }: Props) {
   const { t } = useTranslation();
   const lifecycleLabels: Record<string, string> = {
-    CURRENT: 'Đang mở bán', UPCOMING: 'Sắp mở bán', HISTORICAL_REFERENCE: 'Mẫu tham khảo',
-    SPECIAL_ORDER: 'Đặt hàng riêng', ANNOUNCED: 'Sắp mở bán',
+    CURRENT: 'Đang mở bán',
+    UPCOMING: 'Chưa mở bán',
+    HISTORICAL_REFERENCE: 'Mẫu tham khảo',
+    SPECIAL_ORDER: 'Chưa mở bán',
+    ANNOUNCED: 'Chưa mở bán',
   };
   const meta = [
     bodyType,

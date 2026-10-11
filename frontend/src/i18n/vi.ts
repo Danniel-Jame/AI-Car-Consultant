@@ -359,6 +359,14 @@ export const vi = {
   },
   footer: {
     cta: 'Trò chuyện với AI hoặc đặt lịch lái thử ngay hôm nay.',
+    tagline: 'Showroom số VinFast với trợ lý AI: xem xe, so sánh, tính chi phí sở hữu và đặt lịch lái thử.',
+    explore: 'Khám phá',
+    account: 'Tài khoản',
+    compare: 'So sánh xe',
+    contact: 'Liên hệ',
+    consultant: 'Cổng tư vấn viên',
+    admin: 'Quản trị hệ thống',
+    rights: '© 2026 VinFast V-Showroom · Dự án P-088',
   },
   misc: {
     feedback: 'Đánh giá câu trả lời',

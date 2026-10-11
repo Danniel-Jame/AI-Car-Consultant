@@ -133,6 +133,7 @@ export function VehicleMediaViewer({
             variantId={variantId}
             variantName={exploreProps.variantName}
             view={mode === 'interior' ? 'interior' : 'exterior'}
+            fallbackImage={children}
           />
         </Suspense>
       )}

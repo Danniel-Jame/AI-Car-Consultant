@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react';
+import { useId, type CSSProperties } from 'react';
 
 export interface BrandLogoProps {
   size?: number;
@@ -13,44 +13,47 @@ const P16_OUTER =
 const P18_INNER =
   'm 402.0008,27.459504 c -5,8.2 -24.5,46.49995 -49.4,91.699956 -27.65,50.55 -60.7,107.7 -67.3,118.85 -12.35,20.85 -36.95,56.39999 -44.65,56.64999 -7.65,-0.3 -32.25,-35.79999 -44.6,-56.69999 -6.55,-11.1 -39.4,-68.25 -67.25,-118.8 -25,-45.000006 -44.7,-83.499956 -49.4,-91.699956 -4.7,-8.2 -3.25,-11 6.5,0 14.55,16.85 49.45,77.549956 49.45,77.549956 0,0 60.2,100.4 69.6,113.7 9.4,13.3 28.65,38.15 35.6,38.4 7.05,-0.25 26.75,-25.8 35.65,-38.4 8.9,-12.6 69.7,-113.7 69.7,-113.7 0,0 35,-60.549956 49.55,-77.249956 9.75,-11.3 11.3,-9.2 6.55,-0.3 z';
 
+/** Brushed-silver emblem (logo direction A · Hairline Silver). Gradient ids are per instance. */
 export function VinFastEmblem({ size = 22 }: { size?: number }) {
+  const id = useId().replace(/:/g, '');
   return (
     <svg viewBox="45 0 391 375" width={size} height={size} style={{ display: 'block' }} aria-hidden="true">
       <defs>
-        <linearGradient id="vf-emb-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#ffffff" />
-          <stop offset="35%" stopColor="#f0f3f8" />
-          <stop offset="70%" stopColor="#a4b3ca" />
-          <stop offset="100%" stopColor="#d0dbee" />
+        <linearGradient id={`${id}-outer`} x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="#2a2d33" />
+          <stop offset="45%" stopColor="#8b919b" />
+          <stop offset="70%" stopColor="#3b3f46" />
+          <stop offset="100%" stopColor="#a7adb6" />
         </linearGradient>
-        <linearGradient id="vf-emb-inner" x1="100%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stopColor="#ffffff" />
-          <stop offset="50%" stopColor="#b6c6dc" />
-          <stop offset="100%" stopColor="#7389a6" />
+        <linearGradient id={`${id}-inner`} x1="100%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stopColor="#5b6068" />
+          <stop offset="100%" stopColor="#1c1f24" />
         </linearGradient>
       </defs>
-      <path d={P16_OUTER} fill="url(#vf-emb-grad)" />
-      <path d={P18_INNER} fill="url(#vf-emb-inner)" />
+      <path d={P16_OUTER} fill={`url(#${id}-outer)`} />
+      <path d={P18_INNER} fill={`url(#${id}-inner)`} />
     </svg>
   );
 }
 
+/** Frameless lockup: silver emblem · hairline rule · tracked "VINFAST" over "V-SHOWROOM". */
 export function BrandLogo({ size = 38, showText = true, className = '', style }: BrandLogoProps) {
   return (
     <div
       className={`v-header__brand-inner ${className}`}
-      style={{ ...style, display: 'inline-flex', alignItems: 'center', gap: 12 }}
+      style={{ ...style, display: 'inline-flex', alignItems: 'center', gap: 16 }}
     >
-      <span className="v-header__mark" style={{ width: size, height: size }} aria-hidden="true">
-        <VinFastEmblem size={Math.round(size * 0.58)} />
+      <span className="v-header__mark" aria-hidden="true">
+        <VinFastEmblem size={Math.round(size * 0.9)} />
       </span>
       {showText && (
-        <span className="v-header__word" translate="no">
-          <span className="v-header__title">
-            VINFAST <span className="v-header__dot" aria-hidden="true" /> SHOWROOM
+        <>
+          <span className="v-header__rule" aria-hidden="true" style={{ height: Math.round(size * 0.9) }} />
+          <span className="v-header__word" translate="no">
+            <span className="v-header__title">VINFAST</span>
+            <span className="v-header__sub">V-Showroom</span>
           </span>
-          <span className="v-header__sub">AI-Powered Experience Center</span>
-        </span>
+        </>
       )}
     </div>
   );

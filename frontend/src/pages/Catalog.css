@@ -157,6 +157,16 @@
 .inv__sort select option { background: #fff; color: #101926; }
 .inv__sort select option:checked { background: #101926; color: #fff; }
 .inv__clear { white-space: nowrap; }
+.inv__count-badge {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--v-muted);
+  background: var(--v-surface);
+  border: 1px solid var(--v-line);
+  padding: 6px 12px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
 .inv__pagination { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 24px 0 8px; }
 .inv__pagination .is-active { background: var(--v-text); color: #fff !important; border-color: var(--v-text); }
 @media (max-width: 720px) {

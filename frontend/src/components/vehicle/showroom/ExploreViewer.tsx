@@ -8,7 +8,7 @@
  * Selection maps deterministically: hotspot/part button → part_id →
  * Part API. Unknown ids resolve to null and do nothing (§48).
  */
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
 import { useAsync } from 'react-use';
@@ -25,9 +25,10 @@ interface Props {
   variantId: string;
   variantName: string;
   view: ShowroomView;
+  fallbackImage?: ReactNode;
 }
 
-export function ExploreViewer({ vehicleId, vehicleName, variantId, variantName, view }: Props) {
+export function ExploreViewer({ vehicleId, vehicleName, variantId, variantName, view, fallbackImage }: Props) {
   const { t } = useTranslation();
   const [aspect, setAspect] = useState<string>('16 / 9');
   // Selection lives in the separate experience store — never in chat state.
@@ -89,6 +90,8 @@ export function ExploreViewer({ vehicleId, vehicleName, variantId, variantName, 
       data-viewer-mode={view}
     >
       <p className="sr-explore__hint">{t('showroom.exploreHint')}</p>
+
+      {!image && fallbackImage}
 
       {image && (
         <div className="sr-stage" style={{ aspectRatio: aspect }}>

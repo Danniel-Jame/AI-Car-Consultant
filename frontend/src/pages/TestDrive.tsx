@@ -26,6 +26,7 @@ import { Input } from '../components/ui/Input';
 import { Spinner } from '../components/ui/Spinner';
 import { HomeFaq } from '../components/home/HomeSections';
 import type { TestDriveResponse } from '../types/api';
+import { consolidateColors } from '../lib/colorUtils';
 
 interface VariantOption {
   id: string;
@@ -72,7 +73,7 @@ export function TestDrive() {
   const idempotencyKey = useRef(crypto.randomUUID());
   const [colorId, setColorId] = useState(searchParams.get('color') ?? '');
   const detail = useAsync(() => variantId ? getVariant(variantId) : Promise.resolve(null), [variantId]);
-  const colors = detail.value?.colors?.filter(c => c.color_type === 'exterior') ?? [];
+  const colors = consolidateColors(detail.value?.colors?.filter(c => c.color_type === 'exterior') ?? []);
 
   const todayISO = useMemo(() => toISODate(new Date()), []);
   const maxISO = useMemo(() => {
