@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 from src.agents.timing import enabled as chat_timing_enabled
 from src.agents.timing import finish as finish_chat_timing
 from src.agents.timing import start as start_chat_timing
+from src.api.admin_routes import router as admin_router
 from src.api.analytics_routes import router as analytics_router
 from src.api.auth_routes import router as auth_router
 from src.api.behavior_routes import consultant_router as behavior_consultant_router
@@ -89,6 +90,7 @@ app.include_router(part_router, prefix="/api/v1")
 app.include_router(session_router, prefix="/api/v1")
 app.include_router(lead_router, prefix="/api/v1")
 app.include_router(consultant_router, prefix="/api/v1")
+app.include_router(admin_router, prefix="/api/v1")
 app.include_router(feedback_router, prefix="/api/v1")
 app.include_router(tco_router, prefix="/api/v1")
 app.include_router(vehicle_intelligence_router, prefix="/api/v1")

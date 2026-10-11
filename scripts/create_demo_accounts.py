@@ -26,6 +26,7 @@ CREDENTIAL_FILE = os.path.join(".local", "demo-accounts.json")
 ROLES = (
     ("customer", UserRole.CUSTOMER),
     ("consultant", UserRole.CONSULTANT),
+    ("admin", UserRole.ADMIN),
 )
 
 
@@ -45,12 +46,20 @@ def _load_or_create_credentials() -> dict:
     if os.path.exists(CREDENTIAL_FILE):
         with open(CREDENTIAL_FILE, encoding="utf-8") as handle:
             data = json.load(handle)
+        modified = False
         for key, role in ROLES:
-            entry = data.get(key, {})
-            if not entry.get("email") or not entry.get("password"):
-                raise ValueError(f"Credential file entry {key!r} is incomplete")
-            if entry.get("role", "").lower() != role.value:
-                raise ValueError(f"Credential file entry {key!r} has wrong role")
+            entry = data.get(key)
+            if not entry or not entry.get("email") or not entry.get("password"):
+                data[key] = {
+                    "email": f"{key}.demo@p088.local",
+                    "password": secrets.token_urlsafe(24),
+                    "role": role.value.upper(),
+                }
+                modified = True
+        if modified:
+            with open(CREDENTIAL_FILE, "w", encoding="utf-8") as handle:
+                json.dump(data, handle, indent=2)
+                handle.write("\n")
         return data
     data = _fresh_credentials()
     os.makedirs(os.path.dirname(CREDENTIAL_FILE), exist_ok=True)

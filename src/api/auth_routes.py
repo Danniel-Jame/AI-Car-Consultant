@@ -13,7 +13,9 @@ from src.services.auth import (
     create_access_token,
     get_current_user,
     get_password_hash,
+    require_admin,
     require_consultant,
+    require_staff,
     verify_password,
 )
 
@@ -68,7 +70,7 @@ def register_customer(payload: RegisterRequest, db: Session = Depends(get_db)):
 
 @router.post("/register/consultant", response_model=UserResponse)
 def register_consultant(payload: RegisterRequest, db: Session = Depends(get_db),
-                        _actor: User = Depends(require_consultant)):
+                        _actor: User = Depends(require_staff)):
     username, password = payload.username.strip(), payload.password
     if not username:
         raise HTTPException(status_code=422, detail="Username required")
@@ -84,6 +86,27 @@ def register_consultant(payload: RegisterRequest, db: Session = Depends(get_db),
     )
     db.add(user)
     db.execute(update(Lead).where(Lead.consultant_id.is_(None)).values(consultant_id=user.id))
+    db.commit()
+    db.refresh(user)
+    return user
+
+@router.post("/register/admin", response_model=UserResponse)
+def register_admin(payload: RegisterRequest, db: Session = Depends(get_db),
+                   _actor: User = Depends(require_admin)):
+    username, password = payload.username.strip(), payload.password
+    if not username:
+        raise HTTPException(status_code=422, detail="Username required")
+    if not password or len(password.encode("utf-8")) > 72:
+        raise HTTPException(status_code=422, detail="Password must contain 1 to 72 UTF-8 bytes")
+    if db.query(User).filter(User.username == username).first():
+        raise HTTPException(status_code=400, detail="Username already registered")
+    user = User(
+        id=str(uuid.uuid4()),
+        username=username,
+        password_hash=get_password_hash(password),
+        role=UserRole.ADMIN
+    )
+    db.add(user)
     db.commit()
     db.refresh(user)
     return user
