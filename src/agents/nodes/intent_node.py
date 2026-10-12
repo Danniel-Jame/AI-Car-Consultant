@@ -286,10 +286,20 @@ async def intent_node(state: AgentState) -> dict:
         return _inject_topic(result, query)
 
     # Fast check for factual questions about vehicle specs, colors, seats, dimensions
+    # e.g.: "những dòng nào có màu vàng đất", "xe nào có camera 360", "xe có mấy màu, mấy chỗ"
     # e.g.: "xe có mấy màu, mấy chỗ", "có mấy màu", "mấy chỗ", "VF 7 mấy chỗ", "màu gì", "kích thước bao nhiêu"
     factual_spec_patterns = [
         r"(?:co\s*)?(?:may|nhung)\s*mau",
         r"mau\s*(?:gi|sac|nao)",
+        r"(?:nhung\s+)?(?:dong|xe|mau\s+xe)\s+(?:nao|gi)\s+co\s+",
+        r"(?:dong|xe)\s+nao\s+(?:chay|di|sac|rong|lon|be)\s+",
+        r"(?:dong|xe|mau)\s+nao\s+\d+\s*cho\b",
+        r"mau\s+[\w\s]+\s+co\s+tren\s+",
+        r"co\s+mau\s+[\w\s]+",
+        r"\bmau\s+(?:vang|trang|den|do|xanh|bac|xam|ghi|cam|hong|tim|sand|brown|be|champagne)\b",
+        r"(?:camera\s*360|tran\s*kinh|cua\s*so\s*troi|awd|2\s*cau|dan\s*dong)",
+        r"(?:xa\s*nhat|nhanh\s*nhat|re\s*nhat|dat\s*nhat|manh\s*nhat|tiet\s*kiem\s*nhat|cop\s*rong|nho\s*nhat|gon\s*nhat)",
+        r"(?:dong|xe)\s+nao\s+.*(?:xa|nhanh|re|dat|manh|dep)",
         r"(?:co\s*)?(?:may|bao\s*nhieu)\s*cho\b",
         r"(?:co\s*)?(?:may|bao\s*nhieu)\s*ghe\b",
         r"kich\s*thuoc",
@@ -410,6 +420,14 @@ def _rule_based_intent(query: str) -> str:
     if any(p in query_lower for p in ("so sánh", "so sanh", " vs ", "compare", "khác nhau", "khac nhau")):
         return "compare"
     if "bảo hành" in query_lower or "bao hanh" in query_lower:
+        return "factual_qa"
+    q_norm_check = normalize_text(query)
+    if any(k in q_norm_check for k in [
+        "co mau", "mau sac", "mau gi", "mau nao", "nhung dong nao co", "xe nao co", "dong nao co",
+        "mau vang", "mau trang", "mau den", "mau do", "mau xanh", "mau xam", "mau bac", "mau cam", "sand brown",
+        "camera 360", "tran kinh", "cua so troi", "awd", "2 cau", "xa nhat", "di xa", "di duoc xa",
+        "re nhat", "dat nhat", "manh nhat", "nhanh nhat", "nho nhat", "gon nhat"
+    ]):
         return "factual_qa"
     if re.search(r"\bvf\s*\d+\b", query_lower) and any(
         p in query_lower for p in ("giá", "gia", "pin", "kwh", "mã lực", "công suất", "mô men", "quãng đường", "tầm hoạt động", "sạc", "chiều dài", "chiều rộng", "chiều cao")

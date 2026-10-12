@@ -813,9 +813,299 @@ def _enrich_with_sales_pitch(grounded: str, query: str, state: AgentState | None
     return f"{cleaned}{pitch}"
 
 
+def _handle_catalog_feature_or_color_lookup(raw_query: str, q_norm: str, state: AgentState) -> dict | None:
+    """Xử lý tra cứu danh mục chính xác: màu sắc cụ thể của các dòng xe, tính năng đặc biệt (Cam 360, trần kính, AWD, tầm xa)."""
+    curr_prof = state.get("current_profile") if state else None
+    prof_dict = {}
+    if curr_prof:
+        if isinstance(curr_prof, dict):
+            prof_dict = curr_prof
+        elif hasattr(curr_prof, "model_dump"):
+            prof_dict = curr_prof.model_dump()
+        elif hasattr(curr_prof, "dict"):
+            prof_dict = curr_prof.dict()
+    known_budget = prof_dict.get("budget_max_vnd")
+    known_seats = prof_dict.get("seat_count")
+
+    # 1. Color Lookup across vehicle models (e.g. "những dòng nào có màu vàng đất", "xe nào có màu đỏ", "màu vàng cát có trên những xe nào")
+    color_patterns = {
+        "vang_dat": {
+            "keys": ["vang dat", "nau dat", "vang cat", "sand brown", "nau", "be champagne", "cam dat", "terracotta", "deep amber", "golden bronze", "vang"],
+            "title": "Vàng đất / Nâu đất / Vàng cát (Sand Brown) / Be Champagne",
+            "items": [
+                ("VinFast VF 6 (B-SUV Thời thượng)", "Nâu đất / Sand Brown (VF 6 Eco: 646 tr, VF 6 Plus: 699 tr)", "5 chỗ", "Rất sang trọng, khỏe khoắn, tôn đường gân cơ bắp; nội thất da cao cấp Đen hoặc Nâu Moka; hợp phong thủy mệnh Thổ và Kim."),
+                ("VinFast VF 5 Plus (A-SUV Đô thị)", "Tùy chọn Be Champagne & Vàng nóc trắng (496 triệu VNĐ)", "5 chỗ", "Tông màu trẻ trung, thanh lịch, chi phí lăn bánh cực kỳ tiết kiệm."),
+                ("VinFast VF 3 (Mini-eSUV Cá tính)", "Vàng Solar Yellow nóc trắng thời trang (285 - 304 triệu VNĐ)", "4 chỗ", "Màu sắc nổi bật, phong cách hiện đại được giới trẻ rất ưa chuộng."),
+                ("VinFast VF 9 (E-SUV Hạng sang cỡ lớn)", "Cam Đất Terracotta / Deep Amber (1.348 - 1.561 tỷ VNĐ)", "6-7 chỗ", "Màu thượng lưu độc quyền trên dòng E-SUV chủ tịch cao cấp."),
+                ("VinFast VF 8 & VF 9", "Vàng ánh kim Golden Bronze", "5-7 chỗ", "Ánh kim quý phái, tạo chiều sâu thị giác lấp lánh khi đi dưới nắng."),
+            ],
+            "consult_hint": (
+                f"Với mức ngân sách khoảng {int(known_budget / 1_000_000):,} triệu mà anh/chị đang quan tâm, mẫu **VinFast VF 6 (màu Sand Brown / Nâu đất)** là lựa chọn hoàn hảo nhất: đúng tầm tiền, kiểu dáng thể thao hiện đại, nội thất da cao cấp và màu sắc rất sang trọng, chuẩn phong thủy vượng tài lộc."
+                if (known_budget and known_budget <= 750_000_000) else
+                "Các dòng xe VinFast màu Nâu đất / Vàng cát như VF 6 hay Be Champagne trên VF 5 Plus đều rất sang và giữ màu bền đẹp."
+            ),
+            "seat_hint": (
+                "Về nhu cầu xe **7 chỗ**: Mẫu Limo Green (699 triệu) hiện tập trung vào các màu cơ bản (Trắng, Đen, Bạc); nếu gia đình muốn xe 7 chỗ có tông màu nâu/cam đất sang trọng thì dòng E-SUV cao cấp **VF 9** có tùy chọn Cam Đất Terracotta rất bề thế và đẳng cấp."
+                if (known_seats == 7) else ""
+            ),
+        },
+        "trang": {
+            "keys": ["trang", "brahminy white", "pearl white", "ngoc trai"],
+            "title": "Trắng (Brahminy White / Pearl White)",
+            "items": [
+                ("Toàn bộ dải sản phẩm VinFast", "Trắng Brahminy White", "4 - 7 chỗ", "Màu sắc chủ đạo có mặt trên toàn bộ các dòng xe từ VF 3, VF 5 Plus, VF 6, VF 7, VF 8 đến VF 9 và Limo Green. Rất trang nhã, thanh lịch, phản xạ nhiệt tốt và giữ giá cực kỳ tốt trên thị trường."),
+            ],
+            "consult_hint": "Màu Trắng là màu quốc dân của VinFast, luôn có sẵn xe giao ngay tại hệ thống showroom toàn quốc.",
+            "seat_hint": "",
+        },
+        "den": {
+            "keys": ["den", "jet black", "midnight black"],
+            "title": "Đen (Jet Black / Midnight Black)",
+            "items": [
+                ("VinFast VF 7 (C-SUV Thể thao)", "Đen Jet Black / Midnight Black (740 - 850 triệu)", "5 chỗ", "Hầm hố, thể thao đậm chất phi thuyền viễn tưởng."),
+                ("VinFast VF 8 (D-SUV Toàn cầu)", "Đen Jet Black (898 tr - 1.079 tỷ)", "5 chỗ", "Quyền lực, lịch lãm chuẩn phong cách doanh nhân."),
+                ("VinFast VF 9 (E-SUV Chủ tịch)", "Đen Midnight Black (1.348 - 1.561 tỷ)", "6-7 chỗ", "Uy quyền, bề thế và đẳng cấp thượng lưu."),
+                ("VinFast VF 6 (B-SUV Thời thượng)", "Đen Jet Black (646 - 699 triệu)", "5 chỗ", "Khỏe khoắn, sắc sảo."),
+                ("VinFast VF 3 (Mini-eSUV)", "Đen Jet Black (285 - 304 triệu)", "4 chỗ", "Vuông vức, cơ bắp và cá tính."),
+            ],
+            "consult_hint": "Màu Đen đặc biệt phù hợp với anh/chị mệnh Thủy hoặc mệnh Mộc, đem lại phong thái đĩnh đạc và sang trọng.",
+            "seat_hint": "",
+        },
+        "do": {
+            "keys": ["do", "crimson red", "passion red", "deep red"],
+            "title": "Đỏ (Crimson Red / Passion Red)",
+            "items": [
+                ("VinFast VF 3", "Đỏ Crimson Red (285 - 304 triệu)", "4 chỗ", "Nổi bật, rực rỡ và cá tính trên phố."),
+                ("VinFast VF 5 Plus", "Đỏ Crimson Red (496 triệu)", "5 chỗ", "Năng động, trẻ trung cho gia đình trẻ."),
+                ("VinFast VF 6", "Đỏ Crimson Red (646 - 699 triệu)", "5 chỗ", "Quyến rũ, thời thượng và rất hợp mệnh Hỏa/Thổ."),
+                ("VinFast VF 7", "Đỏ Crimson Red / Passion Red (740 - 850 triệu)", "5 chỗ", "Thể thao tốc độ, phong cách đột phá."),
+                ("VinFast VF 8 & VF 9", "Đỏ Crimson Red", "5-7 chỗ", "Sang trọng, cuốn hút chuẩn phong cách châu Âu."),
+            ],
+            "consult_hint": "Màu Đỏ của VinFast ánh kim rất sâu và thể thao, đặc biệt vượng phát tài lộc cho chủ nhân mệnh Hỏa và mệnh Thổ.",
+            "seat_hint": "",
+        },
+        "xanh_duong": {
+            "keys": ["xanh duong", "xanh lam", "vinfast blue", "electric blue", "xanh bien", "xanh nuoc bien"],
+            "title": "Xanh dương (VinFast Blue / Electric Blue)",
+            "items": [
+                ("VinFast VF 5 Plus", "Xanh VinFast Blue (496 triệu)", "5 chỗ", "Màu nhận diện thương hiệu VinFast đặc trưng."),
+                ("VinFast VF 6", "Xanh VinFast Blue / Blue Storm (646 - 699 triệu)", "5 chỗ", "Hiện đại, sâu thẳm cuốn hút."),
+                ("VinFast VF 7", "Xanh VinFast Blue (740 - 850 triệu)", "5 chỗ", "Khí chất phi thuyền thể thao mạnh mẽ."),
+                ("VinFast VF 8 & VF 9", "Xanh VinFast Blue", "5-7 chỗ", "Trang trọng, công nghệ đỉnh cao chuẩn SUV hạng sang."),
+                ("VinFast VF 3", "Xanh Electric Blue / Xanh lam nóc trắng", "4 chỗ", "Rất trẻ trung, bắt mắt."),
+            ],
+            "consult_hint": "Màu Xanh dương là tông màu biểu tượng của kỷ nguyên xe điện VinFast, mang lại cảm giác công nghệ và bình an.",
+            "seat_hint": "",
+        },
+        "xanh_la": {
+            "keys": ["xanh la", "xanh reu", "xanh bac ha", "xanh mint", "sage green", "deep ocean", "xanh luc", "xanh ngoc"],
+            "title": "Xanh lá cây / Xanh Mint / Sage Green / Deep Ocean",
+            "items": [
+                ("VinFast VF 3", "Xanh Mint (Bạc hà) & Xanh lá nhạt nóc trắng", "4 chỗ", "Màu sắc biểu tượng 'hot trend' được săn đón nhiều nhất của VF 3."),
+                ("VinFast VF 6", "Xanh Sage Green (Xanh rêu cao cấp)", "5 chỗ", "Màu sắc độc quyền trên VF 6, thanh lịch, mang cảm giác hòa quyện thiên nhiên."),
+                ("VinFast VF 9", "Xanh Deep Ocean (Xanh biển sâu)", "6-7 chỗ", "Màu độc bản thượng lưu trên dòng E-SUV chủ tịch, đổi sắc ánh rêu lam huyền ảo."),
+                ("VinFast VF 8", "Xanh Deep Ocean", "5 chỗ", "Tông màu rêu biển sâu cao cấp, sang trọng và độc đáo."),
+            ],
+            "consult_hint": "Tông màu Xanh lá/rêu/mint của VinFast rất độc đáo trên thị trường ô tô Việt Nam, cực kỳ vượng cho người mệnh Mộc và Hỏa.",
+            "seat_hint": "",
+        },
+        "bac_xam": {
+            "keys": ["bac", "xam", "ghi", "desat silver", "neptune grey", "granite", "xam xi mang"],
+            "title": "Bạc (Desat Silver) & Xám (Neptune Grey / Xám Xi Măng)",
+            "items": [
+                ("VinFast VF 3", "Xám Neptune Grey (Xám xi măng)", "4 chỗ", "Cực ngầu, thể thao và đậm chất xe việt dã mini."),
+                ("VinFast VF 5 Plus & VF 6", "Bạc Desat Silver & Xám Neptune Grey", "5 chỗ", "Sạch xe, thanh lịch, bền bỉ theo thời gian."),
+                ("VinFast VF 7", "Xám Neptune Grey", "5 chỗ", "Tôn dáng phi thuyền không gian sắc sảo."),
+                ("VinFast VF 8 & VF 9", "Bạc Desat Silver & Xám Granite", "5-7 chỗ", "Ánh kim loại đẳng cấp doanh nhân toàn cầu."),
+            ],
+            "consult_hint": "Màu Bạc và Xám luôn là lựa chọn hàng đầu cho khách hàng thích sự tinh tế, sạch sẽ và ít bám bụi bẩn.",
+            "seat_hint": "",
+        },
+        "cam": {
+            "keys": ["cam", "sunset orange"],
+            "title": "Cam thể thao (Sunset Orange)",
+            "items": [
+                ("VinFast VF 7", "Cam Sunset Orange (Độc quyền VF 7: 740 - 850 triệu)", "5 chỗ", "Màu ngoại thất biểu tượng cho dòng C-SUV thể thao phi thuyền, cực kỳ nổi bật và phá cách."),
+            ],
+            "consult_hint": "Màu Cam là màu độc quyền tạo nên cá tính thể thao đặc trưng riêng biệt của dòng VinFast VF 7.",
+            "seat_hint": "",
+        },
+        "hong_tim": {
+            "keys": ["hong", "tim", "hong tim", "iris"],
+            "title": "Hồng tím thời trang (Iris / Pastel)",
+            "items": [
+                ("VinFast VF 3", "Hồng tím nóc trắng (Iris Pink: 285 - 304 triệu)", "4 chỗ", "Tùy chọn màu ngọt ngào, thời trang dành riêng cho phái đẹp và khách hàng trẻ tuổi trên VF 3."),
+            ],
+            "consult_hint": "VF 3 là mẫu xe duy nhất của VinFast sở hữu tùy chọn màu Hồng tím nguyên bản chính hãng.",
+            "seat_hint": "",
+        },
+    }
+
+    # Detect if user asks which car has a specific color
+    is_color_ask = (
+        any(k in q_norm for k in ["dong nao co", "xe nao co", "mau xe nao co", "nhung dong nao co", "nhung xe nao co", "co tren dong nao", "co tren xe nao", "co o xe nao", "co tren nhung", "co mau"])
+        or ("mau" in q_norm and any(w in q_norm for w in ["dong nao", "xe nao", "nhung", "co"]) and not any(m in q_norm for m in ["vf3", "vf5", "vf6", "vf7", "vf8", "vf9", "vf 3", "vf 5", "vf 6", "vf 7", "vf 8", "vf 9"]))
+    )
+    if is_color_ask or any(f"mau {k}" in q_norm for k in ["vang", "trang", "den", "do", "xanh", "bac", "xam", "cam", "hong", "tim", "sand", "brown"]):
+        matched_color = None
+        # Check specific multi-word keys first (e.g. "vang dat", "sand brown", "xanh mint")
+        for cid, cdata in color_patterns.items():
+            for k in cdata["keys"]:
+                if len(k.split()) > 1 and k in q_norm:
+                    matched_color = cdata
+                    break
+            if matched_color:
+                break
+        # If no multi-word match, check single-word keys
+        if not matched_color:
+            for cid, cdata in color_patterns.items():
+                for k in cdata["keys"]:
+                    if f" {k} " in f" {q_norm} " or f"mau {k}" in q_norm or f"mau_{k}" in q_norm:
+                        matched_color = cdata
+                        break
+                if matched_color:
+                    break
+
+        if matched_color:
+            lines = [f"Dạ thưa anh/chị, các dòng xe ô tô điện VinFast hiện có tùy chọn màu **{matched_color['title']}** gồm:\n"]
+            for idx, (m_name, c_name, seats, note) in enumerate(matched_color["items"], 1):
+                lines.append(f"{idx}. **{m_name}** ({seats}):\n   - Tên màu: **{c_name}**.\n   - Đặc điểm: {note}\n")
+            
+            # Bridge to customer context if present
+            bridge_parts = []
+            if matched_color.get("consult_hint"):
+                bridge_parts.append(matched_color["consult_hint"])
+            if matched_color.get("seat_hint"):
+                bridge_parts.append(matched_color["seat_hint"])
+            
+            if bridge_parts:
+                lines.append("💡 **Tư vấn theo nhu cầu của anh/chị**:\n" + "\n".join(f"- {p}" for p in bridge_parts if p) + "\n")
+            
+            lines.append("Anh/chị có muốn em gửi hình ảnh thực tế của xe màu này hoặc hỗ trợ kiểm tra xe có sẵn giao ngay tại Showroom gần nhất không ạ?")
+            return {"response": "\n".join(lines)}
+
+    # 2. Feature Lookups (Camera 360, Trần kính, AWD, Tầm xa nhất, Xe 7 chỗ)
+    is_feature_query = any(k in q_norm for k in ["dong nao co", "xe nao co", "mau xe nao co", "nhung dong nao co", "nhung xe nao co", "xe nao"])
+    
+    # Camera 360
+    if any(k in q_norm for k in ["camera 360", "cam 360", "cam toan canh"]):
+        budget_tip = f"Với ngân sách khoảng {int(known_budget / 1_000_000):,} triệu của anh/chị, **VF 6 Plus (699 triệu)** là lựa chọn trang bị sẵn Camera 360 tối ưu kinh tế nhất!" if (known_budget and known_budget <= 750_000_000) else ""
+        return {
+            "response": (
+                "Dạ thưa anh/chị, các dòng xe ô tô điện VinFast được trang bị sẵn **Camera 360 độ (toàn cảnh 3D)** chính hãng gồm:\n\n"
+                "1. **VinFast VF 6 Plus** (Giá: **699 triệu VNĐ**): Phiên bản cao cấp của dòng B-SUV trang bị Camera 360 độ sắc nét tích hợp đồ họa 3D mô phỏng góc nhìn xung quanh xe khi lùi hoặc đi phố hẹp.\n"
+                "2. **VinFast VF 7 Plus** (Giá: **830 - 850 triệu VNĐ**): Trang bị Camera 360 độ toàn cảnh hỗ trợ người lái tối đa.\n"
+                "3. **VinFast VF 8** (Giá: **898 triệu - 1.079 tỷ VNĐ**): Trang bị Camera 360 độ tiêu chuẩn trên cả 2 phiên bản Eco và Plus.\n"
+                "4. **VinFast VF 9** (Giá: **1.348 - 1.561 tỷ VNĐ**): Trang bị Camera 360 độ độ nét cao toàn diện trên cả bản 7 chỗ và 6 chỗ cơ trưởng.\n\n"
+                + (f"💡 **Tư vấn theo ngân sách**: {budget_tip}\n\n" if budget_tip else "") +
+                "(Lưu ý: Các dòng xe VF 3, VF 5 Plus, VF 6 Eco trang bị camera lùi và cảm biến sau, vẫn hỗ trợ đỗ xe rất an toàn).\n\n"
+                "Anh/chị đang quan tâm phân khúc nào để em hỗ trợ tư vấn chi tiết hơn ạ?"
+            )
+        }
+
+    # Trần kính / Cửa sổ trời
+    if any(k in q_norm for k in ["tran kinh", "cua so troi", "panoramic", "sunroof"]):
+        return {
+            "response": (
+                "Dạ thưa anh/chị, các dòng xe ô tô điện VinFast được trang bị **Trần kính toàn cảnh (Panoramic Glass Roof)** gồm:\n\n"
+                "1. **VinFast VF 7 Plus (Phiên bản trần kính)**: Giá niêm yết **850 triệu VNĐ** — Trần kính toàn cảnh Panorama mang lại tầm nhìn khoáng đạt vô cực chuẩn phong cách phi thuyền.\n"
+                "2. **VinFast VF 8 Plus**: Giá niêm yết **1.079 tỷ VNĐ** — Trang bị trần kính toàn cảnh chỉnh điện cao cấp.\n"
+                "3. **VinFast VF 9 Plus**: Giá từ **1.529 - 1.561 tỷ VNĐ** — Trang bị trần kính toàn cảnh siêu rộng chuẩn E-SUV chủ tịch.\n\n"
+                "💡 **Lưu ý chuyên viên**: Các dòng xe VF 3, VF 5, VF 6 và VF 7/8/9 bản Eco sử dụng trần thép tiêu chuẩn kèm lớp cách nhiệt cao cấp, giúp khoang xe luôn mát mẻ tối ưu nhất với khí hậu nhiệt đới nắng nóng tại Việt Nam.\n\n"
+                "Anh/chị yêu thích trần kính thoáng đãng của VF 7 hay VF 8 để em tư vấn chi tiết trang bị ạ?"
+            )
+        }
+
+    # Dẫn động 2 cầu / 4 bánh / AWD
+    if any(k in q_norm for k in ["2 cau", "hai cau", "awd", "4 banh", "bon banh", "dan dong 4 banh", "dan dong 2 cau"]):
+        return {
+            "response": (
+                "Dạ thưa anh/chị, các dòng xe ô tô điện VinFast trang bị hệ thống **Dẫn động 2 cầu toàn thời gian (AWD - 2 mô-tơ điện)** gồm:\n\n"
+                "1. **VinFast VF 8** (Giá: **898 triệu - 1.079 tỷ VNĐ**): Trang bị 2 mô-tơ điện dẫn động 2 cầu AWD tiêu chuẩn trên cả bản Eco (349 mã lực) và Plus (402 mã lực, mô-men xoắn 620 Nm).\n"
+                "2. **VinFast VF 9** (Giá: **1.348 - 1.561 tỷ VNĐ**): Dẫn động 2 cầu AWD toàn thời gian công suất 402 mã lực, bám đường cực tốt trên mọi địa hình mưa trơn trượt hay đèo dốc.\n"
+                "3. **VinFast VF 7 Plus**: Động cơ công suất lớn 349 mã lực đem lại khả năng tăng tốc bứt phá thể thao.\n\n"
+                "(Các dòng VF 3, VF 5, VF 6 sử dụng dẫn động cầu trước FWD hoặc cầu sau RWD tối ưu hóa độ linh hoạt và tiết kiệm điện khi đi phố).\n\n"
+                "Anh/chị thường xuyên đi đường trường, đồi núi hay đi phố để em tư vấn hệ dẫn động phù hợp nhất ạ?"
+            )
+        }
+
+    # Tầm xa nhất / > 500 km / > 600 km
+    if any(k in q_norm for k in ["xa nhat", "di xa nhat", "di duoc xa nhat", "tam xa nhat", "chay xa nhat", "quang duong xa nhat", "pin lau nhat", "pin trau nhat", "tren 500", "tren 600", "500 km", "600 km"]):
+        return {
+            "response": (
+                "Dạ thưa anh/chị, bảng xếp hạng các mẫu xe điện VinFast có **quãng đường di chuyển xa nhất sau một lần sạc** (theo chuẩn công bố) gồm:\n\n"
+                "1. 🥇 **VinFast VF 8 Eco**: **635 km/lần sạc** (chuẩn NEDC) — Mẫu SUV có tầm hoạt động xa nhất phân khúc dưới 1 tỷ đồng (pin 87.7 kWh, giá 898 triệu VNĐ).\n"
+                "2. 🥈 **VinFast VF 9 Eco**: **626 km/lần sạc** (chuẩn WLTP) — Pin khủng 123 kWh chuẩn SUV cỡ lớn hạng sang.\n"
+                "3. 🥉 **VinFast VF 7 Plus**: **504 km/lần sạc** (chuẩn NEDC, pin 75.3 kWh).\n"
+                "4. **VinFast VF 6 Eco**: **485 km/lần sạc** (chuẩn NEDC, pin 59.6 kWh) — Rất ấn tượng trong phân khúc B-SUV dưới 650 triệu.\n\n"
+                "Anh/chị đang có kế hoạch di chuyển cung đường như thế nào để em tính toán điểm sạc V-GREEN tối ưu nhất cho hành trình của mình ạ?"
+            )
+        }
+
+    # Giá rẻ nhất / Tiết kiệm chi phí nhất
+    if any(k in q_norm for k in ["re nhat", "gia thap nhat", "it tien nhat", "gia re nhat", "tiet kiem nhat", "kinh te nhat"]):
+        return {
+            "response": (
+                "Dạ thưa anh/chị, các dòng xe ô tô điện VinFast có **mức giá tiếp cận tốt nhất** hiện nay gồm:\n\n"
+                "1. 🥇 **VinFast VF 3** (Mini-eSUV): Giá niêm yết từ **285 triệu VNĐ** (bản thuê pin) đến **304 triệu VNĐ** (kèm pin) — Mẫu xe ô tô điện thông minh giá tốt nhất thị trường, chi phí sạc điện siêu rẻ chỉ ~300đ/km.\n"
+                "2. 🥈 **VinFast VF 5 Plus** (A-SUV Đô thị): Giá niêm yết **496 triệu VNĐ** — Dòng SUV đô thị 5 chỗ bán chạy nhất Việt Nam nhờ không gian thực dụng, bền bỉ và kinh tế.\n"
+                "3. 🥉 **VinFast VF 6 Eco**: Giá niêm yết **646 triệu VNĐ** — B-SUV trang bị ngập tràn công nghệ hiện đại.\n\n"
+                "Anh/chị đang cân nhắc mức ngân sách khoảng bao nhiêu để em lên bảng dự toán lăn bánh và trả góp chi tiết nhất ạ?"
+            )
+        }
+
+    # Đắt nhất / Cao cấp nhất / Sang trọng nhất / Flagship
+    if any(k in q_norm for k in ["dat nhat", "gia cao nhat", "cao cap nhat", "sang nhat", "sang trong nhat", "flagship", "chu tich"]):
+        return {
+            "response": (
+                "Dạ thưa anh/chị, dòng xe ô tô điện đỉnh cao và sang trọng bậc nhất của VinFast hiện nay là **VinFast VF 9 (E-SUV Full-Size Chủ Tịch)**:\n\n"
+                "- **Giá niêm yết**: Từ **1.348 tỷ VNĐ** (Eco) đến **1.561 tỷ VNĐ** (Plus trần kính).\n"
+                "- **Kích thước khủng**: Dài hơn 5.1m, rộng 2m, khoang nội thất chuẩn phòng khách thương gia.\n"
+                "- **Tùy chọn VIP**: Cung cấp cấu hình **6 chỗ ngồi với hàng ghế Cơ Trưởng độc lập**, trang bị massage đa điểm, sưởi/thông gió và màn hình giải trí riêng biệt.\n"
+                "- **Hiệu năng & An toàn**: Động cơ 402 mã lực, dẫn động 2 cầu AWD, tầm hoạt động lên đến 626 km/lần sạc.\n\n"
+                "Anh/chị có muốn tìm hiểu kỹ hơn về phiên bản 6 chỗ Cơ Trưởng hay bản 7 chỗ của dòng xe chủ tịch VF 9 này không ạ?"
+            )
+        }
+
+    # Nhanh nhất / Mạnh nhất / Công suất lớn nhất
+    if any(k in q_norm for k in ["manh nhat", "nhanh nhat", "tang toc nhanh nhat", "ma luc lon nhat", "cong suat lon nhat"]):
+        return {
+            "response": (
+                "Dạ thưa anh/chị, các dòng xe ô tô điện VinFast sở hữu **sức mạnh động cơ và khả năng bứt tốc ấn tượng nhất** gồm:\n\n"
+                "1. 🥇 **VinFast VF 8 Plus & VF 9**: Trang bị 2 mô-tơ điện dẫn động 2 cầu toàn thời gian AWD, công suất cực đại lên tới **402 mã lực (300 kW)**, mô-men xoắn tức thời **620 Nm** — Tăng tốc từ 0 - 100 km/h chỉ trong **5.5 giây**, mang lại cảm giác lái phấn khích vượt trội xe xăng cùng tầm giá.\n"
+                "2. 🥈 **VinFast VF 7 Plus**: Động cơ công suất **349 mã lực**, mô-men xoắn **500 Nm**, tăng tốc 0 - 100 km/h chỉ ~5.8 giây.\n\n"
+                "Anh/chị có muốn trải nghiệm thực tế cú đạp ga tức thì không độ trễ của mô-tơ điện qua một buổi lái thử tại Showroom không ạ?"
+            )
+        }
+
+    # Xe 7 chỗ / 6 chỗ
+    if is_feature_query and any(k in q_norm for k in ["7 cho", "bay cho", "6 cho", "sau cho"]):
+        budget_tip = f"Với ngân sách khoảng {int(known_budget / 1_000_000):,} triệu, **Limo Green (699 triệu)** là mẫu xe 7 chỗ vừa vặn hoàn hảo nhất!" if (known_budget and known_budget <= 750_000_000) else ""
+        return {
+            "response": (
+                "Dạ thưa anh/chị, các dòng xe ô tô điện VinFast có cấu hình **6 - 7 chỗ ngồi** rộng rãi cho gia đình gồm:\n\n"
+                "1. **VinFast Limo Green (7 chỗ)**: Giá niêm yết **699 triệu VNĐ**, tầm xa 457 km/lần sạc — Lựa chọn 7 chỗ thực dụng, chi phí vận hành siêu rẻ cho gia đình đông người hoặc dịch vụ cao cấp.\n"
+                "2. **VinFast VF MPV 7 (7 chỗ)**: Giá niêm yết **750 triệu VNĐ**, tầm xa 450 km/lần sạc — Dòng MPV 7 chỗ chuyên dụng gia đình với không gian nội thất tối ưu tiện nghi.\n"
+                "3. **VinFast VF 9 (E-SUV Full-Size Chủ Tịch)**: Giá từ **1.348 - 1.561 tỷ VNĐ**, tầm xa tới 626 km — Cung cấp 2 cấu hình: bản **7 chỗ tiêu chuẩn** rộng rãi hoặc bản **6 chỗ phiên bản Ghế Cơ Trưởng VIP** tích hợp massage đa điểm.\n\n"
+                + (f"💡 **Tư vấn theo ngân sách**: {budget_tip}\n\n" if budget_tip else "") +
+                "Anh/chị cần xe 7 chỗ phục vụ nhu cầu gia đình hay kinh doanh để em tư vấn phương án phù hợp nhất nhé ạ?"
+            )
+        }
+
+    return None
+
+
 async def _handle_factual_qa(state: AgentState) -> dict:
     """Trả lời câu hỏi kỹ thuật, trạm sạc, chi phí, chính sách chuẩn xác kết hợp tư vấn bán hàng chuyên nghiệp."""
     raw_query = state.get("query", "")
+    query = raw_query.lower()
+    q_norm = normalize_text(raw_query)
+    history = state.get("history")
+
+    # Fast catalog feature & color lookups (e.g. "những dòng nào có màu vàng đất", "xe nào có camera 360", "dòng nào đi được xa nhất")
+    cat_lookup = _handle_catalog_feature_or_color_lookup(raw_query, q_norm, state)
+    if cat_lookup:
+        return cat_lookup
 
     # Catalog-grounded answers win, enriched with professional sales value proposition & CTA
     try:
@@ -825,10 +1115,6 @@ async def _handle_factual_qa(state: AgentState) -> dict:
             return {"response": _enrich_with_sales_pitch(grounded, raw_query, state=state)}
     except Exception:
         pass
-
-    query = raw_query.lower()
-    q_norm = normalize_text(raw_query)
-    history = state.get("history")
 
     # Fast Instant Expert Answers for common factual questions (0.001s response)
     if any(k in query for k in ["trạm sạc", "tram sac", "v-green", "vgreen", "sạc ở đâu", "sac o dau"]):
