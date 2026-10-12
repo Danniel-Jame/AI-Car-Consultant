@@ -130,9 +130,10 @@ export function useCopilot() {
     setIsTyping(true);
     try {
       const isGuest = !useAuthStore.getState().token;
+      const freshProfile = useAppStore.getState().customerProfile;
       const response = await sendChatMessage(userMsgText, {
         sessionId: useAppStore.getState().sessionId || undefined,
-        currentProfile: toBackendProfile(customerProfile),
+        currentProfile: toBackendProfile(freshProfile),
         uiContext: uiContext as unknown as Record<string, unknown>,
         history,
         guestClientId: isGuest ? getGuestClientId() : undefined,

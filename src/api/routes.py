@@ -130,7 +130,10 @@ async def chat(request: ChatRequest, user: User | None = Depends(optional_custom
                 "history": guest_history,
                 "session_id": record.session_id,
                 "current_profile": guest_profile,
-                "ui_context": request.ui_context or {},
+                "ui_context": {
+                    **(request.ui_context or {}),
+                    "previous_recommended_variant_ids": record.recommended_variant_ids or [],
+                },
                 "db_session": db,
                 "current_state": "START",
             })
@@ -235,7 +238,10 @@ async def chat(request: ChatRequest, user: User | None = Depends(optional_custom
                 "history": history,
                 "session_id": session_id,
                 "current_profile": profile,
-                "ui_context": request.ui_context or {},
+                "ui_context": {
+                    **(request.ui_context or {}),
+                    "previous_recommended_variant_ids": record.recommended_variant_ids or [],
+                },
                 "db_session": db,
                 "current_state": "START",
             })

@@ -2,13 +2,14 @@
  * Customer needs profile — backend GET/PATCH /profile is the source of truth.
  * Refresh-safe: PostgreSQL persists everything.
  */
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
 import { useAsyncRetry } from 'react-use';
 import { getProfile, updateProfile } from '../api/profileApi';
 import { useAppStore } from '../store/useAppStore';
+import { toAppProfilePatch } from '../components/ai/useCopilot';
 import { apiErrorMessage } from '../lib/api';
 import { PageHead } from '../components/layout/PageHead';
 import { Button } from '../components/ui/Button';
@@ -54,6 +55,25 @@ export const ProfileConfirmation = () => {
   const state = useAsyncRetry(() => getProfile(), []);
   const profile = state.value ?? null;
 
+  useEffect(() => {
+    if (profile) {
+      useAppStore.getState().updateProfile(toAppProfilePatch(profile as unknown as Record<string, unknown>));
+    }
+  }, [profile]);
+
+  function toggleEditing() {
+    if (!editing && profile) {
+      setForm({
+        budget: profile.budget_max_vnd ? String(profile.budget_max_vnd / 1_000_000) : '',
+        seats: profile.seat_count ? String(profile.seat_count) : '',
+        usage: (profile.usage || (profile.usage_modes?.[0] as UsageType) || '') as UsageType | '',
+        daily: profile.daily_distance_km ? String(profile.daily_distance_km) : '',
+        charging: (profile.charging_availability || '') as ChargingAvailability | '',
+      });
+    }
+    setEditing((v) => !v);
+  }
+
   async function onSave() {
     setSaving(true);
     setSaveError(null);
@@ -65,6 +85,7 @@ export const ProfileConfirmation = () => {
     if (form.charging) changes.charging_availability = form.charging;
     try {
       await updateProfile(changes);
+      useAppStore.getState().updateProfile(toAppProfilePatch(changes as unknown as Record<string, unknown>));
       setEditing(false);
       state.retry();
     } catch (err) {
@@ -142,7 +163,7 @@ export const ProfileConfirmation = () => {
         eyebrow={t('profile.ready', { n: readiness })}
         title={t('profile.title')}
         subtitle={t('profile.sub')}
-        actions={<Button variant="secondary" onClick={() => setEditing((v) => !v)}>{editing ? t('profile.close') : t('profile.edit')}</Button>}
+        actions={<Button variant="secondary" onClick={toggleEditing}>{editing ? t('profile.close') : t('profile.edit')}</Button>}
       />
 
       <div className="profile-page__layout">

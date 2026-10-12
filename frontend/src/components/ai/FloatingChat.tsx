@@ -109,6 +109,19 @@ export function FloatingChat() {
     return () => document.removeEventListener('keydown', onKey);
   }, [isOpen, close]);
 
+  useEffect(() => {
+    const handleAskAi = (e: Event) => {
+      const customEvent = e as CustomEvent<{ prompt?: string }>;
+      const prompt = customEvent.detail?.prompt;
+      if (prompt) {
+        copilot.open();
+        copilot.send(prompt);
+      }
+    };
+    window.addEventListener('p088:ask-ai', handleAskAi);
+    return () => window.removeEventListener('p088:ask-ai', handleAskAi);
+  }, [copilot]);
+
   return (
     <>
       {/* Closed state: Luxury Floating ViVi Bot Launcher */}

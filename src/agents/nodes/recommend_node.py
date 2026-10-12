@@ -155,13 +155,28 @@ async def recommend_node(state: AgentState) -> dict:
 
     try:
         from contextlib import nullcontext
+        from src.agents.parser import normalize_text
         with (nullcontext(state["db_session"]) if state.get("db_session") is not None else get_session_factory()()) as db_session:
             # Build profile for recommendation - use current_dict
             profile = _build_customer_profile(extracted_profile, current_dict)
 
+            # Check if user requests other / alternative cars
+            query = state.get("query", "")
+            metadata = state.get("metadata") or {}
+            wants_alternatives = metadata.get("wants_alternatives") or any(
+                k in normalize_text(query) for k in (
+                    "xe khac", "mau khac", "doi xe", "doi mau", "con khac", "khong thich",
+                    "lua chon khac", "option khac", "xem xe khac", "xem mau khac", "mau nao khac"
+                )
+            )
+            exclude_ids = set()
+            if wants_alternatives:
+                prev_ids = (state.get("ui_context") or {}).get("previous_recommended_variant_ids") or []
+                exclude_ids.update(prev_ids)
+
             # Call TwoStageRecommender (heuristic recall + LTR rerank)
             service = TwoStageRecommender(db_session)
-            result = service.recommend(profile)
+            result = service.recommend(profile, exclude_variant_ids=exclude_ids if exclude_ids else None)
 
             return {
                 "recommendations": result.candidates,
@@ -169,6 +184,7 @@ async def recommend_node(state: AgentState) -> dict:
                 "constraints": _build_constraints(extracted_profile, current_profile),
                 "customer_profile": profile,
             }
+
 
     except Exception as e:
         return {

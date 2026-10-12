@@ -9,6 +9,8 @@
 import { create } from 'zustand';
 import { fetchMe, login, registerCustomer } from '../api/authApi';
 import { claimGuestSession } from '../api/chatApi';
+import { getProfile } from '../api/profileApi';
+import { toAppProfilePatch } from '../components/ai/useCopilot';
 import { ApiError, getStoredToken, registerUnauthorizedHandler, setStoredToken } from '../lib/api';
 import type { AuthUser } from '../types/api';
 import { useAppStore } from './useAppStore';
@@ -57,6 +59,14 @@ async function establish(token: string): Promise<AuthUser> {
   }
   if (getStoredToken() !== token) throw new ApiError(401, 'Phiên đăng nhập đã kết thúc.');
   useAuthStore.setState({ token, user: me, status: 'authenticated', error: null });
+  // Synchronize persisted profile from backend database
+  if (me.role === 'customer') {
+    getProfile().then((prof) => {
+      if (prof) {
+        useAppStore.getState().updateProfile(toAppProfilePatch(prof as unknown as Record<string, unknown>));
+      }
+    }).catch(() => null);
+  }
   return me;
 }
 
@@ -196,6 +206,13 @@ export const useAuthStore = create<AuthState>((set) => ({
         // ignore
       }
       set({ token, user: me, status: 'authenticated', error: null });
+      if (me.role === 'customer') {
+        getProfile().then((prof) => {
+          if (prof) {
+            useAppStore.getState().updateProfile(toAppProfilePatch(prof as unknown as Record<string, unknown>));
+          }
+        }).catch(() => null);
+      }
     } catch (err) {
       // A newer login/logout already replaced this token; leave it alone.
       if (getStoredToken() !== token) return;

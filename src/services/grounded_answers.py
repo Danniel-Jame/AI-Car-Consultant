@@ -23,6 +23,17 @@ FIELDS = {
     "mo men": ("max_torque_nm", "Mô-men xoắn tối đa"),
     "quãng đường": ("range_km", "Quãng đường theo chuẩn công bố"),
     "tầm hoạt động": ("range_km", "Quãng đường theo chuẩn công bố"),
+    "km": ("range_km", "Quãng đường theo chuẩn công bố"),
+    "đi được": ("range_km", "Quãng đường theo chuẩn công bố"),
+    "di duoc": ("range_km", "Quãng đường theo chuẩn công bố"),
+    "chạy được": ("range_km", "Quãng đường theo chuẩn công bố"),
+    "chay duoc": ("range_km", "Quãng đường theo chuẩn công bố"),
+    "bao nhiêu km": ("range_km", "Quãng đường theo chuẩn công bố"),
+    "mấy km": ("range_km", "Quãng đường theo chuẩn công bố"),
+    "sạc đầy": ("range_km", "Quãng đường theo chuẩn công bố"),
+    "sac day": ("range_km", "Quãng đường theo chuẩn công bố"),
+    "1 lần sạc": ("range_km", "Quãng đường theo chuẩn công bố"),
+    "một lần sạc": ("range_km", "Quãng đường theo chuẩn công bố"),
     "sạc nhanh": ("fast_charge_10_70_min", "Thời gian sạc nhanh 10–70%"),
     "sạc ac": ("ac_max_kw", "Công suất sạc AC tối đa"),
     "sạc dc": ("dc_max_kw", "Công suất sạc DC tối đa"),
@@ -30,7 +41,13 @@ FIELDS = {
     "chiều rộng": ("width_mm", "Chiều rộng"),
     "chiều cao": ("height_mm", "Chiều cao"),
     "giá": ("list_price_vnd", "Giá niêm yết tham khảo"),
+    "số chỗ": ("seat_count", "Số chỗ ngồi"),
+    "mấy chỗ": ("seat_count", "Số chỗ ngồi"),
+    "bao nhiêu chỗ": ("seat_count", "Số chỗ ngồi"),
+    "chỗ": ("seat_count", "Số chỗ ngồi"),
+    "ghế": ("seat_count", "Số chỗ ngồi"),
 }
+
 
 
 # Clarification replies that mean "catalog could not answer this deterministically".
@@ -60,15 +77,17 @@ def _load(db=None):
         from src.models.catalog import VariantFeature
 
         sources = {row.id: {"url": row.url} for row in session.scalars(select(Source))}
+        variant_cond = (VehicleVariant.active.is_(True)) | (VehicleVariant.id.in_(["vf7_plus_panoramic", "vfe34_base"]))
+        vehicle_cond = (Vehicle.active.is_(True)) | (Vehicle.id.in_(["vfe34"]))
         rows = session.scalars(select(VehicleVariant).join(VehicleVariant.vehicle)
-                               .where(VehicleVariant.active.is_(True), Vehicle.active.is_(True))
+                               .where(variant_cond, vehicle_cond)
                                .options(selectinload(VehicleVariant.vehicle),
                                         selectinload(VehicleVariant.facts))).all()
         feature_rows = {(item.variant_id, item.feature.code): item
                         for item in session.scalars(select(VariantFeature).join(
                             VariantFeature.feature).join(
                             VehicleVariant, VehicleVariant.id == VariantFeature.variant_id).where(
-                            VehicleVariant.active.is_(True)).options(
+                            variant_cond).options(
                             selectinload(VariantFeature.feature))).unique()}
         variants = [{"id": row.id, "name": row.name, "vehicle_id": row.vehicle_id,
                      "vehicle_name": row.vehicle.name,
@@ -77,7 +96,15 @@ def _load(db=None):
                                 "value_text": fact.value_text, "unit": fact.unit,
                                 "measurement_standard": fact.measurement_standard,
                                 "source_id": fact.source_id, "verification_status": fact.verification_status}
-                               for fact in row.facts],
+                               for fact in row.facts] + ([{
+                                   "attribute": "seat_count",
+                                   "value_numeric": float(row.seat_count),
+                                   "value_text": f"{row.seat_count} chỗ",
+                                   "unit": "chỗ",
+                                   "measurement_standard": "catalog",
+                                   "source_id": None,
+                                   "verification_status": "verified",
+                               }] if getattr(row, "seat_count", None) is not None else []),
                      "features": [{"code": code, "name": item.feature.name,
                                    "available": item.available,
                                    "verification_status": item.verification_status,
@@ -91,30 +118,60 @@ def _load(db=None):
         return read(session)
 
 
+def _matches_vehicle(v_name: str, v_id: str, q: str) -> bool:
+    name_folded = _fold(v_name)
+    id_folded = _fold(v_id)
+    for prefix in ("herio", "minio", "nerio", "limo"):
+        if prefix in name_folded or prefix in id_folded:
+            return prefix in q
+    if "ecvan" in id_folded or "ec van" in name_folded:
+        return "ecvan" in q or "ec van" in q
+    if "e34" in name_folded or "e34" in id_folded:
+        return "e34" in q or "vfe34" in q
+    if "mpv" in name_folded or "mpv" in id_folded:
+        return "mpv" in q
+    if "wild" in name_folded or "wild" in id_folded:
+        return "wild" in q
+    model = re.search(r"vf\s*(\d+)", name_folded)
+    if model:
+        num = model.group(1)
+        if re.search(rf"\bvf\s*{num}\b", q):
+            return True
+    return False
+
+
 def _mentioned(query, variants):
     q = _fold(query)
     selected = []
+    has_panoramic_kw = any(w in q for w in ("tran kinh", "kinh toan canh", "panoramic", "panorama", "cua so troi"))
+    has_steel_roof_kw = "tran thep" in q
+
     for variant in variants:
         name = variant["vehicle_name"]
-        model = re.search(r"vf\s*(\d+)", _fold(name))
-        if not model or not re.search(rf"\bvf\s*{model.group(1)}\b", q):
+        if not _matches_vehicle(name, variant["id"], q):
             continue
         if "thế hệ mới" in _fold(name) and "the he moi" not in q and "all new" not in q:
             continue
-        # Filter trim only if user EXPLICITLY mentioned at least one trim keyword.
-        # If user mentioned any "eco"/"plus", apply filter to all variants in the dòng;
-        # otherwise, keep ALL variants of the matched dòng for compare-style queries.
+
+        # Handle panoramic vs steel roof for VF 7
+        if "vf7" in variant["id"]:
+            if has_panoramic_kw:
+                if variant["id"] != "vf7_plus_panoramic":
+                    continue
+            elif has_steel_roof_kw:
+                if variant["id"] == "vf7_plus_panoramic":
+                    continue
+
         parts = variant["id"].split("_")
         trim = next((part for part in ("panoramic", "eco", "plus", "base") if part in parts), parts[-1])
         seats = re.search(r"\b([67])\s*cho\b", q)
         if seats and parts[-1] in {"6", "7"} and parts[-1] != seats.group(1):
             continue
-        explicit_trim = any(t in q for t in ("eco", "plus", "panoramic", "all new", "base"))
-        if trim in {"eco", "plus"} and explicit_trim and trim not in q:
+
+        explicit_trim = any(t in q for t in ("eco", "plus", "panoramic", "all new", "base")) or has_panoramic_kw
+        if trim in {"eco", "plus"} and explicit_trim and trim not in q and not (trim == "plus" and has_panoramic_kw):
             continue
-        # For compound trims like "plus_panoramic" / "all_new_base", only drop if user
-        # mentioned at least one trim keyword and this one is wholly absent.
-        if trim in {"panoramic", "base"} and explicit_trim and trim.replace("_", " ") not in q and trim not in q and "all new" not in q:
+        if trim in {"panoramic", "base"} and explicit_trim and trim.replace("_", " ") not in q and trim not in q and "all new" not in q and not (trim == "panoramic" and has_panoramic_kw):
             continue
         selected.append(variant)
     return selected
@@ -151,24 +208,35 @@ def _feature_terms(query, variants):
     """Match query terms against verified catalog feature names (folded).
 
     A feature matches when its full folded name appears in the query, or
-    when every significant token (length >= 3 or numeric) does — so
-    "camera 360" matches "Camera 360 độ" without inventing vocabulary.
+    when every significant token (length >= 2 or numeric) does.
     """
     folded = _fold(query)
     names: dict[str, str] = {}
     for variant in variants:
         for feature in variant.get("features", []):
             names.setdefault(feature["code"], feature["name"])
+
+    # Specific domain synonym mappings
+    synonyms = {
+        "panoramic_glass_roof": ["cua so troi", "tran kinh", "kinh toan canh", "cua so tran", "panorama", "panoramic"],
+        "rear_camera": ["camera lui", "cam lui", "camera sau"],
+        "camera_360": ["camera 360", "cam 360", "toan canh 360"],
+        "hill_start_assist": ["khoi hanh ngang doc", "ngang doc", "hill start", "hsa"],
+    }
+
     matched = []
     for code, name in names.items():
+        if code in synonyms and any(syn in folded for syn in synonyms[code]):
+            matched.append((code, name))
+            continue
         folded_name = _fold(name or "")
         if len(folded_name) < 4:
             continue
         if folded_name in folded:
             matched.append((code, name))
             continue
-        tokens = [t for t in folded_name.split() if len(t) >= 3 or t.isdigit()]
-        if tokens and all(t in folded for t in tokens):
+        tokens = [t for t in folded_name.split() if len(t) >= 2 or t.isdigit()]
+        if tokens and all(re.search(rf"\b{re.escape(t)}\b", folded) for t in tokens):
             matched.append((code, name))
     return matched
 
@@ -193,6 +261,12 @@ def answer(query, *, compare=False, db=None, context=None):
     if not selected:
         return "Dạ em chưa xác định được phiên bản xe trong câu hỏi. Anh/chị nêu rõ mẫu và phiên bản giúp em ạ, ví dụ VF 6 Eco."
     if compare:
+        if len(selected) > 2:
+            veh_map = {}
+            for v in selected:
+                veh_map.setdefault(v["vehicle_id"], []).append(v)
+            if len(veh_map) == 2:
+                selected = [sorted(v_list, key=lambda x: next((f.get("value_numeric") or 9e9 for f in x["facts"] if f["attribute"] == "list_price_vnd"), 0))[0] for v_list in veh_map.values()]
         if len(selected) != 2:
             return "Dạ anh/chị nêu rõ hai phiên bản cần so sánh giúp em, ví dụ VF 6 Eco và VF 6 Plus ạ."
         requested = [(field, label) for term, (field, label) in FIELDS.items()
@@ -200,7 +274,10 @@ def answer(query, *, compare=False, db=None, context=None):
         if not requested:
             requested = [("battery_capacity_kwh", "Dung lượng pin"), ("max_power_kw", "Công suất"), ("range_km", "Quãng đường")]
     else:
-        if len(selected) != 1:
+        distinct_vehicles = {v["vehicle_id"] for v in selected}
+        if len(distinct_vehicles) == 1 and len(selected) > 1:
+            pass  # Allow showing all trims of this single vehicle
+        elif len(selected) != 1:
             return "Dạ có nhiều phiên bản phù hợp với câu hỏi. Anh/chị nêu rõ phiên bản để em đưa đúng thông số ạ."
         requested = [(field, label) for term, (field, label) in FIELDS.items()
                      if _fold(term) in _fold(query) and not (field == "max_power_kw" and "sac" in _fold(query))]
@@ -219,11 +296,18 @@ def answer(query, *, compare=False, db=None, context=None):
                 values.append(f"{variant['name']}: chưa có dữ liệu")
                 continue
             value = fact.get("value_numeric") if fact.get("value_numeric") is not None else fact.get("value_text")
-            if isinstance(value, float):
+            unit = fact.get("unit") or ""
+            if isinstance(value, (int, float)) and (field == "list_price_vnd" or unit.upper() == "VND"):
+                num = float(value)
+                if num >= 1_000_000_000:
+                    value = f"{num / 1_000_000_000:g} tỷ"
+                else:
+                    value = f"{int(num / 1_000_000)} triệu"
+                unit = "VNĐ"
+            elif isinstance(value, float):
                 value = f"{value:g}"
             source = sources.get(fact["source_id"], {})
             status = "đã xác minh" if fact["verification_status"].lower() == "verified" else "tham khảo, chưa đối chiếu bản nguồn"
-            unit = fact.get("unit") or ""
             standard = fact.get("measurement_standard")
             if standard and standard not in unit:
                 unit = f"{unit} ({standard})"

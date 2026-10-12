@@ -200,7 +200,7 @@ export function TcoCalculator({ variantId, priceVnd: propPrice, vehicleName: pro
       {/* Main Cost Breakdown Table — Exact Rolling Cost Structure with Editable Inputs */}
       <div className="rolling-cost__result" aria-live="polite">
         <div className="rolling-cost__row">
-          <span>Giá xe mua ban đầu (catalog)</span>
+          <span>Giá xe</span>
           <strong>{money(resolvedPrice)}</strong>
         </div>
 
