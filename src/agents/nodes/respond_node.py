@@ -1139,6 +1139,21 @@ Nhiệm vụ của bạn:
 def _build_simple_response(candidates: list[dict], conflicts: list[dict]) -> dict:
     """Build simple response without LLM."""
     if conflicts and not candidates:
+        seat_conflict = any("chỗ ngồi" in c.get("message", "").lower() for c in conflicts)
+        if seat_conflict:
+            return {
+                "response": (
+                    "Dạ hiện tại toàn bộ hệ sinh thái ô tô điện VinFast có cấu hình số chỗ ngồi tối đa là **7 chỗ** "
+                    "(trên mẫu E-SUV cỡ lớn cao cấp **VinFast VF 9**).\n\n"
+                    "Với gia đình đông thành viên (từ 8 người trở lên, kể cả gồm người lớn và trẻ nhỏ):\n"
+                    "• **Về an toàn & Luật giao thông**: Mỗi thành viên (kể cả trẻ em) đều cần có vị trí ghế và thắt dây an toàn / chốt ghế trẻ em ISOFIX độc lập. Xe 7 chỗ không được chở 8 người nhằm đảm bảo an toàn tuyệt đối khi lưu thông và tuân thủ đúng quy định.\n"
+                    "• **Giải pháp tối ưu cho gia đình**:\n"
+                    "  1. **Nếu thường xuyên di chuyển chung đủ 8 người**: Phương án tốt nhất là sử dụng **2 xe** (ví dụ: 1 chiếc VF 9 hoặc VF 8 kết hợp thêm 1 xe nhỏ gọn linh hoạt như VF 5 Plus hoặc VF 3 đi phố).\n"
+                    "  2. **Nếu phần lớn thời gian đi 5 - 7 người**: Mẫu **VF 9 (phiên bản 7 chỗ)** là lựa chọn hoàn hảo nhất với không gian hàng ghế thứ 3 rộng rãi hàng đầu phân khúc, trang bị tiện nghi chuẩn chủ tịch.\n\n"
+                    "Anh/chị có muốn em tư vấn chi tiết hơn về các phiên bản và giá lăn bánh của mẫu **VinFast VF 9 (7 chỗ)** không ạ?"
+                )
+            }
+
         conflict_msgs = [c.get("message", "Không có xe phù hợp") for c in conflicts]
         return {
             "response": (
@@ -1147,6 +1162,7 @@ def _build_simple_response(candidates: list[dict], conflicts: list[dict]) -> dic
                 + ". Anh/chị có thể cân nhắc điều chỉnh ngân sách hoặc số chỗ để em hỗ trợ thêm nhé ạ!"
             )
         }
+
 
     if not candidates:
         return {
