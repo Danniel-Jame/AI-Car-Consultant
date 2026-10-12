@@ -79,7 +79,7 @@ VINFAST_KNOWLEDGE_SUMMARY = """
    - **VinFast EC VAN**: 248 - 306 triệu VNĐ, tầm xa 175 km, là dòng xe tải van chở hàng 2 chỗ ngồi chuyên dụng, KHÔNG gợi ý cho khách mua xe gia đình/cá nhân thông thường.
    - **VinFast VF e34**: Mẫu SUV điện cỡ C đầu tiên. Về trang bị camera lùi của VF e34: Hiện trong catalog chưa có dữ liệu xác nhận, phải trả lời rõ "chưa có dữ liệu xác minh", tuyệt đối không khẳng định bừa.
    - **Lạc Hồng (Lạc Hồng 800S, 900S, 900 LX)**: Là các dòng xe chưa phân phối thương mại chính thức / chưa có dữ liệu giá và thông số được công bố. TUYỆT ĐỐI KHÔNG BỊA ĐẶT GIÁ hay thông số, phải nói rõ là chưa có dữ liệu xác nhận.
-   - **VinFast VF Wild**: Xe bán tải điện ý tưởng (Concept). Tầm hoạt động: thuần điện >250 km, tổng thể hỗn hợp REEV đạt >1.000 km. Chưa mở nhận cọc và chưa công bố giá bán thương mại chính thức.
+   - **VinFast VF Wild**: Xe bán tải điện ý tưởng (Concept ra mắt tại CES 2024). Tầm hoạt động: thuần điện >250 km, tổng thể hỗn hợp REEV đạt >1.000 km. Chưa mở nhận cọc và chưa công bố giá bán thương mại chính thức.
    - **Xe xăng (Fadil, Lux A2.0, Lux SA2.0, President)**: Ngừng sản xuất từ 7/2022 để tập trung 100% thuần điện. Cam kết cung cấp phụ tùng và bảo dưỡng chính hãng 10 năm (đến sau 2032).
    - **Hệ Sinh Thái Xe Máy Điện & Xe Buýt Điện VinBus**: Evo 200, Feliz S, Klara S, Vento S, Theon S (tầm xa tới 200+ km); hotline 1900 23 23 89.
 

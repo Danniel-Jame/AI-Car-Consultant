@@ -84,6 +84,11 @@ def update_profile(changes: CustomerProfile, user: User = Depends(require_custom
     return ProfileService(db).update(user.id, changes.model_dump(exclude_unset=True, mode="json"))
 
 
+@router.post("/profile/reset", response_model=CustomerProfile)
+def reset_profile(user: User = Depends(require_customer), db: Session = Depends(get_db)):
+    return ProfileService(db).reset(user.id)
+
+
 @router.post("/chat", response_model=ChatResponse)
 async def chat(request: ChatRequest, user: User | None = Depends(optional_customer), db: Session = Depends(get_db)):
     if user is None:
@@ -168,7 +173,13 @@ async def chat(request: ChatRequest, user: User | None = Depends(optional_custom
             db.commit()
             raise
         extracted = result.get("extracted_profile") or {}
-        if result.get("current_state") == "NEED_CONFIRMATION":
+        if result.get("profile_cleared"):
+            guest_profile = CustomerProfile()
+            record.customer_profile = guest_profile.model_dump(mode="json")
+            record.recommended_variant_ids = []
+            record.recommendation_snapshot = []
+            db.commit()
+        elif result.get("current_state") == "NEED_CONFIRMATION":
             record.pending_profile = result.get("extracted_profile")
         elif not result.get("guardrail_blocked"):
             guest_profile = merge_profile(guest_profile, {
@@ -273,7 +284,13 @@ async def chat(request: ChatRequest, user: User | None = Depends(optional_custom
                 "current_state": "START",
             })
         extracted = result.get("extracted_profile") or {}
-        if result.get("current_state") == "NEED_CONFIRMATION":
+        if result.get("profile_cleared"):
+            profile = profiles.reset(user.id)
+            record.customer_profile = profile.model_dump(mode="json")
+            record.recommended_variant_ids = []
+            record.recommendation_snapshot = []
+            db.commit()
+        elif result.get("current_state") == "NEED_CONFIRMATION":
             record.pending_profile = result.get("extracted_profile")
             db.commit()
         elif not result.get("guardrail_blocked"):

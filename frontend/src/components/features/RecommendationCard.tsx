@@ -62,22 +62,41 @@ export const RecommendationCard = ({
       <div className="vf-rec__media">
         <div className="vf-rec__glow" />
         <span className="vf-rec__rank-badge">#{index + 1} Phù hợp nhất</span>
+        <span className="vf-rec__ev-badge">⚡ Thuần điện</span>
         <img
           src={imageUrl}
           alt={name}
           className="vf-rec__img"
           loading="lazy"
           onError={(e) => {
-            // Hide image gracefully if unmapped
-            (e.currentTarget as HTMLElement).style.display = 'none';
+            // Show a minimal SVG silhouette instead of breaking
+            const parent = (e.currentTarget as HTMLElement).parentElement;
+            if (parent) {
+              e.currentTarget.style.display = 'none';
+              const ph = parent.querySelector('.vf-rec__placeholder') as HTMLElement | null;
+              if (ph) ph.style.display = 'flex';
+            }
           }}
         />
+        {/* SVG placeholder shown when image fails */}
+        <div className="vf-rec__placeholder" style={{ display: 'none' }}>
+          <svg className="vf-rec__car-svg" viewBox="0 0 120 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="10" y="28" width="100" height="22" rx="8" fill="rgba(56,189,248,0.15)" />
+            <path d="M20 28 L35 12 L85 12 L100 28" fill="rgba(56,189,248,0.2)" />
+            <circle cx="32" cy="52" r="8" fill="rgba(56,189,248,0.3)" />
+            <circle cx="88" cy="52" r="8" fill="rgba(56,189,248,0.3)" />
+          </svg>
+          <span className="vf-rec__placeholder-label">{name}</span>
+        </div>
       </div>
 
       <div className="vf-rec__info">
         <div className="vf-rec__header">
           <div className="vf-rec__name">{name}</div>
-          <div className="vf-rec__price">{formatPrice(rec.price_vnd)}</div>
+          <div className="vf-rec__price-wrap">
+            <span className="vf-rec__price-label">Giá từ</span>
+            <div className="vf-rec__price">{formatPrice(rec.price_vnd)}</div>
+          </div>
         </div>
 
         {/* Specs */}
@@ -93,7 +112,7 @@ export const RecommendationCard = ({
             </span>
           )}
           <span className="vf-rec__spec vf-rec__spec--ev">
-            Thuần điện EV
+            EV
           </span>
         </div>
 

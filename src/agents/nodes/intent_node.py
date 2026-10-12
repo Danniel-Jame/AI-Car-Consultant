@@ -89,12 +89,57 @@ async def intent_node(state: AgentState) -> dict:
     has_multi_models = len(named_models) >= 2
     has_and_connector = any(f" {c} " in f" {q_lower} " for c in ["và", "va", "với", "voi", "vs", "hay", "hoặc", "hoac"])
 
-    if any(k in q_lower for k in ["so sánh", "so sanh", "vs", "khác gì nhau", "khac gi nhau", "hơn hay", "compare"]) or (
+    if any(k in q_lower for k in [
+        "so sánh", "so sanh", "vs", "khác gì nhau", "khac gi nhau", "hơn hay", "compare",
+        "cùng phân khúc", "cung phan khuc", "đối thủ", "doi thu", "cạnh tranh", "canh tranh",
+        "xe xăng cùng phân khúc", "so với xe xăng"
+    ]) or (
         (has_multi_models and has_and_connector) or (prev_asked_compare and len(named_models) >= 1)
     ):
         result = {
             "intent": "compare",
             "metadata": {"source": "fast_rule_compare", "confidence": 1.0},
+        }
+        return _inject_topic(result, query)
+
+    # Fast check for TCO (Total Cost of Ownership) continuation / follow-up queries
+    # e.g.: "3 năm thì sao", "vậy 3 năm", "thế còn 3 năm", "nếu 2 năm", "1000km/tháng thì sao", "mỗi ngày 50km thì sao"
+    is_prev_tco = any(k in last_assistant_msg for k in [
+        "chi phí sở hữu", "chi phi so huu", "chi phí nuôi xe", "chi phi nuoi xe",
+        "tiền sạc điện", "tien sac dien", "kwh/100 km", "ước tính chi phí sở hữu", "bảng ước tính chi phí sở hữu"
+    ])
+    q_norm = normalize_text(query)
+    has_continuation_phrase = any(k in q_norm for k in [
+        "thi sao", "the con", "con neu", "neu nhu", "con trong", "vay con", "ra sao", "nhu the nao"
+    ])
+    has_years = bool(re.search(r"\b\d+\s*(?:n[aăâ]m|nam)\b", q_lower))
+    has_km = bool(re.search(r"\d+\s*km", q_lower))
+    has_charging_source = any(k in q_norm for k in ["sac o nha", "sac tai nha", "gia dien", "o nha", "tram sac"])
+
+    if is_prev_tco and (has_years or has_km or has_charging_source or (has_continuation_phrase and not named_models)):
+        result = {
+            "intent": "tco",
+            "metadata": {"source": "fast_rule_tco_followup", "confidence": 1.0},
+        }
+        return _inject_topic(result, query)
+
+    # Fast check for On-the-road cost (Lăn bánh - bao gồm cả câu hỏi trực tiếp và tiếp nối)
+    # e.g.: "chi phí lăn bánh của chiếc vf3", "giá lăn bánh vf6", "ở tỉnh thì sao", "thế còn ở tỉnh"
+    is_prev_lan_banh = any(k in last_assistant_msg for k in [
+        "chi phí lăn bánh", "chi phi lan banh", "giá lăn bánh", "gia lan banh", "lệ phí trước bạ", "dự toán lăn bánh"
+    ])
+    is_lan_banh = any(k in q_norm for k in [
+        "lan banh", "gia lan banh", "chi phi lan banh", "lan banh bao nhieu",
+        "lan banh het bao nhieu", "du toan lan banh", "tong chi phi mua xe",
+        "ra bien", "phi ra bien", "chi phi ra bien", "phi dang ky", "dang ky bien so",
+        "tinh lan banh", "tinh gia lan banh", "bang gia lan banh"
+    ]) or (
+        is_prev_lan_banh and (any(k in q_norm for k in ["o tinh", "ngoai thanh", "ha noi", "tphcm", "sai gon", "hcm", "tinh thi sao", "bien tinh"]) or has_continuation_phrase)
+    )
+    if is_lan_banh:
+        result = {
+            "intent": "factual_qa",
+            "metadata": {"source": "fast_rule_lan_banh", "confidence": 1.0},
         }
         return _inject_topic(result, query)
 
@@ -111,6 +156,61 @@ async def intent_node(state: AgentState) -> dict:
             "metadata": {"source": "fast_rule_feedback_summary", "confidence": 1.0},
         }
         return _inject_topic(result, query)
+
+    # Fast check for profile reset / clear preferences / start from scratch
+    reset_keywords = [
+        "reset ho so", "reset thong tin", "reset tri nho", "lam moi ho so", "lam moi thong tin",
+        "xoa ngan sach", "xoa thong tin", "xoa ho so", "xoa tri nho", "bat dau lai tu dau",
+        "tu van lai tu dau", "xoa tieu chi", "lam moi tieu chi", "reset profile", "reset nhu cau",
+        "xoa nhu cau", "xoa tieu chi cu", "xoa thong tin cu", "lam lai tu dau", "xoa bo nho", "reset bo nho"
+    ]
+    if any(k in q_norm for k in reset_keywords):
+        result = {
+            "intent": "profile_reset",
+            "metadata": {"source": "fast_rule_profile_reset", "confidence": 1.0},
+        }
+        return _inject_topic(result, query)
+
+    # Fast check for Feng Shui / Mệnh / Ngũ Hành (e.g. "tao mệnh Thủy, hãy tư vấn xe cho t")
+    # Must be handled by factual_qa with dedicated Feng Shui color and compatibility logic,
+    # never hijacked by raw algorithmic recommendation.
+    has_fengshui = any(k in q_norm for k in [
+        "menh", "phong thuy", "ngu hanh", "mang kim", "mang moc", "mang thuy", "mang hoa", "mang tho", "sinh nam"
+    ])
+    if has_fengshui:
+        result = {
+            "intent": "factual_qa",
+            "metadata": {"source": "fast_rule_fengshui", "confidence": 1.0},
+        }
+        return _inject_topic(result, query)
+
+    # Fast check for inquiries about a specific named vehicle (e.g. "vậy chiếc vf7 thì sao", "thế còn vf8", "vf7 thế nào", "tư vấn cho t chiếc xe vf8")
+    is_inquiry_on_named_car = len(named_models) == 1 and any(k in q_norm for k in [
+        "thi sao", "the nao", "ra sao", "nhu the nao", "co gi", "the con", "con chiec", "con xe", "chiec nay", "co hop", "co duoc",
+        "tu van", "gioi thieu", "thong tin", "tim hieu", "xem xe"
+    ])
+    if is_inquiry_on_named_car:
+        result = {
+            "intent": "factual_qa",
+            "metadata": {"source": "fast_rule_named_car_inquiry", "confidence": 1.0},
+        }
+        return _inject_topic(result, query)
+
+    # Check if recent turn in history was answering Feng Shui and current turn is an elliptical continuation
+    prev_was_fengshui = False
+    if history:
+        for msg in reversed(history[-2:]):
+            c_norm = normalize_text(msg.get("content", ""))
+            if any(k in c_norm for k in ["menh thuy", "menh kim", "menh moc", "menh hoa", "menh tho", "phong thuy", "tuong sinh", "tuong hop", "tuong khac"]):
+                prev_was_fengshui = True
+                break
+    if prev_was_fengshui and any(k in q_norm for k in ["thi sao", "the nao", "con", "the con", "mau gi", "hop khong"]):
+        result = {
+            "intent": "factual_qa",
+            "metadata": {"source": "fast_rule_fengshui_continuation", "confidence": 1.0},
+        }
+        return _inject_topic(result, query)
+
 
     # Fast check: user explicitly asks AI to consult / advise on vehicles
     # (Must precede handoff check so queries like "t cần m tư vấn" never enter consultant_handoff)
@@ -133,6 +233,14 @@ async def intent_node(state: AgentState) -> dict:
         "đặt lịch", "dat lich", "showroom"
     ])
     if wants_ai_or_cancel_handoff or (not is_explicit_human_request and any(k in q_lower for k in ai_consult_signals)):
+        # But if the customer is asking to consult on a SPECIFIC vehicle model (e.g. "tư vấn cho t chiếc xe vf8", "tư vấn xe vf9"),
+        # it is targeted factual consultation for THAT model, not a broad search recommendation.
+        if len(named_models) == 1:
+            result = {
+                "intent": "factual_qa",
+                "metadata": {"source": "fast_rule_named_car_consult", "confidence": 1.0},
+            }
+            return _inject_topic(result, query)
         result = {
             "intent": "recommendation",
             "metadata": {"source": "fast_rule_recommendation", "confidence": 1.0},
@@ -285,16 +393,53 @@ async def intent_node(state: AgentState) -> dict:
         }
         return _inject_topic(result, query)
 
+    # Fast check for catalog overview (e.g. "hiện tại có tất cả bao nhiêu mẫu xe đang mở bán", "các dòng xe đang mở bán")
+    catalog_overview_markers = [
+        "bao nhieu mau xe", "bao nhieu dong xe", "co bao nhieu xe",
+        "cac mau xe dang mo ban", "nhung mau xe dang mo ban", "cac dong xe dang mo ban",
+        "xe dang mo ban", "dang mo ban", "mo ban chinh thuc", "he sinh thai xe"
+    ]
+    if any(k in q_norm for k in catalog_overview_markers) and not any(k in q_norm for k in ["phu hop", "tu van cho toi", "tu van cho minh", "nen mua"]):
+        result = {
+            "intent": "factual_qa",
+            "metadata": {"source": "fast_rule_catalog_overview", "confidence": 1.0},
+        }
+        return _inject_topic(result, query)
+
+    # Fast check for upcoming vehicles / concept / VF Wild
+    upcoming_markers = [
+        "sap mo ban", "sap ra mat", "sap ban", "sap ra", "chua mo ban", "concept", "vf wild", "ban tai dien"
+    ]
+    if any(k in q_norm for k in upcoming_markers):
+        result = {
+            "intent": "factual_qa",
+            "metadata": {"source": "fast_rule_upcoming_vehicles", "confidence": 1.0},
+        }
+        return _inject_topic(result, query)
+
     # Fast check for factual questions about vehicle specs, colors, seats, dimensions
+    # e.g.: "những dòng nào có màu vàng đất", "xe nào có camera 360", "xe có mấy màu, mấy chỗ"
     # e.g.: "xe có mấy màu, mấy chỗ", "có mấy màu", "mấy chỗ", "VF 7 mấy chỗ", "màu gì", "kích thước bao nhiêu"
     factual_spec_patterns = [
         r"(?:co\s*)?(?:may|nhung)\s*mau",
         r"mau\s*(?:gi|sac|nao)",
+        r"(?:nhung\s+)?(?:dong|xe|mau\s+xe)\s+(?:nao|gi)\s+co\s+",
+        r"(?:dong|xe)\s+nao\s+(?:chay|di|sac|rong|lon|be)\s+",
+        r"(?:dong|xe|mau)\s+nao\s+\d+\s*cho\b",
+        r"mau\s+[\w\s]+\s+co\s+tren\s+",
+        r"co\s+mau\s+[\w\s]+",
+        r"\bmau\s+(?:vang|trang|den|do|xanh|bac|xam|ghi|cam|hong|tim|sand|brown|be|champagne)\b",
+        r"(?:camera\s*360|tran\s*kinh|cua\s*so\s*troi|awd|2\s*cau|dan\s*dong)",
+        r"(?:xa\s*nhat|nhanh\s*nhat|re\s*nhat|dat\s*nhat|manh\s*nhat|tiet\s*kiem\s*nhat|cop\s*rong|nho\s*nhat|gon\s*nhat)",
+        r"(?:dong|xe)\s+nao\s+.*(?:xa|nhanh|re|dat|manh|dep)",
         r"(?:co\s*)?(?:may|bao\s*nhieu)\s*cho\b",
         r"(?:co\s*)?(?:may|bao\s*nhieu)\s*ghe\b",
         r"kich\s*thuoc",
         r"(?:dai|rong|cao)\s*bao\s*nhieu",
-        r"may\s*phien\s*ban",
+        r"(?:co\s*)?(?:may|nhung|cac)\s*(?:phien\s*ban|ban\b)",
+        r"phien\s*ban\s*(?:nao|gi)",
+        r"(?:cac|nhung)\s*phien\s*ban",
+        r"\b(?:ban|phien\s*ban)\s*(?:eco|plus|tieu\s*chuan|cao\s*cap|base)\b",
     ]
     is_profile_requirement = any(k in q_lower for k in [
         "tôi cần", "toi can", "mình cần", "minh can", "cần xe", "can xe", "tìm xe", "tim xe",
@@ -312,7 +457,7 @@ async def intent_node(state: AgentState) -> dict:
     qa_keywords_raw = [
         "sạc", "pin", "kwh", "thông số", "dung lượng", "bảo hành", "v-green", "lội nước",
         "ngập nước", "an toàn", "adas", "vivi", "màu sắc", "kích thước", "chiều dài",
-        "chiều rộng", "chiều cao", "cốp xe", "động cơ"
+        "chiều rộng", "chiều cao", "cốp xe", "động cơ", "phiên bản"
     ]
     qa_keywords = {normalize_text(k) for k in qa_keywords_raw}
     q_norm_for_qa = normalize_text(query)
@@ -411,8 +556,21 @@ def _rule_based_intent(query: str) -> str:
         return "compare"
     if "bảo hành" in query_lower or "bao hanh" in query_lower:
         return "factual_qa"
+    q_norm_check = normalize_text(query)
+    if any(k in q_norm_check for k in [
+        "co mau", "mau sac", "mau gi", "mau nao", "nhung dong nao co", "xe nao co", "dong nao co",
+        "mau vang", "mau trang", "mau den", "mau do", "mau xanh", "mau xam", "mau bac", "mau cam", "sand brown",
+        "camera 360", "tran kinh", "cua so troi", "awd", "2 cau", "xa nhat", "di xa", "di duoc xa",
+        "re nhat", "dat nhat", "manh nhat", "nhanh nhat", "nho nhat", "gon nhat"
+    ]):
+        return "factual_qa"
+    if any(p in query_lower for p in ["thi sao", "the nao", "ra sao", "co gi", "the con", "con chiec", "con xe"]) and any(
+        m in query_lower for m in ["vf", "vinfast", "limo", "herio", "minio", "nerio", "e34"]
+    ):
+        return "factual_qa"
+
     if re.search(r"\bvf\s*\d+\b", query_lower) and any(
-        p in query_lower for p in ("giá", "gia", "pin", "kwh", "mã lực", "công suất", "mô men", "quãng đường", "tầm hoạt động", "sạc", "chiều dài", "chiều rộng", "chiều cao")
+        p in query_lower for p in ("giá", "gia", "pin", "kwh", "mã lực", "công suất", "mô men", "quãng đường", "tầm hoạt động", "sạc", "chiều dài", "chiều rộng", "chiều cao", "phiên bản", "phien ban", "bản nào", "ban nao")
     ):
         return "factual_qa"
 

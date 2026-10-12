@@ -54,9 +54,17 @@ const STARTER_ACTIONS: StarterAction[] = [
     desc: 'Tôi muốn đăng ký lái thử mẫu xe VinFast tại Showroom gần nhất',
     send: 'Tôi muốn đăng ký lái thử mẫu xe VinFast tại Showroom gần nhất',
   },
+  {
+    id: 'reset',
+    icon: '🧹',
+    title: 'Làm mới hồ sơ & nhu cầu',
+    desc: 'Xóa ngân sách và tiêu chí cũ để AI tư vấn lại từ đầu hoàn toàn mới',
+    send: 'reset hồ sơ',
+  },
 ];
 
 const FOLLOW_UP_SUGGESTIONS = [
+  'Làm mới hồ sơ chọn xe khác',
   'Chi phí nuôi xe mẫu này thế nào?',
   'So sánh với mẫu xe cùng phân khúc',
   'Chính sách thuê pin vs mua pin',
@@ -72,6 +80,21 @@ export function FloatingChat() {
   const inputRef = useRef<HTMLInputElement>(null);
   const [isExpanded, setIsExpanded] = useState(false);
   const [isHistoryOpen, setIsHistoryOpen] = useState(false);
+  const [toast, setToast] = useState<string | null>(null);
+
+  const profile = copilot.customerProfile;
+  const hasActiveProfile = Boolean(
+    profile.budgetMaxVND ||
+    profile.passengerCount ||
+    (profile.usageModes && profile.usageModes.length > 0) ||
+    (profile.priorities && profile.priorities.length > 0)
+  );
+
+  const handleResetProfile = async () => {
+    await copilot.resetCustomerProfile();
+    setToast('✨ Đã làm mới hồ sơ cá nhân và xóa các ràng buộc cũ!');
+    setTimeout(() => setToast(null), 3500);
+  };
 
   function goAction(path: string) {
     copilot.close();
@@ -205,7 +228,6 @@ export function FloatingChat() {
               <div className="fchat__title">
                 <div className="fchat__title-row">
                   <strong>{t('chat.title', { defaultValue: 'Trợ lý P088' })}</strong>
-                  <span className="fchat__model-tag">GPT-6 Luna</span>
                 </div>
                 <small className="fchat__subtitle">
                   <span className="fchat__dot" aria-hidden="true" />
@@ -246,6 +268,25 @@ export function FloatingChat() {
                 >
                   <svg viewBox="0 0 20 20" fill="none" className="fchat__ctrl-icon">
                     <path d="M10 4V16M4 10H16" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                </button>
+
+                {/* Reset Profile (Làm mới hồ sơ) */}
+                <button
+                  type="button"
+                  aria-label="Làm mới hồ sơ tư vấn"
+                  title="Làm mới hồ sơ & xóa toàn bộ tiêu chí đã lưu (Reset Profile)"
+                  className="fchat__ctrl-btn fchat__ctrl-btn--reset"
+                  onClick={handleResetProfile}
+                >
+                  <svg viewBox="0 0 20 20" fill="none" className="fchat__ctrl-icon">
+                    <path
+                      d="M3.5 10a6.5 6.5 0 1 1 1.9 4.6M3.5 10V6M3.5 10H7.5"
+                      stroke="currentColor"
+                      strokeWidth="1.8"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
                   </svg>
                 </button>
 
@@ -293,6 +334,56 @@ export function FloatingChat() {
 
             {/* Glowing Accent Border Line */}
             <div className="fchat__aurora-line" aria-hidden="true" />
+
+            {/* Active Profile Telemetry HUD Bar */}
+            {hasActiveProfile && (
+              <div className="fchat__hud-bar">
+                <div className="fchat__hud-left">
+                  <span className="fchat__hud-radar" aria-hidden="true">🎯</span>
+                  <span className="fchat__hud-label">Hồ sơ đã lưu:</span>
+                  <div className="fchat__hud-chips">
+                    {profile.budgetMaxVND && (
+                      <span className="fchat__hud-chip">
+                        💰 {formatPriceVnd(profile.budgetMaxVND)}
+                      </span>
+                    )}
+                    {profile.passengerCount && (
+                      <span className="fchat__hud-chip">
+                        👥 {profile.passengerCount} chỗ
+                      </span>
+                    )}
+                    {profile.usageModes?.[0] && (
+                      <span className="fchat__hud-chip">
+                        🚗 {profile.usageModes[0]}
+                      </span>
+                    )}
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  className="fchat__hud-reset-btn"
+                  title="Xóa tiêu chí này để tư vấn xe tự do"
+                  onClick={handleResetProfile}
+                >
+                  <span>↺</span> Làm mới
+                </button>
+              </div>
+            )}
+
+            {/* Toast Notification */}
+            <AnimatePresence>
+              {toast && (
+                <motion.div
+                  className="fchat__toast"
+                  initial={{ opacity: 0, y: -10, scale: 0.95 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: -10, scale: 0.95 }}
+                  transition={{ duration: 0.2 }}
+                >
+                  <span>{toast}</span>
+                </motion.div>
+              )}
+            </AnimatePresence>
 
             {/* Conversation History Drawer */}
             <AnimatePresence>
@@ -411,6 +502,17 @@ export function FloatingChat() {
               {/* Empty / Welcome Hero Screen */}
               {messages.length === 0 && (
                 <div className="fchat__welcome-hero">
+                  <div className="fchat__hero-avatar-ring" aria-hidden="true">
+                    <div className="fchat__hero-avatar-inner">
+                      <svg viewBox="0 0 24 24" fill="none" className="fchat__hero-avatar-icon">
+                        <path
+                          d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z"
+                          fill="currentColor"
+                        />
+                      </svg>
+                    </div>
+                  </div>
+
                   <div className="fchat__hero-badge">
                     <span className="fchat__hero-sparkle">✦</span>
                     <span>Hệ thống tư vấn thông minh</span>
@@ -648,7 +750,7 @@ export function FloatingChat() {
               />
               <div className="fchat__compose-foot">
                 <span className="fchat__tech-label">
-                  ⚡ Trợ lý tư vấn xe điện · Hệ thống P088 (GPT-6 Luna)
+                  ⚡ Trợ lý tư vấn xe điện · Hệ thống P088
                 </span>
               </div>
             </footer>

@@ -1,103 +1,147 @@
 /* ============================================================
-   FloatingChat — World-Class Automotive AI Copilot Styling
+   FloatingChat — Premium VinFast AI Copilot • Ultra-Luxury Edition
    ============================================================ */
 
-/* === FAB Launcher (Bottom-Right) === */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+
+/* === CSS Variables === */
+:root {
+  --vf-navy-900: #050e1f;
+  --vf-navy-800: #07152e;
+  --vf-navy-700: #0c2347;
+  --vf-navy-600: #0f3168;
+  --vf-blue-500: #146cff;
+  --vf-blue-400: #3b8bff;
+  --vf-sky-400: #38bdf8;
+  --vf-sky-300: #7dd3fc;
+  --vf-emerald: #10b981;
+  --vf-amber: #f59e0b;
+  --vf-glass-bg: rgba(255, 255, 255, 0.04);
+  --vf-glass-border: rgba(255, 255, 255, 0.1);
+  --vf-z-chat: 85;
+}
+
+/* === FAB Launcher === */
 .fchat-fab-wrap {
   position: fixed;
-  right: 38px;
-  bottom: calc(24px + env(safe-area-inset-bottom, 0px));
-  z-index: var(--vf-z-chat, 85);
+  right: 34px;
+  bottom: calc(28px + env(safe-area-inset-bottom, 0px));
+  z-index: var(--vf-z-chat);
   display: flex;
   align-items: center;
 }
 
+/* Dual-ring orbital aura */
 .fchat-fab__aura {
   position: absolute;
-  inset: -6px;
+  inset: -10px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(20, 108, 255, 0.45) 0%, rgba(56, 189, 248, 0.15) 50%, transparent 75%);
-  animation: fchat-fab-pulse 2.8s ease-in-out infinite;
+  background: conic-gradient(
+    from 0deg,
+    rgba(20, 108, 255, 0) 0%,
+    rgba(56, 189, 248, 0.6) 30%,
+    rgba(129, 140, 248, 0.4) 60%,
+    rgba(20, 108, 255, 0) 100%
+  );
+  animation: fchat-fab-spin 4s linear infinite;
   pointer-events: none;
+  opacity: 0.7;
+}
+
+.fchat-fab__aura::after {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border-radius: 50%;
+  background: var(--vf-navy-800);
+}
+
+@keyframes fchat-fab-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
 }
 
 .fchat-fab {
   position: relative;
-  width: 62px;
-  height: 62px;
+  width: 60px;
+  height: 60px;
   border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  background: linear-gradient(135deg, #07193b 0%, #0d326f 50%, #146cff 100%);
+  border: 1.5px solid rgba(56, 189, 248, 0.35);
+  background: linear-gradient(145deg, #07193b 0%, #0d326f 50%, #1a5ccc 100%);
   color: #ffffff;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
   box-shadow:
-    0 12px 32px rgba(7, 25, 60, 0.35),
-    0 4px 12px rgba(20, 108, 255, 0.3),
-    inset 0 1px 1px rgba(255, 255, 255, 0.4);
-  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease;
+    0 0 0 1px rgba(56, 189, 248, 0.15),
+    0 12px 36px rgba(7, 25, 60, 0.45),
+    0 4px 12px rgba(20, 108, 255, 0.35),
+    inset 0 1px 1px rgba(255, 255, 255, 0.35);
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1),
+              box-shadow 0.22s ease;
+  z-index: 1;
 }
 
 .fchat-fab:hover {
   box-shadow:
-    0 16px 40px rgba(7, 25, 60, 0.45),
-    0 6px 20px rgba(20, 108, 255, 0.45),
-    inset 0 1px 1px rgba(255, 255, 255, 0.6);
+    0 0 0 1px rgba(56, 189, 248, 0.4),
+    0 16px 44px rgba(7, 25, 60, 0.55),
+    0 6px 20px rgba(20, 108, 255, 0.5),
+    inset 0 1px 1px rgba(255, 255, 255, 0.5);
 }
 
 .fchat-fab__wing {
-  width: 28px;
-  height: 28px;
-  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.3));
+  width: 26px;
+  height: 26px;
+  filter: drop-shadow(0 2px 8px rgba(56, 189, 248, 0.6));
 }
 
 .fchat-fab__badge {
   position: absolute;
-  top: -2px;
-  right: -2px;
-  min-width: 22px;
-  height: 22px;
-  padding: 0 6px;
+  top: -3px;
+  right: -3px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
   border-radius: 999px;
   background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
   color: #fff;
-  font-size: 11.5px;
+  font-size: 10.5px;
   font-weight: 800;
   display: flex;
   align-items: center;
   justify-content: center;
   border: 2px solid #ffffff;
-  box-shadow: 0 3px 8px rgba(220, 38, 38, 0.4);
+  box-shadow: 0 3px 8px rgba(220, 38, 38, 0.45);
 }
 
-/* Tooltip on hover */
+/* Premium tooltip */
 .fchat-fab__tooltip {
   position: absolute;
-  right: 74px;
+  right: 72px;
   white-space: nowrap;
-  background: rgba(7, 21, 46, 0.88);
-  backdrop-filter: blur(12px);
+  background: rgba(5, 14, 31, 0.92);
+  backdrop-filter: blur(16px) saturate(180%);
   color: #ffffff;
-  padding: 6px 14px;
+  padding: 7px 16px;
   border-radius: 999px;
-  font-size: 12.5px;
-  font-weight: 650;
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+  font-size: 12px;
+  font-weight: 600;
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(255,255,255,0.04);
   pointer-events: none;
   opacity: 0;
-  transform: translateX(8px);
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  transform: translateX(10px);
+  transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 7px;
 }
 
 .fchat-fab__tooltip-sparkle {
-  color: #38bdf8;
-  font-size: 11px;
+  color: var(--vf-sky-400);
+  font-size: 10px;
 }
 
 .fchat-fab-wrap:hover .fchat-fab__tooltip {
@@ -105,87 +149,131 @@
   transform: translateX(0);
 }
 
-@keyframes fchat-fab-pulse {
-  0%, 100% {
-    transform: scale(0.96);
-    opacity: 0.6;
-  }
-  50% {
-    transform: scale(1.15);
-    opacity: 1;
-  }
-}
-
-/* === Chat Modal Dialog Container === */
+/* === Chat Modal — Ultra-VIP Luxury Midnight Obsidian === */
 .fchat {
   position: fixed;
-  right: 38px;
-  bottom: calc(24px + env(safe-area-inset-bottom, 0px));
-  width: min(425px, calc(100vw - 32px));
-  height: min(670px, calc(100dvh - 100px));
+  right: 34px;
+  bottom: calc(28px + env(safe-area-inset-bottom, 0px));
+  width: min(440px, calc(100vw - 28px));
+  height: min(700px, calc(100dvh - 80px));
   display: flex;
   flex-direction: column;
-  background: #ffffff;
-  border: 1px solid rgba(215, 226, 242, 0.95);
-  border-radius: 20px;
+  background: linear-gradient(180deg, #070e1d 0%, #0a1730 45%, #050b16 100%);
+  border: 1.5px solid rgba(56, 189, 248, 0.28);
+  border-radius: 24px;
   box-shadow:
-    0 24px 64px rgba(7, 21, 46, 0.24),
-    0 4px 16px rgba(7, 21, 46, 0.08);
-  z-index: var(--vf-z-chat, 85);
+    0 0 0 1px rgba(255, 255, 255, 0.12) inset,
+    0 32px 80px rgba(0, 0, 0, 0.75),
+    0 8px 32px rgba(20, 108, 255, 0.25),
+    0 0 45px rgba(56, 189, 248, 0.15);
+  backdrop-filter: blur(28px) saturate(190%);
+  z-index: var(--vf-z-chat);
   overflow: hidden;
-  transition: width 0.25s cubic-bezier(0.16, 1, 0.3, 1), height 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: width 0.28s cubic-bezier(0.16, 1, 0.3, 1),
+              height 0.28s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .fchat--expanded {
-  width: min(640px, calc(100vw - 32px));
-  height: min(780px, calc(100dvh - 60px));
+  width: min(680px, calc(100vw - 28px));
+  height: min(820px, calc(100dvh - 50px));
 }
 
-/* === Header === */
+/* === Header — Deep Navy Luxury === */
 .fchat__head {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 14px 16px;
-  background: linear-gradient(135deg, #07152e 0%, #0c234b 60%, #10346c 100%);
+  padding: 15px 16px 14px;
+  background:
+    linear-gradient(135deg, #050e1f 0%, #0c234b 55%, #113c87 100%);
   color: #ffffff;
   flex-shrink: 0;
   position: relative;
+  overflow: hidden;
+}
+
+/* Subtle animated shimmer on header */
+.fchat__head::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    105deg,
+    transparent 30%,
+    rgba(56, 189, 248, 0.08) 50%,
+    transparent 70%
+  );
+  animation: fchat-header-shimmer 4s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes fchat-header-shimmer {
+  0%, 100% { transform: translateX(-100%); }
+  50% { transform: translateX(200%); }
+}
+
+/* Radial glow behind avatar */
+.fchat__head::after {
+  content: '';
+  position: absolute;
+  left: -20px;
+  top: -20px;
+  width: 90px;
+  height: 90px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(56, 189, 248, 0.18) 0%, transparent 70%);
+  pointer-events: none;
 }
 
 .fchat__avatar-wrap {
   position: relative;
   flex-shrink: 0;
+  z-index: 1;
 }
 
 .fchat__avatar {
-  width: 38px;
-  height: 38px;
-  border-radius: 12px;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.15) 0%, rgba(255, 255, 255, 0.05) 100%);
-  border: 1px solid rgba(255, 255, 255, 0.25);
+  width: 40px;
+  height: 40px;
+  border-radius: 13px;
+  background: linear-gradient(145deg, rgba(56, 189, 248, 0.2) 0%, rgba(255, 255, 255, 0.06) 100%);
+  border: 1px solid rgba(56, 189, 248, 0.4);
   display: flex;
   align-items: center;
   justify-content: center;
-  backdrop-filter: blur(8px);
+  backdrop-filter: blur(10px);
+  box-shadow:
+    0 0 12px rgba(56, 189, 248, 0.25),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
 }
 
 .fchat__avatar-svg {
   width: 20px;
   height: 20px;
-  filter: drop-shadow(0 0 4px rgba(56, 189, 248, 0.8));
+  filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.9));
+  animation: fchat-avatar-pulse 3s ease-in-out infinite;
+}
+
+@keyframes fchat-avatar-pulse {
+  0%, 100% { filter: drop-shadow(0 0 5px rgba(56, 189, 248, 0.8)); }
+  50% { filter: drop-shadow(0 0 10px rgba(56, 189, 248, 1)) drop-shadow(0 0 20px rgba(56, 189, 248, 0.4)); }
 }
 
 .fchat__status-pulse {
   position: absolute;
   bottom: -1px;
   right: -1px;
-  width: 10px;
-  height: 10px;
+  width: 11px;
+  height: 11px;
   border-radius: 50%;
-  background: #10b981;
-  border: 2px solid #07152e;
-  box-shadow: 0 0 6px rgba(16, 185, 129, 0.7);
+  background: var(--vf-emerald);
+  border: 2px solid #050e1f;
+  box-shadow: 0 0 8px rgba(16, 185, 129, 0.8);
+  animation: fchat-online-pulse 2.5s ease-in-out infinite;
+}
+
+@keyframes fchat-online-pulse {
+  0%, 100% { box-shadow: 0 0 6px rgba(16, 185, 129, 0.7); }
+  50% { box-shadow: 0 0 12px rgba(16, 185, 129, 1), 0 0 20px rgba(16, 185, 129, 0.3); }
 }
 
 .fchat__title {
@@ -193,7 +281,8 @@
   flex-direction: column;
   min-width: 0;
   flex: 1;
-  gap: 2px;
+  gap: 3px;
+  z-index: 1;
 }
 
 .fchat__title-row {
@@ -204,51 +293,54 @@
 
 .fchat__title-row strong {
   font-size: 15px;
-  font-weight: 750;
-  letter-spacing: -0.015em;
+  font-weight: 800;
+  letter-spacing: -0.02em;
   color: #ffffff;
 }
 
 .fchat__model-tag {
-  background: rgba(56, 189, 248, 0.15);
-  color: #38bdf8;
-  font-size: 10.5px;
-  font-weight: 750;
-  padding: 1.5px 7px;
+  background: rgba(56, 189, 248, 0.18);
+  color: #7dd3fc;
+  font-size: 10px;
+  font-weight: 800;
+  padding: 2px 8px;
   border-radius: 999px;
-  border: 1px solid rgba(56, 189, 248, 0.3);
-  letter-spacing: 0.02em;
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 
 .fchat__subtitle {
-  font-size: 11.5px;
-  color: rgba(255, 255, 255, 0.75);
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.65);
   display: flex;
   align-items: center;
   gap: 6px;
 }
 
 .fchat__dot {
-  width: 6px;
-  height: 6px;
+  width: 5px;
+  height: 5px;
   border-radius: 50%;
   background: #34d399;
+  box-shadow: 0 0 4px rgba(52, 211, 153, 0.8);
 }
 
 .fchat__controls {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 3px;
+  z-index: 1;
 }
 
 .fchat__ctrl-btn {
   width: 30px;
   height: 30px;
-  border-radius: 8px;
+  border-radius: 9px;
   border: 0;
   background: transparent;
-  color: rgba(255, 255, 255, 0.8);
-  font-size: 15px;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 14px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -257,13 +349,14 @@
 }
 
 .fchat__ctrl-btn:hover {
-  background: rgba(255, 255, 255, 0.15);
+  background: rgba(255, 255, 255, 0.12);
   color: #ffffff;
+  transform: scale(1.05);
 }
 
 .fchat__ctrl-btn--active {
-  background: rgba(56, 189, 248, 0.25);
-  color: #38bdf8;
+  background: rgba(56, 189, 248, 0.22);
+  color: var(--vf-sky-400);
 }
 
 .fchat__ctrl-icon {
@@ -271,24 +364,158 @@
   height: 16px;
 }
 
-/* Glowing Accent Aurora Line */
+/* Luminous gradient accent line */
 .fchat__aurora-line {
-  height: 2px;
+  height: 2.5px;
   width: 100%;
-  background: linear-gradient(90deg, #146cff 0%, #38bdf8 50%, #818cf8 100%);
+  background: linear-gradient(
+    90deg,
+    #0d326f 0%,
+    #146cff 20%,
+    #38bdf8 45%,
+    #818cf8 70%,
+    #e879f9 90%,
+    #0d326f 100%
+  );
+  background-size: 200% 100%;
+  animation: fchat-aurora-slide 3s linear infinite;
   flex-shrink: 0;
+}
+
+@keyframes fchat-aurora-slide {
+  0% { background-position: 0% 0%; }
+  100% { background-position: -200% 0%; }
+}
+
+/* === Telemetric Profile HUD Bar === */
+.fchat__hud-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 14px;
+  background: linear-gradient(135deg, #07152e 0%, #0d2856 100%);
+  border-bottom: 1px solid rgba(56, 189, 248, 0.22);
+  color: #ffffff;
+  font-size: 11.5px;
+  gap: 8px;
+  flex-shrink: 0;
+  box-shadow: 0 4px 16px rgba(5, 14, 31, 0.25);
+  position: relative;
+  z-index: 10;
+}
+
+.fchat__hud-left {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  flex: 1;
+}
+
+.fchat__hud-radar {
+  font-size: 13px;
+  animation: fchat-hud-radar-pulse 2s ease-in-out infinite;
+}
+
+@keyframes fchat-hud-radar-pulse {
+  0%, 100% { transform: scale(1); opacity: 0.85; }
+  50% { transform: scale(1.18); opacity: 1; filter: drop-shadow(0 0 6px #38bdf8); }
+}
+
+.fchat__hud-label {
+  font-size: 10.5px;
+  font-weight: 800;
+  color: #94a3b8;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+}
+
+.fchat__hud-chips {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+  overflow: hidden;
+}
+
+.fchat__hud-chip {
+  font-size: 11px;
+  font-weight: 700;
+  color: #38bdf8;
+  background: rgba(56, 189, 248, 0.14);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  border-radius: 999px;
+  padding: 2px 7px;
+  white-space: nowrap;
+  letter-spacing: -0.01em;
+}
+
+.fchat__hud-reset-btn {
+  background: linear-gradient(135deg, rgba(239, 68, 68, 0.16) 0%, rgba(220, 38, 38, 0.26) 100%);
+  border: 1px solid rgba(248, 113, 113, 0.45);
+  border-radius: 999px;
+  color: #fca5a5;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 10px;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.fchat__hud-reset-btn:hover {
+  background: #ef4444;
+  color: #ffffff;
+  border-color: #ef4444;
+  box-shadow: 0 0 14px rgba(239, 68, 68, 0.55);
+  transform: scale(1.05);
+}
+
+/* === Toast Notification === */
+.fchat__toast {
+  position: absolute;
+  top: 68px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 60;
+  background: rgba(7, 21, 46, 0.94);
+  backdrop-filter: blur(20px) saturate(180%);
+  color: #38bdf8;
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  border-radius: 999px;
+  padding: 8px 18px;
+  font-size: 12px;
+  font-weight: 700;
+  box-shadow:
+    0 10px 30px rgba(0, 0, 0, 0.4),
+    0 0 20px rgba(56, 189, 248, 0.3);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.fchat__ctrl-btn--reset:hover {
+  color: #38bdf8;
+  background: rgba(56, 189, 248, 0.18);
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.35);
 }
 
 /* === Conversation History Drawer === */
 .fchat__history-drawer {
-  background: #091a38;
+  background: linear-gradient(180deg, #070f22 0%, #091a38 100%);
   color: #ffffff;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   display: flex;
   flex-direction: column;
   max-height: 280px;
   overflow: hidden;
-  box-shadow: inset 0 -10px 20px rgba(0, 0, 0, 0.25);
   flex-shrink: 0;
 }
 
@@ -297,14 +524,14 @@
   align-items: center;
   justify-content: space-between;
   padding: 10px 14px;
-  background: rgba(255, 255, 255, 0.04);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.03);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
 }
 
 .fchat__history-title {
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 700;
-  color: #e2e8f0;
+  color: #cbd5e1;
   display: flex;
   align-items: center;
   gap: 6px;
@@ -314,20 +541,22 @@
   background: linear-gradient(135deg, #146cff 0%, #0284c7 100%);
   color: #ffffff;
   border: 0;
-  border-radius: 6px;
+  border-radius: 7px;
   padding: 4px 10px;
-  font-size: 12px;
-  font-weight: 650;
+  font-size: 11.5px;
+  font-weight: 700;
   cursor: pointer;
   display: flex;
   align-items: center;
   gap: 4px;
-  transition: opacity 0.15s ease, transform 0.15s ease;
+  transition: all 0.18s ease;
+  box-shadow: 0 3px 10px rgba(20, 108, 255, 0.35);
 }
 
 .fchat__history-new-btn:hover {
-  opacity: 0.92;
+  opacity: 0.9;
   transform: translateY(-1px);
+  box-shadow: 0 5px 14px rgba(20, 108, 255, 0.45);
 }
 
 .fchat__history-list {
@@ -335,38 +564,29 @@
   padding: 8px 10px;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 5px;
   max-height: 230px;
 }
 
-.fchat__history-list::-webkit-scrollbar {
-  width: 4px;
-}
-
+.fchat__history-list::-webkit-scrollbar { width: 3px; }
 .fchat__history-list::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.18);
   border-radius: 999px;
 }
 
 .fchat__history-empty {
   text-align: center;
-  padding: 24px 16px;
-  color: rgba(255, 255, 255, 0.6);
-  font-size: 13px;
+  padding: 22px 16px;
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 12.5px;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 4px;
 }
 
-.fchat__history-empty span {
-  font-size: 24px;
-}
-
-.fchat__history-empty small {
-  font-size: 11px;
-  color: rgba(255, 255, 255, 0.4);
-}
+.fchat__history-empty span { font-size: 22px; }
+.fchat__history-empty small { font-size: 11px; color: rgba(255, 255, 255, 0.35); }
 
 .fchat__history-item {
   display: flex;
@@ -374,23 +594,23 @@
   justify-content: space-between;
   padding: 8px 10px;
   border-radius: 10px;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.07);
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: all 0.16s ease;
   user-select: none;
 }
 
 .fchat__history-item:hover {
-  background: rgba(255, 255, 255, 0.1);
-  border-color: rgba(56, 189, 248, 0.4);
+  background: rgba(255, 255, 255, 0.09);
+  border-color: rgba(56, 189, 248, 0.35);
   transform: translateX(2px);
 }
 
 .fchat__history-item--active {
-  background: rgba(20, 108, 255, 0.2);
-  border-color: rgba(56, 189, 248, 0.6);
-  box-shadow: 0 0 10px rgba(56, 189, 248, 0.15);
+  background: rgba(20, 108, 255, 0.18);
+  border-color: rgba(56, 189, 248, 0.55);
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.12);
 }
 
 .fchat__history-item-main {
@@ -408,27 +628,29 @@
 }
 
 .fchat__history-item-title {
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 600;
-  color: #ffffff;
+  color: #e2e8f0;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .fchat__history-active-tag {
-  font-size: 10px;
-  font-weight: 700;
-  color: #38bdf8;
+  font-size: 9.5px;
+  font-weight: 800;
+  color: var(--vf-sky-400);
   background: rgba(56, 189, 248, 0.15);
   padding: 1px 5px;
   border-radius: 4px;
   white-space: nowrap;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
 }
 
 .fchat__history-item-meta {
-  font-size: 11px;
-  color: rgba(255, 255, 255, 0.5);
+  font-size: 10.5px;
+  color: rgba(255, 255, 255, 0.4);
   display: flex;
   align-items: center;
   gap: 5px;
@@ -437,7 +659,7 @@
 .fchat__history-del-btn {
   background: transparent;
   border: 0;
-  color: rgba(255, 255, 255, 0.4);
+  color: rgba(255, 255, 255, 0.35);
   padding: 4px;
   border-radius: 6px;
   cursor: pointer;
@@ -449,114 +671,175 @@
 }
 
 .fchat__history-del-btn:hover {
-  background: rgba(239, 68, 68, 0.2);
-  color: #ef4444;
+  background: rgba(239, 68, 68, 0.18);
+  color: #f87171;
 }
 
-.fchat__del-icon {
-  width: 14px;
-  height: 14px;
-}
+.fchat__del-icon { width: 13px; height: 13px; }
 
-/* === Body === */
+/* === Body — Obsidian Starfield Depth === */
 .fchat__body {
   flex: 1;
   overflow-y: auto;
   overflow-x: hidden;
-  padding: 16px 14px;
+  padding: 18px 15px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 14px;
   overscroll-behavior: contain;
-  background: #fbfcfe;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(20, 108, 255, 0.15) 0%, transparent 60%),
+    radial-gradient(ellipse at 85% 100%, rgba(56, 189, 248, 0.1) 0%, transparent 50%),
+    #070e1c;
 }
 
-.fchat__body::-webkit-scrollbar {
-  width: 5px;
-}
-
-.fchat__body::-webkit-scrollbar-track {
-  background: transparent;
-}
-
+.fchat__body::-webkit-scrollbar { width: 4px; }
+.fchat__body::-webkit-scrollbar-track { background: transparent; }
 .fchat__body::-webkit-scrollbar-thumb {
-  background: rgba(148, 163, 184, 0.35);
+  background: rgba(56, 189, 248, 0.25);
   border-radius: 999px;
 }
-
 .fchat__body::-webkit-scrollbar-thumb:hover {
-  background: rgba(20, 108, 255, 0.45);
+  background: rgba(56, 189, 248, 0.55);
 }
 
 /* Notice / Quota Pills */
 .fchat__notice-pill {
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 6px 10px;
-  border-radius: 8px;
-  background: #f1f5f9;
-  border: 1px solid #e2e8f0;
-  color: #475569;
+  gap: 7px;
+  padding: 7px 12px;
+  border-radius: 10px;
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid rgba(56, 189, 248, 0.22);
+  color: #94a3b8;
   font-size: 12px;
+  backdrop-filter: blur(8px);
 }
 
 .fchat__remaining-pill {
-  padding: 5px 10px;
-  border-radius: 6px;
-  background: #fff7ed;
-  border: 1px solid #fed7aa;
-  color: #c2410c;
+  padding: 6px 12px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.15) 0%, rgba(217, 119, 6, 0.2) 100%);
+  border: 1px solid rgba(245, 158, 11, 0.4);
+  color: #fbbf24;
   font-size: 11.5px;
-  font-weight: 600;
+  font-weight: 700;
   text-align: center;
+  box-shadow: 0 2px 12px rgba(245, 158, 11, 0.2);
 }
 
-/* === Welcome Hero Screen === */
+/* === Welcome Hero Screen — Premium === */
 .fchat__welcome-hero {
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
-  padding: 14px 4px 6px;
+  padding: 8px 2px 8px;
   width: 100%;
   box-sizing: border-box;
 }
 
+/* Holographic badge */
 .fchat__hero-badge {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 3px 12px;
+  padding: 4px 14px;
   border-radius: 999px;
-  background: rgba(20, 108, 255, 0.08);
-  border: 1px solid rgba(20, 108, 255, 0.2);
+  background: linear-gradient(135deg, rgba(20, 108, 255, 0.1) 0%, rgba(56, 189, 248, 0.08) 100%);
+  border: 1px solid rgba(20, 108, 255, 0.25);
   color: #0b55e6;
-  font-size: 11.5px;
-  font-weight: 700;
-  margin-bottom: 12px;
+  font-size: 11px;
+  font-weight: 800;
+  margin-bottom: 14px;
+  letter-spacing: 0.02em;
+  box-shadow: 0 2px 10px rgba(20, 108, 255, 0.1);
 }
 
 .fchat__hero-sparkle {
-  font-size: 11px;
+  font-size: 10px;
+  animation: fchat-hero-sparkle 2s ease-in-out infinite;
+}
+
+@keyframes fchat-hero-sparkle {
+  0%, 100% { opacity: 0.7; transform: scale(1) rotate(0deg); }
+  50% { opacity: 1; transform: scale(1.3) rotate(15deg); }
+}
+
+/* Avatar in hero */
+.fchat__hero-avatar-ring {
+  position: relative;
+  width: 64px;
+  height: 64px;
+  margin-bottom: 14px;
+}
+
+.fchat__hero-avatar-ring::before {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 0deg,
+    #146cff 0%,
+    #38bdf8 33%,
+    #818cf8 66%,
+    #146cff 100%
+  );
+  animation: fchat-ring-spin 3s linear infinite;
+}
+
+.fchat__hero-avatar-ring::after {
+  content: '';
+  position: absolute;
+  inset: 1px;
+  border-radius: 50%;
+  background: #f7f9fd;
+}
+
+@keyframes fchat-ring-spin {
+  to { transform: rotate(360deg); }
+}
+
+.fchat__hero-avatar-inner {
+  position: absolute;
+  inset: 4px;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #07193b 0%, #0d326f 60%, #1a5ccc 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1;
+  box-shadow: 0 4px 16px rgba(7, 25, 60, 0.5), inset 0 1px 0 rgba(255,255,255,0.2);
+}
+
+.fchat__hero-avatar-icon {
+  width: 24px;
+  height: 24px;
+  color: #38bdf8;
+  filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.9));
 }
 
 .fchat__hero-headline {
   margin: 0 0 6px;
-  font-size: 17px;
-  font-weight: 800;
-  color: #07152e;
-  letter-spacing: -0.02em;
+  font-size: 19px;
+  font-weight: 900;
+  color: #ffffff;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+  text-shadow: 0 0 16px rgba(56, 189, 248, 0.35);
 }
 
 .fchat__hero-subhead {
-  margin: 0 0 16px;
+  margin: 0 0 18px;
   font-size: 12.5px;
-  color: #64748b;
-  line-height: 1.5;
-  max-width: 340px;
+  color: #94a3b8;
+  line-height: 1.55;
+  max-width: 320px;
 }
 
+/* Starter cards grid */
 .fchat__starters-grid {
   display: grid;
   grid-template-columns: 1fr;
@@ -569,51 +852,54 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 10px 12px;
-  border-radius: 12px;
-  background: #ffffff;
-  border: 1px solid rgba(215, 226, 242, 0.85);
-  box-shadow: 0 2px 8px rgba(7, 21, 46, 0.03);
+  padding: 11px 14px;
+  border-radius: 14px;
+  background: linear-gradient(145deg, rgba(15, 29, 56, 0.85) 0%, rgba(9, 18, 38, 0.92) 100%);
+  border: 1px solid rgba(56, 189, 248, 0.2);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.08);
   cursor: pointer;
   text-align: left;
-  transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
   width: 100%;
   box-sizing: border-box;
 }
 
 .fchat__starter-card:hover {
-  border-color: #146cff;
-  box-shadow: 0 6px 18px rgba(20, 108, 255, 0.12);
-  transform: translateY(-1.5px);
+  background: linear-gradient(145deg, rgba(22, 44, 85, 0.95) 0%, rgba(13, 27, 54, 0.98) 100%);
+  border-color: rgba(56, 189, 248, 0.45);
+  box-shadow:
+    0 8px 28px rgba(20, 108, 255, 0.35),
+    0 0 0 1px rgba(56, 189, 248, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.15);
+  transform: translateY(-2px);
 }
 
 .fchat__starter-icon {
-  width: 32px;
-  height: 32px;
-  border-radius: 8px;
-  background: #f1f5f9;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: linear-gradient(145deg, rgba(20, 108, 255, 0.25) 0%, rgba(56, 189, 248, 0.15) 100%);
+  border: 1px solid rgba(56, 189, 248, 0.3);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 16px;
+  font-size: 17px;
   flex-shrink: 0;
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.2);
 }
 
-.fchat__starter-text {
-  flex: 1;
-  min-width: 0;
-}
+.fchat__starter-text { flex: 1; min-width: 0; }
 
 .fchat__starter-title {
   font-size: 13px;
   font-weight: 700;
-  color: #07152e;
+  color: #f1f5f9;
   line-height: 1.3;
 }
 
 .fchat__starter-desc {
-  font-size: 11.5px;
-  color: #64748b;
+  font-size: 11px;
+  color: #94a3b8;
   line-height: 1.4;
   white-space: normal;
   word-break: break-word;
@@ -621,22 +907,22 @@
 }
 
 .fchat__starter-arrow {
-  color: #94a3b8;
+  color: #64748b;
   font-size: 14px;
-  transition: transform 0.18s ease;
+  transition: all 0.18s ease;
 }
 
 .fchat__starter-card:hover .fchat__starter-arrow {
-  color: #146cff;
-  transform: translateX(3px);
+  color: #38bdf8;
+  transform: translateX(4px);
 }
 
-/* === Recommendations Box in Chat === */
+/* === Recommendation Cards Box === */
 .fchat__recs {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  margin-top: 4px;
+  margin-top: 2px;
 }
 
 .fchat__recs-header {
@@ -647,15 +933,15 @@
 }
 
 .fchat__recs-title {
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 800;
   color: #07152e;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.05em;
 }
 
 .fchat__recs-hint {
-  font-size: 11px;
+  font-size: 10.5px;
   color: #94a3b8;
 }
 
@@ -669,98 +955,106 @@
 .fchat__handoff-box {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 7px;
   margin-top: 4px;
 }
 
 .fchat__handoff-label {
-  font-size: 11.5px;
-  font-weight: 700;
+  font-size: 11px;
+  font-weight: 800;
   color: #64748b;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.05em;
 }
 
 .fchat__handoff-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 7px;
 }
 
 .fchat__handoff-btn {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 7px 12px;
+  padding: 7px 14px;
   border-radius: 999px;
   font-size: 12px;
-  font-weight: 650;
+  font-weight: 700;
   cursor: pointer;
-  border: 1px solid rgba(215, 226, 242, 0.95);
+  border: 1px solid rgba(215, 226, 242, 0.9);
   background: #ffffff;
   color: #07152e;
-  transition: all 0.15s ease;
-  box-shadow: 0 2px 6px rgba(7, 21, 46, 0.04);
+  transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 2px 8px rgba(7, 21, 46, 0.05);
 }
 
 .fchat__handoff-btn:hover {
   border-color: #146cff;
   color: #146cff;
-  transform: translateY(-1px);
+  transform: translateY(-1.5px);
+  box-shadow: 0 4px 14px rgba(20, 108, 255, 0.15);
 }
 
 .fchat__handoff-btn--primary {
-  background: linear-gradient(135deg, #07152e 0%, #146cff 100%);
+  background: linear-gradient(135deg, #07152e 0%, #1450a3 100%);
   color: #ffffff;
   border-color: transparent;
+  box-shadow: 0 4px 14px rgba(7, 21, 46, 0.3);
 }
 
 .fchat__handoff-btn--primary:hover {
   color: #ffffff;
-  box-shadow: 0 4px 12px rgba(20, 108, 255, 0.28);
+  box-shadow: 0 6px 20px rgba(20, 108, 255, 0.35);
 }
 
 .fchat__handoff-btn--accent {
   background: linear-gradient(135deg, #0284c7 0%, #06b6d4 100%);
   color: #ffffff;
   border-color: transparent;
+  box-shadow: 0 4px 14px rgba(6, 182, 212, 0.3);
 }
 
 .fchat__handoff-btn--accent:hover {
   color: #ffffff;
-  box-shadow: 0 4px 12px rgba(6, 182, 212, 0.28);
+  box-shadow: 0 6px 20px rgba(6, 182, 212, 0.4);
 }
 
 /* === Error Card === */
 .fchat__error-card {
-  background: #fef2f2;
+  background: linear-gradient(135deg, #fff1f2 0%, #fef2f2 100%);
   border: 1px solid #fecaca;
   color: #991b1b;
-  border-radius: 12px;
-  padding: 10px 12px;
+  border-radius: 13px;
+  padding: 12px 14px;
   font-size: 12.5px;
+  box-shadow: 0 3px 12px rgba(220, 38, 38, 0.08);
 }
 
-.fchat__error-msg {
-  line-height: 1.45;
-}
+.fchat__error-msg { line-height: 1.5; }
 
 .fchat__error-btns {
   display: flex;
-  gap: 6px;
-  margin-top: 8px;
+  gap: 7px;
+  margin-top: 10px;
   flex-wrap: wrap;
 }
 
 .fchat__btn-sm {
-  padding: 4px 10px;
-  border-radius: 6px;
+  padding: 5px 12px;
+  border-radius: 7px;
   border: 1px solid #f87171;
   background: #fee2e2;
   color: #991b1b;
   font-size: 11.5px;
   font-weight: 700;
   cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.fchat__btn-sm:hover {
+  background: #fecaca;
+  transform: translateY(-1px);
 }
 
 .fchat__btn-sm--ghost {
@@ -769,46 +1063,48 @@
   color: #7f1d1d;
 }
 
-/* === Quick Suggestions Bar (Active Chat) === */
+/* === Quick Suggestions Bar — Frosted Glass Carousel === */
 .fchat__quick-suggestions {
   display: flex;
-  gap: 6px;
+  gap: 7px;
   overflow-x: auto;
-  padding: 6px 14px;
-  background: #f1f5f9;
-  border-top: 1px solid rgba(226, 232, 240, 0.8);
+  padding: 8px 14px;
+  background: linear-gradient(180deg, rgba(10, 21, 42, 0.95) 0%, rgba(7, 14, 28, 0.98) 100%);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
   flex-shrink: 0;
   scrollbar-width: none;
 }
 
-.fchat__quick-suggestions::-webkit-scrollbar {
-  display: none;
-}
+.fchat__quick-suggestions::-webkit-scrollbar { display: none; }
 
 .fchat__sug-chip {
   white-space: nowrap;
-  padding: 4px 10px;
+  padding: 5px 13px;
   border-radius: 999px;
-  border: 1px solid #cbd5e1;
-  background: #ffffff;
-  color: #334155;
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  background: rgba(255, 255, 255, 0.05);
+  color: #cbd5e1;
   font-size: 11.5px;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+  backdrop-filter: blur(8px);
 }
 
 .fchat__sug-chip:hover:not(:disabled) {
-  border-color: #146cff;
-  color: #0b55e6;
-  background: #eff6ff;
+  border-color: #38bdf8;
+  color: #38bdf8;
+  background: rgba(20, 108, 255, 0.25);
+  transform: translateY(-1.5px);
+  box-shadow: 0 4px 16px rgba(56, 189, 248, 0.35);
 }
 
 /* === Composer Footer === */
 .fchat__compose {
   padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px));
-  background: #ffffff;
-  border-top: 1px solid rgba(226, 232, 240, 0.8);
+  background: linear-gradient(180deg, #070e1c 0%, #050a14 100%);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
   flex-shrink: 0;
 }
 
@@ -816,14 +1112,17 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  margin-top: 6px;
+  margin-top: 7px;
 }
 
 .fchat__tech-label {
   font-size: 10px;
-  color: #94a3b8;
+  color: #64748b;
   font-weight: 600;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.03em;
+  display: flex;
+  align-items: center;
+  gap: 4px;
 }
 
 /* === Mobile Responsiveness === */
@@ -834,21 +1133,25 @@
     bottom: 0;
     width: 100%;
     height: 94dvh;
-    border-radius: 20px 20px 0 0;
+    border-radius: 22px 22px 0 0;
   }
   .fchat-fab-wrap {
     right: 16px;
     bottom: calc(16px + env(safe-area-inset-bottom, 0px));
   }
-  .fchat-fab__tooltip {
-    display: none;
-  }
+  .fchat-fab__tooltip { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .fchat-fab,
   .fchat,
-  .fchat-fab__aura {
+  .fchat-fab__aura,
+  .fchat__aurora-line,
+  .fchat__head::before,
+  .fchat__avatar-svg,
+  .fchat__status-pulse,
+  .fchat__hero-sparkle,
+  .fchat__hero-avatar-ring::before {
     animation: none;
     transition: none;
   }

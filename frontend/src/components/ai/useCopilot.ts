@@ -150,16 +150,22 @@ export function useCopilot() {
       if (typeof response.guest_remaining_turns === 'number') {
         setGuestRemaining(response.guest_remaining_turns);
       }
-      if (response.customer_profile) {
+      if (response.intent === 'profile_reset' || (response as unknown as { profile_cleared?: boolean }).profile_cleared) {
+        void useAppStore.getState().resetCustomerProfile();
+      } else if (response.customer_profile) {
         updateProfile(toAppProfilePatch(response.customer_profile as unknown as Record<string, unknown>));
       }
       if (response.recommendations && response.recommendations.length > 0) {
         setRecommendations(response.recommendations);
+      } else {
+        setRecommendations([]);
       }
       if (response.actions && response.actions.length > 0) {
         setHandoffActions(response.actions.filter((a) =>
           a.type === 'handoff_lead' || a.type === 'handoff_test_drive' ||
           a.type === 'open_tco' || a.type === 'open_compare' || a.type === 'open_vehicle'));
+      } else {
+        setHandoffActions([]);
       }
       const localId = (Date.now() + 1).toString();
       if (response.message_id) {
@@ -272,6 +278,7 @@ export function useCopilot() {
     close: () => setOpen(false),
     send,
     reset,
+    resetCustomerProfile: useAppStore((s) => s.resetCustomerProfile),
   };
 }
 

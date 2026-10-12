@@ -51,3 +51,19 @@ class ProfileService:
                 recommended_variant_ids=[], recommendation_snapshot=[]))
         self.db.commit()
         return profile
+
+    def reset(self, user_id: str) -> CustomerProfile:
+        empty = CustomerProfile()
+        record = self.db.get(CustomerProfileRecord, user_id)
+        if record is not None:
+            record.data = empty.model_dump(mode="json")
+            record.updated_at = datetime.now(UTC)
+        session_ids = select(SessionStateRecord.session_id).where(SessionStateRecord.user_id == user_id)
+        self.db.execute(delete(SessionVariant).where(SessionVariant.session_id.in_(session_ids)))
+        self.db.execute(update(SessionStateRecord).where(SessionStateRecord.user_id == user_id).values(
+            customer_profile=empty.model_dump(mode="json"),
+            recommended_variant_ids=[],
+            recommendation_snapshot=[]
+        ))
+        self.db.commit()
+        return empty

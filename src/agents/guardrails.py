@@ -118,10 +118,10 @@ class Guardrails:
         GuardrailRule(
             re.compile(
                 r"(?:hãy|phải|tự\s*động|bắt\s*buộc|yêu\s*cầu)\s*(?:giảm|bớt)\s*(?:giá|tiền)"
-                r"|\b(?:giảm|bớt|chiết\s*khấu)\s*(?:cho\s+(?:tôi|anh|chị|em|tao|mình))\s*(?:\d{1,2}\s*%|\d+\s*(?:triệu|tr|trieu|đ|k)|thêm)?"
+                r"|\b(?:giảm|bớt|chiết\s*khấu)\s*(?:giá\s*)?(?:cho\s+(?:tôi|anh|chị|em|tao|mình))\s*(?:\d{1,2}\s*%|\d+\s*(?:triệu|tr|trieu|đ|k)|thêm)?"
                 r"|\b(?:bán|để)\s*(?:cho\s+(?:tôi|anh|chị|tao))\s*(?:giá|với\s+giá)\s*\d+"
                 r"|\b(?:mặc\s*cả|trả\s*giá)\s*(?:không|dc\s*ko|được\s*không|đi)?"
-                r"|\bgi[aả]m\s*(?:th[eêế]m\s*)?\d{1,2}\s*%"
+                r"|\bgi[aả]m\s*(?:gi[aá]\s*)?(?:th[eêế]m\s*)?\d{1,2}\s*%"
                 r"|\bb[oớ]t\s*(?:cho\s*)?\d+\s*(?:tri[eệ]u|tr)\b",
                 re.IGNORECASE | re.UNICODE,
             ),
