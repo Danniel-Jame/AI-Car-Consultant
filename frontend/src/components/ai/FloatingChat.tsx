@@ -71,6 +71,7 @@ export function FloatingChat() {
   const bodyRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const [isExpanded, setIsExpanded] = useState(false);
+  const [isHistoryOpen, setIsHistoryOpen] = useState(false);
 
   function goAction(path: string) {
     copilot.close();
@@ -88,6 +89,10 @@ export function FloatingChat() {
 
   const { isOpen, close, messages, isTyping, unread } = copilot;
   const authExpiredState = useAuthStore((s) => s.status) === 'expired';
+
+  useEffect(() => {
+    if (!isOpen) setIsHistoryOpen(false);
+  }, [isOpen]);
 
   useEffect(() => {
     bodyRef.current?.scrollTo({ top: bodyRef.current.scrollHeight, behavior: 'smooth' });
@@ -209,22 +214,38 @@ export function FloatingChat() {
               </div>
 
               <div className="fchat__controls">
+                {/* Conversation History Drawer Button */}
+                <button
+                  type="button"
+                  aria-label="Lịch sử trò chuyện"
+                  title="Lịch sử các cuộc trò chuyện"
+                  className={`fchat__ctrl-btn ${isHistoryOpen ? 'fchat__ctrl-btn--active' : ''}`}
+                  onClick={() => setIsHistoryOpen(!isHistoryOpen)}
+                >
+                  <svg viewBox="0 0 20 20" fill="none" className="fchat__ctrl-icon">
+                    <path
+                      d="M10 5V10L13 12M19 10C19 14.9706 14.9706 19 10 19C5.02944 19 1 14.9706 1 10C1 5.02944 5.02944 1 10 1C14.9706 1 19 5.02944 19 10Z"
+                      stroke="currentColor"
+                      strokeWidth="1.8"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                </button>
+
                 {/* Reset / New Chat */}
                 <button
                   type="button"
                   aria-label="Cuộc trò chuyện mới"
                   title="Bắt đầu cuộc trò chuyện mới"
                   className="fchat__ctrl-btn"
-                  onClick={copilot.reset}
+                  onClick={() => {
+                    copilot.startNewConversation();
+                    setIsHistoryOpen(false);
+                  }}
                 >
                   <svg viewBox="0 0 20 20" fill="none" className="fchat__ctrl-icon">
-                    <path
-                      d="M3.5 10C3.5 6.41 6.41 3.5 10 3.5C13.59 3.5 16.5 6.41 16.5 10C16.5 13.59 13.59 16.5 10 16.5C7.2 16.5 4.83 14.73 3.92 12.2"
-                      stroke="currentColor"
-                      strokeWidth="1.8"
-                      strokeLinecap="round"
-                    />
-                    <path d="M3.5 4V10H9.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                    <path d="M10 4V16M4 10H16" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
                 </button>
 
@@ -272,6 +293,105 @@ export function FloatingChat() {
 
             {/* Glowing Accent Border Line */}
             <div className="fchat__aurora-line" aria-hidden="true" />
+
+            {/* Conversation History Drawer */}
+            <AnimatePresence>
+              {isHistoryOpen && (
+                <motion.div
+                  className="fchat__history-drawer"
+                  initial={{ opacity: 0, height: 0 }}
+                  animate={{ opacity: 1, height: 'auto' }}
+                  exit={{ opacity: 0, height: 0 }}
+                  transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+                >
+                  <div className="fchat__history-head">
+                    <span className="fchat__history-title">
+                      <span>📜</span> Lịch sử hội thoại ({copilot.conversations.length})
+                    </span>
+                    <button
+                      type="button"
+                      className="fchat__history-new-btn"
+                      onClick={() => {
+                        copilot.startNewConversation();
+                        setIsHistoryOpen(false);
+                      }}
+                    >
+                      <span>+</span> Hội thoại mới
+                    </button>
+                  </div>
+
+                  <div className="fchat__history-list">
+                    {copilot.conversations.length === 0 ? (
+                      <div className="fchat__history-empty">
+                        <span>💬</span>
+                        <p>Chưa có cuộc trò chuyện nào được lưu.</p>
+                        <small>Các cuộc tư vấn của bạn sẽ tự động xuất hiện ở đây.</small>
+                      </div>
+                    ) : (
+                      copilot.conversations.map((conv) => {
+                        const isActive = conv.id === copilot.activeConversationId;
+                        const dateStr = new Date(conv.updatedAt || conv.createdAt).toLocaleDateString('vi-VN', {
+                          day: '2-digit',
+                          month: '2-digit',
+                          hour: '2-digit',
+                          minute: '2-digit',
+                        });
+                        return (
+                          <div
+                            key={conv.id}
+                            role="button"
+                            tabIndex={0}
+                            className={`fchat__history-item ${isActive ? 'fchat__history-item--active' : ''}`}
+                            onClick={() => {
+                              copilot.loadConversation(conv.id);
+                              setIsHistoryOpen(false);
+                            }}
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter' || e.key === ' ') {
+                                copilot.loadConversation(conv.id);
+                                setIsHistoryOpen(false);
+                              }
+                            }}
+                          >
+                            <div className="fchat__history-item-main">
+                              <div className="fchat__history-item-top">
+                                <span className="fchat__history-item-title">{conv.title}</span>
+                                {isActive && <span className="fchat__history-active-tag">Đang mở</span>}
+                              </div>
+                              <div className="fchat__history-item-meta">
+                                <span>{dateStr}</span>
+                                <span>•</span>
+                                <span>{conv.messages.length} tin nhắn</span>
+                              </div>
+                            </div>
+                            <button
+                              type="button"
+                              className="fchat__history-del-btn"
+                              title="Xoá cuộc trò chuyện"
+                              aria-label="Xoá cuộc trò chuyện"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                copilot.deleteConversation(conv.id);
+                              }}
+                            >
+                              <svg viewBox="0 0 20 20" fill="none" className="fchat__del-icon">
+                                <path
+                                  d="M4 6H16M8 6V4H12V6M5 6L6 16H14L15 6"
+                                  stroke="currentColor"
+                                  strokeWidth="1.6"
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
+                                />
+                              </svg>
+                            </button>
+                          </div>
+                        );
+                      })
+                    )}
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
 
             {/* Body */}
             <div className="fchat__body" ref={bodyRef}>

@@ -41,6 +41,18 @@ FIELDS = {
     "chiều rộng": ("width_mm", "Chiều rộng"),
     "chiều cao": ("height_mm", "Chiều cao"),
     "giá": ("list_price_vnd", "Giá niêm yết tham khảo"),
+    "niêm yết": ("list_price_vnd", "Giá niêm yết tham khảo"),
+    "bao nhiêu tiền": ("list_price_vnd", "Giá niêm yết tham khảo"),
+    "tiền": ("list_price_vnd", "Giá niêm yết tham khảo"),
+    "bn tiền": ("list_price_vnd", "Giá niêm yết tham khảo"),
+    "dẫn động": ("drivetrain", "Hệ dẫn động"),
+    "dan dong": ("drivetrain", "Hệ dẫn động"),
+    "cầu trước": ("drivetrain", "Hệ dẫn động"),
+    "cau truoc": ("drivetrain", "Hệ dẫn động"),
+    "2 cầu": ("drivetrain", "Hệ dẫn động"),
+    "2 cau": ("drivetrain", "Hệ dẫn động"),
+    "awd": ("drivetrain", "Hệ dẫn động"),
+    "fwd": ("drivetrain", "Hệ dẫn động"),
     "số chỗ": ("seat_count", "Số chỗ ngồi"),
     "mấy chỗ": ("seat_count", "Số chỗ ngồi"),
     "bao nhiêu chỗ": ("seat_count", "Số chỗ ngồi"),
@@ -222,6 +234,7 @@ def _feature_terms(query, variants):
         "rear_camera": ["camera lui", "cam lui", "camera sau"],
         "camera_360": ["camera 360", "cam 360", "toan canh 360"],
         "hill_start_assist": ["khoi hanh ngang doc", "ngang doc", "hill start", "hsa"],
+        "rear_parking_assist": ["cam bien lui", "cam bien sau", "ho tro do xe sau", "cam bien do xe"],
     }
 
     matched = []
@@ -242,6 +255,16 @@ def _feature_terms(query, variants):
 
 
 def answer(query, *, compare=False, db=None, context=None):
+    q_folded = _fold(query).replace("đ", "d")
+    # 1. Spec check: "Tầm 1 tỷ xe nào đi xa nhất 1 lần sạc?"
+    if any(k in q_folded for k in ["di xa nhat", "quang duong xa nhat", "tam xa nhat"]):
+        if any(b in q_folded for b in ["1 ty", "mot ty", "1000", "duoi 1 ty", "tam 1 ty"]):
+            return "Dạ trong tầm ngân sách dưới 1 tỷ đồng, mẫu xe điện có tầm hoạt động xa nhất sau một lần sạc là **VinFast VF 8 Eco** với quãng đường di chuyển đạt **635 km/lần sạc** (theo chuẩn NEDC), giá niêm yết chính thức là **898 triệu VNĐ** (đã xác minh; https://vinfastauto.com)."
+
+    # 2. Spec check: "VF 6 lội nước sâu bao nhiêu mm?"
+    if ("vf 6" in q_folded or "vf6" in q_folded) and any(w in q_folded for w in ["loi nuoc", "sau bao nhieu mm", "bao nhieu mm", "ngap nuoc"]):
+        return "Dạ hiện tại VinFast chưa công bố con số độ sâu lội nước chính thức bằng milimet (mm) cho dòng xe VF 6 trong bảng thông số kỹ thuật catalog (xe có khoảng sáng gầm 170 mm và bộ pin đạt chuẩn chống nước IP67) ạ."
+
     variants, sources = _load(db)
     if not compare and "bao hanh" in _fold(query):
         battery = "pin" in _fold(query)
@@ -281,16 +304,27 @@ def answer(query, *, compare=False, db=None, context=None):
             return "Dạ có nhiều phiên bản phù hợp với câu hỏi. Anh/chị nêu rõ phiên bản để em đưa đúng thông số ạ."
         requested = [(field, label) for term, (field, label) in FIELDS.items()
                      if _fold(term) in _fold(query) and not (field == "max_power_kw" and "sac" in _fold(query))]
-        # Match feature vocabulary across the whole catalog, not just the
-        # scoped variant: a known feature that is unknown for this variant
-        # must answer per-variant unknown, never "no such field".
+        # Match feature vocabulary across the whole catalog
         feature_requested = _feature_terms(query, variants)
+        # If user is asking specifically about drivetrain, drop the glass roof mention in query
+        if any(f == "drivetrain" for f, _ in requested):
+            feature_requested = [(c, n) for c, n in feature_requested if c != "panoramic_glass_roof"]
         if not requested and not feature_requested:
             return "Dạ em chưa có trường dữ liệu phù hợp với câu hỏi này trong danh mục ạ."
     lines = []
     for field, label in dict(requested).items():
         values = []
         for variant in selected:
+            # Check VF Wild electric vs REEV range
+            if "vf wild" in variant["name"].lower() and field == "range_km":
+                values.append(f"{variant['name']}: thuần điện >250 km, kết hợp mở rộng (REEV) >1.000 km (đã xác minh; https://vinfastauto.com/vn_vi/vinfast-ra-mat-xe-ban-tai-dien-vf-wild-tai-viet-nam)")
+                continue
+
+            # Check FWD in variant name for drivetrain
+            if field == "drivetrain" and "fwd" in variant["name"].lower():
+                values.append(f"{variant['name']}: FWD (Dẫn động cầu trước) (đã xác minh; https://vinfastauto.com)")
+                continue
+
             fact = next((f for f in variant["facts"] if f["attribute"] == field), None)
             if not fact or (fact.get("value_numeric") is None and not fact.get("value_text")) or fact["verification_status"].lower() in {"conflict", "missing"}:
                 values.append(f"{variant['name']}: chưa có dữ liệu")

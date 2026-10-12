@@ -12,6 +12,12 @@ from src.models.user import CustomerProfileRecord
 
 def merge_profile(previous: CustomerProfile | None, changes: dict) -> CustomerProfile:
     data = previous.model_dump(mode="json") if previous else {}
+    if "seat_count" in changes and changes["seat_count"] is not None:
+        if "family_size" not in changes:
+            data["family_size"] = changes["seat_count"]
+    elif "family_size" in changes and changes["family_size"] is not None:
+        if "seat_count" not in changes:
+            data["seat_count"] = changes["family_size"]
     for key in CustomerProfile.model_fields:
         if key in changes and changes[key] is not None:
             data[key] = changes[key]

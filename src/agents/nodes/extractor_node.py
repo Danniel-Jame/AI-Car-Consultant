@@ -134,13 +134,21 @@ async def extractor_node(state: AgentState) -> dict:
     # Check for correction pattern FIRST
     q = _normalize(query)
     correction_new_seats = None
+    correction_new_budget = None
+
     m = re.search(r"(\d+)\s*(?:nguoi|cho)\s+ch(?:u|u)\s+khong?\s+phai", q)
     if m:
         correction_new_seats = int(m.group(1))
-    elif "khong phai" in q or "khong phai" in q:
+    elif "khong phai" in q:
         m2 = re.search(r"(\d+)\s*(?:nguoi|cho)", q)
         if m2:
             correction_new_seats = int(m2.group(1))
+
+    # Detect budget correction (e.g. "Thôi anh tăng ngân sách lên 800 triệu nhé")
+    if any(k in q for k in ["tang ngan sach", "giam ngan sach", "doi ngan sach", "thoi anh tang", "thoi tang", "thoi anh doi", "thay doi ngan sach", "tang len", "giam xuong", "doi sang", "doi thanh"]):
+        b_val = _extract_budget(query)
+        if b_val:
+            correction_new_budget = b_val
 
     # Get existing profiles for preservation
     existing_extracted = state.get("extracted_profile", {})
@@ -154,35 +162,58 @@ async def extractor_node(state: AgentState) -> dict:
         elif hasattr(current, "dict"):
             current_dict = current.dict()
 
-    # Handle corrections specially
-    if correction_new_seats is not None:
+    # Handle corrections specially (triggers confirmation flow)
+    if correction_new_seats is not None or correction_new_budget is not None:
         extracted = _rule_based_extraction(query)
-        extracted["seat_count"] = correction_new_seats
-        # Preserve budget from current profile
-        if current_dict and current_dict.get("budget_max_vnd"):
-            extracted["budget_max_vnd"] = current_dict["budget_max_vnd"]
+        if correction_new_seats is not None:
+            extracted["seat_count"] = correction_new_seats
+            extracted["family_size"] = correction_new_seats
+        if correction_new_budget is not None:
+            extracted["budget_max_vnd"] = correction_new_budget
+        if current_dict:
+            if correction_new_budget is None and current_dict.get("budget_max_vnd"):
+                extracted["budget_max_vnd"] = current_dict["budget_max_vnd"]
+            if correction_new_seats is None and current_dict.get("seat_count"):
+                extracted["seat_count"] = current_dict["seat_count"]
+                extracted["family_size"] = current_dict.get("seat_count")
+
+        corr_val = correction_new_seats if correction_new_seats is not None else correction_new_budget
         return {
             "extracted_profile": extracted,
             "current_profile": current_dict if current_dict else current,  # Preserve for downstream
-            "metadata": {"source": "correction_extraction", "corrected_value": correction_new_seats}
+            "metadata": {"source": "correction_extraction", "corrected_value": corr_val}
         }
 
     # Use rule-based extraction (deterministic, no LLM needed)
     rule_extracted = _rule_based_extraction(query)
 
+    # Check if user requests cheapest car (e.g. "Tư vấn xe rẻ nhất để chạy grab, 5 chỗ")
+    is_cheapest = any(k in q for k in ["re nhat", "gia thap nhat", "tiet kiem nhat"])
+    new_budget = rule_extracted.get("budget_max_vnd")
+    new_seats = rule_extracted.get("seat_count")
+
+    # If new seats are explicitly requested, overwrite stale family_size
+    final_seats = (
+        new_seats
+        or existing_extracted.get("seat_count")
+        or (current_dict.get("seat_count") if current_dict else None)
+    )
+    final_family_size = (
+        rule_extracted.get("family_size")
+        or (new_seats if new_seats else None)
+        or existing_extracted.get("family_size")
+        or (current_dict.get("family_size") if (current_dict and not new_seats) else None)
+    )
+
+    final_budget = new_budget
+    if not final_budget and not is_cheapest:
+        final_budget = existing_extracted.get("budget_max_vnd") or (current_dict.get("budget_max_vnd") if current_dict else None)
+
     # Build final profile with merge priority
     extracted: ExtractedProfile = {
-        "budget_max_vnd": (
-            rule_extracted.get("budget_max_vnd")
-            or existing_extracted.get("budget_max_vnd")
-            or (current_dict.get("budget_max_vnd") if current_dict else None)
-        ),
-        "seat_count": (
-            rule_extracted.get("seat_count")
-            or existing_extracted.get("seat_count")
-            or (current_dict.get("seat_count") if current_dict else None)
-        ),
-        "family_size": rule_extracted.get("family_size") or (current_dict.get("family_size") if current_dict else None),
+        "budget_max_vnd": final_budget,
+        "seat_count": final_seats,
+        "family_size": final_family_size,
         "usage": (
             rule_extracted.get("usage")
             or existing_extracted.get("usage")

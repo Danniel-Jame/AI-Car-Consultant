@@ -108,18 +108,20 @@ def route_after_extractor(state: AgentState) -> Literal["questioner", "retrieval
     has_usage = _has_usage(extracted_dict) or _has_usage(current_dict)
     has_range = bool(extracted_dict.get("range_min_km") or current_dict.get("range_min_km"))
 
-    # Decision matrix:
-    # - intent == "recommendation": need budget + seats + (usage or range). Missing ANY -> questioner.
-    # - intent == "profile_update": only re-confirm if usage/range still missing
-    #   (cheap slots like budget/seats are easy to update). Missing usage/range -> questioner.
-    # - All other intents that reach here: skip questioning.
-    intent = state.get("intent")
-    if intent == "profile_update":
-        if not has_budget and not has_seats:
-            return "questioner"
-        return "retrieval"
+    query = state.get("query", "")
+    from src.agents.parser import normalize_text
+    q_norm = normalize_text(query)
+    is_open_consultation = any(k in q_norm for k in [
+        "xe nao phu hop", "tu van xe", "chon xe", "nen mua xe nao", "tim xe", "mua xe gi", "goi y xe"
+    ])
+    # If the user asks an open consultation without giving budget or seats in this query,
+    # ALWAYS route to questioner to understand their needs instead of jumping to conclusions on stale data!
+    if is_open_consultation and not extracted_dict.get("budget_max_vnd") and not extracted_dict.get("seat_count"):
+        return "questioner"
 
-    # If both budget and seats are known, proceed to recommendation without blocking on usage
+    # Decision matrix:
+    # Need both budget and seats before recommending cars.
+    # If missing either budget or seats -> questioner to collect clarification.
     if not has_budget or not has_seats:
         return "questioner"
 

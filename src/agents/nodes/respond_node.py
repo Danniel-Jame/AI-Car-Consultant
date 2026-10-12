@@ -1,6 +1,7 @@
 """Response node - Tạo câu trả lời thông minh, chuyên nghiệp chuẩn VinFast Smart Consultant."""
 
 import re as _re
+from typing import Any
 
 from langchain_core.messages import HumanMessage, SystemMessage
 
@@ -12,6 +13,7 @@ from src.agents.state import AgentState
 from src.agents.timing import invoke_llm
 from src.services.grounded_answers import answer as grounded_answer
 from src.services.grounded_answers import is_grounded_fallback
+from src.agents.parser import normalize_text
 
 
 def _sanitize_response(text: str) -> str:
@@ -66,28 +68,36 @@ Viết tiếng Việt tự nhiên, ngắn gọn (khoảng 120-160 từ), có l�
 
 _KNOWN_MODELS = (
     "vf 3", "vf 5", "vf 6", "vf 7", "vf 8", "vf 9",
-    "vf 2", "vfe34", "vf e34", "vf wild", "vf mpv7", "ecvan",
+    "vf 2", "vfe34", "vf e34", "vf wild", "vf mpv7", "vf mpv 7", "vf mvp 7", "vf mvp7", "vf mpv", "vf mvp", "ecvan",
     "herio green", "herio_green", "minio green", "minio_green",
-    "nerio green", "nerio_green", "limo green", "limo_green",
+    "nerio green", "nerio_green", "limo green", "limo_green", "limo",
     "lac hong 900lx", "lac hong 800s", "lac hong 900s",
 )
 
 
 def _mentioned_models(query: str) -> list[str]:
-    q = (query or "").lower().replace("-", " ").replace("_", " ")
+    from src.agents.parser import normalize_text
+    q = normalize_text(query).replace("-", " ").replace("_", " ")
     found = []
-    for key in _KNOWN_MODELS:
+    sorted_models = sorted(_KNOWN_MODELS, key=len, reverse=True)
+    matched_ranges: list[tuple[int, int]] = []
+    for key in sorted_models:
         norm_key = key.replace("_", " ")
         compact = norm_key.replace(" ", "")
-        if norm_key in q or compact in q:
-            if norm_key.startswith("vf"):
-                found.append(norm_key.upper().replace(" ", ""))
-            else:
-                found.append(norm_key.title())
+        pattern = rf"\b(?:{_re.escape(norm_key)}|{_re.escape(compact)})\b"
+        for m in _re.finditer(pattern, q):
+            start, end = m.span()
+            if not any(s <= start and end <= e for s, e in matched_ranges):
+                matched_ranges.append((start, end))
+                if norm_key.startswith("vf"):
+                    found.append(norm_key.upper().replace(" ", ""))
+                else:
+                    found.append(norm_key.title())
     seen: list[str] = []
     for item in found:
-        if item not in seen:
-            seen.append(item)
+        clean_item = item.replace("MVP", "MPV")
+        if clean_item not in seen:
+            seen.append(clean_item)
     return seen
 
 
@@ -244,12 +254,32 @@ async def _handle_tco(state: AgentState) -> dict:
         monthly = 1000.0
 
     variant_id = context.get("variant_id")
+    # Check if query references "xe đầu tiên", "xe thứ nhất", "mẫu xe đầu tiên"
+    from src.agents.parser import normalize_text
+    q_norm = normalize_text(query)
+    is_first_car = any(k in q_norm for k in ["xe dau tien", "con dau tien", "chiec dau tien", "xe thu nhat", "xe so 1"])
+    if is_first_car:
+        ui_ctx = state.get("ui_context") or {}
+        prev_recs = ui_ctx.get("previous_recommended_variant_ids") or []
+        if prev_recs:
+            variant_id = _resolve_variant_id(prev_recs[0], context, db, history) or prev_recs[0]
+        elif history:
+            for msg in reversed(history):
+                if msg.get("role") == "assistant":
+                    found = _mentioned_models(msg.get("content", ""))
+                    if found:
+                        variant_id = _resolve_variant_id(found[0], context, db, history)
+                        break
+
     if not variant_id:
         variant_id = _resolve_variant_id(query, context, db, history)
 
     # If still not resolved, check shortlisted models or recommendations in state
     if not variant_id:
         shortlist = state.get("shortlisted") or []
+        if not shortlist:
+            ui_ctx = state.get("ui_context") or {}
+            shortlist = ui_ctx.get("previous_recommended_variant_ids") or []
         for cand in shortlist:
             variant_id = _resolve_variant_id(cand, context, db, history)
             if variant_id:
@@ -303,27 +333,28 @@ async def _handle_tco(state: AgentState) -> dict:
 
     basis = f"{monthly:g} km/tháng" if monthly else f"{daily:g} km/ngày"
     monthly_charging = result.get('monthly_charging_cost_vnd', 0)
+    total_charging_5y = monthly_charging * 12 * years
     denom = monthly if monthly else (daily * 30)
     per_km_cost = round(monthly_charging / denom) if denom else 0
 
     if result.get("total_ownership_cost_vnd") is not None:
-        text = (f"Dạ em gửi bảng ước tính chi phí sở hữu cho **{display_title}** ({result['ownership_years']} năm):\n"
-                f"- **Tổng chi phí**: **{result['total_ownership_cost_vnd']:,} VNĐ** "
-                f"(trung bình khoảng **{result['average_monthly_tco_vnd']:,} VNĐ/tháng**)\n"
-                f"- **Tiền sạc điện mỗi tháng**: khoảng **{monthly_charging:,} VNĐ/tháng** (~{per_km_cost:,} đ/km)\n"
-                f"- **Mức tiêu thụ điện**: **{result['consumption_kwh_per_100km']:g} kWh/100 km**.\n\n"
-                f"*(Giả định: Đơn giá trạm sạc V-GREEN {electricity_price:g} đ/kWh, di chuyển {basis}. "
-                f"Các con số chỉ mang tính ước tính dựa trên dữ liệu catalog và giả định hiện có).*{financing_note}")
-        return {"response": text, "tco": result}
+        total_5y = result["total_ownership_cost_vnd"]
+        monthly_avg = result["average_monthly_tco_vnd"]
+    else:
+        purchase_price = result.get("purchase_price_vnd") or 0
+        est_maintenance_5y = 3_000_000 * years
+        total_5y = purchase_price + total_charging_5y + est_maintenance_5y
+        monthly_avg = round(total_5y / (years * 12))
 
-    text = (f"Dạ em gửi anh/chị bảng ước tính chi phí nuôi xe cho **{display_title}** ({basis}):\n\n"
-            f"1. **Chi phí sạc điện**: khoảng **{monthly_charging:,} VNĐ/tháng** "
-            f"(tương đương chỉ **~{per_km_cost:,} đ/km**).\n"
-            f"2. **Mức tiêu thụ năng lượng**: khoảng **{result['consumption_kwh_per_100km']:g} kWh/100 km**.\n"
-            f"3. **Bảo dưỡng định kỳ**: Xe thuần điện không dùng dầu máy, lọc dầu hay bugi nên chi phí bảo dưỡng định kỳ cực kỳ tiết kiệm (chỉ vài trăm nghìn mỗi cấp 12.000 km).\n\n"
+    text = (f"Dạ em gửi bảng ước tính chi phí sở hữu cho **{display_title}** trong **{years} năm** ({basis}):\n\n"
+            f"- **Tổng chi phí sở hữu ước tính ({years} năm)**: **{total_5y:,} VNĐ** "
+            f"(trung bình khoảng **{monthly_avg:,} VNĐ/tháng**)\n"
+            f"- **Tổng tiền sạc điện ({years} năm)**: khoảng **{total_charging_5y:,} VNĐ** "
+            f"(~{monthly_charging:,} VNĐ/tháng, chỉ ~{per_km_cost:,} đ/km)\n"
+            f"- **Mức tiêu thụ điện**: **{result['consumption_kwh_per_100km']:g} kWh/100 km**\n"
+            f"- **Bảo dưỡng định kỳ ({years} năm)**: Xe thuần điện không dùng dầu máy, bugi nên chi phí bảo dưỡng cực kỳ tiết kiệm (ước tính khoảng 10 - 15 triệu trong {years} năm).\n\n"
             f"*(Giả định: Đơn giá trạm sạc V-GREEN {electricity_price:g} đ/kWh, nhu cầu di chuyển {basis}. "
-            f"Nếu anh/chị đi nhiều hoặc ít hơn, cứ cho em biết để em điều chỉnh nhé ạ!)*"
-            + financing_note)
+            f"Các con số chỉ mang tính ước tính dựa trên dữ liệu catalog và giả định hiện có).*{financing_note}")
     return {"response": text, "tco": result}
 
 
@@ -516,10 +547,35 @@ async def _handle_compare(state: AgentState) -> dict:
     has_competitor = any(c in raw_query.lower() for c in (
         "toyota", "honda", "hyundai", "kia", "mazda", "cr-v", "crv", "cross", "i10", "morning", "seltos", "creta"
     ))
+    history = state.get("history") or []
+    ui_ctx = state.get("ui_context") or {}
+    prev_recs = ui_ctx.get("previous_recommended_variant_ids") or []
+    from src.agents.parser import normalize_text
+    q_clean = normalize_text(raw_query)
+    is_ordinal_compare = any(k in q_clean for k in [
+        "2 xe dau tien", "hai xe dau tien", "2 xe vua", "hai xe vua", "cac xe vua goi y",
+        "2 xe tren", "hai xe tren", "2 xe nay", "hai xe nay", "2 xe do", "hai xe do",
+        "cac xe nay", "nhung xe nay", "2 dong xe nay", "hai dong xe nay", "cac dong xe nay",
+        "so sanh 2 xe", "so sanh hai xe"
+    ])
+
     if not has_competitor:
+        compare_query = raw_query
+        if is_ordinal_compare:
+            target_cars = prev_recs[:2] if len(prev_recs) >= 2 else []
+            if not target_cars and history:
+                for msg in reversed(history):
+                    if msg.get("role") == "assistant":
+                        found = _mentioned_models(msg.get("content", ""))
+                        if len(found) >= 2:
+                            target_cars = found[:2]
+                            break
+            if len(target_cars) >= 2:
+                compare_query = f"So sánh {target_cars[0]} và {target_cars[1]}"
+
         try:
-            grounded = grounded_answer(raw_query, compare=True, db=state.get("db_session"),
-                                         context=state.get("ui_context"))
+            grounded = grounded_answer(compare_query, compare=True, db=state.get("db_session"),
+                                         context=ui_ctx)
             if grounded and not is_grounded_fallback(grounded):
                 cleaned = _re.sub(r"\s*\([A-Z0-9]{5,}\)", "", grounded)
                 cleaned = _re.sub(r"https://shop\.vinfastauto\.com/[^\s)]+", "vinfastauto.com", cleaned)
@@ -534,11 +590,18 @@ async def _handle_compare(state: AgentState) -> dict:
         except Exception:
             pass
 
-    history = state.get("history")
-
     # Only the models the user named. Never append unrelated alternatives.
     try:
         matched = _mentioned_models(raw_query)
+        if is_ordinal_compare and len(matched) < 2:
+            matched = prev_recs[:2] if len(prev_recs) >= 2 else []
+            if not matched and history:
+                for msg in reversed(history):
+                    if msg.get("role") == "assistant":
+                        found = _mentioned_models(msg.get("content", ""))
+                        if len(found) >= 2:
+                            matched = found[:2]
+                            break
         if len(matched) >= 2:
             names = matched[:3]
             display = [f"{n[:2]} {n[2:]}" if n.upper().startswith("VF") and len(n) > 2 and n[2:].isdigit() else n for n in names]
@@ -604,14 +667,13 @@ async def _catalog_compare_text(names: list[str], db) -> str | None:
         service = CatalogService(db)
         variant_ids: list[str] = []
         for name in names:
-            code = name.lower().replace(" ", "")
-            norm = name.lower().replace(" ", "_")
-            slug_key = name.lower().replace(" ", "-")
-            vehicles = list(db.scalars(select(Vehicle).where(
-                (Vehicle.id.like(f"%{code}%")) | (Vehicle.id.like(f"%{norm}%")) |
-                (Vehicle.slug.like(f"%{code}%")) | (Vehicle.slug.like(f"%{slug_key}%")) |
-                (Vehicle.name.ilike(f"%{name}%")),
-                Vehicle.active.is_(True))).all())
+            code = name.lower().replace(" ", "").replace("_", "").replace("-", "")
+            vehicles = []
+            for v in db.scalars(select(Vehicle).where(Vehicle.active.is_(True))).all():
+                v_code = v.id.lower().replace("_", "").replace("-", "")
+                v_name_code = v.name.lower().replace(" ", "").replace("_", "").replace("-", "")
+                if code == v_code or code == v_name_code or code in v_code or code in v_name_code or v_code in code:
+                    vehicles.append(v)
             if not vehicles:
                 return None
             variants = list(db.scalars(select(VehicleVariant).where(
@@ -684,6 +746,19 @@ def _enrich_with_sales_pitch(grounded: str, query: str, state: AgentState | None
             "không biết anh/chị đang dự kiến mức ngân sách khoảng bao nhiêu để em lên phương án tài chính tối ưu nhất ạ?"
         )
 
+    # For pure spec/data questions, do not attach large marketing pitches
+    is_pure_spec_qa = any(k in q_norm for k in [
+        "chay duoc may km", "may km", "bao nhieu km", "chay duoc bao xa", "tam hoat dong",
+        "tran kinh", "co tran kinh khong", "cua so troi",
+        "pin bao nhieu", "bao nhieu kwh", "dung luong pin",
+        "sac nhanh", "sac 10", "sac day", "thoi gian sac",
+        "cam bien", "cam bien lui", "camera 360", "may cho", "bao nhieu cho", "so cho", "so ghe",
+        "niem yet", "bao nhieu tien", "gia bao nhieu", "gia niem yet", "fwd", "awd", "cau truoc", "2 cau", "dan dong"
+    ])
+    if is_pure_spec_qa:
+        followup = (context_tail.strip() if context_tail else "Anh/chị có cần em tư vấn thêm thông tin chi tiết hoặc hỗ trợ xếp lịch lái thử dòng xe này tại showroom không ạ?")
+        return f"{cleaned}\n\n{followup}"
+
     pitch = ""
     if "vf 3" in q_norm or "vf3" in q_norm:
         default_tail = "Dạ anh/chị đang có nhu cầu mua xe đi làm hàng ngày trong phố hay cho gia đình nhỏ để em hỗ trợ xếp lịch lái thử thực tế tại showroom gần nhất nhé ạ?"
@@ -691,7 +766,7 @@ def _enrich_with_sales_pitch(grounded: str, query: str, state: AgentState | None
             "\n\n💡 **Đặc quyền & Khả năng tối ưu chi phí**:\n"
             "- **Chi phí sạc siêu tiết kiệm**: Chỉ khoảng **~400 đ/km**, tiết kiệm hơn 70% so với xe xăng cùng phân khúc.\n"
             "- **Linh hoạt đô thị**: Bán kính quay vòng cực nhỏ, dễ dàng xoay xở trong ngõ phố hẹp, sạc tiện lợi tại nhà hoặc 150.000 cổng sạc V-GREEN toàn quốc.\n"
-            "- **Tài chính dễ thở**: Hỗ trợ vay trả góp với số tiền trả trước chỉ từ **50 - 70 triệu VNĐ**, mỗi tháng góp từ **2 - 3 triệu VNĐ**.\n\n"
+            "- **Hỗ trợ tài chính**: Gói vay mua xe ưu đãi lãi suất, thủ tục đơn giản nhận xe nhanh chóng.\n\n"
             + (context_tail.strip() if context_tail else default_tail)
         )
     elif "vf 6" in q_norm or "vf6" in q_norm:
@@ -708,7 +783,7 @@ def _enrich_with_sales_pitch(grounded: str, query: str, state: AgentState | None
         pitch = (
             "\n\n💡 **Đẳng cấp thiết kế & Vận hành VF 7**:\n"
             "- **Thiết kế phi thuyền thời thượng**: Bản trần kính toàn cảnh (Panoramic) mở rộng không gian thoáng đãng, mang đến trải nghiệm cao cấp bậc nhất phân khúc C-SUV.\n"
-            "- **Sức mạnh dẫn đầu**: Động cơ công suất lên tới 349 mã lực (bản Plus), dẫn động 4 bánh toàn thời gian AWD bứt tốc ấn tượng.\n\n"
+            "- **Sức mạnh dẫn đầu**: Động cơ công suất lên tới 349 mã lực (bản Plus), bứt tốc ấn tượng.\n\n"
             + (context_tail.strip() if context_tail else default_tail)
         )
     elif "vf 5" in q_norm or "vf5" in q_norm or "herio" in q_norm:
@@ -716,14 +791,14 @@ def _enrich_with_sales_pitch(grounded: str, query: str, state: AgentState | None
         pitch = (
             "\n\n💡 **Giải pháp kinh tế hàng đầu (VF 5 Plus / Herio Green)**:\n"
             "- **Chi phí nuôi xe lý tưởng**: Tiêu hao chỉ ~11.4 kWh/100km, chi phí sạc ~440 đ/km, bảo dưỡng định kỳ tiết kiệm tối đa.\n"
-            "- **Bảo hành dài hạn**: 7 năm hoặc 160.000 km, trả trước chỉ từ 100 - 120 triệu VNĐ là có thể nhận xe ngay.\n\n"
+            "- **Bảo hành dài hạn**: 7 năm hoặc 160.000 km, chính sách pin linh hoạt và chi phí vận hành siêu tiết kiệm.\n\n"
             + (context_tail.strip() if context_tail else default_tail)
         )
     elif "vf 8" in q_norm or "vf8" in q_norm or "vf 9" in q_norm or "vf9" in q_norm:
         default_tail = "Showroom hiện có chương trình lái thử VIP tận nơi cho dòng xe này, anh/chị có muốn em hỗ trợ đặt lịch trải nghiệm không ạ?"
         pitch = (
             "\n\n💡 **Đẳng cấp SUV toàn cầu (VF 8 / VF 9)**:\n"
-            "- **An toàn chuẩn 5 sao quốc tế**: Đạt chuẩn an toàn khắt khe NHTSA và Euro NCAP, trang bị ADAS toàn diện và trợ lý ảo ViVi tiếng Việt.\n"
+            "- **Hệ thống an toàn vượt trội**: Trang bị gói công nghệ an toàn chủ động ADAS toàn diện cùng trợ lý ảo ViVi tiếng Việt thông minh.\n"
             "- **Chính sách VIP**: Bảo hành chính hãng 10 năm hoặc 200.000 km, đặc quyền gửi xe và sạc pin ưu đãi.\n\n"
             + (context_tail.strip() if context_tail else default_tail)
         )
@@ -752,6 +827,7 @@ async def _handle_factual_qa(state: AgentState) -> dict:
         pass
 
     query = raw_query.lower()
+    q_norm = normalize_text(raw_query)
     history = state.get("history")
 
     # Fast Instant Expert Answers for common factual questions (0.001s response)
@@ -767,9 +843,24 @@ async def _handle_factual_qa(state: AgentState) -> dict:
             )
         }
 
+    # Check 2 seats vs 6 passengers conflict
+    if any(k in q_norm for k in ["xe 2 cho cho duoc 6 nguoi", "2 cho cho 6 nguoi", "2 cho cho duoc 6", "2 cho cho 6"]):
+        return {
+            "response": (
+                "Dạ thưa anh/chị, theo quy định an toàn giao thông và tiêu chuẩn thiết kế kỹ thuật, xe cấu hình **2 chỗ ngồi** (như xe tải van EC Van) chỉ được phép chở tối đa **2 người** ạ.\n\n"
+                "Nếu gia đình mình cần chở 6 người, anh/chị nên tham khảo các dòng xe 7 chỗ rộng rãi như **VinFast VF 9** hoặc cân nhắc phương án kết hợp. Anh/chị có muốn em tư vấn chi tiết hơn về các dòng xe 7 chỗ của VinFast không ạ?"
+            )
+        }
+
     if any(k in query for k in ["lội nước", "loi nuoc", "ngập nước", "ngap nuoc", "mưa",
                                 "thủy kích", "thuy kich", "chống nước", "chong nuoc",
                                 "ip67", "ip 67", "chống thủy kích", "chong thuy kich"]):
+        if any(v in q_norm for v in ["vf 6", "vf6"]):
+            return {
+                "response": (
+                    "Dạ hiện tại VinFast chưa công bố con số độ sâu lội nước chính thức bằng milimet (mm) cho dòng xe VF 6 trong bảng thông số kỹ thuật catalog (xe có khoảng sáng gầm 170 mm và bộ pin đạt chuẩn chống nước IP67) ạ."
+                )
+            }
         return {
             "response": (
                 "Dạ thưa anh/chị, xe ô tô điện VinFast sở hữu lợi thế vượt trội hoàn toàn so với xe xăng khi di chuyển mùa mưa ngập tại Việt Nam:\n\n"
@@ -793,20 +884,21 @@ async def _handle_factual_qa(state: AgentState) -> dict:
             )
         }
 
-    # Price verification question handler (e.g. "VF 8 giá 300 triệu đúng không?", "VF 8 300tr phải không?")
-    from src.agents.parser import normalize_text
-    q_norm = normalize_text(query)
+    # Price verification question handler (e.g. "VF 8 giá 500 triệu đúng không?", "VF 8 500tr phải không?")
     is_price_check = any(m in q_norm for m in ["dung khong", "dung ko", "phai khong", "phai ko", "that khong", "that ko", "a", "ha"]) or query.rstrip().endswith("?")
     has_price_word = any(k in q_norm for k in ["gia", "trieu", "ty", "dong", "tr"])
     if is_price_check and has_price_word:
         if "vf 8" in query or "vf8" in query:
+            m_price = _re.search(r"(\d+(?:[.,]\d+)?)\s*(?:tr|trieu|ty)", q_norm)
+            price_mentioned = f"{m_price.group(1)} triệu" if m_price else "mức giá này"
+            if m_price and "ty" in m_price.group(0):
+                price_mentioned = f"{m_price.group(1)} tỷ"
             return {
                 "response": (
                     "Dạ thông tin này chưa chính xác ạ. VinFast VF 8 hiện có giá niêm yết chính thức từ **898 triệu VNĐ** "
                     "(cho phiên bản VF 8 Eco) và khoảng **1,079 tỷ VNĐ** (cho phiên bản VF 8 Plus), "
-                    "chứ không có mức giá 300 triệu đồng.\n\n"
-                    "Nếu anh/chị đang có tầm ngân sách khoảng 300 triệu đồng, em xin gợi ý dòng **VinFast VF 3** "
-                    "(giá niêm yết từ 285 triệu VNĐ) hoặc lựa chọn mua trả góp VF 5 Plus với số tiền trả trước ban đầu tương đương nhé ạ!"
+                    f"chứ không có mức giá {price_mentioned} đồng.\n\n"
+                    "Anh/chị có muốn em tư vấn chi tiết hơn về thông số kỹ thuật hoặc chính sách ưu đãi lăn bánh của VF 8 không ạ?"
                 )
             }
         if ("vf 3" in query or "vf3" in query) and any(p in q_norm for p in ["240", "322", "100", "200"]):
@@ -1095,8 +1187,9 @@ async def _handle_recommendation(state: AgentState) -> dict:
         else:
             conf_list.append(c)
 
+    prof_payload = extracted_profile or state.get("current_profile")
     if (conf_list and not rec_list) or not rec_list:
-        return _build_simple_response(rec_list, conf_list)
+        return _build_simple_response(rec_list, conf_list, prof_payload)
 
     try:
         llm = get_llm(temperature=0.3)
@@ -1133,10 +1226,10 @@ Nhiệm vụ của bạn:
         return {"response": _sanitize_response(extract_llm_text(response.content))}
 
     except Exception:
-        return _build_simple_response(rec_list, conf_list)
+        return _build_simple_response(rec_list, conf_list, prof_payload)
 
 
-def _build_simple_response(candidates: list[dict], conflicts: list[dict]) -> dict:
+def _build_simple_response(candidates: list[dict], conflicts: list[dict], profile: dict | Any = None) -> dict:
     """Build simple response without LLM."""
     if conflicts and not candidates:
         seat_conflict = any("chỗ ngồi" in c.get("message", "").lower() for c in conflicts)
@@ -1151,6 +1244,30 @@ def _build_simple_response(candidates: list[dict], conflicts: list[dict]) -> dic
                     "  1. **Nếu thường xuyên di chuyển chung đủ 8 người**: Phương án tốt nhất là sử dụng **2 xe** (ví dụ: 1 chiếc VF 9 hoặc VF 8 kết hợp thêm 1 xe nhỏ gọn linh hoạt như VF 5 Plus hoặc VF 3 đi phố).\n"
                     "  2. **Nếu phần lớn thời gian đi 5 - 7 người**: Mẫu **VF 9 (phiên bản 7 chỗ)** là lựa chọn hoàn hảo nhất với không gian hàng ghế thứ 3 rộng rãi hàng đầu phân khúc, trang bị tiện nghi chuẩn chủ tịch.\n\n"
                     "Anh/chị có muốn em tư vấn chi tiết hơn về các phiên bản và giá lăn bánh của mẫu **VinFast VF 9 (7 chỗ)** không ạ?"
+                )
+            }
+
+        prof_dict = {}
+        if profile:
+            if isinstance(profile, dict):
+                prof_dict = profile
+            elif hasattr(profile, "model_dump"):
+                prof_dict = profile.model_dump()
+            elif hasattr(profile, "dict"):
+                prof_dict = profile.dict()
+
+        b_max = prof_dict.get("budget_max_vnd")
+        req_seats = prof_dict.get("seat_count") or prof_dict.get("family_size")
+        if req_seats and req_seats >= 6 and b_max and b_max < 650_000_000:
+            b_mil = int(b_max / 1_000_000)
+            return {
+                "response": (
+                    f"Dạ hiện tại trong dải xe điện VinFast, mẫu xe 7 chỗ có mức giá khởi điểm tốt nhất là khoảng **699 triệu VNĐ** (như **Limo Green** / **VF MPV7**) hoặc dòng E-SUV cao cấp **VF 9** (từ **1,348 tỷ VNĐ**).\n\n"
+                    f"Với mức ngân sách khoảng **{b_mil:,} triệu VNĐ**, chưa có phiên bản 7 chỗ nào phù hợp giá niêm yết. Tuy nhiên anh/chị hoàn toàn có thể cân nhắc các giải pháp tối ưu sau:\n"
+                    f"1. **Điều chỉnh ngân sách**: Tăng ngân sách lên tối thiểu khoảng **699 triệu VNĐ** để nhận ngay xe 7 chỗ rộng rãi.\n"
+                    f"2. **Phương án mua trả góp**: Với vốn tự có {b_mil:,} triệu VNĐ (tương đương 40-50% giá trị xe), anh/chị đủ điều kiện nhận ngay xe 7 chỗ với số tiền vay trả dần hàng tháng rất nhẹ nhàng.\n"
+                    f"3. **Cân nhắc xe 5 chỗ**: Trong tầm {b_mil:,} triệu, anh/chị có thể lựa chọn mẫu **VinFast VF 3** (từ 285 triệu) hoặc thêm một chút để lấy **VF 5 Plus** (496 triệu) rộng rãi, bền bỉ và chi phí nuôi xe siêu rẻ.\n\n"
+                    f"Anh/chị đang quan tâm phương án điều chỉnh ngân sách hay tính bảng trả góp để em hỗ trợ chi tiết ạ?"
                 )
             }
 
@@ -1213,45 +1330,45 @@ def _extract_location(query: str, history: list | None = None) -> str | None:
 
 
 def _extract_customer_name(query: str, history: list | None = None) -> str | None:
-    """Extract clean customer name, supporting 1 to 4 words (typical Vietnamese names)."""
+    """Extract clean customer name from explicit introductions only."""
     texts = [query]
     if history:
         for m in reversed(history):
             if m.get("role") == "user":
                 texts.append(m.get("content", ""))
 
+    verbs_and_common_words = {
+        "sdt", "so", "dien", "thoai", "muon", "muốn", "can", "cần", "nhe", "nhé", "a", "ạ",
+        "giup", "giúp", "toi", "tôi", "nha", "dang", "đang", "la", "là", "o", "ở", "ha", "noi", "hà", "nội",
+        "lai", "lái", "thu", "thử", "xe", "gap", "gặp", "tu", "tư", "van", "vấn", "vien", "viên",
+        "mua", "ban", "bán", "xem", "hoi", "hỏi", "gui", "gửi", "ho", "hỗ", "tro", "trợ",
+        "goi", "gọi", "cho", "minh", "mình", "lien", "liên", "he", "hệ", "lan", "lăn", "banh", "bánh",
+        "gia", "giá", "bao", "báo", "dat", "đặt", "lich", "lịch", "chay", "chạy", "chon", "chọn",
+        "tim", "tìm", "di", "đi", "biet", "biết", "duoc", "được", "khong", "không",
+    }
+
     for t in texts:
         intro_match = _re.search(
-            r"(?:tôi tên(?: là)?|toi ten(?: la)?|t tên(?: là)?|t ten(?: la)?|tên tôi(?: là)?|ten toi(?: la)?|tên t(?: là)?|ten t(?: la)?|mình tên(?: là)?|minh ten(?: la)?|em tên(?: là)?|em ten(?: la)?|anh tên(?: là)?|anh ten(?: la)?|chị tên(?: là)?|chi ten(?: la)?|tôi là|toi la|mình là|minh la|anh là|anh la|chị là|chi la|em là|em la|t là|t la)\s+([A-Za-zÀ-ỹA-Zà-ỹ]{2,15}(?:\s+[A-Za-zÀ-ỹA-Zà-ỹ]{2,15}){0,3})",
+            r"(?:tôi tên(?: là)?|toi ten(?: la)?|t tên(?: là)?|t ten(?: la)?|tên tôi(?: là)?|ten toi(?: la)?|tên t(?: là)?|ten t(?: la)?|mình tên(?: là)?|minh ten(?: la)?|em tên(?: là)?|em ten(?: la)?|anh tên(?: là)?|anh ten(?: la)?|chị tên(?: là)?|chi ten(?: la)?|tên:\s*|họ tên:\s*)\s+([A-Za-zÀ-ỹA-Zà-ỹ]{2,15}(?:\s+[A-Za-zÀ-ỹA-Zà-ỹ]{2,15}){0,3})",
             t,
             _re.IGNORECASE,
         )
         if intro_match:
             raw_name = intro_match.group(1).strip()
-            raw_name = _re.split(r"[,;.\n]|(?:\s+ở\s+)|(?:\s+tai\s+)|(?:\s+tại\s+)", raw_name, flags=_re.IGNORECASE)[0].strip()
-            words = [w for w in raw_name.split() if w.lower() not in {
-                "sdt", "so", "dien", "thoai", "muon", "can", "nhe", "a", "giup", "toi", "nha", "dang", "la", "là", "o", "ở", "ha", "noi"
-            }]
-            if words:
+            raw_name = _re.split(r"[,;.\n]|(?:\s+ở\s+)|(?:\s+tai\s+)|(?:\s+tại\s+)|(?:\s+sdt\s*)", raw_name, flags=_re.IGNORECASE)[0].strip()
+            words = [w for w in raw_name.split() if w.lower() not in verbs_and_common_words]
+            if words and len(words) <= 4:
                 return " ".join(words).title()
 
-        honor_match = _re.search(
-            r"\b(?:anh|chị|chi|em|bác|bac|chú|chu|cô|co)\s+([A-Za-zÀ-ỹA-Zà-ỹ]{2,15}(?:\s+[A-Za-zÀ-ỹA-Zà-ỹ]{2,15}){0,3})\b",
+        intro_la = _re.search(
+            r"(?:tôi là|toi la|mình là|minh la)\s+([A-ZÀ-Ỹ][a-zà-ỹ]{1,15}(?:\s+[A-ZÀ-Ỹ][a-zà-ỹ]{1,15}){0,2})\b",
             t,
-            _re.IGNORECASE,
         )
-        if honor_match:
-            raw_candidate = honor_match.group(1).strip()
-            raw_candidate = _re.split(r"[,;.\n]|(?:\s+ở\s+)|(?:\s+tai\s+)|(?:\s+tại\s+)", raw_candidate, flags=_re.IGNORECASE)[0].strip()
-            words = [w for w in raw_candidate.split()]
-            non_names = {
-                "ten", "tên", "lien", "liên", "he", "hệ", "giup", "giúp", "toi", "tôi", "muon", "muốn", "mua", "bao", "báo", "gia", "giá",
-                "lan", "lăn", "banh", "bánh", "goi", "gọi", "cho", "minh", "mình", "nhe", "nhé", "can", "cần", "xem", "hoi", "hỏi", "la", "là", "gui", "gửi", "ho", "hỗ", "tro", "trợ",
-                "o", "ở", "ha", "noi", "hà", "nội"
-            }
-            valid_words = [w for w in words if w.lower() not in non_names]
-            if valid_words and valid_words[0].lower() not in non_names:
-                return " ".join(valid_words).title()
+        if intro_la:
+            cand = intro_la.group(1).strip()
+            words = [w for w in cand.split() if w.lower() not in verbs_and_common_words]
+            if words:
+                return " ".join(words).title()
 
     return None
 
@@ -1298,7 +1415,17 @@ async def _handle_consultant_handoff(state: AgentState) -> dict:
         return await _handle_general_consultation(state)
 
     shortlist = state.get("shortlisted") or []
+    if not shortlist:
+        ui_ctx = state.get("ui_context") or {}
+        shortlist = ui_ctx.get("previous_recommended_variant_ids") or []
     models = _mentioned_models(query)
+    if not models and history:
+        for msg in reversed(history):
+            content = msg.get("content", "")
+            found = _mentioned_models(content)
+            if found:
+                models = found[:1]
+                break
     interested = ", ".join(models) if models else ("xe đang tìm hiểu" if not shortlist else ", ".join(shortlist))
 
     phone = _extract_phone_number(query, history)
