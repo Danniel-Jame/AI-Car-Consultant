@@ -73,4 +73,24 @@ export function fetchGuestQuota(guestClientId: string): Promise<{ limit: number;
   return request('/chat/guest-quota', { method: 'GET', query: { guest_client_id: guestClientId }, auth: false });
 }
 
+export interface BackendSessionItem {
+  session_id: string;
+  title: string;
+  created_at?: string;
+  updated_at?: string;
+  message_count?: number;
+}
+
+export function fetchBackendSessions(): Promise<BackendSessionItem[]> {
+  if (DEMO_MOCK) return Promise.resolve([]);
+  return request<BackendSessionItem[]>('/sessions', { method: 'GET' }).catch(() => []);
+}
+
+export function deleteBackendSession(sessionId: string): Promise<boolean> {
+  if (DEMO_MOCK) return Promise.resolve(true);
+  return request<{ deleted: boolean }>(`/sessions/${encodeURIComponent(sessionId)}`, { method: 'DELETE' })
+    .then((r) => r.deleted)
+    .catch(() => false);
+}
+
 export type { ChatResponse };

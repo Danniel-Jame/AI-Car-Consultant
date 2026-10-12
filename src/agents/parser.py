@@ -56,6 +56,8 @@ def normalize_text(text: str) -> str:
     # Normalize VinFast model spacing
     result = re.sub(r"\bvfe\s*34\b", "vf e34", result)
     result = re.sub(r"\bvfwild\b", "vf wild", result)
+    result = re.sub(r"\bvf\s*m[pv]{2}\s*7\b", "vf mpv7", result)
+    result = re.sub(r"\bmvp\b", "mpv", result)
     return result
 
 

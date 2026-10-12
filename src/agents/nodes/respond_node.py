@@ -13,6 +13,7 @@ from src.agents.state import AgentState
 from src.agents.timing import invoke_llm
 from src.services.grounded_answers import answer as grounded_answer
 from src.services.grounded_answers import is_grounded_fallback
+from src.agents.parser import normalize_text
 
 
 def _sanitize_response(text: str) -> str:
@@ -67,28 +68,36 @@ Viết tiếng Việt tự nhiên, ngắn gọn (khoảng 120-160 từ), có l�
 
 _KNOWN_MODELS = (
     "vf 3", "vf 5", "vf 6", "vf 7", "vf 8", "vf 9",
-    "vf 2", "vfe34", "vf e34", "vf wild", "vf mpv7", "ecvan",
+    "vf 2", "vfe34", "vf e34", "vf wild", "vf mpv7", "vf mpv 7", "vf mvp 7", "vf mvp7", "vf mpv", "vf mvp", "ecvan",
     "herio green", "herio_green", "minio green", "minio_green",
-    "nerio green", "nerio_green", "limo green", "limo_green",
+    "nerio green", "nerio_green", "limo green", "limo_green", "limo",
     "lac hong 900lx", "lac hong 800s", "lac hong 900s",
 )
 
 
 def _mentioned_models(query: str) -> list[str]:
-    q = (query or "").lower().replace("-", " ").replace("_", " ")
+    from src.agents.parser import normalize_text
+    q = normalize_text(query).replace("-", " ").replace("_", " ")
     found = []
-    for key in _KNOWN_MODELS:
+    sorted_models = sorted(_KNOWN_MODELS, key=len, reverse=True)
+    matched_ranges: list[tuple[int, int]] = []
+    for key in sorted_models:
         norm_key = key.replace("_", " ")
         compact = norm_key.replace(" ", "")
-        if norm_key in q or compact in q:
-            if norm_key.startswith("vf"):
-                found.append(norm_key.upper().replace(" ", ""))
-            else:
-                found.append(norm_key.title())
+        pattern = rf"\b(?:{_re.escape(norm_key)}|{_re.escape(compact)})\b"
+        for m in _re.finditer(pattern, q):
+            start, end = m.span()
+            if not any(s <= start and end <= e for s, e in matched_ranges):
+                matched_ranges.append((start, end))
+                if norm_key.startswith("vf"):
+                    found.append(norm_key.upper().replace(" ", ""))
+                else:
+                    found.append(norm_key.title())
     seen: list[str] = []
     for item in found:
-        if item not in seen:
-            seen.append(item)
+        clean_item = item.replace("MVP", "MPV")
+        if clean_item not in seen:
+            seen.append(clean_item)
     return seen
 
 
@@ -541,9 +550,13 @@ async def _handle_compare(state: AgentState) -> dict:
     history = state.get("history") or []
     ui_ctx = state.get("ui_context") or {}
     prev_recs = ui_ctx.get("previous_recommended_variant_ids") or []
-    q_clean = _re.sub(r"[^\w\s]", "", raw_query.lower())
+    from src.agents.parser import normalize_text
+    q_clean = normalize_text(raw_query)
     is_ordinal_compare = any(k in q_clean for k in [
-        "2 xe dau tien", "hai xe dau tien", "2 xe vua", "hai xe vua", "cac xe vua goi y", "2 xe tren", "hai xe tren"
+        "2 xe dau tien", "hai xe dau tien", "2 xe vua", "hai xe vua", "cac xe vua goi y",
+        "2 xe tren", "hai xe tren", "2 xe nay", "hai xe nay", "2 xe do", "hai xe do",
+        "cac xe nay", "nhung xe nay", "2 dong xe nay", "hai dong xe nay", "cac dong xe nay",
+        "so sanh 2 xe", "so sanh hai xe"
     ])
 
     if not has_competitor:
@@ -654,14 +667,13 @@ async def _catalog_compare_text(names: list[str], db) -> str | None:
         service = CatalogService(db)
         variant_ids: list[str] = []
         for name in names:
-            code = name.lower().replace(" ", "")
-            norm = name.lower().replace(" ", "_")
-            slug_key = name.lower().replace(" ", "-")
-            vehicles = list(db.scalars(select(Vehicle).where(
-                (Vehicle.id.like(f"%{code}%")) | (Vehicle.id.like(f"%{norm}%")) |
-                (Vehicle.slug.like(f"%{code}%")) | (Vehicle.slug.like(f"%{slug_key}%")) |
-                (Vehicle.name.ilike(f"%{name}%")),
-                Vehicle.active.is_(True))).all())
+            code = name.lower().replace(" ", "").replace("_", "").replace("-", "")
+            vehicles = []
+            for v in db.scalars(select(Vehicle).where(Vehicle.active.is_(True))).all():
+                v_code = v.id.lower().replace("_", "").replace("-", "")
+                v_name_code = v.name.lower().replace(" ", "").replace("_", "").replace("-", "")
+                if code == v_code or code == v_name_code or code in v_code or code in v_name_code or v_code in code:
+                    vehicles.append(v)
             if not vehicles:
                 return None
             variants = list(db.scalars(select(VehicleVariant).where(
@@ -815,6 +827,7 @@ async def _handle_factual_qa(state: AgentState) -> dict:
         pass
 
     query = raw_query.lower()
+    q_norm = normalize_text(raw_query)
     history = state.get("history")
 
     # Fast Instant Expert Answers for common factual questions (0.001s response)
@@ -872,8 +885,6 @@ async def _handle_factual_qa(state: AgentState) -> dict:
         }
 
     # Price verification question handler (e.g. "VF 8 giá 500 triệu đúng không?", "VF 8 500tr phải không?")
-    from src.agents.parser import normalize_text
-    q_norm = normalize_text(query)
     is_price_check = any(m in q_norm for m in ["dung khong", "dung ko", "phai khong", "phai ko", "that khong", "that ko", "a", "ha"]) or query.rstrip().endswith("?")
     has_price_word = any(k in q_norm for k in ["gia", "trieu", "ty", "dong", "tr"])
     if is_price_check and has_price_word:

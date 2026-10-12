@@ -80,7 +80,18 @@ async def intent_node(state: AgentState) -> dict:
 
     # Fast rule check for clear compare signals
     q_lower = query.lower()
-    if any(k in q_lower for k in ["so sánh", "so sanh", "vs", "khác gì nhau", "khac gi nhau", "hơn hay", "compare"]):
+    history = state.get("history") or []
+    last_assistant_msg = next((m.get("content", "").lower() for m in reversed(history) if m.get("role") == "assistant"), "")
+    prev_asked_compare = any(k in last_assistant_msg for k in ["so sánh chi tiết giữa 2 dòng xe nào", "muốn so sánh", "so sánh giữa"])
+
+    from src.agents.nodes.respond_node import _mentioned_models
+    named_models = _mentioned_models(query)
+    has_multi_models = len(named_models) >= 2
+    has_and_connector = any(f" {c} " in f" {q_lower} " for c in ["và", "va", "với", "voi", "vs", "hay", "hoặc", "hoac"])
+
+    if any(k in q_lower for k in ["so sánh", "so sanh", "vs", "khác gì nhau", "khac gi nhau", "hơn hay", "compare"]) or (
+        (has_multi_models and has_and_connector) or (prev_asked_compare and len(named_models) >= 1)
+    ):
         result = {
             "intent": "compare",
             "metadata": {"source": "fast_rule_compare", "confidence": 1.0},
