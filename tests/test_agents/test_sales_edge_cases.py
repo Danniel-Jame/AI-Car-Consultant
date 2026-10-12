@@ -321,3 +321,72 @@ async def test_profile_reset_natural_chat_query():
         assert "làm mới toàn bộ hồ sơ tiêu chí" in resp_res["response"]
 
 
+@pytest.mark.asyncio
+async def test_peer_cases_open_consultation_and_single_driver():
+    from src.agents.graph import build_graph
+    app = build_graph()
+
+    # 1. Open consultation asks for more info instead of refusing
+    res1 = await app.ainvoke({"query": "xe nào phù hợp với tôi", "history": [], "current_profile": {}})
+    resp1 = res1.get("response", "")
+    assert "ngân sách" in resp1.lower()
+    assert "Rất tiếc" not in resp1
+
+    # 2. Single driver with 500M budget recommends cars (VF 3 / VF 5)
+    res2 = await app.ainvoke({"query": "tôi đi làm hàng ngày 1 mình và có khoảng 500 triệu thì nên chọn xe nào", "history": [], "current_profile": {}})
+    recs = res2.get("recommendations") or []
+    assert len(recs) > 0
+    assert any("vf3" in getattr(r, "vehicle_id", "").lower() or "vf 3" in getattr(r, "vehicle_id", "").lower() for r in recs)
+
+
+@pytest.mark.asyncio
+async def test_peer_cases_catalog_overview_and_upcoming():
+    from src.agents.graph import build_graph
+    app = build_graph()
+
+    # 3. Catalog overview
+    res3 = await app.ainvoke({"query": "hiện tại có tất cả bao nhiêu mẫu xe đang mở bán", "history": [], "current_profile": {}})
+    resp3 = res3.get("response", "")
+    assert "7 dòng xe chủ lực" in resp3
+    assert "VF 3" in resp3 and "VF 9" in resp3
+
+    # 4. Upcoming / concept models
+    res4 = await app.ainvoke({"query": "có những mẫu xe nào sắp mở bán", "history": [], "current_profile": {}})
+    resp4 = res4.get("response", "")
+    assert "VF Wild" in resp4
+    assert "bán tải điện" in resp4.lower()
+
+    # 5. Multi-attribute: versions and colors on VF 3
+    res5 = await app.ainvoke({"query": "xe VF 3 có mấy phiên bản và lựa chọn màu", "history": [], "current_profile": {}})
+    resp5 = res5.get("response", "")
+    assert "9 lựa chọn màu" in resp5
+    assert "285 triệu" in resp5 or "Eco" in resp5
+
+
+@pytest.mark.asyncio
+async def test_peer_cases_multiturn_compare():
+    from src.agents.graph import build_graph
+    app = build_graph()
+    history = []
+
+    # Turn 1: 1 billion, 7 seats
+    q1 = "hiện tại tôi có 1 tỷ, muốn xe 7 chỗ cho gia đình"
+    res1 = await app.ainvoke({"query": q1, "history": history, "current_profile": {}})
+    history.append({"role": "user", "content": q1})
+    history.append({"role": "assistant", "content": res1.get("response", "")})
+
+    # Turn 2: Compare
+    q2 = "so sánh chi tiết 2 xe này"
+    res2 = await app.ainvoke({"query": q2, "history": history, "current_profile": res1.get("current_profile", {})})
+    history.append({"role": "user", "content": q2})
+    history.append({"role": "assistant", "content": res2.get("response", "")})
+
+    # Turn 3: User confirms car names "limo green và vf mvp 7"
+    q3 = "limo green và vf mvp 7"
+    res3 = await app.ainvoke({"query": q3, "history": history, "current_profile": res2.get("current_profile", {})})
+    resp3 = res3.get("response", "")
+    assert "Dung lượng pin" in resp3 or "Limo Green" in resp3
+    assert "Quãng đường" in resp3 or "Công suất" in resp3
+
+
+

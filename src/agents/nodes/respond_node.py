@@ -843,6 +843,18 @@ async def _handle_compare(state: AgentState) -> dict:
             if detail:
                 return {"response": detail}
             label = " và ".join(display)
+            grounded_c = grounded_answer(f"So sánh {label}", compare=True, db=state.get("db_session"), context=ui_ctx)
+            if grounded_c and not is_grounded_fallback(grounded_c):
+                cleaned = _re.sub(r"\s*\([A-Z0-9]{5,}\)", "", grounded_c)
+                cleaned = _re.sub(r"https://shop\.vinfastauto\.com/[^\s)]+", "vinfastauto.com", cleaned)
+                cleaned = _re.sub(r"https://static-cms-prod\.vinfastauto\.com/[^\s)]+", "vinfastauto.com", cleaned)
+                sales_advice = (
+                    "\n\n💡 **Góc nhìn tư vấn từ chuyên viên**:\n"
+                    "- Nếu anh/chị ưu tiên tính kinh tế, chi phí ban đầu nhẹ nhàng và sự linh hoạt tối đa khi di chuyển phố đông: phiên bản/mẫu xe nhỏ gọn hơn sẽ là lựa chọn vô cùng sáng suốt.\n"
+                    "- Nếu gia đình đông thành viên, thường xuyên có những chuyến đi xa cần không gian cốp rộng rãi và trang bị tiện nghi: dòng xe phân khúc trên sẽ mang lại trải nghiệm thoải mái vượt trội.\n\n"
+                    "Dạ bên em đang có sẵn cả 2 mẫu xe lái thử tại showroom, anh/chị có thể cho biết thêm về ngân sách dự kiến hoặc đăng ký lái thử trực tiếp để trải nghiệm thực tế và chọn được mẫu xe ưng ý nhất không ạ?"
+                )
+                return {"response": f"{cleaned}{sales_advice}"}
             return {"response": (
                 f"Dạ em so sánh {label} theo dữ liệu catalog đã xác minh. "
                 "Hiện dữ liệu so sánh chi tiết cho các phiên bản này chưa đầy đủ trong catalog. "
@@ -1323,6 +1335,49 @@ def _handle_catalog_feature_or_color_lookup(raw_query: str, q_norm: str, state: 
                 "3. **VinFast VF 9 (E-SUV Full-Size Chủ Tịch)**: Giá từ **1.348 - 1.561 tỷ VNĐ**, tầm xa tới 626 km — Cung cấp 2 cấu hình: bản **7 chỗ tiêu chuẩn** rộng rãi hoặc bản **6 chỗ phiên bản Ghế Cơ Trưởng VIP** tích hợp massage đa điểm.\n\n"
                 + (f"💡 **Tư vấn theo ngân sách**: {budget_tip}\n\n" if budget_tip else "") +
                 "Anh/chị cần xe 7 chỗ phục vụ nhu cầu gia đình hay kinh doanh để em tư vấn phương án phù hợp nhất nhé ạ?"
+            )
+        }
+
+    # Xe sắp mở bán / Concept / Xe sắp ra mắt
+    is_upcoming = any(k in q_norm for k in [
+        "sap mo ban", "sap ra mat", "sap ban", "sap ra", "chuan bi ra mat", "chuan bi mo ban", "xe concept", "mau xe sap", "dong xe sap"
+    ])
+    if is_upcoming:
+        return {
+            "response": (
+                "Dạ thưa anh/chị, các mẫu xe sắp mở bán và đang trong lộ trình ra mắt của VinFast gồm:\n\n"
+                "1. **VinFast VF Wild (Bán tải điện Concept)**:\n"
+                "   - Ra mắt toàn cầu tại triển lãm công nghệ CES 2024 (Las Vegas) và nhận được sự quan tâm rất lớn từ cộng đồng ô tô quốc tế.\n"
+                "   - Thuộc phân khúc bán tải cỡ trung (mid-size pickup), thiết kế cơ bắp, khoang chở hàng mở rộng linh hoạt nhờ cơ chế hạ vách ngăn cabin gập điện.\n"
+                "   - Định hướng trang bị hệ truyền động thuần điện kết hợp tùy chọn mở rộng tầm vận hành (REEV) với quãng đường di chuyển vượt trội.\n\n"
+                "2. **Dòng xe thương mại & dịch vụ xanh thế hệ mới (Green Series)**:\n"
+                "   - Các mẫu xe điện tối ưu cho đô thị và dịch vụ vận tải thông minh (như dòng Minio Green, Nerio Green) đang được hoàn thiện trong hệ sinh thái tương lai.\n\n"
+                "Anh/chị đang quan tâm đón chờ mẫu bán tải điện VF Wild hay muốn tìm một dòng xe SUV có sẵn giao ngay trong tháng này ạ?"
+            )
+        }
+
+    # Danh sách / số lượng mẫu xe đang mở bán (Catalog Overview)
+    is_catalog_overview = (
+        any(k in q_norm for k in [
+            "bao nhieu mau xe dang mo ban", "bao nhieu mau xe mo ban", "co bao nhieu mau xe", "co bao nhieu dong xe",
+            "cac mau xe dang mo ban", "nhung mau xe dang mo ban", "cac dong xe dang mo ban", "nhung dong xe dang mo ban",
+            "cac dong xe vinfast", "danh sach xe dang ban", "danh sach cac mau xe", "danh sach dong xe", "tat ca cac mau xe",
+            "nhung mau xe nao dang mo ban", "co nhung mau xe nao dang mo ban", "cac mau xe mo ban"
+        ])
+        or ("mo ban" in q_norm and any(k in q_norm for k in ["bao nhieu", "nhung mau", "cac mau", "danh sach"]))
+    )
+    if is_catalog_overview:
+        return {
+            "response": (
+                "Dạ hiện tại VinFast đang mở bán chính thức hệ sinh thái ô tô điện thông minh toàn diện gồm **7 dòng xe chủ lực** trải dài các phân khúc:\n\n"
+                "1. **VinFast VF 3** (Mini-eSUV): 4 chỗ, nhỏ gọn cá tính đi phố, giá từ **285 - 304 triệu VNĐ** (tầm xa ~215 km).\n"
+                "2. **VinFast VF 5 Plus** (A-SUV): 5 chỗ đô thị bền bỉ, giá **496 triệu VNĐ** (tầm xa ~326 km).\n"
+                "3. **VinFast VF 6** (B-SUV): 5 chỗ thời thượng gia đình (Eco: **646 triệu VNĐ**, Plus: **699 triệu VNĐ**, tầm xa 460 - 485 km).\n"
+                "4. **VinFast VF 7** (C-SUV): 5 chỗ thể thao phong cách phi thuyền tương lai (Eco: **740 triệu VNĐ**, Plus: **830 - 850 triệu VNĐ**, tầm xa tới 504 km).\n"
+                "5. **VinFast VF 8** (D-SUV): 5 chỗ cao cấp toàn cầu, dẫn động 2 cầu AWD (Eco: **898 triệu VNĐ**, Plus: **1.079 tỷ VNĐ**, tầm xa tới 635 km).\n"
+                "6. **VinFast VF 9** (E-SUV): 6 - 7 chỗ cỡ lớn chuẩn chủ tịch (Eco: **1.348 tỷ VNĐ**, Plus: **1.529 - 1.561 tỷ VNĐ**, tầm xa tới 626 km).\n"
+                "7. **Dòng xe chuyên dụng & 7 chỗ dịch vụ/gia đình**: **VinFast Limo Green** (7 chỗ, **699 triệu VNĐ**), **VF MPV 7** (7 chỗ, **750 triệu VNĐ**), và xe tải van đô thị **EC Van** (2 chỗ).\n\n"
+                "Anh/chị đang quan tâm phân khúc SUV đô thị nhỏ gọn hay các dòng xe rộng rãi cho gia đình để em hỗ trợ tư vấn chi tiết hơn ạ?"
             )
         }
 
@@ -2520,12 +2575,15 @@ def _build_simple_response(candidates: list[dict], conflicts: list[dict], profil
                 )
             }
 
-        conflict_msgs = [c.get("message", "Không có xe phù hợp") for c in conflicts]
+        conflict_msgs = [c.get("message", "Tiêu chí hiện tại đang có sự chênh lệch nhỏ") for c in conflicts]
+        conflict_summary = "; ".join(conflict_msgs)
         return {
             "response": (
-                "Rất tiếc, hiện tại chưa có mẫu xe nào thỏa mãn toàn bộ yêu cầu của anh/chị: "
-                + "; ".join(conflict_msgs)
-                + ". Anh/chị có thể cân nhắc điều chỉnh ngân sách hoặc số chỗ để em hỗ trợ thêm nhé ạ!"
+                f"Dạ thưa anh/chị, với các tiêu chí hiện tại ({conflict_summary}), trong danh mục xe tiêu chuẩn chưa có mẫu xe nào thỏa mãn hoàn hảo 100% tất cả các điều kiện cùng lúc.\n\n"
+                "Tuy nhiên, với vai trò chuyên viên tư vấn, em xin gợi ý các giải pháp linh hoạt để anh/chị tối ưu nhu cầu:\n"
+                "1. **Giải pháp điều chỉnh linh hoạt**: Nới rộng nhẹ ngân sách hoặc số chỗ ngồi để tiếp cận các dòng xe phân khúc kế cận vừa vặn.\n"
+                "2. **Giải pháp tài chính trả góp**: Chỉ cần trả trước từ 20-30% giá trị xe, phần còn lại trả dần theo tháng với lãi suất ưu đãi đặc quyền từ VinFast.\n\n"
+                "Anh/chị có thể chia sẻ thêm về mức độ ưu tiên hàng đầu (về ngân sách, số chỗ hay tầm hoạt động) để em tìm phương án phù hợp nhất cho mình nhé ạ!"
             )
         }
 

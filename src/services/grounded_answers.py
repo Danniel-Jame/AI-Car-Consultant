@@ -254,6 +254,13 @@ def _feature_terms(query, variants):
     return matched
 
 
+def _matches_term(term: str, folded_query: str) -> bool:
+    t_folded = _fold(term)
+    if " " in t_folded:
+        return t_folded in folded_query
+    return bool(re.search(rf"\b{re.escape(t_folded)}\b", folded_query))
+
+
 def answer(query, *, compare=False, db=None, context=None):
     q_folded = _fold(query).replace("đ", "d")
     # 1. Spec check: "Tầm 1 tỷ xe nào đi xa nhất 1 lần sạc?"
@@ -293,7 +300,7 @@ def answer(query, *, compare=False, db=None, context=None):
         if len(selected) != 2:
             return "Dạ anh/chị nêu rõ hai phiên bản cần so sánh giúp em, ví dụ VF 6 Eco và VF 6 Plus ạ."
         requested = [(field, label) for term, (field, label) in FIELDS.items()
-                     if _fold(term) in _fold(query) and not (field == "max_power_kw" and "sac" in _fold(query))]
+                     if _matches_term(term, q_folded) and not (field == "max_power_kw" and "sac" in q_folded)]
         if not requested:
             requested = [("battery_capacity_kwh", "Dung lượng pin"), ("max_power_kw", "Công suất"), ("range_km", "Quãng đường")]
     else:
@@ -303,7 +310,7 @@ def answer(query, *, compare=False, db=None, context=None):
         elif len(selected) != 1:
             return "Dạ có nhiều phiên bản phù hợp với câu hỏi. Anh/chị nêu rõ phiên bản để em đưa đúng thông số ạ."
         requested = [(field, label) for term, (field, label) in FIELDS.items()
-                     if _fold(term) in _fold(query) and not (field == "max_power_kw" and "sac" in _fold(query))]
+                     if _matches_term(term, q_folded) and not (field == "max_power_kw" and "sac" in q_folded)]
         # Match feature vocabulary across the whole catalog
         feature_requested = _feature_terms(query, variants)
         # If user is asking specifically about drivetrain, drop the glass roof mention in query

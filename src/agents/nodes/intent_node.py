@@ -352,6 +352,30 @@ async def intent_node(state: AgentState) -> dict:
         }
         return _inject_topic(result, query)
 
+    # Fast check for catalog overview (e.g. "hiện tại có tất cả bao nhiêu mẫu xe đang mở bán", "các dòng xe đang mở bán")
+    catalog_overview_markers = [
+        "bao nhieu mau xe", "bao nhieu dong xe", "co bao nhieu xe",
+        "cac mau xe dang mo ban", "nhung mau xe dang mo ban", "cac dong xe dang mo ban",
+        "xe dang mo ban", "dang mo ban", "mo ban chinh thuc", "he sinh thai xe"
+    ]
+    if any(k in q_norm for k in catalog_overview_markers) and not any(k in q_norm for k in ["phu hop", "tu van cho toi", "tu van cho minh", "nen mua"]):
+        result = {
+            "intent": "factual_qa",
+            "metadata": {"source": "fast_rule_catalog_overview", "confidence": 1.0},
+        }
+        return _inject_topic(result, query)
+
+    # Fast check for upcoming vehicles / concept / VF Wild
+    upcoming_markers = [
+        "sap mo ban", "sap ra mat", "sap ban", "sap ra", "chua mo ban", "concept", "vf wild", "ban tai dien"
+    ]
+    if any(k in q_norm for k in upcoming_markers):
+        result = {
+            "intent": "factual_qa",
+            "metadata": {"source": "fast_rule_upcoming_vehicles", "confidence": 1.0},
+        }
+        return _inject_topic(result, query)
+
     # Fast check for factual questions about vehicle specs, colors, seats, dimensions
     # e.g.: "những dòng nào có màu vàng đất", "xe nào có camera 360", "xe có mấy màu, mấy chỗ"
     # e.g.: "xe có mấy màu, mấy chỗ", "có mấy màu", "mấy chỗ", "VF 7 mấy chỗ", "màu gì", "kích thước bao nhiêu"
