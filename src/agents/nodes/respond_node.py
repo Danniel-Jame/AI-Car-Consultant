@@ -1384,6 +1384,83 @@ def _handle_catalog_feature_or_color_lookup(raw_query: str, q_norm: str, state: 
     return None
 
 
+def _calculate_on_the_road_cost(raw_query: str, q_norm: str, state: AgentState) -> dict:
+    """Tính toán chi phí lăn bánh tạm tính chuẩn xác theo chính sách miễn 100% trước bạ của xe điện."""
+    # 1. Determine location: HN/HCM vs Tỉnh
+    is_tinh = any(k in q_norm for k in ["tinh", "ngoai thanh", "da nang", "hai phong", "can tho", "binh duong", "dong nai", "quang ninh"])
+    is_hn_hcm = any(k in q_norm for k in ["ha noi", "hanoi", "tp hcm", "tphcm", "ho chi minh", "sai gon", "hcm"])
+    loc_name = "Các tỉnh/thành khác" if is_tinh else "Hà Nội / TP.HCM"
+    plate_fee = 1_000_000 if is_tinh else 20_000_000
+
+    # 2. Match model
+    car_pricing = [
+        ("vf 3", "VinFast VF 3", [("Tiêu chuẩn / Eco", 285_000_000), ("Plus", 304_000_000)], 4),
+        ("vf 5", "VinFast VF 5 Plus", [("Tiêu chuẩn", 496_000_000)], 5),
+        ("vf 6", "VinFast VF 6", [("Eco", 646_000_000), ("Plus", 699_000_000)], 5),
+        ("vf 7", "VinFast VF 7", [("Eco", 740_000_000), ("Plus trần thép", 830_000_000), ("Plus trần kính", 850_000_000)], 5),
+        ("vf 8", "VinFast VF 8", [("Eco", 898_000_000), ("Plus", 1_079_000_000)], 5),
+        ("vf 9", "VinFast VF 9", [("Eco", 1_348_000_000), ("Plus 7 chỗ", 1_529_000_000), ("Plus 6 chỗ Chủ Tịch", 1_561_000_000)], 7),
+        ("limo", "VinFast Limo Green", [("Tiêu chuẩn (7 chỗ)", 699_000_000)], 7),
+        ("mpv 7", "VinFast VF MPV 7", [("Tiêu chuẩn (7 chỗ)", 750_000_000)], 7),
+    ]
+
+    matched_car = None
+    for key, name, trims, seats in car_pricing:
+        if key in q_norm or key.replace(" ", "") in q_norm:
+            matched_car = (key, name, trims, seats)
+            break
+
+    # If no specific car named, try to infer from state or give generalized EV breakdown
+    if not matched_car:
+        return {
+            "response": (
+                "Dạ thưa anh/chị, **chi phí lăn bánh của xe ô tô điện VinFast cực kỳ hấp dẫn** và tiết kiệm hơn xe xăng rất nhiều nhờ chính sách miễn 100% lệ phí trước bạ từ Chính phủ:\n\n"
+                "📌 **Công thức tính lăn bánh xe điện VinFast**:\n"
+                "- **Giá niêm yết xe**: Tùy theo mẫu xe anh/chị lựa chọn.\n"
+                "- **Lệ phí trước bạ**: **0 VNĐ (Miễn 100% lệ phí trước bạ)** — Tiết kiệm ngay từ **50 đến 150 triệu đồng** so với xe xăng cùng phân khúc!\n"
+                "- **Phí cấp biển số**: **20.000.000 VNĐ** (tại Hà Nội & TP.HCM) hoặc **1.000.000 VNĐ** (tại các tỉnh thành khác).\n"
+                "- **Phí bảo trì đường bộ**: **1.560.000 VNĐ/năm** (xe cá nhân dưới 9 chỗ).\n"
+                "- **Bảo hiểm TNDS bắt buộc**: **480.700 VNĐ/năm** (xe dưới 6 chỗ) hoặc **873.400 VNĐ/năm** (xe 7 chỗ).\n"
+                "- **Phí đăng kiểm & lệ phí cấp chứng nhận**: **90.000 VNĐ**.\n\n"
+                "👉 **Tổng kết**: Chi phí làm thủ tục giấy tờ lăn bánh xe điện VinFast chỉ khoảng **~22 triệu VNĐ tại Hà Nội/TP.HCM** (hoặc chỉ khoảng **~3.2 triệu VNĐ tại các tỉnh**).\n\n"
+                "Anh/chị đang quan tâm dự toán lăn bánh cho dòng xe cụ thể nào (như **VF 3, VF 5, VF 6, VF 7, VF 8 hay VF 9**) và đăng ký biển số tại khu vực nào để em lên bảng dự toán chi tiết từng phiên bản nhé ạ?"
+            )
+        }
+
+    key, name, trims, seats = matched_car
+    tnds_fee = 873_400 if seats >= 7 else 480_700
+    road_fee = 1_560_000
+    inspect_fee = 90_000
+    fixed_fees = plate_fee + tnds_fee + road_fee + inspect_fee
+
+    lines = [
+        f"Dạ em gửi anh/chị bảng dự toán **chi phí lăn bánh tạm tính của mẫu {name}** tại khu vực **{loc_name}**:\n",
+        f"1. **Các khoản phí làm thủ tục bắt buộc**:",
+        f"   - **Lệ phí trước bạ**: **0 VNĐ (Ưu đãi miễn 100% cho xe ô tô điện)** — Tiết kiệm ngay từ hàng chục đến hàng trăm triệu so với xe xăng!",
+        f"   - **Phí cấp biển số**: **{plate_fee:,} VNĐ**.",
+        f"   - **Phí bảo trì đường bộ (1 năm)**: **{road_fee:,} VNĐ**.",
+        f"   - **Bảo hiểm TNDS bắt buộc (1 năm)**: **{tnds_fee:,} VNĐ**.",
+        f"   - **Phí đăng kiểm**: **{inspect_fee:,} VNĐ**.",
+        f"   ➜ **Tổng các khoản phí thủ tục**: khoảng **{fixed_fees:,} VNĐ**.\n",
+        f"2. **Tổng chi phí lăn bánh tạm tính theo từng phiên bản**:"
+    ]
+
+    for trim_name, base_price in trims:
+        total_otc = base_price + fixed_fees
+        lines.append(f"   • **Phiên bản {trim_name}**:")
+        lines.append(f"     - Giá niêm yết: **{base_price:,} VNĐ**")
+        lines.append(f"     - **Tổng giá lăn bánh ước tính**: **{total_otc:,} VNĐ** (chưa bao gồm bảo hiểm thân vỏ tùy chọn)")
+
+    lines.append(f"\n💡 **Chính sách hỗ trợ trả góp VinFast**:")
+    min_price = trims[0][1]
+    dp_30 = round(min_price * 0.3)
+    lines.append(f"- Anh/chị chỉ cần thanh toán trước từ **30% (khoảng {dp_30:,} VNĐ)** là có thể nhận xe lăn bánh ngay.")
+    lines.append(f"- Lãi suất vay cố định ưu đãi đặc quyền từ các ngân hàng đối tác của VinFast.\n")
+    lines.append(f"Anh/chị có muốn em gửi bảng tính trả góp chi tiết theo từng tháng hoặc hỗ trợ kiểm tra xe có sẵn giao ngay tại Showroom không ạ?")
+
+    return {"response": "\n".join(lines)}
+
+
 async def _handle_factual_qa(state: AgentState) -> dict:
     """Trả lời câu hỏi kỹ thuật, trạm sạc, chi phí, chính sách chuẩn xác kết hợp tư vấn bán hàng chuyên nghiệp."""
     raw_query = state.get("query", "")
@@ -1400,6 +1477,15 @@ async def _handle_factual_qa(state: AgentState) -> dict:
     cat_lookup = _handle_catalog_feature_or_color_lookup(raw_query, q_norm, state)
     if cat_lookup:
         return cat_lookup
+
+    # Fast check: On-the-road cost (Chi phí lăn bánh / Giá lăn bánh)
+    is_lan_banh = any(k in q_norm for k in [
+        "lan banh", "gia lan banh", "chi phi lan banh", "lan banh bao nhieu", "lan banh het bao nhieu", "du toan lan banh", "tong chi phi mua xe"
+    ])
+    if is_lan_banh:
+        res_lan_banh = _calculate_on_the_road_cost(raw_query, q_norm, state)
+        if res_lan_banh:
+            return res_lan_banh
 
     # Catalog-grounded answers win, enriched with professional sales value proposition & CTA
     try:
