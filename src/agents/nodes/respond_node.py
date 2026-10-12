@@ -291,9 +291,11 @@ async def _handle_tco(state: AgentState) -> dict:
                              + financing_note)}
 
     # Electricity price default: standard V-GREEN public charging tariff (3,858 đ/kWh)
+    # If home charging is mentioned: ~2,800 đ/kWh (EVN bậc 4/5 sinh hoạt)
+    is_home_charging = any(k in q_norm for k in ["sac tai nha", "sac o nha", "o nha", "dien nha", "dien sinh hoat"])
     electricity_price = context.get("electricity_price_vnd")
     if not electricity_price or electricity_price <= 0:
-        electricity_price = 3858.0
+        electricity_price = 2800.0 if is_home_charging else 3858.0
 
     years = context.get("ownership_years")
     if not years:
@@ -346,6 +348,7 @@ async def _handle_tco(state: AgentState) -> dict:
         total_5y = purchase_price + total_charging_5y + est_maintenance_5y
         monthly_avg = round(total_5y / (years * 12))
 
+    charge_label = "sạc tại nhà ~2,800 đ/kWh (điện sinh hoạt)" if is_home_charging else f"trạm sạc V-GREEN {electricity_price:g} đ/kWh"
     text = (f"Dạ em gửi bảng ước tính chi phí sở hữu cho **{display_title}** trong **{years} năm** ({basis}):\n\n"
             f"- **Tổng chi phí sở hữu ước tính ({years} năm)**: **{total_5y:,} VNĐ** "
             f"(trung bình khoảng **{monthly_avg:,} VNĐ/tháng**)\n"
@@ -353,7 +356,7 @@ async def _handle_tco(state: AgentState) -> dict:
             f"(~{monthly_charging:,} VNĐ/tháng, chỉ ~{per_km_cost:,} đ/km)\n"
             f"- **Mức tiêu thụ điện**: **{result['consumption_kwh_per_100km']:g} kWh/100 km**\n"
             f"- **Bảo dưỡng định kỳ ({years} năm)**: Xe thuần điện không dùng dầu máy, bugi nên chi phí bảo dưỡng cực kỳ tiết kiệm (ước tính khoảng 10 - 15 triệu trong {years} năm).\n\n"
-            f"*(Giả định: Đơn giá trạm sạc V-GREEN {electricity_price:g} đ/kWh, nhu cầu di chuyển {basis}. "
+            f"*(Giả định: Đơn giá {charge_label}, nhu cầu di chuyển {basis}. "
             f"Các con số chỉ mang tính ước tính dựa trên dữ liệu catalog và giả định hiện có).*{financing_note}")
     return {"response": text, "tco": result}
 
@@ -372,29 +375,41 @@ def _resolve_variant_id(query: str, context: dict, db, history: list | None = No
 
         q = (query or "").lower().replace("-", " ").replace("_", " ")
 
-        search_texts = [q]
-        if any(w in q for w in ["xe này", "con này", "mẫu này", "chi phí", "nuôi xe", "sở hữu"]):
-            if history:
-                for h in reversed(history):
-                    if h.get("role") in ("user", "assistant"):
-                        search_texts.append((h.get("content") or "").lower().replace("-", " ").replace("_", " "))
-
         model_key = None
-        for text in search_texts:
-            for key in _KNOWN_MODELS:
-                norm_key = key.replace("_", " ")
-                compact = norm_key.replace(" ", "")
-                if norm_key in text or compact in text:
-                    model_key = norm_key
-                    break
-            if model_key:
+        for key in _KNOWN_MODELS:
+            norm_key = key.replace("_", " ")
+            compact = norm_key.replace(" ", "")
+            if norm_key in q or compact in q:
+                model_key = norm_key
                 break
+
+        # Fallback to history if no model was explicitly named in current query
+        if not model_key and history:
+            for h in reversed(history):
+                content = (h.get("content") or "").lower().replace("-", " ").replace("_", " ")
+                for key in _KNOWN_MODELS:
+                    norm_key = key.replace("_", " ")
+                    compact = norm_key.replace(" ", "")
+                    if norm_key in content or compact in content:
+                        model_key = norm_key
+                        break
+                if model_key:
+                    break
 
         trim = None
         for cand in ("eco", "plus", "pro", "standard", "tiêu chuẩn 1", "tiêu chuẩn 2", "tiêu chuẩn", "base"):
             if cand in q:
                 trim = cand
                 break
+        if not trim and history:
+            for h in reversed(history):
+                content = (h.get("content") or "").lower()
+                for cand in ("eco", "plus", "pro", "standard", "tiêu chuẩn 1", "tiêu chuẩn 2", "tiêu chuẩn", "base"):
+                    if cand in content:
+                        trim = cand
+                        break
+                if trim:
+                    break
 
         candidates: list = []
         if model_key:
@@ -1410,7 +1425,19 @@ def _calculate_on_the_road_cost(raw_query: str, q_norm: str, state: AgentState) 
             matched_car = (key, name, trims, seats)
             break
 
-    # If no specific car named, try to infer from state or give generalized EV breakdown
+    # If no specific car named, try to infer from history
+    if not matched_car:
+        history = state.get("history") or []
+        for h in reversed(history):
+            c_norm = normalize_text(h.get("content", ""))
+            for key, name, trims, seats in car_pricing:
+                if key in c_norm or key.replace(" ", "") in c_norm:
+                    matched_car = (key, name, trims, seats)
+                    break
+            if matched_car:
+                break
+
+    # If still no car found, give generalized EV breakdown
     if not matched_car:
         return {
             "response": (
@@ -1479,9 +1506,14 @@ async def _handle_factual_qa(state: AgentState) -> dict:
         return cat_lookup
 
     # Fast check: On-the-road cost (Chi phí lăn bánh / Giá lăn bánh)
+    last_assistant_msg = next((m.get("content", "").lower() for m in reversed(history or []) if m.get("role") == "assistant"), "")
+    is_prev_lan_banh = any(k in last_assistant_msg for k in ["chi phí lăn bánh", "chi phi lan banh", "giá lăn bánh", "gia lan banh", "lệ phí trước bạ"])
+
     is_lan_banh = any(k in q_norm for k in [
         "lan banh", "gia lan banh", "chi phi lan banh", "lan banh bao nhieu", "lan banh het bao nhieu", "du toan lan banh", "tong chi phi mua xe"
-    ])
+    ]) or (
+        is_prev_lan_banh and any(k in q_norm for k in ["o tinh", "ngoai thanh", "ha noi", "tphcm", "sai gon", "hcm", "tinh thi sao", "bien tinh", "o tinh thi sao"])
+    )
     if is_lan_banh:
         res_lan_banh = _calculate_on_the_road_cost(raw_query, q_norm, state)
         if res_lan_banh:

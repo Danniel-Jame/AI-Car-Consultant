@@ -389,4 +389,49 @@ async def test_peer_cases_multiturn_compare():
     assert "Quãng đường" in resp3 or "Công suất" in resp3
 
 
+@pytest.mark.asyncio
+async def test_tco_multiturn_followup():
+    from src.agents.graph import build_graph
+    from src.database import get_session_factory
+    app = build_graph()
+    with get_session_factory()() as db:
+        h = []
+        q1 = "cho t chi phí sở hữu chiếc vf9"
+        r1 = await app.ainvoke({"query": q1, "history": h, "current_profile": {}, "db_session": db})
+        h.append({"role": "user", "content": q1})
+        h.append({"role": "assistant", "content": r1.get("response", "")})
+        assert "VF 9" in r1["response"]
+        assert "5 năm" in r1["response"]
+
+        # Follow-up: "3 năm thì sao" must stay as TCO and recalculate for 3 years
+        q2 = "3 năm thì sao"
+        r2 = await app.ainvoke({"query": q2, "history": h, "current_profile": {}, "db_session": db})
+        assert r2.get("intent") == "tco"
+        assert "VF 9" in r2["response"]
+        assert "3 năm" in r2["response"]
+
+
+@pytest.mark.asyncio
+async def test_rolling_cost_multiturn_followup():
+    from src.agents.graph import build_graph
+    from src.database import get_session_factory
+    app = build_graph()
+    with get_session_factory()() as db:
+        h = []
+        q1 = "chi phí lăn bánh của xe VF 6 là bao nhiêu"
+        r1 = await app.ainvoke({"query": q1, "history": h, "current_profile": {}, "db_session": db})
+        h.append({"role": "user", "content": q1})
+        h.append({"role": "assistant", "content": r1.get("response", "")})
+        assert "VF 6" in r1["response"]
+        assert "Hà Nội / TP.HCM" in r1["response"]
+
+        # Follow-up: "thế còn ở tỉnh" must stay as on-the-road cost and recalculate for province
+        q2 = "thế còn ở tỉnh"
+        r2 = await app.ainvoke({"query": q2, "history": h, "current_profile": {}, "db_session": db})
+        assert r2.get("intent") == "factual_qa"
+        assert "VF 6" in r2["response"]
+        assert "Các tỉnh/thành khác" in r2["response"]
+        assert "1,000,000" in r2["response"]
+
+
 

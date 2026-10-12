@@ -102,6 +102,39 @@ async def intent_node(state: AgentState) -> dict:
         }
         return _inject_topic(result, query)
 
+    # Fast check for TCO (Total Cost of Ownership) continuation / follow-up queries
+    # e.g.: "3 năm thì sao", "vậy 3 năm", "thế còn 3 năm", "nếu 2 năm", "1000km/tháng thì sao", "mỗi ngày 50km thì sao"
+    is_prev_tco = any(k in last_assistant_msg for k in [
+        "chi phí sở hữu", "chi phi so huu", "chi phí nuôi xe", "chi phi nuoi xe",
+        "tiền sạc điện", "tien sac dien", "kwh/100 km", "ước tính chi phí sở hữu", "bảng ước tính chi phí sở hữu"
+    ])
+    q_norm = normalize_text(query)
+    has_continuation_phrase = any(k in q_norm for k in [
+        "thi sao", "the con", "con neu", "neu nhu", "con trong", "vay con", "ra sao", "nhu the nao"
+    ])
+    has_years = bool(re.search(r"\b\d+\s*(?:n[aăâ]m|nam)\b", q_lower))
+    has_km = bool(re.search(r"\d+\s*km", q_lower))
+    has_charging_source = any(k in q_norm for k in ["sac o nha", "sac tai nha", "gia dien", "o nha", "tram sac"])
+
+    if is_prev_tco and (has_years or has_km or has_charging_source or (has_continuation_phrase and not named_models)):
+        result = {
+            "intent": "tco",
+            "metadata": {"source": "fast_rule_tco_followup", "confidence": 1.0},
+        }
+        return _inject_topic(result, query)
+
+    # Fast check for On-the-road cost (Lăn bánh) continuation / follow-up queries
+    # e.g.: "ở tỉnh thì sao", "thế còn ở tỉnh", "nếu ở hà nội thì sao", "đăng ký ở tỉnh hết bao nhiêu"
+    is_prev_lan_banh = any(k in last_assistant_msg for k in [
+        "chi phí lăn bánh", "chi phi lan banh", "giá lăn bánh", "gia lan banh", "lệ phí trước bạ", "dự toán lăn bánh"
+    ])
+    if is_prev_lan_banh and (any(k in q_norm for k in ["o tinh", "ngoai thanh", "ha noi", "tphcm", "sai gon", "hcm", "tinh thi sao", "bien tinh"]) or has_continuation_phrase):
+        result = {
+            "intent": "factual_qa",
+            "metadata": {"source": "fast_rule_lan_banh_followup", "confidence": 1.0},
+        }
+        return _inject_topic(result, query)
+
     # Fast check for feedback/satisfaction summary requests — agent-level
     # telemetry questions ("đánh giá của mọi người", "khách hàng nói gì").
     # Two-condition gate so phrases like "đánh giá của khách" in unrelated
