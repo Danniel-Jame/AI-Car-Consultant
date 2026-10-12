@@ -56,19 +56,25 @@ def extract_budget(query: str) -> int | None:
     """Extract budget in VND from natural language query."""
     q = normalize_text(query)
 
-    m = re.search(r"(\d+)\s*(?:ty)(?:\s*(\d+)\s*(?:trieu|tr))?", q)
+    # 1. Tỷ + triệu: e.g. "1 tỷ 2", "1 ty 200 tr"
+    m = re.search(r"(\d+)\s*(?:ty\b)(?:\s*(\d+)\s*(?:trieu\b|tr\b)?)?", q)
     if m:
         billions = int(m.group(1)) * 1_000_000_000
         millions = int(m.group(2)) * 1_000_000 if m.group(2) else 0
         return billions + millions
 
-    m = re.search(r"(\d+)\s*(?:trieu|tr)", q)
+    # 2. Triệu / Tr: Bắt buộc word boundary, loại trừ trường hợp 'tr' đứng trước từ chỉ trẻ em/người
+    # Tránh "2 trẻ nhỏ" / "3 trẻ em" bị bắt nhầm thành "2 tr"!
+    m = re.search(r"(\d+)\s*(?:trieu\b|tr\b(?!\s*(?:tre|nho|em|con|nguoi|cho|thang|nam)))", q)
     if m:
         return int(m.group(1)) * 1_000_000
 
-    m = re.search(r"(?:duoi|chi|it hon|max|toi da)\s*(\d+)", q)
+    # 3. Dưới / Tối đa: Tránh 'chi' (vì 'chị' normalize thành 'chi')
+    m = re.search(r"(?:duoi|it hon|max|toi da|ngan sach|tam|khoang)\s*(\d+)\s*(?:trieu\b|tr\b|ty\b)?", q)
     if m:
         value = int(m.group(1))
+        if "ty" in m.group(0):
+            return value * 1_000_000_000
         return value * 1_000_000 if value < 1000 else value
 
     return None
@@ -78,19 +84,32 @@ def extract_seats(query: str) -> int | None:
     """Extract seat count requirement from natural language query."""
     q = normalize_text(query)
 
-    m = re.search(r"(\d+)\s*cho", q)
+    # 1. Phân tích kết hợp: X người lớn và Y trẻ nhỏ / con / bé
+    adults_m = re.search(r"(\d+)\s*(?:nguoi\s*lon|lon\b)", q)
+    children_m = re.search(r"(\d+)\s*(?:tre\s*nho|tre\s*em|tre\b|be\b|con\s*nho|con\b)", q)
+    if adults_m and children_m:
+        return int(adults_m.group(1)) + int(children_m.group(1))
+
+    # 2. Rõ ràng: X chỗ
+    m = re.search(r"(\d+)\s*cho\b", q)
     if m:
         return int(m.group(1))
 
-    m = re.search(r"(\d+)\s*nguoi", q)
+    # 3. Rõ ràng: X người
+    m = re.search(r"(\d+)\s*nguoi\b", q)
     if m:
         return int(m.group(1))
 
-    m = re.search(r"nha\s*(\d+)\s*nguoi", q)
+    m = re.search(r"nha\s*(\d+)\s*nguoi\b", q)
     if m:
         return int(m.group(1))
+
+    # 4. Chỉ nhắc người lớn
+    if adults_m:
+        return int(adults_m.group(1))
 
     return None
+
 
 
 def extract_usage(query: str) -> UsageType | None:

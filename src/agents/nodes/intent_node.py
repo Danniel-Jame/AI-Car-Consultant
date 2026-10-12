@@ -145,12 +145,19 @@ async def intent_node(state: AgentState) -> dict:
 
     # Fast check for sales questions: objection, lifestyle, aftersales, specific financial/scenario questions
     detected_topics = detect_topics(query)
-    if any(t in detected_topics for t in ("objection", "lifestyle", "aftersales")):
+    has_seats_or_car_seeking = (
+        bool(re.search(r"\b\d+\s*(?:cho|nguoi|lon|tre|be|con)\b", q_lower))
+        or any(k in q_lower for k in ["thi sao", "nen mua", "chon xe", "xe gi", "xe nao", "tu van", "di duoc khong", "ngoi duoc khong"])
+    )
+    if any(t in detected_topics for t in ("objection", "aftersales")) or (
+        "lifestyle" in detected_topics and not has_seats_or_car_seeking
+    ):
         result = {
             "intent": "factual_qa",
             "metadata": {"source": "fast_rule_sales_topic", "confidence": 1.0},
         }
         return _inject_topic(result, query)
+
 
     if "scenario" in detected_topics and any(s in q_lower for s in (
         "grab", "xanh sm", "dịch vụ", "dich vu", "đường núi", "duong nui", "đèo", "deo",
