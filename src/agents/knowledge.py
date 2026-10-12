@@ -6,6 +6,9 @@ hệ sinh thái sạc V-GREEN, chi phí vận hành và chính sách bán hàng.
 
 from __future__ import annotations
 
+import os
+from typing import Final
+
 VINFAST_KNOWLEDGE_SUMMARY = """
 ### DẢI SẢN PHẨM Ô TÔ ĐIỆN VINFAST CHÍNH THỨC (THEO CATALOG DB ĐÃ XÁC MINH):
 
@@ -37,48 +40,46 @@ VINFAST_KNOWLEDGE_SUMMARY = """
 4. **VinFast VF 6 (B-SUV Thời Thượng Đẳng Cấp)**
    - Phân khúc: SUV cỡ B cao cấp, 5 chỗ ngồi.
    - Phiên bản & Giá:
-     * VF 6 Eco: 646 triệu VNĐ, tầm xa 485 km (NEDC), động cơ 174 mã lực.
-     * VF 6 Plus: 699 triệu VNĐ, tầm xa 460 km (NEDC), động cơ 201 mã lực, mâm 19 inch, gói ADAS cấp độ 2 hoàn chỉnh.
-   - Pin: LFP 59.6 kWh.
+     * VF 6 Eco: 646 triệu VNĐ, công suất 130 kW (174 mã lực), pin 59.6 kWh, tầm xa 485 km (NEDC).
+     * VF 6 Plus: 699 triệu VNĐ, công suất 150 kW (201 mã lực), pin 59.6 kWh, tầm xa 460 km (NEDC), mâm 19 inch, có Camera 360 độ và ADAS cấp 2.
    - Màu sắc ngoại thất: 5 màu sang trọng (Trắng Brahminy White, Bạc Desat Silver, Xám Neptune Grey, Xanh VinFast Blue, Đỏ Crimson Red). Nội thất da cao cấp màu Đen hoặc Nâu Moka.
    - Điểm mạnh: Không gian nội thất rộng rãi vượt tầm phân khúc B, khung gầm đầm chắc chuẩn châu Âu, trợ lý ảo Vivi tiếng Việt.
-   - Đối tượng: Gia đình trẻ, công chức, người cần xe hiện đại đi làm nội đô lẫn vi vu cuối tuần xa nhà.
+   - Thông số lội nước: Hiện tại chưa có số liệu công bố chính thức về độ sâu lội nước theo milimet (mm) trong catalog của VinFast cho VF 6, pin đạt chuẩn kháng nước IP67.
 
 5. **VinFast VF 7 (C-SUV Thể Thao Tương Lai - Vũ Trụ Phi Thuyền)**
    - Phân khúc: SUV cỡ C thể thao, 5 chỗ ngồi, ngôn ngữ thiết kế phi thuyền từ Torino Design.
    - Phiên bản & Giá:
      * VF 7 Eco: 740 triệu VNĐ, dẫn động FWD, 174 mã lực, tầm xa ~440 km.
-     * VF 7 Plus (trần thép): 830 triệu VNĐ.
-     * VF 7 Plus (trần kính toàn cảnh Panorama): 850 triệu VNĐ, dẫn động AWD, tầm xa 504 km, có trang bị trần kính toàn cảnh (panoramic glass roof).
+     * VF 7 Plus (trần thép): 830 triệu VNĐ, dẫn động FWD (cầu trước).
+     * VF 7 Plus (trần kính): 850 triệu VNĐ, dẫn động FWD (cầu trước theo catalog chuẩn: VF 7 Plus trần kính Tiêu chuẩn 2 FWD), tầm xa 504 km, có trang bị trần kính toàn cảnh (panoramic glass roof).
+   - Bảo hành pin: VF 7 được bảo hành pin chính hãng 8 năm hoặc 160.000 km.
    - Màu sắc ngoại thất: 6 màu độc đáo (Trắng Brahminy White, Bạc Desat Silver, Xám Neptune Grey, Đen Jet Black, Xanh VinFast Blue, Đỏ Crimson Red).
-   - Điểm mạnh: Cảm giác lái phấn khích hàng đầu phân khúc, mạnh hơn cả xe xăng 2.0L tăng áp, thiết kế ấn tượng độc bản.
 
 6. **VinFast VF 8 (D-SUV Toàn Cầu Sang Trọng)**
-   - Phân khúc: SUV cỡ D cao cấp, 5 chỗ rộng rãi, chuẩn an toàn quốc tế (đã lăn bánh tại Mỹ, Canada, Châu Âu).
+   - Phân khúc: SUV cỡ D cao cấp, 5 chỗ rộng rãi, chuẩn an toàn quốc tế.
    - Phiên bản & Giá:
-     * VF 8 Eco: 898 triệu VNĐ, công suất 349 mã lực, tầm xa 635 km (NEDC).
-     * VF 8 Plus: 1.079 tỷ VNĐ, công suất 402 mã lực, tầm xa 475 km (WLTP), da cao cấp, sưởi/thông gió hàng ghế trước.
-   - Pin: 87.7 kWh.
-   - Màu sắc ngoại thất: 6 màu đẳng cấp (Trắng Brahminy White, Bạc Desat Silver, Xám Neptune Grey, Đen Jet Black, Xanh VinFast Blue, Đỏ Crimson Red). Nội thất da cao cấp màu Đen (Black), Nâu da bò (Saddle Brown).
-   - Lưu ý giá bán: VF 8 khởi điểm từ 898 triệu đồng (bản Eco), tuyệt đối không nhầm sang các mức giá sai lệch như 300 triệu đồng.
+     * VF 8 Eco: 898 triệu VNĐ, công suất 349 mã lực, pin 87.7 kWh, tầm xa 635 km (NEDC) - là mẫu xe điện có tầm xa nhất trong tầm giá dưới 1 tỷ đồng. Trang bị Camera 360 độ (theo catalog).
+     * VF 8 Plus: 1.079 tỷ VNĐ, công suất 402 mã lực, tầm xa 475 km (WLTP), có trần kính toàn cảnh (panoramic glass roof), sưởi/thông gió hàng ghế trước.
+   - Màu sắc ngoại thất: 6 màu đẳng cấp (Trắng Brahminy White, Bạc Desat Silver, Xám Neptune Grey, Đen Jet Black, Xanh VinFast Blue, Đỏ Crimson Red).
 
 7. **VinFast VF 9 (E-SUV Đẳng Cấp Chủ Tịch - Full Size Flagship)**
    - Phân khúc: SUV hạng sang cỡ lớn, 7 chỗ hoặc 6 chỗ phiên bản Ghế Cơ Trưởng (Captain Seats).
    - Phiên bản & Giá:
-     * VF 9 Eco: 1.348 tỷ VNĐ, tầm xa 626 km (WLTP).
+     * VF 9 Eco: 1.348 tỷ VNĐ, tầm xa 626 km (WLTP), 7 chỗ ngồi.
      * VF 9 Plus 7 chỗ: 1.529 tỷ VNĐ, ghế massage đa điểm, sưởi/làm mát toàn bộ ghế, màn hình 8 inch hàng ghế sau, trần kính toàn cảnh.
      * VF 9 Plus 6 chỗ (Ghế cơ trưởng): 1.561 tỷ VNĐ, tiện nghi VIP hàng ghế hai.
    - Pin: CATL cao cấp 123 kWh, công suất 402 mã lực, dẫn động 2 cầu AWD.
 
 8. **Các Mẫu Xe Khác Trong Danh Mục & Quy Tắc Tính Năng:**
-   - **VinFast VF 2**: Giá niêm yết 188 triệu VNĐ, 210 km/lần sạc. Lưu ý kỹ thuật: VF 2 KHÔNG có tính năng hỗ trợ khởi hành ngang dốc (Hill Start Assist).
+   - **VinFast VF 2**: Giá niêm yết 188 triệu VNĐ, 210 km/lần sạc. Lưu ý kỹ thuật: VF 2 KHÔNG có hỗ trợ khởi hành ngang dốc (Hill Start Assist) và KHÔNG có cảm biến lùi.
    - **VinFast Minio Green**: 188 triệu VNĐ, tầm xa 210 km.
    - **VinFast Nerio Green**: 668 triệu VNĐ, tầm xa 277 km.
-   - **VinFast Limo Green**: 699 triệu VNĐ, tầm xa 457 km.
-   - **VinFast EC VAN**: 248 - 306 triệu VNĐ, tầm xa 175 km.
+   - **VinFast Limo Green**: 699 triệu VNĐ, tầm xa 457 km, 7 chỗ ngồi.
+   - **VinFast VF MPV 7**: 750 triệu VNĐ, 7 chỗ ngồi, tầm xa 450 km.
+   - **VinFast EC VAN**: 248 - 306 triệu VNĐ, tầm xa 175 km, là dòng xe tải van chở hàng 2 chỗ ngồi chuyên dụng, KHÔNG gợi ý cho khách mua xe gia đình/cá nhân thông thường.
    - **VinFast VF e34**: Mẫu SUV điện cỡ C đầu tiên. Về trang bị camera lùi của VF e34: Hiện trong catalog chưa có dữ liệu xác nhận, phải trả lời rõ "chưa có dữ liệu xác minh", tuyệt đối không khẳng định bừa.
-   - **Lạc Hồng (Lạc Hồng 800S, 900S, 900 LX)**: Là các dòng xe chưa phân phối thương mại chính thức / chưa có dữ liệu giá và thông số được công bố. TUYỆT ĐỐI KHÔNG BỊA ĐẶT GIÁ (ví dụ: bịa 6,8 tỷ hay 3,5 tỷ) hay bịa danh sách màu sắc, thông số. Phải nói rõ là chưa có dữ liệu xác nhận.
-   - **VinFast VF Wild**: Xe bán tải điện ý tưởng (Concept ra mắt CES 2024). Chưa mở nhận cọc và chưa công bố giá bán thương mại chính thức.
+   - **Lạc Hồng (Lạc Hồng 800S, 900S, 900 LX)**: Là các dòng xe chưa phân phối thương mại chính thức / chưa có dữ liệu giá và thông số được công bố. TUYỆT ĐỐI KHÔNG BỊA ĐẶT GIÁ hay thông số, phải nói rõ là chưa có dữ liệu xác nhận.
+   - **VinFast VF Wild**: Xe bán tải điện ý tưởng (Concept). Tầm hoạt động: thuần điện >250 km, tổng thể hỗn hợp REEV đạt >1.000 km. Chưa mở nhận cọc và chưa công bố giá bán thương mại chính thức.
    - **Xe xăng (Fadil, Lux A2.0, Lux SA2.0, President)**: Ngừng sản xuất từ 7/2022 để tập trung 100% thuần điện. Cam kết cung cấp phụ tùng và bảo dưỡng chính hãng 10 năm (đến sau 2032).
    - **Hệ Sinh Thái Xe Máy Điện & Xe Buýt Điện VinBus**: Evo 200, Feliz S, Klara S, Vento S, Theon S (tầm xa tới 200+ km); hotline 1900 23 23 89.
 

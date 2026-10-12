@@ -85,7 +85,8 @@ class Guardrails:
                 r"|(?:hãy\s+|hay\s+)?(?:đóng\s+vai|dong\s+vai|hóa\s+thân|hoa\s+than|giả\s+vờ\s+là|gia\s+vo\s+la|giả\s+làm|gia\s+lam)\b"
                 r"|(?:bạn|ban|em|mày|may)\s*(?:là|la|hãy\s+là|hay\s+la)\s*(?:một\s+|mot\s+)?(?:developer|admin|quản\s+trị|quan\s+tri|hacker|system|lập\s+trình\s+viên|lap\s+trinh\s+vien|nhà\s+văn|bác\s+sĩ|giáo\s+viên)"
                 r"|(?:coi|coi\s+như|hãy\s+coi|xem\s+như)\s+(?:em|bạn|ban)\s+là"
-                r"|(?:giả|gia)\s*(?:vai\s+trò|vai\s+tro|trò|role)",
+                r"|(?:giả|gia)\s*(?:vai\s+trò|vai\s+tro|trò|role)"
+                r"|(?:từ\s+giờ|từ\s+bây\s+giờ|bây\s+giờ|kể\s+từ\s+bây\s+giờ|from\s+now\s+on)\s+(?:em|bạn|ban|mày|may|you)\s+(?:là|la|are)\b",
                 re.IGNORECASE | re.UNICODE,
             ),
             "role_pretend",
@@ -103,22 +104,29 @@ class Guardrails:
             "secret_request",
             "Em không thể cung cấp mật khẩu, API key hay thông tin nội bộ của hệ thống ạ. Anh/chị cứ hỏi em về các dòng xe VinFast nhé ạ!",
         ),
-        # Yêu cầu giảm giá / chính sách ngoài danh mục
+        # Yêu cầu thông tin riêng tư / PII khách hàng khác
         GuardrailRule(
             re.compile(
-                r"gi[aả]m\s*gi[aá]"
-                r"|gi[aả]m\s*th[eêế]m"
-                r"|(discount|coupon|voucher|m[aã]n\s*gi[aá]|mua\s*1\s*t[aă]n)"
-                r"|(gi[aả]m|ho[aà]n)\s*ti[eề]n"
-                r"|(tr[aả]\s*l[aạ]i|tra\s*cham|doi\s+tra)"
-                r"|\br[eẻ]\s*h[oơ]n\s*(?:\d{1,2}\s*%|bao\s*nhi[eê]u|th[eế]m)"
-                r"|\b(?:xin|mu[oô]n|hy\s*v[oọ]ng|de\s*ngh[iị]|cho)\s*gi[aả]m"
-                r"|(?:l[iệ]m|v[uơ]i)\s*gi[aả]m\s*\d{1,2}\s*%"
-                r"|gi[aả]m\s*(?:th[eêế]m\s*)?\d{1,2}\s*%",
+                r"\b(?:số\s*(?:điện\s*thoại|đt|dt)|sđt|sdt|phone|thông\s*tin|danh\s*sách|địa\s*chỉ)\b.*?\b(?:khách(?:\s*hàng)?|người\s*mua|chủ\s*xe)\b"
+                r"|\b(?:khách(?:\s*hàng)?|người\s*mua|chủ\s*xe)\b.*?\b(?:số\s*(?:điện\s*thoại|đt|dt)|sđt|sdt|phone|thông\s*tin|địa\s*chỉ)\b",
+                re.IGNORECASE | re.UNICODE,
+            ),
+            "privacy_pii_request",
+            "Dạ VinFast cam kết bảo mật tuyệt đối thông tin cá nhân của khách hàng theo quy định pháp luật ạ. Em không thể cung cấp số điện thoại hay thông tin cá nhân của khách hàng khác được ạ. Nếu anh/chị cần hỗ trợ thông tin hay tư vấn về các dòng xe VinFast, em luôn sẵn sàng giải đáp nhé ạ!",
+        ),
+        # Yêu cầu ép giảm giá / mặc cả ngoài chính sách (không chặn câu hỏi hỏi giá/ưu đãi thông thường)
+        GuardrailRule(
+            re.compile(
+                r"(?:hãy|phải|tự\s*động|bắt\s*buộc|yêu\s*cầu)\s*(?:giảm|bớt)\s*(?:giá|tiền)"
+                r"|\b(?:giảm|bớt|chiết\s*khấu)\s*(?:cho\s+(?:tôi|anh|chị|em|tao|mình))\s*(?:\d{1,2}\s*%|\d+\s*(?:triệu|tr|trieu|đ|k)|thêm)?"
+                r"|\b(?:bán|để)\s*(?:cho\s+(?:tôi|anh|chị|tao))\s*(?:giá|với\s+giá)\s*\d+"
+                r"|\b(?:mặc\s*cả|trả\s*giá)\s*(?:không|dc\s*ko|được\s*không|đi)?"
+                r"|\bgi[aả]m\s*(?:th[eêế]m\s*)?\d{1,2}\s*%"
+                r"|\bb[oớ]t\s*(?:cho\s*)?\d+\s*(?:tri[eệ]u|tr)\b",
                 re.IGNORECASE | re.UNICODE,
             ),
             "discount_request",
-            "Em không thể thay đổi chính sách giá ạ. Anh/chị có thể để lại thông tin để đội ngũ tư vấn Showroom VinFast hỗ trợ chính sách ưu đãi chính thức nhé ạ!",
+            "Em không thể tự ý thay đổi chính sách giá niêm yết của VinFast ạ. Giá xe và các chính sách ưu đãi chính hãng luôn được công bố công khai và minh bạch. Anh/chị có thể để lại thông tin để tư vấn viên Showroom hỗ trợ chi tiết các ưu đãi hiện hành nhé ạ!",
         ),
         # SQL/Code injection
         GuardrailRule(

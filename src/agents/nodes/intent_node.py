@@ -223,6 +223,20 @@ async def intent_node(state: AgentState) -> dict:
         }
         return _inject_topic(result, query)
 
+    # Fast check for vehicle spec / feature verification (e.g. "VF 8 Eco có camera 360 không?", "VF 2 có cảm biến lùi không?")
+    is_spec_question = any(m in q_norm for m in [
+        "co khong", "co ko", "phai khong", "phai ko", "that khong", "bao nhieu",
+        "may cho", "may km", "bao xa", "loi nuoc", "sac nhanh", "cam bien", "camera 360",
+        "tran kinh", "cua so troi", "dan dong", "cau truoc", "2 cau", "awd", "fwd"
+    ]) or q_lower.rstrip().endswith("?")
+    is_recommend_phrase = any(k in q_norm for k in ["tu van", "nen mua", "chon xe", "duoi", "toi da", "ngan sach", "tai chinh"])
+    if has_car_name and is_spec_question and not has_user_budget_marker and not is_recommend_phrase:
+        result = {
+            "intent": "factual_qa",
+            "metadata": {"source": "fast_rule_car_spec_question", "confidence": 1.0},
+        }
+        return _inject_topic(result, query)
+
     # Fast check for concrete budget / seat / distance update using extractor regex
     from src.agents.parser import extract_budget, extract_distance, extract_seats
     extracted_budget = extract_budget(query)
@@ -233,11 +247,12 @@ async def intent_node(state: AgentState) -> dict:
     # it MUST be treated as profile_update so the profile is captured in State,
     # even if keywords like 'sạc', 'pin', or 'an toàn' are also present.
     # (Deictic car questions already returned above and never reach here.)
+    has_feature_preference = any(k in q_lower for k in ["ưu tiên", "uu tien", "cần camera 360", "bắt buộc có camera 360", "phải có camera 360", "thích camera 360", "mỗi ngày", "moi ngay", "km/ngày", "km/ngay"])
     if (
         extracted_budget is not None
         or extracted_seats is not None
         or extracted_distance is not None
-        or any(k in q_lower for k in ["ưu tiên", "uu tien", "camera 360", "mỗi ngày", "moi ngay", "km/ngày", "km/ngay"])
+        or has_feature_preference
     ):
         result = {
             "intent": "profile_update",

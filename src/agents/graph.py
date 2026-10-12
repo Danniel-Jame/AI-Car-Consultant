@@ -109,17 +109,8 @@ def route_after_extractor(state: AgentState) -> Literal["questioner", "retrieval
     has_range = bool(extracted_dict.get("range_min_km") or current_dict.get("range_min_km"))
 
     # Decision matrix:
-    # - intent == "recommendation": need budget + seats + (usage or range). Missing ANY -> questioner.
-    # - intent == "profile_update": only re-confirm if usage/range still missing
-    #   (cheap slots like budget/seats are easy to update). Missing usage/range -> questioner.
-    # - All other intents that reach here: skip questioning.
-    intent = state.get("intent")
-    if intent == "profile_update":
-        if not has_budget and not has_seats:
-            return "questioner"
-        return "retrieval"
-
-    # If both budget and seats are known, proceed to recommendation without blocking on usage
+    # Need both budget and seats before recommending cars.
+    # If missing either budget or seats -> questioner to collect clarification.
     if not has_budget or not has_seats:
         return "questioner"
 
