@@ -228,7 +228,6 @@ export function FloatingChat() {
               <div className="fchat__title">
                 <div className="fchat__title-row">
                   <strong>{t('chat.title', { defaultValue: 'Trợ lý P088' })}</strong>
-                  <span className="fchat__model-tag">GPT-6 Luna</span>
                 </div>
                 <small className="fchat__subtitle">
                   <span className="fchat__dot" aria-hidden="true" />
@@ -751,7 +750,7 @@ export function FloatingChat() {
               />
               <div className="fchat__compose-foot">
                 <span className="fchat__tech-label">
-                  ⚡ Trợ lý tư vấn xe điện · Hệ thống P088 (GPT-6 Luna)
+                  ⚡ Trợ lý tư vấn xe điện · Hệ thống P088
                 </span>
               </div>
             </footer>
