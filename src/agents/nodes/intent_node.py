@@ -123,15 +123,23 @@ async def intent_node(state: AgentState) -> dict:
         }
         return _inject_topic(result, query)
 
-    # Fast check for On-the-road cost (Lăn bánh) continuation / follow-up queries
-    # e.g.: "ở tỉnh thì sao", "thế còn ở tỉnh", "nếu ở hà nội thì sao", "đăng ký ở tỉnh hết bao nhiêu"
+    # Fast check for On-the-road cost (Lăn bánh - bao gồm cả câu hỏi trực tiếp và tiếp nối)
+    # e.g.: "chi phí lăn bánh của chiếc vf3", "giá lăn bánh vf6", "ở tỉnh thì sao", "thế còn ở tỉnh"
     is_prev_lan_banh = any(k in last_assistant_msg for k in [
         "chi phí lăn bánh", "chi phi lan banh", "giá lăn bánh", "gia lan banh", "lệ phí trước bạ", "dự toán lăn bánh"
     ])
-    if is_prev_lan_banh and (any(k in q_norm for k in ["o tinh", "ngoai thanh", "ha noi", "tphcm", "sai gon", "hcm", "tinh thi sao", "bien tinh"]) or has_continuation_phrase):
+    is_lan_banh = any(k in q_norm for k in [
+        "lan banh", "gia lan banh", "chi phi lan banh", "lan banh bao nhieu",
+        "lan banh het bao nhieu", "du toan lan banh", "tong chi phi mua xe",
+        "ra bien", "phi ra bien", "chi phi ra bien", "phi dang ky", "dang ky bien so",
+        "tinh lan banh", "tinh gia lan banh", "bang gia lan banh"
+    ]) or (
+        is_prev_lan_banh and (any(k in q_norm for k in ["o tinh", "ngoai thanh", "ha noi", "tphcm", "sai gon", "hcm", "tinh thi sao", "bien tinh"]) or has_continuation_phrase)
+    )
+    if is_lan_banh:
         result = {
             "intent": "factual_qa",
-            "metadata": {"source": "fast_rule_lan_banh_followup", "confidence": 1.0},
+            "metadata": {"source": "fast_rule_lan_banh", "confidence": 1.0},
         }
         return _inject_topic(result, query)
 

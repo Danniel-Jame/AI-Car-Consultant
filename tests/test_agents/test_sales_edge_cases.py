@@ -434,4 +434,40 @@ async def test_rolling_cost_multiturn_followup():
         assert "1,000,000" in r2["response"]
 
 
+@pytest.mark.asyncio
+async def test_tco_multi_year_comparison():
+    from src.agents.graph import build_graph
+    from src.database import get_session_factory
+    app = build_graph()
+    with get_session_factory()() as db:
+        h = []
+        q1 = "cho t thông tin chi phí sở hữu của vf9"
+        r1 = await app.ainvoke({"query": q1, "history": h, "current_profile": {}, "db_session": db})
+        h.append({"role": "user", "content": q1})
+        h.append({"role": "assistant", "content": r1.get("response", "")})
+
+        # Query asking for both 3 years and 7 years: "3 năm hay 7 năm thì sao"
+        q2 = "3 năm hay 7 năm thì sao"
+        r2 = await app.ainvoke({"query": q2, "history": h, "current_profile": {}, "db_session": db})
+        assert r2.get("intent") == "tco"
+        assert "VF 9" in r2["response"]
+        assert "Mốc 3 năm" in r2["response"]
+        assert "Mốc 7 năm" in r2["response"]
+        assert "so sánh" in r2["response"].lower()
+
+
+@pytest.mark.asyncio
+async def test_on_the_road_cost_direct_vf3():
+    from src.agents.graph import build_graph
+    from src.database import get_session_factory
+    app = build_graph()
+    with get_session_factory()() as db:
+        q = "vậy cho t chi phí lăn bánh của chiếc vf3 đi"
+        r = await app.ainvoke({"query": q, "history": [], "current_profile": {}, "db_session": db})
+        assert r.get("intent") == "factual_qa"
+        assert "VF 3" in r["response"]
+        assert "lăn bánh" in r["response"].lower()
+        assert "trước bạ" in r["response"].lower()
+
+
 

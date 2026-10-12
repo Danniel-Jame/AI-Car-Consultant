@@ -297,16 +297,86 @@ async def _handle_tco(state: AgentState) -> dict:
     if not electricity_price or electricity_price <= 0:
         electricity_price = 2800.0 if is_home_charging else 3858.0
 
-    years = context.get("ownership_years")
-    if not years:
-        m_yr = _re.search(r"(\d+)\s*n[aăâ]m", q)
-        if m_yr:
-            try:
-                years = int(m_yr.group(1))
-            except ValueError:
-                pass
-    if not years:
-        years = 5
+    found_years = []
+    for m in _re.finditer(r"(\d+)\s*n[aăâ]m", q):
+        try:
+            val = int(m.group(1))
+            if 1 <= val <= 20 and val not in found_years:
+                found_years.append(val)
+        except ValueError:
+            pass
+
+    variant_display = variant_id
+    if db:
+        try:
+            from src.models.catalog import VehicleVariant
+            v_row = db.get(VehicleVariant, variant_id)
+            if v_row:
+                variant_display = v_row.name
+        except Exception:
+            pass
+
+    display_title = f"{variant_display} ({variant_id})" if variant_display != variant_id else variant_id
+    basis = f"{monthly:g} km/tháng" if monthly else f"{daily:g} km/ngày"
+    charge_label = "sạc tại nhà ~2,800 đ/kWh (điện sinh hoạt)" if is_home_charging else f"trạm sạc V-GREEN {electricity_price:g} đ/kWh"
+
+    # Multi-year comparative breakdown (e.g. "3 năm hay 7 năm thì sao", "3 năm hoặc 7 năm", "so sánh 3 năm và 7 năm")
+    if len(found_years) >= 2:
+        yr_results = []
+        for yr in sorted(found_years):
+            res_yr = calculate_tco.invoke({
+                "variant_id": variant_id,
+                "daily_distance_km": daily,
+                "electricity_price_vnd": electricity_price,
+                "assumed_kwh_per_100km": context.get("assumed_kwh_per_100km"),
+                "ownership_years": yr,
+                "annual_insurance_vnd": context.get("annual_insurance_vnd"),
+                "annual_maintenance_vnd": context.get("annual_maintenance_vnd"),
+                "resale_value_vnd": context.get("resale_value_vnd"),
+            })
+            if "error" not in res_yr:
+                m_charge = res_yr.get('monthly_charging_cost_vnd', 0)
+                tot_charge = m_charge * 12 * yr
+                denom = monthly if monthly else (daily * 30)
+                p_km = round(m_charge / denom) if denom else 0
+                tot_tco = res_yr.get("total_ownership_cost_vnd")
+                if tot_tco is None:
+                    p_price = res_yr.get("purchase_price_vnd") or 0
+                    tot_tco = p_price + tot_charge + (3_000_000 * yr)
+                m_avg = res_yr.get("average_monthly_tco_vnd") or round(tot_tco / (yr * 12))
+                yr_results.append({
+                    "years": yr,
+                    "result": res_yr,
+                    "total_tco": tot_tco,
+                    "monthly_avg": m_avg,
+                    "total_charging": tot_charge,
+                    "monthly_charging": m_charge,
+                    "per_km_cost": p_km,
+                })
+
+        if yr_results:
+            yr_labels = " và ".join(f"{y['years']} năm" for y in yr_results)
+            lines = [f"Dạ em gửi bảng so sánh chi phí sở hữu cho **{display_title}** giữa các mốc **{yr_labels}** ({basis}):\n"]
+            for y in yr_results:
+                lines.append(
+                    f"✦ **Mốc {y['years']} năm:**\n"
+                    f"- **Tổng chi phí sở hữu ước tính**: **{y['total_tco']:,} VNĐ** (trung bình khoảng **{y['monthly_avg']:,} VNĐ/tháng**)\n"
+                    f"- **Tổng tiền sạc điện ({y['years']} năm)**: khoảng **{y['total_charging']:,} VNĐ** (~{y['monthly_charging']:,} VNĐ/tháng, chỉ ~{y['per_km_cost']:,} đ/km)\n"
+                    f"- **Mức tiêu thụ điện**: **{y['result']['consumption_kwh_per_100km']:g} kWh/100 km**\n"
+                )
+            if len(yr_results) >= 2:
+                shorter = yr_results[0]
+                longer = yr_results[-1]
+                diff_pct = round((1 - longer['monthly_avg'] / shorter['monthly_avg']) * 100) if shorter['monthly_avg'] else 0
+                lines.append(
+                    f"💡 **Nhận xét so sánh:**\n"
+                    f"- Xe thuần điện VinFast có ưu thế vượt trội là chi phí sạc điện và bảo dưỡng cực kỳ tiết kiệm so với xe xăng.\n"
+                    f"- Khi sở hữu càng lâu ({longer['years']} năm so với {shorter['years']} năm), chi phí trung bình mỗi tháng giảm sâu từ **{shorter['monthly_avg']:,} đ/tháng** xuống còn **{longer['monthly_avg']:,} đ/tháng** (tiết kiệm hơn **{diff_pct}%** chi phí gánh nặng mỗi tháng do giá trị xe ban đầu được chia đều ra).\n\n"
+                    f"*(Giả định: Đơn giá {charge_label}, nhu cầu di chuyển {basis}. Các con số mang tính ước tính dựa trên catalog).*{financing_note}"
+                )
+            return {"response": "\n".join(lines), "tco": yr_results[0]["result"]}
+
+    years = found_years[0] if found_years else (context.get("ownership_years") or 5)
 
     result = calculate_tco.invoke({
         "variant_id": variant_id,
@@ -321,19 +391,6 @@ async def _handle_tco(state: AgentState) -> dict:
     if "error" in result:
         return {"response": f"Chưa thể tính chi phí cho {variant_id}: {result['error']}.{financing_note}"}
 
-    variant_display = variant_id
-    if db:
-        try:
-            from src.models.catalog import VehicleVariant
-            v_row = db.get(VehicleVariant, variant_id)
-            if v_row:
-                variant_display = v_row.name
-        except Exception:
-            pass
-
-    display_title = f"{variant_display} ({variant_id})" if variant_display != variant_id else variant_id
-
-    basis = f"{monthly:g} km/tháng" if monthly else f"{daily:g} km/ngày"
     monthly_charging = result.get('monthly_charging_cost_vnd', 0)
     total_charging_5y = monthly_charging * 12 * years
     denom = monthly if monthly else (daily * 30)
@@ -348,7 +405,6 @@ async def _handle_tco(state: AgentState) -> dict:
         total_5y = purchase_price + total_charging_5y + est_maintenance_5y
         monthly_avg = round(total_5y / (years * 12))
 
-    charge_label = "sạc tại nhà ~2,800 đ/kWh (điện sinh hoạt)" if is_home_charging else f"trạm sạc V-GREEN {electricity_price:g} đ/kWh"
     text = (f"Dạ em gửi bảng ước tính chi phí sở hữu cho **{display_title}** trong **{years} năm** ({basis}):\n\n"
             f"- **Tổng chi phí sở hữu ước tính ({years} năm)**: **{total_5y:,} VNĐ** "
             f"(trung bình khoảng **{monthly_avg:,} VNĐ/tháng**)\n"

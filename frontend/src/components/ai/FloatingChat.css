@@ -149,22 +149,24 @@
   transform: translateX(0);
 }
 
-/* === Chat Modal === */
+/* === Chat Modal — Ultra-VIP Luxury Midnight Obsidian === */
 .fchat {
   position: fixed;
   right: 34px;
   bottom: calc(28px + env(safe-area-inset-bottom, 0px));
-  width: min(430px, calc(100vw - 28px));
-  height: min(680px, calc(100dvh - 90px));
+  width: min(440px, calc(100vw - 28px));
+  height: min(700px, calc(100dvh - 80px));
   display: flex;
   flex-direction: column;
-  background: #f7f9fd;
-  border: 1px solid rgba(200, 215, 240, 0.9);
-  border-radius: 22px;
+  background: linear-gradient(180deg, #070e1d 0%, #0a1730 45%, #050b16 100%);
+  border: 1.5px solid rgba(56, 189, 248, 0.28);
+  border-radius: 24px;
   box-shadow:
-    0 0 0 1px rgba(255, 255, 255, 0.6) inset,
-    0 32px 80px rgba(7, 21, 46, 0.28),
-    0 8px 24px rgba(7, 21, 46, 0.1);
+    0 0 0 1px rgba(255, 255, 255, 0.12) inset,
+    0 32px 80px rgba(0, 0, 0, 0.75),
+    0 8px 32px rgba(20, 108, 255, 0.25),
+    0 0 45px rgba(56, 189, 248, 0.15);
+  backdrop-filter: blur(28px) saturate(190%);
   z-index: var(--vf-z-chat);
   overflow: hidden;
   transition: width 0.28s cubic-bezier(0.16, 1, 0.3, 1),
@@ -172,8 +174,8 @@
 }
 
 .fchat--expanded {
-  width: min(660px, calc(100vw - 28px));
-  height: min(800px, calc(100dvh - 50px));
+  width: min(680px, calc(100vw - 28px));
+  height: min(820px, calc(100dvh - 50px));
 }
 
 /* === Header — Deep Navy Luxury === */
@@ -675,7 +677,7 @@
 
 .fchat__del-icon { width: 13px; height: 13px; }
 
-/* === Body === */
+/* === Body — Obsidian Starfield Depth === */
 .fchat__body {
   flex: 1;
   overflow-y: auto;
@@ -686,19 +688,19 @@
   gap: 14px;
   overscroll-behavior: contain;
   background:
-    radial-gradient(ellipse at 20% 0%, rgba(20, 108, 255, 0.04) 0%, transparent 50%),
-    radial-gradient(ellipse at 80% 100%, rgba(56, 189, 248, 0.03) 0%, transparent 50%),
-    #f7f9fd;
+    radial-gradient(ellipse at 50% 0%, rgba(20, 108, 255, 0.15) 0%, transparent 60%),
+    radial-gradient(ellipse at 85% 100%, rgba(56, 189, 248, 0.1) 0%, transparent 50%),
+    #070e1c;
 }
 
 .fchat__body::-webkit-scrollbar { width: 4px; }
 .fchat__body::-webkit-scrollbar-track { background: transparent; }
 .fchat__body::-webkit-scrollbar-thumb {
-  background: rgba(148, 163, 184, 0.3);
+  background: rgba(56, 189, 248, 0.25);
   border-radius: 999px;
 }
 .fchat__body::-webkit-scrollbar-thumb:hover {
-  background: rgba(20, 108, 255, 0.4);
+  background: rgba(56, 189, 248, 0.55);
 }
 
 /* Notice / Quota Pills */
@@ -708,23 +710,23 @@
   gap: 7px;
   padding: 7px 12px;
   border-radius: 10px;
-  background: rgba(241, 245, 249, 0.9);
-  border: 1px solid #e2e8f0;
-  color: #475569;
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid rgba(56, 189, 248, 0.22);
+  color: #94a3b8;
   font-size: 12px;
-  backdrop-filter: blur(4px);
+  backdrop-filter: blur(8px);
 }
 
 .fchat__remaining-pill {
   padding: 6px 12px;
   border-radius: 8px;
-  background: linear-gradient(135deg, #fff7ed 0%, #fffbeb 100%);
-  border: 1px solid #fde68a;
-  color: #b45309;
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.15) 0%, rgba(217, 119, 6, 0.2) 100%);
+  border: 1px solid rgba(245, 158, 11, 0.4);
+  color: #fbbf24;
   font-size: 11.5px;
   font-weight: 700;
   text-align: center;
-  box-shadow: 0 2px 8px rgba(245, 158, 11, 0.15);
+  box-shadow: 0 2px 12px rgba(245, 158, 11, 0.2);
 }
 
 /* === Welcome Hero Screen — Premium === */
@@ -821,17 +823,18 @@
 
 .fchat__hero-headline {
   margin: 0 0 6px;
-  font-size: 18px;
+  font-size: 19px;
   font-weight: 900;
-  color: #07152e;
+  color: #ffffff;
   letter-spacing: -0.03em;
   line-height: 1.2;
+  text-shadow: 0 0 16px rgba(56, 189, 248, 0.35);
 }
 
 .fchat__hero-subhead {
   margin: 0 0 18px;
   font-size: 12.5px;
-  color: #64748b;
+  color: #94a3b8;
   line-height: 1.55;
   max-width: 320px;
 }
@@ -840,7 +843,7 @@
 .fchat__starters-grid {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 7px;
+  gap: 8px;
   width: 100%;
   box-sizing: border-box;
 }
@@ -849,11 +852,11 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 10px 13px;
-  border-radius: 13px;
-  background: #ffffff;
-  border: 1px solid rgba(215, 226, 242, 0.8);
-  box-shadow: 0 2px 10px rgba(7, 21, 46, 0.04), inset 0 1px 0 rgba(255,255,255,0.8);
+  padding: 11px 14px;
+  border-radius: 14px;
+  background: linear-gradient(145deg, rgba(15, 29, 56, 0.85) 0%, rgba(9, 18, 38, 0.92) 100%);
+  border: 1px solid rgba(56, 189, 248, 0.2);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.08);
   cursor: pointer;
   text-align: left;
   transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
@@ -862,25 +865,27 @@
 }
 
 .fchat__starter-card:hover {
-  border-color: #146cff;
+  background: linear-gradient(145deg, rgba(22, 44, 85, 0.95) 0%, rgba(13, 27, 54, 0.98) 100%);
+  border-color: rgba(56, 189, 248, 0.45);
   box-shadow:
-    0 8px 22px rgba(20, 108, 255, 0.14),
-    0 0 0 1px rgba(20, 108, 255, 0.3),
-    inset 0 1px 0 rgba(255,255,255,0.8);
+    0 8px 28px rgba(20, 108, 255, 0.35),
+    0 0 0 1px rgba(56, 189, 248, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.15);
   transform: translateY(-2px);
 }
 
 .fchat__starter-icon {
-  width: 34px;
-  height: 34px;
+  width: 36px;
+  height: 36px;
   border-radius: 10px;
-  background: linear-gradient(145deg, #eff6ff 0%, #f1f5f9 100%);
-  border: 1px solid rgba(20, 108, 255, 0.12);
+  background: linear-gradient(145deg, rgba(20, 108, 255, 0.25) 0%, rgba(56, 189, 248, 0.15) 100%);
+  border: 1px solid rgba(56, 189, 248, 0.3);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 16px;
+  font-size: 17px;
   flex-shrink: 0;
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.2);
 }
 
 .fchat__starter-text { flex: 1; min-width: 0; }
@@ -888,13 +893,13 @@
 .fchat__starter-title {
   font-size: 13px;
   font-weight: 700;
-  color: #07152e;
+  color: #f1f5f9;
   line-height: 1.3;
 }
 
 .fchat__starter-desc {
   font-size: 11px;
-  color: #64748b;
+  color: #94a3b8;
   line-height: 1.4;
   white-space: normal;
   word-break: break-word;
@@ -902,13 +907,13 @@
 }
 
 .fchat__starter-arrow {
-  color: #94a3b8;
+  color: #64748b;
   font-size: 14px;
   transition: all 0.18s ease;
 }
 
 .fchat__starter-card:hover .fchat__starter-arrow {
-  color: #146cff;
+  color: #38bdf8;
   transform: translateX(4px);
 }
 
@@ -1058,14 +1063,14 @@
   color: #7f1d1d;
 }
 
-/* === Quick Suggestions Bar === */
+/* === Quick Suggestions Bar — Frosted Glass Carousel === */
 .fchat__quick-suggestions {
   display: flex;
-  gap: 6px;
+  gap: 7px;
   overflow-x: auto;
   padding: 8px 14px;
-  background: linear-gradient(180deg, #f1f5f9 0%, #eef2f8 100%);
-  border-top: 1px solid rgba(226, 232, 240, 0.7);
+  background: linear-gradient(180deg, rgba(10, 21, 42, 0.95) 0%, rgba(7, 14, 28, 0.98) 100%);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
   flex-shrink: 0;
   scrollbar-width: none;
 }
@@ -1074,31 +1079,32 @@
 
 .fchat__sug-chip {
   white-space: nowrap;
-  padding: 5px 12px;
+  padding: 5px 13px;
   border-radius: 999px;
-  border: 1px solid #cbd5e1;
-  background: #ffffff;
-  color: #334155;
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  background: rgba(255, 255, 255, 0.05);
+  color: #cbd5e1;
   font-size: 11.5px;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.16s cubic-bezier(0.16, 1, 0.3, 1);
-  box-shadow: 0 1px 4px rgba(7, 21, 46, 0.05);
+  transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+  backdrop-filter: blur(8px);
 }
 
 .fchat__sug-chip:hover:not(:disabled) {
-  border-color: #146cff;
-  color: #0b55e6;
-  background: #eff6ff;
+  border-color: #38bdf8;
+  color: #38bdf8;
+  background: rgba(20, 108, 255, 0.25);
   transform: translateY(-1.5px);
-  box-shadow: 0 4px 12px rgba(20, 108, 255, 0.15);
+  box-shadow: 0 4px 16px rgba(56, 189, 248, 0.35);
 }
 
 /* === Composer Footer === */
 .fchat__compose {
   padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px));
-  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
-  border-top: 1px solid rgba(215, 226, 242, 0.7);
+  background: linear-gradient(180deg, #070e1c 0%, #050a14 100%);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
   flex-shrink: 0;
 }
 
@@ -1110,8 +1116,8 @@
 }
 
 .fchat__tech-label {
-  font-size: 9.5px;
-  color: #94a3b8;
+  font-size: 10px;
+  color: #64748b;
   font-weight: 600;
   letter-spacing: 0.03em;
   display: flex;

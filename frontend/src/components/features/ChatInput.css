@@ -1,5 +1,5 @@
 /* ============================================================
-   ChatInput — Premium VinFast AI Composer Dock • Luxury Edition
+   ChatInput — Ultra-VIP VinFast AI Composer Dock • Luxury Obsidian
    ============================================================ */
 
 .vf-chat-input-dock {
@@ -8,28 +8,29 @@
   align-items: center;
   gap: 8px;
   padding: 6px 6px 6px 16px;
-  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
-  border: 1.5px solid rgba(210, 224, 245, 0.9);
+  background: linear-gradient(180deg, rgba(16, 31, 60, 0.95) 0%, rgba(9, 18, 38, 0.98) 100%);
+  border: 1.5px solid rgba(56, 189, 248, 0.28);
   border-radius: 999px;
   box-shadow:
-    0 4px 16px rgba(7, 21, 46, 0.06),
-    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    0 8px 32px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 0 18px rgba(20, 108, 255, 0.12);
   transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .vf-chat-input-dock:focus-within,
 .vf-chat-input-dock.is-focused {
-  border-color: #146cff;
-  background: #ffffff;
+  border-color: #38bdf8;
+  background: linear-gradient(180deg, rgba(20, 38, 72, 0.98) 0%, rgba(11, 22, 46, 1) 100%);
   box-shadow:
-    0 0 0 3.5px rgba(20, 108, 255, 0.14),
-    0 8px 28px rgba(20, 108, 255, 0.12),
-    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    0 0 0 3px rgba(56, 189, 248, 0.25),
+    0 12px 36px rgba(20, 108, 255, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
 }
 
 .vf-chat-input-dock.is-disabled {
   opacity: 0.55;
-  background: #f5f7fb;
+  background: rgba(15, 23, 42, 0.6);
   cursor: not-allowed;
 }
 
@@ -44,15 +45,15 @@
   box-shadow: none !important;
   background: transparent;
   font-size: 13.5px;
-  color: #07152e;
+  color: #f8fafc;
   height: 38px;
   letter-spacing: -0.01em;
   font-family: inherit;
-  font-weight: 450;
+  font-weight: 500;
 }
 
 .vf-chat-input-dock__field::placeholder {
-  color: #94a3b8;
+  color: rgba(148, 163, 184, 0.7);
   font-size: 13px;
   font-weight: 400;
 }
@@ -63,8 +64,8 @@
   height: 37px;
   border-radius: 50%;
   border: 0;
-  background: #e2e8f0;
-  color: #94a3b8;
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.35);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -74,18 +75,18 @@
 }
 
 .vf-chat-input-dock__send.has-content {
-  background: linear-gradient(145deg, #092352 0%, #146cff 100%);
+  background: linear-gradient(135deg, #146cff 0%, #00d2ff 100%);
   color: #ffffff;
   box-shadow:
-    0 4px 16px rgba(20, 108, 255, 0.4),
-    inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    0 4px 18px rgba(0, 210, 255, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.4);
 }
 
 .vf-chat-input-dock__send.has-content:hover {
   box-shadow:
-    0 6px 22px rgba(20, 108, 255, 0.55),
-    inset 0 1px 0 rgba(255, 255, 255, 0.3);
-  transform: scale(1.04);
+    0 6px 26px rgba(0, 210, 255, 0.7),
+    inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  transform: scale(1.06);
 }
 
 .vf-chat-input-dock__send-icon {
