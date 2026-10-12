@@ -492,6 +492,20 @@ async def respond_node(state: AgentState) -> dict:
     if intent == "compare":
         return await _handle_compare(state)
 
+    # 4b. Handle profile reset requests (Làm mới hồ sơ / xóa trí nhớ AI)
+    if intent == "profile_reset":
+        return {
+            "response": (
+                "Dạ em đã làm mới toàn bộ hồ sơ tiêu chí (ngân sách, số chỗ ngồi, mục đích sử dụng) của anh/chị rồi ạ! 🚗✨\n\n"
+                "Hiện tại tài khoản đã trở về trạng thái ban đầu sạch sẽ hoàn toàn. "
+                "Anh/chị đang quan tâm đến dòng xe nào của VinFast, hoặc muốn tìm xe theo nhu cầu ra sao để em hỗ trợ tư vấn từ đầu nhé ạ?"
+            ),
+            "profile_cleared": True,
+            "extracted_profile": {},
+            "current_profile": {},
+            "recommendations": None,
+        }
+
     # 5. Handle factual QA (Hỏi đáp thông số, sạc pin, kỹ thuật)
     if intent == "factual_qa":
         return await _handle_factual_qa(state)
@@ -804,7 +818,7 @@ async def _handle_compare(state: AgentState) -> dict:
                     "\n\n💡 **Góc nhìn tư vấn từ chuyên viên**:\n"
                     "- Nếu anh/chị ưu tiên tính kinh tế, chi phí ban đầu nhẹ nhàng và sự linh hoạt tối đa khi di chuyển phố đông: phiên bản/mẫu xe nhỏ gọn hơn sẽ là lựa chọn vô cùng sáng suốt.\n"
                     "- Nếu gia đình đông thành viên, thường xuyên có những chuyến đi xa cần không gian cốp rộng rãi và trang bị tiện nghi: dòng xe phân khúc trên sẽ mang lại trải nghiệm thoải mái vượt trội.\n\n"
-                    "Dạ bên em đang có sẵn cả 2 mẫu xe lái thử tại showroom, anh/chị có muốn đăng ký lái thử trực tiếp để trải nghiệm thực tế và chọn được mẫu xe ưng ý nhất không ạ?"
+                    "Dạ bên em đang có sẵn cả 2 mẫu xe lái thử tại showroom, anh/chị có thể cho biết thêm về ngân sách dự kiến hoặc đăng ký lái thử trực tiếp để trải nghiệm thực tế và chọn được mẫu xe ưng ý nhất không ạ?"
                 )
                 return {"response": f"{cleaned}{sales_advice}"}
         except Exception:
@@ -990,7 +1004,7 @@ def _enrich_with_sales_pitch(grounded: str, query: str, state: AgentState | None
             + (context_tail.strip() if context_tail else default_tail)
         )
     elif "vf 6" in q_norm or "vf6" in q_norm:
-        default_tail = "Anh/chị đang quan tâm bản VF 6 Eco hay Plus để em chuẩn bị xe cho anh/chị lái thử trải nghiệm thực tế ạ?"
+        default_tail = "Anh/chị đang quan tâm bản VF 6 Eco hay Plus với mức ngân sách dự kiến thế nào để em chuẩn bị xe cho anh/chị lái thử trải nghiệm thực tế ạ?"
         pitch = (
             "\n\n💡 **Ưu điểm nổi bật của VinFast VF 6**:\n"
             "- **Vận hành & Tầm xa**: Quãng đường 460 km (Plus) và 485 km (Eco) đáp ứng thoải mái cả tuần đi phố hoặc xuyên tỉnh cuối tuần.\n"
@@ -1434,6 +1448,35 @@ async def _handle_factual_qa(state: AgentState) -> dict:
     is_fengshui = any(k in q_norm for k in [
         "menh", "phong thuy", "hop menh", "ngu hanh", "mang kim", "mang moc", "mang thuy", "mang hoa", "mang tho", "sinh nam"
     ])
+
+    # Check if this is an elliptical continuation query referencing the Feng Shui topic from recent history
+    # e.g., "vậy chiếc vf7 thì sao", "thế còn vf8 thì sao", "còn màu trắng thì sao"
+    inherited_elem_key = None
+    if not is_fengshui and any(k in q_norm for k in ["thi sao", "the nao", "ra sao", "nhu the nao", "the con", "con chiec", "con xe"]):
+        history = state.get("history") or []
+        for msg in reversed(history[-4:]):
+            c_norm = normalize_text(msg.get("content", ""))
+            if any(k in c_norm for k in ["menh thuy", "mang thuy", "hanh thuy", "thuy"]):
+                inherited_elem_key = "thuy"
+                is_fengshui = True
+                break
+            elif any(k in c_norm for k in ["menh kim", "mang kim", "hanh kim"]):
+                inherited_elem_key = "kim"
+                is_fengshui = True
+                break
+            elif any(k in c_norm for k in ["menh moc", "mang moc", "hanh moc"]):
+                inherited_elem_key = "moc"
+                is_fengshui = True
+                break
+            elif any(k in c_norm for k in ["menh hoa", "mang hoa", "hanh hoa"]):
+                inherited_elem_key = "hoa"
+                is_fengshui = True
+                break
+            elif any(k in c_norm for k in ["menh tho", "mang tho", "hanh tho"]):
+                inherited_elem_key = "tho"
+                is_fengshui = True
+                break
+
     if is_fengshui:
         curr_prof = state.get("current_profile") if state else None
         prof_dict = {}
@@ -1445,11 +1488,466 @@ async def _handle_factual_qa(state: AgentState) -> dict:
             elif hasattr(curr_prof, "dict"):
                 prof_dict = curr_prof.dict()
         known_budget = prof_dict.get("budget_max_vnd")
-        budget_str = f" với mức ngân sách khoảng {int(known_budget / 1_000_000):,} triệu" if known_budget else ""
-
-        # Check which element (mệnh) is mentioned
         known_seats = prof_dict.get("seat_count")
-        if any(k in q_norm for k in ["menh thuy", "mang thuy", "thuy"]):
+
+        # Determine element (mệnh)
+        elem_key = inherited_elem_key
+        elem_name = ""
+        sinh_rel = ""
+        hop_rel = ""
+        khac_rel = ""
+        if elem_key == "thuy" or any(k in q_norm for k in ["menh thuy", "mang thuy", "thuy"]):
+            elem_key = "thuy"
+            elem_name = "Thủy"
+            sinh_rel = "Kim sinh Thủy"
+            hop_rel = "Thủy hòa Thủy"
+            khac_rel = "Thổ khắc Thủy"
+        elif elem_key == "kim" or any(k in q_norm for k in ["menh kim", "mang kim", "kim"]):
+            elem_key = "kim"
+            elem_name = "Kim"
+            sinh_rel = "Thổ sinh Kim"
+            hop_rel = "Kim hòa Kim"
+            khac_rel = "Hỏa khắc Kim"
+        elif elem_key == "moc" or any(k in q_norm for k in ["menh moc", "mang moc", "moc"]):
+            elem_key = "moc"
+            elem_name = "Mộc"
+            sinh_rel = "Thủy sinh Mộc"
+            hop_rel = "Mộc hòa Mộc"
+            khac_rel = "Kim khắc Mộc"
+        elif elem_key == "hoa" or any(k in q_norm for k in ["menh hoa", "mang hoa", "hoa"]):
+            elem_key = "hoa"
+            elem_name = "Hỏa"
+            sinh_rel = "Mộc sinh Hỏa"
+            hop_rel = "Hỏa hòa Hỏa"
+            khac_rel = "Thủy khắc Hỏa"
+        elif elem_key == "tho" or any(k in q_norm for k in ["menh tho", "mang tho", "tho"]):
+            elem_key = "tho"
+            elem_name = "Thổ"
+            sinh_rel = "Hỏa sinh Thổ"
+            hop_rel = "Thổ hòa Thổ"
+            khac_rel = "Mộc khắc Thổ"
+
+        # Check if an explicit car model is requested
+        car_specs = [
+            {
+                "id": "vf9",
+                "keys": ["vf 9", "vf9"],
+                "name": "VinFast VF 9",
+                "short_name": "VF 9",
+                "segment": "E-SUV Full-Size Chủ Tịch",
+                "seats": "6 - 7 chỗ",
+                "min_price": 1_348_000_000,
+                "max_price": 1_561_000_000,
+                "price_str": "1.348 - 1.561 tỷ VNĐ",
+                "down_payment_est": "~404 - 468 triệu VNĐ",
+                "monthly_est": "~14 - 17 triệu VNĐ/tháng",
+                "colors": {
+                    "thuy": {
+                        "tuong_sinh": "Màu Trắng (Brahminy White), Bạc (Desat Silver) và Xám (Neptune Grey / Granite)",
+                        "tuong_hop": "Màu Xanh (VinFast Blue), Đen (Jet Black) và đặc biệt là Xanh biển sâu (Deep Ocean - màu độc bản thượng lưu trên VF 9)",
+                        "tuong_khac": "Màu Cam Đất (Terracotta) và Vàng ánh kim (Golden Bronze)",
+                        "interior": "Nội thất da cao cấp màu Đen hoặc Xanh Navy chuẩn phong thủy hành Thủy.",
+                    },
+                    "kim": {
+                        "tuong_sinh": "Màu Vàng ánh kim (Golden Bronze) hoặc Cam Đất (Terracotta)",
+                        "tuong_hop": "Màu Trắng (Brahminy White), Bạc (Desat Silver), Xám (Neptune Grey / Granite)",
+                        "tuong_khac": "Màu Đỏ (Crimson Red)",
+                        "interior": "Nội thất da Nâu da bò (Saddle Brown) hoặc Be (Cotton Beige) cực kỳ vượng tài lộc.",
+                    },
+                    "moc": {
+                        "tuong_sinh": "Màu Đen (Jet Black), Xanh (VinFast Blue) và Xanh biển sâu (Deep Ocean)",
+                        "tuong_hop": "Màu Xanh Deep Ocean (ánh rêu lam sang trọng)",
+                        "tuong_khac": "Màu Trắng (Brahminy White), Bạc (Desat Silver)",
+                        "interior": "Nội thất da Đen hoặc Xanh Navy quý phái, Thủy sinh Mộc hanh thông.",
+                    },
+                    "hoa": {
+                        "tuong_sinh": "Màu Xanh Deep Ocean (ánh rêu mộc)",
+                        "tuong_hop": "Màu Đỏ (Crimson Red - quyền lực, thể thao, nhiệt huyết)",
+                        "tuong_khac": "Màu Đen (Jet Black), Xanh dương (VinFast Blue)",
+                        "interior": "Nội thất da Nâu Saddle Brown kết hợp chỉ viền thể thao.",
+                    },
+                    "tho": {
+                        "tuong_sinh": "Màu Đỏ (Crimson Red)",
+                        "tuong_hop": "Màu Cam Đất (Terracotta - màu độc quyền trên VF 9) và Vàng ánh kim (Golden Bronze)",
+                        "tuong_khac": "Màu Xanh lá cây, Xanh dương đậm",
+                        "interior": "Nội thất da cao cấp Nâu da bò (Saddle Brown) hoặc Be Cotton Beige cực kỳ hòa hợp.",
+                    },
+                },
+            },
+            {
+                "id": "vf8",
+                "keys": ["vf 8", "vf8"],
+                "name": "VinFast VF 8",
+                "short_name": "VF 8",
+                "segment": "D-SUV Toàn Cầu Sang Trọng",
+                "seats": "5 chỗ",
+                "min_price": 898_000_000,
+                "max_price": 1_079_000_000,
+                "price_str": "898 triệu - 1.079 tỷ VNĐ",
+                "down_payment_est": "~270 - 324 triệu VNĐ",
+                "monthly_est": "~9.5 - 12 triệu VNĐ/tháng",
+                "colors": {
+                    "thuy": {
+                        "tuong_sinh": "Màu Trắng (Brahminy White), Bạc (Desat Silver), Xám (Neptune Grey)",
+                        "tuong_hop": "Màu Xanh (VinFast Blue) và Đen (Jet Black)",
+                        "tuong_khac": "Màu Vàng cát, Cam đất",
+                        "interior": "Nội thất da cao cấp màu Đen chuẩn chỉnh.",
+                    },
+                    "kim": {
+                        "tuong_sinh": "Màu Vàng ánh kim hoặc Nâu",
+                        "tuong_hop": "Màu Trắng (Brahminy White), Bạc (Desat Silver), Xám (Neptune Grey)",
+                        "tuong_khac": "Màu Đỏ (Crimson Red)",
+                        "interior": "Nội thất da Nâu da bò Saddle Brown rất sang trọng.",
+                    },
+                    "moc": {
+                        "tuong_sinh": "Màu Đen (Jet Black), Xanh (VinFast Blue)",
+                        "tuong_hop": "Màu Xanh dương VinFast Blue",
+                        "tuong_khac": "Màu Trắng, Bạc",
+                        "interior": "Nội thất da Đen quý phái.",
+                    },
+                    "hoa": {
+                        "tuong_sinh": "Màu tươi sáng, ấm áp",
+                        "tuong_hop": "Màu Đỏ (Crimson Red - cuốn hút phong cách châu Âu)",
+                        "tuong_khac": "Màu Đen, Xanh dương",
+                        "interior": "Nội thất da Nâu Saddle Brown ấm áp.",
+                    },
+                    "tho": {
+                        "tuong_sinh": "Màu Đỏ (Crimson Red)",
+                        "tuong_hop": "Màu Nâu, Vàng ánh kim",
+                        "tuong_khac": "Màu Xanh lá cây",
+                        "interior": "Nội thất da Nâu da bò Saddle Brown rất vượng khí.",
+                    },
+                },
+            },
+            {
+                "id": "vf7",
+                "keys": ["vf 7", "vf7"],
+                "name": "VinFast VF 7",
+                "short_name": "VF 7",
+                "segment": "C-SUV Thể Thao Đột Phá",
+                "seats": "5 chỗ",
+                "min_price": 740_000_000,
+                "max_price": 850_000_000,
+                "price_str": "740 - 850 triệu VNĐ",
+                "down_payment_est": "~220 - 255 triệu VNĐ",
+                "monthly_est": "~8 - 9.5 triệu VNĐ/tháng",
+                "colors": {
+                    "thuy": {
+                        "tuong_sinh": "Màu Trắng (Brahminy White), Bạc (Desat Silver), Xám (Neptune Grey)",
+                        "tuong_hop": "Màu Xanh (VinFast Blue) và Đen (Jet Black)",
+                        "tuong_khac": "Màu Vàng cát, Nâu",
+                        "interior": "Nội thất thể thao phối tông Đen hiện đại.",
+                    },
+                    "kim": {
+                        "tuong_sinh": "Màu Vàng cát, Nâu đất",
+                        "tuong_hop": "Màu Trắng (Brahminy White), Bạc (Desat Silver), Xám (Neptune Grey)",
+                        "tuong_khac": "Màu Đỏ (Crimson Red)",
+                        "interior": "Ngoại thất Trắng hoặc Bạc tôn đường nét phi thuyền tương lai.",
+                    },
+                    "moc": {
+                        "tuong_sinh": "Màu Đen (Jet Black), Xanh (VinFast Blue)",
+                        "tuong_hop": "Màu Xanh dương đậm",
+                        "tuong_khac": "Màu Trắng, Bạc",
+                        "interior": "Nội thất Đen thể thao.",
+                    },
+                    "hoa": {
+                        "tuong_sinh": "Màu thể thao nổi bật",
+                        "tuong_hop": "Màu Đỏ (Crimson Red - cá tính, thể thao đột phá)",
+                        "tuong_khac": "Màu Đen, Xanh dương",
+                        "interior": "Nội thất Đen phối chỉ Đỏ thể thao.",
+                    },
+                    "tho": {
+                        "tuong_sinh": "Màu Đỏ (Crimson Red)",
+                        "tuong_hop": "Màu Nâu, Vàng cát",
+                        "tuong_khac": "Màu Xanh lá cây",
+                        "interior": "Ngoại thất Đỏ Crimson Red mang lại tài lộc dồi dào.",
+                    },
+                },
+            },
+            {
+                "id": "vf6",
+                "keys": ["vf 6", "vf6"],
+                "name": "VinFast VF 6",
+                "short_name": "VF 6",
+                "segment": "B-SUV Thời Thượng",
+                "seats": "5 chỗ",
+                "min_price": 646_000_000,
+                "max_price": 699_000_000,
+                "price_str": "646 - 699 triệu VNĐ",
+                "down_payment_est": "~194 - 210 triệu VNĐ",
+                "monthly_est": "~6.8 - 7.5 triệu VNĐ/tháng",
+                "colors": {
+                    "thuy": {
+                        "tuong_sinh": "Màu Trắng (Brahminy White), Bạc (Desat Silver), Xám (Neptune Grey)",
+                        "tuong_hop": "Màu Xanh (VinFast Blue)",
+                        "tuong_khac": "Màu Nâu đất (Sand Brown)",
+                        "interior": "Nội thất da cao cấp màu Đen thanh lịch.",
+                    },
+                    "kim": {
+                        "tuong_sinh": "Màu Nâu đất (Sand Brown - màu độc đáo trên VF 6)",
+                        "tuong_hop": "Màu Trắng (Brahminy White), Bạc (Desat Silver), Xám (Neptune Grey)",
+                        "tuong_khac": "Màu Đỏ (Crimson Red)",
+                        "interior": "Ngoại thất Bạc hoặc Nâu Sand Brown rất hợp mệnh Kim.",
+                    },
+                    "moc": {
+                        "tuong_sinh": "Màu Xanh (VinFast Blue)",
+                        "tuong_hop": "Màu Xanh lá nhạt (Sage Green) / Xanh rêu",
+                        "tuong_khac": "Màu Trắng, Bạc",
+                        "interior": "Màu Xanh VinFast Blue trẻ trung.",
+                    },
+                    "hoa": {
+                        "tuong_sinh": "Màu Xanh rêu nhạt",
+                        "tuong_hop": "Màu Đỏ (Crimson Red - sắc sảo, thời thượng)",
+                        "tuong_khac": "Màu Xanh dương",
+                        "interior": "Nội thất da Nâu Moka kết hợp ngoại thất Đỏ.",
+                    },
+                    "tho": {
+                        "tuong_sinh": "Màu Đỏ (Crimson Red)",
+                        "tuong_hop": "Màu Nâu đất (Sand Brown)",
+                        "tuong_khac": "Màu Xanh lá cây",
+                        "interior": "Màu Nâu Sand Brown là lựa chọn hoàn hảo cho mệnh Thổ.",
+                    },
+                },
+            },
+            {
+                "id": "vf5",
+                "keys": ["vf 5", "vf5"],
+                "name": "VinFast VF 5 Plus",
+                "short_name": "VF 5 Plus",
+                "segment": "A-SUV Đa Dụng Đô Thị",
+                "seats": "5 chỗ",
+                "min_price": 496_000_000,
+                "max_price": 496_000_000,
+                "price_str": "496 triệu VNĐ",
+                "down_payment_est": "~149 triệu VNĐ",
+                "monthly_est": "~5.2 triệu VNĐ/tháng",
+                "colors": {
+                    "thuy": {
+                        "tuong_sinh": "Màu Trắng (Brahminy White), Bạc (Desat Silver), Xám (Neptune Grey)",
+                        "tuong_hop": "Màu Xanh (VinFast Blue / Electric Blue)",
+                        "tuong_khac": "Màu Vàng, Nâu",
+                        "interior": "Tùy chọn phối nóc Trắng thân Xanh rất thời trang.",
+                    },
+                    "kim": {
+                        "tuong_sinh": "Màu Vàng cát, Be Champagne",
+                        "tuong_hop": "Màu Trắng (Brahminy White), Bạc (Desat Silver)",
+                        "tuong_khac": "Màu Đỏ (Crimson Red)",
+                        "interior": "Thân Bạc nóc Trắng rất sang.",
+                    },
+                    "moc": {
+                        "tuong_sinh": "Màu Xanh (VinFast Blue)",
+                        "tuong_hop": "Màu Xanh ngọc, Xanh lam nhạt",
+                        "tuong_khac": "Màu Trắng, Bạc",
+                        "interior": "Màu Xanh VinFast Blue trẻ trung năng động.",
+                    },
+                    "hoa": {
+                        "tuong_sinh": "Màu tươi sáng",
+                        "tuong_hop": "Màu Đỏ (Crimson Red), Cam",
+                        "tuong_khac": "Màu Xanh dương",
+                        "interior": "Màu Đỏ mui Trắng rất bắt mắt.",
+                    },
+                    "tho": {
+                        "tuong_sinh": "Màu Đỏ (Crimson Red)",
+                        "tuong_hop": "Màu Vàng, Be Champagne",
+                        "tuong_khac": "Màu Xanh lá",
+                        "interior": "Màu Vàng Be hoặc Đỏ mang lại hanh thông.",
+                    },
+                },
+            },
+            {
+                "id": "vf3",
+                "keys": ["vf 3", "vf3"],
+                "name": "VinFast VF 3",
+                "short_name": "VF 3",
+                "segment": "Mini-eSUV Cá Tính Đô Thị",
+                "seats": "4 chỗ",
+                "min_price": 285_000_000,
+                "max_price": 304_000_000,
+                "price_str": "285 - 304 triệu VNĐ",
+                "down_payment_est": "~85 - 91 triệu VNĐ",
+                "monthly_est": "~3 - 3.5 triệu VNĐ/tháng",
+                "colors": {
+                    "thuy": {
+                        "tuong_sinh": "Màu Trắng (Brahminy White), Xám (Neptune Grey)",
+                        "tuong_hop": "Màu Xanh Electric Blue, Xanh dương đậm",
+                        "tuong_khac": "Màu Vàng, Nâu",
+                        "interior": "Bản phối nóc Trắng thân Xanh Electric Blue cực kỳ bắt mắt.",
+                    },
+                    "kim": {
+                        "tuong_sinh": "Màu Vàng cá tính, Nâu",
+                        "tuong_hop": "Màu Trắng (Brahminy White), Xám (Neptune Grey)",
+                        "tuong_khac": "Màu Đỏ, Hồng, Tím",
+                        "interior": "Màu Trắng phối nóc Đen hoặc Trắng rất thanh lịch.",
+                    },
+                    "moc": {
+                        "tuong_sinh": "Màu Xanh dương (Electric Blue)",
+                        "tuong_hop": "Màu Xanh lá (Matcha Green), Xanh bạc hà (Mint Green)",
+                        "tuong_khac": "Màu Trắng, Bạc",
+                        "interior": "Màu Xanh Mint hoặc Matcha cực kỳ hottrend.",
+                    },
+                    "hoa": {
+                        "tuong_sinh": "Màu Xanh Matcha",
+                        "tuong_hop": "Màu Đỏ (Crimson Red), Hồng phấn (Sweet Pink), Tím",
+                        "tuong_khac": "Màu Xanh dương đậm",
+                        "interior": "Màu Hồng pastel hoặc Đỏ nổi bật, cá tính độc bản.",
+                    },
+                    "tho": {
+                        "tuong_sinh": "Màu Đỏ (Crimson Red), Hồng phấn",
+                        "tuong_hop": "Màu Vàng rực rỡ, Nâu cát",
+                        "tuong_khac": "Màu Xanh lá cây",
+                        "interior": "Màu Vàng phối nóc trắng rất hợp mệnh Thổ.",
+                    },
+                },
+            },
+            {
+                "id": "limo",
+                "keys": ["limo green", "limo"],
+                "name": "VinFast Limo Green",
+                "short_name": "Limo Green",
+                "segment": "MPV Điện 7 Chỗ Chuyên Dụng",
+                "seats": "7 chỗ",
+                "min_price": 699_000_000,
+                "max_price": 699_000_000,
+                "price_str": "699 triệu VNĐ",
+                "down_payment_est": "~210 triệu VNĐ",
+                "monthly_est": "~7.3 triệu VNĐ/tháng",
+                "colors": {
+                    "thuy": {
+                        "tuong_sinh": "Màu Trắng (Brahminy White), Bạc (Desat Silver)",
+                        "tuong_hop": "Màu Đen (Jet Black)",
+                        "tuong_khac": "Màu Vàng, Nâu",
+                        "interior": "Nội thất 7 chỗ rộng rãi, các tông màu Trắng/Bạc/Đen rất nhã nhặn.",
+                    },
+                    "kim": {
+                        "tuong_sinh": "Màu Vàng cát/Nâu",
+                        "tuong_hop": "Màu Trắng (Brahminy White), Bạc (Desat Silver)",
+                        "tuong_khac": "Màu Đỏ",
+                        "interior": "Màu Bạc hoặc Trắng trang nhã, bền dáng.",
+                    },
+                    "moc": {
+                        "tuong_sinh": "Màu Đen (Jet Black - Thủy sinh Mộc cực tốt)",
+                        "tuong_hop": "Màu Đen bóng sang trọng",
+                        "tuong_khac": "Màu Trắng, Bạc",
+                        "interior": "Màu Đen Jet Black tạo vẻ ngoài lịch lãm, uy tín.",
+                    },
+                    "hoa": {
+                        "tuong_sinh": "Màu trung tính",
+                        "tuong_hop": "Màu Đen hoặc phối phụ kiện phong thủy",
+                        "tuong_khac": "Màu Đen nhánh toàn phần",
+                        "interior": "Dán wrap hoặc phối phụ kiện đỏ phong thủy.",
+                    },
+                    "tho": {
+                        "tuong_sinh": "Màu Đỏ / Cam",
+                        "tuong_hop": "Màu Trắng, Bạc trang nhã",
+                        "tuong_khac": "Màu Xanh lá",
+                        "interior": "Màu Trắng hoặc Bạc hài hòa tài lộc cho chủ xe.",
+                    },
+                },
+            },
+        ]
+
+        explicit_car = None
+        for spec in car_specs:
+            if any(k in q_norm or k in raw_query.lower() for k in spec["keys"]):
+                explicit_car = spec
+                break
+
+        # If user explicitly asked about a specific vehicle (e.g., "mệnh thủy thì vf9 có màu gì hợp")
+        if explicit_car and elem_key:
+            elem_data = explicit_car["colors"].get(elem_key, {})
+            tuong_sinh = elem_data.get("tuong_sinh", "Màu Trắng, Bạc")
+            tuong_hop = elem_data.get("tuong_hop", "Màu theo phong thủy")
+            tuong_khac = elem_data.get("tuong_khac", "Màu tương khắc")
+            interior = elem_data.get("interior", "")
+
+            # Build direct color advice for the explicitly requested car
+            resp = (
+                f"Dạ đối với mẫu xe **{explicit_car['name']}** ({explicit_car['segment']}), "
+                f"anh/chị **mệnh {elem_name}** có những tùy chọn màu sắc rất đẹp và chuẩn phong thủy như sau:\n\n"
+                f"• **Màu Tương sinh ({sinh_rel} - CỰC TỐT, thu hút tài lộc)**: {tuong_sinh}.\n"
+                f"• **Màu Tương hợp ({hop_rel} - Hài hòa, thuận buồm xuôi gió)**: {tuong_hop}.\n"
+                f"• **Màu Tương khắc ({khac_rel} - Nên hạn chế)**: {tuong_khac}.\n"
+                f"• **Gợi ý nội thất**: {interior}"
+            )
+
+            # Bridge logic: Handle budget mismatch respectfully
+            if known_budget and known_budget < explicit_car["min_price"]:
+                b_mil = int(known_budget / 1_000_000)
+                gap_mil = int((explicit_car["min_price"] - known_budget) / 1_000_000)
+
+                # Determine in-budget alternatives matching element and seat preference
+                alt_options = []
+                if explicit_car["id"] == "vf9" or known_seats == 7:
+                    alt_options.append(
+                        f"• **Nếu cần không gian 7 chỗ rộng rãi**: Mẫu **VinFast Limo Green (699 triệu VNĐ)** có sẵn các màu Trắng, Bạc, Đen chuẩn mệnh {elem_name}, lăn bánh trọn vẹn trong tầm tài chính ~{b_mil:,} triệu."
+                    )
+                    alt_options.append(
+                        f"• **Nếu thích dòng SUV hiện đại, công nghệ cao**: Mẫu **VF 6 Plus (699 triệu VNĐ)** hoặc **VF 5 Plus (496 triệu VNĐ)** có đầy đủ tùy chọn màu hợp mệnh {elem_name} và trang bị ADAS thông minh."
+                    )
+                elif b_mil <= 550:
+                    alt_options.append(
+                        f"• Mẫu A-SUV **VinFast VF 5 Plus (496 triệu VNĐ)** vừa vặn ngân sách, sẵn các màu chuẩn mệnh {elem_name} giao ngay."
+                    )
+                    alt_options.append(
+                        f"• Hoặc dòng B-SUV **VF 6 Eco (646 triệu VNĐ)** nếu gia đình muốn cố thêm một chút để có xe rộng rãi hơn."
+                    )
+                else:
+                    alt_options.append(
+                        f"• Dòng B-SUV **VinFast VF 6 (646 - 699 triệu VNĐ)** hoặc A-SUV **VF 5 Plus (496 triệu VNĐ)** có đầy đủ các tùy chọn màu hợp mệnh {elem_name}, trang bị ngập tràn và chi phí hoàn toàn nằm trong tầm tài chính."
+                    )
+                alt_str = "\n".join(alt_options)
+
+                if gap_mil <= 50:
+                    bridge_text = (
+                        f"\n\n💡 **Tư vấn tài chính & bắc cầu ngân sách**:\n"
+                        f"Em thấy trong trao đổi trước đây, dự toán ngân sách của anh/chị đang ở khoảng **{b_mil:,} triệu VNĐ**. "
+                        f"Trong khi đó, mẫu C-SUV thể thao **{explicit_car['short_name']}** có giá niêm yết từ **{explicit_car['price_str']}** — "
+                        f"bản **VF 7 Eco (740 triệu VNĐ)** chỉ chênh lệch nhẹ khoảng **{gap_mil:,} triệu VNĐ**!\n\n"
+                        f"Đây là mức đầu tư thêm rất xứng đáng và thực tế hơn nhiều so với việc lên VF 9. "
+                        f"Chỉ cần thêm khoảng {gap_mil:,} triệu là anh/chị sở hữu ngay chiếc C-SUV thể thao phân khúc C rộng rãi vượt trội, "
+                        f"thiết kế phi thuyền Torino Design ấn tượng, động cơ 174 mã lực và ngập tràn công nghệ.\n\n"
+                        f"Để anh/chị thuận tiện cân đối, em xin gợi ý 2 phương án:\n"
+                        f"1. **Phương án 1 (Lên VF 7 Eco)**: Bù thêm khoảng {gap_mil:,} triệu hoặc trả góp chỉ cần thanh toán trước khoảng **30% (tương đương {explicit_car['down_payment_est']})**, tiền gốc và lãi khoảng **{explicit_car['monthly_est']}**.\n"
+                        f"2. **Phương án 2 (Giữ trọn ngân sách {b_mil:,} triệu)**: Mẫu B-SUV **VinFast VF 6 Plus (699 triệu VNĐ)** có sẵn các màu Trắng, Bạc, Xanh VinFast Blue rất đẹp, chuẩn phong thủy mệnh {elem_name} và lăn bánh vừa vặn trong tầm tài chính.\n\n"
+                        f"Anh/chị đang nghiêng về phương án bù thêm 40 triệu để lên thẳng mẫu C-SUV thể thao **VF 7 Eco**, "
+                        f"hay muốn em gửi bảng tính lăn bánh trọn vẹn của **VF 6 Plus** ạ?"
+                    )
+                else:
+                    bridge_text = (
+                        f"\n\n💡 **Tư vấn tài chính & bắc cầu ngân sách**:\n"
+                        f"Em thấy trong trao đổi trước đây, dự toán ngân sách của anh/chị đang ở khoảng **{b_mil:,} triệu VNĐ**. "
+                        f"Trong khi đó, mẫu xe cao cấp **{explicit_car['short_name']}** có giá niêm yết từ **{explicit_car['price_str']}** "
+                        f"(chênh lệch khoảng **{gap_mil:,} triệu VNĐ**).\n\n"
+                        f"Để anh/chị thuận tiện cân đối, em xin gợi ý 2 giải pháp tối ưu:\n"
+                        f"1. **Phương án Nâng hạng trả góp (Sở hữu ngay {explicit_car['short_name']})**:\n"
+                        f"   • Anh/chị chỉ cần thanh toán trước khoảng **30% (tương đương {explicit_car['down_payment_est']})** là có thể nhận xe ngay.\n"
+                        f"   • Số tiền còn lại vay ngân hàng với gói ưu đãi lãi suất cố định của VinFast, tiền gốc và lãi khoảng **{explicit_car['monthly_est']}**.\n"
+                        f"2. **Phương án Lựa chọn mẫu xe vừa vặn ngân sách ~{b_mil:,} triệu (Sẵn màu hợp mệnh {elem_name})**:\n"
+                        f"{alt_str}\n\n"
+                        f"Anh/chị đang nghiêng về phương án trả góp để lên thẳng mẫu xe đẳng cấp **{explicit_car['short_name']}**, "
+                        f"hay muốn em gửi bảng lăn bánh chi tiết các dòng xe chuẩn ngân sách khoảng {b_mil:,} triệu ạ?"
+                    )
+                resp += bridge_text
+            elif known_budget and known_budget >= explicit_car["min_price"]:
+                b_mil = int(known_budget / 1_000_000)
+                resp += (
+                    f"\n\n💡 **Về mức giá & ngân sách**:\n"
+                    f"Mẫu **{explicit_car['name']}** có giá niêm yết từ **{explicit_car['price_str']}**, "
+                    f"hoàn toàn nằm trọn vẹn trong kế hoạch tài chính khoảng **{b_mil:,} triệu VNĐ** của anh/chị.\n\n"
+                    f"Anh/chị đang nghiêng về màu nào nhất trên {explicit_car['short_name']} để em hỗ trợ kiểm tra xe có sẵn giao ngay và gửi bảng lăn bánh chi tiết ạ?"
+                )
+            else:
+                resp += (
+                    f"\n\n💡 **Về mức giá & phương án trả góp**:\n"
+                    f"Mẫu **{explicit_car['name']}** hiện có giá niêm yết từ **{explicit_car['price_str']}**. "
+                    f"VinFast hiện hỗ trợ gói trả góp ưu đãi chỉ cần trả trước khoảng 30% (từ **{explicit_car['down_payment_est']}**) là có thể nhận xe ngay.\n\n"
+                    f"Anh/chị đang quan tâm phiên bản nào của {explicit_car['short_name']} và có cần em gửi bảng dự toán lăn bánh hoặc hình ảnh thực tế màu xe không ạ?"
+                )
+            return {"response": resp}
+
+        # Check which element (mệnh) is mentioned if no explicit car was named
+        budget_str = f" với mức ngân sách khoảng {int(known_budget / 1_000_000):,} triệu" if known_budget else ""
+        if elem_key == "thuy" or any(k in q_norm for k in ["menh thuy", "mang thuy", "thuy"]):
             if known_seats == 7:
                 rec_models = "Limo Green (699 triệu - 7 chỗ) hoặc VF 9 (1.348 - 1.561 tỷ)"
                 seat_tip = "\n\n💡 **Tư vấn theo nhu cầu 7 chỗ**: Mẫu **VinFast Limo Green (699 triệu)** có sẵn các màu Trắng, Bạc và Đen rất chuẩn phong thủy mệnh Thủy; hoặc dòng E-SUV chủ tịch **VF 9** có màu Trắng Brahminy White, Đen Jet Black và Xanh VinFast Blue sang trọng đỉnh cao."
@@ -1466,7 +1964,7 @@ async def _handle_factual_qa(state: AgentState) -> dict:
                     "Anh/chị đang nghiêng về màu Trắng nhã nhặn hay Xanh dương cá tính để em gửi hình ảnh thực tế và bảng lăn bánh chi tiết ạ?"
                 )
             }
-        elif any(k in q_norm for k in ["menh kim", "mang kim", "kim"]):
+        elif elem_key == "kim" or any(k in q_norm for k in ["menh kim", "mang kim", "kim"]):
             seat_tip = "\n\n💡 **Tư vấn theo nhu cầu 7 chỗ**: Dòng xe 7 chỗ **Limo Green (699 triệu)** hoặc **VF 9** có sẵn màu Trắng và Bạc cực kỳ vượng cho chủ nhân mệnh Kim." if known_seats == 7 else ""
             return {
                 "response": (
@@ -1478,7 +1976,7 @@ async def _handle_factual_qa(state: AgentState) -> dict:
                     "Anh/chị yêu thích màu Trắng ngọc trai thanh lịch hay màu Vàng/Nâu đất ấm áp để em hỗ trợ thêm ạ?"
                 )
             }
-        elif any(k in q_norm for k in ["menh moc", "mang moc", "moc"]):
+        elif elem_key == "moc" or any(k in q_norm for k in ["menh moc", "mang moc", "moc"]):
             seat_tip = "\n\n💡 **Tư vấn theo nhu cầu 7 chỗ**: Mẫu 7 chỗ **Limo Green** có màu Đen Jet Black tương sinh Thủy sinh Mộc rất sang trọng." if known_seats == 7 else ""
             return {
                 "response": (
@@ -1489,7 +1987,7 @@ async def _handle_factual_qa(state: AgentState) -> dict:
                     f"Dạ{budget_str}, anh/chị đang quan tâm dòng xe nào để em kiểm tra các màu sắc hợp mệnh Mộc có sẵn xe giao ngay nhé ạ?{seat_tip}"
                 )
             }
-        elif any(k in q_norm for k in ["menh hoa", "mang hoa", "hoa"]):
+        elif elem_key == "hoa" or any(k in q_norm for k in ["menh hoa", "mang hoa", "hoa"]):
             return {
                 "response": (
                     "Dạ với anh/chị **mệnh Hỏa**, theo Ngũ hành xe cộ mang lại năng lượng tích cực:\n\n"
@@ -1499,7 +1997,7 @@ async def _handle_factual_qa(state: AgentState) -> dict:
                     f"Dạ{budget_str}, màu Đỏ Crimson Red của VinFast rất rực rỡ và thể thao, anh/chị có muốn em gửi bảng giá lăn bánh và ảnh xe màu Đỏ không ạ?"
                 )
             }
-        elif any(k in q_norm for k in ["menh tho", "mang tho", "tho"]):
+        elif elem_key == "tho" or any(k in q_norm for k in ["menh tho", "mang tho", "tho"]):
             seat_tip = "\n\n💡 **Tư vấn theo nhu cầu 7 chỗ**: Dòng xe E-SUV 7 chỗ **VF 9** có tùy chọn màu Cam Đất Terracotta cực kỳ đẳng cấp, hợp trọn vẹn mệnh Thổ." if known_seats == 7 else ""
             return {
                 "response": (
@@ -1511,12 +2009,20 @@ async def _handle_factual_qa(state: AgentState) -> dict:
                 )
             }
 
-    # Instant expert response for vehicle colors and seat count questions
+    # Instant expert response for vehicle colors, seat count and model inquiry questions
     is_color_q = any(k in q_norm for k in ["mau sac", "bang mau", "chon mau", "son xe"]) or (
         "mau" in q_norm and not any(m in q_norm for m in ["mau xe", "mau nao", "cac mau", "mau nay", "cung phan khuc", "phan khuc"])
     ) or ("màu" in raw_query.lower() and "mẫu" not in raw_query.lower())
     is_seat_q = any(k in q_norm for k in ["may cho", "bao nhieu cho", "so cho", "may ghe", "bao nhieu ghe"])
-    if (is_color_q or is_seat_q) and not is_fengshui:
+    is_version_q = any(k in q_norm for k in [
+        "phien ban", "ban nao", "co nhung ban", "co may ban", "cac ban", "nhung ban",
+        "cac phien ban", "nhung phien ban", "may ban", "nhung phien ban nao"
+    ])
+    is_inquiry_q = any(k in q_norm for k in [
+        "thi sao", "the nao", "ra sao", "nhu the nao", "co gi", "the con", "thong tin ve", "tim hieu ve",
+        "tu van", "tu van cho", "tu van ve", "gioi thieu", "tim hieu", "xem xe", "thong tin xe", "thong tin"
+    ])
+    if (is_color_q or is_seat_q or is_version_q or is_inquiry_q) and not is_fengshui:
         model_answers = {
             "vf 3": (
                 "Dạ về mẫu **VinFast VF 3 (Mini-eSUV Đô Thị)**:\n"
@@ -1560,9 +2066,112 @@ async def _handle_factual_qa(state: AgentState) -> dict:
                 "- **Giá tham khảo**: 1.348 tỷ VNĐ (Eco), 1.529 tỷ VNĐ (Plus 7 chỗ), 1.561 tỷ VNĐ (Plus 6 chỗ), pin 123 kWh tầm xa lên tới 626 km.\n\n"
                 "Dạ gia đình mình có bao nhiêu thành viên để em tư vấn bố trí hàng ghế 6 chỗ hay 7 chỗ phù hợp ạ?"
             ),
+            "limo green": (
+                "Dạ về mẫu **VinFast Limo Green (MPV / Sedan Điện 7 Chỗ Chuyên Dụng)**:\n"
+                "- **Số chỗ ngồi**: 7 chỗ ngồi rộng rãi, không gian thoải mái cho cả 3 hàng ghế.\n"
+                "- **Màu sắc ngoại thất**: Các màu chủ đạo thanh lịch (Trắng Brahminy White, Bạc Desat Silver, Đen Jet Black).\n"
+                "- **Phiên bản & Giá niêm yết**: 1 phiên bản chính thức **Limo Green Tiêu chuẩn (mã SL1VV)** giá **699 triệu VNĐ**, pin LFP 60.4 kWh, tầm hoạt động catalog 457 km/lần sạc.\n\n"
+                "Dạ anh/chị dự kiến dùng Limo Green cho gia đình hay chạy dịch vụ vận tải hành khách để em hỗ trợ phương án lăn bánh tối ưu nhất ạ?"
+            ),
+            "limo": (
+                "Dạ về mẫu **VinFast Limo Green (MPV / Sedan Điện 7 Chỗ Chuyên Dụng)**:\n"
+                "- **Số chỗ ngồi**: 7 chỗ ngồi rộng rãi, không gian thoải mái cho cả 3 hàng ghế.\n"
+                "- **Màu sắc ngoại thất**: Các màu chủ đạo thanh lịch (Trắng Brahminy White, Bạc Desat Silver, Đen Jet Black).\n"
+                "- **Phiên bản & Giá niêm yết**: 1 phiên bản chính thức **Limo Green Tiêu chuẩn (mã SL1VV)** giá **699 triệu VNĐ**, pin LFP 60.4 kWh, tầm hoạt động catalog 457 km/lần sạc.\n\n"
+                "Dạ anh/chị dự kiến dùng Limo Green cho gia đình hay chạy dịch vụ vận tải hành khách để em hỗ trợ phương án lăn bánh tối ưu nhất ạ?"
+            ),
+            "herio": (
+                "Dạ về mẫu **VinFast Herio Green (A-SUV Chuyên Dụng 5 Chỗ)**:\n"
+                "- **Số chỗ ngồi**: 5 chỗ ngồi đa dụng, khoảng sáng gầm cao.\n"
+                "- **Màu sắc ngoại thất**: Trắng Brahminy White, Bạc Desat Silver, Xám Neptune Grey, Xanh VinFast Blue, Đỏ Crimson Red.\n"
+                "- **Phiên bản & Giá niêm yết**: Gồm 2 phiên bản chính thức: **Herio Green Tiêu chuẩn - 1 (GA1QV)** giá **469 triệu VNĐ** và **Herio Green Tiêu chuẩn - 2 (GA1XV)** giá **450 triệu VNĐ** (tầm hoạt động 326 km/lần sạc NEDC, pin 37.23 kWh).\n\n"
+                "Dạ anh/chị đang quan tâm bản Tiêu chuẩn 1 hay Tiêu chuẩn 2 để em hỗ trợ chi tiết ạ?"
+            ),
+            "minio": (
+                "Dạ về mẫu **VinFast Minio Green (Mini-eSUV Đô Thị Tiết Kiệm)**:\n"
+                "- **Số chỗ ngồi**: 4 chỗ ngồi nhỏ gọn linh hoạt.\n"
+                "- **Phiên bản & Giá niêm yết**: Giá niêm yết 188 triệu VNĐ, tầm hoạt động 210 km/lần sạc.\n\n"
+                "Anh/chị có cần em gửi thêm thông tin chi tiết về mẫu xe này không ạ?"
+            ),
+            "nerio": (
+                "Dạ về mẫu **VinFast Nerio Green (SUV Điện Kinh Tế)**:\n"
+                "- **Số chỗ ngồi**: 5 chỗ ngồi rộng rãi.\n"
+                "- **Phiên bản & Giá niêm yết**: Giá niêm yết 668 triệu VNĐ, tầm hoạt động 277 km/lần sạc.\n\n"
+                "Anh/chị có cần em tư vấn thêm về phương án tài chính cho mẫu xe này không ạ?"
+            ),
+            "mpv 7": (
+                "Dạ về mẫu **VinFast VF MPV 7 (MPV Gia Đình 7 Chỗ)**:\n"
+                "- **Số chỗ ngồi**: 7 chỗ ngồi tiện nghi cho đại gia đình.\n"
+                "- **Phiên bản & Giá niêm yết**: Giá niêm yết 750 triệu VNĐ, tầm hoạt động 450 km/lần sạc.\n\n"
+                "Anh/chị có muốn em xếp lịch lái thử mẫu xe này tại showroom gần nhất không ạ?"
+            ),
+            "ec van": (
+                "Dạ về mẫu **VinFast EC Van (Xe Tải Van Điện 2 Chỗ Chuyên Dụng)**:\n"
+                "- **Số chỗ ngồi**: 2 chỗ ngồi phía trước, khoang chở hàng lớn phía sau.\n"
+                "- **Phiên bản & Giá niêm yết**: Giá từ 248 đến 306 triệu VNĐ, tầm hoạt động 175 km/lần sạc.\n\n"
+                "Anh/chị có cần em tư vấn chi tiết về kích thước thùng hàng và tải trọng không ạ?"
+            ),
+            "e34": (
+                "Dạ về mẫu **VinFast VF e34 (C-SUV Tiên Phong)**:\n"
+                "- **Số chỗ ngồi**: 5 chỗ ngồi rộng rãi.\n"
+                "- **Phiên bản & Giá niêm yết**: Giá niêm yết khoảng 710 triệu VNĐ (thuê pin), pin 42 kWh, tầm hoạt động ~318.6 km (NEDC).\n\n"
+                "Anh/chị có muốn em so sánh VF e34 với thế hệ mới như VF 6 không ạ?"
+            ),
         }
         for k, text in model_answers.items():
-            if k in query or k.replace(" ", "") in query or k.replace("vf ", "vf") in query:
+            k_norm = normalize_text(k)
+            if k_norm in q_norm or k in raw_query.lower() or k.replace(" ", "") in q_norm:
+                curr_prof = state.get("current_profile") if state else None
+                prof_dict = {}
+                if curr_prof:
+                    if isinstance(curr_prof, dict):
+                        prof_dict = curr_prof
+                    elif hasattr(curr_prof, "model_dump"):
+                        prof_dict = curr_prof.model_dump()
+                    elif hasattr(curr_prof, "dict"):
+                        prof_dict = curr_prof.dict()
+                known_b = prof_dict.get("budget_max_vnd")
+                known_s = prof_dict.get("seat_count")
+                car_min_prices = {
+                    "vf 9": (1_348_000_000, "VF 9", "~404 triệu VNĐ", "1.348 tỷ"),
+                    "vf 8": (898_000_000, "VF 8", "~270 triệu VNĐ", "898 triệu"),
+                    "vf 7": (740_000_000, "VF 7", "~222 triệu VNĐ", "740 triệu"),
+                    "vf 6": (646_000_000, "VF 6", "~194 triệu VNĐ", "646 triệu"),
+                    "limo green": (699_000_000, "Limo Green", "~210 triệu VNĐ", "699 triệu"),
+                    "limo": (699_000_000, "Limo Green", "~210 triệu VNĐ", "699 triệu"),
+                    "vf 5": (496_000_000, "VF 5 Plus", "~149 triệu VNĐ", "496 triệu"),
+                    "vf 3": (285_000_000, "VF 3", "~85 triệu VNĐ", "285 triệu"),
+                    "e34": (710_000_000, "VF e34", "~213 triệu VNĐ", "710 triệu"),
+                }
+                if k in car_min_prices and known_b and known_b < car_min_prices[k][0]:
+                    min_price_vnd, car_name, min_down, price_label = car_min_prices[k]
+                    b_mil = int(known_b / 1_000_000)
+                    gap_mil = int((min_price_vnd - known_b) / 1_000_000)
+
+                    # Determine in-budget alternative
+                    if k in ["vf 9", "limo", "limo green"] or known_s == 7:
+                        alt_car = "Limo Green (699 triệu - 7 chỗ)"
+                    elif b_mil <= 550:
+                        alt_car = "VF 5 Plus (496 triệu)"
+                    else:
+                        alt_car = "VF 6 Plus (699 triệu)"
+
+                    if gap_mil <= 50:
+                        bridge = (
+                            f"\n\n💡 **Gợi ý tài chính cho ngân sách ~{b_mil:,} triệu**:\n"
+                            f"Bản **{car_name} Eco ({price_label} VNĐ)** chỉ chênh lệch nhẹ khoảng **{gap_mil:,} triệu VNĐ** so với dự toán ban đầu của mình — "
+                            f"đây là mức đầu tư thêm rất xứng đáng để nâng tầm lên dòng C-SUV thể thao đẳng cấp, động cơ mạnh mẽ và rộng rãi hơn phân khúc B. "
+                            f"Ngoài ra, VinFast có gói trả góp chỉ cần thanh toán trước từ {min_down} là có thể nhận xe ngay; "
+                            f"hoặc anh/chị có thể cân nhắc mẫu xe vừa vặn ngân sách như **{alt_car}** ạ!"
+                        )
+                    else:
+                        bridge = (
+                            f"\n\n💡 **Gợi ý tài chính cho ngân sách ~{b_mil:,} triệu**:\n"
+                            f"Mức giá của {car_name} (từ {price_label} VNĐ) đang cao hơn dự toán ban đầu của mình khoảng {gap_mil:,} triệu VNĐ. "
+                            f"VinFast hiện có gói trả góp chỉ cần thanh toán trước từ {min_down} là có thể nhận xe ngay; "
+                            f"hoặc anh/chị có thể cân nhắc mẫu xe vừa vặn ngân sách như **{alt_car}** ạ!"
+                        )
+                    text = f"{text.rstrip()}{bridge}"
                 return {"response": text}
 
         # General question without naming a specific model (e.g. "xe có mấy màu, mấy chỗ")
@@ -1683,6 +2292,116 @@ Yêu cầu phong cách:
 
 
 
+def _is_generic_greeting(query: str, history: list | None) -> bool:
+    """Detect if the message is a generic open/greeting with no specific requirements.
+
+    Returns True ONLY on the very first message of a conversation when the user
+    says a greeting without naming any specific model, question or spec criteria.
+    """
+    # Only trigger for first message (history has 0 user turns)
+    user_turns = [m for m in (history or []) if m.get("role") == "user"]
+    if len(user_turns) > 0:
+        return False
+
+    from src.agents.parser import normalize_text
+    q = normalize_text(query)
+
+    # 1. Any specific vehicle model mentioned → NOT a generic greeting
+    car_models = [
+        "vf 3", "vf3", "vf 5", "vf5", "vf 6", "vf6", "vf 7", "vf7",
+        "vf 8", "vf8", "vf 9", "vf9", "vf e34", "vfe34", "e34",
+        "limo", "herio", "minio", "nerio", "ec van", "ecvan", "lac hong", "fadil", "lux"
+    ]
+    if any(m in q for m in car_models):
+        return False
+
+    # 2. Strong specific signals / question indicators → NOT a generic greeting
+    specific_signals = [
+        "ngan sach", "trieu", "ti dong", "ty dong", "ty", "ti", "cho ngoi", "so cho", "nguoi",
+        "so nguoi", "gia dinh", "tu vien", "km", "chay", "di chuyen", "ve que", "hang ngay", "di lam",
+        "cam 360", "awd", "sunroof", "mau", "mau sac", "xanh", "trang", "den", "do", "xam",
+        "vang", "bac", "so sanh", "compare", "phien ban", "ban nao", "gia bao nhieu", "bao nhieu",
+        "sac", "pin", "kwh", "ma luc", "cong suat", "co nhung", "co may", "may ban", "nhung ban",
+        "the nao", "ra sao", "o dau", "khi nao", "co tot", "co nen", "loi nuoc", "bao hanh",
+        "tra gop", "lai suat", "thue pin", "mua pin", "dang ky", "lai thu", "showroom"
+    ]
+    for sig in specific_signals:
+        if sig in q:
+            return False
+
+    if "?" in query:
+        return False
+
+    # 3. Generic greeting patterns (must actually be a greeting / open consulting request)
+    greeting_patterns = [
+        r"^(?:xin\s+)?chào(?:\s+(?:bạn|em|ad|admin|m|mày|shop|vinfast|p088|cả\s*nhà))?[\s.!]*$",
+        r"^(?:hello|hi|hey|alo)[\s.!]*$",
+        r"\btư\s*vấn\s*(?:giúp|cho|hộ)?\s*(?:tôi|mình|t|em|anh|chị)?\b",
+        r"\b(?:muốn|cần|tìm|chọn)\s*(?:mua\s*)?xe(?:\s*mới)?\b",
+        r"\bgiới\s*thiệu\s*(?:xe|dòng\s*xe)\b",
+    ]
+    import re as _re_inner
+    for pattern in greeting_patterns:
+        if _re_inner.search(pattern, query, _re_inner.IGNORECASE):
+            return True
+
+    return False
+
+
+def _build_warm_welcome_response(extracted_profile: dict | None, query: str) -> dict:
+    """Return a warm-welcome response that acknowledges existing profile but
+    invites the customer to confirm / update their needs rather than
+    immediately showing vehicle cards.
+    """
+    prof: dict = {}
+    if extracted_profile:
+        if isinstance(extracted_profile, dict):
+            prof = extracted_profile
+        elif hasattr(extracted_profile, "model_dump"):
+            prof = extracted_profile.model_dump()
+        elif hasattr(extracted_profile, "dict"):
+            prof = extracted_profile.dict()
+
+    budget_max = prof.get("budget_max_vnd")
+    seat_count = prof.get("seat_count") or prof.get("family_size")
+    purpose = prof.get("use_case") or prof.get("purpose")
+    name = prof.get("customer_name")
+
+    greeting_name = f", {name}" if name else ""
+
+    # If we have profile data, warm acknowledge it
+    if budget_max or seat_count:
+        parts = []
+        if budget_max:
+            b_mil = int(budget_max / 1_000_000)
+            parts.append(f"ngân sách khoảng **{b_mil:,} triệu VNĐ**")
+        if seat_count:
+            parts.append(f"**{seat_count} chỗ ngồi**")
+        if purpose:
+            parts.append(f"mục đích **{purpose}**")
+
+        profile_summary = " và ".join(parts)
+        response = (
+            f"Xin chào{greeting_name}! 👋 Em là trợ lý tư vấn P088.\n\n"
+            f"Em thấy trước đây mình đã trao đổi về {profile_summary}. "
+            f"Anh/chị vẫn giữ nguyên các tiêu chí này không, "
+            f"hay có điều gì muốn thay đổi — ngân sách, số người đi cùng, "
+            f"hay mục đích sử dụng khác — để em cập nhật tư vấn cho chính xác hơn ạ? 🚗✨"
+        )
+    else:
+        # No profile → fresh start, ask friendly questions
+        response = (
+            f"Xin chào{greeting_name}! 👋 Em là trợ lý tư vấn xe VinFast P088.\n\n"
+            "Để tư vấn được chính xác nhất, anh/chị có thể cho em biết:\n"
+            "1. **Ngân sách** dự kiến mua xe là bao nhiêu ạ?\n"
+            "2. **Số người** thường xuyên đi cùng trong gia đình?\n"
+            "3. Anh/chị thường dùng xe cho **mục đích gì** — đi làm hàng ngày, chạy đường dài cuối tuần, hay chở gia đình?\n\n"
+            "Em sẽ căn cứ vào đó để gợi ý mẫu xe phù hợp nhất với anh/chị ạ! 😊"
+        )
+
+    return {"response": response}
+
+
 async def _handle_recommendation(state: AgentState) -> dict:
     """Tư vấn xe dựa trên kết quả gợi ý thuật toán kết hợp giải thích chuyên gia."""
     recommendations = state.get("recommendations", [])
@@ -1691,6 +2410,14 @@ async def _handle_recommendation(state: AgentState) -> dict:
     extracted_profile = state.get("extracted_profile")
     query = state.get("query", "")
     history = state.get("history")
+
+    # ── Hybrid Sales Persona: Warm Welcome for generic/first-message greetings ──
+    # If the user sends a generic "tư vấn cho tôi" with no specific criteria,
+    # respond with a warm introduction + profile confirmation instead of
+    # immediately dumping recommendation cards.
+    if _is_generic_greeting(query, history):
+        return _build_warm_welcome_response(extracted_profile, query)
+
     rec_list = []
     for r in recommendations:
         if hasattr(r, "model_dump"):
@@ -1864,7 +2591,7 @@ def _extract_customer_name(query: str, history: list | None = None) -> str | Non
         "giup", "giúp", "toi", "tôi", "nha", "dang", "đang", "la", "là", "o", "ở", "ha", "noi", "hà", "nội",
         "lai", "lái", "thu", "thử", "xe", "gap", "gặp", "tu", "tư", "van", "vấn", "vien", "viên",
         "mua", "ban", "bán", "xem", "hoi", "hỏi", "gui", "gửi", "ho", "hỗ", "tro", "trợ",
-        "goi", "gọi", "cho", "minh", "mình", "lien", "liên", "he", "hệ", "lan", "lăn", "banh", "bánh",
+        "goi", "gọi", "cho", "mình", "lien", "liên", "he", "hệ", "lan", "lăn", "banh", "bánh",
         "gia", "giá", "bao", "báo", "dat", "đặt", "lich", "lịch", "chay", "chạy", "chon", "chọn",
         "tim", "tìm", "di", "đi", "biet", "biết", "duoc", "được", "khong", "không",
     }
@@ -1883,13 +2610,15 @@ def _extract_customer_name(query: str, history: list | None = None) -> str | Non
                 return " ".join(words).title()
 
         intro_la = _re.search(
-            r"(?:tôi là|toi la|mình là|minh la)\s+([A-ZÀ-Ỹ][a-zà-ỹ]{1,15}(?:\s+[A-ZÀ-Ỹ][a-zà-ỹ]{1,15}){0,2})\b",
+            r"(?:tôi là|toi la|mình là|minh la|anh là|anh la|chị là|chi la|em là|em la|t là|t la)\s+([A-Za-zÀ-ỹA-Zà-ỹ]{2,15}(?:\s+[A-Za-zÀ-ỹA-Zà-ỹ]{2,15}){0,3})\b",
             t,
+            _re.IGNORECASE,
         )
         if intro_la:
-            cand = intro_la.group(1).strip()
-            words = [w for w in cand.split() if w.lower() not in verbs_and_common_words]
-            if words:
+            raw_name = intro_la.group(1).strip()
+            raw_name = _re.split(r"[,;.\n]|(?:\s+ở\s+)|(?:\s+tai\s+)|(?:\s+tại\s+)|(?:\s+sdt\s*)", raw_name, flags=_re.IGNORECASE)[0].strip()
+            words = [w for w in raw_name.split() if w.lower() not in verbs_and_common_words]
+            if words and len(words) <= 4:
                 return " ".join(words).title()
 
     return None

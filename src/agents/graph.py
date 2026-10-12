@@ -55,7 +55,9 @@ def route_after_intent(state: AgentState) -> Literal["extractor", "respond"]:
     intent = state.get("intent", "factual_qa")
 
     # For intents that don't need profile extraction
-    if state.get("guardrail_blocked") or intent in ["factual_qa", "compare", "consultant_handoff", "tco", "lead", "test_drive"]:
+    if state.get("guardrail_blocked") or intent in [
+        "factual_qa", "compare", "consultant_handoff", "tco", "lead", "test_drive", "profile_reset", "feedback_summary"
+    ]:
         return "respond"
 
     # For intents that need extraction

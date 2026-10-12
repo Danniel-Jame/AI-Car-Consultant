@@ -210,3 +210,114 @@ async def test_handoff_remembers_name_and_location_from_history():
     assert result.get("lead_phone") == "0394984160"
     assert "Nhật" in result["response"]
     assert "xe đang tìm hiểu" not in result["response"]
+
+
+@pytest.mark.asyncio
+async def test_compound_feng_shui_with_explicit_car_and_budget_bridge():
+    # User has budget 700M but asks about VF 9 colors for Mệnh Thủy
+    state = {
+        "query": "vậy t mệnh thủy thì vf9 có màu gì hợp với t",
+        "current_profile": {
+            "budget_max_vnd": 700_000_000,
+            "seat_count": 5,
+        },
+    }
+    result = await _handle_factual_qa(state)
+    resp = result["response"]
+
+    # 1. Must specifically consult VF 9 colors
+    assert "VF 9" in resp
+    assert "Trắng" in resp or "Brahminy White" in resp
+    assert "Deep Ocean" in resp or "Xanh" in resp
+
+    # 2. Must bridge the 700M budget gap gracefully
+    assert "700" in resp
+    assert "1.348" in resp or "1,348" in resp
+    assert "trả góp" in resp.lower()
+    assert "30%" in resp
+
+    # 3. Must suggest in-budget alternatives like VF 6 or Limo Green
+    assert "Limo Green" in resp or "VF 6" in resp
+
+
+@pytest.mark.asyncio
+async def test_continuation_feng_shui_inquiry_for_vf7():
+    from src.agents.nodes.intent_node import intent_node
+    # Customer previously discussed Mệnh Thủy with VF 9
+    state = {
+        "query": "vậy chiếc vf7 thì sao",
+        "history": [
+            {"role": "user", "content": "vậy t mệnh thủy thì vf9 có màu gì hợp với t"},
+            {"role": "assistant", "content": "Dạ đối với mẫu xe VinFast VF 9, anh/chị mệnh Thủy có các màu tương sinh Trắng, Bạc..."},
+        ],
+        "current_profile": {
+            "budget_max_vnd": 700_000_000,
+            "seat_count": 5,
+        },
+    }
+
+    # 1. Intent must be factual_qa, NEVER generic recommendation
+    intent_res = await intent_node(state)
+    assert intent_res["intent"] == "factual_qa"
+
+    # 2. Response must consult VF 7 for Mệnh Thủy and note the 40M gap
+    qa_res = await _handle_factual_qa(state)
+    resp = qa_res["response"]
+    assert "VF 7" in resp
+    assert "Thủy" in resp
+    assert "40 triệu" in resp or "740" in resp
+    assert "VF 6" in resp
+
+
+@pytest.mark.asyncio
+async def test_named_car_consult_new_chat_vf8():
+    from src.agents.nodes.intent_node import intent_node
+    # Customer starts fresh and asks directly about VF 8
+    state = {
+        "query": "xin chào, tư vấn cho t chiếc xe vf8",
+    }
+    intent_res = await intent_node(state)
+    assert intent_res["intent"] == "factual_qa"
+
+    qa_res = await _handle_factual_qa(state)
+    resp = qa_res["response"]
+    assert "VF 8" in resp
+    assert "Eco" in resp and "Plus" in resp
+    assert "898 triệu" in resp
+
+
+@pytest.mark.asyncio
+async def test_named_car_consult_with_budget_profile_vf8():
+    from src.agents.nodes.intent_node import intent_node
+    # Customer asks about VF 8 but has a 700M budget profile
+    state = {
+        "query": "xin chào, tư vấn cho t chiếc xe vf8",
+        "current_profile": {
+            "budget_max_vnd": 700_000_000,
+            "seat_count": 5,
+        },
+    }
+    intent_res = await intent_node(state)
+    assert intent_res["intent"] == "factual_qa"
+
+    qa_res = await _handle_factual_qa(state)
+    resp = qa_res["response"]
+    assert "VF 8" in resp
+    assert "700 triệu" in resp
+    assert "198 triệu" in resp
+    assert "VF 6 Plus" in resp
+
+
+@pytest.mark.asyncio
+async def test_profile_reset_natural_chat_query():
+    from src.agents.nodes.intent_node import intent_node
+    from src.agents.nodes.respond_node import respond_node
+    for q in ["reset hồ sơ", "xóa ngân sách của tôi", "làm mới thông tin", "tư vấn lại từ đầu"]:
+        state = {"query": q, "current_profile": {"budget_max_vnd": 700_000_000}}
+        intent_res = await intent_node(state)
+        assert intent_res["intent"] == "profile_reset"
+        resp_res = await respond_node({**state, **intent_res})
+        assert resp_res.get("profile_cleared") is True
+        assert "làm mới toàn bộ hồ sơ tiêu chí" in resp_res["response"]
+
+

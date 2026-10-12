@@ -1,81 +1,155 @@
 /* ============================================================
-   RecommendationCard — Luxury Automotive AI Showcase Card
+   RecommendationCard — Luxury Automotive Showcase • Premium Edition
    ============================================================ */
 
 .vf-rec {
   display: flex;
   flex-direction: column;
   background: #ffffff;
-  border: 1px solid rgba(215, 226, 242, 0.9);
-  border-radius: 16px;
+  border: 1px solid rgba(210, 224, 245, 0.85);
+  border-radius: 18px;
   overflow: hidden;
   text-align: left;
   cursor: pointer;
-  transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: all 0.24s cubic-bezier(0.16, 1, 0.3, 1);
   width: 100%;
-  box-shadow: 0 4px 16px rgba(7, 21, 46, 0.05);
+  box-shadow:
+    0 4px 20px rgba(7, 21, 46, 0.07),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
   position: relative;
   padding: 0;
 }
 
+.vf-rec::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 18px;
+  border: 1px solid transparent;
+  background: linear-gradient(145deg, rgba(20, 108, 255, 0.5), rgba(56, 189, 248, 0.3)) border-box;
+  mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity 0.24s ease;
+  pointer-events: none;
+}
+
+.vf-rec:hover::before {
+  opacity: 1;
+}
+
 .vf-rec:hover {
-  border-color: #146cff;
   box-shadow:
-    0 12px 28px rgba(20, 108, 255, 0.16),
-    0 0 0 1px #146cff;
-  transform: translateY(-2px);
+    0 14px 36px rgba(20, 108, 255, 0.18),
+    0 0 0 1px rgba(20, 108, 255, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  transform: translateY(-3px);
 }
 
 /* === Car Media Banner === */
 .vf-rec__media {
   position: relative;
   width: 100%;
-  height: 120px;
-  background: linear-gradient(180deg, #07152e 0%, #0d234d 100%);
+  height: 126px;
+  background: linear-gradient(165deg, #050e1f 0%, #0c2040 50%, #0d3168 100%);
   display: flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
 }
 
+/* animated gradient glow behind car */
 .vf-rec__glow {
   position: absolute;
-  width: 140px;
-  height: 90px;
-  background: radial-gradient(circle, rgba(0, 180, 216, 0.4) 0%, transparent 70%);
-  top: 50%;
+  width: 160px;
+  height: 80px;
+  background: radial-gradient(ellipse, rgba(0, 180, 216, 0.45) 0%, rgba(20, 108, 255, 0.2) 50%, transparent 75%);
+  top: 55%;
   left: 50%;
   transform: translate(-50%, -50%);
-  filter: blur(14px);
+  filter: blur(16px);
   pointer-events: none;
+  animation: vf-rec-glow-pulse 3s ease-in-out infinite;
+}
+
+@keyframes vf-rec-glow-pulse {
+  0%, 100% { opacity: 0.8; transform: translate(-50%, -50%) scale(1); }
+  50% { opacity: 1; transform: translate(-50%, -50%) scale(1.12); }
 }
 
 .vf-rec__img {
   position: relative;
-  max-width: 90%;
-  max-height: 96px;
+  max-width: 88%;
+  max-height: 100px;
   object-fit: contain;
-  filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.45));
-  transition: transform 0.28s ease;
+  filter:
+    drop-shadow(0 12px 22px rgba(0, 0, 0, 0.5))
+    drop-shadow(0 0 18px rgba(56, 189, 248, 0.25));
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), filter 0.3s ease;
 }
 
 .vf-rec:hover .vf-rec__img {
-  transform: scale(1.04);
+  transform: scale(1.05) translateY(-2px);
+  filter:
+    drop-shadow(0 16px 28px rgba(0, 0, 0, 0.55))
+    drop-shadow(0 0 24px rgba(56, 189, 248, 0.35));
+}
+
+/* Vehicle SVG placeholder */
+.vf-rec__placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.vf-rec__car-svg {
+  width: 88px;
+  height: 48px;
+  opacity: 0.45;
+}
+
+.vf-rec__placeholder-label {
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.35);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 
 .vf-rec__rank-badge {
   position: absolute;
-  top: 8px;
-  left: 8px;
-  background: rgba(7, 21, 46, 0.75);
-  backdrop-filter: blur(8px);
-  color: #38bdf8;
-  font-size: 11px;
-  font-weight: 750;
-  padding: 3px 8px;
+  top: 9px;
+  left: 9px;
+  background: rgba(5, 14, 31, 0.8);
+  backdrop-filter: blur(10px) saturate(150%);
+  color: #7dd3fc;
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 3px 9px;
   border-radius: 999px;
-  border: 1px solid rgba(56, 189, 248, 0.35);
-  letter-spacing: -0.01em;
+  border: 1px solid rgba(56, 189, 248, 0.4);
+  letter-spacing: 0em;
+  z-index: 2;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+}
+
+/* EV badge in corner */
+.vf-rec__ev-badge {
+  position: absolute;
+  top: 9px;
+  right: 9px;
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.9) 0%, rgba(5, 150, 105, 0.9) 100%);
+  color: #ffffff;
+  font-size: 9.5px;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 999px;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 2px 8px rgba(16, 185, 129, 0.35);
   z-index: 2;
 }
 
@@ -84,7 +158,7 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
-  padding: 12px 14px 14px;
+  padding: 13px 14px 14px;
 }
 
 .vf-rec__header {
@@ -95,23 +169,41 @@
 }
 
 .vf-rec__name {
-  font-size: 15px;
-  font-weight: 800;
+  font-size: 15.5px;
+  font-weight: 900;
   color: #07152e;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+}
+
+.vf-rec__price-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.vf-rec__price-label {
+  font-size: 9px;
+  font-weight: 700;
+  color: #94a3b8;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  line-height: 1;
+  margin-bottom: 1px;
 }
 
 .vf-rec__price {
-  font-size: 14px;
-  font-weight: 800;
+  font-size: 14.5px;
+  font-weight: 900;
   color: #0b55e6;
   white-space: nowrap;
+  letter-spacing: -0.02em;
 }
 
 /* Specs */
 .vf-rec__specs {
   display: flex;
-  gap: 8px;
+  gap: 6px;
   flex-wrap: wrap;
   align-items: center;
 }
@@ -120,23 +212,22 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-size: 12px;
+  font-size: 11.5px;
   color: #475569;
   font-weight: 600;
   background: #f1f5f9;
-  padding: 3px 8px;
-  border-radius: 6px;
+  padding: 3px 9px;
+  border-radius: 7px;
+  border: 1px solid rgba(203, 213, 225, 0.6);
 }
 
-.vf-rec__spec-icon {
-  font-size: 12px;
-}
+.vf-rec__spec-icon { font-size: 11px; }
 
 .vf-rec__spec--ev {
-  background: rgba(20, 108, 255, 0.08);
+  background: linear-gradient(135deg, rgba(20, 108, 255, 0.08) 0%, rgba(56, 189, 248, 0.05) 100%);
   color: #0844b8;
   font-weight: 700;
-  border: 1px solid rgba(20, 108, 255, 0.16);
+  border: 1px solid rgba(20, 108, 255, 0.2);
 }
 
 /* Reasons */
@@ -146,23 +237,37 @@
   gap: 6px;
 }
 
+.vf-rec__reason-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #0b55e6;
+  background: rgba(20, 108, 255, 0.07);
+  border: 1px solid rgba(20, 108, 255, 0.18);
+  padding: 2px 8px;
+  border-radius: 6px;
+}
+
 /* Tradeoff */
 .vf-rec__tradeoff {
   display: flex;
   align-items: flex-start;
-  gap: 6px;
-  background: #fffbeb;
+  gap: 7px;
+  background: linear-gradient(135deg, #fffbeb 0%, #fff8e1 100%);
   border: 1px solid #fde68a;
-  border-radius: 8px;
-  padding: 6px 10px;
-  font-size: 12px;
+  border-radius: 10px;
+  padding: 7px 11px;
+  font-size: 11.5px;
   color: #92400e;
-  line-height: 1.45;
+  line-height: 1.5;
+  box-shadow: 0 2px 8px rgba(245, 158, 11, 0.1);
 }
 
 .vf-rec__tradeoff-icon {
   font-size: 11px;
-  font-weight: 800;
+  font-weight: 900;
   color: #d97706;
   flex-shrink: 0;
   margin-top: 1px;
@@ -178,14 +283,15 @@
   font-size: 12.5px;
   font-weight: 700;
   color: #146cff;
+  letter-spacing: -0.01em;
 }
 
 .vf-rec__arrow {
   width: 14px;
   height: 14px;
-  transition: transform 0.2s ease;
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .vf-rec:hover .vf-rec__arrow {
-  transform: translateX(4px);
+  transform: translateX(5px);
 }

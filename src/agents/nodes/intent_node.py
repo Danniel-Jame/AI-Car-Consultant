@@ -116,6 +116,20 @@ async def intent_node(state: AgentState) -> dict:
         }
         return _inject_topic(result, query)
 
+    # Fast check for profile reset / clear preferences / start from scratch
+    reset_keywords = [
+        "reset ho so", "reset thong tin", "reset tri nho", "lam moi ho so", "lam moi thong tin",
+        "xoa ngan sach", "xoa thong tin", "xoa ho so", "xoa tri nho", "bat dau lai tu dau",
+        "tu van lai tu dau", "xoa tieu chi", "lam moi tieu chi", "reset profile", "reset nhu cau",
+        "xoa nhu cau", "xoa tieu chi cu", "xoa thong tin cu", "lam lai tu dau", "xoa bo nho", "reset bo nho"
+    ]
+    if any(k in q_norm for k in reset_keywords):
+        result = {
+            "intent": "profile_reset",
+            "metadata": {"source": "fast_rule_profile_reset", "confidence": 1.0},
+        }
+        return _inject_topic(result, query)
+
     # Fast check for Feng Shui / Mệnh / Ngũ Hành (e.g. "tao mệnh Thủy, hãy tư vấn xe cho t")
     # Must be handled by factual_qa with dedicated Feng Shui color and compatibility logic,
     # never hijacked by raw algorithmic recommendation.
@@ -128,6 +142,34 @@ async def intent_node(state: AgentState) -> dict:
             "metadata": {"source": "fast_rule_fengshui", "confidence": 1.0},
         }
         return _inject_topic(result, query)
+
+    # Fast check for inquiries about a specific named vehicle (e.g. "vậy chiếc vf7 thì sao", "thế còn vf8", "vf7 thế nào", "tư vấn cho t chiếc xe vf8")
+    is_inquiry_on_named_car = len(named_models) == 1 and any(k in q_norm for k in [
+        "thi sao", "the nao", "ra sao", "nhu the nao", "co gi", "the con", "con chiec", "con xe", "chiec nay", "co hop", "co duoc",
+        "tu van", "gioi thieu", "thong tin", "tim hieu", "xem xe"
+    ])
+    if is_inquiry_on_named_car:
+        result = {
+            "intent": "factual_qa",
+            "metadata": {"source": "fast_rule_named_car_inquiry", "confidence": 1.0},
+        }
+        return _inject_topic(result, query)
+
+    # Check if recent turn in history was answering Feng Shui and current turn is an elliptical continuation
+    prev_was_fengshui = False
+    if history:
+        for msg in reversed(history[-2:]):
+            c_norm = normalize_text(msg.get("content", ""))
+            if any(k in c_norm for k in ["menh thuy", "menh kim", "menh moc", "menh hoa", "menh tho", "phong thuy", "tuong sinh", "tuong hop", "tuong khac"]):
+                prev_was_fengshui = True
+                break
+    if prev_was_fengshui and any(k in q_norm for k in ["thi sao", "the nao", "con", "the con", "mau gi", "hop khong"]):
+        result = {
+            "intent": "factual_qa",
+            "metadata": {"source": "fast_rule_fengshui_continuation", "confidence": 1.0},
+        }
+        return _inject_topic(result, query)
+
 
     # Fast check: user explicitly asks AI to consult / advise on vehicles
     # (Must precede handoff check so queries like "t cần m tư vấn" never enter consultant_handoff)
@@ -150,6 +192,14 @@ async def intent_node(state: AgentState) -> dict:
         "đặt lịch", "dat lich", "showroom"
     ])
     if wants_ai_or_cancel_handoff or (not is_explicit_human_request and any(k in q_lower for k in ai_consult_signals)):
+        # But if the customer is asking to consult on a SPECIFIC vehicle model (e.g. "tư vấn cho t chiếc xe vf8", "tư vấn xe vf9"),
+        # it is targeted factual consultation for THAT model, not a broad search recommendation.
+        if len(named_models) == 1:
+            result = {
+                "intent": "factual_qa",
+                "metadata": {"source": "fast_rule_named_car_consult", "confidence": 1.0},
+            }
+            return _inject_topic(result, query)
         result = {
             "intent": "recommendation",
             "metadata": {"source": "fast_rule_recommendation", "confidence": 1.0},
@@ -321,7 +371,10 @@ async def intent_node(state: AgentState) -> dict:
         r"(?:co\s*)?(?:may|bao\s*nhieu)\s*ghe\b",
         r"kich\s*thuoc",
         r"(?:dai|rong|cao)\s*bao\s*nhieu",
-        r"may\s*phien\s*ban",
+        r"(?:co\s*)?(?:may|nhung|cac)\s*(?:phien\s*ban|ban\b)",
+        r"phien\s*ban\s*(?:nao|gi)",
+        r"(?:cac|nhung)\s*phien\s*ban",
+        r"\b(?:ban|phien\s*ban)\s*(?:eco|plus|tieu\s*chuan|cao\s*cap|base)\b",
     ]
     is_profile_requirement = any(k in q_lower for k in [
         "tôi cần", "toi can", "mình cần", "minh can", "cần xe", "can xe", "tìm xe", "tim xe",
@@ -339,7 +392,7 @@ async def intent_node(state: AgentState) -> dict:
     qa_keywords_raw = [
         "sạc", "pin", "kwh", "thông số", "dung lượng", "bảo hành", "v-green", "lội nước",
         "ngập nước", "an toàn", "adas", "vivi", "màu sắc", "kích thước", "chiều dài",
-        "chiều rộng", "chiều cao", "cốp xe", "động cơ"
+        "chiều rộng", "chiều cao", "cốp xe", "động cơ", "phiên bản"
     ]
     qa_keywords = {normalize_text(k) for k in qa_keywords_raw}
     q_norm_for_qa = normalize_text(query)
@@ -446,8 +499,13 @@ def _rule_based_intent(query: str) -> str:
         "re nhat", "dat nhat", "manh nhat", "nhanh nhat", "nho nhat", "gon nhat"
     ]):
         return "factual_qa"
+    if any(p in query_lower for p in ["thi sao", "the nao", "ra sao", "co gi", "the con", "con chiec", "con xe"]) and any(
+        m in query_lower for m in ["vf", "vinfast", "limo", "herio", "minio", "nerio", "e34"]
+    ):
+        return "factual_qa"
+
     if re.search(r"\bvf\s*\d+\b", query_lower) and any(
-        p in query_lower for p in ("giá", "gia", "pin", "kwh", "mã lực", "công suất", "mô men", "quãng đường", "tầm hoạt động", "sạc", "chiều dài", "chiều rộng", "chiều cao")
+        p in query_lower for p in ("giá", "gia", "pin", "kwh", "mã lực", "công suất", "mô men", "quãng đường", "tầm hoạt động", "sạc", "chiều dài", "chiều rộng", "chiều cao", "phiên bản", "phien ban", "bản nào", "ban nao")
     ):
         return "factual_qa"
 

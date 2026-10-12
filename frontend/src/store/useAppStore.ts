@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { deleteBackendSession } from '../api/chatApi';
+import { request } from '../lib/api';
 
 // Types and Interfaces
 export interface Message {
@@ -102,6 +103,7 @@ export interface AppState {
   removeFromShortlist: (vehicleId: string) => void;
   clearShortlist: () => void;
   setSessionId: (sessionId: string | null) => void;
+  resetCustomerProfile: () => Promise<void>;
   resetAll: () => void;
 }
 
@@ -266,6 +268,7 @@ export const useAppStore = create<AppState>((set, get) => ({
       localStorage.removeItem(`${MESSAGES_KEY}:${owner}`);
       localStorage.removeItem(`${SESSION_KEY}:${owner}`);
       localStorage.removeItem(`${ACTIVE_CONV_KEY}:${owner}`);
+      localStorage.removeItem(`${PROFILE_KEY}:${owner}`);
     } catch {}
     set({
       sessionId: null,
@@ -602,6 +605,23 @@ export const useAppStore = create<AppState>((set, get) => ({
       set({ conversations: updated });
       persistConversations(get().owner, updated);
     }
+  },
+
+  resetCustomerProfile: async () => {
+    const owner = get().owner;
+    try {
+      localStorage.removeItem(`${PROFILE_KEY}:${owner}`);
+    } catch {}
+    if (owner !== 'guest') {
+      try {
+        await request('/profile/reset', { method: 'POST' });
+      } catch {}
+    }
+    set({
+      customerProfile: emptyProfile(),
+      recommendations: null,
+      conversationVersion: get().conversationVersion + 1,
+    });
   },
 
   resetAll: () => {
