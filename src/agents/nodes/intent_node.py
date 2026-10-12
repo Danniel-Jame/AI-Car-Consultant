@@ -89,7 +89,11 @@ async def intent_node(state: AgentState) -> dict:
     has_multi_models = len(named_models) >= 2
     has_and_connector = any(f" {c} " in f" {q_lower} " for c in ["và", "va", "với", "voi", "vs", "hay", "hoặc", "hoac"])
 
-    if any(k in q_lower for k in ["so sánh", "so sanh", "vs", "khác gì nhau", "khac gi nhau", "hơn hay", "compare"]) or (
+    if any(k in q_lower for k in [
+        "so sánh", "so sanh", "vs", "khác gì nhau", "khac gi nhau", "hơn hay", "compare",
+        "cùng phân khúc", "cung phan khuc", "đối thủ", "doi thu", "cạnh tranh", "canh tranh",
+        "xe xăng cùng phân khúc", "so với xe xăng"
+    ]) or (
         (has_multi_models and has_and_connector) or (prev_asked_compare and len(named_models) >= 1)
     ):
         result = {
@@ -109,6 +113,19 @@ async def intent_node(state: AgentState) -> dict:
         result = {
             "intent": "feedback_summary",
             "metadata": {"source": "fast_rule_feedback_summary", "confidence": 1.0},
+        }
+        return _inject_topic(result, query)
+
+    # Fast check for Feng Shui / Mệnh / Ngũ Hành (e.g. "tao mệnh Thủy, hãy tư vấn xe cho t")
+    # Must be handled by factual_qa with dedicated Feng Shui color and compatibility logic,
+    # never hijacked by raw algorithmic recommendation.
+    has_fengshui = any(k in q_norm for k in [
+        "menh", "phong thuy", "ngu hanh", "mang kim", "mang moc", "mang thuy", "mang hoa", "mang tho", "sinh nam"
+    ])
+    if has_fengshui:
+        result = {
+            "intent": "factual_qa",
+            "metadata": {"source": "fast_rule_fengshui", "confidence": 1.0},
         }
         return _inject_topic(result, query)
 

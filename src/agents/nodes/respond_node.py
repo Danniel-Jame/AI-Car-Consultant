@@ -538,9 +538,231 @@ async def respond_node(state: AgentState) -> dict:
 
 
 
+def _handle_segment_and_competitor(raw_query: str, q_norm: str, state: AgentState) -> dict | None:
+    """Tư vấn chi tiết về phân khúc xe và so sánh với các đối thủ xăng/điện cùng phân khúc tại Việt Nam."""
+    is_segment_query = any(k in q_norm for k in [
+        "cung phan khuc", "doi thu", "canh tranh", "so voi xe xang", "so sanh xe xang",
+        "xe xang cung phan khuc", "phan khuc", "cung tam gia", "cung hang"
+    ])
+    if not is_segment_query:
+        return None
+
+    # Detect target model directly from query
+    target_model = None
+    for m_key, m_name in [
+        ("vf 9", "VF 9"), ("vf9", "VF 9"),
+        ("vf 8", "VF 8"), ("vf8", "VF 8"),
+        ("vf 7", "VF 7"), ("vf7", "VF 7"),
+        ("vf 6", "VF 6"), ("vf6", "VF 6"),
+        ("vf 5", "VF 5 Plus"), ("vf5", "VF 5 Plus"),
+        ("vf 3", "VF 3"), ("vf3", "VF 3"),
+        ("limo green", "Limo Green"), ("limo", "Limo Green"),
+        ("herio green", "Herio Green"), ("herio", "Herio Green"),
+        ("mpv 7", "VF MPV 7"), ("vf mpv", "VF MPV 7"),
+        ("vf e34", "VF e34"), ("vfe34", "VF e34"),
+    ]:
+        if m_key in q_norm or m_key in raw_query.lower():
+            target_model = m_name
+            break
+
+    # If no model in query, detect from conversation history or state context
+    if not target_model:
+        history = state.get("history") or []
+        for msg in reversed(history):
+            content_lower = msg.get("content", "").lower()
+            for m_key, m_name in [
+                ("limo_green", "Limo Green"), ("limo green", "Limo Green"),
+                ("vf6", "VF 6"), ("vf 6", "VF 6"),
+                ("vf8", "VF 8"), ("vf 8", "VF 8"),
+                ("vf5", "VF 5 Plus"), ("vf 5", "VF 5 Plus"),
+                ("vf7", "VF 7"), ("vf 7", "VF 7"),
+                ("vf3", "VF 3"), ("vf 3", "VF 3"),
+                ("vf9", "VF 9"), ("vf 9", "VF 9"),
+                ("mpv 7", "VF MPV 7"), ("herio", "Herio Green")
+            ]:
+                if m_key in content_lower:
+                    target_model = m_name
+                    break
+            if target_model:
+                break
+
+    if not target_model:
+        ui_ctx = state.get("ui_context") or {}
+        v_id = (ui_ctx.get("vehicle_id") or "").lower()
+        var_id = (ui_ctx.get("variant_id") or "").lower()
+        comb = f"{v_id}_{var_id}"
+        if "vf6" in comb: target_model = "VF 6"
+        elif "vf8" in comb: target_model = "VF 8"
+        elif "vf5" in comb: target_model = "VF 5 Plus"
+        elif "vf7" in comb: target_model = "VF 7"
+        elif "vf9" in comb: target_model = "VF 9"
+        elif "vf3" in comb: target_model = "VF 3"
+        elif "limo" in comb: target_model = "Limo Green"
+
+    segment_data = {
+        "VF 8": {
+            "segment_name": "D-SUV (SUV Cỡ Trung Hạng D Cao Cấp)",
+            "competitors": [
+                ("Hyundai Santa Fe", "~1.069 - 1.365 tỷ VNĐ"),
+                ("Kia Sorento", "~964 triệu - 1.189 tỷ VNĐ"),
+                ("Ford Everest", "~1.099 - 1.545 tỷ VNĐ"),
+                ("Mazda CX-8", "~949 triệu - 1.129 tỷ VNĐ"),
+                ("Toyota Fortuner", "~1.055 - 1.350 tỷ VNĐ"),
+            ],
+            "advantages": [
+                ("⚡ Hiệu năng & Vận hành", "VF 8 sở hữu công suất lên tới **402 mã lực** (bản Plus), mô-men xoắn tức thời **620 Nm**, hệ dẫn động **2 cầu toàn thời gian AWD** tiêu chuẩn — bứt tốc 0-100 km/h chỉ 5.5 giây (gấp đôi sức mạnh động cơ máy xăng 2.5L thông thường)."),
+                ("💰 Chi phí nhiên liệu & Lăn bánh", "Được **miễn 100% lệ phí trước bạ** (tiết kiệm ngay 90 - 130 triệu). Chi phí sạc điện chỉ khoảng **~500 đ/km**, tiết kiệm hơn 70% so với tiền xăng/dầu (~1.800 - 2.500 đ/km, đi 20.000 km/năm tiết kiệm 30-40 triệu tiền nhiên liệu)."),
+                ("🛡️ An toàn 5 sao & Công nghệ", "Đạt chuẩn an toàn **5 sao NHTSA (Mỹ)** và **Euro NCAP**, trang bị gói hỗ trợ lái nâng cao ADAS cấp độ 2 và trợ lý ảo ViVi điều khiển giọng nói tiếng Việt tự nhiên."),
+                ("🔧 Chính sách bảo hành kỷ lục", "Bảo hành chính hãng **10 năm hoặc 200.000 km** (các dòng xe xăng cùng phân khúc chỉ bảo hành 3 - 5 năm hoặc 100.000 km)."),
+            ],
+            "price_info": "VF 8 Eco: 898 triệu VNĐ (tầm xa 635 km) | VF 8 Plus: 1.079 tỷ VNĐ (tầm xa 475 km)",
+            "cta": "Anh/chị đang cân nhắc giữa VF 8 với mẫu xe cụ thể nào trong phân khúc D để em làm bảng so sánh chi phí sử dụng 5 năm chi tiết ạ?"
+        },
+        "VF 6": {
+            "segment_name": "B-SUV (SUV Đô Thị Cỡ B Thời Thượng)",
+            "competitors": [
+                ("Hyundai Creta", "~599 - 699 triệu VNĐ"),
+                ("Kia Seltos", "~599 - 799 triệu VNĐ"),
+                ("Mitsubishi Xforce", "~599 - 705 triệu VNĐ"),
+                ("Toyota Yaris Cross", "~650 - 765 triệu VNĐ"),
+                ("Honda HR-V", "~699 - 871 triệu VNĐ"),
+            ],
+            "advantages": [
+                ("⚡ Sức mạnh động cơ dẫn đầu", "VF 6 Plus sở hữu công suất **201 mã lực (150 kW)** và mô-men xoắn **310 Nm** — mạnh nhất phân khúc B (các đối thủ máy xăng 1.5L chỉ đạt ~113 - 150 mã lực)."),
+                ("🚗 Khung gầm & Treo sau độc lập", "VF 6 trang bị hệ thống **treo sau độc lập đa liên kết** (Multi-link) êm ái, bám đường đầm chắc như xe hạng C/D (trong khi toàn bộ xe xăng phân khúc B đều dùng treo sau thanh xoắn dầm xoắn)."),
+                ("💰 Tiết kiệm vượt trội", "Miễn 100% lệ phí trước bạ (tiết kiệm 65 - 80 triệu chi phí lăn bánh). Chi phí sạc chỉ **~400 đ/km**, tiết kiệm hơn 70% so với xe xăng (~1.500 đ/km)."),
+                ("🛡️ Công nghệ an toàn ADAS 2", "Trang bị đầy đủ Camera 360 độ 3D, hỗ trợ lái khi kẹt xe, tự động giữ làn đường và trợ lý ảo ViVi tiếng Việt."),
+            ],
+            "price_info": "VF 6 Eco: 646 triệu VNĐ (tầm xa 485 km) | VF 6 Plus: 699 triệu VNĐ (tầm xa 460 km)",
+            "cta": "Anh/chị đang phân vân VF 6 với mẫu xe xăng nào để em phân tích bảng tính lăn bánh và chi phí nuôi xe hàng tháng ạ?"
+        },
+        "Limo Green": {
+            "segment_name": "MPV 7 Chỗ Thực Dụng (Gia Đình & Dịch Vụ Cao Cấp)",
+            "competitors": [
+                ("Mitsubishi Xpander", "~560 - 698 triệu VNĐ"),
+                ("Toyota Veloz Cross", "~638 - 660 triệu VNĐ"),
+                ("Suzuki XL7", "~599 triệu VNĐ"),
+                ("Hyundai Stargazer", "~489 - 599 triệu VNĐ"),
+            ],
+            "advantages": [
+                ("💰 Chi phí vận hành siêu rẻ", "Chi phí sạc điện chỉ khoảng **~400 đ/km**, trong khi xe xăng MPV tốn ~1.600 - 1.800 đ/km. Với gia đình đi nhiều hoặc chạy dịch vụ ~3.000 km/tháng, Limo Green giúp tiết kiệm **35 - 45 triệu đồng tiền nhiên liệu mỗi năm**."),
+                ("🌿 Vận hành tĩnh lặng, không mùi xăng", "Động cơ điện vận hành êm ái, không độ trễ, không rung giật và hoàn toàn không có mùi xăng, giúp cả gia đình, người già và trẻ nhỏ không bị say xe."),
+                ("👥 Không gian 7 chỗ thực sự rộng rãi", "Không gian nội thất tối ưu, 3 hàng ghế ngồi thoải mái cho người lớn, tầm hoạt động lên đến **457 km/lần sạc** đáp ứng trọn vẹn mọi hành trình xa."),
+                ("🛡️ Lợi thế lăn bánh", "Được miễn 100% lệ phí trước bạ và chính sách bảo hành chính hãng lâu dài vượt trội so với các dòng xe xăng cùng phân khúc."),
+            ],
+            "price_info": "VinFast Limo Green: 699 triệu VNĐ (7 chỗ ngồi, tầm xa 457 km)",
+            "cta": "Anh/chị đang cân nhắc xe 7 chỗ phục vụ nhu cầu gia đình hay kết hợp kinh doanh dịch vụ để em tư vấn phương án tối ưu nhất ạ?"
+        },
+        "VF 5 Plus": {
+            "segment_name": "A-SUV (SUV Đô Thị Cỡ Nhỏ Quốc Dân)",
+            "competitors": [
+                ("Toyota Raize", "~500 - 510 triệu VNĐ"),
+                ("Kia Sonet", "~539 - 624 triệu VNĐ"),
+                ("Hyundai Venue", "~499 - 539 triệu VNĐ"),
+            ],
+            "advantages": [
+                ("💰 Giá lăn bánh kinh tế nhất", "Giá niêm yết chỉ **496 triệu VNĐ**, miễn 100% trước bạ giúp giá lăn bánh mềm hơn xe xăng cùng phân khúc từ 50 - 80 triệu đồng."),
+                ("⚡ Động cơ mạnh mẽ", "Công suất **134 mã lực** vượt trội so với động cơ 1.0 Turbo (~98 mã lực) hoặc 1.5L hút khí tự nhiên của các đối thủ xăng."),
+                ("🔋 Nuôi xe siêu rẻ", "Chi phí sạc điện chỉ **~350 - 400 đ/km**, chi phí bảo dưỡng định kỳ rẻ hơn 50% so với xe xăng."),
+                ("🛡️ Trang bị an toàn đầy đủ", "Cảnh báo điểm mù, cảnh báo phương tiện cắt ngang khi lùi RCTA, 6 túi khí, cảm biến lùi."),
+            ],
+            "price_info": "VinFast VF 5 Plus: 496 triệu VNĐ (tầm xa 326 km)",
+            "cta": "Anh/chị dự kiến dùng xe đi làm hàng ngày hay chạy gia đình để em gửi bảng tính trả góp chỉ từ 5-6 triệu/tháng ạ?"
+        },
+        "VF 7": {
+            "segment_name": "C-SUV (SUV Thể Thao Cỡ C Đột Phá)",
+            "competitors": [
+                ("Mazda CX-5", "~749 - 979 triệu VNĐ"),
+                ("Hyundai Tucson", "~769 - 989 triệu VNĐ"),
+                ("Ford Territory", "~799 - 929 triệu VNĐ"),
+                ("Honda CR-V", "~1.029 - 1.259 tỷ VNĐ"),
+                ("Kia Sportage", "~779 - 999 triệu VNĐ"),
+            ],
+            "advantages": [
+                ("⚡ Sức mạnh thể thao đỉnh cao", "VF 7 Plus sở hữu công suất **349 mã lực**, dẫn động 2 cầu AWD, tăng tốc 0-100 km/h chỉ 5.8s — bỏ xa các mẫu xe xăng 1.5 Turbo hay 2.0L cùng tầm giá."),
+                ("🚀 Thiết kế phi thuyền tương lai", "Ngôn ngữ thiết kế Vũ trụ phi thuyền từ Torino Design (Ý) với dải LED cánh chim đặc trưng và tùy chọn trần kính toàn cảnh Panorama."),
+                ("💰 Miễn 100% trước bạ", "Tiết kiệm 75 - 100 triệu tiền lăn bánh so với xe xăng. Chi phí sạc chỉ ~450 đ/km."),
+                ("🛡️ Bảo hành pin kỷ lục", "Bảo hành pin 8 năm hoặc 160.000 km, xe bảo hành 10 năm hoặc 200.000 km."),
+            ],
+            "price_info": "VF 7 Eco: 740 triệu VNĐ | VF 7 Plus: 830 triệu (trần thép) - 850 triệu VNĐ (trần kính, tầm xa 504 km)",
+            "cta": "Anh/chị yêu thích bản trần kính Panorama phi thuyền hay bản Eco thể thao để em tư vấn chi tiết ạ?"
+        },
+        "VF 9": {
+            "segment_name": "E-SUV Full-Size (SUV Hạng Sang Cỡ Lớn Chủ Tịch)",
+            "competitors": [
+                ("Ford Explorer", "~1.999 - 2.439 tỷ VNĐ"),
+                ("Hyundai Palisade", "~1.469 - 1.589 tỷ VNĐ"),
+                ("Volkswagen Teramont", "~2.138 - 2.499 tỷ VNĐ"),
+                ("Toyota Land Cruiser Prado", "~2.628 tỷ VNĐ"),
+            ],
+            "advantages": [
+                ("💰 Mức giá dễ tiếp cận hơn hàng trăm triệu", "Giá chỉ từ **1.348 - 1.561 tỷ VNĐ**, tiết kiệm từ 500 triệu đến hơn 1 tỷ đồng so với Explorer hay Teramont."),
+                ("👑 Tiện nghi Ghế Cơ Trưởng VIP", "Kích thước Full-size dài hơn 5.1m, tùy chọn 6 chỗ với hàng ghế Cơ Trưởng tích hợp massage đa điểm, làm mát/sưởi và màn hình điều khiển riêng."),
+                ("⚡ Sức mạnh & Tầm hoạt động", "Công suất 402 mã lực AWD, pin CATL 123 kWh tầm xa lên tới **626 km/lần sạc**."),
+                ("🛡️ Bảo hành 10 năm", "Đặc quyền bảo hành 10 năm hoặc 200.000 km cùng hệ sinh thái cứu hộ VIP 24/7."),
+            ],
+            "price_info": "VF 9 Eco: 1.348 tỷ VNĐ | VF 9 Plus: 1.529 tỷ (7 chỗ) - 1.561 tỷ VNĐ (6 chỗ Ghế Cơ Trưởng)",
+            "cta": "Gia đình mình đang quan tâm bản 7 chỗ rộng rãi hay bản 6 chỗ Ghế Cơ Trưởng VIP để em tư vấn chi tiết ạ?"
+        },
+        "VF 3": {
+            "segment_name": "Mini-eSUV (Xe Điện Mini Đô Thị)",
+            "competitors": [
+                ("Wuling Hongguang Mini EV", "~239 - 279 triệu VNĐ"),
+                ("Hyundai Grand i10 / Kia Morning (xe xăng hạng A)", "~360 - 450 triệu VNĐ"),
+            ],
+            "advantages": [
+                ("💰 Mức giá tốt nhất", "Giá chỉ từ **285 - 304 triệu VNĐ**, chi phí sạc siêu rẻ chỉ ~300 đ/km."),
+                ("⚡ Sạc nhanh công cộng toàn quốc", "Hỗ trợ sạc nhanh tại mạng lưới 150.000 cổng sạc V-GREEN toàn quốc (đối thủ chỉ sạc chậm ở nhà 6-8 tiếng)."),
+                ("🚗 Gầm cao 191mm", "Vượt vỉa hè và đường ngập nước đô thị dễ dàng, tốc độ tối đa 100 km/h an toàn đi cao tốc."),
+            ],
+            "price_info": "VinFast VF 3: 285 triệu (thuê pin) - 304 triệu VNĐ (kèm pin), tầm xa 215 km",
+            "cta": "Anh/chị đang tìm xe cá tính đi phố hay đưa đón con nhỏ để em tư vấn màu sắc thời trang nhất ạ?"
+        }
+    }
+
+    if not target_model or target_model not in segment_data:
+        return {
+            "response": (
+                "Dạ thưa anh/chị, dải xe ô tô điện VinFast hiện diện đầy đủ và cạnh tranh trực tiếp trong từng phân khúc tại Việt Nam:\n\n"
+                "• **Phân khúc A-SUV đô thị (VF 5 Plus - 496 triệu)**: Cạnh tranh với Toyota Raize, Kia Sonet, Hyundai Venue.\n"
+                "• **Phân khúc B-SUV (VF 6 - 646 đến 699 triệu)**: Cạnh tranh với Hyundai Creta, Kia Seltos, Mitsubishi Xforce, Honda HR-V.\n"
+                "• **Phân khúc C-SUV (VF 7 - 740 đến 850 triệu)**: Cạnh tranh với Mazda CX-5, Hyundai Tucson, Ford Territory, Honda CR-V.\n"
+                "• **Phân khúc D-SUV (VF 8 - 898 triệu đến 1.079 tỷ)**: Cạnh tranh với Hyundai Santa Fe, Ford Everest, Kia Sorento, Mazda CX-8.\n"
+                "• **Phân khúc MPV 7 chỗ (Limo Green - 699 triệu)**: Cạnh tranh với Mitsubishi Xpander, Toyota Veloz Cross, Suzuki XL7.\n"
+                "• **Phân khúc E-SUV Full-Size (VF 9 - 1.348 đến 1.561 tỷ)**: Cạnh tranh với Ford Explorer, Hyundai Palisade, VW Teramont.\n\n"
+                "Anh/chị đang muốn so sánh chi tiết phân khúc của dòng xe nào để em lập bảng đối chiếu cụ thể về giá lăn bánh và trang bị ạ?"
+            )
+        }
+
+    data = segment_data[target_model]
+    lines = [
+        f"Dạ thưa anh/chị, **VinFast {target_model}** thuộc phân khúc **{data['segment_name']}**.\n",
+        f"Tại thị trường Việt Nam, các mẫu xe cùng phân khúc với {target_model} gồm:\n",
+        f"1. **Các đối thủ xe xăng / dầu cùng phân khúc**:"
+    ]
+    for comp_name, comp_price in data["competitors"]:
+        lines.append(f"   - **{comp_name}** (Giá niêm yết: {comp_price})")
+
+    lines.append(f"\n2. **So sánh ưu thế vượt trội của VinFast {target_model}**:")
+    for adv_title, adv_desc in data["advantages"]:
+        lines.append(f"   - **{adv_title}**: {adv_desc}")
+
+    lines.append(f"\n💡 **Giá xe & Thông số**: {data['price_info']}\n")
+    lines.append(data["cta"])
+
+    return {"response": "\n".join(lines)}
+
+
 async def _handle_compare(state: AgentState) -> dict:
     """So sánh xe chi tiết, chuyên sâu, hỗ trợ linh hoạt toàn bộ dải xe VinFast."""
     raw_query = state.get("query") or ""
+    from src.agents.parser import normalize_text
+    q_clean = normalize_text(raw_query)
+
+    # 0. Fast check segment & competitor comparison (e.g. "So sánh với mẫu xe cùng phân khúc", "xe nào cùng phân khúc với VF 8")
+    seg_resp = _handle_segment_and_competitor(raw_query, q_clean, state)
+    if seg_resp:
+        return seg_resp
 
     # First check catalog-grounded answer. If query mentions a competitor,
     # skip catalog compare so LLM handles competitor comparison with specialized knowledge.
@@ -550,8 +772,6 @@ async def _handle_compare(state: AgentState) -> dict:
     history = state.get("history") or []
     ui_ctx = state.get("ui_context") or {}
     prev_recs = ui_ctx.get("previous_recommended_variant_ids") or []
-    from src.agents.parser import normalize_text
-    q_clean = normalize_text(raw_query)
     is_ordinal_compare = any(k in q_clean for k in [
         "2 xe dau tien", "hai xe dau tien", "2 xe vua", "hai xe vua", "cac xe vua goi y",
         "2 xe tren", "hai xe tren", "2 xe nay", "hai xe nay", "2 xe do", "hai xe do",
@@ -1102,6 +1322,11 @@ async def _handle_factual_qa(state: AgentState) -> dict:
     q_norm = normalize_text(raw_query)
     history = state.get("history")
 
+    # Fast segment & competitor lookup (e.g. "mẫu nào cùng phân khúc với xe vf8", "xe nào cùng phân khúc với VF 6")
+    seg_resp = _handle_segment_and_competitor(raw_query, q_norm, state)
+    if seg_resp:
+        return seg_resp
+
     # Fast catalog feature & color lookups (e.g. "những dòng nào có màu vàng đất", "xe nào có camera 360", "dòng nào đi được xa nhất")
     cat_lookup = _handle_catalog_feature_or_color_lookup(raw_query, q_norm, state)
     if cat_lookup:
@@ -1223,37 +1448,45 @@ async def _handle_factual_qa(state: AgentState) -> dict:
         budget_str = f" với mức ngân sách khoảng {int(known_budget / 1_000_000):,} triệu" if known_budget else ""
 
         # Check which element (mệnh) is mentioned
+        known_seats = prof_dict.get("seat_count")
         if any(k in q_norm for k in ["menh thuy", "mang thuy", "thuy"]):
-            rec_models = "VF 5 Plus (496 triệu) hoặc VF 6" if (known_budget and known_budget <= 750_000_000) else "VF 5 Plus, VF 6, VF 7 hoặc VF 8"
+            if known_seats == 7:
+                rec_models = "Limo Green (699 triệu - 7 chỗ) hoặc VF 9 (1.348 - 1.561 tỷ)"
+                seat_tip = "\n\n💡 **Tư vấn theo nhu cầu 7 chỗ**: Mẫu **VinFast Limo Green (699 triệu)** có sẵn các màu Trắng, Bạc và Đen rất chuẩn phong thủy mệnh Thủy; hoặc dòng E-SUV chủ tịch **VF 9** có màu Trắng Brahminy White, Đen Jet Black và Xanh VinFast Blue sang trọng đỉnh cao."
+            else:
+                rec_models = "VF 5 Plus (496 triệu) hoặc VF 6" if (known_budget and known_budget <= 750_000_000) else "VF 5 Plus, VF 6, VF 7 hoặc VF 8"
+                seat_tip = ""
             return {
                 "response": (
                     "Dạ với anh/chị **mệnh Thủy**, theo quy luật Ngũ hành chọn màu xe mang lại may mắn, bình an và vượng tài lộc:\n\n"
                     "• **Màu Tương sinh (Kim sinh Thủy - CỰC TỐT, thu hút tài lộc)**: Màu **Trắng (Brahminy White)**, **Bạc (Desat Silver)** hoặc **Xám (Neptune Grey)**.\n"
                     "• **Màu Tương hợp (Thủy hòa Thủy - Hài hòa, thuận buồm xuôi gió)**: Màu **Xanh dương (VinFast Blue / Electric Blue)** hoặc **Đen (Jet Black / Midnight Black)**.\n"
                     "• **Màu Tương khắc (Thổ khắc Thủy - Nên hạn chế)**: Màu Vàng cát, Nâu đất.\n\n"
-                    f"Dạ{budget_str}, hiện tại mẫu {rec_models} có sẵn các tùy chọn màu Trắng thanh lịch, Bạc sang trọng và Xanh VinFast Blue rất đẹp, chuẩn phong thủy mệnh Thủy.\n\n"
+                    f"Dạ{budget_str}, hiện tại mẫu {rec_models} có sẵn các tùy chọn màu Trắng thanh lịch, Bạc sang trọng và Xanh VinFast Blue rất đẹp, chuẩn phong thủy mệnh Thủy.{seat_tip}\n\n"
                     "Anh/chị đang nghiêng về màu Trắng nhã nhặn hay Xanh dương cá tính để em gửi hình ảnh thực tế và bảng lăn bánh chi tiết ạ?"
                 )
             }
         elif any(k in q_norm for k in ["menh kim", "mang kim", "kim"]):
+            seat_tip = "\n\n💡 **Tư vấn theo nhu cầu 7 chỗ**: Dòng xe 7 chỗ **Limo Green (699 triệu)** hoặc **VF 9** có sẵn màu Trắng và Bạc cực kỳ vượng cho chủ nhân mệnh Kim." if known_seats == 7 else ""
             return {
                 "response": (
                     "Dạ với anh/chị **mệnh Kim**, theo quy luật Ngũ hành chọn màu xe phong thủy:\n\n"
                     "• **Màu Tương sinh (Thổ sinh Kim - CỰC TỐT)**: Màu **Vàng cát, Nâu đất / Sand Brown** (có trên VF 6) hoặc **Be Champagne** (VF 5 Plus).\n"
                     "• **Màu Tương hợp (Kim hòa Kim)**: Màu **Trắng (Brahminy White)**, **Bạc (Desat Silver)**, **Xám (Neptune Grey)**.\n"
                     "• **Màu Tương khắc (Hỏa khắc Kim - Nên tránh)**: Màu Đỏ, Cam, Hồng, Tím.\n\n"
-                    f"Dạ{budget_str}, các dòng xe VinFast đều có màu Trắng Brahminy White và Bạc Desat Silver cực kỳ sang trọng và rất vượng cho người mệnh Kim.\n\n"
+                    f"Dạ{budget_str}, các dòng xe VinFast đều có màu Trắng Brahminy White và Bạc Desat Silver cực kỳ sang trọng và rất vượng cho người mệnh Kim.{seat_tip}\n\n"
                     "Anh/chị yêu thích màu Trắng ngọc trai thanh lịch hay màu Vàng/Nâu đất ấm áp để em hỗ trợ thêm ạ?"
                 )
             }
         elif any(k in q_norm for k in ["menh moc", "mang moc", "moc"]):
+            seat_tip = "\n\n💡 **Tư vấn theo nhu cầu 7 chỗ**: Mẫu 7 chỗ **Limo Green** có màu Đen Jet Black tương sinh Thủy sinh Mộc rất sang trọng." if known_seats == 7 else ""
             return {
                 "response": (
                     "Dạ với anh/chị **mệnh Mộc**, màu sắc phong thủy tốt nhất cho xe gồm:\n\n"
                     "• **Màu Tương sinh (Thủy sinh Mộc - CỰC TỐT)**: Màu **Đen (Jet Black / Midnight Black)**, **Xanh dương (VinFast Blue)**, hoặc **Xanh biển sâu (Deep Ocean)**.\n"
                     "• **Màu Tương hợp (Mộc hòa Mộc)**: Màu **Xanh lá cây (Sage Green - VF 6)**, **Xanh bạc hà / Xanh Mint (VF 3)**.\n"
                     "• **Màu Tương khắc (Kim khắc Mộc - Nên tránh)**: Màu Trắng, Bạc ánh kim, Xám sáng.\n\n"
-                    f"Dạ{budget_str}, anh/chị đang quan tâm dòng xe nào để em kiểm tra các màu sắc hợp mệnh Mộc có sẵn xe giao ngay nhé ạ?"
+                    f"Dạ{budget_str}, anh/chị đang quan tâm dòng xe nào để em kiểm tra các màu sắc hợp mệnh Mộc có sẵn xe giao ngay nhé ạ?{seat_tip}"
                 )
             }
         elif any(k in q_norm for k in ["menh hoa", "mang hoa", "hoa"]):
@@ -1267,18 +1500,21 @@ async def _handle_factual_qa(state: AgentState) -> dict:
                 )
             }
         elif any(k in q_norm for k in ["menh tho", "mang tho", "tho"]):
+            seat_tip = "\n\n💡 **Tư vấn theo nhu cầu 7 chỗ**: Dòng xe E-SUV 7 chỗ **VF 9** có tùy chọn màu Cam Đất Terracotta cực kỳ đẳng cấp, hợp trọn vẹn mệnh Thổ." if known_seats == 7 else ""
             return {
                 "response": (
                     "Dạ với anh/chị **mệnh Thổ**, các màu xe đem lại sự vững chãi, tài lộc gồm:\n\n"
                     "• **Màu Tương sinh (Hỏa sinh Thổ - CỰC TỐT)**: Màu **Đỏ (Crimson Red / Passion Red)** hoặc **Cam thể thao**.\n"
                     "• **Màu Tương hợp (Thổ hòa Thổ)**: Màu **Nâu đất / Sand Brown** (VF 6), **Vàng**, **Be Champagne** (VF 5 Plus), hoặc **Cam Đất Terracotta** (VF 9).\n"
                     "• **Màu Tương khắc (Mộc khắc Thổ - Nên tránh)**: Màu Xanh lá cây.\n\n"
-                    f"Dạ{budget_str}, anh/chị yêu thích phong cách màu Đỏ nổi bật hay màu Nâu đất / Be trang nhã để em tư vấn chi tiết ạ?"
+                    f"Dạ{budget_str}, anh/chị yêu thích phong cách màu Đỏ nổi bật hay màu Nâu đất / Be trang nhã để em tư vấn chi tiết ạ?{seat_tip}"
                 )
             }
 
     # Instant expert response for vehicle colors and seat count questions
-    is_color_q = any(k in q_norm for k in ["mau", "mau sac", "bang mau"])
+    is_color_q = any(k in q_norm for k in ["mau sac", "bang mau", "chon mau", "son xe"]) or (
+        "mau" in q_norm and not any(m in q_norm for m in ["mau xe", "mau nao", "cac mau", "mau nay", "cung phan khuc", "phan khuc"])
+    ) or ("màu" in raw_query.lower() and "mẫu" not in raw_query.lower())
     is_seat_q = any(k in q_norm for k in ["may cho", "bao nhieu cho", "so cho", "may ghe", "bao nhieu ghe"])
     if (is_color_q or is_seat_q) and not is_fengshui:
         model_answers = {
