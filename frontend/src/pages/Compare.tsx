@@ -194,15 +194,34 @@ export const Compare = () => {
     );
   }, [vehicles]);
 
+  const [replacingId, setReplacingId] = useState<string | null>(null);
+
   function openPicker() {
+    setReplacingId(null);
     setDraft([...ids]);
     setGridFilters({ query: '', body: '', seats: '', maxPrice: '' });
     setPickerOpen(true);
   }
 
+  function openReplacePicker(targetId: string) {
+    setReplacingId(targetId);
+    setDraft([targetId]);
+    setGridFilters({ query: '', body: '', seats: '', maxPrice: '' });
+    setPickerOpen(true);
+  }
+
+  function closePicker() {
+    setPickerOpen(false);
+    setReplacingId(null);
+    setDraft([...ids]);
+  }
+
   // Keep the inline staged draft aligned with the URL selection.
   useEffect(() => {
-    if (!pickerOpen) setDraft([...ids]);
+    if (!pickerOpen) {
+      setDraft([...ids]);
+      setReplacingId(null);
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [idsKey]);
 
@@ -229,6 +248,13 @@ export const Compare = () => {
   }, [allVariants, gridFilters]);
 
   function toggleDraft(id: string) {
+    if (replacingId) {
+      const otherIds = ids.filter((x) => x !== replacingId);
+      if (!otherIds.includes(id)) {
+        setDraft([id]);
+      }
+      return;
+    }
     setDraft((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : prev.length < 3 ? [...prev, id] : prev));
   }
 
@@ -242,6 +268,7 @@ export const Compare = () => {
       items={pickerItems}
       selected={draft}
       max={3}
+      single={Boolean(replacingId)}
       loading={catalog.loading}
       filters={gridFilters}
       onFiltersChange={setGridFilters}
@@ -438,16 +465,49 @@ export const Compare = () => {
     rows: s.rows.filter((r) => !onlyDifferences || r.differs),
   }));
 
+  const isReplaceValid = Boolean(
+    replacingId &&
+    draft.length === 1 &&
+    draft[0] !== replacingId &&
+    !ids.filter((x) => x !== replacingId).includes(draft[0])
+  );
+
   const picker = (
-    <Modal isOpen={pickerOpen} onClose={() => setPickerOpen(false)} title={t('compare.pickerTitle', { defaultValue: 'Chọn xe để so sánh' })} size="xl"
+    <Modal
+      isOpen={pickerOpen}
+      onClose={closePicker}
+      title={replacingId ? t('compare.replaceTitle', { defaultValue: 'Đổi xe: Chọn xe thay thế' }) : t('compare.pickerTitle', { defaultValue: 'Chọn xe để so sánh' })}
+      size="xl"
       footer={
         <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
-          <span style={{ fontSize: 13, color: 'var(--vf-muted, #6b7280)' }}>
-            {draft.length}/3
-          </span>
-          <Button variant="primary" size="lg" disabled={draft.length < 2} onClick={() => { setIds(draft); setPickerOpen(false); }}>
-            {t('compare.compareCta', { defaultValue: 'So sánh' })}{draft.length >= 2 ? ` (${draft.length})` : ''}
-          </Button>
+          {replacingId ? (
+            <>
+              <span style={{ fontSize: 13, color: 'var(--vf-muted, #6b7280)' }}>
+                {draft[0] === replacingId ? 'Chọn 1 xe trong danh sách để thay thế' : 'Đã chọn xe mới thay thế'}
+              </span>
+              <Button
+                variant="primary"
+                size="lg"
+                disabled={!isReplaceValid}
+                onClick={() => {
+                  const next = ids.map((id) => (id === replacingId ? draft[0] : id));
+                  setIds(next);
+                  closePicker();
+                }}
+              >
+                {t('compare.confirmReplace', { defaultValue: 'Xác nhận đổi xe' })}
+              </Button>
+            </>
+          ) : (
+            <>
+              <span style={{ fontSize: 13, color: 'var(--vf-muted, #6b7280)' }}>
+                {draft.length}/3
+              </span>
+              <Button variant="primary" size="lg" disabled={draft.length < 2} onClick={() => { setIds(draft); closePicker(); }}>
+                {t('compare.compareCta', { defaultValue: 'So sánh' })}{draft.length >= 2 ? ` (${draft.length})` : ''}
+              </Button>
+            </>
+          )}
         </div>
       }>
       {pickerGrid}
@@ -526,7 +586,17 @@ export const Compare = () => {
         eyebrow={t('compare.count', { n: cmp.variants.length })}
         title={t('compare.title')}
         actions={
-          <Button variant="ai" onClick={() => toggleAiDrawer(true)} leadingIcon={<span>✦</span>}>
+          <Button
+            variant="ai"
+            onClick={() => {
+              const carNames = cmp?.variants.map((v) => v.name).join(' và ');
+              const prompt = carNames
+                ? `So sánh chi tiết sự khác biệt giữa ${carNames} giúp tôi, đặc biệt về thông số kỹ thuật, giá bán và đối tượng phù hợp.`
+                : 'So sánh chi tiết các mẫu xe đang chọn giúp tôi';
+              window.dispatchEvent(new CustomEvent('p088:ask-ai', { detail: { prompt } }));
+            }}
+            leadingIcon={<span>✦</span>}
+          >
             {t('compare.askAi')}
           </Button>
         }
@@ -569,7 +639,9 @@ export const Compare = () => {
                       </Link>
                     )}
                     <Link to={`/test-drive?variant=${encodeURIComponent(v.id)}`}><Button variant="secondary">{t('compare.driveCta', { defaultValue: 'Đăng ký lái thử' })}</Button></Link>
-                    <Button variant="secondary" onClick={openPicker}>{t('compare.changeCta', { defaultValue: 'Đổi xe' })}</Button>
+                    <Button variant="secondary" onClick={() => openReplacePicker(v.id)}>
+                      {t('compare.changeCta', { defaultValue: 'Đổi xe' })}
+                    </Button>
                   </div>
                 </div>
               </Card>

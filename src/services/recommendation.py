@@ -265,12 +265,22 @@ class RecommendationService:
         ranked.sort(key=lambda item: (-item.score, item.price_vnd, item.variant_id))
         return ranked[:3]
 
-    def recommend(self, profile: CustomerProfile) -> RecommendationResponse:
+    def recommend(
+        self,
+        profile: CustomerProfile,
+        exclude_variant_ids: set[str] | list[str] | None = None,
+    ) -> RecommendationResponse:
         catalog_variants = self.repository.list_active_variants()
         eligible = self.hard_filter(catalog_variants, profile)
+        if exclude_variant_ids:
+            excluded_set = set(exclude_variant_ids)
+            filtered_eligible = [v for v in eligible if v.id not in excluded_set]
+            if filtered_eligible:
+                eligible = filtered_eligible
         if not eligible:
             return RecommendationResponse(candidates=[], conflicts=self._build_conflicts(catalog_variants, profile))
         return RecommendationResponse(
             candidates=self.rank_candidates(eligible, profile, catalog_variants=catalog_variants),
             conflicts=[],
         )
+

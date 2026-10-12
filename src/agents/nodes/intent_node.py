@@ -43,8 +43,11 @@ Dựa vào tin nhắn hiện tại và lịch sử hội thoại (nếu có), ph
 6. **feedback_summary** - Khách hàng hỏi về mức độ hài lòng / đánh giá chung của người dùng với tư vấn viên AI:
    - Ví dụ: "mọi người đánh giá thế nào về tư vấn viên", "khách hàng có hài lòng không", "tỷ lệ hài lòng bao nhiêu"
 
+7. **tco** - Khách hàng hỏi về chi phí nuôi xe, chi phí sử dụng, chi phí vận hành, tổng chi phí sở hữu (TCO) trong một khoảng thời gian:
+   - Ví dụ: "Chi phí dùng VF 5 Plus trong 5 năm", "Chi phí nuôi VF 8 mỗi tháng", "Tính TCO của VF 6"
+
 Trả về DUY NHẤT một chuỗi JSON hợp lệ:
-{"intent": "compare|consultant_handoff|factual_qa|profile_update|recommendation|feedback_summary", "confidence": 0.0-1.0}
+{"intent": "compare|consultant_handoff|factual_qa|profile_update|recommendation|feedback_summary|tco", "confidence": 0.0-1.0}
 """
 
 
@@ -185,6 +188,34 @@ async def intent_node(state: AgentState) -> dict:
         }
         return _inject_topic(result, query)
 
+    # Fast check for TCO (Total Cost of Ownership) / Running & Usage Cost queries
+    tco_keywords = [
+        "chi phí dùng", "chi phi dung", "chi phí nuôi", "chi phi nuoi",
+        "chi phí sử dụng", "chi phi su dung", "chi phí vận hành", "chi phi van hanh",
+        "chi phí sở hữu", "chi phi so huu", "tco", "tổng chi phí", "tong chi phi",
+        "nuôi xe", "nuoi xe", "tiền điện mỗi tháng", "tien dien moi thang",
+        "tiền sạc mỗi tháng", "tien sac moi thang"
+    ]
+    if any(k in q_lower for k in tco_keywords) or any(k in q_norm for k in ["chi phi dung", "chi phi nuoi", "tco", "chi phi su dung"]):
+        result = {
+            "intent": "tco",
+            "metadata": {"source": "fast_rule_tco", "confidence": 1.0},
+        }
+        return _inject_topic(result, query)
+
+    # Fast check for vehicle price verification (e.g. "VF 8 giá 300 triệu đúng không?", "VF 3 giá 100tr à?")
+    # This is a factual verification question about the car's price, NOT a budget statement for profile_update.
+    is_price_verification = any(m in q_norm for m in ["dung khong", "dung ko", "phai khong", "phai ko", "that khong", "that ko", "a", "ha"]) or q_lower.rstrip().endswith("?")
+    has_car_name = any(k in q_norm for k in ["vf", "vinfast", "herio", "minio", "nerio", "limo", "ecvan", "lac hong"])
+    has_price_word = any(k in q_norm for k in ["gia", "trieu", "ty", "vnd", "dong", "tr"])
+    has_user_budget_marker = any(k in q_norm for k in ["ngan sach", "tai chinh", "toi co", "minh co", "em co", "muon mua"])
+    if has_car_name and has_price_word and is_price_verification and not has_user_budget_marker:
+        result = {
+            "intent": "factual_qa",
+            "metadata": {"source": "fast_rule_price_verification", "confidence": 1.0},
+        }
+        return _inject_topic(result, query)
+
     # Fast check for concrete budget / seat / distance update using extractor regex
     from src.agents.parser import extract_budget, extract_distance, extract_seats
     extracted_budget = extract_budget(query)
@@ -221,9 +252,35 @@ async def intent_node(state: AgentState) -> dict:
         }
         return _inject_topic(result, query)
 
+    # Fast check for factual questions about vehicle specs, colors, seats, dimensions
+    # e.g.: "xe có mấy màu, mấy chỗ", "có mấy màu", "mấy chỗ", "VF 7 mấy chỗ", "màu gì", "kích thước bao nhiêu"
+    factual_spec_patterns = [
+        r"(?:co\s*)?(?:may|nhung)\s*mau",
+        r"mau\s*(?:gi|sac|nao)",
+        r"(?:co\s*)?(?:may|bao\s*nhieu)\s*cho\b",
+        r"(?:co\s*)?(?:may|bao\s*nhieu)\s*ghe\b",
+        r"kich\s*thuoc",
+        r"(?:dai|rong|cao)\s*bao\s*nhieu",
+        r"may\s*phien\s*ban",
+    ]
+    is_profile_requirement = any(k in q_lower for k in [
+        "tôi cần", "toi can", "mình cần", "minh can", "cần xe", "can xe", "tìm xe", "tim xe",
+        "tôi muốn", "toi muon", "mình muốn", "minh muon", "nhà tôi", "nha toi", "gia đình", "gia dinh"
+    ])
+    if not is_profile_requirement and any(re.search(pat, q_norm) for pat in factual_spec_patterns):
+        result = {
+            "intent": "factual_qa",
+            "metadata": {"source": "fast_rule_factual_specs", "confidence": 1.0},
+        }
+        return _inject_topic(result, query)
+
     # Normalize qa_keywords to ASCII-folded form so ASR/transliteration input
     # (e.g. "sac" without diacritics) still matches the "sạc" intent.
-    qa_keywords_raw = ["sạc", "pin", "kwh", "thông số", "dung lượng", "bảo hành", "v-green", "lội nước", "ngập nước", "an toàn", "adas", "vivi"]
+    qa_keywords_raw = [
+        "sạc", "pin", "kwh", "thông số", "dung lượng", "bảo hành", "v-green", "lội nước",
+        "ngập nước", "an toàn", "adas", "vivi", "màu sắc", "kích thước", "chiều dài",
+        "chiều rộng", "chiều cao", "cốp xe", "động cơ"
+    ]
     qa_keywords = {normalize_text(k) for k in qa_keywords_raw}
     q_norm_for_qa = normalize_text(query)
     if any(k in q_norm_for_qa for k in qa_keywords):
@@ -233,9 +290,20 @@ async def intent_node(state: AgentState) -> dict:
         }
         return _inject_topic(result, query)
 
+    # Fast check: user requests different / alternative vehicles
+    if any(phrase in q_norm for phrase in (
+        "xe khac", "mau khac", "doi xe", "doi mau", "con khac", "khong thich",
+        "lua chon khac", "option khac", "xem xe khac", "xem mau khac", "mau nao khac"
+    )):
+        result = {
+            "intent": "recommendation",
+            "metadata": {"source": "fast_rule_alternative_recommendation", "wants_alternatives": True, "confidence": 1.0},
+        }
+        return _inject_topic(result, query)
+
     # General budget / seat intention without concrete numbers
-    budget_keywords = ["ngân sách", "tài chính", "khoảng tiền", "bao nhiêu tiền", "tiết kiệm"]
-    seat_keywords = ["mấy chỗ", "bao nhiêu chỗ", "thành viên"]
+    budget_keywords = ["ngân sách", "tài chính", "khoảng tiền"]
+    seat_keywords = ["số chỗ", "thành viên"]
     if any(k in q_lower for k in budget_keywords) or any(k in q_lower for k in seat_keywords):
         result = {
             "intent": "profile_update",

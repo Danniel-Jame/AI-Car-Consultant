@@ -115,11 +115,12 @@ def route_after_extractor(state: AgentState) -> Literal["questioner", "retrieval
     # - All other intents that reach here: skip questioning.
     intent = state.get("intent")
     if intent == "profile_update":
-        if not has_usage and not has_range:
+        if not has_budget and not has_seats:
             return "questioner"
         return "retrieval"
 
-    if not has_budget or not has_seats or (not has_usage and not has_range):
+    # If both budget and seats are known, proceed to recommendation without blocking on usage
+    if not has_budget or not has_seats:
         return "questioner"
 
     return "retrieval"

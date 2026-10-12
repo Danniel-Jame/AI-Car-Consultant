@@ -87,13 +87,23 @@ class TwoStageRecommender:
     def has_model(self) -> bool:
         return self._booster is not None
 
-    def recommend(self, profile: CustomerProfile) -> RecommendationResponse:
+    def recommend(
+        self,
+        profile: CustomerProfile,
+        exclude_variant_ids: set[str] | list[str] | None = None,
+    ) -> RecommendationResponse:
         """Return top-3 candidates using two-stage pipeline."""
         catalog_variants = self.repository.list_active_variants()
         stats = compute_catalog_stats(catalog_variants)
 
         # Stage 1: hard filter (recall)
         eligible = self.heuristic_service.hard_filter(catalog_variants, profile)
+        if exclude_variant_ids:
+            excluded_set = set(exclude_variant_ids)
+            filtered_eligible = [v for v in eligible if v.id not in excluded_set]
+            if filtered_eligible:
+                eligible = filtered_eligible
+
         if not eligible:
             return RecommendationResponse(
                 candidates=[],
@@ -107,6 +117,7 @@ class TwoStageRecommender:
             candidates = self._heuristic_rank(eligible, profile, stats, catalog_variants)
 
         return RecommendationResponse(candidates=candidates, conflicts=[])
+
 
     def _heuristic_rank(
         self,
