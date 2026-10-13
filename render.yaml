@@ -1,0 +1,36 @@
+services:
+  - type: web
+    name: p088-backend
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: starter
+    region: singapore
+    healthCheckPath: /health
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: APP_PORT
+        value: 8000
+      - key: APP_HOST
+        value: 0.0.0.0
+      - key: DATABASE_URL
+        fromDatabase:
+          name: p088-postgres
+          property: connectionString
+      - key: CORS_ORIGINS
+        value: "https://p088-showroom.vercel.app,http://localhost:3000"
+      - key: RATE_LIMIT_ENABLED
+        value: "true"
+      - key: TRUST_PROXY_HEADERS
+        value: "true"
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: JWT_SECRET_KEY
+        generateValue: true
+
+databases:
+  - name: p088-postgres
+    plan: free
+    region: singapore
+    databaseName: p088
+    user: p088
