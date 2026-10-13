@@ -50,11 +50,11 @@ async function messagesKey(page: import('@playwright/test').Page): Promise<strin
   return `vinfast_messages:${owner}`;
 }
 
-const WELCOME = 'Xin chào! Em là P088';
+const WELCOME = 'Xin chào! Em là Vera';
 
 async function openChat(page: import('@playwright/test').Page) {
   await page.locator('.fchat-fab').click();
-  await expect(page.getByRole('dialog', { name: /Trợ lý tư vấn (VinFast|P088)/ })).toBeVisible({ timeout: 10_000 });
+  await expect(page.getByRole('dialog', { name: /Trợ lý tư vấn (VinFast|P088|Vera)/ })).toBeVisible({ timeout: 10_000 });
 }
 
 test('chat isolated between two users; logout clears private state', async ({ page }) => {
