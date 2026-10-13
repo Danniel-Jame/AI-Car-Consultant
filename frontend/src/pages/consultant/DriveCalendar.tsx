@@ -7,6 +7,9 @@ import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAsyncRetry } from 'react-use';
 import { listTestDrives, scheduleTestDrive, updateTestDriveStatus } from '../../api/leadApi';
+import { fetchAdminTestDrives } from '../../api/adminApi';
+import { useAuthStore } from '../../store/authStore';
+import { timeSlotLabel } from '../../lib/slots';
 import { apiErrorMessage } from '../../lib/api';
 import { DRIVE_STAGES } from '../../lib/consultantTheme';
 import { Spinner } from '../../components/ui/Spinner';
@@ -31,7 +34,10 @@ async function loadAllDrives(): Promise<TestDriveQueueItem[]> {
 }
 
 export function ConsultantDriveCalendar() {
-  const drives = useAsyncRetry(loadAllDrives, []);
+  // Admins see every showroom read-only; consultants act on their own queue.
+  const isAdmin = useAuthStore((s) => s.user?.role === 'admin');
+  const drives = useAsyncRetry(() => (isAdmin ? fetchAdminTestDrives() : loadAllDrives()), [isAdmin]);
+  const [showroom, setShowroom] = useState('');
   const [weekStart, setWeekStart] = useState(() => startOfWeek(new Date()));
   const [hidden, setHidden] = useState<Set<TestDriveStatus>>(new Set(['cancelled']));
   const [busy, setBusy] = useState<string | null>(null);
@@ -43,7 +49,12 @@ export function ConsultantDriveCalendar() {
     return d;
   }), [weekStart]);
   const todayIso = localIso(new Date());
-  const all = drives.value ?? [];
+  const showrooms = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const d of drives.value ?? []) if (d.showroom_id) map.set(d.showroom_id, d.showroom_name ?? d.showroom_id);
+    return [...map.entries()];
+  }, [drives.value]);
+  const all = (drives.value ?? []).filter((d) => !showroom || d.showroom_id === showroom);
   const inWeek = all.filter((d) => d.requested_date >= localIso(days[0]) && d.requested_date <= localIso(days[6]));
   const byDay = (iso: string) => inWeek.filter((d) => d.requested_date === iso && !hidden.has(d.status));
   const countBy = (status: TestDriveStatus) => inWeek.filter((d) => d.status === status).length;
@@ -76,8 +87,16 @@ export function ConsultantDriveCalendar() {
       <header className="consult__page-head consult__page-head--row">
         <div>
           <h1>Lịch lái thử</h1>
-          <p>Lịch hẹn theo tuần của các lead bạn phụ trách. Xác nhận, đánh dấu hoàn thành hoặc hủy ngay trên lịch.</p>
+          <p>{isAdmin
+            ? 'Toàn bộ lịch hẹn của các showroom theo tuần. Tư vấn viên phụ trách xác nhận và cập nhật trạng thái.'
+            : 'Lịch hẹn theo tuần của các lead bạn phụ trách. Xác nhận, đánh dấu hoàn thành hoặc hủy ngay trên lịch.'}</p>
         </div>
+        {isAdmin && showrooms.length > 0 && (
+          <select className="consult__select" value={showroom} onChange={(e) => setShowroom(e.target.value)} aria-label="Lọc theo showroom">
+            <option value="">Tất cả showroom</option>
+            {showrooms.map(([id, name]) => <option key={id} value={id}>{name}</option>)}
+          </select>
+        )}
         <div className="dcal__nav" role="group" aria-label="Chọn tuần">
           <button type="button" onClick={() => shiftWeek(-1)} aria-label="Tuần trước">‹</button>
           <button type="button" onClick={() => setWeekStart(startOfWeek(new Date()))}>Tuần này</button>
@@ -132,13 +151,13 @@ export function ConsultantDriveCalendar() {
                     const stage = DRIVE_STAGES.find((s) => s.key === d.status)!;
                     return (
                       <article key={d.id} className="dcal__event" style={{ borderLeftColor: stage.color, background: stage.bg }}>
-                        <Link to={`/consultant/leads/${d.lead_id}`} className="dcal__who">{d.customer_name}</Link>
+                        <Link to={`/staff/leads/${d.lead_id}`} className="dcal__who">{d.customer_name}</Link>
                         <span className="dcal__car">{d.vehicle_name} · {d.variant_name}</span>
-                        {(d.preferred_time || d.preferred_location) && (
-                          <span className="dcal__where">{[d.preferred_time, d.preferred_location].filter(Boolean).join(' · ')}</span>
+                        {(d.preferred_time || d.showroom_name || d.preferred_location) && (
+                          <span className="dcal__where">{[timeSlotLabel(d.preferred_time), d.showroom_name ?? d.preferred_location].filter(Boolean).join(' · ')}</span>
                         )}
                         <span className="dcal__status" style={{ color: stage.color }}>{stage.label}</span>
-                        {(d.status === 'requested' || d.status === 'scheduled') && (
+                        {!isAdmin && (d.status === 'requested' || d.status === 'scheduled') && (
                           <div className="dcal__actions">
                             {d.status === 'requested' && (
                               <button type="button" disabled={busy === d.id} onClick={() => void act(d, 'confirm')}>Xác nhận</button>

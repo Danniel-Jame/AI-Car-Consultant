@@ -7,6 +7,12 @@ import type {
   AdminAssetItem,
   AdminColorItem,
   AdminConsultantItem,
+  AdminCustomerItem,
+  ConsultantLeadContext,
+  Showroom,
+  SystemOverview,
+  TestDriveQueueItem,
+  TestDriveStatus,
   AdminFactItem,
   AdminLeadItem,
   AdminStats,
@@ -151,6 +157,55 @@ export function assignAdminLead(leadId: string, consultantId: string | null): Pr
   });
 }
 
+/** Admins move any lead along the same transitions consultants use. */
+export function updateAdminLeadStatus(leadId: string, status: string): Promise<AdminLeadItem> {
+  return request<AdminLeadItem>(`/admin/leads/${encodeURIComponent(leadId)}/status`, {
+    method: 'PATCH',
+    body: { status },
+  });
+}
+
 export function fetchAdminConsultants(): Promise<AdminConsultantItem[]> {
   return request<AdminConsultantItem[]>('/admin/consultants');
+}
+
+export function updateAdminConsultant(
+  consultantId: string,
+  payload: Partial<Pick<AdminConsultantItem, 'showroom_id' | 'active' | 'full_name' | 'phone' | 'email'>>,
+): Promise<AdminConsultantItem> {
+  return request<AdminConsultantItem>(`/admin/consultants/${encodeURIComponent(consultantId)}`, {
+    method: 'PATCH',
+    body: payload,
+  });
+}
+
+export function rerouteAdminLead(leadId: string): Promise<AdminLeadItem> {
+  return request<AdminLeadItem>(`/admin/leads/${encodeURIComponent(leadId)}/reroute`, { method: 'POST' });
+}
+
+export function fetchAdminLeadContext(leadId: string): Promise<ConsultantLeadContext> {
+  return request<ConsultantLeadContext>(`/admin/leads/${encodeURIComponent(leadId)}/context`);
+}
+
+export function fetchAdminCustomers(): Promise<AdminCustomerItem[]> {
+  return request<AdminCustomerItem[]>('/admin/customers');
+}
+
+export function fetchAdminShowrooms(): Promise<Showroom[]> {
+  return request<Showroom[]>('/admin/showrooms');
+}
+
+export function updateAdminShowroom(
+  showroomId: string,
+  payload: Partial<Pick<Showroom, 'name' | 'address' | 'phone' | 'opening_hours' | 'active'>>,
+): Promise<Showroom> {
+  return request<Showroom>(`/admin/showrooms/${encodeURIComponent(showroomId)}`, { method: 'PATCH', body: payload });
+}
+
+export function fetchAdminTestDrives(status?: TestDriveStatus): Promise<TestDriveQueueItem[]> {
+  return request<TestDriveQueueItem[]>('/admin/test-drives', { query: { status: status ?? undefined } });
+}
+
+export function fetchSystemOverview(days = 30): Promise<SystemOverview> {
+  return request<SystemOverview>('/admin/analytics/overview', { query: { days } });
 }

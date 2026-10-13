@@ -2,28 +2,38 @@
  * Lead pipeline (Kanban): one column per stage. Drag a card onto a column, or
  * use its "Chuyển sang" menu, to change status. Only transitions the backend
  * accepts are offered; the backend stays the source of truth.
+ * Consultants see their own leads; admins see and move every lead.
  */
 import { useMemo, useState, type DragEvent } from 'react';
 import { Link } from 'react-router-dom';
+import { useAsyncRetry } from 'react-use';
+import { fetchAdminLeads, updateAdminLeadStatus } from '../../api/adminApi';
 import { updateLeadStatus } from '../../api/leadApi';
+import { useAuthStore } from '../../store/authStore';
 import { apiErrorMessage } from '../../lib/api';
 import { LEAD_STAGES, LEAD_TRANSITIONS, leadStage, useVehicleNames, vehicleLabel } from '../../lib/consultantTheme';
-import { useConsultantLeads } from '../../layouts/ConsultantLayout';
-import type { LeadResponse, LeadStatus } from '../../types/api';
+import { useConsultantLeads } from '../../layouts/StaffLayout';
+import type { LeadStatus } from '../../types/api';
+
+type Card = { lead_id: string; name: string; phone: string; status: string; updated_at: string; interested_vehicle_ids: string[]; consultant_name?: string | null };
 
 const DAY_MS = 86_400_000;
 
 export function ConsultantPipeline() {
-  const { leads, refresh } = useConsultantLeads();
+  const isAdmin = useAuthStore((s) => s.user?.role === 'admin');
+  const own = useConsultantLeads();
+  const all = useAsyncRetry(() => (isAdmin ? fetchAdminLeads() : Promise.resolve([])), [isAdmin]);
+  const leads: Card[] = useMemo(() => (isAdmin ? all.value ?? [] : own.leads), [isAdmin, all.value, own.leads]);
+  const refresh = isAdmin ? all.retry : own.refresh;
   const names = useVehicleNames();
   // Optimistic moves until the next poll confirms them.
   const [moved, setMoved] = useState<Record<string, LeadStatus>>({});
-  const [dragging, setDragging] = useState<LeadResponse | null>(null);
+  const [dragging, setDragging] = useState<Card | null>(null);
   const [overColumn, setOverColumn] = useState<string | null>(null);
   const [message, setMessage] = useState<{ tone: 'ok' | 'error'; text: string } | null>(null);
   const [query, setQuery] = useState('');
 
-  const current = (lead: LeadResponse): string => moved[lead.lead_id] ?? lead.status;
+  const current = (lead: Card): string => moved[lead.lead_id] ?? lead.status;
   const columns = useMemo(() => {
     const q = query.trim().toLowerCase();
     const visible = leads.filter((l) => !q || l.name.toLowerCase().includes(q) || l.phone.includes(q));
@@ -35,9 +45,9 @@ export function ConsultantPipeline() {
     }));
   }, [leads, moved, query]);
 
-  const canMove = (lead: LeadResponse, target: string) => (LEAD_TRANSITIONS[current(lead)] ?? []).includes(target);
+  const canMove = (lead: Card, target: string) => (LEAD_TRANSITIONS[current(lead)] ?? []).includes(target);
 
-  async function move(lead: LeadResponse, target: LeadStatus) {
+  async function move(lead: Card, target: LeadStatus) {
     if (!canMove(lead, target)) {
       const from = LEAD_STAGES.find((s) => s.key === leadStage(current(lead)))?.label;
       const to = LEAD_STAGES.find((s) => s.key === target)?.label;
@@ -46,7 +56,7 @@ export function ConsultantPipeline() {
     }
     setMoved((prev) => ({ ...prev, [lead.lead_id]: target }));
     try {
-      await updateLeadStatus(lead.lead_id, target);
+      await (isAdmin ? updateAdminLeadStatus(lead.lead_id, target) : updateLeadStatus(lead.lead_id, target));
       setMessage({ tone: 'ok', text: `Đã chuyển ${lead.name} sang "${LEAD_STAGES.find((s) => s.key === target)?.label}".` });
       refresh();
     } catch (err) {
@@ -71,11 +81,11 @@ export function ConsultantPipeline() {
       <header className="consult__page-head consult__page-head--row">
         <div>
           <h1>Pipeline khách hàng</h1>
-          <p>Kéo thẻ sang cột kế tiếp để cập nhật trạng thái. Chỉ các bước chuyển hợp lệ mới được chấp nhận.</p>
+          <p>{isAdmin ? 'Toàn bộ lead của hệ thống. ' : ''}Kéo thẻ sang cột kế tiếp để cập nhật trạng thái. Chỉ các bước chuyển hợp lệ mới được chấp nhận.</p>
         </div>
         <nav className="consult__view-switch" aria-label="Kiểu hiển thị">
-          <Link to="/consultant/leads">☰ Danh sách</Link>
-          <Link to="/consultant/pipeline" className="is-active" aria-current="page">🗂️ Pipeline</Link>
+          <Link to="/staff/leads">☰ Danh sách</Link>
+          <Link to="/staff/pipeline" className="is-active" aria-current="page">🗂️ Pipeline</Link>
         </nav>
         <label className="consult__search">
           <span className="sr-only">Tìm lead</span>
@@ -126,9 +136,10 @@ export function ConsultantPipeline() {
                       }}
                       onDragEnd={() => { setDragging(null); setOverColumn(null); }}
                     >
-                      <Link to={`/consultant/leads/${lead.lead_id}`} className="kanban__name">{lead.name}</Link>
+                      <Link to={`/staff/leads/${lead.lead_id}`} className="kanban__name">{lead.name}</Link>
                       <span className="kanban__meta">{lead.phone}</span>
                       <span className="kanban__vehicles">🚗 {vehicleLabel(lead.interested_vehicle_ids, names)}</span>
+                      {isAdmin && <span className="kanban__meta">{lead.consultant_name ? `Phụ trách: ${lead.consultant_name}` : 'Chưa có người nhận'}</span>}
                       <footer className="kanban__foot">
                         <small className={idle >= 7 ? 'is-stale' : undefined}>{idle === 0 ? 'Cập nhật hôm nay' : `${idle} ngày trước`}</small>
                         {targets.length > 0 && (

@@ -21,10 +21,9 @@ import { Button } from './components/ui/Button';
 import { Pill } from './components/ui/Pill';
 import { Spinner } from './components/ui/Spinner';
 import { ShowcaseCard } from './components/vehicle/ShowcaseCard';
-import { RequireAdmin, RequireConsultant, RequireCustomer } from './auth/RequireAuth';
+import { LegacyStaffRedirect, RequireCustomer, RequireStaff } from './auth/RequireAuth';
 import { PublicLayout } from './layouts/PublicLayout';
-import { ConsultantLayout } from './layouts/ConsultantLayout';
-import { AdminLayout } from './layouts/AdminLayout';
+import { StaffLayout } from './layouts/StaffLayout';
 import { HeroCta } from './components/home/HeroCta';
 import { HeroSearch } from './components/home/HeroSearch';
 import { HeroKpi } from './components/home/HeroKpi';
@@ -51,16 +50,16 @@ import { Recommendations } from './pages/Recommendations';
 import { MyLeads } from './pages/MyLeads';
 import { Login } from './pages/Login';
 import { Register } from './pages/Register';
-import { ConsultantLogin } from './pages/ConsultantLogin';
-import { ConsultantLeads } from './pages/consultant/Leads';
-import { ConsultantLeadDetail } from './pages/consultant/LeadDetail';
+import { StaffLogin } from './pages/staff/StaffLogin';
+import { StaffLeads } from './pages/staff/StaffLeads';
+import { StaffLeadDetail } from './pages/staff/StaffLeadDetail';
+import { StaffTeam } from './pages/staff/StaffTeam';
+import { StaffCustomers } from './pages/staff/StaffCustomers';
 import { ConsultantPipeline } from './pages/consultant/Pipeline';
 import { ConsultantDriveCalendar } from './pages/consultant/DriveCalendar';
-import { AdminLogin } from './pages/AdminLogin';
-import { AdminDashboard } from './pages/admin/AdminDashboard';
 import { AdminCatalog } from './pages/admin/AdminCatalog';
 import { AdminMedia } from './pages/admin/AdminMedia';
-import { AdminLeads } from './pages/admin/AdminLeads';
+import { ChatPage } from './pages/ChatPage';
 import { TcoPage } from './pages/Tco';
 import { TestDrive } from './pages/TestDrive';
 import { Contact } from './pages/Contact';
@@ -76,9 +75,9 @@ import './App.css';
 import './styles/motion.css';
 import './pages/MercedesAMGDemo.css';
 
-// Chart-heavy consultant pages load Recharts in their own chunk, not the public bundle.
-const ConsultantDashboard = lazy(() => import('./pages/consultant/Dashboard').then((m) => ({ default: m.ConsultantDashboard })));
-const ConsultantAnalytics = lazy(() => import('./pages/consultant/Analytics').then((m) => ({ default: m.ConsultantAnalytics })));
+// Chart-heavy staff pages load Recharts in their own chunk, not the public bundle.
+const StaffDashboard = lazy(() => import('./pages/staff/StaffHome').then((m) => ({ default: m.StaffDashboard })));
+const StaffAnalytics = lazy(() => import('./pages/staff/StaffHome').then((m) => ({ default: m.StaffAnalytics })));
 function ChartPage({ children }: { children: ReactNode }) {
   return <Suspense fallback={<Spinner />}>{children}</Suspense>;
 }
@@ -342,8 +341,7 @@ function App() {
           <Route path="/mercedes-amg" element={<MercedesAMGDemo />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
-          <Route path="/consultant/login" element={<ConsultantLogin />} />
-          <Route path="/admin/login" element={<AdminLogin />} />
+          <Route path="/chat" element={<ChatPage />} />
           <Route element={<RequireCustomer />}>
             <Route path="/profile" element={<ProfileConfirmation />} />
             <Route path="/recommendations" element={<Recommendations />} />
@@ -352,27 +350,30 @@ function App() {
           <Route path="*" element={<NotFound />} />
         </Route>
 
-        {/* Consultant CRM */}
-        <Route element={<RequireConsultant />}>
-          <Route element={<ConsultantLayout />}>
-            <Route path="/consultant" element={<ChartPage><ConsultantDashboard /></ChartPage>} />
-            <Route path="/consultant/leads" element={<ConsultantLeads />} />
-            <Route path="/consultant/leads/:leadId" element={<ConsultantLeadDetail />} />
-            <Route path="/consultant/pipeline" element={<ConsultantPipeline />} />
-            <Route path="/consultant/test-drives" element={<ConsultantDriveCalendar />} />
-            <Route path="/consultant/analytics" element={<ChartPage><ConsultantAnalytics /></ChartPage>} />
+        {/* Staff portal: one shell for every staff account, features unlocked by role */}
+        <Route path="/staff/login" element={<StaffLogin />} />
+        <Route element={<RequireStaff />}>
+          <Route element={<StaffLayout />}>
+            <Route path="/staff" element={<ChartPage><StaffDashboard /></ChartPage>} />
+            <Route path="/staff/leads" element={<StaffLeads />} />
+            <Route path="/staff/leads/:leadId" element={<StaffLeadDetail />} />
+            <Route path="/staff/test-drives" element={<ConsultantDriveCalendar />} />
+            <Route path="/staff/analytics" element={<ChartPage><StaffAnalytics /></ChartPage>} />
+            <Route path="/staff/pipeline" element={<ConsultantPipeline />} />
+            {/* Admin-only tools: consultants see the page frame with a no-permission notice. */}
+            <Route element={<RequireStaff roles={['admin']} />}>
+              <Route path="/staff/team" element={<StaffTeam />} />
+              <Route path="/staff/customers" element={<StaffCustomers />} />
+              <Route path="/staff/catalog" element={<AdminCatalog />} />
+              <Route path="/staff/media" element={<AdminMedia />} />
+            </Route>
           </Route>
         </Route>
-
-        {/* Admin Portal */}
-        <Route element={<RequireAdmin />}>
-          <Route element={<AdminLayout />}>
-            <Route path="/admin" element={<AdminDashboard />} />
-            <Route path="/admin/catalog" element={<AdminCatalog />} />
-            <Route path="/admin/media" element={<AdminMedia />} />
-            <Route path="/admin/leads" element={<AdminLeads />} />
-          </Route>
-        </Route>
+        {/* Old portal bookmarks */}
+        <Route path="/consultant/*" element={<LegacyStaffRedirect to="/staff" />} />
+        <Route path="/consultant" element={<LegacyStaffRedirect to="/staff" />} />
+        <Route path="/admin/*" element={<LegacyStaffRedirect to="/staff" />} />
+        <Route path="/admin" element={<LegacyStaffRedirect to="/staff" />} />
 
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

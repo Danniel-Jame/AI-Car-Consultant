@@ -6,6 +6,38 @@ export interface AuthUser {
   id: string;
   username: string;
   role: Role;
+  full_name?: string | null;
+  phone?: string | null;
+  email?: string | null;
+  city?: CityCode | null;
+  showroom_id?: string | null;
+  created_at?: string | null;
+  last_login_at?: string | null;
+}
+
+export type CityCode = 'hcm' | 'hn';
+
+export interface Showroom {
+  id: string;
+  name: string;
+  city: CityCode;
+  city_name?: string | null;
+  address: string;
+  phone?: string | null;
+  opening_hours?: string | null;
+  latitude?: number | null;
+  longitude?: number | null;
+  active: boolean;
+}
+
+export interface RegisterPayload {
+  username: string;
+  password: string;
+  password_confirm: string;
+  full_name: string;
+  phone: string;
+  email: string;
+  city?: CityCode | null;
 }
 
 export interface TokenResponse {
@@ -207,6 +239,9 @@ export interface LeadCreate {
   email?: string | null;
   preferred_contact_time?: string | null;
   idempotency_key?: string | null;
+  showroom_id?: string | null;
+  city?: CityCode | null;
+  source?: string | null;
 }
 
 export interface LeadResponse {
@@ -219,6 +254,10 @@ export interface LeadResponse {
   session_id: string;
   interested_vehicle_ids: string[];
   status: LeadStatus;
+  showroom_id?: string | null;
+  consultant_id?: string | null;
+  assignment_reason?: string | null;
+  source?: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -232,6 +271,11 @@ export interface CustomerLeadItem {
   lead_status: string;
   test_drive_status?: string | null;
   next_action: string;
+  showroom_name?: string | null;
+  consultant_name?: string | null;
+  test_drive_date?: string | null;
+  test_drive_time?: string | null;
+  source?: string | null;
 }
 
 export type TestDriveStatus = 'requested' | 'scheduled' | 'completed' | 'cancelled';
@@ -247,6 +291,7 @@ export interface TestDriveCreate {
   exterior_color_id?: string | null;
   email?: string | null;
   note?: string | null;
+  showroom_id?: string | null;
   lead_id?: string | null;
   idempotency_key?: string | null;
 }
@@ -255,8 +300,12 @@ export interface TestDriveResponse {
   id: string;
   lead_id: string;
   variant_id: string;
+  showroom_id?: string | null;
   requested_date: string;
   status?: TestDriveStatus;
+  preferences?: Record<string, string> | null;
+  variant_name?: string | null;
+  showroom_name?: string | null;
 }
 
 export interface TestDriveQueueItem {
@@ -272,12 +321,15 @@ export interface TestDriveQueueItem {
   preferred_location?: string | null;
   preferred_time?: string | null;
   status: TestDriveStatus;
+  showroom_id?: string | null;
+  showroom_name?: string | null;
 }
 
 export interface LeadHistoryItem {
   from_status?: string | null;
   to_status: string;
   actor_id?: string | null;
+  actor_name?: string | null;
   created_at: string;
 }
 
@@ -296,9 +348,12 @@ export interface ReviewResponse {
 }
 
 export interface ConsultantLeadContext {
-  customer_id: string;
+  customer_id: string | null;
+  customer?: { full_name?: string | null; phone?: string | null; email?: string | null; city?: string | null; username: string } | null;
   profile: CustomerProfile;
   lead: LeadResponse;
+  showroom?: { id: string; name: string; address: string; city: string } | null;
+  consultant?: { id: string; name: string; showroom_id?: string | null } | null;
   session: {
     session_id: string;
     agent_stage: string;
@@ -433,8 +488,37 @@ export interface AdminLeadItem {
   consultant_name?: string | null;
   interested_vehicle_ids: string[];
   preferred_contact_time?: string | null;
+  showroom_id?: string | null;
+  showroom_name?: string | null;
+  assignment_reason?: string | null;
+  source?: string | null;
   created_at: string;
   updated_at: string;
+}
+
+/** Staff notice about one lead; text and claim state come from the lead. */
+export interface StaffNotification {
+  id: string;
+  kind: 'lead_pool' | 'lead_new' | 'lead_assigned';
+  lead_id: string;
+  created_at: string;
+  read_at: string | null;
+  customer_name: string;
+  vehicle_names: string[];
+  showroom_id: string | null;
+  showroom_name: string | null;
+  source: string | null;
+  lead_status: string;
+  /** open: nobody owns it yet · mine: you own it · taken: someone else does */
+  state: 'open' | 'mine' | 'taken';
+  owner_name: string | null;
+  assigned_at: string | null;
+  can_claim: boolean;
+}
+
+export interface StaffNotificationList {
+  items: StaffNotification[];
+  unread: number;
 }
 
 export interface AdminConsultantItem {
@@ -442,5 +526,48 @@ export interface AdminConsultantItem {
   username: string;
   active: boolean;
   assigned_lead_count: number;
+  full_name?: string | null;
+  phone?: string | null;
+  email?: string | null;
+  showroom_id?: string | null;
+  showroom_name?: string | null;
+  city?: string | null;
+  open_lead_count?: number;
+  converted_lead_count?: number;
+  last_login_at?: string | null;
+}
+
+export interface AdminCustomerItem {
+  id: string;
+  username: string;
+  full_name?: string | null;
+  phone?: string | null;
+  email?: string | null;
+  city?: string | null;
+  active: boolean;
+  lead_count: number;
+  created_at?: string | null;
+  last_login_at?: string | null;
+}
+
+export interface PerformanceSummary {
+  total: number;
+  open: number;
+  converted: number;
+  lost: number;
+  conversion_rate: number;
+}
+
+export interface SystemOverview {
+  funnel: ConversionMetrics;
+  status_counts: Record<string, number>;
+  showrooms: Array<PerformanceSummary & { id: string; name: string; city: string; city_name: string; consultants: number; test_drives: number }>;
+  unrouted: PerformanceSummary;
+  consultants: Array<PerformanceSummary & { id: string; name: string; showroom_id?: string | null; showroom_name?: string | null }>;
+  sources: Record<string, number>;
+  assignment_reasons: Record<string, number>;
+  customers: number;
+  unassigned_leads: number;
+  trend: Array<{ date: string; leads: number; test_drives: number }>;
 }
 
