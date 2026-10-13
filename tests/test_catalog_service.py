@@ -103,7 +103,7 @@ def test_seat_count_filter_is_exact(seeded_catalog):
     assert service.list_vehicles(**base_list(seat_count=2)).items == []
 
 
-def test_features_filter_or_within_category_and_across_categories(seeded_catalog):
+def test_features_filter_requires_every_selected_feature(seeded_catalog):
     from src.models.catalog import Feature
 
     seeded_catalog.query(Feature).filter(Feature.code == "blind_spot_warning").update({"category": "adas"})
@@ -112,15 +112,37 @@ def test_features_filter_or_within_category_and_across_categories(seeded_catalog
     seeded_catalog.commit()
     service = CatalogService(seeded_catalog)
 
-    same_group = service.list_vehicles(**base_list(features=["blind_spot_warning", "adas_highway_assist"]))
-    assert {v.id for v in same_group.items} == {VF5_ID, VF7_ID, VF8_ID}
+    def ids(*codes):
+        return {v.id for v in service.list_vehicles(**base_list(features=list(codes))).items}
 
-    across = service.list_vehicles(**base_list(features=["blind_spot_warning", "camera_360"]))
-    assert [v.id for v in across.items] == [VF8_ID]
+    blind, highway, camera = ids("blind_spot_warning"), ids("adas_highway_assist"), ids("camera_360")
+    # Same category: AND, so adding a filter never widens the result.
+    assert ids("blind_spot_warning", "adas_highway_assist") == blind & highway
+    assert ids("blind_spot_warning", "adas_highway_assist") <= blind
+    # Across categories: AND as well.
+    assert ids("blind_spot_warning", "camera_360") == blind & camera == {VF8_ID}
 
     assert service.list_vehicles(**base_list(features=["no_such_feature"])).items == []
+    assert service.list_vehicles(**base_list(features=["camera_360", "no_such_feature"])).items == []
     with pytest.raises(CatalogValidationError, match="unique"):
         CatalogService(seeded_catalog).compare([VF8_ECO_ID, VF8_ECO_ID])
+
+
+def test_body_type_filter_accepts_a_comma_separated_list(seeded_catalog):
+    from src.models.catalog import Vehicle
+
+    service = CatalogService(seeded_catalog)
+    vehicles = seeded_catalog.query(Vehicle).filter(Vehicle.active.is_(True)).all()
+    types = sorted({v.body_type for v in vehicles if v.body_type})
+    assert types, "fixture catalog needs body types"
+
+    def ids(body_type):
+        return {v.id for v in service.list_vehicles(**base_list(body_type=body_type)).items}
+
+    single = {t: ids(t) for t in types}
+    assert ids(",".join(types)) == set().union(*single.values())
+    assert ids(f" {types[0]} ,") == single[types[0]]
+    assert ids("NoSuchBody") == set()
 
 
 def test_compare_emits_full_canonical_schema_even_when_values_missing(seeded_catalog):

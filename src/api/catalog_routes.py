@@ -37,8 +37,8 @@ def list_vehicles(
     max_price: Annotated[int | None, Query(gt=0)] = None,
     min_range_km: Annotated[float | None, Query(gt=0)] = None,
     feature: str | None = None,
-    features: Annotated[list[str] | None, Query(description="OR within category, AND across categories")] = None,
-    body_type: str | None = None,
+    features: Annotated[list[str] | None, Query(description="Every selected feature must be present (AND)")] = None,
+    body_type: Annotated[str | None, Query(description="Body type, or a comma-separated list of body types")] = None,
     sort: str = "name_asc",
 ) -> VehicleListResponse:
     try:

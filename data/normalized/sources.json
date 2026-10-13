@@ -1517,6 +1517,17 @@
       "language": "vi",
       "status": "ARCHIVED_EVIDENCE",
       "source_type": "reviewed_official_extraction"
+    },
+    {
+      "source_id": "src_ai_paint_repaint_20261012",
+      "title": "AI repaint (gpt-image-1 edit) of the curated Nerio Green studio photos for paints without studio photos",
+      "url": "https://platform.openai.com/docs/guides/image-generation",
+      "raw_capture": "",
+      "source_type": "generated_illustration",
+      "market": "VN",
+      "language": "vi",
+      "captured_at": "2026-10-12T00:00:00+00:00",
+      "status": "ARCHIVED_EVIDENCE"
     }
   ]
 }
