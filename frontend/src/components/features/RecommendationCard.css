@@ -297,52 +297,44 @@
 }
 
 /* === Inside Luxury Floating Chat & Dark Mode Enhancement === */
-.fchat .vf-rec,
 [data-theme='dark'] .vf-rec {
   background: linear-gradient(165deg, rgba(13, 27, 54, 0.95), rgba(7, 16, 34, 0.98));
   border-color: rgba(56, 189, 248, 0.22);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 
-.fchat .vf-rec:hover,
 [data-theme='dark'] .vf-rec:hover {
   border-color: rgba(56, 189, 248, 0.45);
   box-shadow: 0 12px 32px rgba(20, 108, 255, 0.25), 0 0 16px rgba(56, 189, 248, 0.2);
 }
 
-.fchat .vf-rec__name,
 [data-theme='dark'] .vf-rec__name {
   color: #f8fafc;
 }
 
-.fchat .vf-rec__spec,
 [data-theme='dark'] .vf-rec__spec {
   background: rgba(255, 255, 255, 0.06);
   border-color: rgba(255, 255, 255, 0.1);
   color: #94a3b8;
 }
 
-.fchat .vf-rec__spec--ev,
 [data-theme='dark'] .vf-rec__spec--ev {
   background: rgba(56, 189, 248, 0.12);
   border-color: rgba(56, 189, 248, 0.3);
   color: #38bdf8;
 }
 
-.fchat .vf-rec__cta,
 [data-theme='dark'] .vf-rec__cta {
   border-top-color: rgba(255, 255, 255, 0.08);
   color: #38bdf8;
 }
 
-.fchat .vf-rec__reason-tag,
 [data-theme='dark'] .vf-rec__reason-tag {
   background: rgba(56, 189, 248, 0.1);
   border-color: rgba(56, 189, 248, 0.25);
   color: #7dd3fc;
 }
 
-.fchat .vf-rec__tradeoff,
 [data-theme='dark'] .vf-rec__tradeoff {
   background: rgba(245, 158, 11, 0.1);
   border-color: rgba(245, 158, 11, 0.25);

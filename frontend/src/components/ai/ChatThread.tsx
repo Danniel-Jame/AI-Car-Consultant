@@ -13,6 +13,7 @@ import { ChatInput } from '../features/ChatInput';
 import { RecommendationCard } from '../features/RecommendationCard';
 import { formatPriceVnd } from '../../lib/format';
 import { useCopilotContext } from './CopilotProvider';
+import { CONCIERGE_NAME, ConciergeMark } from './ConciergeMark';
 
 interface StarterAction {
   id: string;
@@ -30,6 +31,15 @@ export const STARTER_ACTIONS: StarterAction[] = [
   { id: 'testdrive', icon: '🚗', title: 'Đăng ký lái thử Showroom', desc: 'Tôi muốn đăng ký lái thử mẫu xe VinFast tại Showroom gần nhất', send: 'Tôi muốn đăng ký lái thử mẫu xe VinFast tại Showroom gần nhất' },
   { id: 'reset', icon: '🧹', title: 'Làm mới hồ sơ & nhu cầu', desc: 'Xóa ngân sách và tiêu chí cũ để AI tư vấn lại từ đầu hoàn toàn mới', send: 'reset hồ sơ' },
 ];
+
+/** Hairline glyphs for the starter cards, keyed by starter id (monochrome, brand-neutral). */
+const STARTER_GLYPHS: Record<string, string> = {
+  budget: 'M3 7h14v9H3zM3 7l2-3h10l2 3M13 11.5h2',
+  tco: 'M8 2h4v2h2v14H6V4h2zM10.5 7l-2 4h3l-2 4',
+  compare: 'M10 3v14M4 7h12M4 7l-2 5h4zM16 7l-2 5h4z',
+  testdrive: 'M10 10m-7 0a7 7 0 1 0 14 0a7 7 0 1 0-14 0M10 10m-2 0a2 2 0 1 0 4 0a2 2 0 1 0-4 0M3.5 9h4.5M12 9h4.5M10 12v5',
+  reset: 'M3.5 10a6.5 6.5 0 1 1 1.9 4.6M3.5 10V6M3.5 10H7.5',
+};
 
 export const FOLLOW_UP_SUGGESTIONS = [
   'Làm mới hồ sơ chọn xe khác',
@@ -71,23 +81,18 @@ export function ChatThreadBody({ bodyClassName = 'fchat__body', onLeave }: { bod
       )}
 
       {copilot.guestRemaining !== null && !copilot.guestGated && copilot.guestRemaining < 5 && (
-        <div className="fchat__remaining-pill">⚡ Còn {copilot.guestRemaining} lượt tư vấn miễn phí hôm nay</div>
+        <div className="fchat__remaining-pill">Còn {copilot.guestRemaining} lượt tư vấn miễn phí hôm nay</div>
       )}
 
       {messages.length === 0 && (
         <div className="fchat__welcome-hero">
           <div className="fchat__hero-avatar-ring" aria-hidden="true">
-            <div className="fchat__hero-avatar-inner">
-              <svg viewBox="0 0 24 24" fill="none" className="fchat__hero-avatar-icon">
-                <path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z" fill="currentColor" />
-              </svg>
-            </div>
+            <ConciergeMark size={68} />
           </div>
           <div className="fchat__hero-badge">
-            <span className="fchat__hero-sparkle">✦</span>
-            <span>Hệ thống tư vấn thông minh</span>
+            <span>Concierge AI · VinFast V-Showroom</span>
           </div>
-          <h3 className="fchat__hero-headline">Xin chào! Em là P088</h3>
+          <h3 className="fchat__hero-headline">Xin chào! Em là {CONCIERGE_NAME}</h3>
           <p className="fchat__hero-subhead">
             Em sẵn sàng tư vấn chọn xe theo ngân sách, tính chi phí sạc pin & nuôi xe, so sánh thông số và đặt lịch lái thử ngay.
           </p>
@@ -103,7 +108,13 @@ export function ChatThreadBody({ bodyClassName = 'fchat__body', onLeave }: { bod
                   else if (starter.send) void copilot.send(starter.send);
                 }}
               >
-                <div className="fchat__starter-icon">{starter.icon}</div>
+                <div className="fchat__starter-icon" aria-hidden="true">
+                  {STARTER_GLYPHS[starter.id] ? (
+                    <svg viewBox="0 0 20 20" fill="none">
+                      <path d={STARTER_GLYPHS[starter.id]} stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                  ) : starter.icon}
+                </div>
                 <div className="fchat__starter-text">
                   <div className="fchat__starter-title">{starter.title}</div>
                   <div className="fchat__starter-desc">{starter.desc}</div>
@@ -130,7 +141,7 @@ export function ChatThreadBody({ bodyClassName = 'fchat__body', onLeave }: { bod
       {copilot.recommendations.length > 0 && !isTyping && (
         <div className="fchat__recs">
           <div className="fchat__recs-header">
-            <span className="fchat__recs-title">🎯 Mẫu xe phù hợp nhất ({copilot.recommendations.length})</span>
+            <span className="fchat__recs-title">Mẫu xe phù hợp nhất ({copilot.recommendations.length})</span>
             <span className="fchat__recs-hint">Nhấn để xem chi tiết</span>
           </div>
           <div className="fchat__recs-list">
@@ -173,7 +184,7 @@ export function ChatThreadBody({ bodyClassName = 'fchat__body', onLeave }: { bod
                   goAction(`/contact?${qs ? `${qs}&` : ''}from=chat`);
                 }}
               >
-                <span>💬</span> Nhờ tư vấn viên liên hệ
+                Nhờ tư vấn viên liên hệ
               </button>
             )}
             {copilot.handoffActions.some((a) => a.type === 'handoff_test_drive') && (
@@ -185,7 +196,7 @@ export function ChatThreadBody({ bodyClassName = 'fchat__body', onLeave }: { bod
                   goAction(`/test-drive${variant ? `?variant=${encodeURIComponent(variant)}` : ''}`);
                 }}
               >
-                <span>🚗</span> Đặt lịch lái thử
+                Đặt lịch lái thử
               </button>
             )}
             {copilot.handoffActions
@@ -207,7 +218,7 @@ export function ChatThreadBody({ bodyClassName = 'fchat__body', onLeave }: { bod
                 if (!to) return null;
                 return (
                   <button key={`${a.type}-${i}`} type="button" className="fchat__handoff-btn" onClick={() => goAction(to as string)}>
-                    <span>📊</span> {a.label ?? 'Xem chi tiết'}
+                    {a.label ?? 'Xem chi tiết'}
                   </button>
                 );
               })}
@@ -266,7 +277,7 @@ export function ChatComposer({ footnote = true }: { footnote?: boolean }) {
         />
         {footnote && (
           <div className="fchat__compose-foot">
-            <span className="fchat__tech-label">⚡ Trợ lý tư vấn xe điện · Hệ thống P088</span>
+            <span className="fchat__tech-label">{CONCIERGE_NAME} có thể nhầm lẫn · Giá & ưu đãi chốt tại showroom</span>
           </div>
         )}
       </footer>

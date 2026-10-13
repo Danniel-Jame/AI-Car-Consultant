@@ -1,12 +1,14 @@
 /**
- * Full-page copilot: the same conversation as the floating dialog, with room
- * to read. The backdrop photo sits behind a dark veil and the thread lives
- * on frosted glass, so text never sits directly on the image.
+ * Full-page Vera concierge: the same conversation as the floating dialog,
+ * with room to read. Porcelain canvas like the rest of the showroom; the only
+ * photograph is the showroom card in the sidebar, where its text sits on a
+ * dark gradient rather than directly on the image.
  */
 import { useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useCopilotContext } from '../components/ai/CopilotProvider';
 import { ChatComposer, ChatThreadBody } from '../components/ai/ChatThread';
+import { CONCIERGE_NAME, ConciergeMark } from '../components/ai/ConciergeMark';
 import { formatPriceVnd } from '../lib/format';
 import { useAppStore } from '../store/useAppStore';
 import { useAuthStore } from '../store/authStore';
@@ -42,12 +44,11 @@ export function ChatPage() {
 
   return (
     <div className="chatpage">
-      <img className="chatpage__backdrop" src="/images/chat/chat-backdrop-dusk.webp" alt="" aria-hidden="true" />
-      <div className="chatpage__veil" aria-hidden="true" />
-
       <aside className="chatpage__side" aria-label="Lịch sử và hồ sơ tư vấn">
         <div className="chatpage__side-head">
-          <span className="chatpage__eyebrow">Trợ lý P088</span>
+          <img className="chatpage__photo" src="/cinematic/vinfast-showroom-trio.webp" alt="" aria-hidden="true" />
+          <div className="chatpage__photo-veil" aria-hidden="true" />
+          <span className="chatpage__eyebrow">{CONCIERGE_NAME} · Concierge AI</span>
           <h1>Tư vấn xe điện<br />cùng AI</h1>
           <p>{user?.full_name && user.role === 'customer' ? `Chào ${user.full_name.split(' ').slice(-1)[0]}, hãy hỏi` : 'Hỏi'} bất cứ điều gì về xe VinFast: giá, tầm hoạt động, chi phí sạc hay lịch lái thử.</p>
         </div>
@@ -92,12 +93,17 @@ export function ChatPage() {
         </nav>
       </aside>
 
-      <section className="chatpage__main" aria-label="Cuộc trò chuyện với Trợ lý P088">
+      <section className="chatpage__main" aria-label={`Cuộc trò chuyện với ${CONCIERGE_NAME}`}>
         <header className="chatpage__bar">
           <div className="chatpage__status">
-            <span className="fchat__dot" aria-hidden="true" />
-            <strong>Trợ lý P088</strong>
-            <small>Trả lời dựa trên dữ liệu catalog VinFast</small>
+            <span className="chatpage__status-mark">
+              <ConciergeMark size={36} />
+              <span className="fchat__status-pulse" aria-hidden="true" />
+            </span>
+            <span className="chatpage__status-text">
+              <strong>{CONCIERGE_NAME}</strong>
+              <small>Trả lời dựa trên dữ liệu catalog VinFast</small>
+            </span>
           </div>
           <button
             type="button"
