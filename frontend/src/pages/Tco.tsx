@@ -19,7 +19,7 @@ import { TcoCalculator } from '../components/features/TcoCalculator';
 import { RollingCostCalculator } from '../components/features/RollingCostCalculator';
 import { VehiclePickerGrid, type PickerFilters, type PickerItem } from '../components/vehicle/VehiclePickerGrid';
 import { Spinner } from '../components/ui/Spinner';
-import { VehicleImage } from '../components/vehicle/VehicleImage';
+import { catalogImageFor } from '../lib/media';
 
 interface VariantOption {
   id: string;
@@ -129,7 +129,7 @@ export const TcoPage = () => {
             <>
               {current && (
                 <button type="button" className="tco-page__current" onClick={() => { setDraft(selected); setGridFilters({ query: '', body: '', seats: '', maxPrice: '' }); setPickerOpen(true); }} aria-label={`Đổi xe đang chọn: ${current.vehicle_name} ${current.name}`}>
-                  <VehicleImage vehicleId={current.vehicle_id} name={current.vehicle_name} backendAssets={vehicleItems.find((item) => item.id === current.id)?.imageUrl ? [{ url: vehicleItems.find((item) => item.id === current.id)!.imageUrl!, is_primary: true }] : undefined} />
+                  <img className="tco-page__photo" src={catalogImageFor(current.vehicle_id, vehicleItems.find((item) => item.id === current.id)?.imageUrl) ?? ''} alt={current.vehicle_name} decoding="async" />
                   <span className="tco-page__current-copy"><strong>{current.vehicle_name}</strong><span>{current.name} · {formatPriceVnd(current.price_vnd)}</span></span>
                   <span className="tco-page__change">{t('compare.openPicker', { defaultValue: 'Chọn xe' })} →</span>
                 </button>
@@ -243,7 +243,7 @@ export const TcoPage = () => {
         .tco-page__config { display: flex; flex-direction: column; gap: 14px; }
         .tco-page__config h3 { margin: 0; }
         .tco-page__current { width: 100%; min-height: 300px; display: grid; grid-template-rows: minmax(170px, 1fr) auto; align-items: stretch; text-align: left; gap: 14px; border: 1px solid var(--vf-line, #e5e7eb); border-radius: 18px; padding: 16px; background: #fff; color: var(--v-text, #0a0a0a); cursor: pointer; box-shadow: 0 5px 20px rgba(15, 23, 42, .07); transition: border-color 180ms ease-out, box-shadow 180ms ease-out, transform 180ms ease-out; }
-        .tco-page__current > .vehicle-image { width: 100%; height: 100%; min-height: 170px; object-fit: contain; border-radius: 12px; background: var(--v-surface-muted, #f4f4f5); }
+        .tco-page__current > .tco-page__photo { width: 100%; height: 100%; min-height: 170px; object-fit: contain; border-radius: 12px; background: var(--v-surface-muted, #f4f4f5); }
         .tco-page__current-copy { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
         .tco-page__current-copy strong, .tco-page__current-copy > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .tco-page__current strong { font-size: 18px; }
@@ -251,7 +251,7 @@ export const TcoPage = () => {
         .tco-page__change { align-self: start; margin-top: 8px; font-weight: 750; color: var(--v-accent, #1769d2); }
         .tco-page__current:hover { border-color: var(--v-accent, #1769d2); box-shadow: 0 10px 28px rgba(15, 23, 42, .11); transform: translateY(-2px); }
         .tco-page__current:focus-visible { outline: 3px solid var(--v-accent, #1769d2); outline-offset: 3px; }
-        @media (max-width: 520px) { .tco-page__current { min-height: 250px; grid-template-rows: 150px auto; } .tco-page__current > .vehicle-image { min-height: 150px; } }
+        @media (max-width: 520px) { .tco-page__current { min-height: 250px; grid-template-rows: 150px auto; } .tco-page__current > .tco-page__photo { min-height: 150px; } }
         .tco-page__field { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; }
         .tco-page__field select {
           width: 100%;

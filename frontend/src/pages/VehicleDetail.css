@@ -553,3 +553,52 @@
   .vdetail__top .vdetail__summary dd { font-size: 14px; }
   .vdetail__price-value { font-size: 28px; }
 }
+
+/* Models without published specs (Lạc Hồng): a studio panel matching the 3D frame,
+   with an animated "no information yet" headline instead of a back button. */
+.vdetail__noinfo {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  justify-items: center;
+  gap: 18px;
+  align-content: center;
+  /* Full-bleed, one screen tall: the same frame as the 3D studio above it. */
+  width: calc(100% + 2 * var(--vdetail-shell-pad));
+  margin: 0 var(--vd-bleed);
+  min-height: var(--vd-screen);
+  box-sizing: border-box;
+  padding: clamp(64px, 10vw, 128px) clamp(20px, 5vw, 80px);
+  text-align: center;
+  background:
+    radial-gradient(120% 70% at 50% 18%, #ffffff 0%, rgba(255, 255, 255, 0) 60%),
+    linear-gradient(180deg, #f6f6f4 0%, #f6f6f4 58%, #e2e2de 76%, #d6d6d1 100%);
+  border-block: 1px solid rgba(10, 10, 10, 0.06);
+}
+.vdetail__noinfo-studio { position: absolute; inset: 0; z-index: -1; overflow: hidden; opacity: 0.55; }
+.vdetail__noinfo-title {
+  margin: 0;
+  font-family: var(--vf-font-display);
+  font-size: clamp(40px, 7vw, 96px);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  color: var(--v-text, #0a0a0a);
+}
+.vdetail__noinfo-title span {
+  display: inline-block;
+  background: linear-gradient(100deg, #0a0a0a 0%, #0a0a0a 40%, #8a8a90 50%, #0a0a0a 60%, #0a0a0a 100%);
+  background-size: 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: vdetail-noinfo-rise 0.8s cubic-bezier(0.16, 1, 0.3, 1) both, vdetail-noinfo-sheen 4.5s ease-in-out infinite;
+  animation-delay: calc(var(--i) * 40ms), calc(1s + var(--i) * 60ms);
+}
+.vdetail__noinfo p { margin: 0; max-width: 46ch; color: #6b6b70; font-size: 16px; line-height: 1.6; }
+@keyframes vdetail-noinfo-rise { from { opacity: 0; transform: translateY(0.4em); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes vdetail-noinfo-sheen { 0%, 60% { background-position: 100% 0; } 100% { background-position: -100% 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .vdetail__noinfo-title span { animation: none; color: var(--v-text, #0a0a0a); background: none; }
+}

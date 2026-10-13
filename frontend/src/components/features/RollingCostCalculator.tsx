@@ -28,7 +28,7 @@ export function RollingCostCalculator({ priceVnd, seats }: { priceVnd: number; s
         <p role="status" className="rolling-cost__alert">Dữ liệu xe này chưa đủ điều kiện tính: cần giá hợp lệ và xe chở người từ 2 đến 9 chỗ.</p>
       ) : (
         <div className="rolling-cost__result" aria-live="polite" key={region} style={{ animation: 'tco-in 300ms cubic-bezier(0.22, 1, 0.36, 1)' }}>
-          <div className="rolling-cost__row"><span>Giá xe trong catalog</span><strong>{money(result.priceVnd)}</strong></div>
+          <div className="rolling-cost__row"><span>Giá xe</span><strong>{money(result.priceVnd)}</strong></div>
           <div className="rolling-cost__row"><span>Lệ phí trước bạ lần đầu · 0%</span><strong>{money(result.registrationVnd)}</strong></div>
           <div className="rolling-cost__row"><span>Đăng ký, cấp biển số</span><strong>{money(result.platesVnd)}</strong></div>
           <div className="rolling-cost__row"><span>Phí sử dụng đường bộ · 12 tháng</span><strong>{money(result.roadYearVnd)}</strong></div>

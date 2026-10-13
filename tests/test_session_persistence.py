@@ -8,6 +8,7 @@ from src.models.session_schemas import SessionStateInput
 from src.models.user import User, UserRole
 from src.services.lead import LeadService
 from src.services.session import SessionService
+from src.services.staff_notifications import claim_lead
 from tests.vinfast_catalog import VF7_PLUS_ID, VF8_ECO_ID
 
 
@@ -46,6 +47,7 @@ def test_customer_session_and_lead_survive_database_session_recreation(seeded_ca
         selected_variant_ids=[VF8_ECO_ID]), user_id=customer.id)
     lead = LeadService(db_session).create(LeadCreate(name="Persistence Demo", phone="0900000120",
         session_id=session_id, interested_vehicle_ids=["model-x8"]))
+    claim_lead(db_session, lead.lead_id, consultant)
     LeadService(db_session).update_status(lead.lead_id, LeadStatus.CONTACTED, consultant_id=consultant.id)
 
     recreated_factory = sessionmaker(bind=db_session.get_bind(), autoflush=False, expire_on_commit=False)

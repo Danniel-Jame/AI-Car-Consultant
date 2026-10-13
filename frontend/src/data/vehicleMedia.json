@@ -3288,24 +3288,6 @@
     }
   },
   {
-    "id": "vf7-ext-68b1d582c2d8",
-    "vehicle_id": "vf7",
-    "asset_type": "VEHICLE_EXTERIOR",
-    "url": "/vehicles/crawl/vf7/exterior-reviewed-20261008-6.webp",
-    "color_code": "vf7_zenith_grey",
-    "sort_order": 113,
-    "variant_ids": [
-      "vf7_eco",
-      "vf7_plus",
-      "vf7_plus_awd"
-    ],
-    "metadata_json": {
-      "vehicle_id": "vf7",
-      "alt_text": "Thân xe với đường gân dập nổi",
-      "provenance": "official_product_page_reviewed"
-    }
-  },
-  {
     "id": "vf8-ext-de4e6f7d67a9",
     "vehicle_id": "vf8",
     "asset_type": "VEHICLE_EXTERIOR",
@@ -7581,13 +7563,11 @@
   {
     "id": "nerio_green-dealer-vinfast-nerio-green-23-jpg",
     "vehicle_id": "nerio_green",
-    "asset_type": "VEHICLE_EXTERIOR",
+    "asset_type": "LIFESTYLE",
     "url": "/vehicles/crawl/nerio_green/dealer-vinfast-nerio-green-23.jpg",
-    "color_code": "nerio_green_solar_ruby",
+    "color_code": null,
     "sort_order": 102,
-    "variant_ids": [
-      "nerio_green_gk1dv"
-    ],
+    "variant_ids": [],
     "metadata_json": {
       "vehicle_id": "nerio_green",
       "alt_text": "VinFast Nerio Green — góc 3/4 trước",
@@ -7597,13 +7577,11 @@
   {
     "id": "nerio_green-dealer-vinfast-nerio-green-14-jpg",
     "vehicle_id": "nerio_green",
-    "asset_type": "VEHICLE_EXTERIOR",
+    "asset_type": "LIFESTYLE",
     "url": "/vehicles/crawl/nerio_green/dealer-vinfast-nerio-green-14.jpg",
-    "color_code": "nerio_green_jet_black",
+    "color_code": null,
     "sort_order": 103,
-    "variant_ids": [
-      "nerio_green_gk1dv"
-    ],
+    "variant_ids": [],
     "metadata_json": {
       "vehicle_id": "nerio_green",
       "alt_text": "VinFast Nerio Green — góc 3/4 trước",
@@ -7613,13 +7591,11 @@
   {
     "id": "nerio_green-dealer-vinfast-nerio-green-18-jpg",
     "vehicle_id": "nerio_green",
-    "asset_type": "VEHICLE_EXTERIOR",
+    "asset_type": "LIFESTYLE",
     "url": "/vehicles/crawl/nerio_green/dealer-vinfast-nerio-green-18.jpg",
-    "color_code": "nerio_green_jet_black",
+    "color_code": null,
     "sort_order": 106,
-    "variant_ids": [
-      "nerio_green_gk1dv"
-    ],
+    "variant_ids": [],
     "metadata_json": {
       "vehicle_id": "nerio_green",
       "alt_text": "VinFast Nerio Green — góc trên cao",
@@ -7913,22 +7889,6 @@
     }
   },
   {
-    "id": "nerio_green-nerio_green_infinity_blanc-ai-repaint",
-    "vehicle_id": "nerio_green",
-    "asset_type": "VEHICLE_EXTERIOR",
-    "url": "/vehicles/crawl/nerio_green/nerio_green_infinity_blanc_ai_repaint.webp",
-    "color_code": "nerio_green_infinity_blanc",
-    "sort_order": 90,
-    "variant_ids": [
-      "nerio_green_gk1dv"
-    ],
-    "metadata_json": {
-      "vehicle_id": "nerio_green",
-      "alt_text": "Phác họa AI: màu Infinity Blanc",
-      "provenance": "ai_concept"
-    }
-  },
-  {
     "id": "lac_hong_900lx-lh900lx_armor_silver-ai-repaint",
     "vehicle_id": "lac_hong_900lx",
     "asset_type": "VEHICLE_EXTERIOR",
@@ -7997,6 +7957,150 @@
     "metadata_json": {
       "vehicle_id": "lac_hong_900s",
       "alt_text": "Phác họa AI: màu Trắng Bạch Kim (Platinum White)",
+      "provenance": "ai_concept"
+    }
+  },
+  {
+    "id": "nerio_green-infinity_blanc-ai-studio-truoc",
+    "vehicle_id": "nerio_green",
+    "asset_type": "VEHICLE_EXTERIOR",
+    "url": "/vehicles/crawl/nerio_green/nerio_green_infinity_blanc_ai_studio_goc_truoc.webp",
+    "color_code": "nerio_green_infinity_blanc",
+    "sort_order": 81,
+    "variant_ids": [
+      "nerio_green_gk1dv"
+    ],
+    "metadata_json": {
+      "vehicle_id": "nerio_green",
+      "alt_text": "Phác họa AI: Nerio Green màu Infinity Blanc, góc trước",
+      "provenance": "ai_concept"
+    }
+  },
+  {
+    "id": "nerio_green-infinity_blanc-ai-studio-ngang",
+    "vehicle_id": "nerio_green",
+    "asset_type": "VEHICLE_EXTERIOR",
+    "url": "/vehicles/crawl/nerio_green/nerio_green_infinity_blanc_ai_studio_goc_ngang.webp",
+    "color_code": "nerio_green_infinity_blanc",
+    "sort_order": 82,
+    "variant_ids": [
+      "nerio_green_gk1dv"
+    ],
+    "metadata_json": {
+      "vehicle_id": "nerio_green",
+      "alt_text": "Phác họa AI: Nerio Green màu Infinity Blanc, góc ngang",
+      "provenance": "ai_concept"
+    }
+  },
+  {
+    "id": "nerio_green-infinity_blanc-ai-studio-sau",
+    "vehicle_id": "nerio_green",
+    "asset_type": "VEHICLE_EXTERIOR",
+    "url": "/vehicles/crawl/nerio_green/nerio_green_infinity_blanc_ai_studio_goc_sau.webp",
+    "color_code": "nerio_green_infinity_blanc",
+    "sort_order": 83,
+    "variant_ids": [
+      "nerio_green_gk1dv"
+    ],
+    "metadata_json": {
+      "vehicle_id": "nerio_green",
+      "alt_text": "Phác họa AI: Nerio Green màu Infinity Blanc, góc sau",
+      "provenance": "ai_concept"
+    }
+  },
+  {
+    "id": "nerio_green-jet_black-ai-studio-truoc",
+    "vehicle_id": "nerio_green",
+    "asset_type": "VEHICLE_EXTERIOR",
+    "url": "/vehicles/crawl/nerio_green/nerio_green_jet_black_ai_studio_goc_truoc.webp",
+    "color_code": "nerio_green_jet_black",
+    "sort_order": 84,
+    "variant_ids": [
+      "nerio_green_gk1dv"
+    ],
+    "metadata_json": {
+      "vehicle_id": "nerio_green",
+      "alt_text": "Phác họa AI: Nerio Green màu Jet Black, góc trước",
+      "provenance": "ai_concept"
+    }
+  },
+  {
+    "id": "nerio_green-jet_black-ai-studio-ngang",
+    "vehicle_id": "nerio_green",
+    "asset_type": "VEHICLE_EXTERIOR",
+    "url": "/vehicles/crawl/nerio_green/nerio_green_jet_black_ai_studio_goc_ngang.webp",
+    "color_code": "nerio_green_jet_black",
+    "sort_order": 85,
+    "variant_ids": [
+      "nerio_green_gk1dv"
+    ],
+    "metadata_json": {
+      "vehicle_id": "nerio_green",
+      "alt_text": "Phác họa AI: Nerio Green màu Jet Black, góc ngang",
+      "provenance": "ai_concept"
+    }
+  },
+  {
+    "id": "nerio_green-jet_black-ai-studio-sau",
+    "vehicle_id": "nerio_green",
+    "asset_type": "VEHICLE_EXTERIOR",
+    "url": "/vehicles/crawl/nerio_green/nerio_green_jet_black_ai_studio_goc_sau.webp",
+    "color_code": "nerio_green_jet_black",
+    "sort_order": 86,
+    "variant_ids": [
+      "nerio_green_gk1dv"
+    ],
+    "metadata_json": {
+      "vehicle_id": "nerio_green",
+      "alt_text": "Phác họa AI: Nerio Green màu Jet Black, góc sau",
+      "provenance": "ai_concept"
+    }
+  },
+  {
+    "id": "nerio_green-solar_ruby-ai-studio-truoc",
+    "vehicle_id": "nerio_green",
+    "asset_type": "VEHICLE_EXTERIOR",
+    "url": "/vehicles/crawl/nerio_green/nerio_green_solar_ruby_ai_studio_goc_truoc.webp",
+    "color_code": "nerio_green_solar_ruby",
+    "sort_order": 87,
+    "variant_ids": [
+      "nerio_green_gk1dv"
+    ],
+    "metadata_json": {
+      "vehicle_id": "nerio_green",
+      "alt_text": "Phác họa AI: Nerio Green màu Solar Ruby, góc trước",
+      "provenance": "ai_concept"
+    }
+  },
+  {
+    "id": "nerio_green-solar_ruby-ai-studio-ngang",
+    "vehicle_id": "nerio_green",
+    "asset_type": "VEHICLE_EXTERIOR",
+    "url": "/vehicles/crawl/nerio_green/nerio_green_solar_ruby_ai_studio_goc_ngang.webp",
+    "color_code": "nerio_green_solar_ruby",
+    "sort_order": 88,
+    "variant_ids": [
+      "nerio_green_gk1dv"
+    ],
+    "metadata_json": {
+      "vehicle_id": "nerio_green",
+      "alt_text": "Phác họa AI: Nerio Green màu Solar Ruby, góc ngang",
+      "provenance": "ai_concept"
+    }
+  },
+  {
+    "id": "nerio_green-solar_ruby-ai-studio-sau",
+    "vehicle_id": "nerio_green",
+    "asset_type": "VEHICLE_EXTERIOR",
+    "url": "/vehicles/crawl/nerio_green/nerio_green_solar_ruby_ai_studio_goc_sau.webp",
+    "color_code": "nerio_green_solar_ruby",
+    "sort_order": 89,
+    "variant_ids": [
+      "nerio_green_gk1dv"
+    ],
+    "metadata_json": {
+      "vehicle_id": "nerio_green",
+      "alt_text": "Phác họa AI: Nerio Green màu Solar Ruby, góc sau",
       "provenance": "ai_concept"
     }
   }

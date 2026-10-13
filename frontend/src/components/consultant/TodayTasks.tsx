@@ -55,26 +55,26 @@ export function TodayTasks({ leads, drives, now = new Date() }: {
     {
       key: 'overdue', icon: '⏰', tone: 'urgent', title: 'Lead mới quá 24 giờ chưa liên hệ',
       hint: 'Gọi lại sớm để không mất khách.',
-      items: overdue.map((l) => ({ id: l.lead_id, to: `/consultant/leads/${l.lead_id}`, title: l.name, meta: `${l.phone} · tạo ${ago(l.created_at)} ngày trước` })),
-      more: { to: '/consultant/leads', label: 'Xem danh sách lead' },
+      items: overdue.map((l) => ({ id: l.lead_id, to: `/staff/leads/${l.lead_id}`, title: l.name, meta: `${l.phone} · tạo ${ago(l.created_at)} ngày trước` })),
+      more: { to: '/staff/leads', label: 'Xem danh sách lead' },
     },
     {
       key: 'today', icon: '🚗', tone: 'today', title: 'Lái thử hôm nay & ngày mai',
       hint: 'Chuẩn bị xe và nhắc khách trước giờ hẹn.',
-      items: upcoming.map((d) => ({ id: d.id, to: `/consultant/leads/${d.lead_id}`, title: `${d.customer_name} · ${d.vehicle_name}`, meta: `${d.requested_date === today ? 'Hôm nay' : 'Ngày mai'} · ${d.status === 'requested' ? 'chưa xác nhận' : 'đã xếp lịch'}` })),
-      more: { to: '/consultant/test-drives', label: 'Mở lịch lái thử' },
+      items: upcoming.map((d) => ({ id: d.id, to: `/staff/leads/${d.lead_id}`, title: `${d.customer_name} · ${d.vehicle_name}`, meta: `${d.requested_date === today ? 'Hôm nay' : 'Ngày mai'} · ${d.status === 'requested' ? 'chưa xác nhận' : 'đã xếp lịch'}` })),
+      more: { to: '/staff/test-drives', label: 'Mở lịch lái thử' },
     },
     {
       key: 'awaiting', icon: '📅', tone: 'pending', title: 'Lịch lái thử đang chờ xác nhận',
       hint: 'Xác nhận để khách nhận được lịch hẹn.',
-      items: awaiting.map((d) => ({ id: d.id, to: `/consultant/leads/${d.lead_id}`, title: `${d.customer_name} · ${d.vehicle_name}`, meta: new Date(`${d.requested_date}T00:00:00`).toLocaleDateString('vi-VN') })),
-      more: { to: '/consultant/test-drives', label: 'Xác nhận trên lịch' },
+      items: awaiting.map((d) => ({ id: d.id, to: `/staff/leads/${d.lead_id}`, title: `${d.customer_name} · ${d.vehicle_name}`, meta: new Date(`${d.requested_date}T00:00:00`).toLocaleDateString('vi-VN') })),
+      more: { to: '/staff/test-drives', label: 'Xác nhận trên lịch' },
     },
     {
       key: 'stale', icon: '💤', tone: 'stale', title: `Lead tiềm năng ${STALE_QUALIFIED_DAYS}+ ngày chưa cập nhật`,
       hint: 'Chăm sóc lại để chốt hoặc đóng lead.',
-      items: stale.map((l) => ({ id: l.lead_id, to: `/consultant/leads/${l.lead_id}`, title: l.name, meta: `cập nhật ${ago(l.updated_at)} ngày trước` })),
-      more: { to: '/consultant/pipeline', label: 'Mở pipeline' },
+      items: stale.map((l) => ({ id: l.lead_id, to: `/staff/leads/${l.lead_id}`, title: l.name, meta: `cập nhật ${ago(l.updated_at)} ngày trước` })),
+      more: { to: '/staff/pipeline', label: 'Mở pipeline' },
     },
   ];
 

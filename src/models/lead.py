@@ -21,6 +21,14 @@ class Lead(Base):
         ForeignKey("sessions.session_id", ondelete="RESTRICT"), index=True
     )
     consultant_id: Mapped[str | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"), index=True, nullable=True)
+    showroom_id: Mapped[str | None] = mapped_column(
+        ForeignKey("showrooms.id", ondelete="SET NULL"), index=True, nullable=True
+    )
+    # Why this consultant got the lead: showroom | city | global | manual.
+    assignment_reason: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    assigned_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    # Where the lead came from: test_drive | contact | chat.
+    source: Mapped[str | None] = mapped_column(String(20), nullable=True)
     interested_vehicle_ids: Mapped[list[str]] = mapped_column(JSON)
     handoff_context: Mapped[dict | None] = mapped_column(JSON, nullable=True)
     idempotency_key: Mapped[str | None] = mapped_column(String(64), nullable=True, index=True)
@@ -43,6 +51,9 @@ class TestDriveRequest(Base):
     id: Mapped[str] = mapped_column(String(50), primary_key=True)
     lead_id: Mapped[str] = mapped_column(ForeignKey("leads.lead_id", ondelete="CASCADE"), index=True)
     variant_id: Mapped[str] = mapped_column(ForeignKey("variants.id", ondelete="RESTRICT"))
+    showroom_id: Mapped[str | None] = mapped_column(
+        ForeignKey("showrooms.id", ondelete="SET NULL"), index=True, nullable=True
+    )
     requested_date: Mapped[date] = mapped_column(Date)
     preferences: Mapped[dict | None] = mapped_column(JSON, nullable=True)
     status: Mapped[str] = mapped_column(String(20), default="requested", index=True)

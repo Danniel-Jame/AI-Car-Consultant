@@ -48,7 +48,9 @@ class CustomerProfile(BaseModel):
 
     @property
     def required_seats(self) -> int | None:
-        return max(self.seat_count or 0, self.family_size or 0) or None
+        if self.seat_count is not None:
+            return self.seat_count
+        return self.family_size
 
     @model_validator(mode="after")
     def require_unique_features(self):

@@ -87,13 +87,23 @@ class TwoStageRecommender:
     def has_model(self) -> bool:
         return self._booster is not None
 
-    def recommend(self, profile: CustomerProfile) -> RecommendationResponse:
+    def recommend(
+        self,
+        profile: CustomerProfile,
+        exclude_variant_ids: set[str] | list[str] | None = None,
+    ) -> RecommendationResponse:
         """Return top-3 candidates using two-stage pipeline."""
         catalog_variants = self.repository.list_active_variants()
         stats = compute_catalog_stats(catalog_variants)
 
         # Stage 1: hard filter (recall)
         eligible = self.heuristic_service.hard_filter(catalog_variants, profile)
+        if exclude_variant_ids:
+            excluded_set = set(exclude_variant_ids)
+            filtered_eligible = [v for v in eligible if v.id not in excluded_set]
+            if filtered_eligible:
+                eligible = filtered_eligible
+
         if not eligible:
             return RecommendationResponse(
                 candidates=[],
@@ -107,6 +117,7 @@ class TwoStageRecommender:
             candidates = self._heuristic_rank(eligible, profile, stats, catalog_variants)
 
         return RecommendationResponse(candidates=candidates, conflicts=[])
+
 
     def _heuristic_rank(
         self,
@@ -135,10 +146,21 @@ class TwoStageRecommender:
         # Predict scores
         scores = self._booster.predict(x)
 
-        # Sort by predicted score (descending)
-        order = np.argsort(-scores)
+        # Blend with domain heuristic score so segment/fit rules (e.g. 4-person family preferring VF 5 Plus) are respected
+        heuristic_scores = [
+            self.heuristic_service.score_candidate(v, profile, max_range=stats.max_range_km, max_seats=stats.max_seats)
+            for v in eligible
+        ]
+        max_h = max(heuristic_scores) if heuristic_scores else 1.0
+        min_h = min(heuristic_scores) if heuristic_scores else 0.0
+        h_range = (max_h - min_h) if (max_h > min_h) else 1.0
+        norm_h = [(h - min_h) / h_range for h in heuristic_scores]
+        combined_scores = [s + 0.3 * h for s, h in zip(scores, norm_h)]
+
+        # Sort by combined score (descending)
+        order = np.argsort(-np.array(combined_scores))
         ranked_variants = [eligible[i] for i in order]
-        ranked_scores = [float(scores[i]) for i in order]
+        ranked_scores = [float(combined_scores[i]) for i in order]
 
         # Build explanation for each top variant
         max_range = max((v.range_km or 0.0 for v in eligible), default=0.0)

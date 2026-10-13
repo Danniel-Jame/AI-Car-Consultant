@@ -29,6 +29,12 @@ async def _create_session(client, session_id: str) -> None:
     assert response.status_code == 200
 
 
+async def _claim(client, lead_id: str, headers: dict) -> None:
+    """New leads wait in the showroom pool until a consultant claims them (decision 0002)."""
+    response = await client.post(f"/api/v1/staff/leads/{lead_id}/claim", headers=headers)
+    assert response.status_code == 200, response.text
+
+
 @pytest.mark.asyncio
 async def test_create_list_and_update_lead_persists(client, seeded_catalog, db_session, auth_context):
     session_id = f"session-{uuid4()}"
@@ -50,7 +56,9 @@ async def test_create_list_and_update_lead_persists(client, seeded_catalog, db_s
     assert persisted is not None
     assert persisted.phone == payload["phone"]
     assert set(db_session.scalars(select(LeadVehicle.vehicle_id))) == set(payload["interested_vehicle_ids"])
+    assert persisted.consultant_id is None
 
+    await _claim(client, lead["lead_id"], auth_context)
     listed = await client.get("/api/v1/consultant/leads", headers=auth_context)
     assert listed.status_code == 200
     assert lead["lead_id"] in {item["lead_id"] for item in listed.json()}
@@ -85,6 +93,7 @@ async def test_lead_status_filter_returns_matching_leads(client, seeded_catalog,
         },
     )
     lead_id = created.json()["lead_id"]
+    await _claim(client, lead_id, auth_context)
     await client.patch(f"/api/v1/consultant/leads/{lead_id}", json={"status": "contacted"}, headers=auth_context)
 
     filtered = await client.get("/api/v1/consultant/leads", params={"status": "contacted"}, headers=auth_context)
@@ -209,6 +218,7 @@ async def test_consultant_test_drive_queue_lists_and_clears_on_schedule(client, 
         "idempotency_key": f"drive-{uuid4()}"})
     assert drive.status_code == 201, drive.text
     drive_id = drive.json()["id"]
+    await _claim(client, drive.json()["lead_id"], auth_context)
 
     queued = await client.get("/api/v1/consultant/leads/test-drives", headers=auth_context)
     assert queued.status_code == 200, queued.text

@@ -84,6 +84,11 @@ def update_profile(changes: CustomerProfile, user: User = Depends(require_custom
     return ProfileService(db).update(user.id, changes.model_dump(exclude_unset=True, mode="json"))
 
 
+@router.post("/profile/reset", response_model=CustomerProfile)
+def reset_profile(user: User = Depends(require_customer), db: Session = Depends(get_db)):
+    return ProfileService(db).reset(user.id)
+
+
 @router.post("/chat", response_model=ChatResponse)
 async def chat(request: ChatRequest, user: User | None = Depends(optional_customer), db: Session = Depends(get_db)):
     if user is None:
@@ -124,13 +129,41 @@ async def chat(request: ChatRequest, user: User | None = Depends(optional_custom
             if stored_msgs:
                 guest_history = [{"role": m.role, "content": m.content} for m in reversed(stored_msgs)]
 
+        message_folded = "".join(c for c in unicodedata.normalize("NFD", request.message.lower())
+                                 if unicodedata.category(c) != "Mn").replace("đ", "d").strip()
+        message = request.message
+        if record.pending_profile:
+            if message_folded in {"dung", "dung roi", "xac nhan", "dong y", "ok", "yes"}:
+                guest_profile = merge_profile(guest_profile, record.pending_profile)
+                record.pending_profile = None
+                record.customer_profile = guest_profile.model_dump(mode="json")
+                db.commit()
+                message = "Tư vấn xe phù hợp"
+            elif message_folded in {"khong", "khong dung", "huy", "no"}:
+                record.pending_profile = None
+                db.commit()
+                return ChatResponse(
+                    response="Bạn có thể cho biết thông tin đúng để mình cập nhật?",
+                    session_id=record.session_id, customer_profile=guest_profile, current_state="NEED_DISCOVERY",
+                    guest_client_id=guest_client_id, guest_remaining_turns=remaining_after,
+                )
+            else:
+                return ChatResponse(
+                    response="Bạn xác nhận cập nhật thông tin vừa sửa chứ? Trả lời 'đúng' hoặc 'không'.",
+                    session_id=record.session_id, customer_profile=guest_profile, current_state="NEED_CONFIRMATION",
+                    needs_clarification=True, guest_client_id=guest_client_id, guest_remaining_turns=remaining_after,
+                )
+
         try:
             result = await get_agent().ainvoke({
-                "query": request.message,
+                "query": message,
                 "history": guest_history,
                 "session_id": record.session_id,
                 "current_profile": guest_profile,
-                "ui_context": request.ui_context or {},
+                "ui_context": {
+                    **(request.ui_context or {}),
+                    "previous_recommended_variant_ids": record.recommended_variant_ids or [],
+                },
                 "db_session": db,
                 "current_state": "START",
             })
@@ -140,7 +173,15 @@ async def chat(request: ChatRequest, user: User | None = Depends(optional_custom
             db.commit()
             raise
         extracted = result.get("extracted_profile") or {}
-        if not result.get("guardrail_blocked") and result.get("current_state") != "NEED_CONFIRMATION":
+        if result.get("profile_cleared"):
+            guest_profile = CustomerProfile()
+            record.customer_profile = guest_profile.model_dump(mode="json")
+            record.recommended_variant_ids = []
+            record.recommendation_snapshot = []
+            db.commit()
+        elif result.get("current_state") == "NEED_CONFIRMATION":
+            record.pending_profile = result.get("extracted_profile")
+        elif not result.get("guardrail_blocked"):
             guest_profile = merge_profile(guest_profile, {
                 k: v for k, v in extracted.items() if v is not None and v != []})
         # Persist guest conversation so login migration keeps history/profile/recs.
@@ -235,12 +276,21 @@ async def chat(request: ChatRequest, user: User | None = Depends(optional_custom
                 "history": history,
                 "session_id": session_id,
                 "current_profile": profile,
-                "ui_context": request.ui_context or {},
+                "ui_context": {
+                    **(request.ui_context or {}),
+                    "previous_recommended_variant_ids": record.recommended_variant_ids or [],
+                },
                 "db_session": db,
                 "current_state": "START",
             })
         extracted = result.get("extracted_profile") or {}
-        if result.get("current_state") == "NEED_CONFIRMATION":
+        if result.get("profile_cleared"):
+            profile = profiles.reset(user.id)
+            record.customer_profile = profile.model_dump(mode="json")
+            record.recommended_variant_ids = []
+            record.recommendation_snapshot = []
+            db.commit()
+        elif result.get("current_state") == "NEED_CONFIRMATION":
             record.pending_profile = result.get("extracted_profile")
             db.commit()
         elif not result.get("guardrail_blocked"):

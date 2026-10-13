@@ -10,6 +10,7 @@ import { motion } from 'framer-motion';
 import { cn } from '../../lib/cn';
 import { FeedbackButtons } from '../chat/FeedbackButtons';
 import { renderRichMarkdown } from './markdownUtils';
+import { CONCIERGE_NAME, ConciergeMark } from '../ai/ConciergeMark';
 import './ChatMessage.css';
 
 export interface ChatMessageProps {
@@ -39,25 +40,17 @@ export const ChatMessage = ({
       transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
     >
       {isAi && (
-        <div className="vf-msg__avatar" aria-hidden="true">
-          <div className="vf-msg__avatar-glow" />
-          <svg className="vf-msg__avatar-icon" viewBox="0 0 24 24" fill="none">
-            <path
-              d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z"
-              fill="currentColor"
-            />
-          </svg>
-        </div>
+        <ConciergeMark size={32} className="vf-msg__avatar" />
       )}
 
       <div className="vf-msg__bubble">
         {isTyping ? (
-          <div className="vf-msg__typing" aria-label="P088 đang soạn câu trả lời...">
+          <div className="vf-msg__typing" aria-label={`${CONCIERGE_NAME} đang soạn câu trả lời...`}>
             <span className="vf-msg__soundwave-bar" />
             <span className="vf-msg__soundwave-bar" />
             <span className="vf-msg__soundwave-bar" />
             <span className="vf-msg__soundwave-bar" />
-            <span className="vf-msg__typing-text">P088 đang phân tích...</span>
+            <span className="vf-msg__typing-text">{CONCIERGE_NAME} đang soạn câu trả lời…</span>
           </div>
         ) : isAi ? (
           <div className="vf-msg__body">
@@ -69,7 +62,7 @@ export const ChatMessage = ({
 
         {isAi && !isTyping && (
           <div className="vf-msg__footer">
-            <span className="vf-msg__tag">P088 AI</span>
+            <span className="vf-msg__tag">{CONCIERGE_NAME} · AI</span>
             {sessionId && (
               <div className="vf-msg__feedback-wrap">
                 <FeedbackButtons sessionId={sessionId} messageId={messageId} />

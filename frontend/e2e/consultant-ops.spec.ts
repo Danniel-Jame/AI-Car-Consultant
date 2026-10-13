@@ -3,6 +3,8 @@
  * Pending test-drive queue, VI labels, analytics from real data.
  */
 import { test, expect, request as baseRequest } from '@playwright/test';
+import { staffLoginViaUi } from './helpers/auth';
+import { claimFromBell } from './helpers/staff';
 
 const BACKEND = 'http://127.0.0.1:8000';
 const CONSULTANT = {
@@ -26,23 +28,20 @@ test('queue confirms drives; analytics renders real data in Vietnamese', async (
   await api.put(`/api/v1/sessions/${sid}`, { headers: { ...auth, 'Content-Type': 'application/json' }, data: { selected_variant_ids: ['vf8_eco'] } });
   const leadRes = await api.post('/api/v1/leads', {
     headers: { ...auth, 'Content-Type': 'application/json' },
-    data: { name: `OPS ${STAMP}`, phone: '0900000333', session_id: sid, interested_vehicle_ids: ['vf8'] },
+    data: { name: `OPS ${STAMP}`, phone: '0900000333', session_id: sid, interested_vehicle_ids: ['vf8'], showroom_id: 'sr-e2e' },
   });
   expect(leadRes.status()).toBe(201);
   const future = new Date(Date.now() + 14 * 86400_000).toISOString().slice(0, 10);
   const driveRes = await api.post('/api/v1/test-drive-requests', {
     headers: { ...auth, 'Content-Type': 'application/json' },
-    data: { name: `OPS ${STAMP}`, phone: '0900000333', session_id: sid, variant_id: 'vf8_eco', requested_date: future },
+    data: { name: `OPS ${STAMP}`, phone: '0900000333', session_id: sid, variant_id: 'vf8_eco', requested_date: future, showroom_id: 'sr-e2e' },
   });
   expect(driveRes.status()).toBe(201);
   await api.dispose();
 
   // --- Consultant login ---
-  await page.goto('/consultant/login');
-  await page.getByLabel('Tên đăng nhập').fill(CONSULTANT.username);
-  await page.getByLabel('Mật khẩu').fill(CONSULTANT.password);
-  await page.getByRole('main').getByRole('button', { name: 'Đăng nhập', exact: true }).click();
-  await expect(page).toHaveURL(/\/consultant$/, { timeout: 15_000 });
+  await staffLoginViaUi(page, CONSULTANT);
+  await claimFromBell(page, `OPS ${STAMP}`);
 
   // --- Pending queue with Vietnamese status + confirm action ---
   await expect(page.getByRole('heading', { name: 'Lịch lái thử cần xác nhận' })).toBeVisible({ timeout: 20_000 });
@@ -56,12 +55,13 @@ test('queue confirms drives; analytics renders real data in Vietnamese', async (
   await expect(row).toHaveCount(0, { timeout: 20_000 });
 
   // --- Vietnamese lead statuses, no raw English ---
-  await page.goto('/consultant/leads');
-  await expect(page.locator('select option', { hasText: 'Mới' }).first()).toBeAttached({ timeout: 15_000 });
-  expect(await page.locator('select option', { hasText: /^new$/ }).count()).toBe(0);
+  await page.goto('/staff/leads');
+  await expect(page.getByRole('button', { name: /^Mới/ })).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByText(`OPS ${STAMP}`).first()).toBeVisible({ timeout: 15_000 });
+  expect(await page.getByText(/^new$/).count()).toBe(0);
 
   // --- Analytics: real funnel, statuses, top vehicles ---
-  await page.goto('/consultant/analytics');
+  await page.goto('/staff/analytics');
   await expect(page.getByText('Khách hàng tiềm năng theo trạng thái')).toBeVisible({ timeout: 20_000 });
   await expect(page.getByText('Lịch lái thử theo trạng thái')).toBeVisible();
   await expect(page.getByText('Dòng xe được quan tâm nhất')).toBeVisible();

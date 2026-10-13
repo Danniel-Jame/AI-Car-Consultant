@@ -13,18 +13,34 @@ import i18n from '../i18n/config';
 export const API_BASE = import.meta.env.VITE_API_URL || '/api/v1';
 const TOKEN_KEY = 'p088_token';
 
+export const TOKEN_STORAGE_KEY = TOKEN_KEY;
+
+/** "Remember me" keeps the token in localStorage (survives restarts);
+ * otherwise it lives in sessionStorage and ends with the browser session. */
 export function getStoredToken(): string | null {
   try {
-    return localStorage.getItem(TOKEN_KEY);
+    return sessionStorage.getItem(TOKEN_KEY) ?? localStorage.getItem(TOKEN_KEY);
   } catch {
     return null;
   }
 }
 
-export function setStoredToken(token: string | null): void {
+export function setStoredToken(token: string | null, remember?: boolean): void {
   try {
-    if (token) localStorage.setItem(TOKEN_KEY, token);
-    else localStorage.removeItem(TOKEN_KEY);
+    if (!token) {
+      localStorage.removeItem(TOKEN_KEY);
+      sessionStorage.removeItem(TOKEN_KEY);
+      return;
+    }
+    // Keep the current storage when the caller does not choose (token refresh, rollback).
+    const persist = remember ?? sessionStorage.getItem(TOKEN_KEY) === null;
+    if (persist) {
+      sessionStorage.removeItem(TOKEN_KEY);
+      localStorage.setItem(TOKEN_KEY, token);
+    } else {
+      localStorage.removeItem(TOKEN_KEY);
+      sessionStorage.setItem(TOKEN_KEY, token);
+    }
   } catch {
     // ignore (private mode)
   }
@@ -167,9 +183,12 @@ export async function request<T>(path: string, opts: RequestOptions = {}): Promi
     data = null;
   }
   if (!res.ok) {
-    const detail =
-      (data as { detail?: unknown } | null)?.detail !== undefined
-        ? String((data as { detail?: unknown }).detail)
+    const raw = (data as { detail?: unknown } | null)?.detail;
+    // FastAPI validation errors arrive as a list of { msg }: show the messages.
+    const detail = Array.isArray(raw)
+      ? raw.map((item) => String((item as { msg?: unknown })?.msg ?? item).replace(/^Value error,\s*/i, '')).join(' ')
+      : raw !== undefined
+        ? String(raw)
         : res.statusText;
     const error = new ApiError(res.status, detail);
     // 401 with a token attached means the token expired: notify once via the
@@ -184,4 +203,68 @@ export async function request<T>(path: string, opts: RequestOptions = {}): Promi
     throw error;
   }
   return data as T;
+}
+
+/**
+ * Server-sent events over fetch, so the bearer token travels in a header
+ * (never in the URL as EventSource would need). Resolves when the stream
+ * ends; rejects with ApiError on a non-2xx answer (401 also fires the
+ * expiry handler). The caller owns reconnects and aborts via `signal`.
+ */
+export async function streamEvents(
+  path: string,
+  onEvent: (type: string, data: unknown) => void,
+  signal: AbortSignal,
+): Promise<void> {
+  const sentToken = getStoredToken();
+  const headers: Record<string, string> = { Accept: 'text/event-stream' };
+  if (sentToken) headers['Authorization'] = `Bearer ${sentToken}`;
+  let res: Response;
+  try {
+    res = await fetch(`${API_BASE}${path}`, { headers, signal, cache: 'no-store' });
+  } catch (err) {
+    if (err instanceof DOMException && err.name === 'AbortError') return;
+    throw new ApiError(0, 'Backend unreachable — is the API server running?');
+  }
+  if (!res.ok || !res.body) {
+    if (res.status === 401 && sentToken && unauthorizedHandler) {
+      try {
+        unauthorizedHandler();
+      } catch {
+        // handler must never break the caller
+      }
+    }
+    throw new ApiError(res.status, res.statusText || 'Stream unavailable');
+  }
+  const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
+  let buffer = '';
+  try {
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) return;
+      buffer += value.replace(/\r\n/g, '\n');
+      let cut: number;
+      while ((cut = buffer.indexOf('\n\n')) >= 0) {
+        const frame = buffer.slice(0, cut);
+        buffer = buffer.slice(cut + 2);
+        let type = 'message';
+        const data: string[] = [];
+        for (const line of frame.split('\n')) {
+          if (line.startsWith('event:')) type = line.slice(6).trim();
+          else if (line.startsWith('data:')) data.push(line.slice(5).trimStart());
+        }
+        if (data.length === 0) continue; // keep-alive comment
+        try {
+          onEvent(type, JSON.parse(data.join('\n')));
+        } catch {
+          // malformed frame: skip it, the next reload resyncs
+        }
+      }
+    }
+  } catch (err) {
+    if (err instanceof DOMException && err.name === 'AbortError') return;
+    throw err;
+  } finally {
+    reader.releaseLock();
+  }
 }

@@ -249,6 +249,13 @@ select {
   scroll-margin-top: calc(var(--vf-topbar-h) + 12px);
 }
 
+/* Screen-paged pages already pad the scroll container for the header; a second
+   offset here would leave a strip of the previous section above the target. */
+.home [id],
+.vdetail [id] {
+  scroll-margin-top: 0;
+}
+
 .vf-drawer__backdrop,
 .vf-modal__backdrop {
   overscroll-behavior: contain;

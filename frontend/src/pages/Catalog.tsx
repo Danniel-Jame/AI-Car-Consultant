@@ -30,6 +30,21 @@ import { RevealText } from '../components/home/RevealText';
 import { consolidateColors } from '../lib/colorUtils';
 import './Catalog.css';
 
+function filtersFromParams(params: URLSearchParams): CatalogFilters {
+  const num = (key: string) => (params.get(key) ? Number(params.get(key)) : undefined);
+  const multi = params.getAll('features');
+  const legacy = params.get('feature');
+  return {
+    body_type: params.get('body_type') ?? undefined,
+    max_price: num('max_price'),
+    seat_count: num('seat_count'),
+    min_seats: num('min_seats'),
+    min_range_km: num('min_range_km'),
+    features: multi.length > 0 ? multi : legacy ? [legacy] : undefined,
+    sort: (params.get('sort') as CatalogFilters['sort']) ?? 'price_asc',
+  };
+}
+
 export const Catalog = () => {
   const { t } = useTranslation();
   const { updateUiContext, setStage } = useAppStore();
@@ -39,21 +54,18 @@ export const Catalog = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [bounds, setBounds] = useState<FilterOptions | null>(null);
-  const [filters, setFilters] = useState<CatalogFilters>(() => ({
-    body_type: searchParams.get('body_type') ?? undefined,
-    max_price: searchParams.get('max_price') ? Number(searchParams.get('max_price')) : undefined,
-    seat_count: searchParams.get('seat_count') ? Number(searchParams.get('seat_count')) : undefined,
-    min_seats: searchParams.get('min_seats') ? Number(searchParams.get('min_seats')) : undefined,
-    min_range_km: searchParams.get('min_range_km') ? Number(searchParams.get('min_range_km')) : undefined,
-    features: (() => {
-      const multi = searchParams.getAll('features');
-      if (multi.length > 0) return multi;
-      const legacy = searchParams.get('feature');
-      return legacy ? [legacy] : undefined;
-    })(),
-    sort: (searchParams.get('sort') as CatalogFilters['sort']) ?? 'price_asc',
-  }));
-  const [search, setSearch] = useState('');
+  const [filters, setFilters] = useState<CatalogFilters>(() => filtersFromParams(searchParams));
+  // Links from elsewhere (header menu, home) can change the URL while this page is open.
+  const ownParams = useRef(searchParams.toString());
+  useEffect(() => {
+    const raw = searchParams.toString();
+    if (raw === ownParams.current) return;
+    ownParams.current = raw;
+    setFilters(filtersFromParams(searchParams));
+    setSearch(searchParams.get('q') ?? '');
+    setCatalogPage(1);
+  }, [searchParams]);
+  const [search, setSearch] = useState(() => searchParams.get('q') ?? '');
   const [sheetOpen, setSheetOpen] = useState(false);
   const [colorMap, setColorMap] = useState<Record<string, VehicleColor[]>>({});
   const fetchedColors = useRef<Set<string>>(new Set());
@@ -162,11 +174,24 @@ export const Catalog = () => {
       if (v === undefined) continue;
       clean[k] = Array.isArray(v) ? v.map(String) : String(v);
     }
+    const q = searchParams.get('q');
+    if (q) clean.q = q;
+    ownParams.current = new URLSearchParams(Object.entries(clean).flatMap(([k, v]) => (Array.isArray(v) ? v.map((x) => [k, x]) : [[k, v]]))).toString();
     setSearchParams(clean, { replace: true });
     setFilters(next);
   };
 
   const clearFilters = () => applyFilters({ sort: 'price_asc' });
+
+  // The search text lives in the URL too (?q=), so menu links can open a pre-filtered list.
+  const changeSearch = (value: string) => {
+    setSearch(value);
+    setCatalogPage(1);
+    const next = new URLSearchParams(searchParams);
+    if (value.trim()) next.set('q', value); else next.delete('q');
+    ownParams.current = next.toString();
+    setSearchParams(next, { replace: true });
+  };
 
 
 
@@ -198,7 +223,8 @@ export const Catalog = () => {
 
   const chips: Array<{ key: string; label: string; clear: () => void }> = [];
   if (filters.body_type) {
-    chips.push({ key: 'body', label: t(`bodyType.${filters.body_type}`, { defaultValue: bodyTypeVi(filters.body_type) }), clear: () => applyFilters({ ...filters, body_type: undefined }) });
+    const label = filters.body_type.split(',').map((type) => t(`bodyType.${type}`, { defaultValue: bodyTypeVi(type) })).join(', ');
+    chips.push({ key: 'body', label, clear: () => applyFilters({ ...filters, body_type: undefined }) });
   }
   if (filters.max_price !== undefined) {
     chips.push({ key: 'price', label: t('catalog.priceLe', { v: formatPriceVnd(filters.max_price) }), clear: () => applyFilters({ ...filters, max_price: undefined }) });
@@ -226,7 +252,7 @@ export const Catalog = () => {
       filters={filters}
       bounds={bounds}
       search={search}
-      onSearch={(value) => { setSearch(value); setCatalogPage(1); }}
+      onSearch={changeSearch}
       onChange={applyFilters}
       onClear={clearFilters}
     />
@@ -356,7 +382,7 @@ export const Catalog = () => {
         <div className="catalog-cine__top-actions inv__head-actions">
           <HeroSearch
             value={search}
-            onChange={(val) => { setSearch(val); setCatalogPage(1); }}
+            onChange={changeSearch}
             onSubmit={(e) => {
               e.preventDefault();
               catalogResultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { useAppStore } from '../../store/useAppStore';
 import './SectionRail.css';
 
 export interface RailSection { label: string; selector: string }
@@ -12,6 +13,8 @@ export function SectionRail({ sections, label = 'Các phần của trang' }: { s
   const [present, setPresent] = useState<Array<RailSection & { element: HTMLElement }>>([]);
   const [activeIndex, setActiveIndex] = useState(0);
   const [visible, setVisible] = useState(false);
+  // The rail lives on <body>, above the app's isolated stacking context: step aside while chat is open.
+  const chatOpen = useAppStore((s) => s.isAiDrawerOpen);
   const reduceMotion = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const key = sections.map((s) => s.selector).join('|');
 
@@ -54,7 +57,7 @@ export function SectionRail({ sections, label = 'Các phần của trang' }: { s
   if (present.length <= 1) return null;
 
   return createPortal(
-    <nav className="vrail" aria-label={label} data-visible={visible}>
+    <nav className="vrail" aria-label={label} data-visible={visible && !chatOpen}>
       <ol>
         {present.map((section, index) => (
           <li key={section.selector}>

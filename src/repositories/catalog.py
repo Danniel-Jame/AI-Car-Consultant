@@ -37,27 +37,27 @@ class CatalogRepository:
         if active is not None:
             query = query.where(Vehicle.active.is_(active))
         if body_type:
-            query = query.where(Vehicle.body_type == body_type)
+            # A comma-separated list ("MPV,Pickup,Van") matches any listed body type.
+            body_types = [item.strip() for item in body_type.split(",") if item.strip()]
+            query = query.where(Vehicle.body_type.in_(body_types))
         if market:
             query = query.where(Vehicle.market == market)
-        codes = [*(features or []), *([feature] if feature else [])]
+        codes = list(dict.fromkeys([*(features or []), *([feature] if feature else [])]))
         if codes:
-            # OR within the same feature category, AND across categories.
-            # A filter with no known codes matches nothing.
-            known = list(self.session.scalars(select(Feature).where(Feature.code.in_(codes))).unique())
-            if not known:
+            # AND across every selected feature, on the same variant: each
+            # extra filter can only narrow the result set. Unknown codes
+            # match nothing.
+            known = set(self.session.scalars(select(Feature.code).where(Feature.code.in_(codes))))
+            if known != set(codes):
                 query = query.where(false())
-            by_category: dict[str, list[str]] = {}
-            for item in known:
-                by_category.setdefault(item.category, []).append(item.code)
-            for group in by_category.values():
+            for code in codes:
                 subquery = (
                     select(1)
                     .select_from(VariantFeature)
                     .join(Feature, Feature.id == VariantFeature.feature_id)
                     .where(
                         VariantFeature.variant_id == VehicleVariant.id,
-                        Feature.code.in_(group),
+                        Feature.code == code,
                         VariantFeature.available.is_(True),
                     )
                 )

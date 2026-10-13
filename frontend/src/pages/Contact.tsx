@@ -8,6 +8,9 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { listVehicles } from '../api/catalogApi';
 import { createLead } from '../api/leadApi';
+import { listShowrooms } from '../api/showroomApi';
+import { useAsync } from 'react-use';
+import { CONTACT_TIME_SLOTS } from '../lib/slots';
 import { ensureSessionExists } from '../api/sessionApi';
 import { isValidEmail, isValidPhone, normalizePhone, sanitizeText } from '../lib/validators';
 import { useAppStore } from '../store/useAppStore';
@@ -17,9 +20,7 @@ import { PageHead } from '../components/layout/PageHead';
 import { Button } from '../components/ui/Button';
 import { Input } from '../components/ui/Input';
 import { Spinner } from '../components/ui/Spinner';
-import type { LeadResponse } from '../types/api';
-
-const CONTACT_TIMES = ['morning', 'afternoon', 'evening'] as const;
+import type { CityCode, LeadResponse } from '../types/api';
 
 export function Contact() {
   const { t } = useTranslation();
@@ -37,6 +38,11 @@ export function Contact() {
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
   const [slot, setSlot] = useState<string>('');
+  const [city, setCity] = useState<CityCode | ''>('');
+  const [showroomId, setShowroomId] = useState('');
+  const showrooms = useAsync(() => listShowrooms(), []);
+  const cityShowrooms = (showrooms.value ?? []).filter((sr) => !city || sr.city === city);
+  const fromChat = searchParams.get('from') === 'chat';
   const [note, setNote] = useState('');
   const [consent, setConsent] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -45,6 +51,15 @@ export function Contact() {
   const [done, setDone] = useState<LeadResponse | null>(null);
   const submitted = useRef(false);
   const idempotencyKey = useRef(crypto.randomUUID());
+
+  // Account contact data pre-fills the request; the customer can still edit it.
+  useEffect(() => {
+    if (!user) return;
+    setName((v) => v || user.full_name || '');
+    setPhone((v) => v || user.phone || '');
+    setEmail((v) => v || user.email || '');
+    if (user.city) setCity((v) => v || (user.city as CityCode));
+  }, [user]);
 
   useEffect(() => {
     updateUiContext({ page: 'contact', vehicleId: vehicleId || null, variantId: null, variantIds: [], search: '' });
@@ -131,6 +146,9 @@ export function Contact() {
         interested_vehicle_ids: [vehicleId],
         email: email.trim() === '' ? null : email.trim().toLowerCase(),
         preferred_contact_time: slot === '' ? null : slot,
+        showroom_id: showroomId || null,
+        city: city || null,
+        source: fromChat ? 'chat' : 'contact',
         idempotency_key: idempotencyKey.current,
       });
       setDone(res);
@@ -217,12 +235,27 @@ export function Contact() {
               <label className="contact__field" htmlFor="contact-slot">
                 <span>{t('contact.slot', { defaultValue: 'Khung giờ liên hệ mong muốn' })}</span>
                 <select id="contact-slot" value={slot} onChange={(e) => setSlot(e.target.value)}>
-                  <option value="">{t('contact.slotAny', { defaultValue: 'Giờ hành chính' })}</option>
-                  {CONTACT_TIMES.map((k) => (
-                    <option key={k} value={k}>{t(`contact.slot_${k}`, { defaultValue: k === 'morning' ? 'Buổi sáng (8–12h)' : k === 'afternoon' ? 'Buổi chiều (13–17h)' : 'Buổi tối (17–20h)' })}</option>
-                  ))}
+                  <option value="">Chọn khung giờ</option>
+                  {CONTACT_TIME_SLOTS.map((option) => <option key={option.code} value={option.code}>{option.label}</option>)}
                 </select>
               </label>
+              <div className="contact__pair">
+                <label className="contact__field" htmlFor="contact-city">
+                  <span>Khu vực</span>
+                  <select id="contact-city" value={city} onChange={(e) => { setCity(e.target.value as CityCode | ''); setShowroomId(''); }}>
+                    <option value="">Chọn khu vực</option>
+                    <option value="hcm">TP. Hồ Chí Minh</option>
+                    <option value="hn">Hà Nội</option>
+                  </select>
+                </label>
+                <label className="contact__field" htmlFor="contact-showroom">
+                  <span>Showroom gần bạn (không bắt buộc)</span>
+                  <select id="contact-showroom" value={showroomId} onChange={(e) => setShowroomId(e.target.value)} disabled={!city}>
+                    <option value="">{city ? 'Để hệ thống chọn showroom phù hợp' : 'Chọn khu vực trước'}</option>
+                    {cityShowrooms.map((sr) => <option key={sr.id} value={sr.id}>{sr.name}</option>)}
+                  </select>
+                </label>
+              </div>
               <label className="contact__field" htmlFor="contact-note">
                 <span>{t('contact.note', { defaultValue: 'Ghi chú (không bắt buộc)' })}</span>
                 <textarea id="contact-note" value={note} onChange={(e) => setNote(e.target.value)} rows={3} maxLength={1000} />

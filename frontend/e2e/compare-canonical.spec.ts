@@ -64,7 +64,9 @@ test('picker search + body-type filters work', async ({ page }) => {
   expect(await items.count()).toBeGreaterThan(0);
   expect(await items.evaluateAll((els) => els.every((el) => (el.textContent ?? '').includes('VF 3')))).toBe(true);
   await picker.locator('#vpc-search').fill('');
-  await picker.getByLabel('Kiểu thân xe').selectOption('SUV');
+  // Page-drawn dropdown (the native <select> popup painted late under the page zoom).
+  await picker.getByRole('button', { name: /^Kiểu thân xe/ }).click();
+  await picker.getByRole('option', { name: 'SUV', exact: true }).click();
   expect(await items.count()).toBeGreaterThan(0);
   expect(await items.evaluateAll((els) => els.every((el) => (el.textContent ?? '').includes('SUV')))).toBe(true);
 });
@@ -138,7 +140,7 @@ test('card grid stages selection; CTA exactly “So sánh” applies it', async 
   const cta = page.getByRole('button', { name: /^So sánh(?: \(\d+\))?$/ });
   await expect(cta).toBeVisible();
   await expect(cta).toBeDisabled();
-  await expect(picker.locator('.vpc__card .vpc__image .vehicle-image').first()).toBeVisible();
+  await expect(picker.locator('.vpc__card .vpc__image .vpc__photo').first()).toBeVisible();
   await picker.locator('.vpc__card').nth(0).click();
   await picker.locator('.vpc__card').nth(1).click();
   await expect(picker.locator('.vpc__card.is-selected')).toHaveCount(2);
@@ -157,19 +159,17 @@ test('card grid shows 3 per row on desktop', async ({ page }) => {
   expect(cols).toBe(3);
 });
 
-test('change flow reuses the same grid inside a dialog', async ({ page }) => {
+test('cards offer detail + test drive only; × removes a vehicle', async ({ page }) => {
   await page.goto(`/compare?ids=${IDS2}`);
   await expect(page.locator('.cmp__card')).toHaveCount(2, { timeout: 30_000 });
-  await page.getByRole('button', { name: 'Đổi xe' }).first().click();
-  await expect(page.getByRole('dialog')).toBeVisible({ timeout: 15_000 });
-  await expect(page.getByRole('dialog').locator('.vpc__card').first()).toBeVisible();
-  await page.getByRole('dialog').locator('#vpc-search').fill('VF 3');
-  await expect(page.getByRole('dialog').locator('.vpc__card', { hasText: 'VF 3' }).first()).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Đổi xe' })).toHaveCount(0);
+  await page.locator('.cmp__card-remove').first().click();
+  await expect(page.locator('.cmp__card')).toHaveCount(1);
 });
 
 test('compare header → public TCO', async ({ page }) => {
   await page.goto(`/compare?ids=${IDS2}`);
   await expect(page.locator('.cmp__card')).toHaveCount(2, { timeout: 30_000 });
-  await page.getByRole('link', { name: 'Chi phí sở hữu' }).first().click();
+  await page.getByRole('link', { name: 'Ước tính chi phí' }).first().click();
   await expect(page).toHaveURL(/\/tco(?:\?|$)/);
 });

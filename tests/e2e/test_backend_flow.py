@@ -172,6 +172,9 @@ async def test_customer_to_consultant_flow(postgres_database):
                                                 "interested_vehicle_ids": [candidates[0]["vehicle_id"]]})
         assert repeated_lead.status_code == 201
         assert repeated_lead.json()["lead_id"] == lead_id
+        # The lead waits in the pool until a consultant claims it.
+        assert (await client.post(f"/api/v1/staff/leads/{lead_id}/claim",
+                                  headers=consultant_headers)).status_code == 200
         other_customer_name = f"other_customer_{uuid4().hex[:8]}"
         other_consultant_name = f"other_consultant_{uuid4().hex[:8]}"
         assert (await client.post("/api/v1/auth/register/customer",

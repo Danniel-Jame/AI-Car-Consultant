@@ -6,6 +6,7 @@ import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { VehicleImage } from './VehicleImage';
 import { formatPriceVnd } from '../../lib/format';
+import { catalogImageFor } from '../../lib/media';
 import './ShowcaseCard.css';
 
 interface Props {
@@ -21,7 +22,7 @@ export function ShowcaseCard({ vehicleId, name, variantCount, minPrice, rangeKm 
     <motion.div whileHover={{ y: -4 }} transition={{ duration: 0.3, ease: [0.2, 0, 0, 1] }}>
       <Link to={`/vehicles/${vehicleId}`} className="showcase" aria-label={`Xem chi tiết ${name}`}>
         <span className="showcase__media">
-          <VehicleImage vehicleId={vehicleId} name={name} />
+          <VehicleImage vehicleId={vehicleId} name={name} backendAssets={[{ url: catalogImageFor(vehicleId) ?? '', is_primary: true }].filter((a) => a.url)} />
           <span className="showcase__arrow" aria-hidden="true">→</span>
         </span>
         <span className="showcase__body">

@@ -8,8 +8,9 @@ import { listTestDrives, scheduleTestDrive } from '../../api/leadApi';
 import { ApiError, apiErrorMessage } from '../../lib/api';
 import { driveStatusVi, leadStatusVi } from '../../lib/consultantLabels';
 import { LEAD_STAGES, useVehicleNames, vehicleLabel } from '../../lib/consultantTheme';
+import { timeSlotLabel } from '../../lib/slots';
 import { useAuthStore } from '../../store/authStore';
-import { useConsultantLeads } from '../../layouts/ConsultantLayout';
+import { useConsultantLeads } from '../../layouts/StaffLayout';
 import { Spinner } from '../../components/ui/Spinner';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { Button } from '../../components/ui/Button';
@@ -43,7 +44,7 @@ export function ConsultantDashboard() {
     const err = metrics.error;
     if (err instanceof ApiError && err.status === 401) {
       useAuthStore.getState().handleUnauthorized();
-      navigate('/consultant/login', { replace: true });
+      navigate('/staff/login', { replace: true });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [metrics.error]);
@@ -148,7 +149,7 @@ export function ConsultantDashboard() {
                 {pendingDrives.map((d) => (
                   <tr key={d.id}>
                     <td>{d.customer_name}<br /><small>{d.customer_phone}</small></td>
-                    <td>{d.vehicle_name} · {d.variant_name}<br /><small>{[d.preferred_location, d.preferred_time].filter(Boolean).join(' · ') || '—'}</small></td>
+                    <td>{d.vehicle_name} · {d.variant_name}<br /><small>{[d.showroom_name ?? d.preferred_location, timeSlotLabel(d.preferred_time)].filter(Boolean).join(' · ') || '—'}</small></td>
                     <td>{new Date(`${d.requested_date}T00:00:00`).toLocaleDateString(locale)}</td>
                     <td><span className={`status-pill status-pill--drive status-pill--${d.status}`}>{driveStatusVi(d.status)}</span></td>
                     <td style={{ whiteSpace: 'nowrap' }}>
@@ -164,7 +165,7 @@ export function ConsultantDashboard() {
                       >
                         {t('crm.confirmDrive', { defaultValue: 'Xác nhận' })}
                       </Button>{' '}
-                      <Link to={`/consultant/leads/${d.lead_id}`}>{t('crm.detail')}</Link>
+                      <Link to={`/staff/leads/${d.lead_id}`}>{t('crm.detail')}</Link>
                     </td>
                   </tr>
                 ))}
@@ -197,7 +198,7 @@ export function ConsultantDashboard() {
                     <td>{vehicleLabel(l.interested_vehicle_ids, names)}</td>
                     <td>{new Date(l.created_at).toLocaleString(locale)}</td>
                     <td><span className={`status-pill status-pill--${l.status}`}>{leadStatusVi(l.status)}</span></td>
-                    <td><Link to={`/consultant/leads/${l.lead_id}`}>{t('crm.detail')}</Link></td>
+                    <td><Link to={`/staff/leads/${l.lead_id}`}>{t('crm.detail')}</Link></td>
                   </tr>
                 ))}
               </tbody>
@@ -205,7 +206,7 @@ export function ConsultantDashboard() {
           </div>
         )}
         <div>
-          <Link to="/consultant/leads"><Button variant="secondary">{t('crm.seeAllLeads')}</Button></Link>
+          <Link to="/staff/leads"><Button variant="secondary">{t('crm.seeAllLeads')}</Button></Link>
         </div>
       </section>
     </div>

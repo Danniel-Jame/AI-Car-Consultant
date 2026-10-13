@@ -1,7 +1,7 @@
 /**
  * FilterSidebar — left rail: live search, then inline groups.
- * Seats are exact matches, features multi-select (OR within a category,
- * AND across categories — backend rule), price slider unsets at max bound.
+ * Seats are exact matches, features multi-select (AND: every selected
+ * feature must be present — backend rule), price slider unsets at max bound.
  */
 import { useTranslation } from 'react-i18next';
 import { formatPriceVnd } from '../../lib/format';

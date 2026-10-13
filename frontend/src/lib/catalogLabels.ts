@@ -24,6 +24,7 @@ const FEATURE_CATEGORY_VI: Record<string, string> = {
   comfort: 'Tiện nghi',
   powertrain: 'Vận hành',
   entertainment: 'Giải trí',
+  infotainment: 'Giải trí',
   chassis: 'Khung gầm',
   connectivity: 'Kết nối',
   exterior: 'Ngoại thất',

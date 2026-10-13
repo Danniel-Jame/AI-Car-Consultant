@@ -32,8 +32,19 @@ class RecommendationService:
         return {item.feature.code for item in variant.features
                 if item.available is True or item.value == "included"}
 
+    @staticmethod
+    def _is_commercial_cargo(variant: VehicleVariant) -> bool:
+        v_name = (variant.name or "").lower()
+        v_id = (variant.id or "").lower()
+        veh_id = (getattr(variant, "vehicle_id", "") or "").lower()
+        return "ec van" in v_name or "ecvan" in v_id or "ec-van" in v_id or "ecvan" in veh_id
+
     def hard_filter(self, variants: list[VehicleVariant], profile: CustomerProfile) -> list[VehicleVariant]:
         required_features = set(profile.required_features)
+        wants_cargo = (
+            str(profile.usage or "").lower() == "cargo"
+            or (profile.priorities and PriorityFactor.CARGO in profile.priorities)
+        )
         return [
             variant
             for variant in variants
@@ -41,6 +52,7 @@ class RecommendationService:
             and (profile.required_seats is None or variant.seat_count >= profile.required_seats)
             and (profile.range_min_km is None or (variant.range_km is not None and variant.range_km >= profile.range_min_km))
             and required_features.issubset(self._feature_codes(variant))
+            and (wants_cargo or not self._is_commercial_cargo(variant))
         ]
 
     @staticmethod
@@ -51,9 +63,17 @@ class RecommendationService:
 
     @staticmethod
     def _budget_headroom(variant: VehicleVariant, profile: CustomerProfile) -> float:
-        if profile.budget_max_vnd is None:
+        if profile.budget_max_vnd is None or profile.budget_max_vnd <= 0:
             return 0.0
-        return max(0.0, 1.0 - (variant.price_vnd / profile.budget_max_vnd))
+        is_cheapest = getattr(profile, "is_cheapest", False) or (profile.priorities and profile.priorities[0] == PriorityFactor.BUDGET)
+        if is_cheapest:
+            return max(0.0, 1.0 - (variant.price_vnd / profile.budget_max_vnd))
+        ratio = variant.price_vnd / profile.budget_max_vnd
+        if ratio <= 1.0:
+            if 0.5 <= ratio <= 0.98:
+                return 0.8 + 0.2 * ratio
+            return max(0.2, ratio)
+        return 0.0
 
     def score_candidate(
         self,
@@ -265,12 +285,22 @@ class RecommendationService:
         ranked.sort(key=lambda item: (-item.score, item.price_vnd, item.variant_id))
         return ranked[:3]
 
-    def recommend(self, profile: CustomerProfile) -> RecommendationResponse:
+    def recommend(
+        self,
+        profile: CustomerProfile,
+        exclude_variant_ids: set[str] | list[str] | None = None,
+    ) -> RecommendationResponse:
         catalog_variants = self.repository.list_active_variants()
         eligible = self.hard_filter(catalog_variants, profile)
+        if exclude_variant_ids:
+            excluded_set = set(exclude_variant_ids)
+            filtered_eligible = [v for v in eligible if v.id not in excluded_set]
+            if filtered_eligible:
+                eligible = filtered_eligible
         if not eligible:
             return RecommendationResponse(candidates=[], conflicts=self._build_conflicts(catalog_variants, profile))
         return RecommendationResponse(
             candidates=self.rank_candidates(eligible, profile, catalog_variants=catalog_variants),
             conflicts=[],
         )
+

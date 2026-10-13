@@ -14,7 +14,7 @@ test('homepage navigation works', async ({ page }) => {
   for (const [name, url] of [
     ['Khám phá xe', '/catalog'],
     ['So sánh', '/compare'],
-    ['Chi phí sở hữu', '/tco'],
+    ['Ước tính chi phí', '/tco'],
   ] as const) {
     await page.getByRole('link', { name }).first().click();
     await expect(page).toHaveURL(new RegExp(url.replace('/', '\\/')));
@@ -51,7 +51,7 @@ test('guest Compare picker, URL persistence, and public header navigation', asyn
   await page.reload();
   expect(page.url()).toContain('ids=');
   await expect(page.locator('.cmp__card')).toHaveCount(2, { timeout: 30_000 });
-  await page.getByRole('link', { name: 'Chi phí sở hữu' }).first().click();
+  await page.getByRole('link', { name: 'Ước tính chi phí' }).first().click();
   await expect(page).toHaveURL(/\/tco(?:\?|$)/, { timeout: 15_000 });
 });
 
@@ -64,9 +64,12 @@ test('test-drive page renders premium layout with login gate', async ({ page }) 
 test('recommendations and consultant routes stay protected', async ({ page }) => {
   await page.goto('/recommendations');
   await expect(page).toHaveURL(/\/login/);
+  // Old consultant bookmarks land on the merged staff portal sign-in.
   await page.goto('/consultant');
-  await expect(page).toHaveURL(/\/consultant\/login/);
-  await expect(page.getByRole('heading', { name: /Đăng nhập/ })).toBeVisible();
+  await expect(page).toHaveURL(/\/staff\/login/);
+  await expect(page.getByRole('heading', { name: /Đăng nhập nhân viên/ })).toBeVisible();
+  await page.goto('/staff/team');
+  await expect(page).toHaveURL(/\/staff\/login/);
 });
 
 test('unknown spec displays as unavailable, not zero', async ({ page }) => {

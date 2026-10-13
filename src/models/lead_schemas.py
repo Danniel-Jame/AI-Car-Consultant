@@ -46,6 +46,23 @@ TEST_DRIVE_TRANSITIONS: dict[str, set[str]] = {
 }
 
 
+# Normalized contact windows (codes stored, labels rendered by clients).
+CONTACT_TIME_SLOTS: dict[str, str] = {
+    "morning": "Buổi sáng (8:00–12:00)",
+    "afternoon": "Buổi chiều (13:00–17:00)",
+    "evening": "Buổi tối (17:00–20:00)",
+    "anytime": "Bất kỳ lúc nào trong giờ làm việc",
+}
+# Test-drive time windows offered by the showroom booking form.
+TEST_DRIVE_SLOTS: dict[str, str] = {
+    "08:00-10:00": "08:00 – 10:00",
+    "10:00-12:00": "10:00 – 12:00",
+    "13:30-15:30": "13:30 – 15:30",
+    "15:30-17:30": "15:30 – 17:30",
+    "18:00-20:00": "18:00 – 20:00",
+}
+
+
 Name = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=120)]
 Phone = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=30)]
 SessionId = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)]
@@ -60,6 +77,10 @@ class LeadCreate(BaseModel):
     email: str | None = Field(default=None, max_length=160)
     preferred_contact_time: str | None = Field(default=None, max_length=120)
     idempotency_key: str | None = Field(default=None, max_length=64)
+    # Routing hints: the showroom the customer chose, else their city.
+    showroom_id: str | None = Field(default=None, max_length=50)
+    city: str | None = Field(default=None, max_length=20)
+    source: str | None = Field(default=None, max_length=20)
 
     @model_validator(mode="after")
     def require_unique_vehicle_ids(self):
@@ -84,6 +105,10 @@ class LeadResponse(BaseModel):
     session_id: str
     interested_vehicle_ids: list[str]
     status: LeadStatus
+    showroom_id: str | None = None
+    consultant_id: str | None = None
+    assignment_reason: str | None = None
+    source: str | None = None
     created_at: datetime
     updated_at: datetime
 
@@ -99,6 +124,11 @@ class CustomerLeadItem(BaseModel):
     lead_status: str
     test_drive_status: str | None = None
     next_action: str
+    showroom_name: str | None = None
+    consultant_name: str | None = None
+    test_drive_date: date | None = None
+    test_drive_time: str | None = None
+    source: str | None = None
 
 
 class TestDriveCreate(BaseModel):
@@ -112,6 +142,8 @@ class TestDriveCreate(BaseModel):
     note: str | None = Field(default=None, max_length=1000)
     exterior_color_id: str | None = Field(default=None, max_length=120)
     email: str | None = Field(default=None, max_length=160)
+    # The showroom where the drive happens; the web form requires it.
+    showroom_id: str | None = Field(default=None, max_length=50)
     lead_id: str | None = None
     idempotency_key: str | None = Field(default=None, max_length=64)
 
@@ -156,12 +188,15 @@ class TestDriveQueueItem(BaseModel):
     preferred_location: str | None = None
     preferred_time: str | None = None
     status: TestDriveStatus = TestDriveStatus.REQUESTED
+    showroom_id: str | None = None
+    showroom_name: str | None = None
 
 
 class TestDriveResponse(BaseModel):
     id: str
     lead_id: str
     variant_id: str
+    showroom_id: str | None = None
     requested_date: date
     status: TestDriveStatus = TestDriveStatus.REQUESTED
     preferences: dict | None = None

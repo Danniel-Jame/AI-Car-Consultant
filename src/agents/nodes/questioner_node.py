@@ -69,9 +69,9 @@ async def questioner_node(state: AgentState) -> dict:
 
     usage_modes = _get_usage(extracted_dict) or _get_usage(current_dict)
 
-    # Rule: For recommendation intent, need budget + seats + usage_modes.
+    # Rule: If budget and seats are both available, proceed directly to recommendation!
     # Factual/compare flows already skipped above.
-    if budget and seats and usage_modes:
+    if budget and seats:
         return {
             "needs_clarification": False,
             "clarification_question": None,
@@ -87,9 +87,104 @@ async def questioner_node(state: AgentState) -> dict:
         missing.append("usage")
 
     # Generate expert VinFast clarification question instantly (sub-millisecond)
-    # avoiding extra LLM latency/rate-limit bottlenecks
     budget_in_mil = (budget / 1_000_000) if budget else None
     seats_known = seats is not None
+
+    raw_query = state.get("query", "")
+    from src.agents.parser import normalize_text
+    q_norm = normalize_text(raw_query).strip()
+    history = state.get("history") or []
+
+    # Check if user query is a greeting / chitchat (e.g. "chào m", "hello", "hi", "alo")
+    is_greeting = any(
+        g == q_norm or q_norm.startswith(g + " ") or q_norm.endswith(" " + g) or f" {g} " in f" {q_norm} "
+        for g in ["chao", "hello", "hi", "alo", "helo", "xin chao"]
+    ) and len(q_norm.split()) <= 4
+
+    # Check if user query is a casual / hesitant response (e.g. "ok", "ừ", "thế à", "chưa biết", "từ từ")
+    is_casual = (
+        q_norm in ["ok", "uk", "u", "da", "the a", "vay a", "the ha", "vay ha", "chua biet", "de xem", "tu tu", "dung roi", "chua ro", "chua tinh"]
+        or any(q_norm.startswith(k) for k in ["ok ", "da ", "chua biet", "tu tu ", "de xem"])
+    ) and len(q_norm.split()) <= 5
+
+    # Check if user is impatient and wants direct recommendations without answering
+    is_force_recommend = any(k in q_norm for k in [
+        "cu goi y", "cu de xuat", "tu van luon", "noi luon", "cho xem xe", "xem luon", "goi y luon", "de xuat luon"
+    ])
+    if is_force_recommend:
+        return {
+            "needs_clarification": False,
+            "clarification_question": None,
+        }
+
+    # Check if assistant already asked this clarification question in the previous turn
+    last_assistant_msg = ""
+    for m in reversed(history):
+        if m.get("role") == "assistant":
+            last_assistant_msg = m.get("content", "")
+            break
+    already_asked_same = bool(last_assistant_msg and (
+        ("thường chở mấy người" in last_assistant_msg or "mấy chỗ" in last_assistant_msg) if "seats" in missing else
+        ("ngân sách" in last_assistant_msg or "khoảng bao nhiêu" in last_assistant_msg)
+    ))
+
+    # --- ADAPTIVE CONVERSATIONAL RESPONSES ---
+
+    # 1. User greeted while we have ongoing discovery
+    if is_greeting:
+        if budget and not seats_known:
+            question = (
+                f"Dạ em chào anh/chị ạ! Rất vui được tiếp tục đồng hành cùng anh/chị. "
+                f"Như em đang tư vấn về tầm ngân sách khoảng {int(budget_in_mil):,} triệu (rất đẹp cho dòng VF 5 Plus hoặc VF 6), "
+                f"xe mình thường chở mấy người hoặc anh/chị cần xe 5 chỗ hay 7 chỗ để em tư vấn phiên bản ưng ý nhất nhé ạ?"
+            )
+        elif seats_known and not budget:
+            question = (
+                f"Dạ em chào anh/chị ạ! Rất vui được hỗ trợ mình. "
+                f"Về nhu cầu xe {seats} chỗ cho gia đình, không biết anh/chị đang dự kiến mức ngân sách khoảng bao nhiêu "
+                f"để em lên bảng giá lăn bánh và phiên bản tối ưu nhất ạ?"
+            )
+        else:
+            question = (
+                "Dạ em chào anh/chị ạ! Em là chuyên viên tư vấn xe điện VinFast. "
+                "Em luôn sẵn sàng hỗ trợ anh/chị tìm hiểu về các dòng xe VF 3 đến VF 9, tính chi phí sạc pin hoặc đăng ký lái thử. "
+                "Anh/chị đang quan tâm mẫu xe nào hoặc có dự định ngân sách khoảng bao nhiêu ạ?"
+            )
+        return {
+            "needs_clarification": True,
+            "clarification_question": question,
+        }
+
+    # 2. User replied casually / hesitantly ("ok", "ừ", "chưa biết", "từ từ")
+    if is_casual:
+        if budget and not seats_known:
+            question = (
+                f"Dạ vâng ạ! Với mức ngân sách khoảng {int(budget_in_mil):,} triệu, hiện tại mẫu 5 chỗ VF 5 Plus đang là lựa chọn được ưa chuộng nhất "
+                f"nhờ không gian rộng rãi cho gia đình và chi phí nuôi xe siêu rẻ (~440 đ/km). Anh/chị cứ thong thả tham khảo nhé, "
+                f"khi nào tiện anh/chị cho em biết số người thường đi cùng để em chốt phiên bản và gửi bảng giá lăn bánh chi tiết ạ!"
+            )
+        else:
+            question = (
+                "Dạ vâng ạ! Anh/chị cứ thong thả tham khảo nhé. Khi nào cần em tính bảng giá lăn bánh, "
+                "so sánh các dòng xe hoặc hỗ trợ đặt lịch lái thử tận nơi, anh/chị cứ nhắn em nhé ạ!"
+            )
+        return {
+            "needs_clarification": True,
+            "clarification_question": question,
+        }
+
+    # 3. If we already asked the full boilerplate question right before, use a soft natural reminder
+    if already_asked_same and budget and not seats_known:
+        question = (
+            f"Dạ vâng, để em chọn được dòng xe tối ưu và gửi bảng tính chi phí lăn bánh chính xác nhất cho tầm ngân sách {int(budget_in_mil):,} triệu, "
+            "khi nào thuận tiện anh/chị cứ chia sẻ thêm số người thường đi cùng xe hoặc nhu cầu 5 chỗ / 7 chỗ nhé ạ!"
+        )
+        return {
+            "needs_clarification": True,
+            "clarification_question": question,
+        }
+
+    # === STANDARD FIRST-TIME DISCOVERY QUESTIONS ===
 
     # === Case A: chỉ thiếu usage_modes (đã có budget + seats) ===
     if budget and seats_known and not usage_modes:

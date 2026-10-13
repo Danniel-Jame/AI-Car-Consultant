@@ -43,7 +43,7 @@ test('header, home and detail CTAs all land correctly', async ({ page }) => {
   await expectLive(page, 'header-compare');
 
   await page.goto('/');
-  await page.getByRole('link', { name: 'Chi phí sở hữu' }).first().click();
+  await page.getByRole('link', { name: 'Ước tính chi phí' }).first().click();
   await expect(page).toHaveURL(/\/tco/, { timeout: 15_000 });
   await expectLive(page, 'header-tco');
 

@@ -36,9 +36,11 @@ export function toAppProfilePatch(e: Record<string, unknown>): Partial<CustomerP
   const patch: Partial<CustomerProfile> = {};
   if (typeof e.budget_max_vnd === 'number') patch.budgetMaxVND = e.budget_max_vnd;
   if (typeof e.seat_count === 'number') patch.passengerCount = e.seat_count;
+  else if (typeof e.family_size === 'number') patch.passengerCount = e.family_size;
   if (typeof e.daily_distance_km === 'number') patch.dailyDistanceKm = e.daily_distance_km;
   if (typeof e.usage === 'string') patch.usageModes = [e.usage];
   if (Array.isArray(e.usage_modes)) patch.usageModes = e.usage_modes as string[];
+  if (Array.isArray(e.priorities)) patch.priorities = e.priorities as string[];
   if (Array.isArray(e.required_features)) patch.priorities = e.required_features as string[];
   return patch;
 }
@@ -52,6 +54,11 @@ export function useCopilot() {
   const setSessionId = useAppStore((s) => s.setSessionId);
   const isOpen = useAppStore((s) => s.isAiDrawerOpen);
   const setOpen = useAppStore((s) => s.toggleAiDrawer);
+  const conversations = useAppStore((s) => s.conversations);
+  const activeConversationId = useAppStore((s) => s.activeConversationId);
+  const startNewConversation = useAppStore((s) => s.startNewConversation);
+  const loadConversation = useAppStore((s) => s.loadConversation);
+  const deleteConversation = useAppStore((s) => s.deleteConversation);
 
   const [inputText, setInputText] = useState(() => {
     try {
@@ -130,9 +137,10 @@ export function useCopilot() {
     setIsTyping(true);
     try {
       const isGuest = !useAuthStore.getState().token;
+      const freshProfile = useAppStore.getState().customerProfile;
       const response = await sendChatMessage(userMsgText, {
         sessionId: useAppStore.getState().sessionId || undefined,
-        currentProfile: toBackendProfile(customerProfile),
+        currentProfile: toBackendProfile(freshProfile),
         uiContext: uiContext as unknown as Record<string, unknown>,
         history,
         guestClientId: isGuest ? getGuestClientId() : undefined,
@@ -142,16 +150,22 @@ export function useCopilot() {
       if (typeof response.guest_remaining_turns === 'number') {
         setGuestRemaining(response.guest_remaining_turns);
       }
-      if (response.customer_profile) {
+      if (response.intent === 'profile_reset' || (response as unknown as { profile_cleared?: boolean }).profile_cleared) {
+        void useAppStore.getState().resetCustomerProfile();
+      } else if (response.customer_profile) {
         updateProfile(toAppProfilePatch(response.customer_profile as unknown as Record<string, unknown>));
       }
       if (response.recommendations && response.recommendations.length > 0) {
         setRecommendations(response.recommendations);
+      } else {
+        setRecommendations([]);
       }
       if (response.actions && response.actions.length > 0) {
         setHandoffActions(response.actions.filter((a) =>
           a.type === 'handoff_lead' || a.type === 'handoff_test_drive' ||
           a.type === 'open_tco' || a.type === 'open_compare' || a.type === 'open_vehicle'));
+      } else {
+        setHandoffActions([]);
       }
       const localId = (Date.now() + 1).toString();
       if (response.message_id) {
@@ -201,7 +215,7 @@ export function useCopilot() {
   }
 
   function reset() {
-    useAppStore.getState().resetConversation();
+    startNewConversation();
     setInputText('');
     setRecommendations([]);
     setChatError(null);
@@ -209,6 +223,18 @@ export function useCopilot() {
     setAuthExpired(false);
     setGuestGated(false);
     setGuestRemaining(GUEST_AI_MESSAGE_LIMIT);
+    setHandoffActions([]);
+    setUnread(0);
+  }
+
+  function handleLoadConversation(id: string) {
+    loadConversation(id);
+    setInputText('');
+    setRecommendations([]);
+    setChatError(null);
+    setSessionExpired(false);
+    setAuthExpired(false);
+    setGuestGated(false);
     setHandoffActions([]);
     setUnread(0);
   }
@@ -227,6 +253,11 @@ export function useCopilot() {
     messages,
     customerProfile,
     uiContext,
+    conversations,
+    activeConversationId,
+    startNewConversation: reset,
+    loadConversation: handleLoadConversation,
+    deleteConversation,
     inputText,
     setInputText,
     isTyping,
@@ -247,6 +278,7 @@ export function useCopilot() {
     close: () => setOpen(false),
     send,
     reset,
+    resetCustomerProfile: useAppStore((s) => s.resetCustomerProfile),
   };
 }
 

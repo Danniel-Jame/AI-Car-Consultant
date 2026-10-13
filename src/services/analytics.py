@@ -98,17 +98,20 @@ def conversion_metrics(db: Session, consultant_id: str | None = None) -> dict:
 SHOWROOM_TZ = ZoneInfo("Asia/Ho_Chi_Minh")
 
 
-def daily_trend(db: Session, consultant_id: str, days: int = 30, today: date | None = None) -> list[dict]:
-    """New leads and test-drive requests per local day, oldest first, zero-filled."""
+def daily_trend(db: Session, consultant_id: str | None, days: int = 30, today: date | None = None) -> list[dict]:
+    """New leads and test-drive requests per local day, oldest first, zero-filled.
+
+    ``consultant_id=None`` aggregates the whole system (admin scope).
+    """
     today = today or datetime.now(SHOWROOM_TZ).date()
     start = today - timedelta(days=days - 1)
     since = datetime.combine(start, datetime.min.time(), SHOWROOM_TZ).astimezone(UTC)
-    lead_times = db.scalars(select(Lead.created_at).where(
-        Lead.consultant_id == consultant_id, Lead.created_at >= since)).all()
+    scope = [Lead.consultant_id == consultant_id] if consultant_id is not None else []
+    lead_times = db.scalars(select(Lead.created_at).where(*scope, Lead.created_at >= since)).all()
     drive_times = db.scalars(
         select(TestDriveRequest.created_at)
         .join(Lead, Lead.lead_id == TestDriveRequest.lead_id)
-        .where(Lead.consultant_id == consultant_id, TestDriveRequest.created_at >= since)).all()
+        .where(*scope, TestDriveRequest.created_at >= since)).all()
     buckets = {start + timedelta(days=offset): {"leads": 0, "test_drives": 0} for offset in range(days)}
 
     def local_day(moment: datetime) -> date:
@@ -123,3 +126,65 @@ def daily_trend(db: Session, consultant_id: str, days: int = 30, today: date | N
         if (day := local_day(moment)) in buckets:
             buckets[day]["test_drives"] += 1
     return [{"date": day.isoformat(), **counts} for day, counts in buckets.items()]
+
+
+def system_overview(db: Session, days: int = 30) -> dict:
+    """Admin dashboard: system funnel plus showroom, consultant and source breakdowns."""
+    from src.models.showroom import CITY_LABELS, Showroom
+    from src.models.user import User, UserRole
+
+    open_statuses = ["new", "contacted", "qualified", "scheduled"]
+
+    def status_counts(*conditions) -> dict[str, int]:
+        rows = db.execute(select(Lead.status, func.count(Lead.lead_id)).where(*conditions)
+                          .group_by(Lead.status)).all()
+        counts: dict[str, int] = {}
+        for status, count in rows:
+            key = "qualified" if status == "scheduled" else status
+            counts[key] = counts.get(key, 0) + count
+        return counts
+
+    def summary(counts: dict[str, int]) -> dict:
+        total = sum(counts.values())
+        converted = counts.get("converted", 0)
+        return {"total": total, "open": sum(counts.get(k, 0) for k in open_statuses if k != "scheduled"),
+                "converted": converted, "lost": counts.get("lost", 0),
+                "conversion_rate": converted / total if total else 0.0}
+
+    showrooms = []
+    for showroom in db.scalars(select(Showroom).order_by(Showroom.city, Showroom.name)):
+        counts = status_counts(Lead.showroom_id == showroom.id)
+        drives = db.scalar(select(func.count(TestDriveRequest.id))
+                           .where(TestDriveRequest.showroom_id == showroom.id)) or 0
+        team = db.scalar(select(func.count(User.id)).where(
+            User.role == UserRole.CONSULTANT, User.active.is_(True), User.showroom_id == showroom.id)) or 0
+        showrooms.append({"id": showroom.id, "name": showroom.name, "city": showroom.city,
+                          "city_name": CITY_LABELS.get(showroom.city, showroom.city),
+                          "consultants": team, "test_drives": drives, **summary(counts)})
+    unrouted = status_counts(Lead.showroom_id.is_(None))
+    consultants = []
+    showroom_names = {item["id"]: item["name"] for item in showrooms}
+    for user in db.scalars(select(User).where(User.role == UserRole.CONSULTANT, User.active.is_(True))
+                           .order_by(User.username)):
+        counts = status_counts(Lead.consultant_id == user.id)
+        consultants.append({"id": user.id, "name": user.full_name or user.username,
+                            "showroom_id": user.showroom_id,
+                            "showroom_name": showroom_names.get(user.showroom_id or ""),
+                            **summary(counts)})
+    sources = dict(db.execute(select(func.coalesce(Lead.source, "contact"), func.count(Lead.lead_id))
+                              .group_by(func.coalesce(Lead.source, "contact"))).all())
+    reasons = dict(db.execute(select(func.coalesce(Lead.assignment_reason, "unassigned"), func.count(Lead.lead_id))
+                              .group_by(func.coalesce(Lead.assignment_reason, "unassigned"))).all())
+    customers = db.scalar(select(func.count(User.id)).where(User.role == UserRole.CUSTOMER)) or 0
+    return {
+        "funnel": conversion_metrics(db),
+        "status_counts": status_counts(),
+        "showrooms": showrooms,
+        "unrouted": summary(unrouted),
+        "consultants": consultants,
+        "sources": sources,
+        "assignment_reasons": reasons,
+        "customers": customers,
+        "unassigned_leads": db.scalar(select(func.count(Lead.lead_id)).where(Lead.consultant_id.is_(None))) or 0,
+        "trend": daily_trend(db, None, days=days),
+    }

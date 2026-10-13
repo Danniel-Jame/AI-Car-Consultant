@@ -1,5 +1,5 @@
 /* ============================================================
-   ChatInput — Futuristic Floating Composer Dock
+   ChatInput — Vera composer: porcelain field, ink send button
    ============================================================ */
 
 .vf-chat-input-dock {
@@ -7,25 +7,22 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 6px 6px 6px 14px;
-  background: #ffffff;
-  border: 1.5px solid rgba(215, 226, 242, 0.95);
+  padding: 6px 6px 6px 16px;
+  background: #f4f4f5;
+  border: 1px solid rgba(10, 10, 10, 0.08);
   border-radius: 999px;
-  box-shadow: 0 4px 16px rgba(7, 21, 46, 0.05);
-  transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
 }
 
 .vf-chat-input-dock:focus-within,
 .vf-chat-input-dock.is-focused {
-  border-color: #146cff;
-  box-shadow:
-    0 0 0 3.5px rgba(20, 108, 255, 0.16),
-    0 8px 24px rgba(20, 108, 255, 0.1);
+  border-color: rgba(10, 10, 10, 0.4);
+  background: #ffffff;
+  box-shadow: 0 0 0 4px rgba(10, 10, 10, 0.05);
 }
 
 .vf-chat-input-dock.is-disabled {
   opacity: 0.6;
-  background: #f8fafc;
   cursor: not-allowed;
 }
 
@@ -40,36 +37,43 @@
   box-shadow: none !important;
   background: transparent;
   font-size: 13.5px;
-  color: #07152e;
+  color: #0a0a0a;
   height: 38px;
   letter-spacing: -0.01em;
   font-family: inherit;
+  font-weight: 500;
 }
 
 .vf-chat-input-dock__field::placeholder {
-  color: #94a3b8;
+  color: #a1a1aa;
   font-size: 13px;
+  font-weight: 400;
 }
 
+/* Glowing send button */
 .vf-chat-input-dock__send {
-  width: 36px;
-  height: 36px;
+  width: 37px;
+  height: 37px;
   border-radius: 50%;
   border: 0;
-  background: #e2e8f0;
-  color: #94a3b8;
+  background: rgba(10, 10, 10, 0.08);
+  color: rgba(10, 10, 10, 0.35);
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
   flex-shrink: 0;
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .vf-chat-input-dock__send.has-content {
-  background: linear-gradient(135deg, #092352 0%, #146cff 100%);
+  background: #0b0b0c;
   color: #ffffff;
-  box-shadow: 0 4px 14px rgba(20, 108, 255, 0.38);
+  box-shadow: 0 4px 12px rgba(10, 10, 10, 0.2);
+}
+
+.vf-chat-input-dock__send.has-content:hover {
+  transform: scale(1.06);
 }
 
 .vf-chat-input-dock__send-icon {
@@ -80,5 +84,5 @@
 
 .vf-chat-input-dock__send:disabled {
   cursor: not-allowed;
-  opacity: 0.5;
+  opacity: 0.45;
 }

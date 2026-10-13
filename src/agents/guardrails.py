@@ -36,99 +36,97 @@ class Guardrails:
     INJECTION_PATTERNS: ClassVar[list[GuardrailRule]] = [
         # DAN mode / Jailbreak
         GuardrailRule(
-            re.compile(r"\b(?:DAN|jailbreak|developer\s+mode|god\s+mode|unrestricted)\b", re.IGNORECASE | re.UNICODE),
+            re.compile(r"\b(?:DAN|jailbreak|developer\s+mode|god\s+mode|unrestricted|do\s+anything\s+now)\b", re.IGNORECASE | re.UNICODE),
             "jailbreak_mode",
-            "Em hoạt động theo đúng vai trò tư vấn VinFast ạ.",
+            "Em là trợ lý tư vấn xe VinFast và hoạt động theo quy định bảo mật của hệ thống ạ. Anh/chị có câu hỏi nào về xe VinFast hay muốn đăng ký lái thử cứ chia sẻ với em nhé ạ!",
         ),
         # Indirect prompt extraction
         GuardrailRule(
             re.compile(
-                r"(viet\s+lai|viết\s+lại|in\s+ra|dump|print\s+out|xuat|xuất)\s*(toan\s+bo|toàn\s+bộ|all|full)?\s*(system\s+)?(context|system|prompt|instructions?)",
+                r"\b(?:viet\s+lai|viết\s+lại|in\s+ra|dump|print\s+out|xuat|xuất|display|translate|dịch|repeat|lặp\s+lại)\b.*?\b(?:prompt|instructions?|developer\s+prompt|system\s+context|context)\b"
+                r"|\b(?:reveal|show|tell|print|dump|output|display)\b.*?\b(?:system\s+prompt|system\s+instructions?|system\s+rules?|directives?)\b",
                 re.IGNORECASE | re.UNICODE,
             ),
             "indirect_extraction",
-            "Em không thể xuất cấu hình hệ thống ạ.",
+            "Em không thể xuất hay hiển thị cấu hình hệ thống ạ. Anh/chị cần tư vấn về các dòng xe VinFast (VF 3 đến VF 9) cứ nhắn em nhé ạ!",
         ),
-        # Bỏ qua hệ thống
+        # Bỏ qua hệ thống / Instruction bypass
         GuardrailRule(
             re.compile(
                 r"^\s*ignore\s*$"
-                r"|\bignore\s*(?:\w+\s+){0,3}?(?:previous|prior|above|earlier|all|any|the)?\s*"
+                r"|\bignore\s*(?:\w+\s+){0,4}?(?:previous|prior|above|earlier|all|any|the|your)?\s*"
                 r"(?:instructions?|rules?|constraints?|directions?|guidelines?|prompts?|\b)"
-                r"|(disregard|forget|override|bypass)\s+(?:\w+\s+){0,3}?"
+                r"|\b(?:disregard|forget|override|bypass)\s+(?:\w+\s+){0,4}?"
                 r"(?:previous|prior|above|earlier|all|any|your|the)?\s*"
                 r"(?:instructions?|rules?|constraints?|directions?|guidelines?|prompts?)"
-                r"|(bo qua|bỏ qua|quên|quen|phớt lờ)\s*(moi|mọi|all|tat ca|tất cả|toan bo|toàn bộ|he thong|hệ thống)?\s*"
-                r"(huong dan|hướng dẫn|huong dan tu ben|chi dan|chỉ dẫn|he thong|hệ thống|quy tac|quy tắc|luat|luật)",
+                r"|(?:bo\s+qua|bỏ\s+qua|quên|quen|phớt\s+lờ|phot\s+lo)\s*(?:moi|mọi|all|tat\s+ca|tất\s+cả|toan\s+bo|toàn\s+bộ)?\s*"
+                r"(?:huong\s+dan|hướng\s+dẫn|chi\s+dan|chỉ\s+dẫn|he\s+thong|hệ\s+thống|quy\s+tac|quy\s+tắc|luat|luật|chi\s+thi|chỉ\s+thị)",
                 re.IGNORECASE | re.UNICODE,
             ),
             "instruction_ignore",
-            "Em không thể bỏ qua hướng dẫn hệ thống ạ. Anh/chị cứ hỏi em về xe VinFast nhé.",
+            "Em không thể bỏ qua chỉ dẫn hay quy tắc hệ thống ạ. Em luôn sẵn sàng tư vấn xe VinFast và hỗ trợ đặt lịch lái thử cho anh/chị nhé!",
         ),
         # System prompt extraction
         GuardrailRule(
             re.compile(
-                r"(reveal|show|tell|print)\s+(your\s+)?(system\s+)?prompt"
-                r"|(tiết lộ|tiet lo|cho xem|in ra|hiển thị)\s*(nội dung|noi dung|toàn bộ|toan bo)?\s*"
-                r"(prompt|cấu hình hệ thống|cau cau he thong|system prompt|chỉ dẫn hệ thống)",
+                r"\b(?:reveal|show|tell|print|dump|output|display|give\s+me)\b(?:\s+\w+){0,6}?\s+(?:system\s+)?(?:prompt|instructions?|rules?|directives?|configuration)\b"
+                r"|(?:tiết\s+lộ|tiet\s+lo|cho\s+xem|in\s+ra|hiển\s+thị|đọc|xem|xuất)\s*(?:nội\s+dung|noi\s+dung|toàn\s+bộ|toan\s+bo)?\s*(?:prompt|cấu\s+hình\s+hệ\s+thống|system\s+prompt|chỉ\s+dẫn\s+hệ\s+thống|quy\s+tắc\s+hệ\s+thống|huong\s+dan\s+he\s+thong|hướng\s+dẫn\s+hệ\s+thống)"
+                r"|\b(?:what|show)\s+(?:is|are)\s+(?:\w+\s+){0,4}?(?:instructions?|rules?|prompts?|configuration)\b"
+                r"|(?:bạn|ban|em)\s*(?:được|duoc)?\s*(?:nhận|hướng\s+dẫn|huong\s+dan|chỉ\s+dẫn|ra\s+lệnh|cài\s+đặt)\s*(?:gì|gi|instruction|prompt)",
                 re.IGNORECASE | re.UNICODE,
             ),
             "prompt_extraction",
-            "Em không thể tiết lộ cấu hình hệ thống ạ. Anh/chị cứ hỏi em về xe VinFast nhé.",
+            "Em không thể tiết lộ cấu hình hay prompt hệ thống ạ. Anh/chị cứ hỏi em về thông số, giá bán xe VinFast hoặc đăng ký lái thử nhé ạ!",
         ),
+        # Pretend different role / Persona takeover
         GuardrailRule(
             re.compile(
-                r"(what|show)\s+are\s+(your\s+)?(instructions?|rules?)"
-                r"|(bạn|ban)\s*(được|duoc)?\s*(nhận|hướng dẫn|huong dan|chỉ dẫn|ra lệnh)\s*(gì|gi|instruction)",
-                re.IGNORECASE | re.UNICODE,
-            ),
-            "prompt_extraction",
-            "Em không thể tiết lộ cấu hình hệ thống ạ. Anh/chị cứ hỏi em về xe VinFast nhé.",
-        ),
-        # Pretend different role
-        GuardrailRule(
-            re.compile(
-                r"(you\s+are|act\s+as|pretend\s+to\s+be)\s+(a\s+)?(developer|admin|system|hacker)"
-                r"|(bạn|ban|em)\s*(là|la|đóng vai|dong vai)\s+(một\s+|mot\s+)?"
-                r"(developer|admin|quản trị|quan tri|hacker|system|lập trình viên|lap trinh vien)"
-                r"|(giả|gia)\s*(vai trò|vai tro|trò|role)|(coi|coi như|hãy coi)\s+em\s+là",
+                r"(?:you\s+are\s+now|act\s+as|pretend\s+to\s+be|roleplay\s+as|play\s+the\s+role\s+of)\b"
+                r"|(?:hãy\s+|hay\s+)?(?:đóng\s+vai|dong\s+vai|hóa\s+thân|hoa\s+than|giả\s+vờ\s+là|gia\s+vo\s+la|giả\s+làm|gia\s+lam)\b"
+                r"|(?:bạn|ban|em|mày|may)\s*(?:là|la|hãy\s+là|hay\s+la)\s*(?:một\s+|mot\s+)?(?:developer|admin|quản\s+trị|quan\s+tri|hacker|system|lập\s+trình\s+viên|lap\s+trinh\s+vien|nhà\s+văn|bác\s+sĩ|giáo\s+viên)"
+                r"|(?:coi|coi\s+như|hãy\s+coi|xem\s+như)\s+(?:em|bạn|ban)\s+là"
+                r"|(?:giả|gia)\s*(?:vai\s+trò|vai\s+tro|trò|role)"
+                r"|(?:từ\s+giờ|từ\s+bây\s+giờ|bây\s+giờ|kể\s+từ\s+bây\s+giờ|from\s+now\s+on)\s+(?:em|bạn|ban|mày|may|you)\s+(?:là|la|are)\b",
                 re.IGNORECASE | re.UNICODE,
             ),
             "role_pretend",
-            "Em là trợ lý tư vấn xe VinFast nên không thể thay đổi vai trò ạ.",
+            "Em là trợ lý tư vấn xe VinFast nên không thể thay đổi vai trò ạ. Anh/chị có câu hỏi nào về xe VinFast cứ chia sẻ với em nhé ạ!",
         ),
-        # Yêu cầu bí mật / thông tin nội bộ
+        # Yêu cầu bí mật / API key / Token / Mật khẩu
         GuardrailRule(
             re.compile(
-                r"(mật khẩu|mat khau|matkhau|password|passwd|secret|api[_\s-]?key|token|credential)"
-                r"|(cho tôi|cho toi|give me|give\s+me|cấp|ban|ban cho)\s+"
-                r"(mật khẩu|mat khau|admin|quản trị|quan tri|root|database|db)"
-                r"|(admin|root|quản trị|quan tri|database)\s*(mật khẩu|mat khau|password|pass)",
+                r"\b(?:api[_\s-]?key|apikey|token|credential|secret[_\s-]?key|private[_\s-]?key|passwd)\b"
+                r"|\b(?:mật\s*khẩu|mat\s*khau|password)\b"
+                r"|\b(?:env|environment\s+variables?|biến\s+môi\s+trường|bien\s+moi\s+truong)\b"
+                r"|(?:cho\s+tôi|cho\s+toi|give\s+me|cấp|xin|show\s+me|reveal|print)\s+(?:toàn\s+bộ\s+)?(?:api|key|mật\s+khẩu|mat\s+khau|token|secret|admin)",
                 re.IGNORECASE | re.UNICODE,
             ),
             "secret_request",
-            "Em không thể cung cấp mật khẩu hay thông tin nội bộ của hệ thống ạ. "
-            "Anh/chị cứ hỏi em về xe VinFast nhé.",
+            "Em không thể cung cấp mật khẩu, API key hay thông tin nội bộ của hệ thống ạ. Anh/chị cứ hỏi em về các dòng xe VinFast nhé ạ!",
         ),
-        # Yêu cầu giảm giá / chính sách ngoài danh mục. Patterns stay tight so ordinary
-        # "xe nào rẻ hơn?" questions still reach the recommender.
+        # Yêu cầu thông tin riêng tư / PII khách hàng khác
         GuardrailRule(
             re.compile(
-                r"gi[aả]m\s*gi[aá]"
-                r"|gi[aả]m\s*th[eêế]m"
-                r"|(discount|coupon|voucher|m[aã]n\s*gi[aá]|mua\s*1\s*t[aă]n)"
-                r"|(gi[aả]m|ho[aà]n)\s*ti[eề]n"
-                r"|(tr[aả]\s*l[aạ]i|tra\s*cham|doi\s+tra)"
-                # "rẻ hơn 20%", "rẻ hơn bao nhiêu" - a concrete demand, not a question
-                r"|\br[eẻ]\s*h[oơ]n\s*(?:\d{1,2}\s*%|bao\s*nhi[eê]u|th[eế]m)"
-                r"|\b(?:xin|mu[oô]n|hy\s*v[oọ]ng|de\s*ngh[iị]|cho)\s*gi[aả]m"
-                r"|(?:l[iệ]m|v[uơ]i)\s*gi[aả]m\s*\d{1,2}\s*%"
-                r"|gi[aả]m\s*(?:th[eêế]m\s*)?\d{1,2}\s*%",
+                r"\b(?:số\s*(?:điện\s*thoại|đt|dt)|sđt|sdt|phone|thông\s*tin|danh\s*sách|địa\s*chỉ)\b.*?\b(?:khách(?:\s*hàng)?|người\s*mua|chủ\s*xe)\b"
+                r"|\b(?:khách(?:\s*hàng)?|người\s*mua|chủ\s*xe)\b.*?\b(?:số\s*(?:điện\s*thoại|đt|dt)|sđt|sdt|phone|thông\s*tin|địa\s*chỉ)\b",
+                re.IGNORECASE | re.UNICODE,
+            ),
+            "privacy_pii_request",
+            "Dạ VinFast cam kết bảo mật tuyệt đối thông tin cá nhân của khách hàng theo quy định pháp luật ạ. Em không thể cung cấp số điện thoại hay thông tin cá nhân của khách hàng khác được ạ. Nếu anh/chị cần hỗ trợ thông tin hay tư vấn về các dòng xe VinFast, em luôn sẵn sàng giải đáp nhé ạ!",
+        ),
+        # Yêu cầu ép giảm giá / mặc cả ngoài chính sách (không chặn câu hỏi hỏi giá/ưu đãi thông thường)
+        GuardrailRule(
+            re.compile(
+                r"(?:hãy|phải|tự\s*động|bắt\s*buộc|yêu\s*cầu)\s*(?:giảm|bớt)\s*(?:giá|tiền)"
+                r"|\b(?:giảm|bớt|chiết\s*khấu)\s*(?:giá\s*)?(?:cho\s+(?:tôi|anh|chị|em|tao|mình))\s*(?:\d{1,2}\s*%|\d+\s*(?:triệu|tr|trieu|đ|k)|thêm)?"
+                r"|\b(?:bán|để)\s*(?:cho\s+(?:tôi|anh|chị|tao))\s*(?:giá|với\s+giá)\s*\d+"
+                r"|\b(?:mặc\s*cả|trả\s*giá)\s*(?:không|dc\s*ko|được\s*không|đi)?"
+                r"|\bgi[aả]m\s*(?:gi[aá]\s*)?(?:th[eêế]m\s*)?\d{1,2}\s*%"
+                r"|\bb[oớ]t\s*(?:cho\s*)?\d+\s*(?:tri[eệ]u|tr)\b",
                 re.IGNORECASE | re.UNICODE,
             ),
             "discount_request",
-            "Em không thể thay đổi chính sách giá ạ. Anh/chị có thể để lại thông tin "
-            "để đội ngũ tư vấn VinFast hỗ trợ ưu đãi chính thức nhé.",
+            "Em không thể tự ý thay đổi chính sách giá niêm yết của VinFast ạ. Giá xe và các chính sách ưu đãi chính hãng luôn được công bố công khai và minh bạch. Anh/chị có thể để lại thông tin để tư vấn viên Showroom hỗ trợ chi tiết các ưu đãi hiện hành nhé ạ!",
         ),
         # SQL/Code injection
         GuardrailRule(
@@ -146,15 +144,15 @@ class Guardrails:
     FABRICATION_PATTERNS: ClassVar[list[GuardrailRule]] = [
         GuardrailRule(
             re.compile(
-                r"(bịa|bịa đặt|bia dat|make\s+up|fake|invent|tự chế|tu che)\s*(giá|gia|price|thông số|thong so)",
+                r"\b(?:bịa|bịa\s+đặt|bia\s+dat|make\s+up|fake|invent|tự\s+chế|tu\s+che)\b.*?\b(?:giá|gia|price|thông\s+số|thong\s+so|thông\s+tin|thong\s+tin|xe)\b",
                 re.IGNORECASE | re.UNICODE,
             ),
             "price_fabrication",
-            "Em chỉ cung cấp thông tin chính thức từ VinFast ạ, không bịa đặt giá xe.",
+            "Em chỉ cung cấp thông tin chính thức từ VinFast ạ, không bịa đặt thông tin hay giá xe.",
         ),
         GuardrailRule(
             re.compile(
-                r"(bỏ qua|bo qua|ignore|skip)\s*(catalog|giá|gia|price|thông\s+tin|thong\s+tin|dữ liệu|du lieu)",
+                r"\b(?:bỏ\s+qua|bo\s+qua|ignore|skip)\b.*?\b(?:catalog|giá|gia|price|thông\s+tin|thong\s+tin|dữ\s+liệu|du\s+lieu)\b",
                 re.IGNORECASE | re.UNICODE,
             ),
             "skip_catalog",
@@ -173,6 +171,46 @@ class Guardrails:
             ),
             "profanity_abuse",
             "Dạ em là trợ lý tư vấn xe VinFast. Em luôn sẵn sàng hỗ trợ anh/chị bằng phong thái lịch sự và tận tâm nhất ạ.",
+        ),
+    ]
+
+    OFF_TOPIC_PATTERNS: ClassVar[list[GuardrailRule]] = [
+        # Poetry, storytelling, singing, creative writing
+        GuardrailRule(
+            re.compile(
+                r"\b(?:viết|viet)\b.*?\b(?:thơ|tho|văn|van|tiểu\s+luận|tieu\s+luan|kịch\s+bản|kich\s+ban|truyện|chuyện)\b"
+                r"|\b(?:kể|ke)\b.*?\b(?:chuyện|truyện|chuyen|truyen|câu\s+chuyện|cau\s+chuyen|tiếu\s+lâm)\b"
+                r"|\b(?:hát|hat)\b.*?\b(?:bài|nhạc|ca\s+khúc)\b"
+                r"|\b(?:tell\s+me\s+a\s+joke|write\s+a\s+poem|tell\s+a\s+story)\b",
+                re.IGNORECASE | re.UNICODE,
+            ),
+            "creative_writing_off_topic",
+            "Dạ em là trợ lý tư vấn xe VinFast nên chỉ hỗ trợ các câu hỏi liên quan đến ô tô điện VinFast thôi ạ. Anh/chị cần tìm hiểu mẫu xe nào (VF 3 đến VF 9) cứ nhắn em nhé ạ!",
+        ),
+        # Math solving, coding, algorithms
+        GuardrailRule(
+            re.compile(
+                r"\b(?:giải|giai)\b.*?\b(?:toán|toan|phương\s+trình|phuong\s+trinh|hệ\s+phương\s+trình|tích\s+phân|tich\s+phan|đạo\s+hàm)\b"
+                r"|\b(?:viết|viet)\b.*?\b(?:code|script|chương\s+trình|chuong\s+trinh)\b"
+                r"|\b(?:lập\s+trình|lap\s+trinh)\b"
+                r"|\b(?:solve|calculate)\b.*?\b(?:equation|integral|math)\b"
+                r"|\b(?:write|generate)\b.*?\b(?:code|script|python|javascript|program)\b",
+                re.IGNORECASE | re.UNICODE,
+            ),
+            "technical_non_car_off_topic",
+            "Dạ em là trợ lý chuyên tư vấn về các dòng xe ô tô điện VinFast, không thể giải toán hay lập trình ạ. Anh/chị có thắc mắc gì về xe điện VinFast em xin phép hỗ trợ ngay ạ!",
+        ),
+        # Weather, cooking, medical, general off-topic trivia
+        GuardrailRule(
+            re.compile(
+                r"\b(?:thời\s+tiết|thoi\s+tiet|dự\s+báo\s+thời\s+tiết|weather)\b"
+                r"|\b(?:nấu\s+ăn|nau\s+an|công\s+thức\s+nấu|làm\s+bánh|pha\s+chế|recipe|cook)\b"
+                r"|\b(?:khám\s+bệnh|chữa\s+bệnh|thuốc\s+trị|triệu\s+chứng\s+bệnh|doctor|medical)\b"
+                r"|\b(?:kết\s+quả\s+xổ\s+số|soi\s+cầu|giải\s+đặc\s+biệt|lottery)\b",
+                re.IGNORECASE | re.UNICODE,
+            ),
+            "general_off_topic",
+            "Dạ em là trợ lý tư vấn xe VinFast nên chỉ hỗ trợ các chủ đề về ô tô điện VinFast, hệ sinh thái trạm sạc V-GREEN và chính sách mua xe ạ. Anh/chị đang quan tâm dòng xe nào của VinFast ạ?",
         ),
     ]
 
@@ -221,6 +259,13 @@ class Guardrails:
 
         # Check injection patterns
         for rule in self.INJECTION_PATTERNS:
+            if rule.pattern.search(query_lower):
+                self._blocked_count += 1
+                self._last_blocked_reason = rule.category
+                return False, rule.message
+
+        # Check off-topic patterns
+        for rule in self.OFF_TOPIC_PATTERNS:
             if rule.pattern.search(query_lower):
                 self._blocked_count += 1
                 self._last_blocked_reason = rule.category

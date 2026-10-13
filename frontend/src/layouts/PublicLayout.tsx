@@ -5,6 +5,7 @@ import { TestDriveBanner } from '../components/layout/TestDriveBanner';
 import { TopBar } from '../components/layout/TopBar';
 import { SiteFooter } from '../components/layout/SiteFooter';
 import { FloatingChat } from '../components/ai/FloatingChat';
+import { CopilotProvider } from '../components/ai/CopilotProvider';
 import { useAppStore } from '../store/useAppStore';
 import { useSectionPager, type SectionPicker } from '../lib/sectionPager';
 
@@ -26,17 +27,22 @@ export function PublicLayout() {
   const appRef = useRef<HTMLDivElement>(null);
   // Home and vehicle detail run their own pager over full-screen sections.
   // Compare is a long reading table: paging would jump past its detail rows.
-  const pagerOff = pathname === '/' || pathname.startsWith('/vehicles/') || pathname.startsWith('/compare');
+  // Full-screen surfaces (sign-in, chat) carry no booking banner or footer.
+  const immersive = pathname === '/chat' || pathname === '/login' || pathname === '/register';
+  const pagerOff = immersive || pathname === '/' || pathname.startsWith('/vehicles/') || pathname.startsWith('/compare');
   useSectionPager(appRef, !pagerOff, pageBlocks);
   return (
-    <div className="app" ref={appRef}>
-      <TopBar />
-      <main className="shell">
-        <Outlet />
-      </main>
-      {pathname !== '/' && !pathname.startsWith('/vehicles/') && <div className="public-booking"><TestDriveBanner /></div>}
-      <SiteFooter />
-      <FloatingChat key={conversationVersion} />
-    </div>
+    // Remount the copilot on owner/conversation switches so no state leaks across accounts.
+    <CopilotProvider key={conversationVersion}>
+      <div className={`app${immersive ? ' app--immersive' : ''}`} ref={appRef}>
+        <TopBar />
+        <main className="shell">
+          <Outlet />
+        </main>
+        {!immersive && pathname !== '/' && !pathname.startsWith('/vehicles/') && <div className="public-booking"><TestDriveBanner /></div>}
+        {!immersive && <SiteFooter />}
+        <FloatingChat />
+      </div>
+    </CopilotProvider>
   );
 }

@@ -21,7 +21,7 @@ import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
 import { EmptyState } from '../components/ui/EmptyState';
 import { Spinner } from '../components/ui/Spinner';
-import { VehicleImage } from '../components/vehicle/VehicleImage';
+import { catalogImageFor } from '../lib/media';
 import { VehiclePickerGrid, type PickerFilters, type PickerItem } from '../components/vehicle/VehiclePickerGrid';
 import { Modal } from '../components/ui/Modal';
 import { fadeUp, staggerParent } from '../lib/motion';
@@ -86,6 +86,63 @@ function formatFactValue(v: number | string | boolean | string[] | null | undefi
   if (typeof v === 'number') return `${v.toLocaleString('vi-VN')}${unit ? ` ${unit}` : ''}`;
   return v === '' ? null : unit ? `${v} ${unit}` : v;
 }
+
+const compareStyles = `
+        .cmp { display: flex; flex-direction: column; gap: var(--vf-space-5); max-width: 1200px; margin: 0 auto; padding: 24px 16px 64px; }
+        .compare-loading { display: flex; justify-content: center; padding: 80px 0; }
+        .cmp__login-hint { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; background: linear-gradient(135deg, var(--vf-blue-50, #eef4ff), #fff); border: 1px solid var(--vf-line, #e5e7eb); border-radius: 14px; padding: 12px 16px; font-size: 14px; }
+        .cmp__login-hint p { margin: 0; flex: 1 1 auto; min-width: 200px; font-weight: 600; }
+        .cmp__login-actions { display: flex; gap: 8px; }
+        .cmp__empty-cta { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 36px 20px; border: 1px dashed var(--vf-line, #d1d5db); border-radius: 16px; background: var(--vf-surface, #fff); text-align: center; }
+        .cmp__empty-hint { margin: 0; color: var(--vf-muted, #6b7280); font-size: 14px; }
+        .cmp__choose { background: #fff !important; color: #101926 !important; border: 2px solid #101926 !important; min-width: 180px; box-shadow: 0 8px 22px rgba(16,25,38,.12); }
+        .cmp__vehicles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--vf-space-4); align-items: stretch; }
+        .cmp__vehicles--1, .cmp__vehicles--staged { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        .cmp__vehicles--2 { grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(190px, .64fr); }
+        @media (max-width: 800px) { .cmp__vehicles { grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); } }
+        .cmp__vehicles > div { display: flex; min-width: 0; }
+        .cmp__add-card { display: grid; place-items: center; min-height: 100%; border: 1px dashed var(--vf-line, #cbd5e1); background: var(--vf-surface, #fff); }
+        .cmp__add-card .cmp__choose { width: 100%; min-height: 58px; }
+        .cmp__vehicles--staged .cmp__add-card { justify-content: center !important; align-items: center; text-align: center; min-height: 100%; }
+        .cmp__card { overflow: hidden; background: var(--vf-surface, #fff); height: 100%; width: 100%; display: flex; flex-direction: column; }
+        .cmp__card-visual { position: relative; aspect-ratio: 16 / 9; background: var(--v-surface-muted, #f4f4f5); flex-shrink: 0; }
+        .cmp__card-visual .vehicle-image, .cmp__card-visual .cmp__card-photo { position: absolute; inset: 4%; width: 92%; height: 92%; object-fit: contain; }
+        .cmp__card-remove { position: absolute; top: 12px; right: 12px; width: 28px; height: 28px; border-radius: 50%; background: var(--vf-surface, #fff); border: 1px solid var(--vf-line, #e5e7eb); cursor: pointer; z-index: 2; }
+        .cmp__card-body { padding: var(--vf-space-5); display: flex; flex-direction: column; gap: 6px; flex: 1; }
+        .cmp__card-body h3 { margin: 0; }
+        .cmp__card-body h3 { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; min-height: 2.6em; line-height: 1.3; }
+        .cmp__model { margin: 0; font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--vf-muted, #6b7280); }
+        .cmp__sub { margin: 0; font-size: 13px; color: var(--vf-muted, #6b7280); }
+        .cmp__price { margin: 4px 0 0; display: flex; flex-direction: row; align-items: baseline; justify-content: space-between; gap: 12px; font-size: 13px; color: var(--vf-muted, #6b7280); }
+        .cmp__price strong { font-size: var(--vf-text-xl); font-weight: 800; color: var(--vf-ink, #111); white-space: nowrap; }
+        .cmp__card-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: auto; padding-top: 8px; }
+        .cmp__add-card { display: flex; flex-direction: column; gap: 12px; justify-content: center; }
+        .cmp__catnav { position: sticky; top: 0; z-index: 5; display: flex; gap: 8px; overflow-x: auto; padding: 12px 4px; background: var(--vf-bg, #fafafa); border-bottom: 1px solid var(--vf-line, #e5e7eb); }
+        .cmp__catnav button { flex: 0 0 auto; border: 1px solid var(--vf-line, #e5e7eb); background: var(--vf-surface, #fff); color: var(--vf-ink, #111); border-radius: 999px; padding: 8px 14px; font-size: 13px; font-weight: 600; cursor: pointer; }
+        .cmp__catnav button[aria-expanded="true"] { background: var(--v-dark, #0b0b0c); color: #fff; border-color: transparent; }
+        .cmp__diff-toggle { display: flex; gap: 8px; align-items: center; font-size: 14px; font-weight: 600; cursor: pointer; }
+        .cmp__section { background: var(--vf-surface, #fff); border: 1px solid var(--vf-line, #e5e7eb); border-radius: 16px; overflow: hidden; scroll-margin-top: 120px; }
+        .cmp__section-trigger { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 20px; background: none; border: none; cursor: pointer; font-size: 17px; font-weight: 800; color: var(--vf-ink, #111); text-align: left; }
+        .cmp__section-chevron { color: var(--vf-muted, #6b7280); font-size: 14px; transition: transform 180ms ease-out; }
+        .cmp__section-trigger[aria-expanded="true"] .cmp__section-chevron { transform: rotate(180deg); }
+        .cmp__section-panel { overflow-x: auto; border-top: 1px solid var(--vf-line-soft, #eef0f3); }
+        .cmp__table { width: 100%; border-collapse: collapse; min-width: 620px; table-layout: fixed; }
+        .cmp__table th, .cmp__table td { overflow-wrap: anywhere; }
+        .cmp__table thead th { position: sticky; top: 0; background: var(--vf-surface, #fff); text-align: left; padding: 12px 20px; font-size: 14px; border-bottom: 1px solid var(--vf-line, #e5e7eb); z-index: 1; }
+        .cmp__table tbody th { text-align: left; padding: 12px 20px; color: var(--vf-muted, #6b7280); font-weight: 600; font-size: 13px; width: 240px; vertical-align: top; }
+        .cmp__table td { padding: 12px 20px; font-weight: 600; font-size: 14px; vertical-align: top; border-bottom: 1px solid var(--vf-line-soft, #eef0f3); }
+        .cmp__table tr.is-diff td { background: linear-gradient(90deg, rgba(20, 108, 255, 0.14), rgba(20, 108, 255, 0.06)); font-weight: 750; border-bottom-color: rgba(20, 108, 255, 0.26); }
+        .cmp__measurement-note { display: block; max-width: 34ch; margin-top: 6px; color: var(--vf-muted, #526173); font-size: 12px; line-height: 1.4; font-weight: 500; }
+        .cmp__table td.is-missing { color: var(--vf-muted, #6b7280); font-weight: 500; }
+        .cmp__regen-nowrap { white-space: nowrap; }
+        .cmp__star { color: #b8860b; margin-right: 6px; }
+        .cmp__insight { display: flex; align-items: center; gap: 16px; }
+        .cmp__insight-icon { width: 48px; height: 48px; border-radius: 12px; background: linear-gradient(135deg, var(--vf-blue-500), var(--vf-blue-700)); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 24px; flex-shrink: 0; }
+        .cmp__insight-body { flex: 1; }
+        .cmp__insight-body h4 { margin: 0 0 6px; }
+        .cmp__insight-body p { margin: 2px 0; font-size: 14px; }
+        @media (max-width: 640px) { .cmp__insight { flex-direction: column; text-align: center; } .cmp__table tbody th { width: 160px; } }
+      `;
 
 export const Compare = () => {
   const { t } = useTranslation();
@@ -194,15 +251,27 @@ export const Compare = () => {
     );
   }, [vehicles]);
 
+  const [replacingId, setReplacingId] = useState<string | null>(null);
+
   function openPicker() {
+    setReplacingId(null);
     setDraft([...ids]);
     setGridFilters({ query: '', body: '', seats: '', maxPrice: '' });
     setPickerOpen(true);
   }
 
+  function closePicker() {
+    setPickerOpen(false);
+    setReplacingId(null);
+    setDraft([...ids]);
+  }
+
   // Keep the inline staged draft aligned with the URL selection.
   useEffect(() => {
-    if (!pickerOpen) setDraft([...ids]);
+    if (!pickerOpen) {
+      setDraft([...ids]);
+      setReplacingId(null);
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [idsKey]);
 
@@ -229,6 +298,13 @@ export const Compare = () => {
   }, [allVariants, gridFilters]);
 
   function toggleDraft(id: string) {
+    if (replacingId) {
+      const otherIds = ids.filter((x) => x !== replacingId);
+      if (!otherIds.includes(id)) {
+        setDraft([id]);
+      }
+      return;
+    }
     setDraft((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : prev.length < 3 ? [...prev, id] : prev));
   }
 
@@ -242,6 +318,7 @@ export const Compare = () => {
       items={pickerItems}
       selected={draft}
       max={3}
+      single={Boolean(replacingId)}
       loading={catalog.loading}
       filters={gridFilters}
       onFiltersChange={setGridFilters}
@@ -438,16 +515,49 @@ export const Compare = () => {
     rows: s.rows.filter((r) => !onlyDifferences || r.differs),
   }));
 
+  const isReplaceValid = Boolean(
+    replacingId &&
+    draft.length === 1 &&
+    draft[0] !== replacingId &&
+    !ids.filter((x) => x !== replacingId).includes(draft[0])
+  );
+
   const picker = (
-    <Modal isOpen={pickerOpen} onClose={() => setPickerOpen(false)} title={t('compare.pickerTitle', { defaultValue: 'Chọn xe để so sánh' })} size="xl"
+    <Modal
+      isOpen={pickerOpen}
+      onClose={closePicker}
+      title={replacingId ? t('compare.replaceTitle', { defaultValue: 'Đổi xe: Chọn xe thay thế' }) : t('compare.pickerTitle', { defaultValue: 'Chọn xe để so sánh' })}
+      size="xl"
       footer={
         <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
-          <span style={{ fontSize: 13, color: 'var(--vf-muted, #6b7280)' }}>
-            {draft.length}/3
-          </span>
-          <Button variant="primary" size="lg" disabled={draft.length < 2} onClick={() => { setIds(draft); setPickerOpen(false); }}>
-            {t('compare.compareCta', { defaultValue: 'So sánh' })}{draft.length >= 2 ? ` (${draft.length})` : ''}
-          </Button>
+          {replacingId ? (
+            <>
+              <span style={{ fontSize: 13, color: 'var(--vf-muted, #6b7280)' }}>
+                {draft[0] === replacingId ? 'Chọn 1 xe trong danh sách để thay thế' : 'Đã chọn xe mới thay thế'}
+              </span>
+              <Button
+                variant="primary"
+                size="lg"
+                disabled={!isReplaceValid}
+                onClick={() => {
+                  const next = ids.map((id) => (id === replacingId ? draft[0] : id));
+                  setIds(next);
+                  closePicker();
+                }}
+              >
+                {t('compare.confirmReplace', { defaultValue: 'Xác nhận đổi xe' })}
+              </Button>
+            </>
+          ) : (
+            <>
+              <span style={{ fontSize: 13, color: 'var(--vf-muted, #6b7280)' }}>
+                {draft.length}/3
+              </span>
+              <Button variant="primary" size="lg" disabled={draft.length < 2} onClick={() => { setIds(draft); closePicker(); }}>
+                {t('compare.compareCta', { defaultValue: 'So sánh' })}{draft.length >= 2 ? ` (${draft.length})` : ''}
+              </Button>
+            </>
+          )}
         </div>
       }>
       {pickerGrid}
@@ -466,28 +576,52 @@ export const Compare = () => {
           title={t('compare.title')}
         />
         {loginHint}
-        {stagedDetails.length > 0 && (
-          <div className={`cmp__vehicles cmp__vehicles--${stagedDetails.length}`}>
-            {stagedDetails.map((d) => (
-              <Card key={d!.id} variant="elevated" padding="none" className="cmp__card">
-                <div className="cmp__card-visual">
-                  <VehicleImage vehicleId={d!.vehicle_id} name={d!.name} backendAssets={d!.assets.filter((a) => a.asset_type === 'CATALOG_PRIMARY')} />
-                  <button className="cmp__card-remove" aria-label={t('compare.remove', { v: d!.name })} onClick={() => setIds(ids.filter((x) => x !== d!.id))}>×</button>
-                </div>
-                <div className="cmp__card-body"><h3>{d!.name}</h3></div>
-              </Card>
-            ))}
+        {stagedDetails.length > 0 ? (
+          <div className="cmp__vehicles cmp__vehicles--staged">
+            {stagedDetails.map((d) => {
+              const vehicle = vehicleById.get(d!.vehicle_id);
+              return (
+                <Card key={d!.id} variant="elevated" padding="none" className="cmp__card">
+                  <div className="cmp__card-visual">
+                    <img className="cmp__card-photo" src={catalogImageFor(d!.vehicle_id, d!.assets.find((a) => a.asset_type === 'CATALOG_PRIMARY')?.url) ?? ''} alt={d!.name} loading="lazy" decoding="async" />
+                    <button className="cmp__card-remove" aria-label={t('compare.remove', { v: d!.name })} onClick={() => setIds(ids.filter((x) => x !== d!.id))}>×</button>
+                  </div>
+                  <div className="cmp__card-body">
+                    <p className="cmp__model">{vehicle?.name ?? d!.vehicle_id}</p>
+                    <h3>{d!.name}</h3>
+                    <p className="cmp__sub">
+                      {[vehicle?.body_type, typeof d!.seat_count === 'number' ? `${d!.seat_count} chỗ` : null, typeof d!.range_km === 'number' ? `${d!.range_km.toLocaleString('vi-VN')} km` : null].filter(Boolean).join(' · ') || missingText(vehicle?.lifecycle_status)}
+                    </p>
+                    <p className="cmp__price">
+                      <span>{t('compare.price')}</span>
+                      <strong>{typeof d!.price_vnd === 'number' ? `${d!.price_vnd.toLocaleString('vi-VN')} ₫` : missingText(vehicle?.lifecycle_status)}</strong>
+                    </p>
+                    <div className="cmp__card-actions">
+                      <Link to={`/vehicles/${d!.vehicle_id}?variant=${d!.id}`}>
+                        <Button variant="secondary">{t('compare.detailCta', { defaultValue: 'Chi tiết xe' })}</Button>
+                      </Link>
+                    </div>
+                  </div>
+                </Card>
+              );
+            })}
+            <Card variant="outlined" padding="lg" className="cmp__add-card">
+              <p className="cmp__empty-hint">{t('compare.needOneMore', { defaultValue: 'Chọn thêm ít nhất 1 xe để bắt đầu so sánh' })}</p>
+              <Button variant="secondary" className="cmp__choose" onClick={openPicker}>Chọn xe</Button>
+            </Card>
+          </div>
+        ) : (
+          <div className="cmp__empty-cta">
+            <Button variant="secondary" size="lg" className="cmp__choose" onClick={openPicker}>
+              Chọn xe
+            </Button>
+            {draft.length > 0 && (
+              <p className="cmp__empty-hint">{draft.length}/3</p>
+            )}
           </div>
         )}
-        <div className="cmp__empty-cta">
-          <Button variant="secondary" size="lg" className="cmp__choose" onClick={openPicker}>
-            Chọn xe
-          </Button>
-          {draft.length > 0 && (
-            <p className="cmp__empty-hint">{draft.length}/3</p>
-          )}
-        </div>
         {picker}
+        <style>{compareStyles}</style>
       </div>
     );
   }
@@ -526,7 +660,17 @@ export const Compare = () => {
         eyebrow={t('compare.count', { n: cmp.variants.length })}
         title={t('compare.title')}
         actions={
-          <Button variant="ai" onClick={() => toggleAiDrawer(true)} leadingIcon={<span>✦</span>}>
+          <Button
+            variant="ai"
+            onClick={() => {
+              const carNames = cmp?.variants.map((v) => v.name).join(' và ');
+              const prompt = carNames
+                ? `So sánh chi tiết sự khác biệt giữa ${carNames} giúp tôi, đặc biệt về thông số kỹ thuật, giá bán và đối tượng phù hợp.`
+                : 'So sánh chi tiết các mẫu xe đang chọn giúp tôi';
+              window.dispatchEvent(new CustomEvent('p088:ask-ai', { detail: { prompt } }));
+            }}
+            leadingIcon={<span>✦</span>}
+          >
             {t('compare.askAi')}
           </Button>
         }
@@ -543,7 +687,8 @@ export const Compare = () => {
             <motion.div key={v.id} variants={fadeUp}>
               <Card variant="elevated" padding="none" className="cmp__card">
                 <div className="cmp__card-visual">
-                  <VehicleImage vehicleId={d?.vehicle_id ?? v.id} name={v.name} backendAssets={d?.assets.filter((a) => a.asset_type === 'CATALOG_PRIMARY')} />
+                  {/* Same signature-paint image as the catalog and the header menu. */}
+                  <img className="cmp__card-photo" src={catalogImageFor(d?.vehicle_id ?? v.id, d?.assets.find((a) => a.asset_type === 'CATALOG_PRIMARY')?.url) ?? ''} alt={v.name} loading="lazy" decoding="async" />
                   <button
                     className="cmp__card-remove"
                     aria-label={t('compare.remove', { v: v.name })}
@@ -569,7 +714,6 @@ export const Compare = () => {
                       </Link>
                     )}
                     <Link to={`/test-drive?variant=${encodeURIComponent(v.id)}`}><Button variant="secondary">{t('compare.driveCta', { defaultValue: 'Đăng ký lái thử' })}</Button></Link>
-                    <Button variant="secondary" onClick={openPicker}>{t('compare.changeCta', { defaultValue: 'Đổi xe' })}</Button>
                   </div>
                 </div>
               </Card>
@@ -678,61 +822,7 @@ export const Compare = () => {
         </Card>
       )}
 
-      <style>{`
-        .cmp { display: flex; flex-direction: column; gap: var(--vf-space-5); max-width: 1200px; margin: 0 auto; padding: 24px 16px 64px; }
-        .compare-loading { display: flex; justify-content: center; padding: 80px 0; }
-        .cmp__login-hint { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; background: linear-gradient(135deg, var(--vf-blue-50, #eef4ff), #fff); border: 1px solid var(--vf-line, #e5e7eb); border-radius: 14px; padding: 12px 16px; font-size: 14px; }
-        .cmp__login-hint p { margin: 0; flex: 1 1 auto; min-width: 200px; font-weight: 600; }
-        .cmp__login-actions { display: flex; gap: 8px; }
-        .cmp__empty-cta { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 36px 20px; border: 1px dashed var(--vf-line, #d1d5db); border-radius: 16px; background: var(--vf-surface, #fff); text-align: center; }
-        .cmp__empty-hint { margin: 0; color: var(--vf-muted, #6b7280); font-size: 14px; }
-        .cmp__choose { background: #fff !important; color: #101926 !important; border: 2px solid #101926 !important; min-width: 180px; box-shadow: 0 8px 22px rgba(16,25,38,.12); }
-        .cmp__vehicles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--vf-space-4); align-items: stretch; }
-        .cmp__vehicles--1 { grid-template-columns: minmax(280px, 1fr); }
-        .cmp__vehicles--2 { grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(190px, .64fr); }
-        @media (max-width: 800px) { .cmp__vehicles { grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); } }
-        .cmp__vehicles > div { display: flex; min-width: 0; }
-        .cmp__add-card { display: grid; place-items: center; min-height: 100%; border: 1px dashed var(--vf-line, #cbd5e1); background: var(--vf-surface, #fff); }
-        .cmp__add-card .cmp__choose { width: 100%; min-height: 58px; }
-        .cmp__card { overflow: hidden; background: var(--vf-surface, #fff); height: 100%; width: 100%; display: flex; flex-direction: column; }
-        .cmp__card-visual { position: relative; aspect-ratio: 16 / 9; background: linear-gradient(160deg, #f4f7fb 0%, #e6ecf4 100%); flex-shrink: 0; }
-        .cmp__card-visual .vehicle-image { position: absolute; inset: 4%; width: 92%; height: 92%; object-fit: contain; }
-        .cmp__card-remove { position: absolute; top: 12px; right: 12px; width: 28px; height: 28px; border-radius: 50%; background: var(--vf-surface, #fff); border: 1px solid var(--vf-line, #e5e7eb); cursor: pointer; z-index: 2; }
-        .cmp__card-body { padding: var(--vf-space-5); display: flex; flex-direction: column; gap: 6px; flex: 1; }
-        .cmp__card-body h3 { margin: 0; }
-        .cmp__card-body h3 { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; min-height: 2.6em; line-height: 1.3; }
-        .cmp__model { margin: 0; font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--vf-muted, #6b7280); }
-        .cmp__sub { margin: 0; font-size: 13px; color: var(--vf-muted, #6b7280); }
-        .cmp__price { margin: 4px 0 0; display: flex; flex-direction: row; align-items: baseline; justify-content: space-between; gap: 12px; font-size: 13px; color: var(--vf-muted, #6b7280); }
-        .cmp__price strong { font-size: var(--vf-text-xl); font-weight: 800; color: var(--vf-ink, #111); white-space: nowrap; }
-        .cmp__card-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: auto; padding-top: 8px; }
-        .cmp__add-card { display: flex; flex-direction: column; gap: 12px; justify-content: center; }
-        .cmp__catnav { position: sticky; top: 0; z-index: 5; display: flex; gap: 8px; overflow-x: auto; padding: 12px 4px; background: var(--vf-bg, #fafafa); border-bottom: 1px solid var(--vf-line, #e5e7eb); }
-        .cmp__catnav button { flex: 0 0 auto; border: 1px solid var(--vf-line, #e5e7eb); background: var(--vf-surface, #fff); color: var(--vf-ink, #111); border-radius: 999px; padding: 8px 14px; font-size: 13px; font-weight: 600; cursor: pointer; }
-        .cmp__catnav button[aria-expanded="true"] { background: var(--v-dark, #0b0b0c); color: #fff; border-color: transparent; }
-        .cmp__diff-toggle { display: flex; gap: 8px; align-items: center; font-size: 14px; font-weight: 600; cursor: pointer; }
-        .cmp__section { background: var(--vf-surface, #fff); border: 1px solid var(--vf-line, #e5e7eb); border-radius: 16px; overflow: hidden; scroll-margin-top: 120px; }
-        .cmp__section-trigger { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 20px; background: none; border: none; cursor: pointer; font-size: 17px; font-weight: 800; color: var(--vf-ink, #111); text-align: left; }
-        .cmp__section-chevron { color: var(--vf-muted, #6b7280); font-size: 14px; transition: transform 180ms ease-out; }
-        .cmp__section-trigger[aria-expanded="true"] .cmp__section-chevron { transform: rotate(180deg); }
-        .cmp__section-panel { overflow-x: auto; border-top: 1px solid var(--vf-line-soft, #eef0f3); }
-        .cmp__table { width: 100%; border-collapse: collapse; min-width: 620px; table-layout: fixed; }
-        .cmp__table th, .cmp__table td { overflow-wrap: anywhere; }
-        .cmp__table thead th { position: sticky; top: 0; background: var(--vf-surface, #fff); text-align: left; padding: 12px 20px; font-size: 14px; border-bottom: 1px solid var(--vf-line, #e5e7eb); z-index: 1; }
-        .cmp__table tbody th { text-align: left; padding: 12px 20px; color: var(--vf-muted, #6b7280); font-weight: 600; font-size: 13px; width: 240px; vertical-align: top; }
-        .cmp__table td { padding: 12px 20px; font-weight: 600; font-size: 14px; vertical-align: top; border-bottom: 1px solid var(--vf-line-soft, #eef0f3); }
-        .cmp__table tr.is-diff td { background: linear-gradient(90deg, rgba(20, 108, 255, 0.14), rgba(20, 108, 255, 0.06)); font-weight: 750; border-bottom-color: rgba(20, 108, 255, 0.26); }
-        .cmp__measurement-note { display: block; max-width: 34ch; margin-top: 6px; color: var(--vf-muted, #526173); font-size: 12px; line-height: 1.4; font-weight: 500; }
-        .cmp__table td.is-missing { color: var(--vf-muted, #6b7280); font-weight: 500; }
-        .cmp__regen-nowrap { white-space: nowrap; }
-        .cmp__star { color: #b8860b; margin-right: 6px; }
-        .cmp__insight { display: flex; align-items: center; gap: 16px; }
-        .cmp__insight-icon { width: 48px; height: 48px; border-radius: 12px; background: linear-gradient(135deg, var(--vf-blue-500), var(--vf-blue-700)); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 24px; flex-shrink: 0; }
-        .cmp__insight-body { flex: 1; }
-        .cmp__insight-body h4 { margin: 0 0 6px; }
-        .cmp__insight-body p { margin: 2px 0; font-size: 14px; }
-        @media (max-width: 640px) { .cmp__insight { flex-direction: column; text-align: center; } .cmp__table tbody th { width: 160px; } }
-      `}</style>
+      <style>{compareStyles}</style>
     </div>
   );
 };

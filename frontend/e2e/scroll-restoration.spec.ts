@@ -11,7 +11,11 @@ test('navigating from a deeply-scrolled page starts the next page at top', async
   await expect(page.getByRole('heading', { name: 'VF 8' }).first()).toBeVisible({ timeout: 30_000 });
   await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
   await page.waitForFunction(() => window.scrollY > 500, null, { timeout: 15_000 });
-  await page.getByRole('link', { name: 'Khám phá xe' }).first().click();
+  // The catalog is reached from the header model menu.
+  await page.getByRole('button', { name: 'Mẫu xe' }).click();
+  // The menu opens on the line of the model being viewed; pick "all models" first.
+  await page.locator('.v-mega__groups').getByRole('button', { name: /Tất cả mẫu xe/ }).click();
+  await page.locator('.v-mega').getByRole('link', { name: 'Xem tất cả' }).click();
   await expect(page).toHaveURL(/\/catalog/, { timeout: 15_000 });
   await page.waitForLoadState('networkidle');
   // Settled position must be the top (poll tolerates mid-load layout shifts).

@@ -1,13 +1,19 @@
 /* ============================================================
-   ChatMessage — Ultra-Premium Automotive AI Chat Styling
+   ChatMessage — Vera concierge thread · porcelain & ink
    ============================================================ */
 
 .vf-msg {
   display: flex;
   gap: 10px;
   align-items: flex-end;
-  max-width: 94%;
+  max-width: 96%;
   position: relative;
+  animation: vf-msg-in 0.22s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes vf-msg-in {
+  from { opacity: 0; transform: translateY(10px) scale(0.97); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
 }
 
 .vf-msg--user {
@@ -15,78 +21,47 @@
   flex-direction: row-reverse;
 }
 
-/* === ViVi AI Avatar === */
+/* === Vera's avatar (ConciergeMark) === */
 .vf-msg__avatar {
-  width: 32px;
-  height: 32px;
-  border-radius: 10px;
-  background: linear-gradient(135deg, #07193b 0%, #0d3882 60%, #00b4d8 100%);
-  color: #fff;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  position: relative;
-  box-shadow: 0 4px 14px rgba(0, 180, 216, 0.28);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-}
-
-.vf-msg__avatar-glow {
-  position: absolute;
-  inset: -2px;
-  border-radius: 12px;
-  background: radial-gradient(circle, rgba(0, 180, 216, 0.35) 0%, transparent 70%);
-  z-index: -1;
-  filter: blur(2px);
-}
-
-.vf-msg__avatar-icon {
-  width: 16px;
-  height: 16px;
-  color: #38bdf8;
-  filter: drop-shadow(0 0 3px rgba(56, 189, 248, 0.6));
+  align-self: flex-start;
 }
 
 /* === Bubbles === */
 .vf-msg__bubble {
-  padding: 12px 16px;
-  border-radius: 16px;
+  padding: 11px 15px;
+  border-radius: 18px;
   font-size: 13.5px;
-  line-height: 1.62;
+  line-height: 1.64;
   letter-spacing: -0.01em;
   position: relative;
   word-break: break-word;
 }
 
-/* AI Bubble: Glassmorphic Frost Porcelain */
+/* Vera: porcelain card with a hairline edge */
 .vf-msg--ai .vf-msg__bubble {
-  background: linear-gradient(180deg, #ffffff 0%, #f7f9fd 100%);
-  border: 1px solid rgba(215, 226, 242, 0.95);
-  border-bottom-left-radius: 4px;
-  color: #0c1729;
-  box-shadow:
-    0 4px 20px rgba(7, 21, 46, 0.05),
-    0 1px 3px rgba(7, 21, 46, 0.03);
+  background: #ffffff;
+  border: 1px solid rgba(10, 10, 10, 0.08);
+  border-top-left-radius: 6px;
+  color: #0a0a0a;
+  box-shadow: 0 1px 2px rgba(10, 10, 10, 0.04), 0 6px 18px rgba(10, 10, 10, 0.04);
 }
 
-/* User Bubble: Deep Electric Sapphire */
+/* Customer: solid ink, like the site's primary buttons */
 .vf-msg--user .vf-msg__bubble {
-  background: linear-gradient(135deg, #07193b 0%, #0d326f 55%, #1450a3 100%);
+  background: #0b0b0c;
   color: #ffffff;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-bottom-right-radius: 4px;
-  box-shadow:
-    0 6px 20px rgba(7, 25, 60, 0.22),
-    inset 0 1px 0 rgba(255, 255, 255, 0.15);
+  border-bottom-right-radius: 6px;
+  box-shadow: 0 6px 18px rgba(10, 10, 10, 0.14);
 }
 
 .vf-msg__text {
   margin: 0;
   white-space: pre-wrap;
   font-size: 13.5px;
+  color: inherit;
 }
 
-/* === Rich AI Typography & Markdown === */
+/* === Rich AI Typography === */
 .vf-msg__body {
   display: flex;
   flex-direction: column;
@@ -100,11 +75,12 @@
 
 .vf-msg__p {
   margin: 0;
-  color: #1a2538;
+  color: #27272a;
+  line-height: 1.68;
 }
 
 .vf-msg__bold {
-  color: #051430;
+  color: #0a0a0a;
   font-weight: 700;
 }
 
@@ -112,28 +88,29 @@
 .vf-msg__heading {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 7px;
   font-size: 14px;
-  font-weight: 750;
-  color: #071e46;
-  margin-top: 4px;
-  padding-bottom: 2px;
-  border-bottom: 1px solid rgba(20, 108, 255, 0.1);
+  font-weight: 800;
+  color: #0a0a0a;
+  margin-top: 5px;
+  padding-bottom: 5px;
+  border-bottom: 1px solid rgba(10, 10, 10, 0.1);
+  letter-spacing: -0.01em;
 }
 
 .vf-msg__heading-icon {
-  font-size: 11px;
-  color: #146cff;
+  font-size: 10px;
+  color: #a1a1aa;
 }
 
 /* Bullet list */
 .vf-msg__list {
   list-style: none;
   padding: 0;
-  margin: 2px 0 4px;
+  margin: 3px 0 5px;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 7px;
 }
 
 .vf-msg__list-item {
@@ -145,7 +122,7 @@
 
 .vf-msg__bullet {
   font-size: 10px;
-  color: #146cff;
+  color: #a1a1aa;
   line-height: 1;
   flex-shrink: 0;
   transform: translateY(-1px);
@@ -155,16 +132,16 @@
 .vf-msg__numbered-list {
   list-style: none;
   padding: 0;
-  margin: 2px 0 4px;
+  margin: 3px 0 5px;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
 }
 
 .vf-msg__num-item {
   display: flex;
   align-items: baseline;
-  gap: 8px;
+  gap: 9px;
   font-size: 13.5px;
 }
 
@@ -172,45 +149,45 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 18px;
-  height: 18px;
+  min-width: 20px;
+  height: 20px;
   border-radius: 50%;
-  background: rgba(20, 108, 255, 0.12);
-  color: #0b55e6;
-  font-size: 11px;
-  font-weight: 800;
+  background: #0b0b0c;
+  color: #ffffff;
+  font-size: 10.5px;
+  font-weight: 700;
   flex-shrink: 0;
   transform: translateY(-1px);
 }
 
 .vf-msg__item-text {
   flex: 1;
-  color: #1f2c42;
+  color: #27272a;
 }
 
-/* Inline Badges: Prices & Specs */
+/* Inline Badges */
 .vf-msg__price-badge {
   display: inline-block;
-  padding: 1px 7px;
-  border-radius: 5px;
-  background: rgba(14, 116, 244, 0.08);
-  color: #0844b8;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: #f4f4f5;
+  color: #0a0a0a;
   font-weight: 700;
   font-size: 12.5px;
-  border: 1px solid rgba(20, 108, 255, 0.2);
+  border: 1px solid rgba(10, 10, 10, 0.1);
   letter-spacing: -0.01em;
   margin: 0 2px;
 }
 
 .vf-msg__spec-badge {
   display: inline-block;
-  padding: 1px 6px;
-  border-radius: 4px;
-  background: rgba(15, 23, 42, 0.05);
-  color: #0f2b5c;
+  padding: 1.5px 7px;
+  border-radius: 5px;
+  background: #fafafa;
+  color: #3f3f46;
   font-weight: 600;
-  font-size: 12px;
-  border: 1px solid rgba(15, 23, 42, 0.1);
+  font-size: 11.5px;
+  border: 1px solid rgba(10, 10, 10, 0.08);
   margin: 0 2px;
 }
 
@@ -219,17 +196,18 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-top: 8px;
-  padding-top: 6px;
-  border-top: 1px solid rgba(226, 232, 240, 0.7);
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(10, 10, 10, 0.06);
 }
 
 .vf-msg__tag {
-  font-size: 10.5px;
-  font-weight: 700;
+  font-size: 10px;
+  font-weight: 800;
   text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: #94a3b8;
+  letter-spacing: 0.1em;
+  color: #71717a;
+  padding: 2px 0;
 }
 
 .vf-msg__feedback-wrap {
@@ -238,65 +216,47 @@
 }
 
 .vf-msg__feedback-wrap button {
-  opacity: 0.65;
+  opacity: 0.7;
+  color: #71717a;
   transition: opacity 0.15s ease, transform 0.15s ease;
 }
 
 .vf-msg__feedback-wrap button:hover:not(:disabled) {
   opacity: 1;
-  transform: scale(1.15);
+  color: #0a0a0a;
+  transform: scale(1.12);
 }
 
-/* === Neural Equalizer Typing Indicator === */
+/* === Neural Soundwave Typing Indicator === */
 .vf-msg__typing {
   display: flex;
   align-items: center;
-  gap: 5px;
-  padding: 4px 2px;
+  gap: 4px;
+  padding: 6px 4px;
 }
 
 .vf-msg__soundwave-bar {
-  width: 3.5px;
-  height: 14px;
+  width: 3px;
   border-radius: 3px;
-  background: linear-gradient(180deg, #38bdf8 0%, #146cff 100%);
-  animation: vf-soundwave 1.1s ease-in-out infinite alternate;
+  background: #0b0b0c;
+  animation: vf-soundwave 1.15s ease-in-out infinite alternate;
 }
 
-.vf-msg__soundwave-bar:nth-child(1) {
-  animation-delay: 0s;
-  height: 10px;
-}
-
-.vf-msg__soundwave-bar:nth-child(2) {
-  animation-delay: 0.2s;
-  height: 18px;
-}
-
-.vf-msg__soundwave-bar:nth-child(3) {
-  animation-delay: 0.4s;
-  height: 14px;
-}
-
-.vf-msg__soundwave-bar:nth-child(4) {
-  animation-delay: 0.1s;
-  height: 8px;
-}
+.vf-msg__soundwave-bar:nth-child(1) { animation-delay: 0.00s; height: 10px; }
+.vf-msg__soundwave-bar:nth-child(2) { animation-delay: 0.18s; height: 18px; }
+.vf-msg__soundwave-bar:nth-child(3) { animation-delay: 0.36s; height: 14px; }
+.vf-msg__soundwave-bar:nth-child(4) { animation-delay: 0.08s; height: 8px;  }
+.vf-msg__soundwave-bar:nth-child(5) { animation-delay: 0.26s; height: 16px; }
 
 .vf-msg__typing-text {
   font-size: 12px;
-  color: #64748b;
+  color: #71717a;
   font-weight: 500;
-  margin-left: 6px;
+  margin-left: 8px;
+  letter-spacing: 0.01em;
 }
 
 @keyframes vf-soundwave {
-  0% {
-    transform: scaleY(0.4);
-    opacity: 0.4;
-  }
-  100% {
-    transform: scaleY(1.3);
-    opacity: 1;
-  }
+  0%   { transform: scaleY(0.3); opacity: 0.3; }
+  100% { transform: scaleY(1.4); opacity: 1;   }
 }

@@ -7,10 +7,12 @@
  * owner's unsent draft and shows a recovery CTA; anonymous is a clean guest.
  */
 import { create } from 'zustand';
-import { fetchMe, login, registerCustomer } from '../api/authApi';
+import { fetchMe, login, registerCustomer, updateMe } from '../api/authApi';
 import { claimGuestSession } from '../api/chatApi';
-import { ApiError, getStoredToken, registerUnauthorizedHandler, setStoredToken } from '../lib/api';
-import type { AuthUser } from '../types/api';
+import { getProfile } from '../api/profileApi';
+import { toAppProfilePatch } from '../components/ai/useCopilot';
+import { ApiError, TOKEN_STORAGE_KEY, getStoredToken, registerUnauthorizedHandler, setStoredToken } from '../lib/api';
+import type { AuthUser, RegisterPayload } from '../types/api';
 import { useAppStore } from './useAppStore';
 
 export type AuthStatus = 'loading' | 'authenticated' | 'anonymous' | 'expired';
@@ -20,10 +22,12 @@ interface AuthState {
   user: AuthUser | null;
   status: AuthStatus;
   error: string | null;
-  loginCustomer: (username: string, password: string) => Promise<AuthUser>;
-  loginConsultant: (username: string, password: string) => Promise<AuthUser>;
-  loginAdmin: (username: string, password: string) => Promise<AuthUser>;
-  registerAsCustomer: (username: string, password: string) => Promise<AuthUser>;
+  loginCustomer: (username: string, password: string, remember?: boolean) => Promise<AuthUser>;
+  /** Staff portal: one sign-in for consultants and admins; the account's role decides the features. */
+  loginStaff: (username: string, password: string, remember?: boolean) => Promise<AuthUser>;
+  /** Creates the account only; the user then signs in on the login page. */
+  registerAsCustomer: (payload: RegisterPayload) => Promise<AuthUser>;
+  updateProfile: (patch: Partial<Pick<AuthUser, 'full_name' | 'phone' | 'email' | 'city'>>) => Promise<AuthUser>;
   logout: () => void;
   refresh: () => Promise<void>;
   /** 401/token-expired: drop credentials + isolate chat, keep expired flag. */
@@ -31,9 +35,9 @@ interface AuthState {
   resetAuthState: () => void;
 }
 
-async function establish(token: string): Promise<AuthUser> {
+async function establish(token: string, remember = true): Promise<AuthUser> {
   const previousToken = getStoredToken();
-  setStoredToken(token);
+  setStoredToken(token, remember);
   let me: AuthUser;
   try {
     me = await fetchMe();
@@ -57,6 +61,14 @@ async function establish(token: string): Promise<AuthUser> {
   }
   if (getStoredToken() !== token) throw new ApiError(401, 'Phiên đăng nhập đã kết thúc.');
   useAuthStore.setState({ token, user: me, status: 'authenticated', error: null });
+  // Synchronize persisted profile from backend database
+  if (me.role === 'customer') {
+    getProfile().then((prof) => {
+      if (prof) {
+        useAppStore.getState().updateProfile(toAppProfilePatch(prof as unknown as Record<string, unknown>));
+      }
+    }).catch(() => null);
+  }
   return me;
 }
 
@@ -66,11 +78,12 @@ export const useAuthStore = create<AuthState>((set) => ({
   status: getStoredToken() ? 'loading' : 'anonymous',
   error: null,
 
-  loginCustomer: async (username, password) => {
+  loginCustomer: async (username, password, remember = true) => {
     set({ status: 'loading', error: null });
     try {
-      const res = await login(username.trim(), password);
-      return await establish(res.access_token);
+      // portal=customer: the backend refuses consultant and admin accounts here.
+      const res = await login(username.trim(), password, 'customer');
+      return await establish(res.access_token, remember);
     } catch (err) {
       const message = err instanceof ApiError ? err.detail : 'Đăng nhập thất bại.';
       set({ status: 'anonymous', error: message });
@@ -78,15 +91,16 @@ export const useAuthStore = create<AuthState>((set) => ({
     }
   },
 
-  loginConsultant: async (username, password) => {
+  loginStaff: async (username, password, remember = true) => {
     set({ status: 'loading', error: null });
     try {
-      const res = await login(username.trim(), password);
-      const me = await establish(res.access_token);
-      if (me.role !== 'consultant') {
-        // Wrong role: clear the token, never treat a customer as consultant.
+      // portal=staff: the backend refuses customer accounts here.
+      const res = await login(username.trim(), password, 'staff');
+      const me = await establish(res.access_token, remember);
+      if (me.role !== 'consultant' && me.role !== 'admin') {
+        // Defence in depth: never keep a customer token in the staff portal.
         useAuthStore.getState().logout();
-        const message = 'Tài khoản này không phải tư vấn viên.';
+        const message = 'Tài khoản khách hàng không đăng nhập tại Cổng nhân viên.';
         set({ status: 'anonymous', error: message });
         throw new ApiError(403, message);
       }
@@ -100,38 +114,20 @@ export const useAuthStore = create<AuthState>((set) => ({
     }
   },
 
-  loginAdmin: async (username, password) => {
-    set({ status: 'loading', error: null });
+  registerAsCustomer: async (payload) => {
     try {
-      const res = await login(username.trim(), password);
-      const me = await establish(res.access_token);
-      if (me.role !== 'admin') {
-        useAuthStore.getState().logout();
-        const message = 'Tài khoản này không có quyền quản trị viên.';
-        set({ status: 'anonymous', error: message });
-        throw new ApiError(403, message);
-      }
-      return me;
+      return await registerCustomer({ ...payload, username: payload.username.trim() });
     } catch (err) {
-      if (useAuthStore.getState().status === 'loading') {
-        const message = err instanceof ApiError ? err.detail : 'Đăng nhập quản trị thất bại.';
-        set({ status: 'anonymous', error: message });
-      }
+      const message = err instanceof ApiError ? err.detail : 'Đăng ký thất bại.';
+      set({ error: message });
       throw err;
     }
   },
 
-  registerAsCustomer: async (username, password) => {
-    set({ status: 'loading', error: null });
-    try {
-      await registerCustomer(username.trim(), password);
-      const res = await login(username.trim(), password);
-      return await establish(res.access_token);
-    } catch (err) {
-      const message = err instanceof ApiError ? err.detail : 'Đăng ký thất bại.';
-      set({ status: 'anonymous', error: message });
-      throw err;
-    }
+  updateProfile: async (patch) => {
+    const me = await updateMe(patch);
+    set({ user: me });
+    return me;
   },
 
   logout: () => {
@@ -196,6 +192,13 @@ export const useAuthStore = create<AuthState>((set) => ({
         // ignore
       }
       set({ token, user: me, status: 'authenticated', error: null });
+      if (me.role === 'customer') {
+        getProfile().then((prof) => {
+          if (prof) {
+            useAppStore.getState().updateProfile(toAppProfilePatch(prof as unknown as Record<string, unknown>));
+          }
+        }).catch(() => null);
+      }
     } catch (err) {
       // A newer login/logout already replaced this token; leave it alone.
       if (getStoredToken() !== token) return;
@@ -221,4 +224,17 @@ export const useAuthStore = create<AuthState>((set) => ({
 export function initAuth(): void {
   registerUnauthorizedHandler(() => useAuthStore.getState().handleUnauthorized());
   if (getStoredToken()) void useAuthStore.getState().refresh();
+  // Another tab signed out or switched account: follow it instead of keeping a stale user.
+  if (typeof window !== 'undefined') {
+    window.addEventListener('storage', (event) => {
+      if (event.key !== TOKEN_STORAGE_KEY && event.key !== null) return;
+      const state = useAuthStore.getState();
+      const token = getStoredToken();
+      if (!token && state.user) state.logout();
+      else if (token && token !== state.token) {
+        useAuthStore.setState({ token, status: 'loading' });
+        void state.refresh();
+      }
+    });
+  }
 }

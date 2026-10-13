@@ -210,3 +210,264 @@ async def test_handoff_remembers_name_and_location_from_history():
     assert result.get("lead_phone") == "0394984160"
     assert "Nhật" in result["response"]
     assert "xe đang tìm hiểu" not in result["response"]
+
+
+@pytest.mark.asyncio
+async def test_compound_feng_shui_with_explicit_car_and_budget_bridge():
+    # User has budget 700M but asks about VF 9 colors for Mệnh Thủy
+    state = {
+        "query": "vậy t mệnh thủy thì vf9 có màu gì hợp với t",
+        "current_profile": {
+            "budget_max_vnd": 700_000_000,
+            "seat_count": 5,
+        },
+    }
+    result = await _handle_factual_qa(state)
+    resp = result["response"]
+
+    # 1. Must specifically consult VF 9 colors
+    assert "VF 9" in resp
+    assert "Trắng" in resp or "Brahminy White" in resp
+    assert "Deep Ocean" in resp or "Xanh" in resp
+
+    # 2. Must bridge the 700M budget gap gracefully
+    assert "700" in resp
+    assert "1.348" in resp or "1,348" in resp
+    assert "trả góp" in resp.lower()
+    assert "30%" in resp
+
+    # 3. Must suggest in-budget alternatives like VF 6 or Limo Green
+    assert "Limo Green" in resp or "VF 6" in resp
+
+
+@pytest.mark.asyncio
+async def test_continuation_feng_shui_inquiry_for_vf7():
+    from src.agents.nodes.intent_node import intent_node
+    # Customer previously discussed Mệnh Thủy with VF 9
+    state = {
+        "query": "vậy chiếc vf7 thì sao",
+        "history": [
+            {"role": "user", "content": "vậy t mệnh thủy thì vf9 có màu gì hợp với t"},
+            {"role": "assistant", "content": "Dạ đối với mẫu xe VinFast VF 9, anh/chị mệnh Thủy có các màu tương sinh Trắng, Bạc..."},
+        ],
+        "current_profile": {
+            "budget_max_vnd": 700_000_000,
+            "seat_count": 5,
+        },
+    }
+
+    # 1. Intent must be factual_qa, NEVER generic recommendation
+    intent_res = await intent_node(state)
+    assert intent_res["intent"] == "factual_qa"
+
+    # 2. Response must consult VF 7 for Mệnh Thủy and note the 40M gap
+    qa_res = await _handle_factual_qa(state)
+    resp = qa_res["response"]
+    assert "VF 7" in resp
+    assert "Thủy" in resp
+    assert "40 triệu" in resp or "740" in resp
+    assert "VF 6" in resp
+
+
+@pytest.mark.asyncio
+async def test_named_car_consult_new_chat_vf8():
+    from src.agents.nodes.intent_node import intent_node
+    # Customer starts fresh and asks directly about VF 8
+    state = {
+        "query": "xin chào, tư vấn cho t chiếc xe vf8",
+    }
+    intent_res = await intent_node(state)
+    assert intent_res["intent"] == "factual_qa"
+
+    qa_res = await _handle_factual_qa(state)
+    resp = qa_res["response"]
+    assert "VF 8" in resp
+    assert "Eco" in resp and "Plus" in resp
+    assert "898 triệu" in resp
+
+
+@pytest.mark.asyncio
+async def test_named_car_consult_with_budget_profile_vf8():
+    from src.agents.nodes.intent_node import intent_node
+    # Customer asks about VF 8 but has a 700M budget profile
+    state = {
+        "query": "xin chào, tư vấn cho t chiếc xe vf8",
+        "current_profile": {
+            "budget_max_vnd": 700_000_000,
+            "seat_count": 5,
+        },
+    }
+    intent_res = await intent_node(state)
+    assert intent_res["intent"] == "factual_qa"
+
+    qa_res = await _handle_factual_qa(state)
+    resp = qa_res["response"]
+    assert "VF 8" in resp
+    assert "700 triệu" in resp
+    assert "198 triệu" in resp
+    assert "VF 6 Plus" in resp
+
+
+@pytest.mark.asyncio
+async def test_profile_reset_natural_chat_query():
+    from src.agents.nodes.intent_node import intent_node
+    from src.agents.nodes.respond_node import respond_node
+    for q in ["reset hồ sơ", "xóa ngân sách của tôi", "làm mới thông tin", "tư vấn lại từ đầu"]:
+        state = {"query": q, "current_profile": {"budget_max_vnd": 700_000_000}}
+        intent_res = await intent_node(state)
+        assert intent_res["intent"] == "profile_reset"
+        resp_res = await respond_node({**state, **intent_res})
+        assert resp_res.get("profile_cleared") is True
+        assert "làm mới toàn bộ hồ sơ tiêu chí" in resp_res["response"]
+
+
+@pytest.mark.asyncio
+async def test_peer_cases_open_consultation_and_single_driver():
+    from src.agents.graph import build_graph
+    app = build_graph()
+
+    # 1. Open consultation asks for more info instead of refusing
+    res1 = await app.ainvoke({"query": "xe nào phù hợp với tôi", "history": [], "current_profile": {}})
+    resp1 = res1.get("response", "")
+    assert "ngân sách" in resp1.lower()
+    assert "Rất tiếc" not in resp1
+
+    # 2. Single driver with 500M budget recommends cars (VF 3 / VF 5)
+    res2 = await app.ainvoke({"query": "tôi đi làm hàng ngày 1 mình và có khoảng 500 triệu thì nên chọn xe nào", "history": [], "current_profile": {}})
+    recs = res2.get("recommendations") or []
+    assert len(recs) > 0
+    assert any("vf3" in getattr(r, "vehicle_id", "").lower() or "vf 3" in getattr(r, "vehicle_id", "").lower() for r in recs)
+
+
+@pytest.mark.asyncio
+async def test_peer_cases_catalog_overview_and_upcoming():
+    from src.agents.graph import build_graph
+    app = build_graph()
+
+    # 3. Catalog overview
+    res3 = await app.ainvoke({"query": "hiện tại có tất cả bao nhiêu mẫu xe đang mở bán", "history": [], "current_profile": {}})
+    resp3 = res3.get("response", "")
+    assert "7 dòng xe chủ lực" in resp3
+    assert "VF 3" in resp3 and "VF 9" in resp3
+
+    # 4. Upcoming / concept models
+    res4 = await app.ainvoke({"query": "có những mẫu xe nào sắp mở bán", "history": [], "current_profile": {}})
+    resp4 = res4.get("response", "")
+    assert "VF Wild" in resp4
+    assert "bán tải điện" in resp4.lower()
+
+    # 5. Multi-attribute: versions and colors on VF 3
+    res5 = await app.ainvoke({"query": "xe VF 3 có mấy phiên bản và lựa chọn màu", "history": [], "current_profile": {}})
+    resp5 = res5.get("response", "")
+    assert "9 lựa chọn màu" in resp5
+    assert "285 triệu" in resp5 or "Eco" in resp5
+
+
+@pytest.mark.asyncio
+async def test_peer_cases_multiturn_compare():
+    from src.agents.graph import build_graph
+    app = build_graph()
+    history = []
+
+    # Turn 1: 1 billion, 7 seats
+    q1 = "hiện tại tôi có 1 tỷ, muốn xe 7 chỗ cho gia đình"
+    res1 = await app.ainvoke({"query": q1, "history": history, "current_profile": {}})
+    history.append({"role": "user", "content": q1})
+    history.append({"role": "assistant", "content": res1.get("response", "")})
+
+    # Turn 2: Compare
+    q2 = "so sánh chi tiết 2 xe này"
+    res2 = await app.ainvoke({"query": q2, "history": history, "current_profile": res1.get("current_profile", {})})
+    history.append({"role": "user", "content": q2})
+    history.append({"role": "assistant", "content": res2.get("response", "")})
+
+    # Turn 3: User confirms car names "limo green và vf mvp 7"
+    q3 = "limo green và vf mvp 7"
+    res3 = await app.ainvoke({"query": q3, "history": history, "current_profile": res2.get("current_profile", {})})
+    resp3 = res3.get("response", "")
+    assert "Dung lượng pin" in resp3 or "Limo Green" in resp3
+    assert "Quãng đường" in resp3 or "Công suất" in resp3
+
+
+@pytest.mark.asyncio
+async def test_tco_multiturn_followup():
+    from src.agents.graph import build_graph
+    from src.database import get_session_factory
+    app = build_graph()
+    with get_session_factory()() as db:
+        h = []
+        q1 = "cho t chi phí sở hữu chiếc vf9"
+        r1 = await app.ainvoke({"query": q1, "history": h, "current_profile": {}, "db_session": db})
+        h.append({"role": "user", "content": q1})
+        h.append({"role": "assistant", "content": r1.get("response", "")})
+        assert "VF 9" in r1["response"]
+        assert "5 năm" in r1["response"]
+
+        # Follow-up: "3 năm thì sao" must stay as TCO and recalculate for 3 years
+        q2 = "3 năm thì sao"
+        r2 = await app.ainvoke({"query": q2, "history": h, "current_profile": {}, "db_session": db})
+        assert r2.get("intent") == "tco"
+        assert "VF 9" in r2["response"]
+        assert "3 năm" in r2["response"]
+
+
+@pytest.mark.asyncio
+async def test_rolling_cost_multiturn_followup():
+    from src.agents.graph import build_graph
+    from src.database import get_session_factory
+    app = build_graph()
+    with get_session_factory()() as db:
+        h = []
+        q1 = "chi phí lăn bánh của xe VF 6 là bao nhiêu"
+        r1 = await app.ainvoke({"query": q1, "history": h, "current_profile": {}, "db_session": db})
+        h.append({"role": "user", "content": q1})
+        h.append({"role": "assistant", "content": r1.get("response", "")})
+        assert "VF 6" in r1["response"]
+        assert "Hà Nội / TP.HCM" in r1["response"]
+
+        # Follow-up: "thế còn ở tỉnh" must stay as on-the-road cost and recalculate for province
+        q2 = "thế còn ở tỉnh"
+        r2 = await app.ainvoke({"query": q2, "history": h, "current_profile": {}, "db_session": db})
+        assert r2.get("intent") == "factual_qa"
+        assert "VF 6" in r2["response"]
+        assert "Các tỉnh/thành khác" in r2["response"]
+        assert "1,000,000" in r2["response"]
+
+
+@pytest.mark.asyncio
+async def test_tco_multi_year_comparison():
+    from src.agents.graph import build_graph
+    from src.database import get_session_factory
+    app = build_graph()
+    with get_session_factory()() as db:
+        h = []
+        q1 = "cho t thông tin chi phí sở hữu của vf9"
+        r1 = await app.ainvoke({"query": q1, "history": h, "current_profile": {}, "db_session": db})
+        h.append({"role": "user", "content": q1})
+        h.append({"role": "assistant", "content": r1.get("response", "")})
+
+        # Query asking for both 3 years and 7 years: "3 năm hay 7 năm thì sao"
+        q2 = "3 năm hay 7 năm thì sao"
+        r2 = await app.ainvoke({"query": q2, "history": h, "current_profile": {}, "db_session": db})
+        assert r2.get("intent") == "tco"
+        assert "VF 9" in r2["response"]
+        assert "Mốc 3 năm" in r2["response"]
+        assert "Mốc 7 năm" in r2["response"]
+        assert "so sánh" in r2["response"].lower()
+
+
+@pytest.mark.asyncio
+async def test_on_the_road_cost_direct_vf3():
+    from src.agents.graph import build_graph
+    from src.database import get_session_factory
+    app = build_graph()
+    with get_session_factory()() as db:
+        q = "vậy cho t chi phí lăn bánh của chiếc vf3 đi"
+        r = await app.ainvoke({"query": q, "history": [], "current_profile": {}, "db_session": db})
+        assert r.get("intent") == "factual_qa"
+        assert "VF 3" in r["response"]
+        assert "lăn bánh" in r["response"].lower()
+        assert "trước bạ" in r["response"].lower()
+
+
+

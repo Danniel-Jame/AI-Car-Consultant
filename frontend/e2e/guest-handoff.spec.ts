@@ -4,6 +4,7 @@
  * (GUEST_CHAT_LIMIT_REACHED), handoff surfaces lead/test-drive actions.
  */
 import { test, expect, type Page } from '@playwright/test';
+import { registerAndLogin } from './helpers/auth';
 
 test.setTimeout(300_000);
 
@@ -47,11 +48,7 @@ test('handoff: human-support intent surfaces lead action', async ({ page }) => {
   const stamp = Date.now().toString(36);
   const username = `pw_hand_${stamp}`;
   const password = `pw-${stamp}secret`;
-  await page.goto('/register');
-  await page.getByLabel('Tên đăng nhập').fill(username);
-  await page.getByLabel('Mật khẩu').fill(password);
-  await page.getByRole('button', { name: 'Đăng ký', exact: true }).click();
-  await expect(page).toHaveURL(/\/profile/, { timeout: 20_000 });
+  await registerAndLogin(page, { username: username, password: password });
 
   await openCopilot(page);
   await sendChat(page, 'Tôi muốn gặp sale để lái thử');

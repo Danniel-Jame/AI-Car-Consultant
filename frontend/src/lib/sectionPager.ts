@@ -5,6 +5,7 @@
  * Native scrolling is kept for touch, keyboard, reduced motion, narrow
  * screens, sections taller than the screen (until their edge is reached),
  * inner scroll areas, and everything after the last section (footer).
+ * A page turn never moves further than one screen, so no content is skipped.
  */
 import { useEffect, type RefObject } from 'react';
 
@@ -80,10 +81,13 @@ export function useSectionPager(rootRef: RefObject<HTMLElement | null>, enabled 
 
       let targetY: number | null = null;
       if (event.deltaY > 0) {
-        if (tallerThanScreen && current.bottom > viewport + EDGE_PX) return;
         const next = sections[index + 1];
         if (!next) return;
-        targetY = window.scrollY + layoutBox(next).top - top;
+        const nextTop = layoutBox(next).top;
+        // Never skip unread content: turn the page only once everything above the next
+        // section is on screen (a long form or table scrolls natively until then).
+        if (nextTop > viewport + EDGE_PX) return;
+        targetY = window.scrollY + nextTop - top;
       } else if (current.top < top - EDGE_PX) {
         if (tallerThanScreen) return;
         targetY = window.scrollY + current.top - top;
@@ -92,6 +96,8 @@ export function useSectionPager(rootRef: RefObject<HTMLElement | null>, enabled 
         if (!prev) return;
         const box = layoutBox(prev);
         targetY = index === 1 ? 0 : window.scrollY + (box.height > viewport - top + EDGE_PX ? box.bottom - viewport : box.top - top);
+        // Same rule upwards: a jump longer than one screen would pass over content unseen.
+        if (window.scrollY - targetY > viewport - top + EDGE_PX) return;
       }
 
       event.preventDefault();

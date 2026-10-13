@@ -4,6 +4,7 @@
  * persisted fields, backend-shaped data), never exact model prose.
  */
 import { test, expect, type Page } from '@playwright/test';
+import { registerAndLogin } from './helpers/auth';
 
 const CUSTOMER = {
   username: `pw_cust_${Date.now().toString(36)}`,
@@ -77,11 +78,8 @@ test('customer full journey: browse → consult → compare → TCO → lead →
   // 4-5. Guest chats freely, then registers (guest history merges in)
   await openCopilot(page);
   await page.keyboard.press('Escape');
-  await page.goto('/register');
-  await page.getByLabel('Tên đăng nhập').fill(CUSTOMER.username);
-  await page.getByLabel('Mật khẩu').fill(CUSTOMER.password);
-  await page.getByRole('button', { name: 'Đăng ký', exact: true }).click();
-  await expect(page).toHaveURL(/\/profile/, { timeout: 15_000 });
+  // Registration → login page → home (the 2026-10 flow).
+  await registerAndLogin(page, { ...CUSTOMER, city: 'hn' });
 
   // 6. Multi-turn consultation (structural: one assistant reply per turn)
   await openCopilot(page);
@@ -134,17 +132,19 @@ test('customer full journey: browse → consult → compare → TCO → lead →
   await expect(page.getByText(/Mã yêu cầu/)).toBeVisible({ timeout: 30_000 });
   await page.getByRole('button', { name: /Xem yêu cầu/ }).click();
   await expect(page).toHaveURL(/\/my-leads/);
-  await expect(page.getByText('vf8')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Hồ sơ tư vấn' })).toBeVisible();
+  await expect(page.getByText('VF 8').first()).toBeVisible();
 
   // 12. Test-drive booking (single form; preserves vehicle context)
   await page.goto('/test-drive?variant=vf8_eco');
   await expect(page.locator('#td-variant')).toHaveValue('vf8_eco');
   await page.getByLabel('Họ tên').fill('PW Customer');
   await page.getByLabel('Số điện thoại').fill('0900000111');
-  await page.getByLabel('Tỉnh / Thành phố').fill('Hà Nội');
+  await page.getByLabel('Tỉnh / Thành phố').selectOption('hn');
+  await page.getByRole('radio', { name: /VinFast Phạm Văn Đồng/ }).check();
   const future = new Date(Date.now() + 14 * 86400_000).toISOString().slice(0, 10);
   await page.getByLabel('Ngày mong muốn').fill(future);
-  await page.getByLabel('Giờ mong muốn').fill('10:30');
+  await page.getByLabel('Khung giờ mong muốn').selectOption('10:00-12:00');
   await page.getByRole('checkbox', { name: /đồng ý để VinFast liên hệ/ }).check();
   await page.locator('.tdrive__form button[type=submit]').click();
   await expect(page.getByText(/Mã đặt lịch/).first()).toBeVisible({ timeout: 30_000 });

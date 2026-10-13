@@ -22,7 +22,9 @@ from src.models.foundation import (
     Warranty,
 )
 from src.models.lead import Lead, LeadRecommendationReview, LeadVehicle, TestDriveRequest
+from src.models.notification import StaffNotification
 from src.models.session import ConversationMessage, SessionStateRecord, SessionVariant
+from src.models.showroom import Showroom
 from src.models.user import CustomerProfileRecord, User
 
 __all__ = [
@@ -36,5 +38,6 @@ __all__ = [
     "VehicleVariant",
     "MessageFeedback",
     "Color", "ColorVariant", "Document", "DocumentChunk", "Part", "PartFeature", "PartVehicle", "Price", "Warranty",
-    "Lead", "LeadRecommendationReview", "LeadVehicle", "TestDriveRequest", "BehaviorEvent", "ConversationMessage", "SessionStateRecord", "SessionVariant", "User", "CustomerProfileRecord",
+    "Lead", "LeadRecommendationReview", "LeadVehicle", "TestDriveRequest", "BehaviorEvent", "ConversationMessage", "SessionStateRecord", "SessionVariant", "User", "CustomerProfileRecord", "Showroom",
+    "StaffNotification",
 ]
