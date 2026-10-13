@@ -29,6 +29,9 @@ const GROUPS: Array<{ key: GroupKey; label: string; hint: string; all: string }>
   { key: 'luxury', label: 'Lạc Hồng', hint: 'Dòng xe sang chủ tịch', all: `/catalog?q=${encodeURIComponent('Lạc Hồng')}` },
 ];
 
+/** The model menu shows two rows of five; more models page sideways. */
+const MEGA_PAGE_SIZE = 10;
+
 function groupOf(v: Pick<VehicleSummary, 'id' | 'body_type'>): Exclude<GroupKey, 'all'> {
   if (v.id.startsWith('lac_hong')) return 'luxury';
   if (v.body_type === 'MiniCar') return 'city';
@@ -85,7 +88,12 @@ export const TopBar = () => {
   const [menuOpen, setMenuOpen] = useState(false);
   const [megaOpen, setMegaOpen] = useState(false);
   const [sheetOpen, setSheetOpen] = useState(false);
-  const [group, setGroup] = useState<GroupKey>('all');
+  const [group, setGroupState] = useState<GroupKey>('all');
+  const [megaPage, setMegaPage] = useState(0);
+  const setGroup = (key: GroupKey) => {
+    setGroupState(key);
+    setMegaPage(0);
+  };
   const [scrolled, setScrolled] = useState(false);
   const { scrollY } = useScroll();
   const accountRef = useRef<HTMLDivElement>(null);
@@ -112,6 +120,9 @@ export const TopBar = () => {
     return out;
   }, [models]);
   const activeGroup = GROUPS.find((g) => g.key === group) ?? GROUPS[0];
+  const pageCount = Math.max(1, Math.ceil(shown.length / MEGA_PAGE_SIZE));
+  const page = Math.min(megaPage, pageCount - 1);
+  const pageItems = shown.slice(page * MEGA_PAGE_SIZE, (page + 1) * MEGA_PAGE_SIZE);
   const currentVehicleId = pathname.startsWith('/vehicles/') ? decodeURIComponent(pathname.split('/')[2] ?? '') : null;
 
   const closeAll = () => {
@@ -129,7 +140,11 @@ export const TopBar = () => {
   useEffect(() => {
     if (!(megaOpen || sheetOpen) || !currentVehicleId) return;
     const current = models.find((v) => v.id === currentVehicleId);
-    if (current) setGroup(groupOf(current));
+    if (!current) return;
+    const key = groupOf(current);
+    setGroupState(key);
+    const index = models.filter((v) => groupOf(v) === key).findIndex((v) => v.id === current.id);
+    setMegaPage(Math.max(0, Math.floor(index / MEGA_PAGE_SIZE)));
   }, [megaOpen, sheetOpen, currentVehicleId, models]);
 
   useEffect(() => {
@@ -288,8 +303,8 @@ export const TopBar = () => {
               {catalog.loading && models.length === 0 ? (
                 <p className="v-mega__empty">Đang tải mẫu xe…</p>
               ) : (
-                <ul className="v-mega__grid" key={group}>
-                  {shown.map((v) => {
+                <ul className="v-mega__grid" key={`${group}-${page}`}>
+                  {pageItems.map((v) => {
                     const prices = v.variants.map((x) => x.price_vnd).filter((p): p is number => typeof p === 'number' && p > 0);
                     const seats = Math.max(0, ...v.variants.map((x) => x.seat_count ?? 0));
                     const img = catalogImageFor(v.id, v.primary_image_url);
@@ -308,6 +323,19 @@ export const TopBar = () => {
                     );
                   })}
                 </ul>
+              )}
+              {pageCount > 1 && (
+                <nav className="v-mega__pager" aria-label="Trang mẫu xe">
+                  <button type="button" onClick={() => setMegaPage(page - 1)} disabled={page === 0} aria-label="Trang trước">
+                    <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M7.5 2.5 4 6l3.5 3.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                  </button>
+                  {Array.from({ length: pageCount }, (_, i) => (
+                    <button key={i} type="button" className="v-mega__dot" aria-current={i === page ? 'page' : undefined} aria-label={`Trang ${i + 1}`} onClick={() => setMegaPage(i)} />
+                  ))}
+                  <button type="button" onClick={() => setMegaPage(page + 1)} disabled={page >= pageCount - 1} aria-label="Trang sau">
+                    <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                  </button>
+                </nav>
               )}
             </div>
           </div>
