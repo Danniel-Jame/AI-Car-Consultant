@@ -1,83 +1,21 @@
 /**
- * Floating ViVi AI Copilot: World-class automotive assistant.
- * Powered by GPT-6 Luna with luxury glassmorphism, contextual quick actions,
- * car previews, and smart conversation starters.
+ * Floating P088 copilot dialog. Shares one conversation with the full-page
+ * chat (/chat) through CopilotProvider; hidden while that page is open.
  */
-import { useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { AnimatePresence, motion } from 'framer-motion';
-import { useAuthStore } from '../../store/authStore';
-import { useAppStore } from '../../store/useAppStore';
-import { ChatMessage } from '../features/ChatMessage';
-import { ChatInput } from '../features/ChatInput';
-import { RecommendationCard } from '../features/RecommendationCard';
 import { formatPriceVnd } from '../../lib/format';
-import { useCopilot } from './useCopilot';
+import { useCopilotContext } from './CopilotProvider';
+import { ChatComposer, ChatThreadBody } from './ChatThread';
 import './FloatingChat.css';
-
-interface StarterAction {
-  id: string;
-  icon: string;
-  title: string;
-  desc: string;
-  send?: string;
-  to?: string;
-}
-
-const STARTER_ACTIONS: StarterAction[] = [
-  {
-    id: 'budget',
-    icon: '⚡',
-    title: 'Tư vấn theo ngân sách',
-    desc: 'Tôi có ngân sách 500 triệu, cần tư vấn xe 5 chỗ đi làm hàng ngày',
-    send: 'Tôi có ngân sách 500 triệu, cần tư vấn xe 5 chỗ đi làm hàng ngày',
-  },
-  {
-    id: 'tco',
-    icon: '🔋',
-    title: 'Chi phí sở hữu & nuôi xe',
-    desc: 'VF 5 Plus và Herio Green thì chi phí sở hữu và sạc điện như nào?',
-    send: 'VF 5 Plus và Herio Green thì chi phí sở hữu và sạc điện như nào?',
-  },
-  {
-    id: 'compare',
-    icon: '⚖️',
-    title: 'So sánh chi tiết thông số',
-    desc: 'So sánh sự khác biệt giữa VF 6 và VF 7 về tầm hoạt động và tiện nghi',
-    send: 'So sánh sự khác biệt giữa VF 6 và VF 7 về tầm hoạt động và tiện nghi',
-  },
-  {
-    id: 'testdrive',
-    icon: '🚗',
-    title: 'Đăng ký lái thử Showroom',
-    desc: 'Tôi muốn đăng ký lái thử mẫu xe VinFast tại Showroom gần nhất',
-    send: 'Tôi muốn đăng ký lái thử mẫu xe VinFast tại Showroom gần nhất',
-  },
-  {
-    id: 'reset',
-    icon: '🧹',
-    title: 'Làm mới hồ sơ & nhu cầu',
-    desc: 'Xóa ngân sách và tiêu chí cũ để AI tư vấn lại từ đầu hoàn toàn mới',
-    send: 'reset hồ sơ',
-  },
-];
-
-const FOLLOW_UP_SUGGESTIONS = [
-  'Làm mới hồ sơ chọn xe khác',
-  'Chi phí nuôi xe mẫu này thế nào?',
-  'So sánh với mẫu xe cùng phân khúc',
-  'Chính sách thuê pin vs mua pin',
-  'Đăng ký lái thử tại showroom',
-];
 
 export function FloatingChat() {
   const { t } = useTranslation();
-  const copilot = useCopilot();
-  const authStatus = useAuthStore((s) => s.status);
+  const copilot = useCopilotContext();
   const navigate = useNavigate();
-  const bodyRef = useRef<HTMLDivElement>(null);
-  const inputRef = useRef<HTMLInputElement>(null);
+  const { pathname } = useLocation();
   const [isExpanded, setIsExpanded] = useState(false);
   const [isHistoryOpen, setIsHistoryOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
@@ -96,30 +34,11 @@ export function FloatingChat() {
     setTimeout(() => setToast(null), 3500);
   };
 
-  function goAction(path: string) {
-    copilot.close();
-    copilot.clearHandoffActions();
-    navigate(path);
-  }
-
-  function contextVehicle(): string | undefined {
-    return copilot.recommendations[0]?.vehicle_id ?? useAppStore.getState().uiContext.vehicleId ?? undefined;
-  }
-
-  function contextVariant(): string | undefined {
-    return copilot.recommendations[0]?.variant_id ?? useAppStore.getState().uiContext.variantId ?? undefined;
-  }
-
-  const { isOpen, close, messages, isTyping, unread } = copilot;
-  const authExpiredState = useAuthStore((s) => s.status) === 'expired';
+  const { isOpen, close, unread } = copilot;
 
   useEffect(() => {
     if (!isOpen) setIsHistoryOpen(false);
   }, [isOpen]);
-
-  useEffect(() => {
-    bodyRef.current?.scrollTo({ top: bodyRef.current.scrollHeight, behavior: 'smooth' });
-  }, [messages, isTyping, isOpen]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -127,28 +46,11 @@ export function FloatingChat() {
       if (e.key === 'Escape') close();
     };
     document.addEventListener('keydown', onKey);
-    if (window.matchMedia('(min-width: 641px)').matches) {
-      const timer = setTimeout(() => inputRef.current?.focus(), 250);
-      return () => {
-        document.removeEventListener('keydown', onKey);
-        clearTimeout(timer);
-      };
-    }
     return () => document.removeEventListener('keydown', onKey);
   }, [isOpen, close]);
 
-  useEffect(() => {
-    const handleAskAi = (e: Event) => {
-      const customEvent = e as CustomEvent<{ prompt?: string }>;
-      const prompt = customEvent.detail?.prompt;
-      if (prompt) {
-        copilot.open();
-        copilot.send(prompt);
-      }
-    };
-    window.addEventListener('p088:ask-ai', handleAskAi);
-    return () => window.removeEventListener('p088:ask-ai', handleAskAi);
-  }, [copilot]);
+  // The full-page chat owns the conversation view on /chat.
+  if (pathname === '/chat') return null;
 
   return (
     <>
@@ -287,6 +189,22 @@ export function FloatingChat() {
                       strokeLinecap="round"
                       strokeLinejoin="round"
                     />
+                  </svg>
+                </button>
+
+                {/* Full-page chat */}
+                <button
+                  type="button"
+                  aria-label="Mở trang chat toàn màn hình"
+                  title="Mở trang chat toàn màn hình"
+                  className="fchat__ctrl-btn"
+                  onClick={() => {
+                    close();
+                    navigate('/chat');
+                  }}
+                >
+                  <svg viewBox="0 0 20 20" fill="none" className="fchat__ctrl-icon">
+                    <path d="M11 3h6v6M17 3l-7 7M9 4H4v12h12v-5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
                 </button>
 
@@ -484,276 +402,8 @@ export function FloatingChat() {
               )}
             </AnimatePresence>
 
-            {/* Body */}
-            <div className="fchat__body" ref={bodyRef}>
-              {copilot.guestNotice && (
-                <div className="fchat__notice-pill">
-                  <span>ℹ</span>
-                  <span>{copilot.guestNotice}</span>
-                </div>
-              )}
-
-              {copilot.guestRemaining !== null && !copilot.guestGated && copilot.guestRemaining < 5 && (
-                <div className="fchat__remaining-pill">
-                  ⚡ Còn {copilot.guestRemaining} lượt tư vấn miễn phí hôm nay
-                </div>
-              )}
-
-              {/* Empty / Welcome Hero Screen */}
-              {messages.length === 0 && (
-                <div className="fchat__welcome-hero">
-                  <div className="fchat__hero-avatar-ring" aria-hidden="true">
-                    <div className="fchat__hero-avatar-inner">
-                      <svg viewBox="0 0 24 24" fill="none" className="fchat__hero-avatar-icon">
-                        <path
-                          d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z"
-                          fill="currentColor"
-                        />
-                      </svg>
-                    </div>
-                  </div>
-
-                  <div className="fchat__hero-badge">
-                    <span className="fchat__hero-sparkle">✦</span>
-                    <span>Hệ thống tư vấn thông minh</span>
-                  </div>
-
-                  <h3 className="fchat__hero-headline">
-                    Xin chào! Em là P088
-                  </h3>
-                  <p className="fchat__hero-subhead">
-                    Em sẵn sàng tư vấn chọn xe theo ngân sách, tính chi phí sạc pin & nuôi xe, so sánh thông số và đặt lịch lái thử ngay.
-                  </p>
-
-                  <div className="fchat__starters-grid">
-                    {STARTER_ACTIONS.map((starter) => (
-                      <button
-                        key={starter.id}
-                        type="button"
-                        disabled={isTyping || authStatus === 'loading'}
-                        className="fchat__starter-card"
-                        onClick={() => {
-                          if (starter.to) {
-                            copilot.close();
-                            navigate(starter.to);
-                          } else if (starter.send) {
-                            void copilot.send(starter.send);
-                          }
-                        }}
-                      >
-                        <div className="fchat__starter-icon">{starter.icon}</div>
-                        <div className="fchat__starter-text">
-                          <div className="fchat__starter-title">{starter.title}</div>
-                          <div className="fchat__starter-desc">{starter.desc}</div>
-                        </div>
-                        <span className="fchat__starter-arrow">→</span>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {/* Message List */}
-              {messages.map((m) => (
-                <ChatMessage
-                  key={m.id}
-                  role={m.role}
-                  content={m.content}
-                  messageId={copilot.serverMsgIds[m.id] ?? m.id}
-                  sessionId={useAppStore.getState().sessionId || undefined}
-                />
-              ))}
-
-              {isTyping && <ChatMessage role="assistant" content="" isTyping />}
-
-              {/* Recommended Cars */}
-              {copilot.recommendations.length > 0 && !isTyping && (
-                <div className="fchat__recs">
-                  <div className="fchat__recs-header">
-                    <span className="fchat__recs-title">
-                      🎯 Mẫu xe phù hợp nhất ({copilot.recommendations.length})
-                    </span>
-                    <span className="fchat__recs-hint">Nhấn để xem chi tiết</span>
-                  </div>
-                  <div className="fchat__recs-list">
-                    {copilot.recommendations.slice(0, 3).map((rec, idx) => (
-                      <RecommendationCard
-                        key={rec.variant_id}
-                        rec={{
-                          vehicle_id: rec.vehicle_id,
-                          variant_id: rec.variant_id,
-                          price_vnd: rec.price_vnd,
-                          seat_count: rec.seat_count,
-                          range_km: rec.range_km ?? undefined,
-                          match_reasons: rec.match_reasons,
-                          trade_offs: rec.trade_offs,
-                        }}
-                        index={idx}
-                        onClick={() => {
-                          copilot.close();
-                          navigate(`/vehicles/${rec.vehicle_id}?variant=${rec.variant_id}`);
-                        }}
-                        formatPrice={(v) => formatPriceVnd(v)}
-                      />
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {/* Handoff Next Steps */}
-              {copilot.handoffActions.length > 0 && (
-                <div className="fchat__handoff-box">
-                  <span className="fchat__handoff-label">Hành động gợi ý:</span>
-                  <div className="fchat__handoff-actions">
-                    {copilot.handoffActions.some((a) => a.type === 'handoff_lead') && (
-                      <button
-                        type="button"
-                        className="fchat__handoff-btn fchat__handoff-btn--primary"
-                        onClick={() => {
-                          const params = new URLSearchParams();
-                          const vehicle = contextVehicle();
-                          const variant = contextVariant();
-                          if (vehicle) params.set('vehicle', vehicle);
-                          if (variant) params.set('variant', variant);
-                          const qs = params.toString();
-                          goAction(`/contact${qs ? `?${qs}` : ''}`);
-                        }}
-                      >
-                        <span>💬</span> Nhờ tư vấn viên liên hệ
-                      </button>
-                    )}
-                    {copilot.handoffActions.some((a) => a.type === 'handoff_test_drive') && (
-                      <button
-                        type="button"
-                        className="fchat__handoff-btn fchat__handoff-btn--accent"
-                        onClick={() => {
-                          const variant = contextVariant();
-                          goAction(`/test-drive${variant ? `?variant=${encodeURIComponent(variant)}` : ''}`);
-                        }}
-                      >
-                        <span>🚗</span> Đặt lịch lái thử
-                      </button>
-                    )}
-                    {copilot.handoffActions
-                      .filter((a) => a.type === 'open_tco' || a.type === 'open_compare' || a.type === 'open_vehicle')
-                      .map((a, i) => {
-                        const payload = (a.payload ?? {}) as Record<string, unknown>;
-                        const variant =
-                          typeof payload.variant_id === 'string' && payload.variant_id
-                            ? payload.variant_id
-                            : contextVariant();
-                        let to: string | null = null;
-                        if (a.type === 'open_tco' && variant) to = `/tco?variant=${encodeURIComponent(variant)}`;
-                        if (a.type === 'open_compare') {
-                          const ids = useAppStore.getState().uiContext.variantIds ?? [];
-                          to = ids.length >= 2 ? `/compare?ids=${ids.slice(0, 3).map(encodeURIComponent).join(',')}` : '/compare';
-                        }
-                        if (a.type === 'open_vehicle') {
-                          const rec = copilot.recommendations.find((r) => r.variant_id === variant);
-                          if (rec) to = `/vehicles/${rec.vehicle_id}?variant=${encodeURIComponent(rec.variant_id)}`;
-                          else if (variant) to = `/compare?ids=${encodeURIComponent(variant)}`;
-                        }
-                        if (!to) return null;
-                        return (
-                          <button
-                            key={`${a.type}-${i}`}
-                            type="button"
-                            className="fchat__handoff-btn"
-                            onClick={() => goAction(to as string)}
-                          >
-                            <span>📊</span> {a.label ?? 'Xem chi tiết'}
-                          </button>
-                        );
-                      })}
-                  </div>
-                </div>
-              )}
-
-              {/* Chat Error Handling */}
-              {copilot.chatError && (
-                <div role="alert" className="fchat__error-card">
-                  <div className="fchat__error-msg">{copilot.chatError}</div>
-                  <div className="fchat__error-btns">
-                    {copilot.sessionExpired && (
-                      <button type="button" className="fchat__btn-sm" onClick={copilot.reset}>
-                        {t('chat.newChat', { defaultValue: 'Bắt đầu đoạn chat mới' })}
-                      </button>
-                    )}
-                    {(copilot.authExpired || authExpiredState) && (
-                      <button
-                        type="button"
-                        className="fchat__btn-sm"
-                        onClick={() => {
-                          copilot.close();
-                          navigate('/login');
-                        }}
-                      >
-                        Đăng nhập lại
-                      </button>
-                    )}
-                    {copilot.guestGated && (
-                      <>
-                        <button
-                          type="button"
-                          className="fchat__btn-sm"
-                          onClick={() => {
-                            copilot.close();
-                            navigate('/login');
-                          }}
-                        >
-                          {t('common.login', { defaultValue: 'Đăng nhập' })}
-                        </button>
-                        <button
-                          type="button"
-                          className="fchat__btn-sm"
-                          onClick={() => {
-                            copilot.close();
-                            navigate('/register');
-                          }}
-                        >
-                          {t('common.register', { defaultValue: 'Đăng ký' })}
-                        </button>
-                      </>
-                    )}
-                    <button type="button" className="fchat__btn-sm fchat__btn-sm--ghost" onClick={() => copilot.setChatError(null)}>
-                      Đóng thông báo
-                    </button>
-                  </div>
-                </div>
-              )}
-            </div>
-
-            {/* Quick Suggestions Chips above Composer (if conversation is active) */}
-            {messages.length > 0 && !isTyping && (
-              <div className="fchat__quick-suggestions">
-                {FOLLOW_UP_SUGGESTIONS.map((sug, i) => (
-                  <button
-                    key={i}
-                    type="button"
-                    className="fchat__sug-chip"
-                    onClick={() => void copilot.send(sug)}
-                    disabled={isTyping || authStatus === 'loading'}
-                  >
-                    {sug}
-                  </button>
-                ))}
-              </div>
-            )}
-
-            {/* Composer Footer */}
-            <footer className="fchat__compose">
-              <ChatInput
-                value={copilot.inputText}
-                onChange={copilot.setInputText}
-                onSend={() => void copilot.send()}
-                disabled={isTyping || authStatus === 'loading' || copilot.guestGated}
-              />
-              <div className="fchat__compose-foot">
-                <span className="fchat__tech-label">
-                  ⚡ Trợ lý tư vấn xe điện · Hệ thống P088
-                </span>
-              </div>
-            </footer>
+            <ChatThreadBody onLeave={close} />
+            <ChatComposer />
           </motion.section>
         )}
       </AnimatePresence>

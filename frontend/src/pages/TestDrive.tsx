@@ -1,10 +1,10 @@
 /**
  * Test Drive — single complete registration form (no wizard).
  *
- * Sections: customer info, vehicle choice, time, location, extra requests,
- * consent. One submit ("ĐĂNG KÝ LÁI THỬ"), validated inline (Vietnamese)
- * and again server-side. POST /test-drive-requests auto-links a Lead;
- * no parallel business records.
+ * Sections: customer info (pre-filled from the account), vehicle choice,
+ * showroom, time window, extra requests, consent. One submit, validated
+ * inline and again server-side. POST /test-drive-requests auto-links a Lead
+ * that is routed to a consultant of the chosen showroom.
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
@@ -14,6 +14,8 @@ import { getVariant, listVehicles } from '../api/catalogApi';
 import { useAsync } from 'react-use';
 import { VehicleImage } from '../components/vehicle/VehicleImage';
 import { createTestDrive } from '../api/leadApi';
+import { listShowrooms } from '../api/showroomApi';
+import { TEST_DRIVE_SLOTS, timeSlotLabel } from '../lib/slots';
 import { ensureSessionExists } from '../api/sessionApi';
 import { isValidEmail, isValidPhone, normalizePhone, sanitizeText } from '../lib/validators';
 import { useAppStore } from '../store/useAppStore';
@@ -25,7 +27,7 @@ import { Button } from '../components/ui/Button';
 import { Input } from '../components/ui/Input';
 import { Spinner } from '../components/ui/Spinner';
 import { HomeFaq } from '../components/home/HomeSections';
-import type { TestDriveResponse } from '../types/api';
+import type { CityCode, TestDriveResponse } from '../types/api';
 import { consolidateColors } from '../lib/colorUtils';
 
 interface VariantOption {
@@ -60,8 +62,8 @@ export function TestDrive() {
   const [email, setEmail] = useState('');
   const [date, setDate] = useState('');
   const [slot, setSlot] = useState('');
-  const [province, setProvince] = useState('');
-  const [address, setAddress] = useState('');
+  const [city, setCity] = useState<CityCode | ''>('');
+  const [showroomId, setShowroomId] = useState('');
   const [note, setNote] = useState('');
   const [consent, setConsent] = useState(false);
   const [marketing, setMarketing] = useState(false);
@@ -73,6 +75,18 @@ export function TestDrive() {
   const idempotencyKey = useRef(crypto.randomUUID());
   const [colorId, setColorId] = useState(searchParams.get('color') ?? '');
   const detail = useAsync(() => variantId ? getVariant(variantId) : Promise.resolve(null), [variantId]);
+  const showrooms = useAsync(() => listShowrooms(), []);
+  const cityShowrooms = (showrooms.value ?? []).filter((sr) => !city || sr.city === city);
+  const chosenShowroom = (showrooms.value ?? []).find((sr) => sr.id === showroomId);
+
+  // Contact data saved at registration fills the form; the customer can still edit it.
+  useEffect(() => {
+    if (!user) return;
+    setName((v) => v || user.full_name || '');
+    setPhone((v) => v || user.phone || '');
+    setEmail((v) => v || user.email || '');
+    if (user.city) setCity((v) => v || (user.city as CityCode));
+  }, [user]);
   const colors = consolidateColors(detail.value?.colors?.filter(c => c.color_type === 'exterior') ?? []);
 
   const todayISO = useMemo(() => toISODate(new Date()), []);
@@ -165,12 +179,8 @@ export function TestDrive() {
       errs.date = t('testdrive.errDate', { defaultValue: `Ngày mong muốn từ hôm nay đến ${MAX_HORIZON_DAYS} ngày tới.` });
     }
     if (!slot) errs.slot = need;
-    const cleanProvince = sanitizeText(province, 120);
-    if (cleanProvince.length < 2) errs.province = need;
-    const cleanAddress = address.trim();
-    if (cleanAddress !== '' && (cleanAddress.length < 5 || cleanAddress.length > 200 || /[<>]/.test(cleanAddress))) {
-      errs.address = t('testdrive.errAddress', { defaultValue: 'Địa chỉ chi tiết từ 5 đến 200 ký tự.' });
-    }
+    if (!city) errs.city = need;
+    if (!showroomId || !chosenShowroom) errs.showroom = 'Vui lòng chọn showroom để tư vấn viên tại đó xác nhận lịch.';
     if (note.trim().length > 500 || /<[^>]*>/.test(note)) {
       errs.note = t('testdrive.errNote', { defaultValue: 'Ghi chú tối đa 500 ký tự.' });
     }
@@ -199,7 +209,7 @@ export function TestDrive() {
         setSessionId(sid);
       }
       await ensureSessionExists(sid);
-      const location = [sanitizeText(address, 200), sanitizeText(province, 120)].filter(Boolean).join(' — ') || null;
+      const location = chosenShowroom ? `${chosenShowroom.name} — ${chosenShowroom.address}` : null;
       const res = await createTestDrive({
         name: sanitizeText(name, 80),
         phone: normalizePhone(phone),
@@ -207,6 +217,7 @@ export function TestDrive() {
         variant_id: variantId,
         requested_date: date,
         preferred_location: location,
+        showroom_id: showroomId,
         preferred_time: slot || null,
         note: note.trim() || null,
         exterior_color_id: colors.some(c => c.id === colorId) ? colorId : null,
@@ -276,8 +287,13 @@ export function TestDrive() {
                   {t('lead.version')} <strong>{selected ? `${selected.vehicleName} ${selected.name}` : done.variant_id}</strong>
                 </li>
                 <li>
-                  {t('lead.date')} <strong>{done.requested_date}</strong>
+                  {t('lead.date')} <strong>{new Date(`${done.requested_date}T00:00:00`).toLocaleDateString('vi-VN')}{slot ? ` · ${timeSlotLabel(slot)}` : ''}</strong>
                 </li>
+                {chosenShowroom && (
+                  <li>
+                    Showroom: <strong>{chosenShowroom.name}</strong>
+                  </li>
+                )}
               </ul>
               <Link to="/my-leads">
                 <Button variant="secondary">{t('lead.seeMine')}</Button>
@@ -360,8 +376,11 @@ export function TestDrive() {
                   </div>
                   <div>
                     <label className="tdrive__field" htmlFor="td-slot">
-                      <span>{t('testdrive.wantTime', { defaultValue: 'Giờ mong muốn' })}</span>
-                      <input id="td-slot" type="time" value={slot} onChange={(e) => setSlot(e.target.value)} required {...invalid('slot')} />
+                      <span>Khung giờ mong muốn</span>
+                      <select id="td-slot" value={slot} onChange={(e) => setSlot(e.target.value)} required {...invalid('slot')}>
+                        <option value="">Chọn khung giờ</option>
+                        {TEST_DRIVE_SLOTS.map((option) => <option key={option.code} value={option.code}>{option.label}</option>)}
+                      </select>
                     </label>
                     {errText('slot')}
                   </div>
@@ -369,35 +388,30 @@ export function TestDrive() {
               </motion.section>
 
               <motion.section aria-labelledby="td-sec-place" variants={fadeUp} initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.3 }}>
-                <h2 id="td-sec-place">{t('testdrive.secPlace', { defaultValue: 'Địa điểm' })}</h2>
-                <label className="tdrive__field" htmlFor="td-province">
-                  <span>{t('testdrive.province', { defaultValue: 'Tỉnh / Thành phố' })}</span>
-                  <input
-                    id="td-province"
-                    value={province}
-                    onChange={(e) => setProvince(e.target.value)}
-                    required
-                    autoComplete="address-level1"
-                    maxLength={120}
-                    minLength={2}
-                    placeholder={t('testdrive.provincePh', { defaultValue: 'VD: Hà Nội' })}
-                    {...invalid('province')}
-                  />
+                <h2 id="td-sec-place">Showroom lái thử</h2>
+                <label className="tdrive__field" htmlFor="td-city">
+                  <span>Tỉnh / Thành phố</span>
+                  <select id="td-city" value={city} onChange={(e) => { setCity(e.target.value as CityCode | ''); setShowroomId(''); }} required {...invalid('city')}>
+                    <option value="">Chọn khu vực</option>
+                    <option value="hcm">TP. Hồ Chí Minh</option>
+                    <option value="hn">Hà Nội</option>
+                  </select>
                 </label>
-                {errText('province')}
-                <label className="tdrive__field" htmlFor="td-address">
-                  <span>{t('testdrive.address', { defaultValue: 'Địa chỉ chi tiết (không bắt buộc)' })}</span>
-                  <input
-                    id="td-address"
-                    value={address}
-                    onChange={(e) => setAddress(e.target.value)}
-                    autoComplete="street-address"
-                    maxLength={200}
-                    placeholder={t('testdrive.addressPh', { defaultValue: 'Số nhà, đường, quận/huyện' })}
-                    {...invalid('address')}
-                  />
-                </label>
-                {errText('address')}
+                {errText('city')}
+                <div className="tdrive__showrooms" role="radiogroup" aria-label="Chọn showroom" {...invalid('showroom')}>
+                  {!city && <p className="tdrive__note">Chọn khu vực để xem các showroom.</p>}
+                  {city && cityShowrooms.map((sr) => (
+                    <label key={sr.id} className={`tdrive__showroom${showroomId === sr.id ? ' is-active' : ''}`}>
+                      <input type="radio" name="td-showroom" value={sr.id} checked={showroomId === sr.id} onChange={() => setShowroomId(sr.id)} />
+                      <span>
+                        <strong>{sr.name}</strong>
+                        <small>{sr.address}</small>
+                        {sr.opening_hours && <small>{sr.opening_hours}</small>}
+                      </span>
+                    </label>
+                  ))}
+                </div>
+                {errText('showroom')}
               </motion.section>
 
               <motion.section aria-labelledby="td-sec-note" variants={fadeUp} initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.3 }}>
@@ -436,10 +450,19 @@ export function TestDrive() {
       </div>
 
       <section className="tdrive__visit" aria-labelledby="visit-title">
-        <div className="tdrive__map-slot">{t('homeEditorial.mapPending')}</div>
-        <div><span className="v-eyebrow">{t('home.bookTest')}</span><h2 className="v-h2" id="visit-title">{t('homeEditorial.visitTitle')}</h2><p className="v-lede">{t('homeEditorial.visitSub')}</p>
-          <dl className="tdrive__contacts">{['email', 'phone', 'address', 'hours'].map((field) => <div key={field}><dt>{t(`homeEditorial.${field}`)}</dt><dd>{t('homeEditorial.pending')}</dd></div>)}</dl>
+        <div>
+          <span className="v-eyebrow">{t('home.bookTest')}</span>
+          <h2 className="v-h2" id="visit-title">Hệ thống showroom</h2>
+          <p className="v-lede">Lịch lái thử được chuyển thẳng đến đội tư vấn của showroom bạn chọn. Hotline toàn quốc: 1900 23 23 89.</p>
         </div>
+        <dl className="tdrive__contacts">
+          {(showrooms.value ?? []).map((sr) => (
+            <div key={sr.id}>
+              <dt>{sr.city_name}</dt>
+              <dd><strong style={{ color: 'var(--v-text)' }}>{sr.name}</strong><br />{sr.address}{sr.opening_hours ? <><br />{sr.opening_hours}</> : null}</dd>
+            </div>
+          ))}
+        </dl>
       </section>
       <HomeFaq />
 
@@ -468,8 +491,15 @@ export function TestDrive() {
         .tdrive__check { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; }
         .tdrive__field-error { color: #b42318; font-style: normal; font-size: 12px; font-weight: 600; }
         .tdrive__error { color: #b42318; margin: 0; }
-        .tdrive__visit { display: grid; grid-template-columns: 44fr 56fr; gap: 80px; margin-bottom: 120px; }
-        .tdrive__map-slot { min-height: 400px; border-radius: 16px; background: #e4e4e2; display: grid; place-items: center; color: #71716d; }
+        .tdrive__visit { display: grid; grid-template-columns: 40fr 60fr; gap: 64px; margin-bottom: 120px; align-items: start; }
+        .tdrive__showrooms { display: grid; gap: 8px; }
+        .tdrive__showroom { display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; border-radius: 14px; border: 1px solid var(--vf-line, #e5e7eb); cursor: pointer; transition: border-color 160ms, background-color 160ms; }
+        .tdrive__showroom:hover { border-color: var(--v-text, #0a0a0a); }
+        .tdrive__showroom.is-active { border-color: var(--v-text, #0a0a0a); background: #f6f6f4; box-shadow: inset 0 0 0 1px var(--v-text, #0a0a0a); }
+        .tdrive__showroom input { margin-top: 3px; accent-color: var(--v-text, #0a0a0a); }
+        .tdrive__showroom span { display: flex; flex-direction: column; gap: 2px; }
+        .tdrive__showroom strong { font-size: 14.5px; }
+        .tdrive__showroom small { font-size: 12.5px; color: var(--v-text-muted); line-height: 1.45; }
         .tdrive__contacts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 32px; }
         .tdrive__contacts > div { border-radius: 14px; padding: 20px; background: #fafafa; }
         .tdrive__contacts dd { margin: 8px 0 0; color: var(--v-text-muted); }
