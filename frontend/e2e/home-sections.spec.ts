@@ -21,7 +21,7 @@ test('home keeps all editorial sections and a working FAQ', async ({ page }) => 
 
 test('public pages retain one shared booking banner', async ({ page }) => {
   test.setTimeout(120_000); // eight full page loads
-  for (const route of ['/', '/catalog', '/vehicles/vf9', '/compare', '/tco', '/test-drive', '/missing-page', '/consultant/login']) {
+  for (const route of ['/', '/catalog', '/vehicles/vf9', '/compare', '/tco', '/test-drive', '/missing-page', '/contact']) {
     await page.goto(route);
     const banner = page.locator('.v-cta-banner');
     await expect(banner).toHaveCount(1, { timeout: 20000 });

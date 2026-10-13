@@ -135,12 +135,12 @@ test.describe('zero analytics (fixture)', () => {
         password: process.env.PLAYWRIGHT_CONSULTANT_PASSWORD ?? 'pw-consultant-local-dev-only',
       },
     });
-    await page.goto('/consultant/login');
+    await page.goto('/staff/login');
     await page.evaluate((tok) => localStorage.setItem('p088_token', tok), (await t.json()).access_token);
     await page.route('**/api/v1/consultant/analytics/conversion', (route) =>
       route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(mockAnalyticsZero) }),
     );
-    await page.goto('/consultant/analytics');
+    await page.goto('/staff/analytics');
     await expect(page.getByRole('heading', { name: /Phân tích/ })).toBeVisible({ timeout: 15_000 });
     await expect(page.getByText('0%', { exact: false }).first()).toBeVisible();
     const body = await page.locator('main').innerText();

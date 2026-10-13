@@ -53,8 +53,9 @@ test('TCO transfers vehicle, shows verified price and assumptions, invents no fe
   // 1200 km × 16 kWh/100km × 3000 ₫ = 576.000 ₫ charging per month.
   await expect(page.getByText(/576\.000 ₫ \/ tháng/)).toBeVisible({ timeout: 30_000 });
   await expect(page.getByText('Tổng chi phí sở hữu sau 5 năm')).toBeVisible();
-  // Assumptions stay visible and editable.
-  await expect(page.getByText(/Ước tính theo công thức TCO chuẩn hóa/)).toBeVisible();
+  // The long formula caveat was removed on request (2026-10-12); inputs stay editable.
+  await expect(page.getByText(/Ước tính theo công thức TCO chuẩn hóa/)).toHaveCount(0);
+  await expect(page.getByText(/Catalog chuẩn:/)).toHaveCount(0);
 });
 
 test('Test Drive has no wizard; all sections on one page', async ({ page }) => {
@@ -63,7 +64,7 @@ test('Test Drive has no wizard; all sections on one page', async ({ page }) => {
   await expect(page.locator('.tdrive__progress')).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Tiếp tục', exact: true })).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Quay lại', exact: true })).toHaveCount(0);
-  for (const h of ['Thông tin khách hàng', 'Lựa chọn xe', 'Thời gian', 'Địa điểm', 'Yêu cầu khác', 'Xác nhận']) {
+  for (const h of ['Thông tin khách hàng', 'Lựa chọn xe', 'Thời gian', 'Showroom lái thử', 'Yêu cầu khác', 'Xác nhận']) {
     await expect(page.getByRole('heading', { name: h })).toBeVisible({ timeout: 15_000 });
   }
   await expect(page.locator('.tdrive__form button[type=submit]')).toBeVisible();
@@ -80,8 +81,9 @@ test('Test Drive blocks invalid phone, email and past date', async ({ page }) =>
   await page.getByLabel(/Email/).fill('not-an-email');
   const yesterday = new Date(Date.now() - 86400_000).toISOString().slice(0, 10);
   await page.getByLabel('Ngày mong muốn').fill(yesterday);
-  await page.getByLabel('Giờ mong muốn').fill('10:30');
-  await page.getByLabel('Tỉnh / Thành phố').fill('Hà Nội');
+  await page.getByLabel('Khung giờ mong muốn').selectOption('10:00-12:00');
+  await page.getByLabel('Tỉnh / Thành phố').selectOption('hn');
+  await page.getByRole('radio', { name: /VinFast Phạm Văn Đồng/ }).check();
   await page.getByRole('checkbox', { name: /đồng ý để VinFast liên hệ/ }).check();
   await page.locator('.tdrive__form button[type=submit]').click();
   await expect(page.getByText('Số điện thoại di động Việt Nam chưa đúng')).toBeVisible();
@@ -105,8 +107,9 @@ test('Test Drive enforces variant-vehicle match, color availability and consent'
   await page.getByLabel('Họ tên').fill('Người Thử Nghiệm');
   await page.getByLabel('Số điện thoại').fill('0900000111');
   await page.getByLabel('Ngày mong muốn').fill(futureISO(30));
-  await page.getByLabel('Giờ mong muốn').fill('10:30');
-  await page.getByLabel('Tỉnh / Thành phố').fill('Hà Nội');
+  await page.getByLabel('Khung giờ mong muốn').selectOption('10:00-12:00');
+  await page.getByLabel('Tỉnh / Thành phố').selectOption('hn');
+  await page.getByRole('radio', { name: /VinFast Phạm Văn Đồng/ }).check();
   await page.locator('.tdrive__form button[type=submit]').click();
   await expect(page.getByText('Màu đã chọn không thuộc phiên bản này.')).toBeVisible();
   await expect(page.getByText('Vui lòng đồng ý xử lý dữ liệu cá nhân')).toBeVisible();
@@ -124,8 +127,9 @@ test('Test Drive preserves prefill and submits exactly once', async ({ page }) =
   await page.getByLabel('Số điện thoại').fill('090 000 0111');
   await page.getByLabel(/Email/).fill('Nguoi@Example.com');
   await page.getByLabel('Ngày mong muốn').fill(futureISO(30));
-  await page.getByLabel('Giờ mong muốn').fill('10:30');
-  await page.getByLabel('Tỉnh / Thành phố').fill('Hà Nội');
+  await page.getByLabel('Khung giờ mong muốn').selectOption('10:00-12:00');
+  await page.getByLabel('Tỉnh / Thành phố').selectOption('hn');
+  await page.getByRole('radio', { name: /VinFast Phạm Văn Đồng/ }).check();
   await page.getByRole('checkbox', { name: /đồng ý để VinFast liên hệ/ }).check();
   const response = page.waitForResponse((res) => res.url().endsWith('/test-drive-requests') && res.request().method() === 'POST');
   await page.locator('.tdrive__form button[type=submit]').evaluate((b) => { (b as HTMLButtonElement).click(); (b as HTMLButtonElement).click(); });
@@ -133,5 +137,6 @@ test('Test Drive preserves prefill and submits exactly once', async ({ page }) =
   await expect(page.getByText(/Mã đặt lịch/)).toBeVisible();
   expect(posts).toBe(1);
   expect(booking.variant_id).toBe('vf3_plus');
-  expect(booking.preferences.preferred_location).toBe('Hà Nội');
+  expect(booking.preferences.preferred_location).toContain('VinFast Phạm Văn Đồng');
+  expect(booking.showroom_id).toBe('sr-hn-phamvandong');
 });

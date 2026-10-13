@@ -4,6 +4,7 @@
  * expired auth surfaces friendly state, and idle sessions can restart.
  */
 import { test, expect } from '@playwright/test';
+import { loginViaUi, registerAndLogin } from './helpers/auth';
 
 test.setTimeout(120_000);
 
@@ -11,11 +12,7 @@ const A = { username: `pw_isoA_${Date.now().toString(36)}`, password: `pw-${Math
 const B = { username: `pw_isoB_${Date.now().toString(36)}`, password: `pw-${Math.random().toString(36).slice(2, 10)}!y` };
 
 async function register(page: import('@playwright/test').Page, u: { username: string; password: string }) {
-  await page.goto('/register');
-  await page.getByLabel('Tên đăng nhập').fill(u.username);
-  await page.getByLabel('Mật khẩu').fill(u.password);
-  await page.getByRole('button', { name: 'Đăng ký', exact: true }).click();
-  await expect(page).toHaveURL(/\/profile/, { timeout: 20_000 });
+  await registerAndLogin(page, { username: u.username, password: u.password });
 }
 
 async function logout(page: import('@playwright/test').Page) {
@@ -32,11 +29,7 @@ async function logout(page: import('@playwright/test').Page) {
 }
 
 async function login(page: import('@playwright/test').Page, u: { username: string; password: string }) {
-  await page.goto('/login');
-  await page.getByLabel('Tên đăng nhập').fill(u.username);
-  await page.getByLabel('Mật khẩu').fill(u.password);
-  await page.getByRole('button', { name: 'Đăng nhập', exact: true }).click();
-  await page.waitForURL(/\/catalog|\/profile|\/$/, { timeout: 20_000 });
+  await loginViaUi(page, u);
 }
 
 async function messagesKey(page: import('@playwright/test').Page): Promise<string> {

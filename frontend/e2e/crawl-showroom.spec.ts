@@ -59,9 +59,10 @@ test('single-form booking submits one persisted request', async ({ page }) => {
   await expect(page.locator('#td-variant')).toHaveValue('vf8_plus', { timeout: 15_000 });
   await page.getByLabel('Họ tên').fill('Người thử nghiệm');
   await page.getByLabel('Số điện thoại').fill('0900000111');
-  await page.getByLabel('Tỉnh / Thành phố').fill('Khu vực Hà Nội');
+  await page.getByLabel('Tỉnh / Thành phố').selectOption('hn');
+  await page.getByRole('radio', { name: /VinFast Phạm Văn Đồng/ }).check();
   await page.getByLabel('Ngày mong muốn').fill(new Date(Date.now() + 30 * 86400_000).toISOString().slice(0, 10));
-  await page.getByLabel('Giờ mong muốn').fill('10:30');
+  await page.getByLabel('Khung giờ mong muốn').selectOption('10:00-12:00');
   await page.getByRole('checkbox', { name: /đồng ý để VinFast liên hệ/ }).check();
   let submissions = 0;
   page.on('request', req => { if (req.method() === 'POST' && req.url().endsWith('/test-drive-requests')) submissions++; });
@@ -71,8 +72,9 @@ test('single-form booking submits one persisted request', async ({ page }) => {
   await expect(page.getByText(/Mã đặt lịch/)).toBeVisible();
   expect(submissions).toBe(1);
   expect(booking.variant_id).toBe('vf8_plus');
-  expect(booking.preferences.preferred_location).toBe('Khu vực Hà Nội');
-  expect(booking.preferences.preferred_time).toBe('10:30');
+  expect(booking.preferences.preferred_location).toContain('VinFast Phạm Văn Đồng');
+  expect(booking.showroom_id).toBe('sr-hn-phamvandong');
+  expect(booking.preferences.preferred_time).toBe('10:00-12:00');
 });
 
 for (const [width, height] of [[1920,1080],[1440,900],[1280,800],[768,1024],[390,844]]) {

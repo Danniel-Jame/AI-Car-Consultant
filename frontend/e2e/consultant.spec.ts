@@ -4,6 +4,8 @@
  * analytics against the real backend.
  */
 import { test, expect, request as baseRequest } from '@playwright/test';
+import { staffLoginViaUi } from './helpers/auth';
+import { claimFromBell } from './helpers/staff';
 
 const BACKEND = 'http://127.0.0.1:8000';
 const CONSULTANT = {
@@ -61,6 +63,7 @@ test('consultant: dashboard → lead → HITL approve → analytics', async ({ p
       phone: '0900000222',
       session_id: sid,
       interested_vehicle_ids: ['vf8'],
+      showroom_id: 'sr-e2e',
     },
   });
   expect(leadRes.status()).toBe(201);
@@ -80,38 +83,36 @@ test('consultant: dashboard → lead → HITL approve → analytics', async ({ p
   expect(driveRes.status()).toBe(201);
   await api.dispose();
 
-  // --- Browser: consultant login ---
-  await page.goto('/consultant/login');
-  await page.getByLabel('Tên đăng nhập').fill(CONSULTANT.username);
-  await page.getByLabel('Mật khẩu').fill(CONSULTANT.password);
-  await page.getByRole('main').getByRole('button', { name: 'Đăng nhập', exact: true }).click();
-  await expect(page).toHaveURL(/\/consultant$/, { timeout: 15_000 });
+  // --- Browser: staff portal login (consultant role) ---
+  await staffLoginViaUi(page, CONSULTANT);
+  await claimFromBell(page, LEAD_NAME);
 
   // --- Dashboard: KPIs + assigned lead ---
   await expect(page.getByRole('heading', { name: 'Tổng quan' })).toBeVisible({ timeout: 20_000 });
-  await expect(page.getByRole('main').getByText('Leads mới nhất')).toBeVisible();
+  await expect(page.getByRole('main').getByText('Lịch lái thử cần xác nhận')).toBeVisible();
   await expect(page.getByText(LEAD_NAME).first()).toBeVisible({ timeout: 20_000 });
   await page.screenshot({ path: 'test-results/consultant-dashboard.png' });
 
   // --- Leads list ---
-  await page.goto('/consultant/leads');
-  await expect(page.getByRole('heading', { name: /Leads được giao/ })).toBeVisible();
-  await page.getByLabel(/Tìm kiếm/).fill(LEAD_NAME);
+  await page.goto('/staff/leads');
+  await expect(page.getByRole('heading', { name: 'Lead của tôi' })).toBeVisible();
+  await page.getByLabel(/Tìm theo tên/).fill(LEAD_NAME);
   await expect(page.getByText('0900000222')).toBeVisible({ timeout: 15_000 });
   await page.screenshot({ path: 'test-results/consultant-leads.png' });
 
   // --- Lead detail: context + HITL approve ---
   await page.getByRole('link', { name: 'Chi tiết' }).first().click();
-  await expect(page).toHaveURL(new RegExp(`/consultant/leads/${lead.lead_id}`));
-  await expect(page.getByText('Hồ sơ khách hàng')).toBeVisible({ timeout: 20_000 });
+  await expect(page).toHaveURL(new RegExp(`/staff/leads/${lead.lead_id}`));
+  await expect(page.getByRole('heading', { name: 'Nhu cầu khách hàng' })).toBeVisible({ timeout: 20_000 });
   await expect(page.getByText('900 triệu', { exact: true })).toBeVisible();
-  await expect(page.getByText('AI tư vấn', { exact: false })).toBeVisible();
-  await expect(page.getByText('AI đề xuất')).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Duyệt đề xuất (HITL)' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Đề xuất của AI' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Phân bổ' })).toBeVisible();
   await page.screenshot({ path: 'test-results/consultant-lead.png' });
 
-  await page.getByPlaceholder(/Nhận xét/).fill('Xe phù hợp, đã xác nhận qua E2E');
-  await page.getByRole('button', { name: 'Phê duyệt AI' }).click();
+  // HITL review with fixed choices: keep the AI shortlist + a preset note.
+  await page.getByRole('button', { name: 'Giữ đề xuất' }).click();
+  await page.getByLabel(/Ghi chú tư vấn/).selectOption({ index: 1 });
+  await page.getByRole('button', { name: 'Lưu quyết định' }).click();
   await expect(page.getByText('Đã duyệt').first()).toBeVisible({ timeout: 20_000 });
 
   // --- Reload: review persists (PostgreSQL truth) ---
@@ -119,10 +120,11 @@ test('consultant: dashboard → lead → HITL approve → analytics', async ({ p
   await expect(page.getByText('Đã duyệt').first()).toBeVisible({ timeout: 20_000 });
 
   // --- Test-drive context visible ---
-  await expect(page.getByText(`vf8_eco · ${future}`).first()).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Lịch lái thử' })).toBeVisible();
+  await expect(page.getByText('Chờ xác nhận').first()).toBeVisible();
 
   // --- Analytics renders backend metrics ---
-  await page.goto('/consultant/analytics');
+  await page.goto('/staff/analytics');
   await expect(page.getByRole('heading', { name: /Phân tích/ })).toBeVisible();
   await expect(page.getByText('Hội thoại → Lead')).toBeVisible({ timeout: 20_000 });
   await page.screenshot({ path: 'test-results/consultant-analytics.png' });
