@@ -146,6 +146,10 @@ class AdminLeadItem(BaseModel):
     consultant_name: str | None = None
     interested_vehicle_ids: list[str] = Field(default_factory=list)
     preferred_contact_time: str | None = None
+    showroom_id: str | None = None
+    showroom_name: str | None = None
+    assignment_reason: str | None = None
+    source: str | None = None
     created_at: datetime
     updated_at: datetime
 
@@ -161,3 +165,41 @@ class AdminConsultantItem(BaseModel):
     username: str
     active: bool
     assigned_lead_count: int = 0
+    full_name: str | None = None
+    phone: str | None = None
+    email: str | None = None
+    showroom_id: str | None = None
+    showroom_name: str | None = None
+    city: str | None = None
+    open_lead_count: int = 0
+    converted_lead_count: int = 0
+    last_login_at: datetime | None = None
+
+
+class AdminConsultantUpdate(BaseModel):
+    showroom_id: str | None = None
+    active: bool | None = None
+    full_name: str | None = Field(default=None, max_length=120)
+    phone: str | None = Field(default=None, max_length=30)
+    email: str | None = Field(default=None, max_length=160)
+
+
+class AdminShowroomUpdate(BaseModel):
+    name: str | None = Field(default=None, max_length=160)
+    address: str | None = Field(default=None, max_length=300)
+    phone: str | None = Field(default=None, max_length=30)
+    opening_hours: str | None = Field(default=None, max_length=120)
+    active: bool | None = None
+
+
+class AdminCustomerItem(BaseModel):
+    id: str
+    username: str
+    full_name: str | None = None
+    phone: str | None = None
+    email: str | None = None
+    city: str | None = None
+    active: bool = True
+    lead_count: int = 0
+    created_at: datetime | None = None
+    last_login_at: datetime | None = None

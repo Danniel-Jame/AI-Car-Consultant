@@ -29,6 +29,7 @@ from src.services.lead import (
     LeadReviewError,
     LeadService,
     LeadSessionNotFoundError,
+    LeadShowroomNotFoundError,
     LeadTransitionError,
     LeadVehicleNotFoundError,
 )
@@ -58,7 +59,7 @@ def create_lead(
         # Verify the session belongs to this customer
         session_service.get(payload.session_id, user_id=current_user.id)
         return LeadResponse.model_validate(service.create(payload, customer_id=current_user.id))
-    except LeadVehicleNotFoundError as exc:
+    except (LeadVehicleNotFoundError, LeadShowroomNotFoundError) as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     except (LeadSessionNotFoundError, LookupError) as exc:
         raise HTTPException(status_code=403, detail="Session not found or not owned by you") from exc
@@ -87,19 +88,30 @@ def my_leads(
 ) -> list[CustomerLeadItem]:
     from src.models.catalog import Vehicle
     from src.models.lead import TestDriveRequest
+    from src.models.showroom import Showroom
 
     items: list[CustomerLeadItem] = []
     for lead in service.list_mine(current_user.id):
         names = list(db.scalars(select(Vehicle.name).where(Vehicle.id.in_(lead.interested_vehicle_ids)))) \
             if lead.interested_vehicle_ids else []
-        drives = list(db.scalars(select(TestDriveRequest).where(TestDriveRequest.lead_id == lead.lead_id)))
-        drive_status = drives[0].status if drives else None
+        drives = list(db.scalars(select(TestDriveRequest).where(TestDriveRequest.lead_id == lead.lead_id)
+                                 .order_by(TestDriveRequest.created_at.desc())))
+        drive = drives[0] if drives else None
+        drive_status = drive.status if drive else None
+        showroom_id = (drive.showroom_id if drive else None) or lead.showroom_id
+        showroom = db.get(Showroom, showroom_id) if showroom_id else None
+        consultant = db.get(User, lead.consultant_id) if lead.consultant_id else None
         items.append(CustomerLeadItem(
             lead_id=lead.lead_id, created_at=lead.created_at,
             vehicle_ids=list(lead.interested_vehicle_ids or []), vehicle_names=names,
             handoff_status="submitted", lead_status=normalize_lead_status(lead.status),
             test_drive_status=drive_status,
             next_action=_next_action(lead.status, drive_status),
+            showroom_name=showroom.name if showroom else None,
+            consultant_name=(consultant.full_name or consultant.username) if consultant else None,
+            test_drive_date=drive.requested_date if drive else None,
+            test_drive_time=(drive.preferences or {}).get("preferred_time") if drive else None,
+            source=lead.source,
         ))
     return items
 
@@ -115,7 +127,7 @@ def create_test_drive_request(
         session_service.get(payload.session_id, user_id=current_user.id)
         request = service.create_test_drive(payload, customer_id=current_user.id)
         return TestDriveResponse.model_validate(request, from_attributes=True)
-    except LeadVehicleNotFoundError as exc:
+    except (LeadVehicleNotFoundError, LeadShowroomNotFoundError) as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     except (LookupError, LeadNotFoundError) as exc:
         raise HTTPException(status_code=404, detail="Session not found") from exc
@@ -201,28 +213,48 @@ def schedule_test_drive(
         raise HTTPException(status_code=409, detail=str(exc)) from exc
 
 
-@consultant_router.get("/{lead_id}/customer")
-def assigned_customer(
-    lead_id: str,
-    service: Annotated[LeadService, Depends(get_lead_service)],
-    db: Session = Depends(get_db),
-    current_user: User = Depends(require_consultant),
-):
+def build_lead_context(db: Session, service: LeadService, lead_id: str, consultant_id: str | None) -> dict:
+    """Everything a staff member needs on one lead. ``consultant_id=None`` is admin scope."""
+    from src.models.catalog import Vehicle, VehicleVariant
+    from src.models.showroom import Showroom
+
     try:
-        lead = service.get_assigned(lead_id, current_user.id)
+        lead = service.get_assigned(lead_id, consultant_id)
     except LeadNotFoundError as exc:
         raise HTTPException(status_code=404, detail="Lead not found") from exc
     conversation = db.get(SessionStateRecord, lead.session_id)
-    if conversation is None or conversation.user_id is None:
+    if conversation is None:
         raise HTTPException(status_code=404, detail="Customer not found")
+    customer_id = lead.customer_id or conversation.user_id
+    customer = db.get(User, customer_id) if customer_id else None
     review = db.get(LeadRecommendationReview, lead_id)
     turns = list(db.scalars(select(ConversationMessage)
                             .where(ConversationMessage.session_id == lead.session_id)
                             .order_by(ConversationMessage.created_at, ConversationMessage.id)))
-    history = service.lead_history(lead_id, current_user.id)
-    return {"customer_id": conversation.user_id,
-            "profile": ProfileService(db).get(conversation.user_id),
+    history = service.lead_history(lead_id, consultant_id)
+    drives = service.test_drives_for_lead(lead_id, consultant_id)
+    showroom = db.get(Showroom, lead.showroom_id) if lead.showroom_id else None
+    consultant = db.get(User, lead.consultant_id) if lead.consultant_id else None
+    actor_ids = {item.actor_id for item in history if item.actor_id}
+    actors = {user.id: (user.full_name or user.username) for user in
+              db.scalars(select(User).where(User.id.in_(actor_ids)))} if actor_ids else {}
+    variant_ids = {d.variant_id for d in drives}
+    variant_names = {row.id: row.name if row.name.startswith(row.vehicle_name) else f"{row.vehicle_name} {row.name}"
+                     for row in db.execute(
+        select(VehicleVariant.id, VehicleVariant.name, Vehicle.name.label("vehicle_name"))
+        .join(Vehicle, Vehicle.id == VehicleVariant.vehicle_id)
+        .where(VehicleVariant.id.in_(variant_ids)))} if variant_ids else {}
+    drive_showrooms = {item.id: item.name for item in db.scalars(select(Showroom).where(
+        Showroom.id.in_({d.showroom_id for d in drives if d.showroom_id})))}
+    return {"customer_id": customer_id,
+            "customer": {"full_name": customer.full_name, "phone": customer.phone, "email": customer.email,
+                         "city": customer.city, "username": customer.username} if customer else None,
+            "profile": ProfileService(db).get(customer_id) if customer_id else {},
             "lead": LeadResponse.model_validate(lead),
+            "showroom": {"id": showroom.id, "name": showroom.name, "address": showroom.address,
+                         "city": showroom.city} if showroom else None,
+            "consultant": {"id": consultant.id, "name": consultant.full_name or consultant.username,
+                           "showroom_id": consultant.showroom_id} if consultant else None,
             "session": {"session_id": conversation.session_id, "agent_stage": conversation.agent_stage,
                         "recommended_variant_ids": conversation.recommended_variant_ids,
                         "compare_variant_ids": conversation.compare_variant_ids,
@@ -231,10 +263,23 @@ def assigned_customer(
             "conversation": [{"role": turn.role, "content": turn.content, "created_at": turn.created_at}
                              for turn in turns],
             "recommendation_review": ReviewResponse.model_validate(review) if review else None,
-            "test_drive_requests": [TestDriveResponse.model_validate(item, from_attributes=True)
-                                    for item in service.test_drives_for_lead(lead_id, current_user.id)],
+            "test_drive_requests": [{**TestDriveResponse.model_validate(item, from_attributes=True).model_dump(),
+                                     "variant_name": variant_names.get(item.variant_id),
+                                     "showroom_name": drive_showrooms.get(item.showroom_id or "")}
+                                    for item in drives],
             "history": [{"from_status": item.from_status, "to_status": item.to_status,
-                         "actor_id": item.actor_id, "created_at": item.created_at} for item in history]}
+                         "actor_id": item.actor_id, "actor_name": actors.get(item.actor_id or ""),
+                         "created_at": item.created_at} for item in history]}
+
+
+@consultant_router.get("/{lead_id}/customer")
+def assigned_customer(
+    lead_id: str,
+    service: Annotated[LeadService, Depends(get_lead_service)],
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_consultant),
+):
+    return build_lead_context(db, service, lead_id, current_user.id)
 
 
 @consultant_router.get("/{lead_id}", response_model=LeadResponse)

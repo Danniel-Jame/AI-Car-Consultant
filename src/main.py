@@ -23,6 +23,8 @@ from src.api.part_routes import router as part_router
 from src.api.recommendation_routes import router as recommendation_router
 from src.api.routes import router
 from src.api.session_routes import router as session_router
+from src.api.showroom_routes import router as showroom_router
+from src.api.staff_routes import router as staff_router
 from src.api.tco_routes import router as tco_router
 from src.api.vehicle_intelligence_routes import router as vehicle_intelligence_router
 from src.config import DEV_JWT_SECRET, get_settings
@@ -91,9 +93,11 @@ app.include_router(public_catalog_router, prefix="/api/v1")
 app.include_router(recommendation_router, prefix="/api/v1")
 app.include_router(part_router, prefix="/api/v1")
 app.include_router(session_router, prefix="/api/v1")
+app.include_router(showroom_router, prefix="/api/v1")
 app.include_router(lead_router, prefix="/api/v1")
 app.include_router(consultant_router, prefix="/api/v1")
 app.include_router(admin_router, prefix="/api/v1")
+app.include_router(staff_router, prefix="/api/v1")
 app.include_router(feedback_router, prefix="/api/v1")
 app.include_router(tco_router, prefix="/api/v1")
 app.include_router(vehicle_intelligence_router, prefix="/api/v1")

@@ -113,9 +113,13 @@ async def test_consultant_sees_only_assigned_leads(client, seeded_catalog, db_se
     for username in ("consultant-a", "consultant-b"):
         login = await client.post("/api/v1/auth/token", data={"username": username, "password": "test-password"})
         tokens.append({"Authorization": f"Bearer {login.json()['access_token']}"})
+    lead_id = created.json()["lead_id"]
+    # Both are offered the lead; it is nobody's until the first claim.
+    assert (await client.get("/api/v1/consultant/leads", headers=tokens[0])).json() == []
+    assert (await client.post(f"/api/v1/staff/leads/{lead_id}/claim", headers=tokens[0])).status_code == 200
+    assert (await client.post(f"/api/v1/staff/leads/{lead_id}/claim", headers=tokens[1])).status_code == 409
     assert len((await client.get("/api/v1/consultant/leads", headers=tokens[0])).json()) == 1
     assert (await client.get("/api/v1/consultant/leads", headers=tokens[1])).json() == []
-    lead_id = created.json()["lead_id"]
     assert (await client.patch(f"/api/v1/consultant/leads/{lead_id}", json={"status": "contacted"}, headers=tokens[1])).status_code == 404
     assert (await client.post("/api/v1/auth/register/consultant", json={"username": "rogue", "password": "test"}, headers=customer)).status_code == 403
 

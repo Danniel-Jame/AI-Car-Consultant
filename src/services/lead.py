@@ -21,7 +21,10 @@ from src.models.lead_schemas import (
     normalize_lead_status,
 )
 from src.models.session import SessionStateRecord
-from src.models.user import User, UserRole
+from src.models.showroom import Showroom
+from src.models.user import User
+from src.services.lead_routing import apply_routing, route_lead
+from src.services.staff_notifications import offer_lead, publish_lead
 
 
 class LeadNotFoundError(LookupError):
@@ -44,6 +47,10 @@ class LeadTransitionError(ValueError):
     pass
 
 
+class LeadShowroomNotFoundError(LookupError):
+    pass
+
+
 class LeadService:
     def __init__(self, session: Session):
         self.session = session
@@ -52,7 +59,16 @@ class LeadService:
         self.session.add(LeadHistory(id=f"hist-{uuid4()}", lead_id=lead_id,
                                      from_status=from_status, to_status=to_status, actor_id=actor_id))
 
+    def _showroom(self, showroom_id: str | None) -> Showroom | None:
+        if not showroom_id:
+            return None
+        showroom = self.session.get(Showroom, showroom_id)
+        if showroom is None or not showroom.active:
+            raise LeadShowroomNotFoundError(f"showroom '{showroom_id}' was not found")
+        return showroom
+
     def create(self, payload: LeadCreate, customer_id: str | None = None) -> Lead:
+        self._showroom(payload.showroom_id)
         conversation = self.session.get(SessionStateRecord, payload.session_id)
         if conversation is None:
             raise LeadSessionNotFoundError(f"session '{payload.session_id}' was not found")
@@ -90,6 +106,10 @@ class LeadService:
 
         data = payload.model_dump()
         data.pop("idempotency_key", None)
+        city = data.pop("city", None)
+        if city is None and owner_id:
+            city = self.session.scalar(select(User.city).where(User.id == owner_id))
+        data["source"] = data.get("source") or "contact"
         lead = Lead(
             lead_id=f"lead-{uuid4()}",
             status=LeadStatus.NEW.value,
@@ -101,11 +121,13 @@ class LeadService:
                 "tco_context": conversation.tco_context,
                 "agent_stage": conversation.agent_stage,
             },
-            consultant_id=self.session.scalar(select(User.id).where(User.role == UserRole.CONSULTANT, User.active.is_(True)).order_by(User.created_at, User.id).limit(1)),
             **data,
         )
+        decision = route_lead(self.session, showroom_id=payload.showroom_id, city=city)
+        apply_routing(lead, decision)
         self.session.add(lead)
         self.session.flush()
+        offer_lead(self.session, lead, decision)
         for vehicle_id in set(payload.interested_vehicle_ids):
             self.session.add(LeadVehicle(lead_id=lead.lead_id, vehicle_id=vehicle_id))
         self.session.add(LeadRecommendationReview(
@@ -128,6 +150,7 @@ class LeadService:
                     return keyed
             raise
         self.session.refresh(lead)
+        publish_lead(self.session, lead.lead_id)
         return lead
 
     def list(self, status: LeadStatus | None = None, consultant_id: str | None = None) -> list[Lead]:
@@ -139,7 +162,9 @@ class LeadService:
         query = query.order_by(Lead.created_at.desc(), Lead.lead_id.desc())
         return list(self.session.scalars(query))
 
-    def update_status(self, lead_id: str, status: LeadStatus, consultant_id: str | None = None) -> Lead:
+    def update_status(self, lead_id: str, status: LeadStatus, consultant_id: str | None = None,
+                      actor_id: str | None = None) -> Lead:
+        """``consultant_id`` scopes the change to that consultant's lead; ``None`` is admin scope."""
         lead = self.session.get(Lead, lead_id)
         if lead is None or (consultant_id is not None and lead.consultant_id != consultant_id):
             raise LeadNotFoundError(f"lead '{lead_id}' was not found")
@@ -152,14 +177,15 @@ class LeadService:
             previous = lead.status
             lead.status = target
             lead.updated_at = datetime.now(UTC)
-            self._history(lead_id, previous, target, consultant_id)
+            self._history(lead_id, previous, target, actor_id or consultant_id)
         self.session.commit()
         self.session.refresh(lead)
         return lead
 
-    def get_assigned(self, lead_id: str, consultant_id: str) -> Lead:
+    def get_assigned(self, lead_id: str, consultant_id: str | None) -> Lead:
+        """A consultant sees only their leads; ``None`` (admin scope) sees all."""
         lead = self.session.get(Lead, lead_id)
-        if lead is None or lead.consultant_id != consultant_id:
+        if lead is None or (consultant_id is not None and lead.consultant_id != consultant_id):
             raise LeadNotFoundError(f"lead '{lead_id}' was not found")
         return lead
 
@@ -206,27 +232,31 @@ class LeadService:
         self.session.refresh(review)
         return review
 
-    def test_drives_for_lead(self, lead_id: str, consultant_id: str) -> list[TestDriveRequest]:
+    def test_drives_for_lead(self, lead_id: str, consultant_id: str | None) -> list[TestDriveRequest]:
         self.get_assigned(lead_id, consultant_id)
         return list(self.session.scalars(select(TestDriveRequest).where(TestDriveRequest.lead_id == lead_id)))
 
-    def pending_test_drives(self, consultant_id: str, statuses: list[str] | None = None) -> list[dict]:
+    def pending_test_drives(self, consultant_id: str | None, statuses: list[str] | None = None) -> list[dict]:
         """Actionable test-drive queue across the consultant's assigned leads.
 
         Only non-terminal states surface — completed/cancelled are never
         actionable. No state is mutated here.
         """
         wanted = statuses or [TestDriveStatus.REQUESTED.value]
-        rows = self.session.execute(
-            select(TestDriveRequest, Lead, VehicleVariant, Vehicle)
+        query = (
+            select(TestDriveRequest, Lead, VehicleVariant, Vehicle, Showroom)
             .join(Lead, Lead.lead_id == TestDriveRequest.lead_id)
             .join(VehicleVariant, VehicleVariant.id == TestDriveRequest.variant_id)
             .join(Vehicle, Vehicle.id == VehicleVariant.vehicle_id)
-            .where(Lead.consultant_id == consultant_id, TestDriveRequest.status.in_(wanted))
+            .outerjoin(Showroom, Showroom.id == TestDriveRequest.showroom_id)
+            .where(TestDriveRequest.status.in_(wanted))
             .order_by(TestDriveRequest.requested_date.asc(), TestDriveRequest.created_at.asc())
-        ).all()
+        )
+        if consultant_id is not None:
+            query = query.where(Lead.consultant_id == consultant_id)
+        rows = self.session.execute(query).all()
         items = []
-        for drive, lead, variant, vehicle in rows:
+        for drive, lead, variant, vehicle, showroom in rows:
             prefs = drive.preferences or {}
             items.append({
                 "id": drive.id,
@@ -241,6 +271,8 @@ class LeadService:
                 "preferred_location": prefs.get("preferred_location"),
                 "preferred_time": prefs.get("preferred_time"),
                 "status": drive.status,
+                "showroom_id": drive.showroom_id,
+                "showroom_name": showroom.name if showroom else None,
             })
         return items
 
@@ -259,12 +291,13 @@ class LeadService:
         return list(self.session.scalars(select(Lead).where(Lead.session_id.in_(session_ids)).order_by(
             Lead.created_at.desc(), Lead.lead_id.desc())))
 
-    def lead_history(self, lead_id: str, consultant_id: str) -> list[LeadHistory]:
+    def lead_history(self, lead_id: str, consultant_id: str | None) -> list[LeadHistory]:
         self.get_assigned(lead_id, consultant_id)
         return list(self.session.scalars(select(LeadHistory).where(LeadHistory.lead_id == lead_id).order_by(
             LeadHistory.created_at, LeadHistory.id)))
 
     def create_test_drive(self, payload: TestDriveCreate, customer_id: str | None = None) -> TestDriveRequest:
+        showroom = self._showroom(payload.showroom_id)
         variant = self.session.get(VehicleVariant, payload.variant_id)
         if variant is None:
             raise LeadVehicleNotFoundError(f"variant '{payload.variant_id}' was not found")
@@ -275,6 +308,7 @@ class LeadService:
                 ColorVariant.variant_id == variant.id))
             if color is None or color.vehicle_id != variant.vehicle_id or color.color_type != "exterior" or available is None:
                 raise LeadVehicleNotFoundError("Exterior color is not available for this variant")
+        rerouted: list[tuple[str, str]] | None = None
         if payload.lead_id:
             lead = self.session.get(Lead, payload.lead_id)
             if lead is None or lead.session_id != payload.session_id:
@@ -287,6 +321,13 @@ class LeadService:
                     TestDriveRequest.idempotency_key == payload.idempotency_key))
                 if dup is not None:
                     return dup
+            # A showroom picked later re-offers a still-unclaimed lead to that showroom's team.
+            if (showroom is not None and lead.showroom_id != showroom.id
+                    and lead.status == LeadStatus.NEW.value and lead.consultant_id is None):
+                lead.showroom_id = showroom.id
+                decision = route_lead(self.session, showroom_id=showroom.id)
+                apply_routing(lead, decision)
+                rerouted = offer_lead(self.session, lead, decision)
         else:
             if payload.idempotency_key:
                 dup = self.session.scalar(select(TestDriveRequest).where(
@@ -295,10 +336,12 @@ class LeadService:
                     return dup
             lead = self.create(LeadCreate(name=payload.name, phone=payload.phone,
                 session_id=payload.session_id, interested_vehicle_ids=[variant.vehicle_id],
-                email=payload.email,
+                email=payload.email, showroom_id=payload.showroom_id, source="test_drive",
+                preferred_contact_time=payload.preferred_time,
                 idempotency_key=payload.idempotency_key), customer_id=customer_id)
         request = TestDriveRequest(id=f"drive-{uuid4()}", lead_id=lead.lead_id,
             variant_id=variant.id, requested_date=payload.requested_date,
+            showroom_id=showroom.id if showroom else lead.showroom_id,
             preferences={key: value for key, value in {
                 "preferred_location": payload.preferred_location,
                 "preferred_time": payload.preferred_time, "note": payload.note,
@@ -317,6 +360,8 @@ class LeadService:
                     return dup
             raise
         self.session.refresh(request)
+        if rerouted is not None:
+            publish_lead(self.session, lead.lead_id, rerouted)
         return request
 
     def update_test_drive_status(self, drive_id: str, status: TestDriveStatus,

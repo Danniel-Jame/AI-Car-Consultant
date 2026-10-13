@@ -137,6 +137,12 @@ async def test_ut05_tco_model_specific_or_single_clarification(client, seeded_ca
     assert clar["response"].count("?") == 1
 
 
+async def _claim(client, lead_id: str, headers: dict) -> None:
+    """New leads wait in the showroom pool until a consultant claims them (decision 0002)."""
+    response = await client.post(f"/api/v1/staff/leads/{lead_id}/claim", headers=headers)
+    assert response.status_code == 200, response.text
+
+
 # UT06 — handoff: intent → action, lead created exactly once, consultant sees it.
 @pytest.mark.asyncio
 async def test_ut06_handoff_creates_single_lead(client, seeded_catalog, db_session, regression_users):
@@ -148,6 +154,7 @@ async def test_ut06_handoff_creates_single_lead(client, seeded_catalog, db_sessi
     second = await client.post("/api/v1/leads", json=payload)
     assert first.status_code == 201 and second.status_code == 201
     assert first.json()["lead_id"] == second.json()["lead_id"]
+    await _claim(client, first.json()["lead_id"], regression_users)
     listed = await client.get("/api/v1/consultant/leads", headers=regression_users)
     assert first.json()["lead_id"] in {item["lead_id"] for item in listed.json()}
 
@@ -244,6 +251,7 @@ async def test_lead_lifecycle_and_test_drive_separation(client, seeded_catalog, 
                                       "session_id": session_id,
                                       "interested_vehicle_ids": [VF8_ID, VF5_ID]})
     lead_id = created.json()["lead_id"]
+    await _claim(client, lead_id, regression_users)
     # Illegal jump NEW → CONVERTED is rejected.
     bad = await client.patch(f"/api/v1/consultant/leads/{lead_id}", json={"status": "converted"},
                              headers=regression_users)
@@ -280,6 +288,7 @@ async def test_hitl_reject_adjust_require_reasons(client, seeded_catalog, db_ses
                                       "session_id": session_id,
                                       "interested_vehicle_ids": [VF8_ID]})
     lead_id = created.json()["lead_id"]
+    await _claim(client, lead_id, regression_users)
     assert (await client.patch(f"/api/v1/consultant/leads/{lead_id}/review", headers=regression_users,
                                json={"status": "rejected"})).status_code == 422
     ok = await client.patch(f"/api/v1/consultant/leads/{lead_id}/review", headers=regression_users,

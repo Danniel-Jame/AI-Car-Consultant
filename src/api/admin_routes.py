@@ -6,6 +6,9 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from src.api.lead_routes import build_lead_context
+from src.api.showroom_routes import ShowroomItem
+from src.api.showroom_routes import to_item as to_showroom_item
 from src.database import get_db
 from src.models.admin_schemas import (
     AdminAssetInput,
@@ -14,10 +17,13 @@ from src.models.admin_schemas import (
     AdminColorInput,
     AdminColorItem,
     AdminConsultantItem,
+    AdminConsultantUpdate,
+    AdminCustomerItem,
     AdminFactInput,
     AdminFactItem,
     AdminLeadAssign,
     AdminLeadItem,
+    AdminShowroomUpdate,
     AdminStatsResponse,
     AdminVariantItem,
     AdminVariantUpdate,
@@ -27,8 +33,14 @@ from src.models.admin_schemas import (
 from src.models.catalog import CatalogFact, Source, Vehicle, VehicleAsset, VehicleVariant
 from src.models.foundation import Color
 from src.models.lead import Lead, LeadHistory, TestDriveRequest
+from src.models.lead_schemas import LeadStatusUpdate, TestDriveQueueItem, TestDriveStatus
+from src.models.showroom import Showroom
 from src.models.user import User, UserRole
+from src.services.analytics import system_overview
 from src.services.auth import require_admin
+from src.services.lead import LeadNotFoundError, LeadService, LeadTransitionError
+from src.services.lead_routing import OPEN_STATUSES, apply_routing, route_lead
+from src.services.staff_notifications import notify_assigned, offer_lead, publish_lead
 
 router = APIRouter(prefix="/admin", tags=["admin"], dependencies=[Depends(require_admin)])
 
@@ -423,42 +435,55 @@ def delete_asset(asset_id: str, db: Session = Depends(get_db)):
 
 # === Leads & Staff Management ===
 
+def _lead_item(lead: Lead, consultants: dict[str, str], showrooms: dict[str, str]) -> AdminLeadItem:
+    return AdminLeadItem(
+        lead_id=lead.lead_id,
+        name=lead.name,
+        phone=lead.phone,
+        email=lead.email,
+        status=lead.status,
+        consultant_id=lead.consultant_id,
+        consultant_name=consultants.get(lead.consultant_id) if lead.consultant_id else None,
+        interested_vehicle_ids=lead.interested_vehicle_ids or [],
+        preferred_contact_time=lead.preferred_contact_time,
+        showroom_id=lead.showroom_id,
+        showroom_name=showrooms.get(lead.showroom_id) if lead.showroom_id else None,
+        assignment_reason=lead.assignment_reason,
+        source=lead.source,
+        created_at=lead.created_at,
+        updated_at=lead.updated_at,
+    )
+
+
+def _name_maps(db: Session) -> tuple[dict[str, str], dict[str, str]]:
+    consultants = {u.id: (u.full_name or u.username) for u in db.scalars(
+        select(User).where(User.role == UserRole.CONSULTANT))}
+    showrooms = {item.id: item.name for item in db.scalars(select(Showroom))}
+    return consultants, showrooms
+
+
 @router.get("/leads", response_model=list[AdminLeadItem])
 def list_admin_leads(
     db: Session = Depends(get_db),
     status_filter: Annotated[str | None, Query(alias="status")] = None,
     consultant_filter: Annotated[str | None, Query(alias="consultant_id")] = None,
+    showroom_filter: Annotated[str | None, Query(alias="showroom_id")] = None,
 ):
     query = select(Lead).order_by(Lead.created_at.desc())
     if status_filter:
         query = query.where(Lead.status == status_filter)
     if consultant_filter:
         query = query.where(Lead.consultant_id == consultant_filter)
+    if showroom_filter:
+        query = query.where(Lead.showroom_id == showroom_filter)
+    consultants, showrooms = _name_maps(db)
+    return [_lead_item(lead, consultants, showrooms) for lead in db.scalars(query)]
 
-    leads = db.scalars(query).all()
-    # Cache consultant names
-    consultant_ids = {lead.consultant_id for lead in leads if lead.consultant_id}
-    consultants_map = {}
-    if consultant_ids:
-        users = db.scalars(select(User).where(User.id.in_(consultant_ids))).all()
-        consultants_map = {u.id: u.username for u in users}
 
-    return [
-        AdminLeadItem(
-            lead_id=lead.lead_id,
-            name=lead.name,
-            phone=lead.phone,
-            email=lead.email,
-            status=lead.status,
-            consultant_id=lead.consultant_id,
-            consultant_name=consultants_map.get(lead.consultant_id) if lead.consultant_id else None,
-            interested_vehicle_ids=lead.interested_vehicle_ids or [],
-            preferred_contact_time=lead.preferred_contact_time,
-            created_at=lead.created_at,
-            updated_at=lead.updated_at,
-        )
-        for lead in leads
-    ]
+@router.get("/leads/{lead_id}/context")
+def admin_lead_context(lead_id: str, db: Session = Depends(get_db)):
+    """Read-only lead dossier for admins (any consultant's lead)."""
+    return build_lead_context(db, LeadService(db), lead_id, None)
 
 
 @router.patch("/leads/{lead_id}/assign", response_model=AdminLeadItem)
@@ -472,14 +497,18 @@ def assign_lead(
     if not lead:
         raise HTTPException(status_code=404, detail="Lead not found")
 
-    consultant_name = None
     if payload.consultant_id:
         consultant = db.get(User, payload.consultant_id)
-        if not consultant or consultant.role != UserRole.CONSULTANT:
+        if not consultant or consultant.role != UserRole.CONSULTANT or not consultant.active:
             raise HTTPException(status_code=422, detail="Invalid consultant ID")
-        consultant_name = consultant.username
+        if lead.showroom_id is None and consultant.showroom_id:
+            lead.showroom_id = consultant.showroom_id
 
     lead.consultant_id = payload.consultant_id
+    lead.assignment_reason = "manual" if payload.consultant_id else None
+    lead.assigned_at = datetime.now(UTC) if payload.consultant_id else None
+    if payload.consultant_id:
+        notify_assigned(db, lead, payload.consultant_id)
 
     # Record lead history
     history = LeadHistory(
@@ -492,36 +521,127 @@ def assign_lead(
     db.add(history)
     db.commit()
     db.refresh(lead)
+    publish_lead(db, lead_id)
+    consultants, showrooms = _name_maps(db)
+    return _lead_item(lead, consultants, showrooms)
 
-    return AdminLeadItem(
-        lead_id=lead.lead_id,
-        name=lead.name,
-        phone=lead.phone,
-        email=lead.email,
-        status=lead.status,
-        consultant_id=lead.consultant_id,
-        consultant_name=consultant_name,
-        interested_vehicle_ids=lead.interested_vehicle_ids or [],
-        preferred_contact_time=lead.preferred_contact_time,
-        created_at=lead.created_at,
-        updated_at=lead.updated_at,
+
+@router.post("/leads/{lead_id}/reroute", response_model=AdminLeadItem)
+def reroute_lead(lead_id: str, db: Session = Depends(get_db), admin_user: User = Depends(require_admin)):
+    """Release the lead and offer it again to its pool (showroom -> city -> global)."""
+    lead = db.get(Lead, lead_id)
+    if not lead:
+        raise HTTPException(status_code=404, detail="Lead not found")
+    city = db.scalar(select(User.city).where(User.id == lead.customer_id)) if lead.customer_id else None
+    decision = route_lead(db, showroom_id=lead.showroom_id, city=city)
+    apply_routing(lead, decision)
+    withdrawn = offer_lead(db, lead, decision)
+    db.add(LeadHistory(id=str(uuid.uuid4()), lead_id=lead_id, from_status=lead.status,
+                       to_status=lead.status, actor_id=admin_user.id))
+    db.commit()
+    db.refresh(lead)
+    publish_lead(db, lead_id, withdrawn)
+    consultants, showrooms = _name_maps(db)
+    return _lead_item(lead, consultants, showrooms)
+
+
+@router.patch("/leads/{lead_id}/status", response_model=AdminLeadItem)
+def update_admin_lead_status(lead_id: str, payload: LeadStatusUpdate, db: Session = Depends(get_db),
+                             admin_user: User = Depends(require_admin)):
+    """Admins may move any lead along the same transitions consultants use."""
+    try:
+        lead = LeadService(db).update_status(lead_id, payload.status, consultant_id=None, actor_id=admin_user.id)
+    except LeadNotFoundError as exc:
+        raise HTTPException(status_code=404, detail="Lead not found") from exc
+    except LeadTransitionError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+    consultants, showrooms = _name_maps(db)
+    return _lead_item(lead, consultants, showrooms)
+
+
+def _consultant_item(db: Session, user: User, showrooms: dict[str, str]) -> AdminConsultantItem:
+    counts = dict(db.execute(select(Lead.status, func.count(Lead.lead_id))
+                             .where(Lead.consultant_id == user.id).group_by(Lead.status)).all())
+    return AdminConsultantItem(
+        id=user.id,
+        username=user.username,
+        active=user.active,
+        assigned_lead_count=sum(counts.values()),
+        full_name=user.full_name,
+        phone=user.phone,
+        email=user.email,
+        showroom_id=user.showroom_id,
+        showroom_name=showrooms.get(user.showroom_id) if user.showroom_id else None,
+        city=user.city,
+        open_lead_count=sum(counts.get(key, 0) for key in OPEN_STATUSES),
+        converted_lead_count=counts.get("converted", 0),
+        last_login_at=user.last_login_at,
     )
 
 
 @router.get("/consultants", response_model=list[AdminConsultantItem])
 def list_admin_consultants(db: Session = Depends(get_db)):
     consultants = db.scalars(
-        select(User).where(User.role == UserRole.CONSULTANT).order_by(User.username)
+        select(User).where(User.role == UserRole.CONSULTANT).order_by(User.active.desc(), User.username)
     ).all()
-    items = []
-    for c in consultants:
-        count = db.scalar(select(func.count(Lead.lead_id)).where(Lead.consultant_id == c.id)) or 0
-        items.append(
-            AdminConsultantItem(
-                id=c.id,
-                username=c.username,
-                active=c.active,
-                assigned_lead_count=count,
-            )
-        )
-    return items
+    _, showrooms = _name_maps(db)
+    return [_consultant_item(db, c, showrooms) for c in consultants]
+
+
+@router.patch("/consultants/{consultant_id}", response_model=AdminConsultantItem)
+def update_admin_consultant(consultant_id: str, payload: AdminConsultantUpdate, db: Session = Depends(get_db)):
+    user = db.get(User, consultant_id)
+    if user is None or user.role != UserRole.CONSULTANT:
+        raise HTTPException(status_code=404, detail="Consultant not found")
+    data = payload.model_dump(exclude_unset=True)
+    if data.get("showroom_id"):
+        showroom = db.get(Showroom, data["showroom_id"])
+        if showroom is None:
+            raise HTTPException(status_code=422, detail="Unknown showroom")
+        user.city = showroom.city
+    for key, value in data.items():
+        setattr(user, key, value)
+    db.commit()
+    db.refresh(user)
+    _, showrooms = _name_maps(db)
+    return _consultant_item(db, user, showrooms)
+
+
+@router.get("/customers", response_model=list[AdminCustomerItem])
+def list_admin_customers(db: Session = Depends(get_db)):
+    lead_counts = dict(db.execute(select(Lead.customer_id, func.count(Lead.lead_id))
+                                  .where(Lead.customer_id.is_not(None)).group_by(Lead.customer_id)).all())
+    customers = db.scalars(select(User).where(User.role == UserRole.CUSTOMER).order_by(User.created_at.desc()))
+    return [AdminCustomerItem(id=u.id, username=u.username, full_name=u.full_name, phone=u.phone, email=u.email,
+                              city=u.city, active=u.active, lead_count=lead_counts.get(u.id, 0),
+                              created_at=u.created_at, last_login_at=u.last_login_at) for u in customers]
+
+
+@router.get("/showrooms", response_model=list[ShowroomItem])
+def list_admin_showrooms(db: Session = Depends(get_db)):
+    return [to_showroom_item(item) for item in db.scalars(select(Showroom).order_by(Showroom.city, Showroom.name))]
+
+
+@router.patch("/showrooms/{showroom_id}", response_model=ShowroomItem)
+def update_admin_showroom(showroom_id: str, payload: AdminShowroomUpdate, db: Session = Depends(get_db)):
+    showroom = db.get(Showroom, showroom_id)
+    if showroom is None:
+        raise HTTPException(status_code=404, detail="Showroom not found")
+    for key, value in payload.model_dump(exclude_unset=True).items():
+        setattr(showroom, key, value)
+    db.commit()
+    db.refresh(showroom)
+    return to_showroom_item(showroom)
+
+
+@router.get("/test-drives", response_model=list[TestDriveQueueItem])
+def list_admin_test_drives(db: Session = Depends(get_db),
+                           drive_status: Annotated[TestDriveStatus | None, Query(alias="status")] = None):
+    statuses = [drive_status.value] if drive_status else [s.value for s in TestDriveStatus]
+    return [TestDriveQueueItem.model_validate(item) for item in LeadService(db).pending_test_drives(None, statuses)]
+
+
+@router.get("/analytics/overview")
+def admin_analytics(db: Session = Depends(get_db), days: int = Query(30, ge=7, le=90)) -> dict:
+    """System-wide funnel, per-showroom and per-consultant performance, daily trend."""
+    return system_overview(db, days=days)
