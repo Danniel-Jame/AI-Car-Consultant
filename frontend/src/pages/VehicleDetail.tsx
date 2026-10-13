@@ -84,6 +84,13 @@ const pageSections: RailSection[] = [
   { label: 'Xe liên quan', selector: '#vehicle-related' },
 ];
 
+/** Models without published variants (Lạc Hồng): overview, 3D frame, "no information yet". */
+const referenceSections: RailSection[] = [
+  { label: 'Tổng quan', selector: '#vehicle-overview' },
+  { label: 'Không gian 3D', selector: '#vehicle-3d' },
+  { label: 'Thông tin mẫu xe', selector: '#vehicle-noinfo' },
+];
+
 /**
  * Related vehicles: presentational proximity only (same seats, then
  * nearest price) — NOT a recommendation ranking; the engine owns ranking.
@@ -247,7 +254,8 @@ function VehicleDetailContent() {
   // different wide exterior shot, never repeating the design banner or the test-drive CTA photo.
   const specPhotos = useMemo(() => {
     const taken = new Set([posterUrl, ctaUrl].filter(Boolean));
-    const pool = ownPhotos.filter((p) => !p.render && !taken.has(p.url));
+    // Spec art fills a wide panel: photos under ~1400px wide visibly pixelate there.
+    const pool = ownPhotos.filter((p) => !p.render && !taken.has(p.url) && (p.width === 0 || p.width >= 1400));
     return { exterior: pool.filter((p) => !p.interior), interior: pool.filter((p) => p.interior) };
   }, [ownPhotos, posterUrl, ctaUrl]);
   const specGroupIndex = Math.max(0, specGroups.findIndex((group) => group.id === activeSpecGroup?.id));
@@ -521,7 +529,8 @@ function VehicleDetailContent() {
       DISCONTINUED: 'Đã ngừng bán',
     };
     return (
-      <motion.div className="vdetail" variants={fadeUp} initial="hidden" animate="show">
+      <motion.div ref={pageRef} className="vdetail" variants={fadeUp} initial="hidden" animate="show">
+        <SectionRail sections={referenceSections} />
         <div className="vdetail__top" id="vehicle-overview">
         <div className="vdetail__hero vdetail__hero--no-variant">
           <div className="vdetail__intro"><p className="v-eyebrow">{t('vehicle.catalogCrumb')} / {vehicle.name}</p><h1 className="v-h1 vdetail__title">{vehicle.name}</h1>
@@ -591,8 +600,14 @@ function VehicleDetailContent() {
         </div>
         </div>
         <div id="vehicle-3d"><TurntableComingSoon vehicleName={vehicle.name} /></div>
-        <section className="vdetail__specs"><h2 className="v-h2">Thông tin mẫu xe</h2>
-          <Link to="/catalog"><Button variant="secondary">{t('vehicle.back')}</Button></Link>
+        <section id="vehicle-noinfo" className="vdetail__noinfo" aria-labelledby="vdetail-noinfo-title">
+          <div className="vdetail__noinfo-studio" aria-hidden="true"><span className="turntable__grid" /></div>
+          <h2 className="vdetail__noinfo-title" id="vdetail-noinfo-title">
+            {'Chưa có thông tin'.split('').map((ch, i) => (
+              <span key={i} style={{ '--i': i } as React.CSSProperties}>{ch === ' ' ? ' ' : ch}</span>
+            ))}
+          </h2>
+          <p>Thông số kỹ thuật và giá bán {vehicle.name} sẽ được cập nhật ngay khi VinFast công bố chính thức.</p>
         </section>
       </motion.div>
     );

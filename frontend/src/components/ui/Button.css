@@ -125,18 +125,18 @@
   --btn-shadow: 0 4px 16px rgba(197, 57, 57, 0.22);
 }
 
-/* AI — electric blue gradient + glow */
+/* AI — same ink pill as primary actions; the ✦ icon marks it as an AI action. */
 .vf-btn--ai {
-  --btn-bg: linear-gradient(135deg, var(--vf-blue-500) 0%, var(--vf-blue-600) 100%);
+  --btn-bg: var(--v-accent, #0a0a0a);
   --btn-fg: #fff;
   --btn-border: transparent;
-  --btn-shadow: var(--vf-shadow-glow-blue);
-  --btn-shadow-hover: var(--vf-shadow-glow-blue-strong);
+  --btn-shadow: 0 4px 16px rgba(10, 10, 10, 0.18);
+  --btn-shadow-hover: 0 8px 24px rgba(10, 10, 10, 0.26);
   font-weight: var(--vf-weight-bold);
 }
 
 .vf-btn--ai:hover:not(:disabled) {
-  --btn-bg: linear-gradient(135deg, var(--vf-blue-400) 0%, var(--vf-blue-500) 100%);
+  --btn-bg: #1c1c1e;
 }
 
 /* === Block === */

@@ -6,7 +6,8 @@
  * selection is staged by the parent and applied through one CTA.
  */
 import { useTranslation } from 'react-i18next';
-import { VehicleImage } from '../vehicle/VehicleImage';
+import { Dropdown } from '../ui/Dropdown';
+import { catalogImageFor } from '../../lib/media';
 import { Button } from '../ui/Button';
 import { bodyTypeVi } from '../../lib/catalogLabels';
 import './VehiclePickerGrid.css';
@@ -92,35 +93,35 @@ export function VehiclePickerGrid({
             placeholder="VF 8…"
           />
         </label>
-        <label className="vpc__filter">
+        <div className="vpc__filter">
           <span>{t('compare.bodyType', { defaultValue: 'Kiểu thân xe' })}</span>
-          <select value={filters.body} onChange={(e) => set({ body: e.target.value })} aria-label={t('compare.bodyType', { defaultValue: 'Kiểu thân xe' })}>
-            <option value="">{t('compare.all', { defaultValue: 'Tất cả' })}</option>
-            {bodyTypes.map((b) => (
-              <option key={b} value={b}>{bodyTypeVi(b)}</option>
-            ))}
-          </select>
-        </label>
-        <label className="vpc__filter">
+          <Dropdown
+            label={t('compare.bodyType', { defaultValue: 'Kiểu thân xe' })}
+            value={filters.body}
+            onChange={(body) => set({ body })}
+            options={[{ value: '', label: t('compare.all', { defaultValue: 'Tất cả' }) }, ...bodyTypes.map((b) => ({ value: b, label: bodyTypeVi(b) }))]}
+          />
+        </div>
+        <div className="vpc__filter">
           <span>{t('compare.seats', { defaultValue: 'Số chỗ' })}</span>
-          <select value={filters.seats} onChange={(e) => set({ seats: e.target.value })} aria-label={t('compare.seats', { defaultValue: 'Số chỗ' })}>
-            <option value="">{t('compare.all', { defaultValue: 'Tất cả' })}</option>
-            {seatCounts.map((s) => (
-              <option key={s} value={s}>{s}</option>
-            ))}
-          </select>
-        </label>
-        <label className="vpc__filter">
+          <Dropdown
+            label={t('compare.seats', { defaultValue: 'Số chỗ' })}
+            value={filters.seats}
+            onChange={(seats) => set({ seats })}
+            options={[{ value: '', label: t('compare.all', { defaultValue: 'Tất cả' }) }, ...seatCounts.map((n) => ({ value: String(n), label: `${n} chỗ` }))]}
+          />
+        </div>
+        <div className="vpc__filter">
           <span>{t('compare.maxPrice', { defaultValue: 'Giá tối đa' })}</span>
-          <select value={filters.maxPrice} onChange={(e) => set({ maxPrice: e.target.value })} aria-label={t('compare.maxPrice', { defaultValue: 'Giá tối đa' })}>
-            <option value="">{t('compare.all', { defaultValue: 'Tất cả' })}</option>
-            {[500_000_000, 900_000_000, 1_200_000_000]
+          <Dropdown
+            label={t('compare.maxPrice', { defaultValue: 'Giá tối đa' })}
+            value={filters.maxPrice}
+            onChange={(maxPrice) => set({ maxPrice })}
+            options={[{ value: '', label: t('compare.all', { defaultValue: 'Tất cả' }) }, ...[500_000_000, 900_000_000, 1_200_000_000]
               .filter((v) => maxPriceBound == null || v <= maxPriceBound)
-              .map((v) => (
-                <option key={v} value={v}>≤ {(v / 1_000_000).toLocaleString('vi-VN')} tr</option>
-              ))}
-          </select>
-        </label>
+              .map((v) => ({ value: String(v), label: `≤ ${(v / 1_000_000).toLocaleString('vi-VN')} triệu` }))]}
+          />
+        </div>
       </div>
       <div className="vpc__grid" role="listbox" aria-multiselectable="true">
         {filteredItems.map((x) => {
@@ -138,11 +139,8 @@ export function VehiclePickerGrid({
               className={`vpc__card${staged ? ' is-selected' : ''}`}
             >
               <span className="vpc__image">
-                <VehicleImage
-                  vehicleId={x.vehicleId}
-                  name={x.name}
-                  backendAssets={x.imageUrl ? [{ url: x.imageUrl, is_primary: true }] : undefined}
-                />
+                {/* Same signature-paint studio image as the catalog and the header menu. */}
+                <img className="vpc__photo" src={catalogImageFor(x.vehicleId, x.imageUrl) ?? ''} alt="" loading="lazy" decoding="async" />
                 <span className="vpc__mark" aria-hidden="true">{staged ? '✓' : '+'}</span>
               </span>
               <strong>{x.vehicleName}</strong>

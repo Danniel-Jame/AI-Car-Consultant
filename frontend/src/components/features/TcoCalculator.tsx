@@ -190,9 +190,6 @@ export function TcoCalculator({ variantId, priceVnd: propPrice, vehicleName: pro
               />
               <span className="tco-cost__unit">kWh/100km</span>
             </div>
-            <span className="tco-cost__hint">
-              Catalog chuẩn: <strong>{catalogConsumption ?? 16.5} kWh/100km</strong>
-            </span>
           </label>
         </div>
       </div>
@@ -277,10 +274,6 @@ export function TcoCalculator({ variantId, priceVnd: propPrice, vehicleName: pro
           <span>Bình quân chi phí mỗi tháng (gồm xe & vận hành)</span>
           <strong>{money(avgMonthlyVnd)} / tháng</strong>
         </div>
-
-        <p className="rolling-cost__caveat">
-          Ước tính theo công thức TCO chuẩn hóa: Tổng chi phí = Giá xe + (Số năm × [Tiền sạc + Bảo hiểm + Bảo dưỡng]) - Giá trị thanh lý. Bạn có thể tự do nhập điều chỉnh các số liệu ở các ô trên.
-        </p>
       </div>
 
       <details className="rolling-cost__sources">

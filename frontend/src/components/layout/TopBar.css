@@ -291,3 +291,126 @@
     animation: none;
   }
 }
+
+/* ---- Model mega menu: the cars' signature paint is the only colour; chrome stays monochrome. ---- */
+.v-header__link--mega { border: 0; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; gap: 8px; }
+.v-header__caret { transition: transform 200ms var(--v-ease-out); }
+.v-header__link--mega[aria-expanded="true"] .v-header__caret { transform: rotate(180deg); }
+.v-header__menu-user { display: flex; flex-direction: column; gap: 2px; }
+.v-header__menu-user strong { color: var(--v-text); font-size: 14px; }
+.v-header__menu-user small { font-size: 12px; }
+
+/* The model menu floats under the header as a compact panel; the page behind it is dimmed and blurred. */
+/* While the model menu is open the header is solid: a backdrop-filter on it would make it the
+   containing block of the fixed backdrop below and keep that backdrop inside the header. */
+.v-header.is-mega { background: var(--v-surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
+.v-mega-backdrop {
+  position: fixed;
+  /* Inside the header's stacking context, covering only the page below it. */
+  inset: var(--v-header-height, 76px) 0 0 0;
+  z-index: -1;
+  background: rgba(10, 10, 10, 0.28);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  animation: v-mega-fade 200ms var(--v-ease-out);
+}
+.v-mega {
+  /* Full width under the header; the height stays compact. */
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  z-index: var(--v-z-popover);
+  overflow: hidden;
+  border-top: 1px solid var(--v-line);
+  border-radius: 0 0 20px 20px;
+  background: var(--v-surface);
+  box-shadow: 0 30px 70px rgba(10, 10, 10, 0.22);
+  animation: v-mega-in 240ms var(--v-ease-out);
+}
+.v-mega__inner {
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr);
+  /* A fixed height (not max-height) so the grid scrolls inside and the head row stays in view. */
+  height: min(calc(100dvh / 0.9 - var(--v-header-height) - 56px), 560px);
+  grid-template-rows: minmax(0, 1fr);
+}
+.v-mega__side { padding: 14px 12px 16px clamp(12px, 2.2vw, 40px); border-right: 1px solid var(--v-line); overflow-y: auto; }
+.v-mega__groups, .v-mega__tools { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.v-mega__groups button { width: 100%; min-height: 48px; display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 12px; border: 0; border-radius: 12px; background: none; font: inherit; text-align: left; cursor: pointer; color: var(--v-text-muted); }
+.v-mega__groups button > span:first-child { display: flex; flex-direction: column; gap: 2px; }
+.v-mega__groups strong { font-size: 14px; font-weight: 650; color: var(--v-text); }
+.v-mega__groups small { font-size: 12px; }
+.v-mega__groups button:hover { background: var(--v-surface-muted); }
+.v-mega__groups button[aria-pressed="true"] { background: var(--v-text); color: rgba(255, 255, 255, 0.7); }
+.v-mega__groups button[aria-pressed="true"] strong { color: #fff; }
+.v-mega__label { display: block; margin: 16px 12px 6px; font-size: 12.5px; font-weight: 650; color: var(--v-text-muted); }
+.v-mega__tools a { white-space: nowrap; display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 10px; color: var(--v-text); text-decoration: none; font-size: 13.5px; font-weight: 600; }
+.v-mega__tools a:hover { background: var(--v-surface-muted); }
+.v-mega__tools svg { color: var(--v-text-muted); flex-shrink: 0; }
+
+.v-mega__main { display: grid; grid-template-rows: auto minmax(0, 1fr); min-height: 0; }
+.v-mega__head { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px clamp(20px, 2.2vw, 40px) 12px 20px; border-bottom: 1px solid var(--v-line); }
+.v-mega__head h2 { margin: 0; font-size: 17px; font-weight: 750; letter-spacing: -0.02em; color: var(--v-text); }
+.v-mega__head p { margin: 2px 0 0; font-size: 13px; color: var(--v-text-muted); }
+.v-mega__head-actions { display: flex; align-items: center; gap: 8px; }
+.v-mega__all { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 16px; border-radius: 999px; background: var(--v-text); color: #fff; font-size: 13.5px; font-weight: 650; text-decoration: none; transition: transform 160ms var(--v-ease-out), box-shadow 160ms var(--v-ease-out); }
+.v-mega__all:hover { transform: translateY(-1px); box-shadow: 0 8px 20px rgba(10, 10, 10, 0.16); }
+.v-mega__all svg { transition: transform 200ms var(--v-ease-out); }
+.v-mega__all:hover svg { transform: translateX(2px); }
+.v-mega__close { width: 36px; height: 36px; display: grid; place-items: center; border: 1px solid var(--v-line); border-radius: 999px; background: var(--v-surface); color: var(--v-text); cursor: pointer; transition: background-color 160ms, border-color 160ms; }
+.v-mega__close:hover { background: var(--v-surface-muted); border-color: color-mix(in srgb, var(--v-text) 24%, transparent); }
+.v-mega__all:focus-visible, .v-mega__close:focus-visible, .v-mega__groups button:focus-visible { outline: 2px solid var(--v-text); outline-offset: 2px; }
+.v-mega__grid { list-style: none; margin: 0; padding: 10px 16px 18px; align-content: start; animation: v-mega-swap 220ms var(--v-ease-out); display: grid; grid-template-columns: repeat(auto-fill, minmax(176px, 1fr)); gap: 4px; overflow-y: auto; }
+.v-mega__card { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 10px 12px; border-radius: 14px; text-decoration: none; color: var(--v-text); text-align: center; transition: background-color 180ms var(--v-ease-out); }
+.v-mega__card:hover { background: var(--v-surface-muted); }
+.v-mega__card[aria-current="page"] { background: var(--v-surface-muted); box-shadow: inset 0 0 0 1px var(--v-line); }
+.v-mega__card:focus-visible { outline: 2px solid var(--v-text); outline-offset: 2px; }
+.v-mega__img { width: 100%; aspect-ratio: 16 / 8.5; display: grid; place-items: center; }
+.v-mega__img img { width: 100%; height: 100%; object-fit: contain; transition: transform 320ms var(--v-ease-out); }
+.v-mega__card:hover .v-mega__img img { transform: translateY(-3px) scale(1.03); }
+.v-mega__img--photo img { object-fit: cover; border-radius: 14px; }
+.v-mega__card:hover .v-mega__img--photo img { transform: scale(1.02); }
+.v-mega__card strong { font-size: 14px; font-weight: 700; letter-spacing: -0.01em; }
+.v-mega__chips { display: inline-flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+.v-mega__chips span { padding: 2px 8px; border-radius: 999px; background: var(--v-surface-muted); font-size: 11.5px; font-weight: 600; color: var(--v-text-muted); }
+.v-mega__empty { margin: 0; padding: 48px; color: var(--v-text-muted); }
+
+/* ---- Full menu sheet (burger): whole site at a glance, any width ---- */
+.v-sheet {
+  position: fixed;
+  top: var(--v-header-height);
+  right: 0;
+  bottom: 0;
+  width: min(440px, 100vw);
+  z-index: var(--v-z-popover);
+  overflow-y: auto;
+  padding: 8px 10px 32px;
+  background: var(--v-surface);
+  border-left: 1px solid var(--v-line);
+  box-shadow: -30px 0 60px rgba(10, 10, 10, 0.12);
+  animation: v-sheet-in 280ms var(--v-ease-out);
+}
+.v-sheet section + section { border-top: 1px solid var(--v-line); }
+.v-sheet__cta { display: flex; justify-content: space-between; margin: 10px 4px 4px; }
+.v-sheet__lines { display: flex; gap: 6px; overflow-x: auto; padding: 0 4px 10px; scrollbar-width: none; }
+.v-sheet__lines button { flex: 0 0 auto; min-height: 36px; padding: 0 14px; border: 1px solid var(--v-line); border-radius: 999px; background: var(--v-surface); color: var(--v-text); font: inherit; font-size: 13px; font-weight: 650; cursor: pointer; }
+.v-sheet__lines button[aria-pressed="true"] { background: var(--v-text); border-color: var(--v-text); color: #fff; }
+.v-sheet__model[aria-current="page"] { background: var(--v-surface-muted); }
+.v-sheet__models { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 0 4px; }
+.v-sheet__model { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 4px; border-radius: 12px; text-decoration: none; color: var(--v-text); font-size: 12.5px; font-weight: 650; text-align: center; }
+.v-sheet__model:hover { background: var(--v-surface-muted); }
+.v-sheet__model img { width: 100%; aspect-ratio: 16 / 9; object-fit: contain; }
+.v-sheet__more { display: block; margin: 6px 14px 14px; color: var(--v-text); font-size: 14px; font-weight: 700; }
+
+@keyframes v-mega-swap { from { opacity: 0; } to { opacity: 1; } }
+@keyframes v-mega-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+@keyframes v-mega-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes v-sheet-in { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .v-mega, .v-mega-backdrop, .v-sheet, .v-mega__grid { animation: none; } .v-mega__card:hover .v-mega__img img { transform: none; } }
+
+/* One menu per width: the model menu on desktop, the burger sheet where the model menu is hidden. */
+.v-header__burger { display: block; }
+@media (min-width: 1200px) { .v-header__burger, .v-sheet { display: none; } }
+@media (max-width: 1199px) { .v-mega, .v-mega-backdrop { display: none; } }
+@media (max-width: 1360px) and (min-width: 1200px) { .v-header__link { padding: 8px 13px; } }

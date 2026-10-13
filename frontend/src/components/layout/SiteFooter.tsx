@@ -53,7 +53,7 @@ export function SiteFooter() {
       <div className="v-footer__legal">
         <span>{t('footer.rights')}</span>
         <nav className="v-footer__staff" aria-label={t('footer.consultant')}>
-          <Link to="/consultant/login">{t('footer.consultant')}</Link>
+          <Link to="/staff/login">{t('footer.consultant')}</Link>
           <Link to="/admin/login">{t('footer.admin')}</Link>
         </nav>
       </div>

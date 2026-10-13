@@ -8,6 +8,7 @@ import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
 import { VehicleImage } from '../vehicle/VehicleImage';
 import { formatPriceVnd } from '../../lib/format';
+import { catalogImageFor } from '../../lib/media';
 import type { VehicleColor } from '../../types/api';
 import './InventoryItem.css';
 
@@ -53,6 +54,7 @@ export function InventoryItem({
     ANNOUNCED: 'Chưa mở bán',
     DISCONTINUED: 'Đã ngừng bán',
   };
+  const cardImage = catalogImageFor(vehicleId, imageUrl);
   const meta = [
     bodyType,
     variantCount > 0 ? t('catalog.variants', { n: variantCount }) : 'Thông tin phiên bản đang cập nhật',
@@ -79,13 +81,13 @@ export function InventoryItem({
             onClick={onToggleCompare}
             disabled={compareDisabled}
           >
-            <VehicleImage vehicleId={vehicleId} name={name} backendAssets={imageUrl ? [{ url: imageUrl, is_primary: true }] : undefined} className="inv-item__photo" />
+            <VehicleImage vehicleId={vehicleId} name={name} backendAssets={cardImage ? [{ url: cardImage, is_primary: true }] : undefined} className="inv-item__photo" />
             <span className="inv-item__select-mark" aria-hidden="true">{selected ? '✓' : '+'}</span>
           </button>
         ) : (
           <>
             <Link to={`/vehicles/${vehicleId}`} aria-label={name}>
-              <VehicleImage vehicleId={vehicleId} name={name} backendAssets={imageUrl ? [{ url: imageUrl, is_primary: true }] : undefined} className="inv-item__photo" />
+              <VehicleImage vehicleId={vehicleId} name={name} backendAssets={cardImage ? [{ url: cardImage, is_primary: true }] : undefined} className="inv-item__photo" />
             </Link>
             <Link to={`/vehicles/${vehicleId}`} className="inv-item__arrow" aria-label={name}>
               <span aria-hidden="true">→</span>
