@@ -112,12 +112,9 @@ note.md
 .ai-log/codex-sync-state.json
 screenshots/
 
-# Local demo credentials (never commit)
-.local/demo-accounts.json
+# Local demo credentials and seed notes (never commit)
+.local/
 .ai-orchestrator
-
-# Local demo credentials (never commit)
-.local/demo-accounts.json
 
 # Local AI tooling
 .ai-orchestrator

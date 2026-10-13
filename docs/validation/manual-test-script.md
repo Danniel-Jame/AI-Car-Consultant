@@ -16,37 +16,66 @@ Chờ `backend` và `frontend` ở trạng thái `healthy`
 (`docker compose ps`). Các container `migrate`, `seed`, `seed-demo-users`,
 `seed-leads` chạy một lần rồi `Exited (0)`; đó là bình thường.
 
-### 0.2 Tạo tài khoản demo (khách hàng, admin, đội 6 tư vấn viên)
+### 0.2 Tạo thế giới demo (4 showroom, 1 admin, 8 tư vấn viên, 10 khách hàng)
 
-Mật khẩu nằm trong `.local/demo-accounts.json` (đã gitignore, không chia sẻ ra ngoài).
-Bước 1 chỉ ghi file trên máy (bổ sung tài khoản còn thiếu, giữ nguyên mật khẩu cũ);
-bước 2 tạo user trong DB Docker và chia đều lead demo cho đội tư vấn:
+Mật khẩu và bảng tóm tắt dữ liệu đã seed nằm trong `.local/demo-accounts.json` và
+`.local/demo-accounts.md` (cả thư mục `.local/` đã gitignore, không chia sẻ ra ngoài).
+
+Seed chạy **qua API thật** của ứng dụng (FastAPI TestClient trong tiến trình), không
+chèn tay bản ghi tài khoản hay lead: admin tạo tư vấn viên rồi gán showroom; từng
+khách tự đăng ký, đăng nhập, xác nhận nhu cầu, so sánh xe, chat với AI (4 khách),
+rồi đặt lịch lái thử hoặc gửi yêu cầu tư vấn; hệ thống tự phân bổ lead; tư vấn viên
+được phân bổ tự xử lý lead (liên hệ, duyệt đề xuất AI, xác nhận/hoàn thành lái thử,
+chuyển đổi hoặc đóng); admin phân công lại một lead. Chỉ showroom (dữ liệu tham chiếu,
+không có API tạo) và admin đầu tiên (chỉ admin mới tạo được admin) được tạo trực tiếp.
+
+```bash
+python -m scripts.create_demo_accounts --reset            # xóa toàn bộ tài khoản + dữ liệu của họ rồi dựng lại
+python -m scripts.create_demo_accounts --reset --no-chat  # như trên nhưng bỏ lượt chat AI (không gọi LLM)
+python -m scripts.create_demo_accounts                    # chỉ bổ sung phần còn thiếu, giữ dữ liệu hiện có
+```
+
+Trên Docker, chép file mật khẩu vào container rồi chạy script tương tự:
 
 ```bash
 python -c "from scripts.create_demo_accounts import _load_or_create_credentials as f; f()"
 docker compose exec -T backend mkdir -p /app/.local
 docker compose cp .local/demo-accounts.json backend:/app/.local/demo-accounts.json
-docker compose exec -T backend python -m scripts.create_demo_accounts
-docker compose exec -T -u root backend rm -f /app/.local/demo-accounts.json
+docker compose exec -T backend python -m scripts.create_demo_accounts --reset
+docker compose cp backend:/app/.local/demo-accounts.md .local/demo-accounts.md
+docker compose exec -T -u root backend rm -rf /app/.local
 ```
 
-Kết quả mong đợi: `Demo leads assigned to the consultant team: 30`.
+`--reset` xóa người dùng, lead, lịch lái thử, phiên chat và hồ sơ nhu cầu; catalog và
+4 showroom được giữ. Mật khẩu của tên đăng nhập đã có trong file được giữ nguyên.
 
-| Vai trò | Tên đăng nhập | Trang đăng nhập |
+| Vai trò | Tên đăng nhập | Showroom / khu vực |
 |---|---|---|
-| Khách hàng | `customer.demo@p088.local` | http://localhost:3000/login |
-| Quản trị viên | `admin.demo@p088.local` | http://localhost:3000/admin/login |
-| Tư vấn viên (6) | `consultant.demo@p088.local`, `tvv.lan@…`, `tvv.minh@…`, `tvv.hoa@…`, `tvv.tuan@…`, `tvv.linh@…` (đuôi `@p088.local`) | http://localhost:3000/consultant/login |
+| Quản trị viên | `admin.demo@p088.local` | Toàn hệ thống — `/staff/login`, chọn “Quản trị viên” |
+| Tư vấn viên | `tvv.lan@p088.local`, `tvv.khoa@p088.local` | VinFast Landmark 81 (HCM) |
+| Tư vấn viên | `tvv.minh@p088.local`, `tvv.thao@p088.local` | VFXanh Thủ Đức (HCM) |
+| Tư vấn viên | `tvv.hoa@p088.local`, `tvv.nam@p088.local` | VinFast Phạm Văn Đồng (HN) |
+| Tư vấn viên | `tvv.tuan@p088.local`, `tvv.ngoc@p088.local` | VinFast Long Biên (HN) |
+| Khách hàng (HCM) | `customer.demo`, `khach.huy`, `khach.mai`, `khach.phong`, `khach.vy` (`@p088.local`) | `/login` |
+| Khách hàng (HN) | `khach.trang`, `khach.ducanh`, `khach.quan`, `khach.ha`, `khach.son` (`@p088.local`) | `/login` |
 
-Dữ liệu demo:
-- 30 lead tổng hợp (không phải người thật) rải trong 30 ngày: 9 mới, 7 đã liên hệ,
-  6 tiềm năng, 4 đã chuyển đổi, 4 đã mất; 13 lịch lái thử (chờ xác nhận, đã xếp lịch,
-  hoàn thành, đã hủy). Mỗi tư vấn viên phụ trách 5 lead.
-- Lead **mới do khách tạo** (mục 3) tự gán cho tư vấn viên được tạo sớm nhất,
-  thường là `consultant.demo`.
-- Không chạy `seed_playwright_users` (E2E) trên DB dùng để test tay, nếu không
-  lead mới sẽ về `pw_consultant`.
-- Dùng cửa sổ ẩn danh riêng cho mỗi vai trò để tránh lẫn phiên.
+Khách hàng đăng nhập được bằng tên đăng nhập, email hoặc số điện thoại. Tài khoản
+nhân viên bị từ chối ở trang khách hàng và ngược lại (backend kiểm tra `portal`/`role`).
+
+Dữ liệu demo (chi tiết từng khách trong `.local/demo-accounts.md`):
+- Mỗi khách một hành trình, đủ các trạng thái: mới, đã liên hệ, tiềm năng (đã xác
+  nhận lịch), đã chuyển đổi (lái thử xong), đã đóng; một yêu cầu không chọn showroom
+  (phân bổ theo thành phố) và một lead admin phân công lại.
+- Lead được **phân bổ theo showroom khách chọn**: tư vấn viên của showroom đó, người
+  ít lead đang mở nhất được ưu tiên; showroom chưa có người → tư vấn viên cùng thành
+  phố; không có showroom/thành phố → toàn hệ thống. Lý do phân bổ hiện ở chi tiết lead.
+- Lead từ chat AI có danh sách đề xuất của AI để tư vấn viên duyệt; lead từ form không
+  qua chat thì không có (đúng như trên web).
+- Mọi dữ liệu được tạo tại thời điểm chạy seed nên biểu đồ xu hướng dồn vào ngày seed.
+- Không chạy `seed_playwright_users` (E2E) hay `load_leads` trên DB dùng để test tay:
+  chúng thêm tài khoản/lead tổng hợp ngoài đội hình này.
+- Dùng cửa sổ ẩn danh riêng cho mỗi vai trò để tránh lẫn phiên. “Ghi nhớ đăng nhập”
+  tắt thì phiên kết thúc khi đóng trình duyệt; đăng xuất ở một tab áp dụng cho mọi tab.
 
 ### 0.3 Kiểm tra nhanh
 
@@ -80,7 +109,7 @@ Ghi kết quả từng bước vào cột **KQ** (Đạt / Lỗi + ghi chú, ả
 | 1.15 | Nhập km/tháng `-5` | Ô tự về `1`, không lỗi trang | |
 | 1.16 | Bấm chữ "Thời gian sở hữu" (không bấm nút) | **Không** tự chọn 3 năm (lỗi cũ đã sửa) | |
 | 1.17 | Mở `/recommendations` | Chuyển sang `/login` | |
-| 1.18 | Mở `/consultant` và `/admin` | Chuyển sang trang đăng nhập tương ứng | |
+| 1.18 | Mở `/consultant`, `/admin`, `/staff` | Chuyển sang `/staff/login` (Cổng nhân viên) | |
 
 ## 2. Chatbot P088 (khách chưa đăng nhập)
 
@@ -99,7 +128,9 @@ Ghi kết quả từng bước vào cột **KQ** (Đạt / Lỗi + ghi chú, ả
 
 | # | Thao tác | Kỳ vọng | KQ |
 |---|---|---|---|
-| 3.1 | Đăng nhập tại `/login` | Header hiện menu tài khoản | |
+| 3.0 | `/register`: nhập họ tên, SĐT, email, khu vực, tên đăng nhập, mật khẩu, nhập lại mật khẩu sai | Báo “Mật khẩu xác nhận không khớp.”; nhập đúng thì chuyển về `/login` với thông báo “Đăng ký thành công” và tên đăng nhập điền sẵn | |
+| 3.0b | Trang `/login` | Không còn nút “Tiếp tục với tư cách khách” và “Tôi là tư vấn viên” | |
+| 3.1 | Đăng nhập tại `/login` (thử bằng SĐT `0900000201`) | Về **trang chủ**; header hiện menu tài khoản; bấm ra ngoài menu thì menu đóng | |
 | 3.2 | Mở chat, gửi lần lượt: `Ngân sách tối đa 900 triệu` → `Gia đình 4 người, cần 5 chỗ` → `Chủ yếu đi trong thành phố` → `Tư vấn xe phù hợp` | Mỗi câu một trả lời; cuối cùng có khối "🎯 Mẫu xe phù hợp nhất (N)" với thẻ xe | |
 | 3.3 | Bấm một thẻ xe gợi ý | Mở trang chi tiết xe đó | |
 | 3.4 | Hỏi `Tôi muốn gặp sale để lái thử` | AI xác nhận kết nối chuyên viên; có nút **💬 Nhờ tư vấn viên liên hệ** | |
@@ -107,68 +138,56 @@ Ghi kết quả từng bước vào cột **KQ** (Đạt / Lỗi + ghi chú, ả
 | 3.6 | `/profile` | Hồ sơ nhu cầu có ngân sách 900 triệu, 4 người… | |
 | 3.7 | `/recommendations` | "Gợi ý phù hợp với bạn" với danh sách xe | |
 | 3.8 | `/contact?vehicle=vf8`: nhập tên `X`, SĐT `123` → **GỬI YÊU CẦU TƯ VẤN** | Báo lỗi "Họ tên từ 2 đến 80 ký tự." và SĐT chưa đúng; không gửi | |
-| 3.9 | Nhập tên hợp lệ, SĐT `09xxxxxxxx`, tick đồng ý → gửi | "Yêu cầu đã được ghi nhận", có mã yêu cầu; chỉ tạo 1 lead | |
-| 3.10 | **Xem yêu cầu của tôi** (`/my-leads`) | Thấy lead vừa tạo với VF 8 | |
+| 3.9 | Họ tên/SĐT/email đã tự điền từ tài khoản; chọn khung giờ + showroom, tick đồng ý → gửi | "Yêu cầu đã được ghi nhận", có mã yêu cầu; chỉ tạo 1 lead | |
+| 3.10 | **Hồ sơ tư vấn** (`/my-leads`) | Thông tin liên hệ (sửa được), nhu cầu, mỗi yêu cầu có ảnh xe, tiến độ 4 bước, showroom, tư vấn viên, lịch lái thử; không hiện mã nội bộ dài | |
 | 3.11 | `/test-drive?variant=vf8_eco`: chọn ngày **quá khứ** | Bị chặn, báo lỗi ngày | |
-| 3.12 | Chọn ngày tương lai, tick đồng ý → gửi | "Mã đặt lịch …" | |
+| 3.12 | Chọn ngày tương lai, khung giờ, khu vực + **showroom** (bắt buộc), tick đồng ý → gửi | "Mã đặt lịch …" kèm showroom; lead về đúng tư vấn viên của showroom đó (mục 4.3) | |
 | 3.13 | Đăng xuất | Header về "Đăng nhập"; mở chat **không** còn hội thoại của customer | |
 | 3.14 | Đăng xuất ngay khi vừa tải lại trang (bấm nhanh) | Vẫn đăng xuất hẳn, không tự đăng nhập lại (lỗi đã sửa) | |
 
-## 4. Tư vấn viên (đăng nhập `consultant.demo@p088.local`)
+## 4. Tư vấn viên (Cổng nhân viên, đăng nhập `tvv.minh@p088.local`)
 
 | # | Thao tác | Kỳ vọng | KQ |
 |---|---|---|---|
-| 4.1 | Đăng nhập tại `/consultant/login` | Vào `/consultant`; khung giống trang admin (sidebar trắng có icon: Tổng quan, Khách hàng / Leads, Pipeline, Lịch lái thử, Phân tích chuyển đổi) | |
-| 4.2 | Dashboard | 5 thẻ KPI có icon; biểu đồ cột "Xu hướng 30 ngày"; donut trạng thái lead; thanh "Dòng xe được quan tâm nhất" hiện tên xe (không phải mã) | |
-| 4.2b | Khối **Việc cần làm hôm nay** | 4 nhóm: lead mới quá 24h, lái thử hôm nay & ngày mai, lịch chờ xác nhận, lead tiềm năng 7+ ngày; bấm tên khách mở đúng lead | |
-| 4.3 | Mục "Lịch lái thử cần xác nhận" | Thấy lịch lái thử từ bước 3.12, trạng thái "Chờ xác nhận" | |
-| 4.4 | Bấm **Xác nhận** | Dòng biến khỏi hàng chờ | |
-| 4.5 | **Khách hàng / Leads** | 5 lead demo của mình + lead của customer (từ 3.9); bộ lọc trạng thái bằng tiếng Việt | |
-| 4.5b | Đăng nhập `tvv.lan@p088.local` ở cửa sổ khác | Chỉ thấy 5 lead của chính mình, không thấy lead của tư vấn viên khác | |
-| 4.6 | Mở lead của customer | Thấy khách hàng, hồ sơ nhu cầu, hội thoại, đề xuất AI, "Ngữ cảnh so sánh / TCO" | |
-| 4.7 | Phần **Duyệt đề xuất (HITL)**: ghi chú → **Phê duyệt AI** | Hiện "Đã duyệt:" kèm các phiên bản xe | |
-| 4.7b | Thử **Từ chối** khi để trống ghi chú | Báo "Từ chối cần ghi rõ lý do cho khách hàng." | |
-| 4.8 | **Trạng thái lead** → "Đã liên hệ" | Nhãn trạng thái ở tiêu đề đổi; dashboard cập nhật số liệu | |
-| 4.8b | **Pipeline**: kéo thẻ cột "Mới" sang "Đã liên hệ" | Thẻ chuyển cột, có thông báo "Đã chuyển …"; tải lại trang vẫn giữ | |
-| 4.8c | Kéo thẻ "Mới" thả thẳng vào "Đã chuyển đổi" | Cột bị mờ khi kéo, không cho thả; dùng menu "Chuyển sang…" chỉ thấy bước hợp lệ | |
-| 4.8d | **Lịch lái thử**: tuần này | 7 cột Thứ 2 → Chủ nhật, hôm nay viền xanh; nút ‹ / Tuần này / › đổi tuần | |
-| 4.8e | Bấm **Xác nhận** trên một lịch "Chờ xác nhận", rồi **Hoàn thành** | Trạng thái đổi theo thứ tự; bộ lọc chip trạng thái ẩn/hiện đúng | |
-| 4.9 | **Phân tích chuyển đổi** | Thẻ số liệu, 3 tỷ lệ chuyển đổi, cột xu hướng 30 ngày, thanh trạng thái lead (màu theo trạng thái), donut lịch lái thử (có "Đã xếp lịch"), top dòng xe | |
-| 4.10 | Mở `/admin` | Bị chuyển về trang chủ (không có quyền) | |
-| 4.11 | Thử đăng nhập `/consultant/login` bằng tài khoản **customer** | Báo "Tài khoản này không phải tư vấn viên." | |
+| 4.1 | `/staff/login`, chọn **Tư vấn viên**, đăng nhập | Vào `/staff`; sidebar ghi “Tư vấn viên · VFXanh Thủ Đức”; menu: Bảng điều khiển, Lead của tôi, Pipeline, Lịch lái thử, Hiệu suất của tôi (không có mục Quản trị) | |
+| 4.1b | Cùng tài khoản nhưng chọn vai trò **Quản trị viên** | Báo “Tài khoản này không có quyền quản trị viên…”, không vào được | |
+| 4.2 | Bảng điều khiển | KPI, “Việc cần làm hôm nay”, xu hướng 30 ngày, donut trạng thái, “Lịch lái thử cần xác nhận” | |
+| 4.3 | Khách `customer.demo` đặt lịch lái thử tại **VFXanh Thủ Đức** (mục 3) | Trong ≤30 giây có thông báo lead mới; lead hiện trong “Lead của tôi” với showroom VFXanh Thủ Đức | |
+| 4.4 | Đăng nhập `tvv.lan` (Landmark 81) ở cửa sổ khác | Không thấy lead vừa đặt ở Thủ Đức | |
+| 4.5 | Mở chi tiết lead | Khối: Tiến độ (stepper), Nhu cầu khách hàng, Đề xuất của AI, Lịch lái thử, Hội thoại (thu gọn); cột phải: Liên hệ, Phân bổ (showroom, người phụ trách, cách phân bổ), Dòng thời gian. Không hiện mã session, JSON hay mã phiên bản thô | |
+| 4.6 | Khung liên hệ / giờ lái thử | Hiện dạng chuẩn “Buổi sáng (8:00 – 12:00)” hoặc “15:30 – 17:30”, không còn “morning” | |
+| 4.7 | Duyệt đề xuất: “Giữ đề xuất” + chọn ghi chú từ dropdown → **Lưu quyết định** | Nhãn “Đã duyệt”, hiện ghi chú đã chọn | |
+| 4.7b | “Điều chỉnh”: chọn phiên bản thay thế từ dropdown (tối đa 3) + lý do | Lưu được; thiếu lý do hoặc phiên bản thì báo lỗi rõ | |
+| 4.8 | Stepper: bấm “Đã liên hệ” | Lead chuyển trạng thái, dòng thời gian ghi tên tư vấn viên | |
+| 4.8b | **Lịch lái thử**: Xác nhận → Hoàn thành | Trạng thái đổi theo thứ tự; hiện tên showroom và khung giờ | |
+| 4.9 | Mở `/staff/team` | Bị chuyển về `/staff` (chỉ admin) | |
 
-## 5. Quản trị viên (đăng nhập `admin.demo@p088.local`)
+## 5. Quản trị viên (Cổng nhân viên, đăng nhập `admin.demo@p088.local`)
 
-> Các thao tác sửa/xóa ở mục này ghi thẳng vào DB Docker. Sau khi test xong,
-> dựng lại môi trường (bước 0.1) để trả dữ liệu về ban đầu.
+> Các thao tác sửa ở mục này ghi thẳng vào DB. Sau khi test xong, dựng lại môi
+> trường (bước 0.1) hoặc chạy lại `create_demo_accounts --reset` để trả dữ liệu về ban đầu.
 
 | # | Thao tác | Kỳ vọng | KQ |
 |---|---|---|---|
-| 5.1 | Đăng nhập tại `/admin/login` | Vào `/admin` | |
-| 5.2 | Dashboard | 6 thẻ: Dòng xe Catalog (20), Phiên bản, Ảnh/Media, Màu xe, Tổng số Leads (≥ 30), Lịch hẹn Lái thử (≥ 13); bảng lead gần đây có nhãn trạng thái tiếng Việt | |
-| 5.3 | **Catalog**: chọn một dòng xe | Thấy mã xe, phân khúc, bảng phiên bản (Tên, Giá niêm yết, Số chỗ, Tầm hoạt động, Trạng thái) | |
-| 5.4 | Sửa mô tả/phân khúc dòng xe → **Lưu thay đổi** | "Đã cập nhật thông tin dòng xe."; mở trang chi tiết xe ở cửa sổ khách thấy thay đổi | |
-| 5.5 | Bật/tắt trạng thái kinh doanh một phiên bản | Đổi giữa "Đang kinh doanh" / "Tạm dừng" | |
-| 5.6 | Thông số kỹ thuật: thêm thuộc tính (vd `length_mm` = `3190`, đơn vị `mm`) → **Cập nhật Thông số** | "Đã lưu thông số kỹ thuật." | |
-| 5.7 | Xóa thông số vừa thêm | "Đã xóa thông số kỹ thuật." | |
-| 5.8 | **Media**: chọn dòng xe + phiên bản | Bảng màu (Mã màu, Tên màu, Loại) và thư viện ảnh | |
-| 5.9 | Thêm màu mới (mã, tên) → **Lưu màu sắc** | "Đã thêm màu xe mới." | |
-| 5.10 | Thêm ảnh (đường dẫn `/vehicles/crawl/...webp`) → **Lưu ảnh** | "Đã thêm ảnh media mới."; ảnh hiện trong thư viện | |
-| 5.11 | Gán mã màu cho ảnh / đặt làm ảnh chính | "Đã cập nhật mã màu cho ảnh." / "Đã cập nhật ảnh đại diện chính." | |
-| 5.12 | Xóa ảnh và màu vừa thêm | "Đã xóa ảnh media." / "Đã xóa màu xe." | |
-| 5.13 | **Leads**: lọc theo trạng thái "Mới gửi" | Bảng chỉ còn lead trạng thái mới | |
-| 5.14 | Lọc theo từng tư vấn viên | Mỗi người 5 lead demo (+ lead mới của customer ở `consultant.demo`) | |
-| 5.15 | Chuyển một lead của `tvv.lan` sang `tvv.minh` | "Đã chuyển lead cho …"; cửa sổ `tvv.minh` thấy thêm lead đó, `tvv.lan` mất lead đó | |
-| 5.15b | Đổi một lead về "Chưa phân công", lọc "Chưa phân công" | Lead xuất hiện trong bộ lọc; không còn trong danh sách tư vấn viên cũ | |
-| 5.16 | Mở `/profile` | Bị chuyển về `/admin` | |
-| 5.17 | Thử đăng nhập `/admin/login` bằng tài khoản **consultant** | Báo "Tài khoản này không có quyền quản trị viên." | |
+| 5.1 | `/staff/login`, chọn **Quản trị viên**, đăng nhập | Vào `/staff`; menu có thêm mục Quản trị: Showroom & đội ngũ, Khách hàng, Dòng xe & thông số, Màu sắc & media | |
+| 5.1b | Đăng nhập admin tại `/login` (trang khách hàng) | Bị từ chối, có liên kết “Mở Cổng nhân viên” | |
+| 5.2 | Bảng điều khiển hệ thống | KPI (tổng lead, chưa phân bổ, tỷ lệ chuyển đổi, lịch lái thử, khách hàng), xu hướng 30 ngày, phễu xử lý lead, 4 thẻ showroom, bảng xếp hạng tư vấn viên, nguồn lead, cách phân bổ | |
+| 5.3 | **Tất cả lead**: lọc theo showroom | Chỉ còn lead của showroom đó | |
+| 5.4 | Đổi người phụ trách một lead bằng dropdown | “Đã cập nhật người phụ trách”; cách phân bổ = “Quản trị viên phân công” | |
+| 5.5 | **Định tuyến lại** lead đó | Về lại tư vấn viên của showroom khách chọn (cách phân bổ = “Theo showroom khách chọn”) | |
+| 5.6 | Chi tiết lead (admin) | Chỉ đọc (không có nút đổi trạng thái/duyệt), có dropdown phân công | |
+| 5.7 | **Showroom & đội ngũ**: chuyển `tvv.minh` sang Landmark 81 | Thẻ Thủ Đức báo chưa có tư vấn viên; đặt lịch ở Thủ Đức sẽ về tư vấn viên cùng TP.HCM | |
+| 5.8 | Khóa rồi mở lại một tư vấn viên | Tài khoản khóa không nhận lead mới, không đăng nhập được | |
+| 5.9 | **Khách hàng** | 4 khách demo kèm SĐT, email, khu vực, số lead, lần đăng nhập gần nhất | |
+| 5.10 | **Dòng xe & thông số**, **Màu sắc & media** | Các chức năng catalog/media như trước, nay nằm trong Cổng nhân viên | |
+| 5.11 | Mở link cũ `/admin`, `/consultant/leads` | Tự chuyển sang `/staff`, `/staff/leads` | |
 
 ## 5b. Bảo mật đăng nhập / đăng ký (giới hạn bật mặc định)
 
 | # | Thao tác | Kỳ vọng | KQ |
 |---|---|---|---|
 | 5b.1 | `/register` với mật khẩu 7 ký tự | Báo "Mật khẩu cần ít nhất 8 ký tự."; 8 ký tự thì đăng ký được | |
-| 5b.2 | `/consultant/login` nhập sai mật khẩu `tvv.minh@p088.local` 5 lần | Lần sau báo "Tài khoản tạm khóa … Thử lại sau 15 phút", kể cả khi nhập đúng | |
+| 5b.2 | `/staff/login` nhập sai mật khẩu `tvv.minh@p088.local` 5 lần | Lần sau báo "Tài khoản tạm khóa … Thử lại sau 15 phút", kể cả khi nhập đúng | |
 | 5b.3 | Đăng nhập sai liên tục hơn 10 lần/phút (bất kỳ tài khoản) | Báo "Bạn đăng nhập sai quá nhiều lần…" (HTTP 429) | |
 | 5b.4 | Khách chưa đăng nhập: xóa localStorage để đổi danh tính khách và chat tiếp | Sau 30 câu/ngày từ cùng mạng vẫn bị chặn ("dùng hết lượt tư vấn miễn phí") | |
 
