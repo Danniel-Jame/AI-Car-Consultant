@@ -219,3 +219,47 @@ async def test_event_stream_frames_and_cleanup():
     assert frame.startswith("event: notification\n") and '"unread": 1' in frame
     await stream.aclose()
     assert broker.subscriber_count("user-x") == 0
+
+
+async def _pool(client, user: User) -> list[dict]:
+    response = await client.get("/api/v1/staff/leads/pool", headers=_bearer(user))
+    assert response.status_code == 200, response.text
+    return response.json()["items"]
+
+
+@pytest.mark.asyncio
+async def test_waiting_list_shows_every_unclaimed_offer_until_someone_takes_it(client, db_session, team):
+    """Customer request 2026-10-14: open leads are listed on the consultant page, not only in the bell."""
+    from datetime import UTC, datetime, timedelta
+
+    first = await _new_lead(client, team["customer"])
+    second = await _new_lead(client, team["customer"])
+    db_session.get(Lead, first).created_at = datetime.now(UTC) - timedelta(minutes=20)
+    db_session.commit()
+
+    pool = await _pool(client, team["an"])
+    # Longest-waiting first, claimable, with the lead's own creation time.
+    assert [item["lead_id"] for item in pool] == [first, second]
+    assert all(item["can_claim"] and item["state"] == "open" and item["lead_created_at"] for item in pool)
+    assert "phone" not in pool[0]
+    # Read notices still wait in the list: reading is not taking.
+    assert (await client.post("/api/v1/staff/notifications/read", json={}, headers=_bearer(team["an"]))).status_code == 200
+    assert len(await _pool(client, team["an"])) == 2
+    # Another showroom's consultant was never offered these.
+    assert await _pool(client, team["cuong"]) == []
+
+    assert (await client.post(f"/api/v1/staff/leads/{first}/claim", headers=_bearer(team["binh"]))).status_code == 200
+    assert [item["lead_id"] for item in await _pool(client, team["an"])] == [second]
+    assert [item["lead_id"] for item in await _pool(client, team["binh"])] == [second]
+
+
+@pytest.mark.asyncio
+async def test_waiting_list_for_admins_holds_leads_that_need_assigning(client, db_session, team):
+    for name in ("an", "binh"):
+        team[name].active = False
+    db_session.commit()
+    lead_id = await _new_lead(client, team["customer"])
+    [item] = await _pool(client, team["admin"])
+    assert (item["lead_id"], item["kind"], item["can_claim"]) == (lead_id, "lead_no_team", False)
+    assert (await client.post(f"/api/v1/staff/leads/{lead_id}/claim", headers=_bearer(team["cuong"]))).status_code == 200
+    assert await _pool(client, team["admin"]) == []

@@ -250,6 +250,32 @@ def list_for(session: Session, user_id: str, limit: int = LIST_LIMIT, *, is_admi
     return {"items": serialize(session, notices), "unread": unread_count(session, user_id)}
 
 
+def open_pool_for(session: Session, user_id: str, *, is_admin: bool = False) -> dict:
+    """Every lead still waiting for an owner that this staff member can act on,
+    longest-waiting first. Unlike the notice list it is not capped, so an old
+    unclaimed lead never scrolls out of sight. Consultants get their pool offers;
+    admins get the leads that need assigning."""
+    if is_admin:
+        escalate_unclaimed(session)
+    kinds = ADMIN_KINDS if is_admin else (POOL,)
+    notices = session.scalars(
+        select(StaffNotification)
+        .join(Lead, Lead.lead_id == StaffNotification.lead_id)
+        .where(StaffNotification.user_id == user_id, StaffNotification.kind.in_(kinds),
+               Lead.consultant_id.is_(None))
+        .order_by(Lead.created_at.asc(), StaffNotification.id.asc()))
+    # One row per lead (an admin can hold both a no-team and an unclaimed notice).
+    unique: dict[str, StaffNotification] = {}
+    for notice in notices:
+        unique.setdefault(notice.lead_id, notice)
+    items = serialize(session, unique.values())
+    created = dict(session.execute(select(Lead.lead_id, Lead.created_at).where(
+        Lead.lead_id.in_(list(unique)))).all()) if unique else {}
+    for item in items:
+        item["lead_created_at"] = created.get(item["lead_id"])
+    return {"items": items}
+
+
 def mark_read(session: Session, user_id: str, ids: list[str] | None) -> int:
     query = update(StaffNotification).where(StaffNotification.user_id == user_id,
                                             StaffNotification.read_at.is_(None))

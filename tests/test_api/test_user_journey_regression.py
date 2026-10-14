@@ -270,6 +270,9 @@ async def test_lead_lifecycle_and_test_drive_separation(client, seeded_catalog, 
                                     "idempotency_key": f"drive-{uuid4()}"})
     assert drive.status_code == 201
     assert drive.json()["status"] == "requested"
+    # The lead is closed, so the booking opens a new lead (customer request 2026-10-14).
+    assert drive.json()["lead_id"] != lead_id
+    await _claim(client, drive.json()["lead_id"], regression_users)
     scheduled = await client.post(
         f"/api/v1/consultant/leads/test-drives/{drive.json()['id']}/schedule",
         headers=regression_users)

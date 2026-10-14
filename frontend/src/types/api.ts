@@ -548,6 +548,11 @@ export interface StaffNotification {
   can_claim: boolean;
 }
 
+/** GET /staff/leads/pool: open offers (consultant) or leads to assign (admin), not capped. */
+export interface StaffLeadPool {
+  items: Array<StaffNotification & { lead_created_at: string | null }>;
+}
+
 export interface StaffNotificationList {
   items: StaffNotification[];
   unread: number;

@@ -38,7 +38,7 @@ from src.models.showroom import Showroom
 from src.models.user import User, UserRole
 from src.services.analytics import system_overview, vehicle_trends
 from src.services.auth import require_admin
-from src.services.lead import LeadNotFoundError, LeadService, LeadTransitionError
+from src.services.lead import LeadNotFoundError, LeadService, LeadTransitionError, is_closed
 from src.services.lead_routing import OPEN_STATUSES, apply_routing, route_lead
 from src.services.staff_notifications import lead_areas, notify_assigned, offer_lead, publish_lead
 
@@ -502,6 +502,8 @@ def assign_lead(
     lead = db.get(Lead, lead_id)
     if not lead:
         raise HTTPException(status_code=404, detail="Lead not found")
+    if is_closed(lead):
+        raise HTTPException(status_code=409, detail="Lead đã đóng, không thể phân công lại.")
 
     if payload.consultant_id:
         consultant = db.get(User, payload.consultant_id)
@@ -544,6 +546,8 @@ def reroute_lead(lead_id: str, db: Session = Depends(get_db), admin_user: User =
     lead = db.get(Lead, lead_id)
     if not lead:
         raise HTTPException(status_code=404, detail="Lead not found")
+    if is_closed(lead):
+        raise HTTPException(status_code=409, detail="Lead đã đóng, không thể phân công lại.")
     city = db.scalar(select(User.city).where(User.id == lead.customer_id)) if lead.customer_id else None
     decision = route_lead(db, showroom_id=lead.showroom_id, city=city)
     apply_routing(lead, decision)

@@ -44,8 +44,21 @@ class LeadReviewError(ValueError):
     pass
 
 
+CLOSED_STAGES = ("completed", "lost")
+# Drives that still need the consultant: a closed lead could never move them again.
+OPEN_DRIVE_STATES = (TestDriveStatus.REQUESTED.value, TestDriveStatus.SCHEDULED.value)
+
+
+def is_closed(lead: Lead) -> bool:
+    return normalize_lead_status(lead.status) in CLOSED_STAGES
+
+
 class LeadTransitionError(ValueError):
     pass
+
+
+class LeadClosedError(LeadTransitionError):
+    """The lead is completed or lost: nothing on it may change any more."""
 
 
 class LeadShowroomNotFoundError(LookupError):
@@ -88,13 +101,16 @@ class LeadService:
                 Lead.customer_id == owner_id, Lead.idempotency_key == payload.idempotency_key))
             if keyed is not None:
                 return keyed
-        # Legacy dedup: same session + contact + vehicle set returns the lead.
+        # Legacy dedup: same session + contact + vehicle set returns the lead,
+        # unless that lead is closed: a closed lead is final, so this is a new request.
         existing = self.session.scalars(select(Lead).where(
             Lead.session_id == payload.session_id,
             Lead.name == payload.name,
             Lead.phone == payload.phone,
         )).all()
         for lead in existing:
+            if is_closed(lead):
+                continue
             if set(lead.interested_vehicle_ids) == set(payload.interested_vehicle_ids):
                 # Attach idempotency key on first reuse so retries converge.
                 if payload.idempotency_key and not lead.idempotency_key:
@@ -193,20 +209,24 @@ class LeadService:
                       consultation_note: str | None = None, test_drive_confirmed: bool | None = None) -> Lead:
         """``consultant_id`` scopes the change to that consultant's lead; ``None`` is admin scope.
 
-        Consultation lifecycle: "consulted" needs a classification, "completed" also
-        needs the test-drive decision; values given here are stored with the move.
+        Consultation lifecycle: "consulted" needs a classification. Closing
+        ("completed" or "lost") is the last step (customer request 2026-10-14): every
+        test drive must be completed or cancelled first, "test drive arranged" is read
+        from those drives, and a closed lead accepts no further change.
         """
         lead = self.session.get(Lead, lead_id)
         if lead is None or (consultant_id is not None and lead.consultant_id != consultant_id):
             raise LeadNotFoundError(f"lead '{lead_id}' was not found")
         target = normalize_lead_status(status.value)
         current = normalize_lead_status(lead.status)
+        if current in CLOSED_STAGES:
+            raise LeadClosedError("Lead đã đóng, không thể thay đổi.")
         now = datetime.now(UTC)
         if classification is not None:
             lead.classification = str(classification)
         if consultation_note is not None:
             lead.consultation_note = consultation_note.strip() or None
-        if test_drive_confirmed is not None:
+        if test_drive_confirmed is not None and target not in CLOSED_STAGES:
             lead.test_drive_confirmed = test_drive_confirmed
         if target != current:
             allowed = LEAD_TRANSITIONS.get(current, set())
@@ -219,9 +239,15 @@ class LeadService:
             if target in ("consulted", "completed") and not lead.classification:
                 self.session.rollback()
                 raise LeadTransitionError("Classify the customer before marking the lead consulted")
-            if target == "completed" and lead.test_drive_confirmed is None:
-                self.session.rollback()
-                raise LeadTransitionError("Record whether a test drive was arranged before completing the lead")
+            if target in CLOSED_STAGES:
+                drives = list(self.session.scalars(select(TestDriveRequest).where(TestDriveRequest.lead_id == lead_id)))
+                if any((d.status or TestDriveStatus.REQUESTED.value) in OPEN_DRIVE_STATES for d in drives):
+                    self.session.rollback()
+                    raise LeadTransitionError(
+                        "Còn lịch lái thử chưa xong: đánh dấu hoàn thành hoặc hủy lịch trước khi đóng lead.")
+                # Arranged = a drive was confirmed (scheduling sets the flag) or took place.
+                lead.test_drive_confirmed = bool(lead.test_drive_confirmed) or any(
+                    d.status == TestDriveStatus.COMPLETED.value for d in drives)
             previous = lead.status
             lead.status = target
             if target == "consulted":
@@ -252,6 +278,8 @@ class LeadService:
 
     def review(self, lead_id: str, consultant_id: str, payload: ReviewUpdate) -> LeadRecommendationReview:
         review = self.get_review(lead_id, consultant_id)
+        if is_closed(self.session.get(Lead, lead_id)):
+            raise LeadReviewError("Lead đã đóng, không thể duyệt đề xuất.")
         if review.status != ReviewStatus.PENDING:
             raise LeadReviewError("Recommendation has already been reviewed")
         if payload.status == ReviewStatus.PENDING:
@@ -364,10 +392,13 @@ class LeadService:
             if color is None or color.vehicle_id != variant.vehicle_id or color.color_type != "exterior" or available is None:
                 raise LeadVehicleNotFoundError("Exterior color is not available for this variant")
         rerouted: list[tuple[str, str]] | None = None
-        if payload.lead_id:
-            lead = self.session.get(Lead, payload.lead_id)
-            if lead is None or lead.session_id != payload.session_id:
-                raise LeadNotFoundError("Lead not found for this session")
+        lead = self.session.get(Lead, payload.lead_id) if payload.lead_id else None
+        if payload.lead_id and (lead is None or lead.session_id != payload.session_id):
+            raise LeadNotFoundError("Lead not found for this session")
+        # A closed lead is final: a new booking starts a new lead for the team.
+        if lead is not None and is_closed(lead):
+            lead = None
+        if lead is not None:
             if variant.vehicle_id not in lead.interested_vehicle_ids:
                 raise LeadVehicleNotFoundError("Variant is not among the lead's vehicle interests")
             if payload.idempotency_key:
@@ -424,7 +455,8 @@ class LeadService:
         drive = self.session.get(TestDriveRequest, drive_id)
         if drive is None:
             raise LeadNotFoundError(f"test drive '{drive_id}' was not found")
-        self.get_assigned(drive.lead_id, consultant_id)
+        if is_closed(self.get_assigned(drive.lead_id, consultant_id)):
+            raise LeadClosedError("Lead đã đóng, không thể thay đổi lịch lái thử.")
         current = drive.status or TestDriveStatus.REQUESTED.value
         target = status.value
         if target != current:

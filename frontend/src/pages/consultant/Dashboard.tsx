@@ -16,6 +16,7 @@ import { EmptyState } from '../../components/ui/EmptyState';
 import { Button } from '../../components/ui/Button';
 import { RankedBars, StatusDonut, TrendChart } from '../../components/consultant/ConsultantCharts';
 import { TodayTasks } from '../../components/consultant/TodayTasks';
+import { LeadPool } from '../../components/consultant/LeadPool';
 import { useStaffLive } from '../../components/staff/useStaffLive';
 
 export function ConsultantDashboard() {
@@ -91,6 +92,9 @@ export function ConsultantDashboard() {
       <header className="consult__page-head">
         <h1>{t('crm.overview')}</h1>
       </header>
+
+      {/* Open offers first: a lead nobody has taken is the most urgent thing on the page. */}
+      <LeadPool />
 
       <div className="consult__cards">
         {cards.map((c) => (

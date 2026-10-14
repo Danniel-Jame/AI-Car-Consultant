@@ -80,18 +80,19 @@ async def test_create_list_and_update_lead_persists(client, seeded_catalog, db_s
     assert body["consulted_at"] is not None
     assert body["updated_at"] > lead["updated_at"]
 
-    undecided = await client.patch(url, json={"status": "completed"}, headers=auth_context)
-    assert undecided.status_code == 409
-    completed = await client.patch(url, json={"status": "completed", "test_drive_confirmed": False}, headers=auth_context)
+    # "Test drive arranged" is read from the lead's drives (none here), not asked at close.
+    completed = await client.patch(url, json={"status": "completed", "test_drive_confirmed": True}, headers=auth_context)
     assert completed.status_code == 200, completed.text
     assert completed.json()["status"] == "completed"
     assert completed.json()["test_drive_confirmed"] is False
     db_session.expire_all()
     persisted = db_session.get(Lead, lead["lead_id"])
     assert persisted.status == "completed" and persisted.closed_at is not None
-    # A closed lead stays closed.
+    # A closed lead stays closed, and nothing on it can be edited any more.
     reopened = await client.patch(url, json={"status": "claimed"}, headers=auth_context)
     assert reopened.status_code == 409
+    edited = await client.patch(url, json={"status": "completed", "classification": "considering"}, headers=auth_context)
+    assert edited.status_code == 409
 
 
 @pytest.mark.asyncio
@@ -395,6 +396,32 @@ async def test_lead_rejects_trim_of_another_model(client, seeded_catalog, db_ses
 
 
 @pytest.mark.asyncio
+async def test_test_drive_refuses_a_slot_that_has_already_started_today(client, seeded_catalog, monkeypatch):
+    """Customer request 2026-10-14: at 14:00 the 10:00-12:00 (and 13:30) slot can no longer be booked for today."""
+    from datetime import datetime, timedelta
+
+    from src.models import lead_schemas
+
+    two_pm = datetime(2026, 10, 14, 14, 0, tzinfo=lead_schemas.SHOWROOM_TZ)
+    monkeypatch.setattr(lead_schemas, "showroom_now", lambda: two_pm)
+    session_id = f"session-{uuid4()}"
+    await _create_session(client, session_id)
+    base = {"name": "Khach Gio Cu", "phone": "0900000188", "session_id": session_id, "variant_id": VF8_ECO_ID}
+
+    async def book(day, slot):
+        return await client.post("/api/v1/test-drive-requests", json={
+            **base, "requested_date": day.isoformat(), "preferred_time": slot, "idempotency_key": f"drive-{uuid4()}"})
+
+    today = two_pm.date()
+    for started in ("08:00-10:00", "10:00-12:00", "13:30-15:30"):
+        refused = await book(today, started)
+        assert refused.status_code == 422, (started, refused.text)
+    assert (await book(today, "15:30-17:30")).status_code == 201
+    # The same early slot stays open on any later day.
+    assert (await book(today + timedelta(days=1), "10:00-12:00")).status_code == 201
+
+
+@pytest.mark.asyncio
 async def test_overlapping_test_drives_are_both_accepted_and_confirmed(client, seeded_catalog, db_session, auth_context):
     """Customer decision 2026-10-14: two bookings of the same model, day and slot may coexist."""
     from datetime import date, timedelta
@@ -423,3 +450,77 @@ async def test_overlapping_test_drives_are_both_accepted_and_confirmed(client, s
     assert stored[0].requested_date == stored[1].requested_date
     # Confirming the drive records "test drive arranged" on each lead.
     assert all(db_session.get(Lead, d["lead_id"]).test_drive_confirmed for d in drives)
+
+
+@pytest.mark.asyncio
+async def test_closing_is_the_last_step_after_every_test_drive(client, seeded_catalog, db_session, auth_context):
+    """Customer request 2026-10-14: no "test drive?" question at close; the drive list decides,
+    the lead closes only once its drives are done or cancelled, and a closed lead is read-only."""
+    from datetime import date, timedelta
+
+    session_id = f"session-{uuid4()}"
+    await _create_session(client, session_id)
+
+    async def book() -> dict:
+        drive = await client.post("/api/v1/test-drive-requests", json={
+            "name": "Khach Dong Lead", "phone": "0900000199", "session_id": session_id, "variant_id": VF8_ECO_ID,
+            "requested_date": (date.today() + timedelta(days=3)).isoformat(), "preferred_time": "10:00-12:00",
+            "idempotency_key": f"drive-{uuid4()}"})
+        assert drive.status_code == 201, drive.text
+        return drive.json()
+
+    first = await book()
+    lead_id = first["lead_id"]
+    await _claim(client, lead_id, auth_context)
+    url = f"/api/v1/consultant/leads/{lead_id}"
+    drives = "/api/v1/consultant/leads/test-drives"
+    assert (await client.patch(url, json={"status": "consulted", "classification": "hot"}, headers=auth_context)).status_code == 200
+
+    # A drive still waiting for confirmation blocks closing.
+    blocked = await client.patch(url, json={"status": "completed"}, headers=auth_context)
+    assert blocked.status_code == 409
+    assert "lịch lái thử" in blocked.json()["detail"]
+    assert (await client.post(f"{drives}/{first['id']}/schedule", headers=auth_context)).status_code == 200
+    # Confirmed but not yet driven still blocks.
+    assert (await client.patch(url, json={"status": "completed"}, headers=auth_context)).status_code == 409
+    done = await client.patch(f"{drives}/{first['id']}", json={"status": "completed"}, headers=auth_context)
+    assert done.status_code == 200, done.text
+
+    closed = await client.patch(url, json={"status": "completed", "test_drive_confirmed": False}, headers=auth_context)
+    assert closed.status_code == 200, closed.text
+    assert closed.json()["test_drive_confirmed"] is True
+
+    # Read-only afterwards: no drive change, no review.
+    assert (await client.patch(f"{drives}/{first['id']}", json={"status": "cancelled"}, headers=auth_context)).status_code == 409
+    review = await client.patch(f"{url}/review", json={"status": "approved"}, headers=auth_context)
+    assert review.status_code in (404, 409)
+    # A new booking from the same customer starts a new lead instead of reopening this one.
+    again = await client.post("/api/v1/test-drive-requests", json={
+        "name": "Khach Dong Lead", "phone": "0900000199", "session_id": session_id, "variant_id": VF8_ECO_ID,
+        "lead_id": lead_id, "requested_date": (date.today() + timedelta(days=5)).isoformat(),
+        "idempotency_key": f"drive-{uuid4()}"})
+    assert again.status_code == 201, again.text
+    assert again.json()["lead_id"] != lead_id
+    db_session.expire_all()
+    assert db_session.get(Lead, lead_id).status == "completed"
+
+
+@pytest.mark.asyncio
+async def test_a_lead_whose_drive_was_cancelled_closes_without_a_test_drive(client, seeded_catalog, auth_context):
+    from datetime import date, timedelta
+
+    session_id = f"session-{uuid4()}"
+    await _create_session(client, session_id)
+    drive = (await client.post("/api/v1/test-drive-requests", json={
+        "name": "Khach Huy Lich", "phone": "0900000198", "session_id": session_id, "variant_id": VF8_ECO_ID,
+        "requested_date": (date.today() + timedelta(days=3)).isoformat(), "idempotency_key": f"drive-{uuid4()}"})).json()
+    await _claim(client, drive["lead_id"], auth_context)
+    url = f"/api/v1/consultant/leads/{drive['lead_id']}"
+    # "Không liên hệ được" closes the lead too, so the open drive must be settled first.
+    blocked = await client.patch(url, json={"status": "lost"}, headers=auth_context)
+    assert blocked.status_code == 409 and "lịch lái thử" in blocked.json()["detail"]
+    assert (await client.patch(f"/api/v1/consultant/leads/test-drives/{drive['id']}", json={"status": "cancelled"},
+                               headers=auth_context)).status_code == 200
+    lost = await client.patch(url, json={"status": "lost"}, headers=auth_context)
+    assert lost.status_code == 200, lost.text
+    assert lost.json()["test_drive_confirmed"] is False

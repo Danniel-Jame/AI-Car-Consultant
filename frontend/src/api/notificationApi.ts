@@ -4,7 +4,7 @@
  * first `claimLead` wins (others get HTTP 409 and a live "taken" update).
  */
 import { request, streamEvents } from '../lib/api';
-import type { LeadResponse, StaffNotification, StaffNotificationList } from '../types/api';
+import type { LeadResponse, StaffLeadPool, StaffNotification, StaffNotificationList } from '../types/api';
 
 export function listNotifications(): Promise<StaffNotificationList> {
   return request<StaffNotificationList>('/staff/notifications');
@@ -13,6 +13,11 @@ export function listNotifications(): Promise<StaffNotificationList> {
 /** No ids: mark everything read. Returns the remaining unread count. */
 export function markNotificationsRead(ids?: string[]): Promise<{ unread: number }> {
   return request<{ unread: number }>('/staff/notifications/read', { method: 'POST', body: ids ? { ids } : {} });
+}
+
+/** Every lead still waiting for an owner that this staff member can act on, longest-waiting first. */
+export function listLeadPool(): Promise<StaffLeadPool> {
+  return request<StaffLeadPool>('/staff/leads/pool');
 }
 
 export function claimLead(leadId: string): Promise<LeadResponse> {

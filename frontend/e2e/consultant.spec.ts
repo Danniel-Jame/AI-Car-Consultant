@@ -132,10 +132,23 @@ test('consultant: dashboard → lead → HITL approve → analytics', async ({ p
   await page.getByLabel(/Ghi chú cuộc gọi/).fill('Khách muốn lái thử cuối tuần.');
   await page.getByRole('button', { name: 'Lưu kết quả tư vấn' }).click();
   await expect(page.locator('.st-hero .status-pill')).toHaveText('Đã tư vấn', { timeout: 20_000 });
-  await page.getByText('Có lịch lái thử', { exact: true }).click();
-  await page.getByRole('button', { name: 'Hoàn tất & đóng lead' }).click();
+  // Closing is the last step (2026-10-14): blocked while the drive is open, and
+  // "test drive arranged" comes from the drive list, not a question.
+  const close = page.getByRole('button', { name: 'Hoàn tất & đóng lead' });
+  await expect(close).toBeDisabled();
+  await expect(page.getByText(/Còn 1 lịch lái thử chưa xong/)).toBeVisible();
+  await page.getByRole('button', { name: 'Xác nhận lịch' }).click();
+  await page.getByRole('button', { name: 'Hoàn thành', exact: true }).click();
+  await expect(close).toBeEnabled({ timeout: 20_000 });
+  page.once('dialog', (dialog) => void dialog.accept());
+  await close.click();
   await expect(page.locator('.st-hero .status-pill')).toHaveText('Hoàn tất', { timeout: 20_000 });
   await expect(page.getByText('Chốt bán thành công')).toHaveCount(0);
+  // Closed: read-only, with the drive outcome taken from the list.
+  await expect(page.getByText('Lead đã đóng: chỉ xem, không chỉnh sửa hay thao tác thêm.')).toBeVisible();
+  await expect(page.getByText('Có lái thử').first()).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Hủy', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Sửa phân loại' })).toHaveCount(0);
 
   // --- Analytics renders backend metrics ---
   await page.goto('/staff/analytics');

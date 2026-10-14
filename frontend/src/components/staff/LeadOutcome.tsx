@@ -5,9 +5,12 @@
  *   Mới → Đã nhận → Đã tư vấn → Hoàn tất        ("Không liên hệ được" closes early)
  *
  * After the call the consultant classifies the customer (Tiềm năng cao / Đang
- * cân nhắc / Chưa có nhu cầu, optional note) → "Đã tư vấn". Closing records
- * whether a test drive was arranged → "Hoàn tất". The backend enforces the
- * same rules (src/services/lead.py `update_status`).
+ * cân nhắc / Chưa có nhu cầu, optional note) → "Đã tư vấn".
+ *
+ * Closing is the last step and lives at the bottom of the dossier (LeadClose):
+ * every test drive must be completed or cancelled first, "test drive arranged"
+ * is read from the drive list, and a closed lead is read-only (customer request
+ * 2026-10-14). The backend enforces the same rules (src/services/lead.py).
  */
 import { useState } from 'react';
 import { classificationVi } from '../../lib/consultantLabels';
@@ -24,10 +27,9 @@ const STEPS: Array<{ key: Exclude<LeadStage, 'lost'>; label: string; hint: strin
 
 const fmt = (iso?: string | null) => (iso ? new Date(iso).toLocaleString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '');
 
-export function LeadOutcome({ lead, drives, canAct, busy, onMove }: {
+export function LeadOutcome({ lead, canAct, busy, onMove }: {
   lead: LeadResponse;
-  drives: TestDriveResponse[];
-  /** The viewer may work this lead (its consultant, or an admin). */
+  /** The viewer may work this lead (its consultant, or an admin) and it is still open. */
   canAct: boolean;
   busy: boolean;
   onMove: (status: LeadStage, outcome: LeadOutcome, ok: string) => void;
@@ -37,8 +39,6 @@ export function LeadOutcome({ lead, drives, canAct, busy, onMove }: {
   const [editing, setEditing] = useState(false);
   const [classification, setClassification] = useState<LeadClassification | ''>(lead.classification ?? '');
   const [note, setNote] = useState(lead.consultation_note ?? '');
-  const hasDrive = drives.some((d) => d.status !== 'cancelled');
-  const [drive, setDrive] = useState<'' | 'yes' | 'no'>(lead.test_drive_confirmed == null ? (hasDrive ? 'yes' : '') : lead.test_drive_confirmed ? 'yes' : 'no');
   const [error, setError] = useState<string | null>(null);
 
   function saveConsultation() {
@@ -49,15 +49,6 @@ export function LeadOutcome({ lead, drives, canAct, busy, onMove }: {
     setError(null);
     setEditing(false);
     onMove('consulted', { classification, consultation_note: note.trim() }, stage === 'consulted' ? 'Đã cập nhật kết quả tư vấn.' : 'Đã lưu kết quả tư vấn.');
-  }
-
-  function close() {
-    if (!drive) {
-      setError('Cho biết khách có lịch lái thử hay không.');
-      return;
-    }
-    setError(null);
-    onMove('completed', { test_drive_confirmed: drive === 'yes' }, 'Đã hoàn tất và đóng lead.');
   }
 
   const consultForm = (
@@ -109,10 +100,6 @@ export function LeadOutcome({ lead, drives, canAct, busy, onMove }: {
           {consultForm}
           <div className="lo-actions">
             <button type="button" className="lo-btn lo-btn--primary" disabled={busy} onClick={saveConsultation}>Lưu kết quả tư vấn</button>
-            <button type="button" className="lo-btn lo-btn--ghost" disabled={busy}
-              onClick={() => window.confirm('Đóng lead vì không liên hệ được khách?') && onMove('lost', {}, 'Đã đóng lead: không liên hệ được.')}>
-              Không liên hệ được khách
-            </button>
           </div>
         </div>
       ) : <p className="lo-hint">Tư vấn viên đã nhận và sẽ gọi cho khách.</p>)}
@@ -133,10 +120,12 @@ export function LeadOutcome({ lead, drives, canAct, busy, onMove }: {
                 <dt>Mức độ tiềm năng</dt>
                 <dd><span className={`class-pill class-pill--${lead.classification}`}>{classificationVi(lead.classification)}</span></dd>
               </div>
-              <div>
-                <dt>Lái thử</dt>
-                <dd>{lead.test_drive_confirmed == null ? 'Chưa xác nhận' : lead.test_drive_confirmed ? 'Có lịch lái thử' : 'Không lái thử'}</dd>
-              </div>
+              {stage === 'completed' && (
+                <div>
+                  <dt>Lái thử</dt>
+                  <dd>{lead.test_drive_confirmed ? 'Có lái thử' : 'Không lái thử'}</dd>
+                </div>
+              )}
               <div>
                 <dt>{stage === 'completed' ? 'Đóng lúc' : 'Tư vấn lúc'}</dt>
                 <dd>{fmt(stage === 'completed' ? lead.closed_at : lead.consulted_at) || '—'}</dd>
@@ -153,31 +142,80 @@ export function LeadOutcome({ lead, drives, canAct, busy, onMove }: {
             </dl>
           )}
 
-          {stage === 'consulted' && canAct && !editing && (
-            <div className="lo-close">
-              <h4>Đóng lead</h4>
-              <fieldset className="lo-fieldset">
-                <legend>Khách có lịch lái thử không?</legend>
-                <div className="lo-choices lo-choices--two">
-                {([['yes', 'Có lịch lái thử', hasDrive ? 'Khách đã đặt lịch trên hệ thống' : 'Đã hẹn lịch với khách'], ['no', 'Không lái thử', 'Khách chưa muốn lái thử']] as const).map(([value, label, hint]) => (
-                  <label key={value} className={`lo-choice${drive === value ? ' is-active' : ''}`}>
-                    <input type="radio" name="lead-drive" value={value} checked={drive === value} onChange={() => setDrive(value)} />
-                    <span className="lo-choice__text"><strong>{label}</strong><small>{hint}</small></span>
-                  </label>
-                ))}
-                </div>
-              </fieldset>
-              <div className="lo-actions">
-                <button type="button" className="lo-btn lo-btn--primary" disabled={busy} onClick={close}>Hoàn tất & đóng lead</button>
-              </div>
-            </div>
-          )}
         </div>
       )}
 
-      {stage === 'lost' && (
-        <p className="lo-closed">Không liên hệ được khách · đóng lúc {fmt(lead.closed_at ?? lead.updated_at)}</p>
+    </section>
+  );
+}
+
+const OPEN_DRIVES = new Set(['requested', 'scheduled']);
+
+/**
+ * The last panel of the dossier: closing the lead. "Không liên hệ được" while
+ * the call is pending, "Hoàn tất" after the consultation. Every test drive in
+ * the list above must be completed or cancelled first; whether the customer
+ * drove is read from that list, not asked again.
+ */
+export function LeadClose({ lead, drives, canAct, busy, onMove }: {
+  lead: LeadResponse;
+  drives: TestDriveResponse[];
+  canAct: boolean;
+  busy: boolean;
+  onMove: (status: LeadStage, outcome: LeadOutcome, ok: string) => void;
+}) {
+  const stage = leadStage(lead.status);
+  const open = drives.filter((d) => OPEN_DRIVES.has(d.status ?? 'requested'));
+  const drove = Boolean(lead.test_drive_confirmed) || drives.some((d) => d.status === 'completed');
+
+  if (stage === 'completed' || stage === 'lost') {
+    return (
+      <section className="consult__panel lo-final is-closed" aria-labelledby="lo-final-title">
+        <h3 id="lo-final-title">Lead đã đóng</h3>
+        <p className="lo-final__line">
+          <span className={`status-pill status-pill--${stage}`}>{stage === 'completed' ? 'Hoàn tất' : 'Không liên hệ được'}</span>
+          {stage === 'completed' && <span>{lead.test_drive_confirmed ? 'Có lái thử' : 'Không lái thử'}</span>}
+          <span>Đóng lúc {fmt(lead.closed_at ?? lead.updated_at)}</span>
+        </p>
+        <p className="lo-hint">Lead đã đóng nên chỉ còn xem được. Khách gửi yêu cầu mới sẽ tạo một lead mới.</p>
+      </section>
+    );
+  }
+  if (!canAct || stage === 'new') return null;
+
+  const blocked = open.length > 0;
+  return (
+    <section className="consult__panel lo-final" aria-labelledby="lo-final-title">
+      <h3 id="lo-final-title">Đóng lead</h3>
+      <p className="lo-hint">Bước cuối cùng. Sau khi đóng, lead chỉ còn xem được, không chỉnh sửa hay thao tác thêm.</p>
+      {drives.length > 0 && (
+        <p className="lo-final__line">
+          <span>Lái thử:</span>
+          <strong>{drove ? 'Có lái thử' : blocked ? 'Đang chờ kết quả lịch' : 'Không lái thử'}</strong>
+          <small>(lấy từ danh sách lịch lái thử)</small>
+        </p>
       )}
+      {blocked && (
+        <p className="consult__notice consult__notice--error" role="note">
+          Còn {open.length} lịch lái thử chưa xong. Đánh dấu “Hoàn thành” hoặc “Hủy” ở mục Lịch lái thử trước khi đóng lead.
+        </p>
+      )}
+      <div className="lo-actions">
+        {stage === 'consulted' && (
+          <button type="button" className="lo-btn lo-btn--primary" disabled={busy || blocked}
+            onClick={() => window.confirm('Hoàn tất và đóng lead? Sau khi đóng sẽ không chỉnh sửa được nữa.')
+              && onMove('completed', {}, 'Đã hoàn tất và đóng lead.')}>
+            Hoàn tất & đóng lead
+          </button>
+        )}
+        {stage === 'claimed' && (
+          <button type="button" className="lo-btn lo-btn--ghost" disabled={busy || blocked}
+            onClick={() => window.confirm('Đóng lead vì không liên hệ được khách? Sau khi đóng sẽ không chỉnh sửa được nữa.')
+              && onMove('lost', {}, 'Đã đóng lead: không liên hệ được.')}>
+            Không liên hệ được khách
+          </button>
+        )}
+      </div>
     </section>
   );
 }

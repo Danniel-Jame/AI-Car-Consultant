@@ -1,6 +1,6 @@
 /**
  * Admin: showrooms and their teams. `/staff/team` lists the showrooms as
- * cards; `/staff/team/:showroomId` is one showroom's page (details, 30-day
+ * table rows; `/staff/team/:showroomId` is one showroom's page (details, 30-day
  * performance, its consultants, recent leads and upcoming test drives). The
  * sidebar lists every showroom under "Showroom & đội ngũ".
  *
@@ -60,30 +60,32 @@ export function StaffTeam() {
   const people = new Map((overview.value?.consultants ?? []).map((c) => [c.id, c]));
   const noticeEl = notice && <p role={notice.kind === 'error' ? 'alert' : 'status'} className={`consult__notice consult__notice--${notice.kind}`}>{notice.text}</p>;
 
+  // One table row per consultant: the same columns for every person, easy to scan and compare.
   const member = (c: AdminConsultantItem) => {
     const p = people.get(c.id);
+    const name = c.full_name ?? c.username;
     return (
-      <article key={c.id} className={`sr-member${c.active ? '' : ' is-locked'}`}>
-        <div className="sr-member__id">
-          <span className="st-member__avatar" aria-hidden="true">{(c.full_name ?? c.username).slice(0, 1).toUpperCase()}</span>
-          <div className="sr-member__name">
-            <strong>{c.full_name ?? c.username}{!c.active && <span className="st-chip">Đã khóa</span>}</strong>
-            <small title={c.username}>{c.username}</small>
-            {c.phone && <small>{c.phone}</small>}
+      <tr key={c.id} className={c.active ? undefined : 'is-locked'}>
+        <td>
+          <div className="sr-person">
+            <span className="st-member__avatar" aria-hidden="true">{name.slice(0, 1).toUpperCase()}</span>
+            <div>
+              <strong>{name}</strong>
+              <small title={c.username}>{c.username}</small>
+            </div>
           </div>
-        </div>
-        <dl className="sr-member__stats">
-          <div><dt>Lead</dt><dd className="tnum">{p?.total ?? c.assigned_lead_count}</dd></div>
-          <div><dt>Đang tư vấn</dt><dd className="tnum">{p ? p.claimed + p.consulted : c.open_lead_count ?? 0}</dd></div>
-          <div><dt>Hoàn tất</dt><dd className="tnum">{p?.completed ?? c.completed_lead_count ?? 0}</dd></div>
-          <div title="Khách tiềm năng cao"><dt>Tiềm năng</dt><dd className="tnum">{p?.hot ?? 0}</dd></div>
-        </dl>
-        <div className="sr-member__controls">
-          <Link to={`/staff/leads?consultant=${encodeURIComponent(c.id)}`}>Xem lead</Link>
+        </td>
+        <td>{c.phone ?? <span className="consult__muted">—</span>}</td>
+        <td>{c.active ? <span className="st-chip st-chip--ok">Hoạt động</span> : <span className="st-chip">Đã khóa</span>}</td>
+        <td className="tnum sr-num">{p?.total ?? c.assigned_lead_count}</td>
+        <td className="tnum sr-num">{p ? p.claimed + p.consulted : c.open_lead_count ?? 0}</td>
+        <td className="tnum sr-num">{p?.completed ?? c.completed_lead_count ?? 0}</td>
+        <td className="tnum sr-num">{p?.hot ?? 0}</td>
+        <td>
           <label>
-            <span className="sr-only">Showroom của {c.full_name ?? c.username}</span>
+            <span className="sr-only">Showroom của {name}</span>
             <select
-              className="consult__select"
+              className="consult__select sr-select"
               value={c.showroom_id ?? ''}
               disabled={busy === c.id}
               onChange={(e) => void run(c.id, () => updateAdminConsultant(c.id, { showroom_id: e.target.value || null }), 'Đã chuyển showroom.')}
@@ -92,12 +94,15 @@ export function StaffTeam() {
               {list.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
             </select>
           </label>
+        </td>
+        <td className="sr-actions">
+          <Link to={`/staff/leads?consultant=${encodeURIComponent(c.id)}`}>Xem lead</Link>
           <button type="button" className="consult__linkbtn" disabled={busy === c.id}
             onClick={() => void run(c.id, () => updateAdminConsultant(c.id, { active: !c.active }), c.active ? 'Đã tạm khóa tài khoản.' : 'Đã kích hoạt lại tài khoản.')}>
-            {c.active ? 'Khóa tài khoản' : 'Mở khóa'}
+            {c.active ? 'Khóa' : 'Mở khóa'}
           </button>
-        </div>
-      </article>
+        </td>
+      </tr>
     );
   };
 
@@ -116,34 +121,73 @@ export function StaffTeam() {
         <h1>Showroom & đội ngũ</h1>
       </header>
       {noticeEl}
-      <div className="sr-grid">
-        {list.map((s) => {
-          const st = stats.get(s.id);
-          const team = all.filter((c) => c.showroom_id === s.id);
-          return (
-            <Link key={s.id} to={`/staff/team/${encodeURIComponent(s.id)}`} className={`sr-card${s.active ? '' : ' is-paused'}`}>
-              <div className="sr-card__top">
-                <span className="st-chip">{s.city_name ?? s.city}</span>
-                {!s.active && <span className="st-chip">Tạm ngưng</span>}
-              </div>
-              <h2>{s.name}</h2>
-              <p>{s.address}</p>
-              <dl>
-                <div><dt>Tư vấn viên</dt><dd className="tnum">{team.filter((c) => c.active).length}</dd></div>
-                <div><dt>Lead</dt><dd className="tnum">{st?.total ?? 0}</dd></div>
-                <div><dt>Hoàn tất</dt><dd className="tnum">{st ? pct(st.completion_rate) : '—'}</dd></div>
-              </dl>
-              <span className="sr-card__cta">Xem chi tiết showroom →</span>
-            </Link>
-          );
-        })}
+      <div className="consult__table-wrapper">
+        <table className="consult__table sr-table">
+          <thead>
+            <tr>
+              <th>Showroom</th>
+              <th>Khu vực</th>
+              <th>Trạng thái</th>
+              <th className="sr-num">Tư vấn viên</th>
+              <th className="sr-num">Lead</th>
+              <th className="sr-num">Chưa nhận</th>
+              <th className="sr-num">Hoàn tất</th>
+              <th><span className="sr-only">Mở</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            {list.map((s) => {
+              const st = stats.get(s.id);
+              const team = all.filter((c) => c.showroom_id === s.id);
+              return (
+                <tr key={s.id} className={s.active ? undefined : 'is-locked'}>
+                  <td>
+                    <Link to={`/staff/team/${encodeURIComponent(s.id)}`}><strong>{s.name}</strong></Link>
+                    <small className="sr-sub">{s.address}</small>
+                  </td>
+                  <td>{s.city_name ?? s.city}</td>
+                  <td>{s.active ? <span className="st-chip st-chip--ok">Đang nhận lead</span> : <span className="st-chip">Tạm ngưng</span>}</td>
+                  <td className="tnum sr-num">{team.filter((c) => c.active).length}</td>
+                  <td className="tnum sr-num">{st?.total ?? 0}</td>
+                  <td className="tnum sr-num">{st?.new ?? 0}</td>
+                  <td className="tnum sr-num">{st ? pct(st.completion_rate) : '—'}</td>
+                  <td className="sr-actions"><Link to={`/staff/team/${encodeURIComponent(s.id)}`}>Chi tiết →</Link></td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
       </div>
       {unassigned.length > 0 && (
         <section className="consult__panel">
           <h3>Tư vấn viên chưa gán showroom</h3>
-          <div className="sr-members">{unassigned.map(member)}</div>
+          <MemberTable>{unassigned.map(member)}</MemberTable>
         </section>
       )}
+    </div>
+  );
+}
+
+/** Consultants as rows: who, contact, state, workload, showroom, actions. */
+function MemberTable({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="consult__table-wrapper">
+      <table className="consult__table sr-table">
+        <thead>
+          <tr>
+            <th>Tư vấn viên</th>
+            <th>Điện thoại</th>
+            <th>Trạng thái</th>
+            <th className="sr-num">Lead</th>
+            <th className="sr-num">Đang tư vấn</th>
+            <th className="sr-num">Hoàn tất</th>
+            <th className="sr-num" title="Khách tiềm năng cao">Tiềm năng</th>
+            <th>Showroom</th>
+            <th><span className="sr-only">Thao tác</span></th>
+          </tr>
+        </thead>
+        <tbody>{children}</tbody>
+      </table>
     </div>
   );
 }
@@ -209,7 +253,7 @@ function ShowroomPage({ showroom: s, stats, team, member, busy, run, notice }: {
 
       <section className="consult__panel">
         <div className="ov-head"><h3>Đội tư vấn ({team.filter((c) => c.active).length} đang hoạt động)</h3></div>
-        {team.length === 0 ? <p className="consult__muted">Showroom chưa có tư vấn viên. Gán tư vấn viên từ danh sách showroom.</p> : <div className="sr-members">{team.map(member)}</div>}
+        {team.length === 0 ? <p className="consult__muted">Showroom chưa có tư vấn viên. Gán tư vấn viên từ danh sách showroom.</p> : <MemberTable>{team.map(member)}</MemberTable>}
       </section>
 
       <div className="consult__dashboard-grid">

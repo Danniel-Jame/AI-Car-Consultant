@@ -18,6 +18,7 @@ from src.services.staff_notifications import (
     claim_lead,
     list_for,
     mark_read,
+    open_pool_for,
     publish_lead,
 )
 
@@ -53,6 +54,12 @@ async def notification_stream(request: Request, db: Session = Depends(get_db),
         media_type="text/event-stream",
         headers={"Cache-Control": "no-cache, no-transform", "X-Accel-Buffering": "no"},
     )
+
+
+@router.get("/leads/pool")
+def lead_pool(db: Session = Depends(get_db), user: User = Depends(require_staff)) -> dict:
+    """Leads waiting for an owner: a consultant's open offers, an admin's leads to assign."""
+    return open_pool_for(db, user.id, is_admin=user.role == UserRole.ADMIN)
 
 
 @router.post("/leads/{lead_id}/claim", response_model=LeadResponse)

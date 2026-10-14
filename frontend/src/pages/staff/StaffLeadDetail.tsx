@@ -24,7 +24,7 @@ import { Spinner } from '../../components/ui/Spinner';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { Button } from '../../components/ui/Button';
 import type { LeadStage, ReviewStatus, TestDriveStatus } from '../../types/api';
-import { LeadOutcome } from '../../components/staff/LeadOutcome';
+import { LeadClose, LeadOutcome } from '../../components/staff/LeadOutcome';
 import './staffPages.css';
 import { useStaffLive } from '../../components/staff/useStaffLive';
 
@@ -108,8 +108,10 @@ export function StaffLeadDetail() {
   const stage = leadStage(lead.status);
   const review = ctx.recommendation_review;
   // Consultants act on their own leads (the API only returns those); admins act on any lead.
-  const canAct = true;
-  const canReview = !isAdmin;
+  // A closed lead (Hoàn tất / Không liên hệ được) is read-only for everyone.
+  const closed = stage === 'completed' || stage === 'lost';
+  const canAct = !closed;
+  const canReview = !isAdmin && !closed;
   const team = (consultants.value ?? []).filter((c) => c.active && (ctx.showroom ? c.showroom_id === ctx.showroom.id : true));
   const moveLead = (status: LeadStage, outcome: Outcome, ok: string) => void run(
     () => (isAdmin ? updateAdminLeadStatus(leadId, status, outcome) : updateLeadStatus(leadId, status, outcome)), ok);
@@ -187,13 +189,20 @@ export function StaffLeadDetail() {
 
       {error && <p role="alert" className="consult__notice consult__notice--error">{error}</p>}
       {notice && <p role="status" className="consult__notice consult__notice--ok">{notice}</p>}
+      {closed && (
+        <p className="st-locked" role="note">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" />
+          </svg>
+          Lead đã đóng: chỉ xem, không chỉnh sửa hay thao tác thêm.
+        </p>
+      )}
 
       <div className="st-detail">
         <div className="st-detail__main">
           <LeadOutcome
             key={`${lead.status}-${lead.updated_at}`}
             lead={lead}
-            drives={ctx.test_drive_requests}
             canAct={canAct}
             busy={busy}
             onMove={moveLead}
@@ -329,6 +338,9 @@ export function StaffLeadDetail() {
               </div>
             )}
           </section>
+
+          {/* Closing is the last step, after the drives above are settled. */}
+          <LeadClose lead={lead} drives={ctx.test_drive_requests} canAct={canAct} busy={busy} onMove={moveLead} />
         </div>
 
         <aside className="st-detail__side">
@@ -359,7 +371,7 @@ export function StaffLeadDetail() {
             <dl className="st-kv" style={{ marginTop: 14 }}>
               <dt>Phụ trách</dt><dd>{ctx.consultant?.name ?? 'Chưa có người nhận'}</dd>
             </dl>
-            {isAdmin && (
+            {isAdmin && !closed && (
               <div style={{ display: 'grid', gap: 8, marginTop: 14 }}>
                 <select
                   className="consult__select"
