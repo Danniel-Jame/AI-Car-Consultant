@@ -122,9 +122,10 @@ h3 {
   font-size: var(--vf-text-lg);
 }
 
+/* Solid highlight with white text: readable on light and dark surfaces alike. */
 ::selection {
-  background: rgba(var(--vf-blue-glow) / 0.18);
-  color: var(--vf-ink);
+  background: rgb(var(--vf-blue-glow));
+  color: #fff;
 }
 
 /* ============================================================

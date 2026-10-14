@@ -25,6 +25,7 @@ import { catalogImageFor } from '../lib/media';
 import { VehiclePickerGrid, type PickerFilters, type PickerItem } from '../components/vehicle/VehiclePickerGrid';
 import { Modal } from '../components/ui/Modal';
 import { fadeUp, staggerParent } from '../lib/motion';
+import './CompareStage.css';
 import type { CompareResponse, FilterOptions, VariantDetail, VehicleSummary } from '../types/api';
 
 /** Unpublished data: not-yet-on-sale models have not announced it, current models do not publish it. */
@@ -95,14 +96,15 @@ const compareStyles = `
         .cmp__login-actions { display: flex; gap: 8px; }
         .cmp__empty-cta { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 36px 20px; border: 1px dashed var(--vf-line, #d1d5db); border-radius: 16px; background: var(--vf-surface, #fff); text-align: center; }
         .cmp__empty-hint { margin: 0; color: var(--vf-muted, #6b7280); font-size: 14px; }
-        .cmp__choose { background: #fff !important; color: #101926 !important; border: 2px solid #101926 !important; min-width: 180px; box-shadow: 0 8px 22px rgba(16,25,38,.12); }
+        .cmp__choose { background: #0a0a0a !important; color: #fff !important; border: 0 !important; border-radius: 999px !important; min-width: 160px; box-shadow: 0 10px 24px rgba(10,10,10,.16); }
         .cmp__vehicles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--vf-space-4); align-items: stretch; }
         .cmp__vehicles--1, .cmp__vehicles--staged { grid-template-columns: repeat(3, minmax(0, 1fr)); }
         .cmp__vehicles--2 { grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(190px, .64fr); }
         @media (max-width: 800px) { .cmp__vehicles { grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); } }
         .cmp__vehicles > div { display: flex; min-width: 0; }
-        .cmp__add-card { display: grid; place-items: center; min-height: 100%; border: 1px dashed var(--vf-line, #cbd5e1); background: var(--vf-surface, #fff); }
-        .cmp__add-card .cmp__choose { width: 100%; min-height: 58px; }
+        .cmp__add-card { min-height: 100%; border: 1.5px dashed rgba(10,10,10,.18) !important; background: rgba(255,255,255,.7) !important; box-shadow: none !important; }
+        .cmp__add-card .cmp__choose { min-height: 48px; }
+        .cmp__add-plus { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; font-size: 28px; font-weight: 300; line-height: 1; border: 1px solid rgba(10,10,10,.2); background: #fff; }
         .cmp__vehicles--staged .cmp__add-card { justify-content: center !important; align-items: center; text-align: center; min-height: 100%; }
         .cmp__card { overflow: hidden; background: var(--vf-surface, #fff); height: 100%; width: 100%; display: flex; flex-direction: column; }
         .cmp__card-visual { position: relative; aspect-ratio: 16 / 9; background: var(--v-surface-muted, #f4f4f5); flex-shrink: 0; }
@@ -115,8 +117,9 @@ const compareStyles = `
         .cmp__sub { margin: 0; font-size: 13px; color: var(--vf-muted, #6b7280); }
         .cmp__price { margin: 4px 0 0; display: flex; flex-direction: row; align-items: baseline; justify-content: space-between; gap: 12px; font-size: 13px; color: var(--vf-muted, #6b7280); }
         .cmp__price strong { font-size: var(--vf-text-xl); font-weight: 800; color: var(--vf-ink, #111); white-space: nowrap; }
-        .cmp__card-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: auto; padding-top: 8px; }
-        .cmp__add-card { display: flex; flex-direction: column; gap: 12px; justify-content: center; }
+        .cmp__card-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: auto; padding-top: 12px; }
+        .cmp__add-card { display: flex; flex-direction: column; justify-content: center; }
+        .cmp__add-card .vf-card__inner { flex: 1; display: flex; flex-direction: column; gap: 16px; justify-content: center; align-items: center; }
         .cmp__catnav { position: sticky; top: 0; z-index: 5; display: flex; gap: 8px; overflow-x: auto; padding: 12px 4px; background: var(--vf-bg, #fafafa); border-bottom: 1px solid var(--vf-line, #e5e7eb); }
         .cmp__catnav button { flex: 0 0 auto; border: 1px solid var(--vf-line, #e5e7eb); background: var(--vf-surface, #fff); color: var(--vf-ink, #111); border-radius: 999px; padding: 8px 14px; font-size: 13px; font-weight: 600; cursor: pointer; }
         .cmp__catnav button[aria-expanded="true"] { background: var(--v-dark, #0b0b0c); color: #fff; border-color: transparent; }
@@ -566,62 +569,61 @@ export const Compare = () => {
 
   const loginHint = null;
 
-  /* ---- Selection state (< 2 ids): button-first, picker lives in the modal ---- */
+  /* ---- Selection state (< 2 ids): showroom stage with three slots; the picker lives in the modal ---- */
   if (ids.length < 2) {
-    const stagedDetails = ids.map((id) => details[id]).filter(Boolean);
+    const staged = ids.map((id) => details[id]).filter(Boolean) as VariantDetail[];
     return (
-      <div className="cmp">
-        <PageHead
-          eyebrow={t('compare.count', { n: ids.length })}
-          title={t('compare.title')}
-        />
-        {loginHint}
-        {stagedDetails.length > 0 ? (
-          <div className="cmp__vehicles cmp__vehicles--staged">
-            {stagedDetails.map((d) => {
-              const vehicle = vehicleById.get(d!.vehicle_id);
+      <div className="cmp-stage">
+        <motion.div className="cmp-stage__inner" variants={staggerParent(0.08, 0.05)} initial="hidden" animate="show">
+          <motion.header className="cmp-stage__head" variants={fadeUp}>
+            <span className="cmp-stage__eyebrow">{t('compare.stageEyebrow', { defaultValue: 'So sánh xe VinFast' })}</span>
+            <h1 className="cmp-stage__title">{t('compare.stageTitle', { defaultValue: 'Đặt các mẫu xe cạnh nhau.' })}</h1>
+            <p className="cmp-stage__lede">{t('compare.stageLede', { defaultValue: 'Chọn 2–3 phiên bản để so sánh giá, pin, sạc, trang bị và an toàn từ dữ liệu chính thức.' })}</p>
+          </motion.header>
+
+          <motion.ol className="cmp-stage__slots" variants={fadeUp} aria-label={t('compare.slots', { defaultValue: 'Xe đã chọn' })}>
+            {[0, 1, 2].map((i) => {
+              const d = staged[i];
+              const isNext = !d && i === staged.length;
               return (
-                <Card key={d!.id} variant="elevated" padding="none" className="cmp__card">
-                  <div className="cmp__card-visual">
-                    <img className="cmp__card-photo" src={catalogImageFor(d!.vehicle_id, d!.assets.find((a) => a.asset_type === 'CATALOG_PRIMARY')?.url) ?? ''} alt={d!.name} loading="lazy" decoding="async" />
-                    <button className="cmp__card-remove" aria-label={t('compare.remove', { v: d!.name })} onClick={() => setIds(ids.filter((x) => x !== d!.id))}>×</button>
-                  </div>
-                  <div className="cmp__card-body">
-                    <p className="cmp__model">{vehicle?.name ?? d!.vehicle_id}</p>
-                    <h3>{d!.name}</h3>
-                    <p className="cmp__sub">
-                      {[vehicle?.body_type, typeof d!.seat_count === 'number' ? `${d!.seat_count} chỗ` : null, typeof d!.range_km === 'number' ? `${d!.range_km.toLocaleString('vi-VN')} km` : null].filter(Boolean).join(' · ') || missingText(vehicle?.lifecycle_status)}
-                    </p>
-                    <p className="cmp__price">
-                      <span>{t('compare.price')}</span>
-                      <strong>{typeof d!.price_vnd === 'number' ? `${d!.price_vnd.toLocaleString('vi-VN')} ₫` : missingText(vehicle?.lifecycle_status)}</strong>
-                    </p>
-                    <div className="cmp__card-actions">
-                      <Link to={`/vehicles/${d!.vehicle_id}?variant=${d!.id}`}>
-                        <Button variant="secondary">{t('compare.detailCta', { defaultValue: 'Chi tiết xe' })}</Button>
-                      </Link>
+                <li key={d?.id ?? `slot-${i}`} className={`cmp-stage__slot${d ? ' is-filled' : ''}${isNext ? ' is-next' : ''}`}>
+                  {i > 0 && <span className="cmp-stage__vs" aria-hidden="true">VS</span>}
+                  {d ? (
+                    <div className="cmp-stage__car">
+                      <button className="cmp-stage__remove" aria-label={t('compare.remove', { v: d.name })} onClick={() => setIds(ids.filter((x) => x !== d.id))}>×</button>
+                      <img src={catalogImageFor(d.vehicle_id, d.assets.find((a) => a.asset_type === 'CATALOG_PRIMARY')?.url) ?? ''} alt={d.name} decoding="async" />
+                      <p className="cmp-stage__model">{vehicleById.get(d.vehicle_id)?.name ?? d.vehicle_id}</p>
+                      <h3>{d.name}</h3>
+                      <p className="cmp-stage__price">{typeof d.price_vnd === 'number' ? `${d.price_vnd.toLocaleString('vi-VN')} ₫` : missingText(vehicleById.get(d.vehicle_id)?.lifecycle_status)}</p>
+                      <Link className="cmp-stage__link" to={`/vehicles/${d.vehicle_id}?variant=${d.id}`}>{t('compare.detailCta', { defaultValue: 'Thông tin chi tiết' })}</Link>
                     </div>
-                  </div>
-                </Card>
+                  ) : (
+                    <button type="button" className="cmp-stage__empty" onClick={openPicker} aria-label={t('compare.addSlot', { n: i + 1, defaultValue: 'Thêm xe thứ {{n}}' })}>
+                      <span className="cmp-stage__plus" aria-hidden="true">+</span>
+                      <span className="cmp-stage__slot-label" aria-hidden="true">{t('compare.slotLabel', { n: i + 1, defaultValue: 'Xe {{n}}' })}</span>
+                    </button>
+                  )}
+                </li>
               );
             })}
-            <Card variant="outlined" padding="lg" className="cmp__add-card">
-              <p className="cmp__empty-hint">{t('compare.needOneMore', { defaultValue: 'Chọn thêm ít nhất 1 xe để bắt đầu so sánh' })}</p>
-              <Button variant="secondary" className="cmp__choose" onClick={openPicker}>Chọn xe</Button>
-            </Card>
-          </div>
-        ) : (
-          <div className="cmp__empty-cta">
-            <Button variant="secondary" size="lg" className="cmp__choose" onClick={openPicker}>
-              Chọn xe
-            </Button>
-            {draft.length > 0 && (
-              <p className="cmp__empty-hint">{draft.length}/3</p>
-            )}
-          </div>
-        )}
+          </motion.ol>
+
+          <motion.div className="cmp-stage__actions" variants={fadeUp}>
+            <button type="button" className="cmp-stage__cta cmp__choose-stage" onClick={openPicker}>
+              Chọn xe<span aria-hidden="true" className="cmp-stage__cta-arrow">→</span>
+            </button>
+            <p className="cmp-stage__hint">
+              {staged.length === 1
+                ? t('compare.needOneMore', { defaultValue: 'Chọn thêm ít nhất 1 xe để bắt đầu so sánh' })
+                : t('compare.stageHint', { defaultValue: 'Tối đa 3 phiên bản cùng lúc' })}
+            </p>
+          </motion.div>
+
+          <motion.ul className="cmp-stage__criteria" variants={fadeUp} aria-label={t('compare.sections', { defaultValue: 'Nhóm thông số' })}>
+            {['Giá niêm yết', 'Pin & quãng đường', 'Sạc nhanh', 'Kích thước', 'Nội thất', 'ADAS & an toàn'].map((c) => <li key={c}>{c}</li>)}
+          </motion.ul>
+        </motion.div>
         {picker}
-        <style>{compareStyles}</style>
       </div>
     );
   }
@@ -710,7 +712,7 @@ export const Compare = () => {
                   <div className="cmp__card-actions">
                     {d?.vehicle_id && (
                       <Link to={`/vehicles/${d.vehicle_id}?variant=${v.id}`}>
-                        <Button variant="secondary">{t('compare.detailCta', { defaultValue: 'Chi tiết xe' })}</Button>
+                        <Button variant="secondary">{t('compare.detailCta', { defaultValue: 'Thông tin chi tiết' })}</Button>
                       </Link>
                     )}
                     <Link to={`/test-drive?variant=${encodeURIComponent(v.id)}`}><Button variant="secondary">{t('compare.driveCta', { defaultValue: 'Đăng ký lái thử' })}</Button></Link>
@@ -723,6 +725,7 @@ export const Compare = () => {
         </AnimatePresence>
         {ids.length < 3 && (
           <Card variant="outlined" padding="lg" className="cmp__add-card">
+            <span className="cmp__add-plus" aria-hidden="true">+</span>
             <Button variant="secondary" className="cmp__choose" onClick={openPicker}>Chọn xe</Button>
           </Card>
         )}

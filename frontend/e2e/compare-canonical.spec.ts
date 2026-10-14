@@ -164,7 +164,8 @@ test('cards offer detail + test drive only; × removes a vehicle', async ({ page
   await expect(page.locator('.cmp__card')).toHaveCount(2, { timeout: 30_000 });
   await expect(page.getByRole('button', { name: 'Đổi xe' })).toHaveCount(0);
   await page.locator('.cmp__card-remove').first().click();
-  await expect(page.locator('.cmp__card')).toHaveCount(1);
+  // One vehicle left: back to the selection stage with that vehicle in the first slot.
+  await expect(page.locator('.cmp-stage__car')).toHaveCount(1);
 });
 
 test('compare header → public TCO', async ({ page }) => {
