@@ -2,6 +2,7 @@
  * Floating Vera concierge dialog. Shares one conversation with the full-page
  * chat (/chat) through CopilotProvider; hidden while that page is open.
  */
+import { usageLabel } from '../../lib/catalogLabels';
 import { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -111,7 +112,6 @@ export function FloatingChat() {
                   <strong>{t('chat.title', { defaultValue: CONCIERGE_NAME })}</strong>
                 </div>
                 <small className="fchat__subtitle">
-                  <span className="fchat__dot" aria-hidden="true" />
                   {t('chat.online', { defaultValue: 'Concierge AI · VinFast' })}
                 </small>
               </div>
@@ -223,7 +223,7 @@ export function FloatingChat() {
                     )}
                     {profile.usageModes?.[0] && (
                       <span className="fchat__hud-chip">
-                        {profile.usageModes[0]}
+                        {usageLabel(profile.usageModes[0])}
                       </span>
                     )}
                   </div>
@@ -353,7 +353,7 @@ export function FloatingChat() {
             </AnimatePresence>
 
             <ChatThreadBody onLeave={close} />
-            <ChatComposer />
+            <ChatComposer onLeave={close} />
           </motion.section>
         )}
       </AnimatePresence>
