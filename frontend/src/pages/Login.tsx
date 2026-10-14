@@ -1,16 +1,18 @@
 /**
- * Customer sign-in. Only customer accounts are accepted here (backend
+ * Customer sign-in form (framed by CustomerAuth). Only customer accounts are accepted here (backend
  * portal=customer); staff use the staff portal. After sign-in the user goes
- * back to the protected page that sent them here, otherwise to the home page.
+ * back to the protected page that sent them here, otherwise to the home page;
+ * a new account with an empty needs profile is first sent through /onboarding.
  */
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../store/authStore';
 import { ApiError, apiErrorMessage } from '../lib/api';
 import { sanitizeText, validatePassword } from '../lib/validators';
-import { AuthField, AuthShell, PasswordToggle } from './auth/AuthShell';
+import { shouldOnboard } from '../lib/onboarding';
+import { AuthField, PasswordToggle } from './auth/AuthShell';
 
-interface LoginState {
+export interface LoginState {
   from?: string;
   registered?: boolean;
   identifier?: string;
@@ -23,7 +25,8 @@ function safeReturnPath(from?: string): string {
   return from;
 }
 
-export function Login() {
+/** `active`: the form is the visible pane of the shared auth card (only then may it take focus). */
+export function LoginForm({ active = true }: { active?: boolean }) {
   const loginCustomer = useAuthStore((s) => s.loginCustomer);
   const status = useAuthStore((s) => s.status);
   const authError = useAuthStore((s) => s.error);
@@ -44,13 +47,20 @@ export function Login() {
     e.preventDefault();
     setError(null);
     const errs: Record<string, string> = {};
-    if (identifier.trim().length < 3) errs.identifier = 'Nhập email, số điện thoại hoặc tên đăng nhập.';
+    if (identifier.trim().length < 3) errs.identifier = 'Nhập email hoặc số điện thoại.';
     if (validatePassword(password)) errs.password = 'Mật khẩu từ 6 đến 128 ký tự.';
     setFieldErrors(errs);
     if (Object.keys(errs).length > 0) return;
     try {
       await loginCustomer(sanitizeText(identifier, 160), password, remember);
-      navigate(safeReturnPath(state.from), { replace: true });
+      const target = safeReturnPath(state.from);
+      // New accounts set up their needs profile first, then continue where they were going.
+      const me = useAuthStore.getState().user;
+      if (me && await shouldOnboard(me, Boolean(state.registered))) {
+        navigate('/onboarding', { replace: true, state: { from: target } });
+      } else {
+        navigate(target, { replace: true });
+      }
     } catch (err) {
       // 401 = wrong identifier/password; 403 = a staff account on the customer portal.
       setStaffAccount(err instanceof ApiError && err.status === 403);
@@ -61,21 +71,6 @@ export function Login() {
   }
 
   return (
-    <AuthShell
-      image="/vehicles/crawl/vf7/vf7_hero_banner.webp"
-      imageAlt="VinFast VF 7 trên cung đường đô thị"
-      eyebrow="Tài khoản V-Showroom"
-      title={<>Chào mừng bạn<br />quay lại.</>}
-      lede="Đăng nhập để tiếp tục tư vấn với trợ lý AI, xem lại xe đã so sánh và theo dõi lịch lái thử của bạn."
-      highlights={[
-        { title: 'Hồ sơ tư vấn', text: 'Nhu cầu và xe phù hợp được lưu cho lần sau.' },
-        { title: 'Lịch lái thử', text: 'Theo dõi trạng thái và tư vấn viên phụ trách.' },
-        { title: 'Điền nhanh', text: 'Thông tin liên hệ tự điền vào mọi biểu mẫu.' },
-      ]}
-      formTitle="Đăng nhập"
-      formLede="Dành cho khách hàng VinFast."
-      footer={<>Chưa có tài khoản? <Link to="/register" state={state.from ? { from: state.from } : undefined}>Đăng ký ngay</Link></>}
-    >
       <form className="auth__form" onSubmit={onSubmit} noValidate>
         {state.registered && !error && (
           <p className="auth__notice auth__notice--ok" role="status">
@@ -85,12 +80,12 @@ export function Login() {
         {status === 'expired' && authError && <p className="auth__notice auth__notice--warn" role="alert">{authError}</p>}
         <AuthField
           id="login-identifier"
-          label="Email, số điện thoại hoặc tên đăng nhập"
+          label="Email hoặc số điện thoại"
           value={identifier}
           onChange={(e) => setIdentifier(e.target.value)}
           autoComplete="username"
           maxLength={160}
-          autoFocus={!state.identifier}
+          autoFocus={active && !state.identifier}
           error={fieldErrors.identifier}
         />
         <AuthField
@@ -101,7 +96,7 @@ export function Login() {
           onChange={(e) => setPassword(e.target.value)}
           autoComplete="current-password"
           maxLength={128}
-          autoFocus={Boolean(state.identifier)}
+          autoFocus={active && Boolean(state.identifier)}
           error={fieldErrors.password}
           trailing={<PasswordToggle visible={showPassword} onToggle={() => setShowPassword((v) => !v)} />}
         />
@@ -122,6 +117,5 @@ export function Login() {
           {!busy && <span className="auth__submit-arrow" aria-hidden="true">→</span>}
         </button>
       </form>
-    </AuthShell>
   );
 }

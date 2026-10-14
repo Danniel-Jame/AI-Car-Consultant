@@ -1,10 +1,11 @@
 /**
  * Staff portal sign-in: one form for consultants and admins. The account's
  * own role (from the backend) decides which features the portal unlocks;
- * customer accounts are refused (portal=staff).
+ * customer accounts are refused (portal=staff). The page is staff-only: no links
+ * back to the customer site.
  */
 import { useState } from 'react';
-import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../../store/authStore';
 import { ApiError, apiErrorMessage } from '../../lib/api';
 import { AuthField, AuthShell, PasswordToggle } from '../auth/AuthShell';
@@ -45,40 +46,44 @@ export function StaffLogin() {
     <AuthShell
       brand
       tone="dark"
-      image="/cinematic/vinfast-showroom-trio.webp"
-      imageAlt="Không gian showroom VinFast"
+      image="/vehicles/crawl/vf_wild/exterior-desert-side.webp"
+      imageAlt="VinFast VF Wild băng qua đồi cát"
+      photoPosition="90% 50%"
       eyebrow="V-Showroom · Nội bộ"
       title={<>Cổng<br />nhân viên.</>}
       lede="Một không gian làm việc chung cho toàn bộ nhân viên. Quyền sử dụng chức năng được cấp theo tài khoản."
-      formTitle="Đăng nhập nhân viên"
-      formLede="Hệ thống tự nhận diện vai trò theo tài khoản của bạn."
-      footer={<Link to="/">← Về trang khách hàng</Link>}
-    >
-      <form className="auth__form" onSubmit={onSubmit} noValidate>
-        {status === 'expired' && <p className="auth__notice auth__notice--warn" role="alert">Phiên làm việc đã hết hạn. Vui lòng đăng nhập lại.</p>}
-        <AuthField id="staff-username" label="Tên đăng nhập" value={username} onChange={(e) => setUsername(e.target.value)} autoComplete="username" maxLength={160} autoFocus />
-        <AuthField
-          id="staff-password"
-          label="Mật khẩu"
-          type={showPassword ? 'text' : 'password'}
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          autoComplete="current-password"
-          maxLength={128}
-          trailing={<PasswordToggle visible={showPassword} onToggle={() => setShowPassword((v) => !v)} />}
-        />
-        <div className="auth__options">
-          <label className="auth__check">
-            <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} />
-            <span>Ghi nhớ trên máy cá nhân</span>
-          </label>
-        </div>
-        {error && <p className="auth__notice auth__notice--error" role="alert">{error}</p>}
-        <button type="submit" className="auth__submit" disabled={busy}>
-          {busy ? 'Đang đăng nhập…' : 'Đăng nhập'}
-          {!busy && <span className="auth__submit-arrow" aria-hidden="true">→</span>}
-        </button>
-      </form>
-    </AuthShell>
+      panes={[{
+        key: 'staff',
+        formTitle: 'Đăng nhập nhân viên',
+        formLede: 'Hệ thống tự nhận diện vai trò theo tài khoản của bạn.',
+        content: (
+          <form className="auth__form" onSubmit={onSubmit} noValidate>
+            {status === 'expired' && <p className="auth__notice auth__notice--warn" role="alert">Phiên làm việc đã hết hạn. Vui lòng đăng nhập lại.</p>}
+            <AuthField id="staff-username" label="Tên đăng nhập" value={username} onChange={(e) => setUsername(e.target.value)} autoComplete="username" maxLength={160} autoFocus />
+            <AuthField
+              id="staff-password"
+              label="Mật khẩu"
+              type={showPassword ? 'text' : 'password'}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              autoComplete="current-password"
+              maxLength={128}
+              trailing={<PasswordToggle visible={showPassword} onToggle={() => setShowPassword((v) => !v)} />}
+            />
+            <div className="auth__options">
+              <label className="auth__check">
+                <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} />
+                <span>Ghi nhớ mật khẩu</span>
+              </label>
+            </div>
+            {error && <p className="auth__notice auth__notice--error" role="alert">{error}</p>}
+            <button type="submit" className="auth__submit" disabled={busy}>
+              {busy ? 'Đang đăng nhập…' : 'Đăng nhập'}
+              {!busy && <span className="auth__submit-arrow" aria-hidden="true">→</span>}
+            </button>
+          </form>
+        ),
+      }]}
+    />
   );
 }
