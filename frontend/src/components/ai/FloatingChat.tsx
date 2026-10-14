@@ -2,16 +2,13 @@
  * Floating Vera concierge dialog. Shares one conversation with the full-page
  * chat (/chat) through CopilotProvider; hidden while that page is open.
  */
-import { usageLabel } from '../../lib/catalogLabels';
 import { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { AnimatePresence, motion } from 'framer-motion';
-import { formatPriceVnd } from '../../lib/format';
 import { useCopilotContext } from './CopilotProvider';
 import { ChatComposer, ChatThreadBody } from './ChatThread';
 import { CONCIERGE_NAME, ConciergeMark } from './ConciergeMark';
-import { useAuthStore } from '../../store/authStore';
 import './FloatingChat.css';
 
 export function FloatingChat() {
@@ -21,17 +18,6 @@ export function FloatingChat() {
   const { pathname } = useLocation();
   const [isHistoryOpen, setIsHistoryOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
-  const user = useAuthStore((s) => s.user);
-
-  const profile = copilot.customerProfile;
-  const userPhone = user?.phone || profile.phone;
-  const hasActiveProfile = Boolean(
-    profile.budgetMaxVND ||
-    profile.passengerCount ||
-    (profile.usageModes && profile.usageModes.length > 0) ||
-    (profile.priorities && profile.priorities.length > 0) ||
-    userPhone
-  );
 
   const handleResetProfile = async () => {
     await copilot.resetCustomerProfile();
@@ -208,45 +194,6 @@ export function FloatingChat() {
 
             {/* Glowing Accent Border Line */}
             <div className="fchat__aurora-line" aria-hidden="true" />
-
-            {/* Active Profile Telemetry HUD Bar */}
-            {hasActiveProfile && (
-              <div className="fchat__hud-bar">
-                <div className="fchat__hud-left">
-                  <span className="fchat__hud-label">Hồ sơ tư vấn:</span>
-                  <div className="fchat__hud-chips">
-                    {userPhone && (
-                      <span className="fchat__hud-chip" title="Số điện thoại đã lưu trong Hồ sơ tư vấn">
-                        📞 {userPhone}
-                      </span>
-                    )}
-                    {profile.budgetMaxVND && (
-                      <span className="fchat__hud-chip">
-                        {formatPriceVnd(profile.budgetMaxVND)}
-                      </span>
-                    )}
-                    {profile.passengerCount && (
-                      <span className="fchat__hud-chip">
-                        {profile.passengerCount} chỗ
-                      </span>
-                    )}
-                    {profile.usageModes?.[0] && (
-                      <span className="fchat__hud-chip">
-                        {usageLabel(profile.usageModes[0])}
-                      </span>
-                    )}
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  className="fchat__hud-reset-btn"
-                  title="Xóa tiêu chí này để tư vấn xe tự do"
-                  onClick={handleResetProfile}
-                >
-                  Làm mới
-                </button>
-              </div>
-            )}
 
             {/* Toast Notification */}
             <AnimatePresence>

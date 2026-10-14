@@ -54,3 +54,23 @@ async def test_guest_quota_enforced_after_five_turns(client):
 async def test_agent_status(client):
     response = await client.get("/api/v1/status")
     assert response.status_code == 200
+
+
+def test_chat_actions_offer_one_button_per_model_with_its_catalog_name():
+    """Customer report 2026-10-14: two variants of one model gave two identical
+    "Xem xe HERIO_GREEN trên trang →" buttons."""
+    from src.api.routes import _mode_and_actions
+
+    recs = [
+        {"variant_id": "herio_green_std", "vehicle_id": "herio_green"},
+        {"variant_id": "herio_green_plus", "vehicle_id": "herio_green"},
+    ]
+    _, actions = _mode_and_actions("recommendation", {"recommendations": recs, "response": ""}, "",
+                                   {"herio_green": "Herio Green"}, {})
+    assert [a["label"] for a in actions if a["type"] == "open_vehicle"] == ["Xem xe Herio Green trên trang →"]
+
+    # A variant without its vehicle id is resolved through the catalog, not cut at the first "_".
+    _, actions = _mode_and_actions("recommendation", {"recommendations": [{"variant_id": "herio_green_std"}],
+                                                      "response": ""}, "", {}, {"herio_green_std": "herio_green"})
+    assert actions[0]["payload"]["vehicle_id"] == "herio_green"
+    assert actions[0]["label"] == "Xem xe Herio Green trên trang →"

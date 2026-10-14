@@ -12,6 +12,7 @@ from src.agents.graph import get_agent
 from src.agents.nodes.extractor_node import _rule_based_extraction
 from src.agents.timing import stage
 from src.database import get_db
+from src.models.catalog import Vehicle, VehicleVariant
 from src.models.recommendation_schemas import CustomerProfile
 from src.models.schemas import ChatRequest, ChatResponse
 from src.models.session import ConversationMessage, SessionStateRecord
@@ -44,10 +45,50 @@ INTENT_TO_MODE = {
 }
 
 
-def _mode_and_actions(intent: str | None, result: dict, query: str = "") -> tuple[str, list[dict]]:
+def _pretty_vehicle_id(vehicle_id: str) -> str:
+    """Readable fallback when the catalog name is unknown: "vf8" -> "VF 8", "herio_green" -> "Herio Green"."""
+    words = vehicle_id.replace("-", "_").split("_")
+    out = []
+    for word in words:
+        if word.lower().startswith("vf"):
+            rest = word[2:]
+            out.append("VF" + (f" {rest.upper()}" if rest else ""))
+        else:
+            out.append(word.upper() if any(ch.isdigit() for ch in word) else word.capitalize())
+    return " ".join(out)
+
+
+def _catalog_names(db: Session) -> tuple[dict[str, str], dict[str, str]]:
+    """Vehicle id -> display name, and variant id -> vehicle id, for chat action labels."""
+    names = dict(db.execute(select(Vehicle.id, Vehicle.name)).all())
+    owners = dict(db.execute(select(VehicleVariant.id, VehicleVariant.vehicle_id)).all())
+    return names, owners
+
+
+def _dedupe_actions(actions: list[dict]) -> list[dict]:
+    """One button per destination: two variants of one model open the same page."""
+    seen: set[tuple] = set()
+    unique = []
+    for action in actions:
+        payload = action.get("payload") or {}
+        key = (action["type"], payload.get("vehicle_id")) if payload.get("vehicle_id") else (action["type"], action["label"])
+        if key not in seen:
+            seen.add(key)
+            unique.append(action)
+    return unique
+
+
+def _mode_and_actions(intent: str | None, result: dict, query: str = "",
+                      names: dict[str, str] | None = None,
+                      variant_owner: dict[str, str] | None = None) -> tuple[str, list[dict]]:
     from src.agents.nodes.respond_node import _mentioned_vehicle_ids
     mode = INTENT_TO_MODE.get(intent or "", "general_help")
     actions: list[dict] = []
+    names = names or {}
+    variant_owner = variant_owner or {}
+
+    def label(vehicle_id: str) -> str:
+        return names.get(vehicle_id) or _pretty_vehicle_id(vehicle_id)
 
     resp_text = result.get("response", "")
     query_vids = _mentioned_vehicle_ids(query)
@@ -61,8 +102,8 @@ def _mode_and_actions(intent: str | None, result: dict, query: str = "") -> tupl
             {"type": "open_my_leads", "label": "Xem hồ sơ tư vấn"},
         ]
         if target_vids:
-            v_name = target_vids[0].upper().replace("VF", "VF ")
-            actions.append({"type": "open_vehicle", "label": f"Xem xe {v_name} trên trang →", "payload": {"vehicle_id": target_vids[0]}})
+            actions.append({"type": "open_vehicle", "label": f"Xem xe {label(target_vids[0])} trên trang →",
+                            "payload": {"vehicle_id": target_vids[0]}})
     elif mode == "tco":
         tco = result.get("tco") or {}
         assumptions = tco.get("assumptions") or {}
@@ -73,8 +114,8 @@ def _mode_and_actions(intent: str | None, result: dict, query: str = "") -> tupl
         }
         actions = [{"type": "open_tco", "label": "Xem chi tiết TCO", "payload": payload}]
         if target_vids:
-            v_name = target_vids[0].upper().replace("VF", "VF ")
-            actions.append({"type": "open_vehicle", "label": f"Xem xe {v_name} trên trang →", "payload": {"vehicle_id": target_vids[0]}})
+            actions.append({"type": "open_vehicle", "label": f"Xem xe {label(target_vids[0])} trên trang →",
+                            "payload": {"vehicle_id": target_vids[0]}})
     elif mode == "compare":
         actions = [{"type": "open_compare", "label": "So sánh chi tiết trên trang →"}]
     else:
@@ -86,24 +127,23 @@ def _mode_and_actions(intent: str | None, result: dict, query: str = "") -> tupl
                 veh_id = getattr(r, "vehicle_id", None) or (r.get("vehicle_id") if isinstance(r, dict) else None)
                 model_name = getattr(r, "model_name", None) or (r.get("model_name") if isinstance(r, dict) else None)
                 if not veh_id and vid:
-                    veh_id = vid.split("_")[0]
-                label_text = f"Xem xe {model_name or veh_id.upper().replace('VF', 'VF ')} trên trang →"
+                    veh_id = variant_owner.get(vid) or vid.split("_")[0]
+                label_text = f"Xem xe {names.get(veh_id) or model_name or _pretty_vehicle_id(veh_id)} trên trang →"
                 actions.append({"type": "open_vehicle", "label": label_text, "payload": {"vehicle_id": veh_id, "variant_id": vid}})
         elif target_vids:
             for vid in target_vids[:2]:
-                v_name = vid.upper().replace("VF", "VF ")
                 actions.append({
                     "type": "open_vehicle",
-                    "label": f"Xem xe {v_name} trên trang →",
+                    "label": f"Xem xe {label(vid)} trên trang →",
                     "payload": {"vehicle_id": vid}
                 })
             actions.append({
                 "type": "handoff_test_drive",
-                "label": f"Đặt lịch lái thử {target_vids[0].upper().replace('VF', 'VF ')}",
+                "label": f"Đặt lịch lái thử {label(target_vids[0])}",
                 "payload": {"vehicle_id": target_vids[0]}
             })
 
-    return mode, actions
+    return mode, _dedupe_actions(actions)
 
 
 class ClaimRequest(BaseModel):
@@ -238,7 +278,7 @@ async def chat(request: ChatRequest, user: User | None = Depends(optional_custom
         # atomically up front; failures refunded above).
         quota.session_id = record.session_id
         db.commit()
-        mode, actions = _mode_and_actions(result.get("intent"), result, request.message)
+        mode, actions = _mode_and_actions(result.get("intent"), result, request.message, *_catalog_names(db))
         return ChatResponse(
             response=result.get("response", ""),
             intent=result.get("intent"),
@@ -386,7 +426,7 @@ async def chat(request: ChatRequest, user: User | None = Depends(optional_custom
             db.add(ConversationMessage(id=message_id, session_id=session_id,
                                        role="assistant", content=result.get("response", "")))
             db.commit()
-        mode, actions = _mode_and_actions(result.get("intent"), result, request.message)
+        mode, actions = _mode_and_actions(result.get("intent"), result, request.message, *_catalog_names(db))
         # Persist last TCO context for later consultant handoff.
         if result.get("tco"):
             record.tco_context = result.get("tco")
