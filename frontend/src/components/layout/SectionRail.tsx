@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useAppStore } from '../../store/useAppStore';
+import { scrollToSection } from '../../lib/sectionPager';
 import './SectionRail.css';
 
 export interface RailSection { label: string; selector: string }
@@ -65,7 +66,7 @@ export function SectionRail({ sections, label = 'Các phần của trang' }: { s
               type="button"
               className={`vrail__item${index === activeIndex ? ' is-active' : ''}`}
               aria-current={index === activeIndex ? 'location' : undefined}
-              onClick={() => section.element.scrollIntoView({ behavior: reduceMotion ? 'instant' : 'smooth', block: 'start' })}
+              onClick={() => scrollToSection(section.element, reduceMotion ? 'instant' : 'smooth')}
             >
               <span className="vrail__label">{section.label}</span>
               <span className="vrail__tick" aria-hidden="true" />

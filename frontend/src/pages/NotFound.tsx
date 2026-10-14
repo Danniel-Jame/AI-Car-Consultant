@@ -1,60 +1,59 @@
-/** 404 — V SHOWROOM editorial error page (reference 08_404). */
-import { Link } from 'react-router-dom';
+/**
+ * 404 — one full screen in the site's cinematic language: the showroom after
+ * hours, a short message, the address that failed, and the four routes most
+ * visitors want next.
+ */
+import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
-import { fadeUp } from '../lib/motion';
+import { fadeUp, staggerParent } from '../lib/motion';
+import './NotFound.css';
+
+const ROUTES = [
+  { to: '/catalog', title: 'Mẫu xe', note: 'Toàn bộ dòng xe VinFast' },
+  { to: '/compare', title: 'So sánh', note: 'Đặt các phiên bản cạnh nhau' },
+  { to: '/test-drive', title: 'Lái thử', note: 'Đặt lịch tại showroom' },
+  { to: '/chat', title: 'Tư vấn AI', note: 'Hỏi trợ lý Vera' },
+];
 
 export function NotFound() {
   const { t } = useTranslation();
+  const { pathname } = useLocation();
   return (
-    <motion.div
-      variants={fadeUp}
-      initial="hidden"
-      animate="show"
-      style={{
-        position: 'relative',
-        overflow: 'hidden',
-        borderRadius: 22,
-        background: '#0b0b0c',
-        color: '#fff',
-        minHeight: 'min(72vh, 640px)',
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        justifyContent: 'center',
-        textAlign: 'center',
-        gap: 12,
-        padding: '64px 24px',
-      }}
-    >
-      <img
-        src="/vehicles/vf9.webp"
-        alt=""
-        aria-hidden="true"
-        loading="lazy"
-        style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', opacity: 0.35 }}
-      />
-      <span aria-hidden="true" style={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg, rgba(0,0,0,0.55), rgba(0,0,0,0.35))' }} />
-      <p className="v-eyebrow" style={{ color: 'rgba(255,255,255,0.7)', position: 'relative' }}>
-        V SHOWROOM
-      </p>
-      <h1 style={{ fontSize: 'clamp(72px, 12vw, 160px)', lineHeight: 0.9, margin: 0, letterSpacing: '-0.05em', position: 'relative' }}>
-        404
-      </h1>
-      <p style={{ margin: 0, color: 'rgba(255,255,255,0.85)', maxWidth: '46ch', position: 'relative' }}>
-        {t('notfound.sub', { defaultValue: 'Trang bạn tìm không tồn tại hoặc đã được di chuyển.' })}
-      </p>
-      <div style={{ display: 'flex', gap: 20, flexWrap: 'wrap', justifyContent: 'center', marginTop: 16, position: 'relative' }}>
-        <Link to="/" className="v-btn v-btn--light">
-          {t('notfound.home', { defaultValue: 'Về trang chủ' })}
-          <span className="v-btn__arrow" aria-hidden="true">→</span>
-        </Link>
-        <Link to="/catalog" className="v-btn">
-          {t('notfound.catalog', { defaultValue: 'Khám phá xe' })}
-          <span className="v-btn__arrow" aria-hidden="true">→</span>
-        </Link>
-      </div>
-    </motion.div>
+    <section className="nf" aria-labelledby="nf-title">
+      <img className="nf__bg" src="/cinematic/vinfast-showroom-trio.webp" alt="" aria-hidden="true" />
+      <span className="nf__glow" aria-hidden="true" />
+      <span className="nf__code" aria-hidden="true">404</span>
+
+      <motion.div className="nf__copy" variants={staggerParent(0.08, 0.05)} initial="hidden" animate="show">
+        <motion.p className="nf__eyebrow" variants={fadeUp}>Lỗi 404</motion.p>
+        <motion.h1 id="nf-title" variants={fadeUp}>Trang này không có trong showroom.</motion.h1>
+        <motion.p className="nf__sub" variants={fadeUp}>
+          {t('notfound.sub', { defaultValue: 'Trang bạn tìm không tồn tại hoặc đã được di chuyển.' })}
+        </motion.p>
+        <motion.p className="nf__path" variants={fadeUp} title={pathname}>{pathname}</motion.p>
+        <motion.div className="nf__actions" variants={fadeUp}>
+          <Link to="/" className="v-btn v-btn--light">
+            {t('notfound.home', { defaultValue: 'Về trang chủ' })}
+            <span className="v-btn__arrow" aria-hidden="true">→</span>
+          </Link>
+        </motion.div>
+      </motion.div>
+
+      <motion.nav className="nf__routes" aria-label="Lối đi nhanh" variants={staggerParent(0.06, 0.25)} initial="hidden" animate="show">
+        {ROUTES.map((route) => (
+          <motion.div key={route.to} variants={fadeUp}>
+            <Link to={route.to} className="nf__route">
+              <span>
+                <strong>{route.title}</strong>
+                <small>{route.note}</small>
+              </span>
+              <span className="nf__route-arrow" aria-hidden="true">→</span>
+            </Link>
+          </motion.div>
+        ))}
+      </motion.nav>
+    </section>
   );
 }
 

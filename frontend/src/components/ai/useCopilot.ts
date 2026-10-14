@@ -3,12 +3,14 @@
  * UI-agnostic: FloatingChat renders it compactly.
  *
  * Guest quota: anonymous users get GUEST_AI_MESSAGE_LIMIT successful turns
- * (server-enforced, GUEST_CHAT_LIMIT_REACHED → gated login state).
+ * (server-enforced, GUEST_CHAT_LIMIT_REACHED → gated login state). The count is
+ * never shown; once it is used up the composer turns into a persistent sign-in bar,
+ * restored from /chat/guest-quota on every mount so a reload or new chat keeps it.
  * Handoff: response_mode=handoff surfaces lead/test-drive actions.
  */
 import { useEffect, useRef, useState } from 'react';
 import { useAppStore, type CustomerProfile } from '../../store/useAppStore';
-import { GUEST_AI_MESSAGE_LIMIT, getGuestClientId, sendChatMessage } from '../../api/chatApi';
+import { GUEST_AI_MESSAGE_LIMIT, fetchGuestQuota, getGuestClientId, sendChatMessage } from '../../api/chatApi';
 import { ApiError, apiErrorMessage } from '../../lib/api';
 import { useAuthStore } from '../../store/authStore';
 import type { ChatAction, CustomerProfile as ApiProfile, RecommendationCandidate } from '../../types/api';
@@ -90,7 +92,6 @@ export function useCopilot() {
     setChatError(null);
     setSessionExpired(false);
     setAuthExpired(false);
-    setGuestGated(false);
     setHandoffActions([]);
     setUnread(0);
     try {
@@ -101,6 +102,26 @@ export function useCopilot() {
     setIsTyping(false);
     pending.current = false;
   }, [owner, conversationVersion]);
+
+  // Guests: the quota lives on the server per browser, so ask it rather than trust local state.
+  const token = useAuthStore((s) => s.token);
+  useEffect(() => {
+    // Signed in: the gate never applies (see the returned `guestGated`).
+    if (token) return;
+    let live = true;
+    fetchGuestQuota(getGuestClientId())
+      .then((q) => {
+        if (!live) return;
+        setGuestRemaining(q.remaining);
+        setGuestGated(q.remaining <= 0);
+      })
+      .catch(() => {
+        // Quota unknown: the next send learns it from the server.
+      });
+    return () => {
+      live = false;
+    };
+  }, [token, owner, conversationVersion]);
 
   // Persist unsent draft so expiry recovery can restore it.
   useEffect(() => {
@@ -149,6 +170,7 @@ export function useCopilot() {
       if (response.session_id) setSessionId(response.session_id);
       if (typeof response.guest_remaining_turns === 'number') {
         setGuestRemaining(response.guest_remaining_turns);
+        if (isGuest && response.guest_remaining_turns <= 0) setGuestGated(true);
       }
       if (response.intent === 'profile_reset' || (response as unknown as { profile_cleared?: boolean }).profile_cleared) {
         void useAppStore.getState().resetCustomerProfile();
@@ -190,11 +212,10 @@ export function useCopilot() {
         return;
       }
       if (error instanceof ApiError && (error.code === 'GUEST_CHAT_LIMIT_REACHED' || error.status === 403)) {
+        // The sign-in bar replaces the composer; keep the unanswered question as the draft.
         setGuestGated(true);
         setGuestRemaining(0);
-        setChatError(
-          'Bạn đã dùng hết lượt tư vấn miễn phí. Đăng nhập để tiếp tục cuộc trò chuyện và lưu nhu cầu của bạn.',
-        );
+        setInputText(userMsgText);
         return;
       }
       if (error instanceof ApiError && error.status === 404 && useAppStore.getState().sessionId) {
@@ -221,8 +242,6 @@ export function useCopilot() {
     setChatError(null);
     setSessionExpired(false);
     setAuthExpired(false);
-    setGuestGated(false);
-    setGuestRemaining(GUEST_AI_MESSAGE_LIMIT);
     setHandoffActions([]);
     setUnread(0);
   }
@@ -234,7 +253,6 @@ export function useCopilot() {
     setChatError(null);
     setSessionExpired(false);
     setAuthExpired(false);
-    setGuestGated(false);
     setHandoffActions([]);
     setUnread(0);
   }
@@ -244,10 +262,7 @@ export function useCopilot() {
     setOpen(true);
   }
 
-  const isGuest = !useAuthStore((s) => s.token);
-  const guestNotice = isGuest && !guestGated
-    ? `Bạn có thể hỏi AI ${guestRemaining ?? GUEST_AI_MESSAGE_LIMIT} câu trước khi đăng nhập.`
-    : null;
+  const isGuest = !token;
 
   return {
     messages,
@@ -266,9 +281,8 @@ export function useCopilot() {
     setChatError,
     sessionExpired,
     authExpired,
-    guestGated,
-    guestRemaining,
-    guestNotice,
+    guestGated: guestGated && isGuest,
+    guestRemaining: guestRemaining ?? GUEST_AI_MESSAGE_LIMIT,
     handoffActions,
     clearHandoffActions: () => setHandoffActions([]),
     serverMsgIds,

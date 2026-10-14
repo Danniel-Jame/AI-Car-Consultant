@@ -4,7 +4,7 @@ Date: 2026-10-13
 
 ## Status
 
-Accepted (customer request of 2026-10-13). Supersedes the "fewest open
+Accepted (customer request of 2026-10-13), amended 2026-10-14 (see the end). Supersedes the "fewest open
 leads wins" routing rule and the staff role picker of
 [0001](0001-showroom-lead-routing-and-portal-login.md); the rest of 0001
 (showrooms as data, showroom → city → global fallback, portal-scoped
@@ -81,3 +81,23 @@ Tradeoffs:
 
 - Optional: auto-assign or escalate a lead left unclaimed for N minutes.
 - Optional: browser push / sound for notices while the tab is in the background.
+
+## Amendment 2026-10-14
+
+Customer feedback of 2026-10-14 changes three points; the pool and
+first-claim-wins rules stand.
+
+- **Menu follows the role.** Consultants no longer see the admin tools with a
+  lock; the Quản trị group and "Xu hướng dòng xe" are hidden for them. A
+  direct URL still renders the no-permission panel and the `/admin/*`
+  endpoints still require the admin role. The pipeline is the Kanban view of
+  the lead page (`/staff/leads?view=kanban`; `/staff/pipeline` redirects).
+- **Admins are notified only when a lead needs them.** No `lead_new` notice
+  per lead. `lead_no_team`: the chosen showroom has no active consultant (the
+  lead fell back to the city or everyone) or no pool exists. `lead_unclaimed`:
+  a new lead nobody claimed within 30 minutes, created when an admin's list is
+  read (the admin bell reloads every 60 s). Both are marked read once the lead
+  has an owner.
+- **The team does not see who took a lead.** Other pool members read
+  "Đã được tiếp nhận"; the 409 on a late claim says "Lead đã được tiếp nhận."
+  without the owner's name. Admin notices keep the owner.

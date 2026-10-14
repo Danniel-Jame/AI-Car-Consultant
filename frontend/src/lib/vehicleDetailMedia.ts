@@ -2,7 +2,13 @@ import type { VariantAsset } from '../types/api';
 
 export type GalleryFrame = { id: string; url: string; label: string; illustrative?: boolean };
 
+/** Photos withdrawn from the showroom (broken cut-outs) even while the catalog still lists them. */
+const RETIRED_MEDIA = new Set([
+  '/vehicles/crawl/vf8/vf_8_the_he_moi_do_phoi_vang_studio_goc_ngang.webp',
+]);
+
 export function mediaBelongsToVehicle(url: string, vehicleId: string): boolean {
+  if (RETIRED_MEDIA.has(url)) return false;
   const folder = url.match(/\/vehicles\/crawl\/([^/]+)\//)?.[1];
   return !folder || folder === vehicleId || folder === 'general';
 }

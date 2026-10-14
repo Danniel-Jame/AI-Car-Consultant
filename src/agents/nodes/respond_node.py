@@ -1,5 +1,6 @@
 """Response node - Tạo câu trả lời thông minh, chuyên nghiệp chuẩn VinFast Smart Consultant."""
 
+import logging
 import re as _re
 from typing import Any
 
@@ -14,6 +15,8 @@ from src.agents.timing import invoke_llm
 from src.services.grounded_answers import answer as grounded_answer
 from src.services.grounded_answers import is_grounded_fallback
 from src.agents.parser import normalize_text
+
+_logger = logging.getLogger(__name__)
 
 
 def _sanitize_response(text: str) -> str:
@@ -73,6 +76,84 @@ _KNOWN_MODELS = (
     "nerio green", "nerio_green", "limo green", "limo_green", "limo",
     "lac hong 900lx", "lac hong 800s", "lac hong 900s",
 )
+
+
+# Catalog vehicle ids (``vehicles.id``) for the model names the parser recognises.
+_MODEL_VEHICLE_IDS = {
+    "vf 2": "vf2", "vf 3": "vf3", "vf 5": "vf5", "vf 6": "vf6", "vf 7": "vf7", "vf 8": "vf8", "vf 9": "vf9",
+    "vfe34": "vfe34", "vf e34": "vfe34", "vf wild": "vf_wild",
+    "vf mpv7": "vf_mpv7", "vf mpv 7": "vf_mpv7", "vf mvp 7": "vf_mpv7", "vf mvp7": "vf_mpv7",
+    "vf mpv": "vf_mpv7", "vf mvp": "vf_mpv7", "ecvan": "ecvan",
+    "herio green": "herio_green", "minio green": "minio_green", "nerio green": "nerio_green",
+    "limo green": "limo_green", "limo": "limo_green",
+    "lac hong 900lx": "lac_hong_900lx", "lac hong 800s": "lac_hong_800s", "lac hong 900s": "lac_hong_900s",
+}
+
+
+def _mentioned_vehicle_ids(text: str) -> list[str]:
+    """Catalog vehicle ids named in ``text`` (longest names first, no overlaps)."""
+    q = normalize_text(text).replace("-", " ").replace("_", " ")
+    found: list[str] = []
+    taken: list[tuple[int, int]] = []
+    for key in sorted(_MODEL_VEHICLE_IDS, key=len, reverse=True):
+        compact = key.replace(" ", "")
+        for match in _re.finditer(rf"\b(?:{_re.escape(key)}|{_re.escape(compact)})\b", q):
+            if any(start <= match.start() and match.end() <= end for start, end in taken):
+                continue
+            taken.append(match.span())
+            vehicle_id = _MODEL_VEHICLE_IDS[key]
+            if vehicle_id not in found:
+                found.append(vehicle_id)
+    return found
+
+
+def _city_code(location: str | None) -> str | None:
+    """Routing city code (``hn`` / ``hcm``) for a place named in the chat."""
+    if not location:
+        return None
+    place = normalize_text(location)
+    if "ha noi" in place or "hanoi" in place or place.split()[:1] == ["hn"]:
+        return "hn"
+    if any(key in place for key in ("ho chi minh", "hcm", "sai gon", "saigon")):
+        return "hcm"
+    return None
+
+
+def _persist_chat_lead(session_id: str | None, name: str, phone: str, vehicle_ids: list[str],
+                       variant_ids: list[str], city: str | None) -> tuple[str, str | None, list[str]]:
+    """Create the chat lead through ``LeadService`` (same routing and notices as the web forms).
+
+    Returns ``("created", lead_id, vehicle_names)``, ``("no_vehicle", None, [])``
+    when no catalog model is known yet, or ``("failed", None, [])``.
+    """
+    if not session_id:
+        return "failed", None, []
+    try:
+        from sqlalchemy import select
+
+        from src.database import get_session_factory
+        from src.models.catalog import Vehicle, VehicleVariant
+        from src.models.lead_schemas import LeadCreate
+        from src.services.lead import LeadService
+
+        with get_session_factory()() as db:
+            ids = list(vehicle_ids)
+            if variant_ids:
+                for vehicle_id in db.scalars(select(VehicleVariant.vehicle_id).where(VehicleVariant.id.in_(variant_ids))):
+                    if vehicle_id not in ids:
+                        ids.append(vehicle_id)
+            known = set(db.scalars(select(Vehicle.id).where(Vehicle.id.in_(ids)))) if ids else set()
+            ids = [vehicle_id for vehicle_id in ids if vehicle_id in known][:5]
+            if not ids:
+                return "no_vehicle", None, []
+            names = dict(db.execute(select(Vehicle.id, Vehicle.name).where(Vehicle.id.in_(ids))).all())
+            lead = LeadService(db).create(LeadCreate(
+                session_id=session_id, name=name, phone=phone, interested_vehicle_ids=ids,
+                city=city, source="chat"))
+            return "created", lead.lead_id, [names.get(vehicle_id, vehicle_id) for vehicle_id in ids]
+    except Exception:  # noqa: BLE001 - reported to the customer as not sent, never as captured
+        _logger.exception("chat lead could not be created for session %s", session_id)
+        return "failed", None, []
 
 
 def _mentioned_models(query: str) -> list[str]:
@@ -516,6 +597,23 @@ def _resolve_variant_id(query: str, context: dict, db, history: list | None = No
         return None
 
 
+# Phrases Vera uses when she is waiting for handoff details (see _handle_consultant_handoff).
+_HANDOFF_ASK_PHONE = "họ tên và số điện thoại"
+_HANDOFF_ASK_MODEL = "để em chuyển đúng tư vấn viên"
+
+
+def _continues_handoff(state: AgentState) -> bool:
+    """True when the customer answers Vera's pending handoff question in this turn."""
+    history = state.get("history") or []
+    last_ai = next((m.get("content", "") for m in reversed(history) if m.get("role") == "assistant"), "")
+    query = state.get("query", "")
+    if _HANDOFF_ASK_MODEL in last_ai:
+        return bool(_mentioned_vehicle_ids(query))
+    if _HANDOFF_ASK_PHONE in last_ai:
+        return _extract_phone_number(query) is not None
+    return False
+
+
 async def respond_node(state: AgentState) -> dict:
     """Tạo câu trả lời tự nhiên, đỉnh cao cho khách hàng.
 
@@ -554,6 +652,10 @@ async def respond_node(state: AgentState) -> dict:
                 "Anh/chị vui lòng thử gửi lại tin nhắn hoặc cho em biết nhu cầu để em hỗ trợ ngay nhé ạ!"
             )
         }
+
+    # 2b. A reply to Vera's own handoff question (phone, or which model) continues the handoff.
+    if _continues_handoff(state):
+        return await _handle_consultant_handoff(state)
 
     # 3. Handle clarification questions
     if needs_clarification and clarification_question:
@@ -2810,6 +2912,20 @@ def _extract_location(query: str, history: list | None = None) -> str | None:
     return None
 
 
+def _leading_name_words(raw_name: str, boundary: set[str]) -> list[str]:
+    """Words of the name up to the first non-name word ("muốn", "sdt", "ở"…).
+
+    Cutting at the first boundary keeps given names that are also common words
+    (Thu, Hà, Thử…) instead of deleting them from the middle of the name.
+    """
+    words: list[str] = []
+    for word in raw_name.split():
+        if word.lower() in boundary:
+            break
+        words.append(word)
+    return words
+
+
 def _extract_customer_name(query: str, history: list | None = None) -> str | None:
     """Extract clean customer name from explicit introductions only."""
     texts = [query]
@@ -2820,8 +2936,8 @@ def _extract_customer_name(query: str, history: list | None = None) -> str | Non
 
     verbs_and_common_words = {
         "sdt", "so", "dien", "thoai", "muon", "muốn", "can", "cần", "nhe", "nhé", "a", "ạ",
-        "giup", "giúp", "toi", "tôi", "nha", "dang", "đang", "la", "là", "o", "ở", "ha", "noi", "hà", "nội",
-        "lai", "lái", "thu", "thử", "xe", "gap", "gặp", "tu", "tư", "van", "vấn", "vien", "viên",
+        "giup", "giúp", "toi", "tôi", "nha", "dang", "đang", "la", "là", "o", "ở",
+        "lai", "lái", "xe", "gap", "gặp", "tu", "tư", "van", "vấn", "vien", "viên",
         "mua", "ban", "bán", "xem", "hoi", "hỏi", "gui", "gửi", "ho", "hỗ", "tro", "trợ",
         "goi", "gọi", "cho", "mình", "lien", "liên", "he", "hệ", "lan", "lăn", "banh", "bánh",
         "gia", "giá", "bao", "báo", "dat", "đặt", "lich", "lịch", "chay", "chạy", "chon", "chọn",
@@ -2837,7 +2953,7 @@ def _extract_customer_name(query: str, history: list | None = None) -> str | Non
         if intro_match:
             raw_name = intro_match.group(1).strip()
             raw_name = _re.split(r"[,;.\n]|(?:\s+ở\s+)|(?:\s+tai\s+)|(?:\s+tại\s+)|(?:\s+sdt\s*)", raw_name, flags=_re.IGNORECASE)[0].strip()
-            words = [w for w in raw_name.split() if w.lower() not in verbs_and_common_words]
+            words = _leading_name_words(raw_name, verbs_and_common_words)
             if words and len(words) <= 4:
                 return " ".join(words).title()
 
@@ -2849,7 +2965,7 @@ def _extract_customer_name(query: str, history: list | None = None) -> str | Non
         if intro_la:
             raw_name = intro_la.group(1).strip()
             raw_name = _re.split(r"[,;.\n]|(?:\s+ở\s+)|(?:\s+tai\s+)|(?:\s+tại\s+)|(?:\s+sdt\s*)", raw_name, flags=_re.IGNORECASE)[0].strip()
-            words = [w for w in raw_name.split() if w.lower() not in verbs_and_common_words]
+            words = _leading_name_words(raw_name, verbs_and_common_words)
             if words and len(words) <= 4:
                 return " ".join(words).title()
 
@@ -2880,6 +2996,24 @@ def _extract_phone_number(query: str, history: list | None = None) -> str | None
     return None
 
 
+def _write_lead_backup(session_id: str | None, name: str, phone: str, vehicle_ids: list[str]) -> None:
+    """Last-resort local record of a lead the database did not accept (ops can replay it)."""
+    try:
+        import json
+        from datetime import datetime
+        from pathlib import Path
+
+        backup_file = Path("data") / "leads_backup.jsonl"
+        backup_file.parent.mkdir(parents=True, exist_ok=True)
+        with open(backup_file, "a", encoding="utf-8") as handle:
+            handle.write(json.dumps({"session_id": session_id, "name": name, "phone": phone,
+                                     "interested_vehicle_ids": vehicle_ids,
+                                     "captured_at": datetime.now().isoformat(),
+                                     "status": "pending_db_sync"}, ensure_ascii=False) + "\n")
+    except OSError:
+        _logger.exception("lead backup could not be written")
+
+
 async def _handle_consultant_handoff(state: AgentState) -> dict:
     """Xử lý yêu cầu kết nối tư vấn viên / lái thử / nhận báo giá và thu thập Lead."""
     query = state.get("query", "")
@@ -2897,95 +3031,81 @@ async def _handle_consultant_handoff(state: AgentState) -> dict:
     if wants_ai:
         return await _handle_general_consultation(state)
 
-    shortlist = state.get("shortlisted") or []
-    if not shortlist:
-        ui_ctx = state.get("ui_context") or {}
-        shortlist = ui_ctx.get("previous_recommended_variant_ids") or []
-    models = _mentioned_models(query)
-    if not models and history:
-        for msg in reversed(history):
-            content = msg.get("content", "")
-            found = _mentioned_models(content)
-            if found:
-                models = found[:1]
-                break
-    interested = ", ".join(models) if models else ("xe đang tìm hiểu" if not shortlist else ", ".join(shortlist))
+    ui_ctx = state.get("ui_context") or {}
+    shortlist = state.get("shortlisted") or ui_ctx.get("previous_recommended_variant_ids") or []
+    user_texts = [query] + [m.get("content", "") for m in reversed(history) if m.get("role") == "user"]
+    vehicle_ids: list[str] = []
+    for text in user_texts:
+        vehicle_ids = _mentioned_vehicle_ids(text)
+        if vehicle_ids:
+            break
+    if not vehicle_ids and ui_ctx.get("vehicleId"):
+        vehicle_ids = [str(ui_ctx["vehicleId"])]
+    models: list[str] = []
+    for text in user_texts:
+        models = _mentioned_models(text)
+        if models:
+            break
+    interested = ", ".join(models[:2])
 
     phone = _extract_phone_number(query, history)
     customer_name = _extract_customer_name(query, history)
     location = _extract_location(query, history)
+    wants_drive = any(key in normalize_text(" ".join(user_texts)) for key in ("lai thu", "dat lich", "test drive"))
 
     if phone:
         name_str = f" {customer_name}" if customer_name else ""
-        car_interest = f"dòng xe {interested}" if (interested and interested != "xe đang tìm hiểu") else "dòng xe VinFast phù hợp"
+        car_interest = f"mẫu {interested}" if interested else "mẫu xe anh/chị quan tâm"
+        # Shortlists hold variant ids; display names (tests, legacy state) are mapped too.
+        variant_ids = [item for item in shortlist if isinstance(item, str)]
+        vehicle_ids = vehicle_ids or [vid for item in variant_ids for vid in _mentioned_vehicle_ids(item)]
+        outcome, lead_id, vehicle_names = _persist_chat_lead(
+            state.get("session_id"), customer_name or "Khách hàng", phone, vehicle_ids, variant_ids,
+            _city_code(location))
 
-        # Persist lead to DB if service is available; fallback to JSONL file
-        session_id = state.get("session_id") or "web-session-sales"
-        cust_name = customer_name or "Khách hàng"
-        veh_ids = models if models else (shortlist if shortlist else ["VF 5 Plus"])
-
-        persisted = False
-        try:
-            from src.database import get_session_factory
-            from src.models.lead_schemas import LeadCreate
-            from src.services.lead import LeadService
-
-            db_factory = get_session_factory()
-            with db_factory() as db:
-                LeadService(db).create(
-                    LeadCreate(
-                        session_id=session_id,
-                        name=cust_name,
-                        phone=phone,
-                        interested_vehicle_ids=veh_ids,
-                    )
-                )
-            persisted = True
-        except Exception:
-            pass
-
-        if not persisted:
-            try:
-                import json
-                from datetime import datetime
-                from pathlib import Path
-                backup_dir = Path("data")
-                backup_dir.mkdir(parents=True, exist_ok=True)
-                backup_file = backup_dir / "leads_backup.jsonl"
-                record = {
-                    "session_id": session_id,
-                    "name": cust_name,
-                    "phone": phone,
-                    "interested_vehicle_ids": veh_ids,
-                    "captured_at": datetime.now().isoformat(),
-                    "status": "pending_db_sync",
-                }
-                with open(backup_file, "a", encoding="utf-8") as f:
-                    f.write(json.dumps(record, ensure_ascii=False) + "\n")
-            except Exception:
-                pass
-
+        if outcome == "created":
+            car_interest = f"mẫu {', '.join(vehicle_names[:2])}" if vehicle_names else car_interest
+            next_step = ("gọi lại để xác nhận nhu cầu và hẹn lịch lái thử" if wants_drive
+                         else "gọi lại để tư vấn chi tiết và gửi báo giá lăn bánh")
+            closing = ("Anh/chị cũng có thể chọn ngay ngày và giờ lái thử bằng nút **Đặt lịch lái thử** bên dưới."
+                       if wants_drive else "Trong lúc chờ, anh/chị cần em giải đáp thêm điều gì cứ hỏi em nhé.")
+            return {
+                "response": (
+                    f"Dạ em đã chuyển yêu cầu của anh/chị{name_str} (SĐT **{phone}**) về {car_interest} "
+                    f"tới đội tư vấn viên VinFast. Tư vấn viên sẽ {next_step}.\n\n{closing}"
+                ),
+                "lead_captured": True,
+                "lead_phone": phone,
+                "lead_id": lead_id,
+            }
+        if outcome == "no_vehicle":
+            return {
+                "response": (
+                    f"Dạ em đã có số **{phone}** của anh/chị{name_str}. Anh/chị đang quan tâm mẫu xe nào "
+                    "(ví dụ VF 6, VF 8, Limo Green) để em chuyển đúng tư vấn viên phụ trách ạ?"
+                ),
+                "lead_captured": False,
+                "lead_phone": phone,
+            }
+        _write_lead_backup(state.get("session_id"), customer_name or "Khách hàng", phone, vehicle_ids)
         return {
             "response": (
-                f"Dạ em đã ghi nhận thông tin của anh/chị{name_str} với số điện thoại **{phone}** "
-                f"đang quan tâm {car_interest}. Chuyên viên tư vấn của Showroom VinFast sẽ liên hệ lại trực tiếp "
-                f"qua số này trong ít phút để gửi bảng tính giá lăn bánh chi tiết và hỗ trợ anh/chị tốt nhất nhé ạ!\n\n"
-                f"Trong lúc chờ chuyên viên liên hệ, anh/chị có muốn em (AI Copilot) giải đáp thêm thông tin về pin, trạm sạc hay so sánh thêm xe nào không ạ?"
+                f"Dạ em đã nhận số **{phone}** nhưng chưa gửi được yêu cầu tới tư vấn viên do hệ thống đang gián đoạn. "
+                "Anh/chị vui lòng bấm **Nhờ tư vấn viên liên hệ** bên dưới để gửi lại giúp em ạ."
             ),
-            "lead_captured": True,
+            "lead_captured": False,
             "lead_phone": phone,
         }
 
-    car_interest_phrase = f" về dòng xe {interested}" if (interested and interested != "xe đang tìm hiểu") else ""
+    car_interest_phrase = f" về mẫu {interested}" if interested else ""
     greeting = f"Dạ em chào anh/chị {customer_name}! " if customer_name else "Dạ vâng! "
-    loc_phrase = f" tại khu vực {location}" if location else ""
-
+    place = {"hn": "Hà Nội", "hcm": "TP. Hồ Chí Minh"}.get(_city_code(location) or "", location)
+    loc_phrase = f" tại {place}" if place else ""
+    purpose = "hẹn lịch lái thử" if wants_drive else "tư vấn và gửi báo giá"
     return {
         "response": (
-            f"{greeting}Em rất sẵn lòng hỗ trợ kết nối anh/chị với chuyên viên tư vấn VinFast{loc_phrase}{car_interest_phrase}.\n\n"
-            f"Để chuyên viên có thể liên hệ trực tiếp và gửi báo giá ưu đãi tốt nhất, "
-            f"anh/chị vui lòng để lại **Số điện thoại** liên hệ nhé ạ!\n\n"
-            f"*(Mách nhỏ: Nếu anh/chị muốn em tư vấn ngay các mẫu xe phù hợp trên này, anh/chị cứ chia sẻ thêm với em về ngân sách dự kiến hoặc số chỗ ngồi nhé!)*"
+            f"{greeting}Em sẽ kết nối anh/chị với tư vấn viên VinFast{loc_phrase}{car_interest_phrase} để {purpose}.\n\n"
+            "Anh/chị cho em xin **họ tên và số điện thoại** liên hệ nhé ạ."
         )
     }
 

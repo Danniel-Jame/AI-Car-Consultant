@@ -226,7 +226,6 @@ export const TopBar = () => {
                     <>
                       <Link to="/my-leads" role="menuitem" onClick={follow('/my-leads')}>{t('nav.myLeads')}</Link>
                       <Link to="/profile" role="menuitem" onClick={follow('/profile')}>{t('nav.profile')}</Link>
-                      <Link to="/chat" role="menuitem" onClick={follow('/chat')}>{t('nav.ai')}</Link>
                     </>
                   )}
                   <button

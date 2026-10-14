@@ -148,8 +148,12 @@ class AdminLeadItem(BaseModel):
     preferred_contact_time: str | None = None
     showroom_id: str | None = None
     showroom_name: str | None = None
+    # Showroom, or "Khu vực …" for a lead offered to a city team.
+    area: str | None = None
     assignment_reason: str | None = None
     source: str | None = None
+    classification: str | None = None
+    test_drive_confirmed: bool | None = None
     created_at: datetime
     updated_at: datetime
 
@@ -172,7 +176,7 @@ class AdminConsultantItem(BaseModel):
     showroom_name: str | None = None
     city: str | None = None
     open_lead_count: int = 0
-    converted_lead_count: int = 0
+    completed_lead_count: int = 0
     last_login_at: datetime | None = None
 
 

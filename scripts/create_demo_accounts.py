@@ -1,9 +1,17 @@
 """Reset and seed the local demo world through the application's own flows.
 
-Roster (customer request 2026-10-13): 4 showrooms (2 in TP. Hồ Chí Minh, 2 in
-Hà Nội), 1 admin, 2 consultants per showroom, 10 customers (5 per city).
-Addresses are public VinFast showroom locations; people, phones and e-mails
-are fictional.
+Roster: 4 showrooms (2 in TP. Hồ Chí Minh, 2 in Hà Nội), 1 admin, 2
+consultants per showroom and 48 customers (24 per city). Addresses are public
+VinFast showroom locations; people, phones and e-mails are fictional.
+
+History (customer requests 2026-10-14): about 60 days of closed leads so the
+dashboards, every consultant's analytics and the vehicle-trend page have
+something to show, and **no open work** — every seeded lead ends "Hoàn tất"
+or "Không liên hệ được" and every test drive is completed or cancelled — so
+the to-do lists are empty for manual testing. Leads follow the consultation
+lifecycle (new → claimed → consulted → completed, migration 0019): after the
+call the consultant classifies the customer (hot / considering / no_need) and
+closes the lead with a yes/no on a test drive. Accounts use @vshowroom.vn.
 
 Nothing below the showroom list is written as hand-made rows. The script
 drives the real HTTP API in-process (FastAPI TestClient, same validation,
@@ -14,44 +22,47 @@ routing, history and permissions as the web app):
    may create an admin), so it is bootstrapped with the production password
    hashing. Everything else goes through the API.
 2. The admin signs in on the staff portal, creates every consultant
-   (POST /auth/register/consultant) and assigns the showroom
-   (PATCH /admin/consultants/{id}).
-3. Each customer registers (POST /auth/register/customer), signs in on the
-   customer portal, confirms needs (PATCH /profile), compares models
-   (PUT /sessions/{id}), may chat with the AI (POST /chat, a paid LLM call;
-   --no-chat skips it), then books a test drive or asks for a consultation.
-4. Lead routing offers the lead to the showroom team (decision 0002: every
-   consultant of the pool is notified, the first to claim it owns it). The
-   seed lets the pool member with the fewest open leads claim it
-   (POST /staff/leads/{id}/claim) and work it: contact, review of the AI
-   shortlist, schedule/complete the drive, convert or close. Two leads stay
-   open in their pool, and the admin assigns one lead by hand.
+   (POST /auth/register/consultant) and assigns the showroom.
+3. Each customer registers, signs in, confirms needs (PATCH /profile) and,
+   per request, compares models (PUT /sessions/{id}) and books a test drive or
+   asks for a consultation (no LLM chat: no paid model calls).
+4. Routing offers the lead to the showroom team (decision 0002); a team member
+   claims it (some leads are assigned by the admin) and works it to the end:
+   classify after the call, confirm/complete/cancel the drive, then close.
+   Each session also gets a short scripted chat transcript and the models the
+   assistant suggested (direct rows, no LLM), so the conversation and
+   recommendation metrics are not empty.
+5. The API stamps everything "now". The last step moves each lead's
+   timestamps (lead, history, drive, notices, session, review) back to the
+   day it is meant to have happened, so trends span 60 days.
 
-Credentials and a summary of what was seeded are written to
-.local/demo-accounts.json and .local/demo-accounts.md (both gitignored).
-Existing passwords are kept for usernames already in the file.
+Credentials and a summary are written to .local/demo-accounts.json and
+.local/demo-accounts.md (both gitignored). Existing passwords are kept for
+usernames already in the file.
 
 Usage:
-    python -m scripts.create_demo_accounts --reset            # wipe accounts and their data, rebuild
-    python -m scripts.create_demo_accounts --reset --no-chat  # same, without LLM chat turns
-    python -m scripts.create_demo_accounts                    # top up: create what is missing only
+    python -m scripts.create_demo_accounts --reset   # wipe accounts and their data, rebuild
 """
 
 import os
 
 # The API's per-IP limits (10 sign-ups an hour, 10 logins a minute) live in
 # this process's memory; lift them for this seeding process only.
-os.environ["REGISTER_RATE_PER_HOUR"] = "1000"
-os.environ["LOGIN_RATE_PER_MINUTE"] = "1000"
-os.environ["CHAT_RATE_PER_MINUTE"] = "1000"
+os.environ["REGISTER_RATE_PER_HOUR"] = "10000"
+os.environ["LOGIN_RATE_PER_MINUTE"] = "10000"
+os.environ["CHAT_RATE_PER_MINUTE"] = "10000"
 
 import argparse  # noqa: E402
 import json  # noqa: E402
+import random  # noqa: E402
 import secrets  # noqa: E402
 import time  # noqa: E402
+import unicodedata  # noqa: E402
+from collections import Counter  # noqa: E402
 from dataclasses import dataclass  # noqa: E402
 from datetime import UTC, date, datetime, timedelta  # noqa: E402
 from uuid import uuid4  # noqa: E402
+from zoneinfo import ZoneInfo  # noqa: E402
 
 from sqlalchemy import select, text  # noqa: E402
 
@@ -64,6 +75,9 @@ from src.services.auth import get_password_hash, verify_password  # noqa: E402
 CREDENTIAL_FILE = os.path.join(".local", "demo-accounts.json")
 SUMMARY_FILE = os.path.join(".local", "demo-accounts.md")
 HOTLINE = "1900 23 23 89"
+LOCAL_TZ = ZoneInfo("Asia/Ho_Chi_Minh")
+HISTORY_DAYS = 60
+RANDOM_SEED = 20261014
 
 SHOWROOMS = (
     {"id": "sr-hcm-landmark81", "name": "VinFast Landmark 81", "city": "hcm",
@@ -75,9 +89,11 @@ SHOWROOMS = (
     {"id": "sr-hn-phamvandong", "name": "VinFast Phạm Văn Đồng", "city": "hn",
      "address": "166 Phạm Văn Đồng, Bắc Từ Liêm, Hà Nội",
      "opening_hours": "08:00 – 18:00 (Thứ 2 – Chủ nhật)", "latitude": 21.0530, "longitude": 105.7800},
-    {"id": "sr-hn-longbien", "name": "VinFast Long Biên", "city": "hn",
-     "address": "Vincom Plaza Long Biên, Phố Chu Huy Mân, Long Biên, Hà Nội",
-     "opening_hours": "09:00 – 22:00 hằng ngày", "latitude": 21.0505, "longitude": 105.9150},
+    # The largest VinFast 3S in Vietnam (~8,000 m², opened 2024-08); replaces Long Biên so each
+    # city lists its two flagship sites.
+    {"id": "sr-hn-phantrongtue", "name": "VinFast Phan Trọng Tuệ", "city": "hn",
+     "address": "Km2+500 Phan Trọng Tuệ, Thanh Liệt, Thanh Trì, Hà Nội",
+     "opening_hours": "08:00 – 18:00 (Thứ 2 – Chủ nhật)", "latitude": 20.9545, "longitude": 105.8105},
 )
 SHOWROOM_BY_ID = {item["id"]: item for item in SHOWROOMS}
 CITY_LABELS = {"hcm": "TP. Hồ Chí Minh", "hn": "Hà Nội"}
@@ -94,131 +110,113 @@ class Account:
     showroom_id: str | None = None
 
 
-ADMIN = Account("admin", UserRole.ADMIN, "admin.demo@p088.local", "Quản trị hệ thống", "0900000300")
+ADMIN = Account("admin", UserRole.ADMIN, "admin.demo@vshowroom.vn", "Quản trị hệ thống", "0900000300")
 CONSULTANTS = (
-    Account("consultant_lan", UserRole.CONSULTANT, "tvv.lan@p088.local", "Nguyễn Ngọc Lan", "0900000301",
+    Account("consultant_lan", UserRole.CONSULTANT, "tvv.lan@vshowroom.vn", "Nguyễn Ngọc Lan", "0900000301",
             showroom_id="sr-hcm-landmark81"),
-    Account("consultant_khoa", UserRole.CONSULTANT, "tvv.khoa@p088.local", "Đỗ Minh Khoa", "0900000305",
+    Account("consultant_khoa", UserRole.CONSULTANT, "tvv.khoa@vshowroom.vn", "Đỗ Minh Khoa", "0900000305",
             showroom_id="sr-hcm-landmark81"),
-    Account("consultant_minh", UserRole.CONSULTANT, "tvv.minh@p088.local", "Trần Quang Minh", "0900000302",
+    Account("consultant_minh", UserRole.CONSULTANT, "tvv.minh@vshowroom.vn", "Trần Quang Minh", "0900000302",
             showroom_id="sr-hcm-thuduc"),
-    Account("consultant_thao", UserRole.CONSULTANT, "tvv.thao@p088.local", "Phan Thanh Thảo", "0900000306",
+    Account("consultant_thao", UserRole.CONSULTANT, "tvv.thao@vshowroom.vn", "Phan Thanh Thảo", "0900000306",
             showroom_id="sr-hcm-thuduc"),
-    Account("consultant_hoa", UserRole.CONSULTANT, "tvv.hoa@p088.local", "Lê Thị Hoa", "0900000303",
+    Account("consultant_hoa", UserRole.CONSULTANT, "tvv.hoa@vshowroom.vn", "Lê Thị Hoa", "0900000303",
             showroom_id="sr-hn-phamvandong"),
-    Account("consultant_nam", UserRole.CONSULTANT, "tvv.nam@p088.local", "Vũ Hoàng Nam", "0900000307",
+    Account("consultant_nam", UserRole.CONSULTANT, "tvv.nam@vshowroom.vn", "Vũ Hoàng Nam", "0900000307",
             showroom_id="sr-hn-phamvandong"),
-    Account("consultant_tuan", UserRole.CONSULTANT, "tvv.tuan@p088.local", "Phạm Anh Tuấn", "0900000304",
-            showroom_id="sr-hn-longbien"),
-    Account("consultant_ngoc", UserRole.CONSULTANT, "tvv.ngoc@p088.local", "Trịnh Bảo Ngọc", "0900000308",
-            showroom_id="sr-hn-longbien"),
+    Account("consultant_tuan", UserRole.CONSULTANT, "tvv.tuan@vshowroom.vn", "Phạm Anh Tuấn", "0900000304",
+            showroom_id="sr-hn-phantrongtue"),
+    Account("consultant_ngoc", UserRole.CONSULTANT, "tvv.ngoc@vshowroom.vn", "Trịnh Bảo Ngọc", "0900000308",
+            showroom_id="sr-hn-phantrongtue"),
 )
-CUSTOMERS = (
-    Account("customer", UserRole.CUSTOMER, "customer.demo@p088.local", "Võ Thanh Tâm", "0900000201", "hcm"),
-    Account("customer_huy", UserRole.CUSTOMER, "khach.huy@p088.local", "Đặng Gia Huy", "0900000202", "hcm"),
-    Account("customer_mai", UserRole.CUSTOMER, "khach.mai@p088.local", "Lý Tuyết Mai", "0900000205", "hcm"),
-    Account("customer_phong", UserRole.CUSTOMER, "khach.phong@p088.local", "Ngô Thanh Phong", "0900000206", "hcm"),
-    Account("customer_vy", UserRole.CUSTOMER, "khach.vy@p088.local", "Huỳnh Tường Vy", "0900000207", "hcm"),
-    Account("customer_trang", UserRole.CUSTOMER, "khach.trang@p088.local", "Bùi Thu Trang", "0900000203", "hn"),
-    Account("customer_ducanh", UserRole.CUSTOMER, "khach.ducanh@p088.local", "Hoàng Đức Anh", "0900000204", "hn"),
-    Account("customer_quan", UserRole.CUSTOMER, "khach.quan@p088.local", "Đinh Hồng Quân", "0900000208", "hn"),
-    Account("customer_ha", UserRole.CUSTOMER, "khach.ha@p088.local", "Nguyễn Thu Hà", "0900000209", "hn"),
-    Account("customer_son", UserRole.CUSTOMER, "khach.son@p088.local", "Tạ Văn Sơn", "0900000210", "hn"),
+# How well each consultant reaches and qualifies customers (scales the chances), so the leaderboard differs.
+SKILL = {"consultant_lan": 1.35, "consultant_khoa": 0.8, "consultant_minh": 1.1, "consultant_thao": 0.95,
+         "consultant_hoa": 1.25, "consultant_nam": 0.85, "consultant_tuan": 1.0, "consultant_ngoc": 1.15}
+
+# Fictional customers: the first ten keep the usernames of earlier demo rounds.
+_NAMED = (
+    ("customer", "customer.demo@vshowroom.vn", "Võ Thanh Tâm", "hcm"),
+    ("customer_huy", "khach.huy@vshowroom.vn", "Đặng Gia Huy", "hcm"),
+    ("customer_mai", "khach.mai@vshowroom.vn", "Lý Tuyết Mai", "hcm"),
+    ("customer_phong", "khach.phong@vshowroom.vn", "Ngô Thanh Phong", "hcm"),
+    ("customer_vy", "khach.vy@vshowroom.vn", "Huỳnh Tường Vy", "hcm"),
+    ("customer_trang", "khach.trang@vshowroom.vn", "Bùi Thu Trang", "hn"),
+    ("customer_ducanh", "khach.ducanh@vshowroom.vn", "Hoàng Đức Anh", "hn"),
+    ("customer_quan", "khach.quan@vshowroom.vn", "Đinh Hồng Quân", "hn"),
+    ("customer_ha", "khach.ha@vshowroom.vn", "Nguyễn Thu Hà", "hn"),
+    ("customer_son", "khach.son@vshowroom.vn", "Tạ Văn Sơn", "hn"),
 )
+_MORE = {
+    "hcm": ("Trương Minh Nhật", "Lâm Bảo Châu", "Phạm Quốc Bảo", "Nguyễn Hoài An", "Đoàn Thị Kim Ngân",
+            "Hồ Văn Tài", "Châu Ngọc Hân", "Vương Đức Thịnh", "Mai Thanh Hương", "Lương Gia Khánh",
+            "Tôn Nữ Diễm My", "Kiều Văn Lộc", "Dương Thảo Nguyên", "Quách Minh Trí", "Cao Thị Bích",
+            "La Tuấn Kiệt", "Thái Ngọc Ánh", "Âu Hữu Phước", "Từ Mỹ Linh"),
+    "hn": ("Đặng Văn Hùng", "Phí Thị Lan Anh", "Nghiêm Xuân Trường", "Khổng Minh Hằng", "Lại Quang Vinh",
+           "Hà Thị Thu Thủy", "Chu Văn Dũng", "Ninh Bảo Ngọc", "Đàm Trung Kiên", "Văn Thị Hồng Nhung",
+           "Bạch Đức Long", "Giáp Thị Mai", "Kim Văn Thành", "Mạc Thùy Dung", "Lò Văn Quyết",
+           "Ứng Thị Hạnh", "Tống Đức Mạnh", "Hứa Minh Châu", "Phùng Thế Anh"),
+}
+
+
+def _slug(name: str) -> str:
+    """"Trương Minh Nhật" -> "nhat.tm" (given name, then the initials of the rest)."""
+    plain = unicodedata.normalize("NFD", name.replace("Đ", "D").replace("đ", "d"))
+    words = "".join(ch for ch in plain if unicodedata.category(ch) != "Mn").lower().split()
+    return f"{words[-1]}.{''.join(word[0] for word in words[:-1])}"
+
+
+def _customers() -> tuple[Account, ...]:
+    people = [Account(key, UserRole.CUSTOMER, username, name, f"09000002{index + 1:02d}", city)
+              for index, (key, username, name, city) in enumerate(_NAMED)]
+    phone = 211
+    for city, names in _MORE.items():
+        for name in names:
+            slug = _slug(name)
+            people.append(Account(f"customer_{slug.replace('.', '_')}", UserRole.CUSTOMER,
+                                  f"khach.{slug}@vshowroom.vn", name, f"0900000{phone:03d}", city))
+            phone += 1
+    return tuple(people)
+
+
+CUSTOMERS = _customers()
 ROSTER = (ADMIN, *CONSULTANTS, *CUSTOMERS)
 
-
-@dataclass(frozen=True)
-class Journey:
-    """What one customer does on the site, and what staff then do with the lead.
-
-    ``consultant`` lists what the consultant who claims the lead does:
-    contact, qualify, review:approve, review:adjust:<variant,...>, schedule,
-    complete, convert, lose. Without consultant actions the lead stays open in
-    its pool. ``admin`` may contain "assign" (to the least-loaded consultant
-    of the lead's pool).
-    """
-
-    customer: str
-    profile: dict
-    request: str  # "test_drive" (/test-drive) or "contact" (/contact)
-    vehicle: str = ""  # contact form: vehicle id
-    variant: str = ""  # test-drive form: variant id
-    showroom: str | None = None
-    slot: str | None = None
-    in_days: int = 3
-    note: str | None = None
-    source: str = "contact"  # contact form opened from the chat uses "chat"
-    compare: tuple[str, ...] = ()
-    chat: tuple[str, ...] = ()
-    consultant: tuple[str, ...] = ()
-    admin: tuple[str, ...] = ()
-
-
-ADJUST_NOTE = "Khách muốn phiên bản trang bị cao hơn"
-APPROVE_NOTE = "Đề xuất phù hợp ngân sách và nhu cầu của khách"
-JOURNEYS = (
-    Journey("customer",
-            {"budget_max_vnd": 900_000_000, "family_size": 4, "seat_count": 5, "usage": "family",
-             "daily_distance_km": 40, "charging_availability": "home", "priorities": ["safety", "comfort"]},
-            "test_drive", variant="vf6_plus", showroom="sr-hcm-landmark81", slot="10:00-12:00", in_days=3,
-            note="Muốn lái thử cuối tuần, đi cùng gia đình.",
-            chat=("Gia đình mình 4 người, ngân sách khoảng 900 triệu, chủ yếu đi trong thành phố.",
-                  "Tư vấn xe phù hợp giúp mình"),
-            consultant=("contact", "review:approve", "schedule")),
-    Journey("customer_huy",
-            {"budget_max_vnd": 1_000_000_000, "family_size": 2, "usage": "mixed", "daily_distance_km": 60,
-             "charging_availability": "workplace", "priorities": ["range", "technology"]},
-            "test_drive", variant="vf7_plus", showroom="sr-hcm-thuduc", slot="15:30-17:30", in_days=2,
-            note="Quan tâm chi phí sạc và gói thuê pin.", compare=("vf7_plus", "vf7_eco", "vf6_plus")),
-    Journey("customer_mai",
-            {"budget_max_vnd": 450_000_000, "family_size": 1, "usage": "city", "daily_distance_km": 20,
-             "charging_availability": "home", "priorities": ["budget"]},
-            "contact", vehicle="vf3", showroom="sr-hcm-landmark81", slot="evening",
-            compare=("vf3_plus", "vf3_eco"), consultant=("contact",)),
-    Journey("customer_phong",
-            {"budget_max_vnd": 1_600_000_000, "family_size": 5, "seat_count": 5, "usage": "long_distance",
-             "daily_distance_km": 80, "charging_availability": "home_and_workplace",
-             "priorities": ["range", "comfort", "performance"]},
-            "test_drive", variant="vf8_plus", showroom="sr-hcm-thuduc", slot="08:00-10:00", in_days=0,
-            note="Đi công tác Đồng Nai – Vũng Tàu hằng tuần.",
-            chat=("Mình cần SUV 5 chỗ đi công tác đường dài, ngân sách tầm 1,6 tỷ.", "Tư vấn xe phù hợp"),
-            consultant=("contact", "review:adjust:vf8_plus,vf9_eco", "schedule", "complete", "convert")),
-    Journey("customer_vy",
-            {"budget_max_vnd": 750_000_000, "family_size": 4, "seat_count": 7, "usage": "mixed",
-             "daily_distance_km": 150, "charging_availability": "public_only", "priorities": ["budget", "cargo"]},
-            "contact", vehicle="limo_green", slot="anytime"),
-    Journey("customer_trang",
-            {"budget_max_vnd": 350_000_000, "family_size": 1, "usage": "city", "daily_distance_km": 15,
-             "charging_availability": "home", "priorities": ["budget"]},
-            "test_drive", variant="vf3_plus", showroom="sr-hn-phamvandong", slot="08:00-10:00", in_days=4,
-            note="Xe đi làm trong phố, cần chỗ đỗ gọn.", compare=("vf3_plus", "vf2_base"),
-            consultant=("contact", "schedule")),
-    Journey("customer_ducanh",
-            {"budget_max_vnd": 2_200_000_000, "family_size": 6, "seat_count": 7, "usage": "family",
-             "daily_distance_km": 50, "charging_availability": "home", "priorities": ["comfort", "safety"]},
-            "test_drive", variant="vf9_plus_7", showroom="sr-hn-longbien", slot="13:30-15:30", in_days=0,
-            note="Gia đình 6 người, ưu tiên hàng ghế 3.",
-            chat=("Nhà mình 6 người, cần xe 7 chỗ rộng rãi, ngân sách khoảng 2,2 tỷ.", "Tư vấn xe phù hợp"),
-            consultant=("contact", "review:approve", "schedule", "complete", "convert")),
-    Journey("customer_quan",
-            {"budget_max_vnd": 600_000_000, "family_size": 3, "usage": "city", "daily_distance_km": 30,
-             "charging_availability": "public_only", "priorities": ["budget", "technology"]},
-            "contact", vehicle="vf5", showroom="sr-hn-longbien", slot="afternoon",
-            consultant=("contact", "lose")),
-    Journey("customer_ha",
-            {"budget_max_vnd": 800_000_000, "family_size": 5, "seat_count": 7, "usage": "weekend_trip",
-             "daily_distance_km": 35, "charging_availability": "home", "priorities": ["cargo", "comfort"]},
-            "test_drive", variant="vf_mpv7_base", showroom="sr-hn-phamvandong", slot="18:00-20:00", in_days=5,
-            note="Muốn xem khoang hành lý khi gập hàng ghế 3.", compare=("vf_mpv7_base", "limo_green_sl1vv"),
-            admin=("assign",)),
-    Journey("customer_son",
-            {"budget_max_vnd": 900_000_000, "family_size": 2, "usage": "weekend_trip", "daily_distance_km": 45,
-             "charging_availability": "home", "priorities": ["performance"]},
-            "contact", vehicle="vf_wild", showroom="sr-hn-longbien", slot="morning", source="chat",
-            chat=("Mình thích xe gầm cao chạy được đường xấu, VinFast có bán tải điện không?",),
-            consultant=("contact", "qualify")),
-)
+# Interest per model over the 60 days: (weight 31-60 days ago, weight last 30 days)
+# and the variants a test drive can book. Shapes the "Xu hướng dòng xe" page:
+# VF 3, VF 6, Limo Green and VF 8 Thế Hệ Mới rise; VF 8 and VF 9 fall.
+MODELS = {
+    "vf3": ((3, 8), ("vf3_eco", "vf3_plus")),
+    "vf5": ((4, 4), ("vf5_plus",)),
+    "vf6": ((3, 7), ("vf6_eco", "vf6_plus")),
+    "vf7": ((5, 5), ("vf7_eco", "vf7_plus")),
+    "vf8": ((7, 3), ("vf8_eco", "vf8_plus")),
+    "vf8_all_new": ((0, 4), ("vf8_all_new_base",)),
+    "vf9": ((5, 2), ("vf9_eco", "vf9_plus_7")),
+    "limo_green": ((2, 5), ("limo_green_sl1vv",)),
+    "vf_mpv7": ((3, 3), ("vf_mpv7_base",)),
+    "herio_green": ((2, 3), ("herio_green_ga1xv",)),
+    "nerio_green": ((2, 1), ("nerio_green_gk1dv",)),
+    "minio_green": ((2, 2), ("minio_green_th12v",)),
+    "vf2": ((1, 2), ("vf2_base",)),
+    "vf_wild": ((1, 2), ("vf_wild_base",)),
+    "ecvan": ((1, 1), ("ecvan_base",)),
+}
+PRICE_BAND = {"vf3": 350e6, "vf2": 250e6, "minio_green": 250e6, "ecvan": 350e6, "vf5": 550e6,
+              "herio_green": 500e6, "vf6": 750e6, "limo_green": 750e6, "nerio_green": 700e6,
+              "vf_mpv7": 800e6, "vf7": 900e6, "vf_wild": 950e6, "vf8": 1_100e6, "vf8_all_new": 1_000e6,
+              "vf9": 1_600e6}
+DRIVE_SLOTS = ("08:00-10:00", "10:00-12:00", "13:30-15:30", "15:30-17:30", "18:00-20:00")
+CONTACT_SLOTS = ("morning", "afternoon", "evening", "anytime")
+DRIVE_NOTES = (None, None, "Muốn lái thử cùng gia đình.", "Quan tâm chi phí sạc và gói thuê pin.",
+               "Cần tư vấn trả góp.", "Muốn so sánh với xe xăng đang dùng.")
+# What consultants write after the call, by classification.
+CONSULT_NOTES = {
+    "hot": ("Khách chốt được ngân sách, muốn lái thử trong tuần.", "Đã gửi báo giá, khách hẹn ra showroom.",
+            "Khách quan tâm trả góp 70%, đã gửi bảng tính."),
+    "considering": ("Khách đang so sánh với xe xăng, hẹn gọi lại tuần sau.", "Cần bàn thêm với gia đình.",
+                    "Chờ chương trình ưu đãi tháng tới."),
+    "no_need": ("Khách chỉ tham khảo giá.", "Chưa có kế hoạch mua trong năm nay.", "Đã mua xe khác."),
+}
 
 
 class SeedError(RuntimeError):
@@ -251,19 +249,17 @@ def _load_or_create_credentials() -> dict:
             "username": account.username,
             "email": account.username,
             "phone": account.phone,
-            "password": known.get(account.username) or secrets.token_urlsafe(18),
+            "password": (known.get(account.username)
+                         or known.get(account.username.replace("@vshowroom.vn", "@p088.local"))
+                         or secrets.token_urlsafe(12)),
             "role": account.role.value.upper(),
             "full_name": account.full_name,
             "city": showroom["city"] if showroom else account.city,
             "showroom_id": account.showroom_id,
             "showroom": showroom["name"] if showroom else None,
         }
-    result = {
-        "environment": "development",
-        "generated_at": data.get("generated_at") or datetime.now(UTC).isoformat(),
-        "accounts": accounts,
-        "seed": data.get("seed"),
-    }
+    result = {"environment": "development", "generated_at": datetime.now(UTC).isoformat(timespec="seconds"),
+              "accounts": accounts, "seed": None}
     _write_json(result)
     return result
 
@@ -279,23 +275,22 @@ def _write_json(data: dict) -> None:
         pass
 
 
-STATUS_VI = {"new": "Mới", "contacted": "Đã liên hệ", "qualified": "Tiềm năng", "converted": "Đã chuyển đổi",
-             "lost": "Đã đóng", "requested": "Chờ xác nhận", "scheduled": "Đã xác nhận",
-             "completed": "Đã lái thử", "cancelled": "Đã hủy"}
-REASON_VI = {"showroom": "đội showroom khách chọn", "city": "các showroom cùng thành phố",
-             "global": "toàn hệ thống", "manual": "admin phân công"}
-
-
 def _write_summary(data: dict) -> None:
     accounts = data["accounts"]
     seed = data.get("seed") or {}
+    per_customer = seed.get("per_customer", {})
+    outcome = seed.get("outcomes", {})
     lines = [
         "# Tài khoản demo V-Showroom (local, không commit)",
         "",
-        f"Seed lúc {seed.get('seeded_at', '?')} bằng `python -m scripts.create_demo_accounts"
-        f"{' --reset' if seed.get('reset') else ''}{' --no-chat' if seed.get('chat') == 'skipped' else ''}`.",
-        "Khách hàng đăng nhập ở `/login` (tên đăng nhập, email hoặc SĐT). Nhân viên đăng nhập ở `/staff/login`,"
-        " chọn đúng vai trò.",
+        f"Seed lúc {seed.get('seeded_at', '?')} bằng `python -m scripts.create_demo_accounts --reset`"
+        f" vào `{seed.get('database', '?')}`.",
+        "",
+        "- Khách hàng đăng nhập ở `/login` bằng email hoặc số điện thoại.",
+        "- Nhân viên đăng nhập ở `/staff/login`.",
+        f"- Lịch sử {HISTORY_DAYS} ngày: {seed.get('leads', 0)} lead, {seed.get('test_drives', 0)} lịch lái thử"
+        f" ({outcome.get('completed', 0)} lead hoàn tất tư vấn, {outcome.get('lost', 0)} lead không liên hệ được).",
+        "- Không có lead hay lịch lái thử nào đang chờ xử lý: tự gửi yêu cầu mới để thử luồng nhận lead.",
         "",
         "## Nhân viên",
         "",
@@ -308,28 +303,12 @@ def _write_summary(data: dict) -> None:
         lines.append(f"| {role} | {entry['full_name']} | `{entry['username']}` | {entry['phone']} |"
                      f" `{entry['password']}` | {entry['showroom'] or 'Toàn hệ thống'} |")
     lines += ["", "## Khách hàng", "",
-              "| Họ tên | Đăng nhập | SĐT | Mật khẩu | Khu vực | Hành trình đã seed |",
+              "| Họ tên | Đăng nhập | SĐT | Mật khẩu | Khu vực | Lead đã seed |",
               "|---|---|---|---|---|---|"]
-    journeys = {item["customer"]: item for item in seed.get("journeys", [])}
     for account in CUSTOMERS:
         entry = accounts[account.key]
-        journey = journeys.get(account.key)
-        story = "—"
-        if journey:
-            parts = [journey["request_label"], journey.get("vehicle_name") or "",
-                     f"lead {STATUS_VI.get(journey.get('lead_status'), journey.get('lead_status'))}"]
-            if journey.get("test_drive_status"):
-                parts.append(f"lái thử {STATUS_VI.get(journey['test_drive_status'], journey['test_drive_status'])}")
-            if journey.get("consultant"):
-                how = "admin giao" if journey.get("assignment_reason") == "manual" else "tự nhận"
-                parts.append(f"TVV {journey['consultant']} ({how})")
-            else:
-                parts.append(f"chờ đội nhận ({REASON_VI.get(journey.get('pool'), '')})")
-            if journey.get("chat_turns"):
-                parts.append(f"{journey['chat_turns']} lượt chat AI")
-            story = ", ".join(p for p in parts if p)
         lines.append(f"| {entry['full_name']} | `{entry['username']}` | {entry['phone']} | `{entry['password']}` |"
-                     f" {CITY_LABELS.get(entry['city'], '')} | {story} |")
+                     f" {CITY_LABELS.get(entry['city'], '')} | {per_customer.get(account.key, 0)} |")
     lines.append("")
     with open(SUMMARY_FILE, "w", encoding="utf-8") as handle:
         handle.write("\n".join(lines))
@@ -338,7 +317,7 @@ def _write_summary(data: dict) -> None:
 # ------------------------------------------------------------------- database
 
 # Everything that belongs to accounts, children first. The catalog and the
-# showroom list are kept. Leads cascade to history, reviews, vehicles, drives.
+# showroom list are kept. Leads cascade to history, reviews, vehicles, drives, notices.
 RESET_TABLES = ("message_feedback", "behavior_events", "leads", "guest_chat_quotas",
                 "conversation_messages", "session_variants", "sessions", "customer_profiles", "users")
 
@@ -391,16 +370,15 @@ class Api:
             raise SeedError(f"{method} {path} -> {response.status_code}: {response.text[:400]}")
         return response.json() if response.content else None
 
-    def login(self, username: str, password: str, portal: str, role: str | None = None) -> str:
-        params = {"portal": portal, **({"role": role} if role else {})}
-        return self.call("POST", "/auth/token", params=params,
+    def login(self, username: str, password: str, portal: str) -> str:
+        return self.call("POST", "/auth/token", params={"portal": portal},
                          data={"username": username, "password": password})["access_token"]
 
 
-def ensure_consultants(api: Api, admin_token: str, accounts: dict) -> int:
-    """Admin creates each missing consultant, then assigns the showroom (Showroom & đội ngũ)."""
+def ensure_consultants(api: Api, admin_token: str, accounts: dict) -> dict[str, str]:
+    """Admin creates each consultant and assigns the showroom; returns account key -> user id."""
     existing = {item["username"]: item for item in api.call("GET", "/admin/consultants", token=admin_token)}
-    created = 0
+    ids = {}
     for account in CONSULTANTS:
         entry = accounts[account.key]
         item = existing.get(account.username)
@@ -408,10 +386,10 @@ def ensure_consultants(api: Api, admin_token: str, accounts: dict) -> int:
             item = api.call("POST", "/auth/register/consultant", token=admin_token, json={
                 "username": account.username, "password": entry["password"], "password_confirm": entry["password"],
                 "full_name": account.full_name, "phone": account.phone, "email": account.username})
-            created += 1
         api.call("PATCH", f"/admin/consultants/{item['id']}", token=admin_token,
                  json={"showroom_id": account.showroom_id, "active": True})
-    return created
+        ids[account.key] = item["id"]
+    return ids
 
 
 def _session_id() -> str:
@@ -420,155 +398,245 @@ def _session_id() -> str:
     return f"session-{time.time_ns() // 1_000_000}"
 
 
-def _customer_token(api: Api, account: Account, entry: dict) -> tuple[str, bool]:
-    """Register like the web form (when new), then sign in on the customer portal."""
-    created = False
-    try:
-        api.call("POST", "/auth/register/customer", json={
-            "username": account.username, "password": entry["password"], "password_confirm": entry["password"],
-            "full_name": account.full_name, "phone": account.phone, "email": account.username,
-            "city": account.city})
-        created = True
-    except SeedError as exc:
-        if "already registered" not in str(exc):
-            raise
-    return api.login(account.username, entry["password"], "customer"), created
+# -------------------------------------------------------------------- history
+
+@dataclass
+class Plan:
+    """One customer request and how it ends."""
+
+    customer: Account
+    at: datetime  # when the customer sent it (UTC)
+    vehicle: str
+    request: str  # "test_drive" | "contact"
+    showroom: str | None
+    source: str
+    outcome: str  # "completed" | "lost"
+    path: tuple[str, ...]  # consultant actions, in order
+    by_admin: bool
+    owner: str  # consultant account key
+    classification: str | None = None  # hot | considering | no_need (completed leads)
+    test_drive: bool | None = None  # closing answer: was a test drive arranged
+    lead_id: str = ""
+    drive_id: str | None = None
+    session_id: str = ""
 
 
-def _chat(api: Api, token: str, messages: tuple[str, ...]) -> tuple[str | None, int]:
-    session_id, turns = None, 0
-    for message in messages:
-        try:
-            body = {"message": message, **({"session_id": session_id} if session_id else {})}
-            session_id = api.call("POST", "/chat", token=token, json=body)["session_id"]
-            turns += 1
-        except SeedError as exc:
-            print(f"  chat skipped after {turns} turn(s): {str(exc)[:160]}")
-            break
-    return session_id, turns
+def _pick_day(rng: random.Random) -> int:
+    """Days ago, 1..60, recent days a little busier."""
+    while True:
+        day = rng.randint(1, HISTORY_DAYS)
+        if rng.random() < 1.0 - 0.45 * (day / HISTORY_DAYS):
+            return day
 
 
-def run_journey(api: Api, journey: Journey, accounts: dict, admin_token: str, staff: dict, with_chat: bool) -> dict:
-    account = next(a for a in CUSTOMERS if a.key == journey.customer)
-    entry = accounts[account.key]
-    token, _ = _customer_token(api, account, entry)
-    if api.call("GET", "/leads/mine", token=token):
-        return {"customer": account.key, "skipped": "already has leads"}
+def _pick_vehicle(rng: random.Random, days_ago: int) -> str:
+    recent = days_ago <= HISTORY_DAYS // 2
+    weights = [MODELS[key][0][1 if recent else 0] for key in MODELS]
+    return rng.choices(list(MODELS), weights=weights)[0]
 
-    session_id, turns = (None, 0)
-    if with_chat and journey.chat:
-        session_id, turns = _chat(api, token, journey.chat)
-    if not turns:
-        # Needs confirmed on /profile (the chat fills them when it runs).
-        api.call("PATCH", "/profile", token=token, json=journey.profile)
-    if session_id is None:
-        session_id = _session_id()
-        # /compare persists the shortlist into the session (ensureSessionExists + saveSession).
-        api.call("PUT", f"/sessions/{session_id}", token=token, json={"compare_variant_ids": list(journey.compare)})
 
-    showroom = SHOWROOM_BY_ID.get(journey.showroom or "")
-    key = f"seed-{account.key}-1"
-    drive_id = None
-    if journey.request == "test_drive":
+def build_plans(rng: random.Random) -> list[Plan]:
+    teams = {sr["id"]: [c.key for c in CONSULTANTS if c.showroom_id == sr["id"]] for sr in SHOWROOMS}
+    city_showrooms = {city: [sr["id"] for sr in SHOWROOMS if sr["city"] == city] for city in CITY_LABELS}
+    plans: list[Plan] = []
+    # The last four customers only browse; everyone else sends 2-7 requests.
+    for customer in CUSTOMERS[:-4]:
+        for _ in range(rng.choices((2, 3, 4, 5, 6, 7), weights=(2, 4, 5, 4, 2, 1))[0]):
+            days_ago = _pick_day(rng)
+            local = datetime.combine(date.today() - timedelta(days=days_ago), datetime.min.time(), LOCAL_TZ)
+            at = (local + timedelta(minutes=rng.randint(8 * 60, 21 * 60))).astimezone(UTC)
+            vehicle = _pick_vehicle(rng, days_ago)
+            request = "test_drive" if rng.random() < 0.55 else "contact"
+            showroom = rng.choice(city_showrooms[customer.city])
+            source = "test_drive" if request == "test_drive" else rng.choices(("contact", "chat"), weights=(3, 1))[0]
+            if request == "contact" and rng.random() < 0.25:
+                showroom = None  # "no preference": routed to the city's consultants
+            pool = teams[showroom] if showroom else [k for sr in city_showrooms[customer.city] for k in teams[sr]]
+            owner = rng.choice(pool)
+            # A lead is a consultation call: most are reached and classified; some never answer.
+            reached = rng.random() < min(0.95, 0.82 * SKILL[owner])
+            outcome = "completed" if reached else "lost"
+            classification = None
+            test_drive = None
+            if reached:
+                hot = (0.5 if request == "test_drive" else 0.28) * SKILL[owner]
+                classification = rng.choices(("hot", "considering", "no_need"),
+                                             weights=(hot, 0.4, max(0.08, 0.6 - hot)))[0]
+            if request == "test_drive":
+                if not reached:
+                    path = ("cancel", "lose")
+                elif classification == "no_need" or rng.random() < 0.15:
+                    path = ("consult", "schedule", "cancel", "close") if rng.random() < 0.5 else ("consult", "cancel", "close")
+                    test_drive = False
+                else:
+                    path = ("consult", "schedule", "complete", "close")
+                    test_drive = True
+            elif not reached:
+                path = ("lose",)
+            else:
+                test_drive = classification == "hot" and rng.random() < 0.55
+                path = ("consult", "close")
+            plans.append(Plan(customer, at, vehicle, request, showroom, source, outcome, path,
+                              by_admin=rng.random() < 0.1, owner=owner, classification=classification,
+                              test_drive=test_drive))
+    plans.sort(key=lambda plan: plan.at)
+    return plans
+
+
+def _profile_for(rng: random.Random, vehicle: str) -> dict:
+    budget = int(PRICE_BAND[vehicle] * rng.uniform(0.95, 1.2) // 10_000_000 * 10_000_000)
+    seven = vehicle in ("vf9", "limo_green", "vf_mpv7")
+    return {
+        "budget_max_vnd": budget,
+        "family_size": rng.choice((5, 6, 7)) if seven else rng.choice((1, 2, 3, 4, 4, 5)),
+        **({"seat_count": 7} if seven else {}),
+        "usage": rng.choice(("city", "mixed", "family", "long_distance", "weekend_trip")),
+        "daily_distance_km": rng.choice((15, 20, 30, 40, 60, 80)),
+        "charging_availability": rng.choice(("home", "home", "workplace", "public_only", "home_and_workplace")),
+        "priorities": rng.sample(["budget", "range", "comfort", "safety", "technology", "cargo", "performance"], 2),
+    }
+
+
+def run_plan(api: Api, plan: Plan, token: str, staff: dict, admin_token: str, rng: random.Random) -> None:
+    """Send the request as the customer, then let staff take it to the end."""
+    customer = plan.customer
+    session_id = _session_id()
+    plan.session_id = session_id
+    variants = MODELS[plan.vehicle][1]
+    others = [MODELS[key][1][0] for key in rng.sample(list(MODELS), 2)]
+    api.call("PUT", f"/sessions/{session_id}", token=token,
+             json={"compare_variant_ids": list(dict.fromkeys([variants[0], *others]))[:3]})
+    key = f"seed-{uuid4().hex[:12]}"
+    if plan.request == "test_drive":
+        showroom = SHOWROOM_BY_ID[plan.showroom]
         drive = api.call("POST", "/test-drive-requests", token=token, json={
-            "name": account.full_name, "phone": account.phone, "email": account.username,
-            "session_id": session_id, "variant_id": journey.variant,
-            "requested_date": (date.today() + timedelta(days=journey.in_days)).isoformat(),
-            "preferred_location": f"{showroom['name']} — {showroom['address']}" if showroom else None,
-            "showroom_id": journey.showroom, "preferred_time": journey.slot, "note": journey.note,
-            "idempotency_key": key})
-        lead_id, drive_id = drive["lead_id"], drive["id"]
+            "name": customer.full_name, "phone": customer.phone, "email": customer.username,
+            "session_id": session_id, "variant_id": rng.choice(variants),
+            "requested_date": (date.today() + timedelta(days=1)).isoformat(),
+            "preferred_location": f"{showroom['name']} — {showroom['address']}",
+            "showroom_id": plan.showroom, "preferred_time": rng.choice(DRIVE_SLOTS),
+            "note": rng.choice(DRIVE_NOTES), "idempotency_key": key})
+        plan.lead_id, plan.drive_id = drive["lead_id"], drive["id"]
     else:
         lead = api.call("POST", "/leads", token=token, json={
-            "name": account.full_name, "phone": account.phone, "email": account.username,
-            "session_id": session_id, "interested_vehicle_ids": [journey.vehicle],
-            "preferred_contact_time": journey.slot, "showroom_id": journey.showroom,
-            "city": account.city, "source": journey.source if turns or journey.source != "chat" else "contact",
-            "idempotency_key": key})
-        lead_id = lead["lead_id"]
+            "name": customer.full_name, "phone": customer.phone, "email": customer.username,
+            "session_id": session_id, "interested_vehicle_ids": [plan.vehicle],
+            "preferred_contact_time": rng.choice(CONTACT_SLOTS), "showroom_id": plan.showroom,
+            "city": customer.city, "source": plan.source, "idempotency_key": key})
+        plan.lead_id = lead["lead_id"]
 
-    def admin_lead() -> dict:
-        return next(item for item in api.call("GET", "/admin/leads", token=admin_token) if item["lead_id"] == lead_id)
-
-    def pool_members() -> list[dict]:
-        """Consultants who got a claimable notice for this lead, least busy first (open, then total leads)."""
-        load = {item["id"]: (item["open_lead_count"], item["assigned_lead_count"])
-                for item in api.call("GET", "/admin/consultants", token=admin_token)}
-        offered = [member for member in staff.values()
-                   if any(n["lead_id"] == lead_id and n["can_claim"]
-                          for n in api.call("GET", "/staff/notifications", token=member["token"])["items"])]
-        return sorted(offered, key=lambda member: (load.get(member["id"], (0, 0)), member["username"]))
-
-    routed = admin_lead()
-    review_result = None
-    owner = None
-    if journey.consultant:
-        pool = pool_members()
-        if not pool:
-            raise SeedError(f"lead {lead_id} was offered to nobody")
-        owner = pool[0]
-        api.call("POST", f"/staff/leads/{lead_id}/claim", token=owner["token"])
-    for action in journey.admin:
-        if action == "assign":
-            owner = pool_members()[0]
-            api.call("PATCH", f"/admin/leads/{lead_id}/assign", token=admin_token, json={"consultant_id": owner["id"]})
-    consultant_token = owner["token"] if owner else None
-    for action in journey.consultant:
-        if action in ("contact", "qualify", "convert", "lose"):
-            status = {"contact": "contacted", "qualify": "qualified", "convert": "converted", "lose": "lost"}[action]
-            api.call("PATCH", f"/consultant/leads/{lead_id}", token=consultant_token, json={"status": status})
+    owner = staff[plan.owner]
+    if plan.by_admin:
+        api.call("PATCH", f"/admin/leads/{plan.lead_id}/assign", token=admin_token, json={"consultant_id": owner["id"]})
+    else:
+        api.call("POST", f"/staff/leads/{plan.lead_id}/claim", token=owner["token"])
+    for action in plan.path:
+        if action == "consult":
+            api.call("PATCH", f"/consultant/leads/{plan.lead_id}", token=owner["token"], json={
+                "status": "consulted", "classification": plan.classification,
+                "consultation_note": rng.choice(CONSULT_NOTES[plan.classification])})
+        elif action == "close":
+            api.call("PATCH", f"/consultant/leads/{plan.lead_id}", token=owner["token"],
+                     json={"status": "completed", "test_drive_confirmed": bool(plan.test_drive)})
+        elif action == "lose":
+            api.call("PATCH", f"/consultant/leads/{plan.lead_id}", token=owner["token"], json={"status": "lost"})
         elif action == "schedule":
-            api.call("POST", f"/consultant/leads/test-drives/{drive_id}/schedule", token=consultant_token)
-        elif action == "complete":
-            api.call("PATCH", f"/consultant/leads/test-drives/{drive_id}", token=consultant_token,
-                     json={"status": "completed"})
-        elif action.startswith("review:"):
-            review = api.call("GET", f"/consultant/leads/{lead_id}/review", token=consultant_token)
-            ai = review["ai_variant_ids"]
-            if not ai:
-                review_result = "no AI shortlist"
-                continue
-            wanted = action.split(":", 2)[2].split(",") if action.startswith("review:adjust:") else []
-            if wanted and wanted != ai:
-                payload = {"status": "adjusted", "approved_variant_ids": wanted, "consultant_note": ADJUST_NOTE}
-            else:
-                payload = {"status": "approved", "approved_variant_ids": ai, "consultant_note": APPROVE_NOTE}
-            api.call("PATCH", f"/consultant/leads/{lead_id}/review", token=consultant_token, json=payload)
-            review_result = payload["status"]
+            api.call("POST", f"/consultant/leads/test-drives/{plan.drive_id}/schedule", token=owner["token"])
+        elif action in ("complete", "cancel"):
+            api.call("PATCH", f"/consultant/leads/test-drives/{plan.drive_id}", token=owner["token"],
+                     json={"status": "completed" if action == "complete" else "cancelled"})
 
-    final = admin_lead()
-    drive_status = None
-    if drive_id:
-        drives = api.call("GET", "/admin/test-drives", token=admin_token)
-        drive_status = next((d["status"] for d in drives if d["id"] == drive_id), None)
-        if drive_status is None:  # completed drives leave the actionable queue
-            mine = api.call("GET", "/leads/mine", token=token)
-            drive_status = next((m["test_drive_status"] for m in mine if m["lead_id"] == lead_id), None)
-    mine = next(m for m in api.call("GET", "/leads/mine", token=token) if m["lead_id"] == lead_id)
-    return {
-        "customer": account.key, "lead_id": lead_id,
-        "request": journey.request, "request_label": "Đặt lái thử" if journey.request == "test_drive" else "Yêu cầu tư vấn",
-        "vehicle_name": ", ".join(mine.get("vehicle_names") or []),
-        "showroom": final["showroom_name"], "consultant": final["consultant_name"],
-        "assignment_reason": final["assignment_reason"], "pool": routed["assignment_reason"],
-        "claimed": bool(journey.consultant),
-        "lead_status": final["status"], "test_drive_status": drive_status,
-        "review": review_result, "chat_turns": turns, "source": final["source"],
-    }
+
+CHAT_OPENERS = ("Mình đang tìm xe điện tầm {budget} triệu, đi trong phố là chính.",
+                "Gia đình {seats} người, cần xe đi làm và cuối tuần về quê.",
+                "Cho mình hỏi {model} chạy được bao xa một lần sạc?",
+                "So sánh giúp mình {model} với một mẫu cùng tầm giá.")
+CHAT_FOLLOWUPS = ("Chi phí sạc mỗi tháng khoảng bao nhiêu?", "Có gói thuê pin không?",
+                  "Mình muốn đặt lịch lái thử cuối tuần.", "Trả góp thì trả trước bao nhiêu?")
+
+
+def add_chat(db, plan: Plan, rng: random.Random) -> None:
+    """A short customer ↔ assistant transcript and the suggested models for the lead's session."""
+    name = plan.vehicle.replace("_", " ").upper().replace("VF ", "VF ")
+    opener = rng.choice(CHAT_OPENERS).format(budget=int(PRICE_BAND[plan.vehicle] // 1e6), seats=rng.choice((4, 5, 7)),
+                                             model=name)
+    turns = [("user", opener),
+             ("assistant", f"Dạ, với nhu cầu này anh/chị có thể cân nhắc {name}. Em gửi thông tin chi tiết bên dưới ạ."),
+             ("user", rng.choice(CHAT_FOLLOWUPS)),
+             ("assistant", "Dạ, em đã ghi nhận. Tư vấn viên showroom sẽ liên hệ để hỗ trợ anh/chị chi tiết hơn ạ.")]
+    start = plan.at - timedelta(minutes=18)
+    for index, (role, content) in enumerate(turns):
+        db.execute(text("INSERT INTO conversation_messages (id, session_id, role, content, created_at) "
+                        "VALUES (:id, :sid, :role, :content, :at)"),
+                   {"id": f"msg-{uuid4()}", "sid": plan.session_id, "role": role, "content": content,
+                    "at": start + timedelta(minutes=2 * index)})
+    suggested = list(dict.fromkeys([MODELS[plan.vehicle][1][0], *(MODELS[key][1][0] for key in rng.sample(list(MODELS), 2))]))
+    for variant_id in suggested[:3]:
+        db.execute(text("INSERT INTO session_variants (session_id, variant_id, role) "
+                        "VALUES (:sid, :vid, 'recommended') ON CONFLICT DO NOTHING"),
+                   {"sid": plan.session_id, "vid": variant_id})
+    # The lead's AI review shows the same suggestion to the consultant.
+    ids = json.dumps(suggested[:3])
+    db.execute(text("UPDATE sessions SET recommended_variant_ids = CAST(:ids AS json) WHERE session_id = :sid"),
+               {"ids": ids, "sid": plan.session_id})
+    # The lead is closed, so its AI suggestion was reviewed during the call.
+    reviewed = plan.outcome == "completed"
+    db.execute(text("UPDATE lead_recommendation_reviews SET ai_variant_ids = CAST(:ids AS json), "
+                    "approved_variant_ids = CAST(:approved AS json), status = :status, consultant_note = :note, "
+                    "reviewed_at = :at WHERE lead_id = :lead"),
+               {"ids": ids, "approved": ids if reviewed else "[]", "status": "approved" if reviewed else "rejected",
+                "note": None if reviewed else "Không liên hệ được khách", "at": plan.at + timedelta(hours=6),
+                "lead": plan.lead_id})
+
+
+def backdate(db, plan: Plan, rng: random.Random, now: datetime) -> datetime:
+    """Move one lead's trail from "now" to ``plan.at``; returns when it was closed."""
+    hours = rng.uniform(24, 24 * 9) if plan.outcome == "completed" else rng.uniform(6, 24 * 4)
+    end = min(plan.at + timedelta(hours=hours), now - timedelta(hours=2))
+    claimed = plan.at + timedelta(minutes=rng.randint(4, 90))
+    rows = db.execute(text("SELECT id FROM lead_history WHERE lead_id = :lead ORDER BY created_at, id"),
+                      {"lead": plan.lead_id}).scalars().all()
+    for index, history_id in enumerate(rows):
+        if index == 0:
+            stamp = plan.at
+        elif index == 1:
+            stamp = claimed
+        else:
+            stamp = claimed + (end - claimed) * ((index - 1) / max(1, len(rows) - 2))
+        db.execute(text("UPDATE lead_history SET created_at = :at WHERE id = :id"), {"at": stamp, "id": history_id})
+    params = {"lead": plan.lead_id, "at": plan.at, "end": end, "claimed": claimed,
+              "opened": plan.at - timedelta(minutes=20)}
+    db.execute(text("UPDATE leads SET created_at = :at, updated_at = :end, assigned_at = :claimed, "
+                    "consulted_at = CASE WHEN consulted_at IS NULL THEN NULL "
+                    "ELSE :claimed + (:end - :claimed) * 0.5 END, "
+                    "closed_at = CASE WHEN closed_at IS NULL THEN NULL ELSE :end END "
+                    "WHERE lead_id = :lead"), params)
+    db.execute(text("UPDATE lead_recommendation_reviews SET created_at = :at WHERE lead_id = :lead"), params)
+    db.execute(text("UPDATE staff_notifications SET created_at = :at, read_at = :claimed WHERE lead_id = :lead"), params)
+    db.execute(text("UPDATE sessions SET created_at = :opened, updated_at = :at "
+                    "WHERE session_id = (SELECT session_id FROM leads WHERE lead_id = :lead)"), params)
+    if plan.drive_id:
+        drive_day = (plan.at + (end - plan.at) * 0.45).astimezone(LOCAL_TZ).date()
+        db.execute(text("UPDATE test_drive_requests SET created_at = :at, requested_date = :day WHERE id = :id"),
+                   {"at": plan.at, "day": drive_day, "id": plan.drive_id})
+    return end
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    parser.add_argument("--reset", action="store_true", help="delete every account and its data first")
-    parser.add_argument("--no-chat", action="store_true", help="skip the AI chat turns (no LLM calls)")
+    parser.add_argument("--reset", action="store_true", help="delete every account and its data first (required)")
     args = parser.parse_args()
-    if get_settings().app_env == "production":
+    settings = get_settings()
+    if settings.app_env == "production":
         raise RuntimeError("Demo seeding is disabled in production")
+    if not args.reset:
+        raise SystemExit("The history is rebuilt from scratch: run with --reset.")
 
+    rng = random.Random(RANDOM_SEED)
     data = _load_or_create_credentials()
     accounts = data["accounts"]
     with get_session_factory()() as db:
-        removed = reset_accounts(db) if args.reset else {}
+        removed = reset_accounts(db)
         ensure_showrooms(db)
         bootstrap_admin(db, accounts["admin"]["password"])
 
@@ -578,36 +646,80 @@ def main() -> None:
 
     # No context manager: the catalog warm-up in the app lifespan is not needed here.
     api = Api(TestClient(app))
-    admin_token = api.login(ADMIN.username, accounts["admin"]["password"], "staff", "admin")
-    created_consultants = ensure_consultants(api, admin_token, accounts)
-    staff = {}
-    for item in api.call("GET", "/admin/consultants", token=admin_token):
-        account = next((a for a in CONSULTANTS if a.username == item["username"]), None)
-        if account and item["active"]:
-            token = api.login(account.username, accounts[account.key]["password"], "staff", "consultant")
-            staff[item["id"]] = {**item, "token": token}
+    admin_token = api.login(ADMIN.username, accounts["admin"]["password"], "staff")
+    consultant_ids = ensure_consultants(api, admin_token, accounts)
+    staff = {key: {"id": consultant_ids[key],
+                   "token": api.login(accounts[key]["username"], accounts[key]["password"], "staff")}
+             for key in consultant_ids}
 
-    journeys = []
-    for journey in JOURNEYS:
-        print(f"- {journey.customer}: {journey.request} {journey.variant or journey.vehicle}")
-        journeys.append(run_journey(api, journey, accounts, admin_token, staff, with_chat=not args.no_chat))
+    plans = build_plans(rng)
+    tokens: dict[str, str] = {}
+    print(f"Registering {len(CUSTOMERS)} customers and replaying {len(plans)} requests...")
+    for customer in CUSTOMERS:
+        entry = accounts[customer.key]
+        api.call("POST", "/auth/register/customer", json={
+            "username": customer.username, "password": entry["password"], "password_confirm": entry["password"],
+            "full_name": customer.full_name, "phone": customer.phone, "email": customer.username,
+            "city": customer.city})
+        tokens[customer.key] = api.login(customer.username, entry["password"], "customer")
+        own = [p for p in plans if p.customer.key == customer.key]
+        api.call("PATCH", "/profile", token=tokens[customer.key],
+                 json=_profile_for(rng, own[0].vehicle if own else rng.choice(list(MODELS))))
+    for index, plan in enumerate(plans, 1):
+        run_plan(api, plan, tokens[plan.customer.key], staff, admin_token, rng)
+        if index % 25 == 0:
+            print(f"  {index}/{len(plans)}")
 
+    now = datetime.now(UTC)
+    first_at: dict[str, datetime] = {}
+    last_at: dict[str, datetime] = {}
+    with get_session_factory()() as db:
+        for plan in plans:
+            end = backdate(db, plan, rng, now)
+            if rng.random() < 0.8:
+                add_chat(db, plan, rng)
+            first_at.setdefault(plan.customer.key, plan.at)
+            last_at[plan.customer.key] = max(last_at.get(plan.customer.key, end), end)
+        # Accounts existed before their first request; staff long before that.
+        for customer in CUSTOMERS:
+            joined = first_at.get(customer.key, now - timedelta(days=rng.randint(2, HISTORY_DAYS)))
+            joined -= timedelta(hours=rng.randint(1, 72))
+            seen = min(last_at.get(customer.key, joined + timedelta(hours=1)), now)
+            db.execute(text("UPDATE users SET created_at = :joined, last_login_at = :seen WHERE username = :u"),
+                       {"joined": joined, "seen": seen, "u": customer.username})
+        db.execute(text("UPDATE users SET created_at = :at WHERE username = ANY(:names)"),
+                   {"at": now - timedelta(days=HISTORY_DAYS + 30), "names": [a.username for a in (ADMIN, *CONSULTANTS)]})
+        # History is history: nothing waits in anyone's bell.
+        db.execute(text("UPDATE staff_notifications SET read_at = COALESCE(read_at, created_at)"))
+        db.commit()
+        open_leads = db.execute(text("SELECT count(*) FROM leads WHERE status NOT IN ('completed', 'lost')")).scalar()
+        open_drives = db.execute(text("SELECT count(*) FROM test_drive_requests "
+                                      "WHERE status NOT IN ('completed', 'cancelled')")).scalar()
+    if open_leads or open_drives:
+        raise SeedError(f"seed left open work: {open_leads} leads, {open_drives} test drives")
+
+    outcomes = Counter(plan.outcome for plan in plans)
+    url = settings.database_url
     data["seed"] = {
-        "seeded_at": datetime.now(UTC).isoformat(timespec="seconds"),
-        "reset": args.reset,
-        "chat": "skipped" if args.no_chat else "llm",
-        "method": "in-process HTTP API: admin creates consultants, customers register, log in, confirm needs, "
-                  "compare/chat, book or request; routing offers the lead to a showroom team; the least-loaded "
-                  "member claims and works it",
-        "journeys": journeys,
+        "seeded_at": now.isoformat(timespec="seconds"),
+        "database": url.split("@")[-1] if "@" in url else url,
+        "method": "in-process HTTP API (register, log in, profile, compare, book/request; claim or admin "
+                  "assignment; the consultant works each lead to the end), then timestamps moved back over "
+                  f"{HISTORY_DAYS} days",
+        "leads": len(plans),
+        "test_drives": sum(1 for plan in plans if plan.drive_id),
+        "outcomes": dict(outcomes),
+        "classifications": dict(Counter(plan.classification for plan in plans if plan.classification)),
+        "per_consultant": dict(Counter(plan.owner for plan in plans)),
+        "by_vehicle": dict(Counter(plan.vehicle for plan in plans).most_common()),
+        "per_customer": dict(Counter(plan.customer.key for plan in plans)),
     }
     _write_json(data)
     _write_summary(data)
     print("Demo world ready:", CREDENTIAL_FILE, "and", SUMMARY_FILE)
-    print(json.dumps({"removed": removed, "showrooms": len(SHOWROOMS), "admins": 1,
-                      "consultants": len(staff), "consultants_created": created_consultants,
-                      "customers": len(CUSTOMERS), "journeys": len([j for j in journeys if "lead_id" in j])},
-                     ensure_ascii=False))
+    print(json.dumps({"removed": removed, "showrooms": len(SHOWROOMS), "consultants": len(staff),
+                      "customers": len(CUSTOMERS), "leads": len(plans), "outcomes": dict(outcomes),
+                      "test_drives": data["seed"]["test_drives"]}, ensure_ascii=False))
 
 
 if __name__ == "__main__":

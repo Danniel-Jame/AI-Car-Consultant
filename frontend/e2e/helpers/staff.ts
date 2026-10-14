@@ -17,6 +17,7 @@ export async function claimFromBell(page: Page, customerName: string): Promise<v
   await openBell(page);
   const item = bellItem(page, customerName);
   await item.getByRole('button', { name: 'Nhận lead' }).click({ timeout: 20_000 });
-  await expect(item.getByText('Bạn đã tiếp nhận')).toBeVisible({ timeout: 15_000 });
+  // Claimed: the claim button gives way to the link into the lead.
+  await expect(item.getByRole('link', { name: 'Mở lead →' })).toBeVisible({ timeout: 15_000 });
   await page.keyboard.press('Escape');
 }

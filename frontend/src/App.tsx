@@ -48,14 +48,13 @@ import { VehicleDetail } from './pages/VehicleDetail';
 import { Compare } from './pages/Compare';
 import { Recommendations } from './pages/Recommendations';
 import { MyLeads } from './pages/MyLeads';
-import { Login } from './pages/Login';
-import { Register } from './pages/Register';
+import { usageLabel } from './lib/catalogLabels';
+import { CustomerAuth } from './pages/auth/CustomerAuth';
 import { StaffLogin } from './pages/staff/StaffLogin';
 import { StaffLeads } from './pages/staff/StaffLeads';
 import { StaffLeadDetail } from './pages/staff/StaffLeadDetail';
 import { StaffTeam } from './pages/staff/StaffTeam';
 import { StaffCustomers } from './pages/staff/StaffCustomers';
-import { ConsultantPipeline } from './pages/consultant/Pipeline';
 import { ConsultantDriveCalendar } from './pages/consultant/DriveCalendar';
 import { AdminCatalog } from './pages/admin/AdminCatalog';
 import { AdminMedia } from './pages/admin/AdminMedia';
@@ -78,6 +77,8 @@ import './pages/MercedesAMGDemo.css';
 // Chart-heavy staff pages load Recharts in their own chunk, not the public bundle.
 const StaffDashboard = lazy(() => import('./pages/staff/StaffHome').then((m) => ({ default: m.StaffDashboard })));
 const StaffAnalytics = lazy(() => import('./pages/staff/StaffHome').then((m) => ({ default: m.StaffAnalytics })));
+const VehicleTrends = lazy(() => import('./pages/staff/VehicleTrends').then((m) => ({ default: m.VehicleTrends })));
+const Onboarding = lazy(() => import('./pages/onboarding/Onboarding').then((m) => ({ default: m.Onboarding })));
 function ChartPage({ children }: { children: ReactNode }) {
   return <Suspense fallback={<Spinner />}>{children}</Suspense>;
 }
@@ -311,7 +312,7 @@ const Home = () => {
             )}
             {customerProfile.usageModes.length > 0 && (
               <Pill variant="neutral" icon={<span>🚗</span>}>
-                {customerProfile.usageModes.join(', ')}
+                {customerProfile.usageModes.map(usageLabel).join(', ')}
               </Pill>
             )}
           </div>
@@ -329,6 +330,11 @@ function App() {
     <Router>
       <ScrollToTop />
       <Routes>
+        {/* First-run needs-profile setup: full screen, outside the site chrome. */}
+        <Route element={<RequireCustomer />}>
+          <Route path="/onboarding" element={<ChartPage><Onboarding /></ChartPage>} />
+        </Route>
+
         {/* Public + customer */}
         <Route element={<PublicLayout />}>
           <Route path="/" element={<Home />} />
@@ -339,8 +345,8 @@ function App() {
           <Route path="/test-drive" element={<TestDrive />} />
           <Route path="/contact" element={<Contact />} />
           <Route path="/mercedes-amg" element={<MercedesAMGDemo />} />
-          <Route path="/login" element={<Login />} />
-          <Route path="/register" element={<Register />} />
+          <Route path="/login" element={<CustomerAuth />} />
+          <Route path="/register" element={<CustomerAuth />} />
           <Route path="/chat" element={<ChatPage />} />
           <Route element={<RequireCustomer />}>
             <Route path="/profile" element={<ProfileConfirmation />} />
@@ -359,10 +365,13 @@ function App() {
             <Route path="/staff/leads/:leadId" element={<StaffLeadDetail />} />
             <Route path="/staff/test-drives" element={<ConsultantDriveCalendar />} />
             <Route path="/staff/analytics" element={<ChartPage><StaffAnalytics /></ChartPage>} />
-            <Route path="/staff/pipeline" element={<ConsultantPipeline />} />
-            {/* Admin-only tools: consultants see the page frame with a no-permission notice. */}
+            {/* The pipeline is now the Kanban view of the lead page. */}
+            <Route path="/staff/pipeline" element={<Navigate to="/staff/leads?view=kanban" replace />} />
+            {/* Admin-only tools (hidden from the consultant menu; direct URLs get a no-permission notice). */}
             <Route element={<RequireStaff roles={['admin']} />}>
+              <Route path="/staff/trends" element={<ChartPage><VehicleTrends /></ChartPage>} />
               <Route path="/staff/team" element={<StaffTeam />} />
+              <Route path="/staff/team/:showroomId" element={<StaffTeam />} />
               <Route path="/staff/customers" element={<StaffCustomers />} />
               <Route path="/staff/catalog" element={<AdminCatalog />} />
               <Route path="/staff/media" element={<AdminMedia />} />

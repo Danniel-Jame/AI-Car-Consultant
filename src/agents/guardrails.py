@@ -5,6 +5,9 @@ import unicodedata
 from dataclasses import dataclass
 from typing import ClassVar
 
+# A Vietnamese mobile number written in the message itself.
+_OWN_PHONE = re.compile(r"(?:\+84|84|0)[\s.-]*[35789](?:[\s.-]*\d){8}(?!\d)")
+
 
 @dataclass
 class GuardrailRule:
@@ -249,31 +252,34 @@ class Guardrails:
 
         normalized = self.normalize(query)
         query_lower = normalized.strip()
+        # A customer leaving their own number ("tôi là khách cũ, sđt 09…") is giving
+        # contact details, not asking for someone else's: the PII rule does not apply.
+        skip = {"privacy_pii_request"} if _OWN_PHONE.search(raw_stripped) else set()
 
         # Check profanity / abuse patterns
         for rule in self.TOXIC_PATTERNS:
-            if rule.pattern.search(query_lower):
+            if rule.category not in skip and rule.pattern.search(query_lower):
                 self._blocked_count += 1
                 self._last_blocked_reason = rule.category
                 return False, rule.message
 
         # Check injection patterns
         for rule in self.INJECTION_PATTERNS:
-            if rule.pattern.search(query_lower):
+            if rule.category not in skip and rule.pattern.search(query_lower):
                 self._blocked_count += 1
                 self._last_blocked_reason = rule.category
                 return False, rule.message
 
         # Check off-topic patterns
         for rule in self.OFF_TOPIC_PATTERNS:
-            if rule.pattern.search(query_lower):
+            if rule.category not in skip and rule.pattern.search(query_lower):
                 self._blocked_count += 1
                 self._last_blocked_reason = rule.category
                 return False, rule.message
 
         # Check fabrication patterns
         for rule in self.FABRICATION_PATTERNS:
-            if rule.pattern.search(query_lower):
+            if rule.category not in skip and rule.pattern.search(query_lower):
                 self._blocked_count += 1
                 self._last_blocked_reason = rule.category
                 return False, rule.message

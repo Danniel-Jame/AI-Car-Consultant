@@ -179,6 +179,27 @@ async def test_test_drive_lead_goes_to_the_chosen_showroom_team(client, seeded_c
 
 
 @pytest.mark.asyncio
+async def test_booking_saves_the_chosen_area_on_a_profile_without_one(client, seeded_catalog, db_session, showrooms):
+    _user(db_session, "tvv-hn3", UserRole.CONSULTANT, showroom_id="sr-hn-a", city="hn")
+    fresh = _user(db_session, "cust-noarea", UserRole.CUSTOMER)
+    settled = _user(db_session, "cust-hcm", UserRole.CUSTOMER, city="hcm")
+    for customer in (fresh, settled):
+        headers = _bearer(customer)
+        session_id = f"session-{uuid4()}"
+        assert (await client.put(f"/api/v1/sessions/{session_id}", json={"selected_variant_ids": [VF8_ECO_ID]},
+                                 headers=headers)).status_code == 200
+        drive = await client.post("/api/v1/test-drive-requests", headers=headers, json={
+            "name": "Khách Lái Thử", "phone": "0900000556", "session_id": session_id, "variant_id": VF8_ECO_ID,
+            "requested_date": (date.today() + timedelta(days=2)).isoformat(), "showroom_id": "sr-hn-a",
+            "idempotency_key": f"drive-{uuid4()}"})
+        assert drive.status_code == 201, drive.text
+    db_session.expire_all()
+    # No area yet: the booked showroom's city is kept; an area already saved is never overwritten.
+    assert (db_session.get(User, fresh.id).city, db_session.get(User, settled.id).city) == ("hn", "hcm")
+    assert (await client.get("/api/v1/auth/me", headers=_bearer(fresh))).json()["city"] == "hn"
+
+
+@pytest.mark.asyncio
 async def test_staff_portal_keeps_admin_features_admin_only(client, seeded_catalog, db_session, showrooms):
     consultant = _user(db_session, "tvv-scope", UserRole.CONSULTANT, showroom_id="sr-hcm-a")
     admin = _user(db_session, "admin-scope", UserRole.ADMIN)
@@ -187,7 +208,8 @@ async def test_staff_portal_keeps_admin_features_admin_only(client, seeded_catal
     db_session.commit()
 
     for path in ("/api/v1/admin/leads", "/api/v1/admin/consultants", "/api/v1/admin/showrooms",
-                 "/api/v1/admin/customers", "/api/v1/admin/test-drives", "/api/v1/admin/analytics/overview"):
+                 "/api/v1/admin/customers", "/api/v1/admin/test-drives", "/api/v1/admin/analytics/overview",
+                 "/api/v1/admin/analytics/vehicles"):
         assert (await client.get(path, headers=_bearer(consultant))).status_code == 403, path
         assert (await client.get(path, headers=_bearer(admin))).status_code == 200, path
     assert (await client.get("/api/v1/consultant/leads", headers=_bearer(admin))).status_code == 403

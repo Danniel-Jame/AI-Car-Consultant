@@ -52,7 +52,7 @@ async function bookAtE2eShowroom(): Promise<void> {
 
 async function waitForLive(page: Page): Promise<void> {
   await openBell(page);
-  await expect(page.getByText('Đang cập nhật trực tiếp')).toBeVisible({ timeout: 20_000 });
+  await expect(page.locator('.ntf__panel[data-live="true"]')).toBeVisible({ timeout: 20_000 });
 }
 
 test('first consultant to claim wins; teammate sees it taken live', async ({ browser }) => {
@@ -73,8 +73,9 @@ test('first consultant to claim wins; teammate sees it taken live', async ({ bro
   await expect(first.getByRole('button', { name: /Thông báo, \d+ chưa đọc/ })).toBeVisible();
 
   await firstItem.getByRole('button', { name: 'Nhận lead' }).click();
-  await expect(firstItem.getByText('Bạn đã tiếp nhận')).toBeVisible({ timeout: 15_000 });
-  await expect(secondItem.getByText('Đã được Tư vấn viên E2E tiếp nhận')).toBeVisible({ timeout: 15_000 });
+  await expect(firstItem.getByRole('link', { name: 'Mở lead →' })).toBeVisible({ timeout: 15_000 });
+  // The teammate learns the lead was taken, not by whom.
+  await expect(secondItem.getByText('Đã được tiếp nhận')).toBeVisible({ timeout: 15_000 });
   await expect(secondItem.getByRole('button', { name: 'Nhận lead' })).toHaveCount(0);
   await second.screenshot({ path: 'test-results/staff-realtime-taken.png' });
 
@@ -89,12 +90,14 @@ test('first consultant to claim wins; teammate sees it taken live', async ({ bro
   await second.context().close();
 });
 
-test('one menu for every role; admin tools say no permission to consultants', async ({ browser }) => {
+test('menu follows the role; admin tools stay admin-only', async ({ browser }) => {
   const consultant = await (await browser.newContext()).newPage();
   await staffLoginViaUi(consultant, FIRST);
   const nav = consultant.getByRole('navigation');
-  await expect(nav.getByRole('link', { name: /Showroom & đội ngũ.*không có quyền/ })).toBeVisible();
-  await nav.getByRole('link', { name: /Showroom & đội ngũ/ }).click();
+  await expect(nav.getByRole('link', { name: 'Lead' })).toBeVisible();
+  await expect(nav.getByRole('link', { name: /Showroom & đội ngũ/ })).toHaveCount(0);
+  // A direct URL still gets the no-permission notice.
+  await consultant.goto('/staff/team');
   await expect(consultant.getByText('Tài khoản của bạn không có quyền sử dụng chức năng này.')).toBeVisible();
   await consultant.screenshot({ path: 'test-results/staff-no-permission.png' });
   await consultant.context().close();
@@ -102,9 +105,12 @@ test('one menu for every role; admin tools say no permission to consultants', as
   const admin = await (await browser.newContext()).newPage();
   await staffLoginViaUi(admin, ADMIN);
   const adminNav = admin.getByRole('navigation');
-  await expect(adminNav.getByText('không có quyền')).toHaveCount(0);
-  await adminNav.getByRole('link', { name: 'Pipeline' }).click();
-  await expect(admin.getByRole('heading', { name: 'Pipeline khách hàng' })).toBeVisible();
+  await adminNav.getByRole('link', { name: 'Lead' }).click();
+  await admin.getByRole('link', { name: 'Kanban' }).click();
+  await expect(admin).toHaveURL(/view=kanban/);
+  await expect(admin.getByLabel('Pipeline theo trạng thái')).toBeVisible();
+  await adminNav.getByRole('link', { name: 'Xu hướng dòng xe' }).click();
+  await expect(admin.getByRole('heading', { name: 'Xu hướng dòng xe' })).toBeVisible();
   await adminNav.getByRole('link', { name: /Showroom & đội ngũ/ }).click();
   await expect(admin.getByText('Tài khoản của bạn không có quyền')).toHaveCount(0);
   await openBell(admin);

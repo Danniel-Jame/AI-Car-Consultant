@@ -1,20 +1,22 @@
 /* Hồ sơ tư vấn — customer consultation file. Monochrome chrome; the car
    (signature paint) is the only colour on each request. */
-.mylead { max-width: 1240px; margin: 0 auto; padding: 32px clamp(16px, 2.6vw, 36px) 80px; display: flex; flex-direction: column; gap: 28px; }
+.mylead { max-width: 1440px; margin: 0 auto; padding: 32px clamp(16px, 2.6vw, 36px) 80px; display: flex; flex-direction: column; gap: 28px; }
 .mylead__head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 20px; }
 .mylead__head h1 { margin: 0; font-size: clamp(34px, 4vw, 52px); font-weight: 700; letter-spacing: -0.035em; line-height: 1.02; }
-.mylead__head p { margin: 10px 0 0; max-width: 60ch; color: var(--v-text-muted); font-size: 16px; line-height: 1.55; }
+.mylead__head p { margin: 10px 0 0; max-width: 84ch; text-wrap: pretty; color: var(--v-text-muted); font-size: 16px; line-height: 1.55; }
 .mylead__head-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 
-.mylead__grid { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 24px; align-items: start; }
+.mylead__grid { display: grid; grid-template-columns: 400px minmax(0, 1fr); gap: 24px; align-items: start; }
 .mylead__side { display: flex; flex-direction: column; gap: 16px; position: sticky; top: calc(var(--v-header-height, 76px) + 16px); }
 .mylead__card { padding: 22px; border-radius: 22px; background: var(--v-surface); border: 1px solid var(--v-line); display: flex; flex-direction: column; gap: 14px; }
 .mylead__card-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
 .mylead__card h2 { margin: 0; font-size: 17px; font-weight: 700; }
 .mylead__text-btn { border: 0; background: none; padding: 0; font: inherit; font-size: 14px; font-weight: 650; color: var(--v-text); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; width: fit-content; }
-.mylead__kv { margin: 0; display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 10px 12px; font-size: 14.5px; }
+.mylead__kv { margin: 0; display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 10px 12px; font-size: 14.5px; }
 .mylead__kv dt { color: var(--v-text-muted); }
-.mylead__kv dd { margin: 0; font-weight: 650; overflow-wrap: anywhere; }
+.mylead__kv dd { margin: 0; font-weight: 650; min-width: 0; }
+/* One line per value: a long e-mail is cut with an ellipsis (full text on hover) instead of breaking mid-word. */
+.mylead__kv dd.mylead__oneline { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mylead__missing { color: #b45309; font-weight: 600; }
 .mylead__ok { margin: 0; padding: 10px 12px; border-radius: 12px; background: #ecfaf2; color: #0f6b3a; font-size: 13.5px; }
 .mylead__muted { margin: 0; color: var(--v-text-muted); font-size: 14px; line-height: 1.55; }
@@ -28,6 +30,7 @@
 .mylead__needs li { display: grid; gap: 2px; padding: 10px 12px; border-radius: 14px; background: var(--v-surface-muted); }
 .mylead__needs small { font-size: 12px; color: var(--v-text-muted); }
 .mylead__needs strong { font-size: 14px; }
+.mylead__ai { margin-top: 4px; }
 
 .mylead__requests { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
 .mylead__request { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 22px; padding: 22px; border-radius: 26px; background: var(--v-surface); border: 1px solid var(--v-line); }
@@ -42,7 +45,7 @@
 
 /* Journey: a real sequence, so it is drawn as one. */
 .mylead__journey { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.mylead__journey li { position: relative; display: flex; flex-direction: column; gap: 8px; font-size: 13px; font-weight: 600; color: var(--v-text-muted); padding-right: 8px; }
+.mylead__journey li { position: relative; display: flex; flex-direction: column; gap: 8px; font-size: 13px; text-wrap: balance; font-weight: 600; color: var(--v-text-muted); padding-right: 8px; }
 .mylead__journey li::before { content: ""; position: absolute; top: 6px; left: 14px; right: 0; height: 2px; background: var(--v-line); }
 .mylead__journey li:last-child::before { display: none; }
 .mylead__journey li.is-done::before { background: var(--v-text); }

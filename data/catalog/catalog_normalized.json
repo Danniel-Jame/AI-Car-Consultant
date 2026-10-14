@@ -2148,7 +2148,7 @@
             {
               "id": "vf3_eco-vf3-27",
               "asset_type": "CATALOG_PRIMARY",
-              "url": "/vehicles/crawl/vf3/vf3_compare.webp",
+              "url": "/vehicles/crawl/vf3/VF3_compare.webp",
               "format": "webp",
               "color_code": null,
               "is_primary": false,
@@ -4440,7 +4440,7 @@
             {
               "id": "vf3_plus-vf3-27",
               "asset_type": "CATALOG_PRIMARY",
-              "url": "/vehicles/crawl/vf3/vf3_compare.webp",
+              "url": "/vehicles/crawl/vf3/VF3_compare.webp",
               "format": "webp",
               "color_code": null,
               "is_primary": false,
@@ -6683,7 +6683,7 @@
             {
               "id": "vf3_base-vf3-27",
               "asset_type": "CATALOG_PRIMARY",
-              "url": "/vehicles/crawl/vf3/vf3_compare.webp",
+              "url": "/vehicles/crawl/vf3/VF3_compare.webp",
               "format": "webp",
               "color_code": null,
               "is_primary": false,
@@ -8940,7 +8940,7 @@
             {
               "id": "vf5_plus-vf5-28",
               "asset_type": "CATALOG_PRIMARY",
-              "url": "/vehicles/crawl/vf5/vf5_compare.webp",
+              "url": "/vehicles/crawl/vf5/VF5_compare.webp",
               "format": "webp",
               "color_code": null,
               "is_primary": false,
@@ -11093,7 +11093,7 @@
             {
               "id": "vf6_eco-vf6-29",
               "asset_type": "CATALOG_PRIMARY",
-              "url": "/vehicles/crawl/vf6/vf6_compare.webp",
+              "url": "/vehicles/crawl/vf6/VF6_compare.webp",
               "format": "webp",
               "color_code": null,
               "is_primary": false,
@@ -13322,7 +13322,7 @@
             {
               "id": "vf6_plus-vf6-29",
               "asset_type": "CATALOG_PRIMARY",
-              "url": "/vehicles/crawl/vf6/vf6_compare.webp",
+              "url": "/vehicles/crawl/vf6/VF6_compare.webp",
               "format": "webp",
               "color_code": null,
               "is_primary": false,
@@ -15559,7 +15559,7 @@
             {
               "id": "vf7_eco-vf7-30",
               "asset_type": "CATALOG_PRIMARY",
-              "url": "/vehicles/crawl/vf7/vf7_compare.webp",
+              "url": "/vehicles/crawl/vf7/VF7_compare.webp",
               "format": "webp",
               "color_code": null,
               "is_primary": false,
@@ -17664,7 +17664,7 @@
             {
               "id": "vf7_plus-vf7-30",
               "asset_type": "CATALOG_PRIMARY",
-              "url": "/vehicles/crawl/vf7/vf7_compare.webp",
+              "url": "/vehicles/crawl/vf7/VF7_compare.webp",
               "format": "webp",
               "color_code": null,
               "is_primary": false,
@@ -19769,7 +19769,7 @@
             {
               "id": "vf7_plus_panoramic-vf7-30",
               "asset_type": "CATALOG_PRIMARY",
-              "url": "/vehicles/crawl/vf7/vf7_compare.webp",
+              "url": "/vehicles/crawl/vf7/VF7_compare.webp",
               "format": "webp",
               "color_code": null,
               "is_primary": false,
@@ -21487,7 +21487,7 @@
             {
               "id": "vf8_eco-vf8-31",
               "asset_type": "CATALOG_PRIMARY",
-              "url": "/vehicles/crawl/vf8/vf8_compare.webp",
+              "url": "/vehicles/crawl/vf8/VF8_compare.webp",
               "format": "webp",
               "color_code": null,
               "is_primary": false,
@@ -23699,7 +23699,7 @@
             {
               "id": "vf8_plus-vf8-31",
               "asset_type": "CATALOG_PRIMARY",
-              "url": "/vehicles/crawl/vf8/vf8_compare.webp",
+              "url": "/vehicles/crawl/vf8/VF8_compare.webp",
               "format": "webp",
               "color_code": null,
               "is_primary": false,
@@ -28121,7 +28121,7 @@
             {
               "id": "vf9_eco-vf9-32",
               "asset_type": "CATALOG_PRIMARY",
-              "url": "/vehicles/crawl/vf9/vf9_compare.webp",
+              "url": "/vehicles/crawl/vf9/VF9_compare.webp",
               "format": "webp",
               "color_code": null,
               "is_primary": false,
@@ -30568,7 +30568,7 @@
             {
               "id": "vf9_plus_7-vf9-32",
               "asset_type": "CATALOG_PRIMARY",
-              "url": "/vehicles/crawl/vf9/vf9_compare.webp",
+              "url": "/vehicles/crawl/vf9/VF9_compare.webp",
               "format": "webp",
               "color_code": null,
               "is_primary": false,
@@ -33015,7 +33015,7 @@
             {
               "id": "vf9_plus_6-vf9-32",
               "asset_type": "CATALOG_PRIMARY",
-              "url": "/vehicles/crawl/vf9/vf9_compare.webp",
+              "url": "/vehicles/crawl/vf9/VF9_compare.webp",
               "format": "webp",
               "color_code": null,
               "is_primary": false,
@@ -35211,7 +35211,7 @@
             {
               "id": "ecvan_base-ecvan-33",
               "asset_type": "CATALOG_PRIMARY",
-              "url": "/vehicles/crawl/ecvan/ecvan_compare.webp",
+              "url": "/vehicles/crawl/ecvan/ECVan_compare.webp",
               "format": "webp",
               "color_code": null,
               "is_primary": false,
@@ -37043,7 +37043,7 @@
             {
               "id": "ecvan_sliding_door-ecvan-33",
               "asset_type": "CATALOG_PRIMARY",
-              "url": "/vehicles/crawl/ecvan/ecvan_compare.webp",
+              "url": "/vehicles/crawl/ecvan/ECVan_compare.webp",
               "format": "webp",
               "color_code": null,
               "is_primary": false,
@@ -38875,7 +38875,7 @@
             {
               "id": "ecvan_no_sliding_door-ecvan-33",
               "asset_type": "CATALOG_PRIMARY",
-              "url": "/vehicles/crawl/ecvan/ecvan_compare.webp",
+              "url": "/vehicles/crawl/ecvan/ECVan_compare.webp",
               "format": "webp",
               "color_code": null,
               "is_primary": false,
@@ -44907,7 +44907,7 @@
             {
               "id": "minio_green_th12v-minio_green-36",
               "asset_type": "CATALOG_PRIMARY",
-              "url": "/vehicles/crawl/minio_green/minio_green_compare.webp",
+              "url": "/vehicles/crawl/minio_green/Minio_Green_compare.webp",
               "format": "webp",
               "color_code": null,
               "is_primary": false,
@@ -47234,7 +47234,7 @@
             {
               "id": "herio_green_ga1qv-herio_green-34",
               "asset_type": "CATALOG_PRIMARY",
-              "url": "/vehicles/crawl/herio_green/herio_green_compare.webp",
+              "url": "/vehicles/crawl/herio_green/Herio_Green_compare.webp",
               "format": "webp",
               "color_code": null,
               "is_primary": false,
@@ -49106,7 +49106,7 @@
             {
               "id": "herio_green_ga1xv-herio_green-34",
               "asset_type": "CATALOG_PRIMARY",
-              "url": "/vehicles/crawl/herio_green/herio_green_compare.webp",
+              "url": "/vehicles/crawl/herio_green/Herio_Green_compare.webp",
               "format": "webp",
               "color_code": null,
               "is_primary": false,
@@ -50982,7 +50982,7 @@
             {
               "id": "nerio_green_gk1dv-nerio_green-37",
               "asset_type": "CATALOG_PRIMARY",
-              "url": "/vehicles/crawl/nerio_green/nerio_green_compare.webp",
+              "url": "/vehicles/crawl/nerio_green/Nerio_Green_compare.webp",
               "format": "webp",
               "color_code": null,
               "is_primary": false,
@@ -52803,7 +52803,7 @@
             {
               "id": "limo_green_sl1vv-limo_green-35",
               "asset_type": "CATALOG_PRIMARY",
-              "url": "/vehicles/crawl/limo_green/limo_green_compare.webp",
+              "url": "/vehicles/crawl/limo_green/Limo_Green_compare.webp",
               "format": "webp",
               "color_code": null,
               "is_primary": false,

@@ -20,7 +20,7 @@ async function customer(page: Page) {
 test('contact page exists, validates, and submits one lead', async ({ page }) => {
   await customer(page);
   await page.goto('/contact?vehicle=vf8');
-  await expect(page.getByRole('heading', { name: 'Nhờ tư vấn viên hỗ trợ' })).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByRole('heading', { name: 'Nhận tư vấn từ chuyên viên VinFast' })).toBeVisible({ timeout: 15_000 });
   await expect(page.locator('#contact-vehicle')).toHaveValue('vf8', { timeout: 15_000 });
   // Invalid contact blocked, no request.
   let posts = 0;
@@ -38,7 +38,7 @@ test('contact page exists, validates, and submits one lead', async ({ page }) =>
   const response = page.waitForResponse((res) => res.url().endsWith('/api/v1/leads') && res.request().method() === 'POST');
   await page.getByRole('button', { name: 'GỬI YÊU CẦU TƯ VẤN' }).evaluate((b) => { (b as HTMLButtonElement).click(); (b as HTMLButtonElement).click(); });
   const lead = await (await response).json();
-  await expect(page.getByRole('heading', { name: /Yêu cầu đã được ghi nhận/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /Đã gửi yêu cầu tư vấn/ })).toBeVisible();
   expect(posts).toBe(1);
   expect(lead.interested_vehicle_ids).toContain('vf8');
   await page.getByRole('link', { name: 'Xem yêu cầu của tôi' }).click();

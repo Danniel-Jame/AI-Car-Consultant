@@ -1,12 +1,14 @@
 /**
  * Top-bar bell for the staff portal. A consultant claims a pooled lead here
  * ("Nhận lead"); once someone has it, everyone else's notice flips to
- * "Đã được … tiếp nhận" live. Admins see every new lead and who took it.
+ * "Đã được tiếp nhận" live (without the owner's name). Admins only get leads
+ * that need them: no showroom team, or nobody claimed it in time.
  */
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ApiError, apiErrorMessage } from '../../lib/api';
 import { LEAD_SOURCE_LABELS } from '../../lib/slots';
+import { leadStatusVi } from '../../lib/consultantLabels';
 import type { StaffNotification } from '../../types/api';
 import { notificationTitle, type StaffNotificationFeed } from './useStaffNotifications';
 import './NotificationBell.css';
@@ -20,10 +22,11 @@ function timeAgo(iso: string): string {
   return new Date(iso).toLocaleDateString('vi-VN');
 }
 
+/** Where the lead stands: its stage once it is the reader's, otherwise whether it is still open. */
 function Status({ item, isAdmin }: { item: StaffNotification; isAdmin: boolean }) {
-  if (item.state === 'mine') return <span className="ntf__chip ntf__chip--mine">Bạn đã tiếp nhận</span>;
-  if (item.state === 'taken') return <span className="ntf__chip ntf__chip--taken">Đã được {item.owner_name ?? 'tư vấn viên khác'} tiếp nhận</span>;
-  return isAdmin ? <span className="ntf__chip ntf__chip--open">Chưa có người nhận</span> : null;
+  if (item.state === 'mine') return <span className="ntf__chip ntf__chip--mine">{leadStatusVi(item.lead_status)}</span>;
+  if (item.state === 'taken') return <span className="ntf__chip ntf__chip--taken">Đã được tiếp nhận</span>;
+  return <span className="ntf__chip ntf__chip--open">{isAdmin ? 'Chờ phân công' : 'Chờ tiếp nhận'}</span>;
 }
 
 export function NotificationBell({ feed, isAdmin }: { feed: StaffNotificationFeed; isAdmin: boolean }) {
@@ -79,30 +82,27 @@ export function NotificationBell({ feed, isAdmin }: { feed: StaffNotificationFee
         {feed.unread > 0 && <span className="ntf__count tnum" aria-hidden="true">{feed.unread > 99 ? '99+' : feed.unread}</span>}
       </button>
       {open && (
-        <div className="ntf__panel" role="dialog" aria-label="Thông báo">
+        <div className="ntf__panel" role="dialog" aria-label="Thông báo" data-live={feed.live ? 'true' : 'false'}>
           <header className="ntf__head">
-            <div>
-              <strong>Thông báo</strong>
-              <small className={feed.live ? 'is-live' : undefined}>{feed.live ? 'Đang cập nhật trực tiếp' : 'Đang kết nối lại…'}</small>
-            </div>
+            <strong>Thông báo</strong>
             {feed.unread > 0 && (
               <button type="button" className="ntf__link" onClick={() => void feed.markRead().catch(() => undefined)}>Đánh dấu đã đọc</button>
             )}
           </header>
           {feed.items.length === 0 ? (
-            <p className="ntf__empty">Chưa có thông báo. Lead mới tại showroom của bạn sẽ hiện ở đây ngay khi khách gửi yêu cầu.</p>
+            <p className="ntf__empty">Chưa có thông báo.</p>
           ) : (
             <ul className="ntf__list">
               {feed.items.map((item) => (
                 <li key={item.id} className={`ntf__item${item.read_at ? '' : ' is-unread'} ntf__item--${item.state}`}>
                   <div className="ntf__row">
-                    <strong>{notificationTitle(item)}</strong>
+                    <span className="ntf__kind">{notificationTitle(item)}</span>
                     <time dateTime={item.created_at}>{timeAgo(item.created_at)}</time>
                   </div>
-                  <p>
-                    {item.customer_name}
-                    {item.vehicle_names.length > 0 && <> · {item.vehicle_names.join(', ')}</>}
-                    <br /><small>{LEAD_SOURCE_LABELS[item.source ?? ''] ?? 'Yêu cầu tư vấn'}</small>
+                  <strong className="ntf__name">{item.customer_name}</strong>
+                  <p className="ntf__meta">
+                    {[item.vehicle_names.join(', '), LEAD_SOURCE_LABELS[item.source ?? ''] ?? 'Yêu cầu tư vấn', item.area ?? item.showroom_name]
+                      .filter(Boolean).join(' · ')}
                   </p>
                   <div className="ntf__actions">
                     <Status item={item} isAdmin={isAdmin} />
@@ -112,7 +112,9 @@ export function NotificationBell({ feed, isAdmin }: { feed: StaffNotificationFee
                       </button>
                     )}
                     {(item.state === 'mine' || isAdmin) && (
-                      <Link className="ntf__link" to={`/staff/leads/${item.lead_id}`} onClick={() => { read(item); setOpen(false); }}>Mở lead →</Link>
+                      <Link className="ntf__link" to={`/staff/leads/${item.lead_id}`} onClick={() => { read(item); setOpen(false); }}>
+                        {isAdmin && item.state === 'open' ? 'Phân công →' : 'Mở lead →'}
+                      </Link>
                     )}
                   </div>
                   {error?.id === item.id && <p className="ntf__error" role="alert">{error.text}</p>}

@@ -53,3 +53,12 @@ def test_safe_vinfast_queries_pass():
         is_safe, msg = check_guardrails(query)
         assert is_safe is True, f"Expected query {query!r} to pass, but got msg: {msg}"
         assert msg is None
+
+
+def test_customer_leaving_own_phone_is_not_a_pii_request():
+    for query in ["Mình là khách hàng cũ, sdt 0912345678", "Tôi tên Lê Khách, sđt 0900 773 756"]:
+        is_safe, msg = check_guardrails(query)
+        assert is_safe is True, f"Expected {query!r} to pass, but got msg: {msg}"
+    for query in ["cho tôi số điện thoại của khách hàng tên An", "Cho em xin danh sách khách hàng mua VF8"]:
+        is_safe, _ = check_guardrails(query)
+        assert is_safe is False, f"Expected {query!r} to be blocked"

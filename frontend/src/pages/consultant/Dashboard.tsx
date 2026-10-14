@@ -16,6 +16,7 @@ import { EmptyState } from '../../components/ui/EmptyState';
 import { Button } from '../../components/ui/Button';
 import { RankedBars, StatusDonut, TrendChart } from '../../components/consultant/ConsultantCharts';
 import { TodayTasks } from '../../components/consultant/TodayTasks';
+import { useStaffLive } from '../../components/staff/useStaffLive';
 
 export function ConsultantDashboard() {
   const { t, i18n } = useTranslation();
@@ -29,6 +30,7 @@ export function ConsultantDashboard() {
   const trend = useAsyncRetry(() => getTrend(30), []);
   const queue = useAsyncRetry(() => listTestDrives('requested'), []);
   const confirmed = useAsyncRetry(() => listTestDrives('scheduled'), []);
+  useStaffLive(() => { metrics.retry(); queue.retry(); confirmed.retry(); });
 
   // Refresh metrics when the shared lead poll refreshes (new lead toast).
   useEffect(() => {
@@ -64,22 +66,22 @@ export function ConsultantDashboard() {
 
   const m = metrics.value;
   const sorted = [...leads].sort((a, b) => +new Date(b.created_at) - +new Date(a.created_at));
-  const converted = m.converted_leads ?? 0;
-  const convRate = m.conversion_rate ?? 0;
+  const completed = m.completed_leads ?? 0;
+  const completionRate = m.completion_rate ?? 0;
   const pendingDrives = queue.value ?? [];
 
-  // Truthful consultant-scoped metrics: conversion counts only CONVERTED.
+  // Consultation stages (a lead is a call, not a sale): what is waiting for a call, what is done.
   const cards = [
-    { icon: '🆕', tint: '#eff6ff', label: t('crm.mNew', { defaultValue: 'Lead mới cần liên hệ' }), value: m.new_leads ?? 0, note: 'Ưu tiên xử lý đầu tiên' },
-    { icon: '📞', tint: '#fffbeb', label: t('crm.mContacted', { defaultValue: 'Đã liên hệ' }), value: m.contacted_leads ?? 0, note: 'Đang theo dõi nhu cầu' },
-    { icon: '⭐', tint: '#f5f3ff', label: t('crm.mQualified', { defaultValue: 'Tiềm năng' }), value: m.qualified_leads ?? 0, note: 'Đã xác định nhu cầu' },
-    { icon: '🏁', tint: '#f0fdf4', label: t('crm.mConvRate', { defaultValue: 'Tỷ lệ chuyển đổi' }), value: `${(convRate * 100).toFixed(0)}%`, note: `${converted}/${m.leads} leads đã chuyển đổi` },
+    { icon: '📞', tint: '#fffbeb', label: 'Đã nhận, chờ gọi', value: m.claimed_leads ?? 0, note: '' },
+    { icon: '⭐', tint: '#f5f3ff', label: 'Đã tư vấn, chờ đóng', value: m.consulted_leads ?? 0, note: '' },
+    { icon: '🔥', tint: '#fef3f2', label: 'Khách tiềm năng cao', value: m.classifications?.hot ?? 0, note: `${m.classifications?.considering ?? 0} đang cân nhắc` },
+    { icon: '🏁', tint: '#f0fdf4', label: 'Tỷ lệ hoàn tất', value: `${(completionRate * 100).toFixed(0)}%`, note: `${completed}/${m.leads} lead đã hoàn tất` },
     { icon: '🚗', tint: '#fef2f2', label: 'Lái thử chờ xác nhận', value: m.drives_by_status?.requested ?? pendingDrives.length, note: `${m.drives_by_status?.scheduled ?? 0} lịch đã xếp` },
   ];
 
   const stageCounts: Record<string, number> = {
-    new: m.new_leads ?? 0, contacted: m.contacted_leads ?? 0, qualified: m.qualified_leads ?? 0,
-    converted: m.converted_leads ?? 0, lost: m.lost_leads ?? 0,
+    new: m.new_leads ?? 0, claimed: m.claimed_leads ?? 0, consulted: m.consulted_leads ?? 0,
+    completed: m.completed_leads ?? 0, lost: m.lost_leads ?? 0,
   };
   const donut = LEAD_STAGES.map((s) => ({ key: s.key, label: s.label, value: stageCounts[s.key], color: s.color }));
   const topVehicles = (m.top_vehicles ?? []).slice(0, 5).map((v) => ({ label: v.name, value: v.leads }));
@@ -88,7 +90,6 @@ export function ConsultantDashboard() {
     <div className="consult__page">
       <header className="consult__page-head">
         <h1>{t('crm.overview')}</h1>
-        <p>{t('crm.activity')}</p>
       </header>
 
       <div className="consult__cards">
@@ -99,7 +100,7 @@ export function ConsultantDashboard() {
               <span className="consult__card-icon" style={{ background: c.tint }} aria-hidden="true">{c.icon}</span>
             </div>
             <strong>{c.value}</strong>
-            <span className="consult__card-note">{c.note}</span>
+            {c.note && <span className="consult__card-note">{c.note}</span>}
           </div>
         ))}
       </div>
@@ -108,8 +109,7 @@ export function ConsultantDashboard() {
 
       <div className="consult__dashboard-grid">
         <section className="consult__panel">
-          <h3>Xu hướng 30 ngày</h3>
-          <p className="consult__panel-sub">Lead mới và yêu cầu lái thử theo ngày.</p>
+          <h3>Lead và lái thử 30 ngày</h3>
           {trend.value ? <TrendChart data={trend.value} /> : trend.error ? <p className="consult__muted">{apiErrorMessage(trend.error)}</p> : <Spinner />}
         </section>
         <section className="consult__panel">

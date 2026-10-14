@@ -20,7 +20,8 @@ from src.models.lead import Lead
 from src.models.showroom import Showroom
 from src.models.user import User, UserRole
 
-OPEN_STATUSES = ("new", "contacted", "qualified", "scheduled")
+# Still being worked (legacy sales-style values included for rows not yet migrated).
+OPEN_STATUSES = ("new", "claimed", "consulted", "contacted", "qualified", "scheduled")
 
 
 @dataclass(frozen=True)

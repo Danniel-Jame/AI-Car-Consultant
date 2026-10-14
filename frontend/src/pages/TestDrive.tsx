@@ -12,10 +12,11 @@ import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
 import { getVariant, listVehicles } from '../api/catalogApi';
 import { useAsync } from 'react-use';
-import { VehicleImage } from '../components/vehicle/VehicleImage';
+import { SelectedVehicleCard } from '../components/vehicle/SelectedVehicleCard';
+import { ShowroomPicker } from '../components/forms/ShowroomPicker';
 import { createTestDrive } from '../api/leadApi';
 import { listShowrooms } from '../api/showroomApi';
-import { TEST_DRIVE_SLOTS, timeSlotLabel } from '../lib/slots';
+import { TEST_DRIVE_SLOTS } from '../lib/slots';
 import { ensureSessionExists } from '../api/sessionApi';
 import { isValidEmail, isValidPhone, normalizePhone, sanitizeText } from '../lib/validators';
 import { useAppStore } from '../store/useAppStore';
@@ -27,7 +28,8 @@ import { Button } from '../components/ui/Button';
 import { Input } from '../components/ui/Input';
 import { Spinner } from '../components/ui/Spinner';
 import { HomeFaq } from '../components/home/HomeSections';
-import type { CityCode, TestDriveResponse } from '../types/api';
+import { BookingConfirmation } from '../components/forms/BookingConfirmation';
+import type { CityCode, TestDriveResponse, VehicleSummary } from '../types/api';
 import { consolidateColors } from '../lib/colorUtils';
 
 interface VariantOption {
@@ -51,7 +53,7 @@ export function TestDrive() {
   const updateUiContext = useAppStore((s) => s.updateUiContext);
   const user = useAuthStore((s) => s.user);
 
-  const [vehicles, setVehicles] = useState<Array<{ id: string; name: string }>>([]);
+  const [vehicles, setVehicles] = useState<VehicleSummary[]>([]);
   const [variants, setVariants] = useState<VariantOption[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -76,7 +78,6 @@ export function TestDrive() {
   const [colorId, setColorId] = useState(searchParams.get('color') ?? '');
   const detail = useAsync(() => variantId ? getVariant(variantId) : Promise.resolve(null), [variantId]);
   const showrooms = useAsync(() => listShowrooms(), []);
-  const cityShowrooms = (showrooms.value ?? []).filter((sr) => !city || sr.city === city);
   const chosenShowroom = (showrooms.value ?? []).find((sr) => sr.id === showroomId);
 
   // Contact data saved at registration fills the form; the customer can still edit it.
@@ -106,7 +107,7 @@ export function TestDrive() {
       try {
         const data = await listVehicles({ page_size: 50 });
         if (cancelled) return;
-        setVehicles((data.items ?? []).map((veh) => ({ id: veh.id, name: veh.name })));
+        setVehicles(data.items ?? []);
         const flat: VariantOption[] = [];
         for (const veh of data.items ?? []) {
           for (const v of veh.variants ?? []) {
@@ -242,15 +243,19 @@ export function TestDrive() {
         <div className="tdrive__editorial">
           <p className="v-eyebrow">{t('lead.testTitle')}</p>
           <h1 className="v-h1 tdrive__title">
-            {t('testdrive.titleA', { defaultValue: 'Trải nghiệm VinFast' })}<br />
-            {t('testdrive.titleB', { defaultValue: 'trước khi quyết định.' })}
+            <span className="tdrive__title-line">{t('testdrive.titleA', { defaultValue: 'Trải nghiệm VinFast' })}</span>
+            <span className="tdrive__title-line">{t('testdrive.titleB', { defaultValue: 'trước khi quyết định.' })}</span>
           </h1>
           <p className="v-lede">
             {t('testdrive.sub', {
               defaultValue: 'Điền một biểu mẫu duy nhất — tư vấn viên xác nhận lịch hẹn với bạn.',
             })}
           </p>
-          {detail.value && <VehicleImage key={variantId} vehicleId={detail.value.vehicle_id} name={detail.value.name} backendAssets={detail.value.assets.filter(a => a.asset_type === 'CATALOG_PRIMARY')} className="tdrive__visual" />}
+          <SelectedVehicleCard
+            vehicle={vehicles.find((v) => v.id === vehicleId)}
+            variant={vehicles.find((v) => v.id === vehicleId)?.variants.find((v) => v.id === variantId)}
+            label="Xe lái thử"
+          />
           <p className="tdrive__note">
             {t('testdrive.locNote', {
               defaultValue: 'Ngày, giờ và khu vực là mong muốn của bạn, chưa phải lịch hẹn được xác nhận.',
@@ -259,7 +264,7 @@ export function TestDrive() {
         </div>
 
         <div className="tdrive__panel">
-          <PageHead title={t('lead.testTitle')} subtitle={t('lead.testSub')} />
+          {!done && <PageHead title={t('lead.testTitle')} subtitle={t('lead.testSub')} />}
           {!user ? (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
               <p style={{ margin: 0 }}>{t('lead.loginToBook')}</p>
@@ -273,32 +278,25 @@ export function TestDrive() {
               </div>
             </div>
           ) : done ? (
-            <motion.div className="tdrive__success" role="status" variants={fadeUp} initial="hidden" animate="show">
-              <svg width="44" height="44" viewBox="0 0 44 44" fill="none" aria-hidden="true">
-                <circle cx="22" cy="22" r="20" stroke="currentColor" strokeWidth="2" opacity="0.25" />
-                <path className="tdrive__check-path" d="M14 22.5 19.5 28 30 16.5" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" fill="none" />
-              </svg>
-              <p style={{ margin: 0 }}>{t('lead.bookedTitle')}</p>
-              <ul style={{ margin: 0, paddingLeft: 18 }}>
-                <li>
-                  {t('lead.bookCode')} <strong>{done.id}</strong>
-                </li>
-                <li>
-                  {t('lead.version')} <strong>{selected ? `${selected.vehicleName} ${selected.name}` : done.variant_id}</strong>
-                </li>
-                <li>
-                  {t('lead.date')} <strong>{new Date(`${done.requested_date}T00:00:00`).toLocaleDateString('vi-VN')}{slot ? ` · ${timeSlotLabel(slot)}` : ''}</strong>
-                </li>
-                {chosenShowroom && (
-                  <li>
-                    Showroom: <strong>{chosenShowroom.name}</strong>
-                  </li>
-                )}
-              </ul>
-              <Link to="/my-leads">
-                <Button variant="secondary">{t('lead.seeMine')}</Button>
-              </Link>
-            </motion.div>
+            <BookingConfirmation
+              booking={done}
+              // Variant names usually carry the model already ("VF 3 Plus"): do not say "VF 3 VF 3 Plus".
+              vehicleLabel={selected
+                ? (selected.name.startsWith(selected.vehicleName) ? selected.name : `${selected.vehicleName} ${selected.name}`)
+                : done.variant_name ?? done.variant_id}
+              colorName={colors.find((c) => c.id === colorId)?.name}
+              slot={slot}
+              showroom={chosenShowroom}
+              contact={{ name, phone }}
+              onBookAnother={() => {
+                setDone(null);
+                setDate('');
+                setSlot('');
+                setNote('');
+                submitted.current = false;
+                idempotencyKey.current = crypto.randomUUID();
+              }}
+            />
           ) : loading ? (
             <Spinner label={t('common.loading')} />
           ) : loadError ? (
@@ -389,29 +387,17 @@ export function TestDrive() {
 
               <motion.section aria-labelledby="td-sec-place" variants={fadeUp} initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.3 }}>
                 <h2 id="td-sec-place">Showroom lái thử</h2>
-                <label className="tdrive__field" htmlFor="td-city">
-                  <span>Tỉnh / Thành phố</span>
-                  <select id="td-city" value={city} onChange={(e) => { setCity(e.target.value as CityCode | ''); setShowroomId(''); }} required {...invalid('city')}>
-                    <option value="">Chọn khu vực</option>
-                    <option value="hcm">TP. Hồ Chí Minh</option>
-                    <option value="hn">Hà Nội</option>
-                  </select>
-                </label>
-                {errText('city')}
-                <div className="tdrive__showrooms" role="radiogroup" aria-label="Chọn showroom" {...invalid('showroom')}>
-                  {!city && <p className="tdrive__note">Chọn khu vực để xem các showroom.</p>}
-                  {city && cityShowrooms.map((sr) => (
-                    <label key={sr.id} className={`tdrive__showroom${showroomId === sr.id ? ' is-active' : ''}`}>
-                      <input type="radio" name="td-showroom" value={sr.id} checked={showroomId === sr.id} onChange={() => setShowroomId(sr.id)} />
-                      <span>
-                        <strong>{sr.name}</strong>
-                        <small>{sr.address}</small>
-                        {sr.opening_hours && <small>{sr.opening_hours}</small>}
-                      </span>
-                    </label>
-                  ))}
-                </div>
-                {errText('showroom')}
+                <ShowroomPicker
+                  idPrefix="td"
+                  showrooms={showrooms.value ?? []}
+                  city={city}
+                  onCity={(c) => { setCity(c); setShowroomId(''); }}
+                  accountCity={(user?.city as CityCode | null | undefined) ?? null}
+                  value={showroomId}
+                  onChange={setShowroomId}
+                  cityError={fieldErrors.city}
+                  showroomError={fieldErrors.showroom}
+                />
               </motion.section>
 
               <motion.section aria-labelledby="td-sec-note" variants={fadeUp} initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.3 }}>
@@ -472,16 +458,18 @@ export function TestDrive() {
         .tdrive__grid { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: clamp(28px, 4vw, 56px); align-items: start; margin-bottom: 64px; }
         .tdrive__editorial { display: flex; flex-direction: column; gap: 20px; position: sticky; top: 96px; padding-top: 22px; }
         .tdrive__editorial h1 { margin: 0; }
-        .tdrive__visual { width: 100%; border-radius: 22px; object-fit: cover; aspect-ratio: 16/10; }
         .tdrive__note { font-size: 12.5px; color: var(--v-text-muted); margin: 0; }
         .tdrive__panel { background: var(--vf-surface, #fff); min-width: 0; padding: clamp(20px, 3vw, 36px); border: 1px solid var(--vf-line, #e5e7eb); border-radius: 20px; box-shadow: 0 8px 28px rgba(15, 23, 42, .06); }
-        .tdrive__editorial h1 { font-size: clamp(38px, 4vw, 60px); font-weight: 600; max-width: 22ch; text-wrap: balance; }
+        .tdrive__editorial h1 { font-size: clamp(32px, 3.3vw, 52px); font-weight: 600; line-height: 1.08; max-width: none; text-wrap: balance; }
+        .tdrive__title-line { display: block; white-space: nowrap; }
+        @media (max-width: 520px) { .tdrive__title-line { white-space: normal; } }
         .tdrive__title { max-width: 22ch; }
         .tdrive__form { display: flex; flex-direction: column; gap: 16px; }
         .tdrive__form section { display: flex; flex-direction: column; gap: 12px; }
         .tdrive__form h2 { font-size: 17px; margin: 0; }
         .tdrive__pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
         .tdrive__pair > * { min-width: 0; }
+        .tdrive__form .vf-input-wrap { display: flex; width: 100%; }
         @media (max-width: 640px) { .tdrive__pair { grid-template-columns: 1fr; } }
         .tdrive__duo { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
         @media (max-width: 640px) { .tdrive__duo { grid-template-columns: 1fr; } }
@@ -492,14 +480,6 @@ export function TestDrive() {
         .tdrive__field-error { color: #b42318; font-style: normal; font-size: 12px; font-weight: 600; }
         .tdrive__error { color: #b42318; margin: 0; }
         .tdrive__visit { display: grid; grid-template-columns: 40fr 60fr; gap: 64px; margin-bottom: 120px; align-items: start; }
-        .tdrive__showrooms { display: grid; gap: 8px; }
-        .tdrive__showroom { display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; border-radius: 14px; border: 1px solid var(--vf-line, #e5e7eb); cursor: pointer; transition: border-color 160ms, background-color 160ms; }
-        .tdrive__showroom:hover { border-color: var(--v-text, #0a0a0a); }
-        .tdrive__showroom.is-active { border-color: var(--v-text, #0a0a0a); background: #f6f6f4; box-shadow: inset 0 0 0 1px var(--v-text, #0a0a0a); }
-        .tdrive__showroom input { margin-top: 3px; accent-color: var(--v-text, #0a0a0a); }
-        .tdrive__showroom span { display: flex; flex-direction: column; gap: 2px; }
-        .tdrive__showroom strong { font-size: 14.5px; }
-        .tdrive__showroom small { font-size: 12.5px; color: var(--v-text-muted); line-height: 1.45; }
         .tdrive__contacts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 32px; }
         .tdrive__contacts > div { border-radius: 14px; padding: 20px; background: #fafafa; }
         .tdrive__contacts dd { margin: 8px 0 0; color: var(--v-text-muted); }

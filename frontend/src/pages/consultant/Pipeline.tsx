@@ -1,57 +1,56 @@
 /**
- * Lead pipeline (Kanban): one column per stage. Drag a card onto a column, or
- * use its "Chuyển sang" menu, to change status. Only transitions the backend
- * accepts are offered; the backend stays the source of truth.
- * Consultants see their own leads; admins see and move every lead.
+ * Kanban view of the lead page: one column per consultation stage. Moves that
+ * need the consultant's input (classification for "Đã tư vấn", the test-drive
+ * decision for "Hoàn tất") open the lead; only "Không liên hệ được" can be
+ * dropped directly. The backend stays the source of truth.
+ * The lead page owns loading and filtering and passes the visible leads in.
  */
 import { useMemo, useState, type DragEvent } from 'react';
-import { Link } from 'react-router-dom';
-import { useAsyncRetry } from 'react-use';
-import { fetchAdminLeads, updateAdminLeadStatus } from '../../api/adminApi';
+import { Link, useNavigate } from 'react-router-dom';
+import { updateAdminLeadStatus } from '../../api/adminApi';
 import { updateLeadStatus } from '../../api/leadApi';
-import { useAuthStore } from '../../store/authStore';
 import { apiErrorMessage } from '../../lib/api';
-import { LEAD_STAGES, LEAD_TRANSITIONS, leadStage, useVehicleNames, vehicleLabel } from '../../lib/consultantTheme';
-import { useConsultantLeads } from '../../layouts/StaffLayout';
-import type { LeadStatus } from '../../types/api';
+import { LEAD_STAGES, LEAD_TRANSITIONS, leadStage, vehicleLabel } from '../../lib/consultantTheme';
+import type { LeadStage, LeadStatus } from '../../types/api';
 
-type Card = { lead_id: string; name: string; phone: string; status: string; updated_at: string; interested_vehicle_ids: string[]; consultant_name?: string | null };
+/** Stages reached only through the lead's form, with the menu wording that opens it. */
+const NEEDS_FORM: Partial<Record<LeadStage, string>> = { consulted: 'Ghi kết quả tư vấn…', completed: 'Đóng lead…' };
+
+export type KanbanCard = { lead_id: string; name: string; phone: string; status: string; updated_at: string; interested_vehicle_ids: string[]; consultant_name?: string | null };
+type Card = KanbanCard;
 
 const DAY_MS = 86_400_000;
 
-export function ConsultantPipeline() {
-  const isAdmin = useAuthStore((s) => s.user?.role === 'admin');
-  const own = useConsultantLeads();
-  const all = useAsyncRetry(() => (isAdmin ? fetchAdminLeads() : Promise.resolve([])), [isAdmin]);
-  const leads: Card[] = useMemo(() => (isAdmin ? all.value ?? [] : own.leads), [isAdmin, all.value, own.leads]);
-  const refresh = isAdmin ? all.retry : own.refresh;
-  const names = useVehicleNames();
+export function LeadKanban({ leads, isAdmin, names, refresh }: {
+  leads: Card[];
+  isAdmin: boolean;
+  names: Record<string, string>;
+  refresh: () => void;
+}) {
+  const navigate = useNavigate();
   // Optimistic moves until the next poll confirms them.
   const [moved, setMoved] = useState<Record<string, LeadStatus>>({});
   const [dragging, setDragging] = useState<Card | null>(null);
   const [overColumn, setOverColumn] = useState<string | null>(null);
   const [message, setMessage] = useState<{ tone: 'ok' | 'error'; text: string } | null>(null);
-  const [query, setQuery] = useState('');
 
   const current = (lead: Card): string => moved[lead.lead_id] ?? lead.status;
-  const columns = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    const visible = leads.filter((l) => !q || l.name.toLowerCase().includes(q) || l.phone.includes(q));
-    return LEAD_STAGES.map((stage) => ({
-      ...stage,
-      leads: visible
-        .filter((l) => leadStage(moved[l.lead_id] ?? l.status) === stage.key)
-        .sort((a, b) => +new Date(b.updated_at) - +new Date(a.updated_at)),
-    }));
-  }, [leads, moved, query]);
+  const columns = useMemo(() => LEAD_STAGES.map((stage) => ({
+    ...stage,
+    leads: leads
+      .filter((l) => leadStage(moved[l.lead_id] ?? l.status) === stage.key)
+      .sort((a, b) => +new Date(b.updated_at) - +new Date(a.updated_at)),
+  })), [leads, moved]);
 
-  const canMove = (lead: Card, target: string) => (LEAD_TRANSITIONS[current(lead)] ?? []).includes(target);
+  const nextStages = (lead: Card): LeadStage[] => LEAD_TRANSITIONS[leadStage(current(lead))] ?? [];
+  // A drop needs no extra input: only the early close.
+  const canMove = (lead: Card, target: string) => target === 'lost' && nextStages(lead).includes('lost');
 
   async function move(lead: Card, target: LeadStatus) {
     if (!canMove(lead, target)) {
       const from = LEAD_STAGES.find((s) => s.key === leadStage(current(lead)))?.label;
       const to = LEAD_STAGES.find((s) => s.key === target)?.label;
-      setMessage({ tone: 'error', text: `Không thể chuyển trực tiếp từ "${from}" sang "${to}".` });
+      setMessage({ tone: 'error', text: `Không thể chuyển trực tiếp từ "${from}" sang "${to}". Mở lead để ghi kết quả.` });
       return;
     }
     setMoved((prev) => ({ ...prev, [lead.lead_id]: target }));
@@ -77,21 +76,7 @@ export function ConsultantPipeline() {
   };
 
   return (
-    <div className="consult__page">
-      <header className="consult__page-head consult__page-head--row">
-        <div>
-          <h1>Pipeline khách hàng</h1>
-          <p>{isAdmin ? 'Toàn bộ lead của hệ thống. ' : ''}Kéo thẻ sang cột kế tiếp để cập nhật trạng thái. Chỉ các bước chuyển hợp lệ mới được chấp nhận.</p>
-        </div>
-        <nav className="consult__view-switch" aria-label="Kiểu hiển thị">
-          <Link to="/staff/leads">☰ Danh sách</Link>
-          <Link to="/staff/pipeline" className="is-active" aria-current="page">🗂️ Pipeline</Link>
-        </nav>
-        <label className="consult__search">
-          <span className="sr-only">Tìm lead</span>
-          <input type="search" placeholder="Tìm theo tên hoặc SĐT" value={query} onChange={(e) => setQuery(e.target.value)} maxLength={80} />
-        </label>
-      </header>
+    <>
       {message && (
         <p role={message.tone === 'error' ? 'alert' : 'status'} className={`consult__notice consult__notice--${message.tone}`}>
           {message.text}
@@ -122,7 +107,7 @@ export function ConsultantPipeline() {
               <div className="kanban__cards">
                 {col.leads.length === 0 && <p className="kanban__empty">Trống</p>}
                 {col.leads.map((lead) => {
-                  const targets = LEAD_TRANSITIONS[current(lead)] ?? [];
+                  const targets = nextStages(lead).filter((t) => t === 'lost' || NEEDS_FORM[t]);
                   const idle = Math.floor((Date.now() - new Date(lead.updated_at).getTime()) / DAY_MS);
                   return (
                     <article
@@ -141,16 +126,21 @@ export function ConsultantPipeline() {
                       <span className="kanban__vehicles">🚗 {vehicleLabel(lead.interested_vehicle_ids, names)}</span>
                       {isAdmin && <span className="kanban__meta">{lead.consultant_name ? `Phụ trách: ${lead.consultant_name}` : 'Chưa có người nhận'}</span>}
                       <footer className="kanban__foot">
-                        <small className={idle >= 7 ? 'is-stale' : undefined}>{idle === 0 ? 'Cập nhật hôm nay' : `${idle} ngày trước`}</small>
+                        <small className={idle >= 7 && targets.length > 0 ? 'is-stale' : undefined}>{idle === 0 ? 'Cập nhật hôm nay' : `${idle} ngày trước`}</small>
                         {targets.length > 0 && (
                           <select
                             aria-label={`Chuyển ${lead.name} sang trạng thái`}
                             value=""
-                            onChange={(e) => { if (e.target.value) void move(lead, e.target.value as LeadStatus); }}
+                            onChange={(e) => {
+                              const target = e.target.value as LeadStage;
+                              if (!target) return;
+                              if (NEEDS_FORM[target]) navigate(`/staff/leads/${lead.lead_id}`);
+                              else void move(lead, target);
+                            }}
                           >
-                            <option value="">Chuyển sang…</option>
-                            {targets.filter((t) => t !== 'scheduled').map((t) => (
-                              <option key={t} value={t}>{LEAD_STAGES.find((s) => s.key === leadStage(t))?.label}</option>
+                            <option value="">Cập nhật…</option>
+                            {targets.map((t) => (
+                              <option key={t} value={t}>{NEEDS_FORM[t] ?? LEAD_STAGES.find((s) => s.key === t)?.label}</option>
                             ))}
                           </select>
                         )}
@@ -163,6 +153,6 @@ export function ConsultantPipeline() {
           );
         })}
       </div>
-    </div>
+    </>
   );
 }

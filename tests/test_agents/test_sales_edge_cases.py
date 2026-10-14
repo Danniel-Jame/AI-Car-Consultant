@@ -6,6 +6,7 @@ import pytest
 
 from src.agents.guardrails import Guardrails
 from src.agents.knowledge import get_knowledge_for_topics
+from src.agents.nodes import respond_node
 from src.agents.nodes.respond_node import (
     _extract_customer_name,
     _extract_phone_number,
@@ -22,6 +23,8 @@ def test_vietnamese_multi_word_names():
         ("mình là Trần Văn Nam", "Trần Văn Nam"),
         ("tên tôi là Phạm Hoàng Kim Thư", "Phạm Hoàng Kim Thư"),
         ("anh là Lê Minh", "Lê Minh"),
+        ("tôi tên Nguyễn Thu Hà muốn lái thử", "Nguyễn Thu Hà"),
+        ("Tôi tên Trần Kiểm Thử, số điện thoại 0900464008", "Trần Kiểm Thử"),
     ]
     for text, expected in cases:
         name = _extract_customer_name(text)
@@ -150,27 +153,44 @@ async def test_url_and_image_handling():
 
 
 @pytest.mark.asyncio
-async def test_lead_fallback_jsonl():
-    backup_file = "data/leads_backup.jsonl"
-    initial_count = 0
-    if os.path.exists(backup_file):
-        with open(backup_file, encoding="utf-8") as f:
-            initial_count = len(f.readlines())
-
-    # Hand off a lead via state dict
+async def test_unsaved_chat_lead_is_never_reported_as_captured():
+    # No session in state: the lead cannot reach the database, so Vera must not promise a call back.
     state = {
         "query": "Tôi tên Nguyễn Văn Hoài An, sđt 0912345678, tư vấn xe VF 6 giúp tôi",
         "shortlisted": ["VF 6"],
     }
     result = await _handle_consultant_handoff(state)
+    assert result["lead_captured"] is False
     assert "0912345678" in result["response"]
-    assert "Nguyễn Văn Hoài An" in result["response"]
+    assert "chưa gửi được" in result["response"]
 
-    # Verify backup written if DB is unreachable or executed
-    if os.path.exists(backup_file):
-        with open(backup_file, encoding="utf-8") as f:
-            lines = f.readlines()
-        assert len(lines) >= initial_count
+
+@pytest.mark.asyncio
+async def test_chat_lead_uses_catalog_ids_city_and_session(monkeypatch):
+    calls = []
+
+    def fake_persist(session_id, name, phone, vehicle_ids, variant_ids, city):
+        calls.append((session_id, name, phone, vehicle_ids, city))
+        return "created", "lead-test", ["VF 6"]
+
+    monkeypatch.setattr(respond_node, "_persist_chat_lead", fake_persist)
+    state = {
+        "query": "Tôi tên Nguyễn Thu Hà, số 0912345678",
+        "session_id": "session-1",
+        "history": [{"role": "user", "content": "Tôi muốn lái thử VF 6 ở Hà Nội"}],
+    }
+    result = await _handle_consultant_handoff(state)
+    assert calls == [("session-1", "Nguyễn Thu Hà", "0912345678", ["vf6"], "hn")]
+    assert result["lead_captured"] is True and result["lead_id"] == "lead-test"
+    assert "Đặt lịch lái thử" in result["response"]
+
+
+@pytest.mark.asyncio
+async def test_chat_lead_without_a_model_asks_which_car(monkeypatch):
+    monkeypatch.setattr(respond_node, "_persist_chat_lead", lambda *args: ("no_vehicle", None, []))
+    result = await _handle_consultant_handoff({"query": "Số của tôi là 0912345678", "session_id": "session-1"})
+    assert result["lead_captured"] is False
+    assert "mẫu xe nào" in result["response"]
 
 
 def test_vietnamese_shorthand_t_ten_extraction():
@@ -196,7 +216,8 @@ async def test_handoff_breaks_out_when_user_wants_ai_consulting():
 
 
 @pytest.mark.asyncio
-async def test_handoff_remembers_name_and_location_from_history():
+async def test_handoff_remembers_name_and_location_from_history(monkeypatch):
+    monkeypatch.setattr(respond_node, "_persist_chat_lead", lambda *args: ("created", "lead-test", []))
     history = [
         {"role": "user", "content": "T tên Nhật, ở Hà Nội"},
         {"role": "assistant", "content": "Dạ em chào anh/chị Nhật! Cho em xin số điện thoại"},
@@ -204,6 +225,7 @@ async def test_handoff_remembers_name_and_location_from_history():
     state = {
         "query": "0394984160",
         "history": history,
+        "session_id": "session-1",
     }
     result = await _handle_consultant_handoff(state)
     assert result.get("lead_captured") is True
@@ -471,3 +493,13 @@ async def test_on_the_road_cost_direct_vf3():
 
 
 
+
+
+def test_reply_to_pending_handoff_question_continues_the_handoff():
+    from src.agents.nodes.respond_node import _continues_handoff
+
+    asked_model = [{"role": "assistant", "content": "Anh/chị đang quan tâm mẫu xe nào (ví dụ VF 6) để em chuyển đúng tư vấn viên phụ trách ạ?"}]
+    assert _continues_handoff({"query": "Mình quan tâm Limo Green", "history": asked_model})
+    asked_phone = [{"role": "assistant", "content": "Anh/chị cho em xin **họ tên và số điện thoại** liên hệ nhé ạ."}]
+    assert _continues_handoff({"query": "Lan, 0912345678", "history": asked_phone})
+    assert not _continues_handoff({"query": "VF 6 giá bao nhiêu?", "history": asked_phone})

@@ -1,3 +1,7 @@
+/**
+ * Admin: models and their trims. Pick a model on the left; its trims show as
+ * cards with price, seats, range and battery, plus the detailed spec list.
+ */
 import { useEffect, useState } from 'react';
 import {
   deleteAdminFact,
@@ -9,11 +13,12 @@ import {
   updateAdminVehicle,
 } from '../../api/adminApi';
 import { Button } from '../../components/ui/Button';
-import { Card } from '../../components/ui/Card';
 import { Input } from '../../components/ui/Input';
 import { Modal } from '../../components/ui/Modal';
 import { Spinner } from '../../components/ui/Spinner';
 import { formatPriceVnd } from '../../lib/format';
+import { catalogImageFor } from '../../lib/media';
+import { AdminModelList } from '../../components/admin/AdminModelList';
 import type { AdminFactItem, AdminVariantItem, AdminVehicleItem } from '../../types/api';
 
 export function AdminCatalog() {
@@ -45,6 +50,7 @@ export function AdminCatalog() {
   const [newFactValueText, setNewFactValueText] = useState('');
   const [newFactValueNum, setNewFactValueNum] = useState<string>('');
   const [newFactUnit, setNewFactUnit] = useState('');
+  const [factFilter, setFactFilter] = useState('');
 
   const [saving, setSaving] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
@@ -190,204 +196,81 @@ export function AdminCatalog() {
     }
   }
 
+  const factQuery = factFilter.trim().toLowerCase();
+  const shownFacts = facts
+    .filter((f) => !factQuery || `${f.attribute} ${f.value_text ?? ''} ${f.value_numeric ?? ''}`.toLowerCase().includes(factQuery))
+    .sort((a, b) => a.attribute.localeCompare(b.attribute));
+  const heroImage = selectedVehicle ? catalogImageFor(selectedVehicle.id) : null;
+
   return (
-    <div>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 24 }}>
-        <div>
-          <h1 style={{ fontSize: 26, fontWeight: 800, margin: '0 0 6px 0', color: '#0f172a' }}>
-            Quản lý Dòng xe & Thông số kỹ thuật
-          </h1>
-          <p style={{ margin: 0, color: '#64748b', fontSize: 14 }}>
-            Chỉnh sửa giá bán, pin, tầm vận hành quãng đường và các thông số kỹ thuật của từng phiên bản.
-          </p>
-        </div>
-      </div>
+    <div className="consult__page">
+      <header className="awb-page-head">
+        <h1>Dòng xe & thông số</h1>
+      </header>
 
       {feedback && (
-        <div style={{ background: '#f0fdf4', border: '1px solid #bbf7d0', borderRadius: 8, padding: '10px 16px', color: '#166534', marginBottom: 20, fontSize: 13, display: 'flex', justifyContent: 'space-between' }}>
+        <div className="awb-feedback" role="status">
           <span>{feedback}</span>
-          <button type="button" onClick={() => setFeedback(null)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#166534', fontWeight: 700 }}>✕</button>
+          <button type="button" aria-label="Đóng thông báo" onClick={() => setFeedback(null)}>×</button>
         </div>
       )}
 
       {loading ? (
-        <div style={{ display: 'flex', justifyContent: 'center', padding: '60px 0' }}>
-          <Spinner label="Đang tải danh mục xe..." />
-        </div>
+        <Spinner label="Đang tải danh mục xe..." />
       ) : (
-        <div style={{ display: 'grid', gridTemplateColumns: '320px 1fr', gap: 24, alignItems: 'start' }}>
-          {/* Vehicles List */}
-          <Card padding="md">
-            <h3 style={{ fontSize: 15, fontWeight: 700, margin: '0 0 14px 0', color: '#0f172a' }}>
-              Danh mục Xe ({vehicles.length})
-            </h3>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-              {vehicles.map((v) => {
-                const isSelected = selectedVehicle?.id === v.id;
-                return (
-                  <div
-                    key={v.id}
-                    onClick={() => selectVehicle(v)}
-                    style={{
-                      padding: '10px 12px',
-                      borderRadius: 8,
-                      cursor: 'pointer',
-                      background: isSelected ? '#eff6ff' : '#ffffff',
-                      border: isSelected ? '1px solid #bfdbfe' : '1px solid #f1f5f9',
-                      transition: 'all 0.15s ease',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                    }}
-                  >
-                    <div>
-                      <div style={{ fontWeight: 700, fontSize: 14, color: isSelected ? '#1d4ed8' : '#0f172a' }}>
-                        {v.name}
-                      </div>
-                      <div style={{ fontSize: 12, color: '#64748b' }}>
-                        {v.body_type || 'SUV'} · {v.variant_count} phiên bản
-                      </div>
-                    </div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                      <span
-                        style={{
-                          display: 'inline-block',
-                          width: 8,
-                          height: 8,
-                          borderRadius: '50%',
-                          background: v.active ? '#22c55e' : '#cbd5e1',
-                        }}
-                        title={v.active ? 'Đang kinh doanh' : 'Tạm dừng'}
-                      />
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          openEditVehicle(v);
-                        }}
-                        style={{
-                          background: 'transparent',
-                          border: 'none',
-                          cursor: 'pointer',
-                          fontSize: 13,
-                          padding: 4,
-                          color: '#64748b',
-                        }}
-                        title="Chỉnh sửa dòng xe"
-                      >
-                        ✏️
-                      </button>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </Card>
+        <div className="awb">
+          <AdminModelList items={vehicles} selectedId={selectedVehicle?.id} onSelect={(item) => selectVehicle(vehicles.find((v) => v.id === item.id)!)} />
 
-          {/* Variants of Selected Vehicle */}
-          <div>
+          <div className="awb-main">
             {selectedVehicle && (
-              <Card padding="lg">
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20, paddingBottom: 16, borderBottom: '1px solid #f1f5f9' }}>
+              <>
+                <section className="awb-panel awb-hero">
+                  <div className="awb-hero__img">{heroImage && <img src={heroImage} alt="" />}</div>
                   <div>
-                    <h2 style={{ fontSize: 20, fontWeight: 800, margin: '0 0 4px 0', color: '#0f172a' }}>
-                      {selectedVehicle.name}
-                    </h2>
-                    <div style={{ fontSize: 13, color: '#64748b' }}>
-                      Mã: <code>{selectedVehicle.id}</code> | Phân khúc: <strong>{selectedVehicle.body_type || 'N/A'}</strong> | Trạng thái:{' '}
-                      <span style={{ color: selectedVehicle.active ? '#16a34a' : '#64748b', fontWeight: 600 }}>
-                        {selectedVehicle.active ? 'Đang kinh doanh' : 'Tạm ngừng'}
-                      </span>
+                    <h2>{selectedVehicle.name}</h2>
+                    <div className="awb-hero__meta">
+                      <span className={`awb-pill ${selectedVehicle.active ? 'awb-pill--on' : 'awb-pill--off'}`}>{selectedVehicle.active ? 'Đang kinh doanh' : 'Ngừng bán'}</span>
+                      <span>Phân khúc: <strong>{selectedVehicle.body_type || 'Chưa đặt'}</strong></span>
+                      <span>{selectedVehicle.variant_count} phiên bản · {selectedVehicle.asset_count} ảnh</span>
+                      <span>Mã <code>{selectedVehicle.id}</code></span>
                     </div>
                   </div>
-                  <Button variant="secondary" size="sm" onClick={() => openEditVehicle(selectedVehicle)}>
-                    Sửa thông tin xe
-                  </Button>
-                </div>
+                  <button type="button" className="awb-btn" onClick={() => openEditVehicle(selectedVehicle)}>Sửa dòng xe</button>
+                </section>
 
-                <h3 style={{ fontSize: 16, fontWeight: 700, margin: '0 0 16px 0', color: '#0f172a' }}>
-                  Danh sách Phiên bản & Thông số
-                </h3>
-
-                {variantsLoading ? (
-                  <div style={{ padding: '40px 0', textAlign: 'center' }}>
+                <section className="awb-panel">
+                  <h3>Phiên bản</h3>
+                  {variantsLoading ? (
                     <Spinner label="Đang tải các phiên bản..." />
-                  </div>
-                ) : variants.length === 0 ? (
-                  <div style={{ padding: '32px 0', textAlign: 'center', color: '#64748b' }}>
-                    Chưa có phiên bản nào cho dòng xe này.
-                  </div>
-                ) : (
-                  <div style={{ overflowX: 'auto' }}>
-                    <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: 13 }}>
-                      <thead>
-                        <tr style={{ background: '#f8fafc', color: '#475569', borderBottom: '1px solid #e2e8f0' }}>
-                          <th style={{ padding: '10px 14px', fontWeight: 600 }}>Tên phiên bản</th>
-                          <th style={{ padding: '10px 14px', fontWeight: 600 }}>Giá niêm yết</th>
-                          <th style={{ padding: '10px 14px', fontWeight: 600 }}>Số chỗ</th>
-                          <th style={{ padding: '10px 14px', fontWeight: 600 }}>Tầm hoạt động</th>
-                          <th style={{ padding: '10px 14px', fontWeight: 600 }}>Pin</th>
-                          <th style={{ padding: '10px 14px', fontWeight: 600 }}>Trạng thái</th>
-                          <th style={{ padding: '10px 14px', fontWeight: 600, textAlign: 'right' }}>Thao tác</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {variants.map((varItem) => (
-                          <tr key={varItem.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
-                            <td style={{ padding: '12px 14px', fontWeight: 700, color: '#0f172a' }}>
-                              {varItem.name}
-                              <div style={{ fontSize: 11, color: '#94a3b8', fontWeight: 400 }}>{varItem.id}</div>
-                            </td>
-                            <td style={{ padding: '12px 14px', fontWeight: 600, color: '#1e3a8a' }}>
-                              {formatPriceVnd(varItem.price_vnd)}
-                            </td>
-                            <td style={{ padding: '12px 14px' }}>{varItem.seat_count} chỗ</td>
-                            <td style={{ padding: '12px 14px' }}>
-                              {varItem.range_km ? `${varItem.range_km} km` : '–'}
-                            </td>
-                            <td style={{ padding: '12px 14px' }}>
-                              {varItem.battery_kwh ? `${varItem.battery_kwh} kWh` : '–'}
-                            </td>
-                            <td style={{ padding: '12px 14px' }}>
-                              <span
-                                style={{
-                                  display: 'inline-block',
-                                  padding: '2px 8px',
-                                  borderRadius: 999,
-                                  fontSize: 11,
-                                  fontWeight: 600,
-                                  background: varItem.active ? '#dcfce7' : '#f1f5f9',
-                                  color: varItem.active ? '#15803d' : '#64748b',
-                                }}
-                              >
-                                {varItem.active ? 'Kinh doanh' : 'Ẩn'}
-                              </span>
-                            </td>
-                            <td style={{ padding: '12px 14px', textAlign: 'right' }}>
-                              <div style={{ display: 'inline-flex', gap: 6 }}>
-                                <Button
-                                  variant="secondary"
-                                  size="sm"
-                                  onClick={() => openEditVariant(varItem)}
-                                >
-                                  Sửa Specs
-                                </Button>
-                                <Button
-                                  variant="ghost"
-                                  size="sm"
-                                  onClick={() => openFactsModal(varItem)}
-                                >
-                                  Chi tiết kỹ thuật ({varItem.fact_count})
-                                </Button>
-                              </div>
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                )}
-              </Card>
+                  ) : variants.length === 0 ? (
+                    <p className="consult__muted">Dòng xe này chưa có phiên bản.</p>
+                  ) : (
+                    <div className="awb-trims">
+                      {variants.map((item) => (
+                        <article key={item.id} className="awb-trim">
+                          <div className="awb-trim__head">
+                            <div>
+                              <strong>{item.name}</strong>
+                              <code>{item.id}</code>
+                            </div>
+                            <span className={`awb-pill ${item.active ? 'awb-pill--on' : 'awb-pill--off'}`}>{item.active ? 'Đang bán' : 'Ẩn'}</span>
+                          </div>
+                          <dl className="awb-trim__specs">
+                            <div><dt>Giá niêm yết</dt><dd>{formatPriceVnd(item.price_vnd)}</dd></div>
+                            <div><dt>Số chỗ</dt><dd>{item.seat_count} chỗ</dd></div>
+                            <div><dt>Tầm hoạt động</dt><dd>{item.range_km ? `${item.range_km} km` : '—'}</dd></div>
+                            <div><dt>Pin</dt><dd>{item.battery_kwh ? `${item.battery_kwh} kWh` : '—'}</dd></div>
+                          </dl>
+                          <div className="awb-trim__actions">
+                            <button type="button" className="awb-btn awb-btn--sm awb-btn--primary" onClick={() => openEditVariant(item)}>Sửa giá & thông số chính</button>
+                            <button type="button" className="awb-btn awb-btn--sm" onClick={() => openFactsModal(item)}>Thông số chi tiết ({item.fact_count})</button>
+                          </div>
+                        </article>
+                      ))}
+                    </div>
+                  )}
+                </section>
+              </>
             )}
           </div>
         </div>
@@ -408,7 +291,7 @@ export function AdminCatalog() {
               required
             />
             <Input
-              label="Phân khúc xe (Body Type)"
+              label="Phân khúc"
               value={vehicleBodyType}
               onChange={(e) => setVehicleBodyType(e.target.value)}
               placeholder="Mini SUV, SUV-A, SUV-D..."
@@ -419,7 +302,7 @@ export function AdminCatalog() {
                 checked={vehicleActive}
                 onChange={(e) => setVehicleActive(e.target.checked)}
               />
-              <strong>Kinh doanh (Active trên Showroom)</strong>
+              <strong>Đang kinh doanh (hiện trên showroom)</strong>
             </label>
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 16 }}>
               <Button variant="secondary" onClick={() => setEditingVehicle(null)}>
@@ -480,7 +363,7 @@ export function AdminCatalog() {
                 Hủy
               </Button>
               <Button variant="primary" onClick={handleSaveVariant} disabled={saving}>
-                {saving ? 'Đang lưu...' : 'Cập nhật Thông số'}
+                {saving ? 'Đang lưu...' : 'Lưu thông số'}
               </Button>
             </div>
           </div>
@@ -492,96 +375,32 @@ export function AdminCatalog() {
         <Modal
           isOpen={true}
           onClose={() => setManagingFactsVariant(null)}
-          title={`Thông số kỹ thuật chi tiết: ${managingFactsVariant.name}`}
+          title={`Thông số chi tiết · ${managingFactsVariant.name}`}
         >
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-            {/* Add new fact form */}
-            <div style={{ background: '#f8fafc', padding: 14, borderRadius: 8, border: '1px solid #e2e8f0' }}>
-              <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 10, color: '#0f172a' }}>
-                + Thêm / Cập nhật Thông số mới
-              </div>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginBottom: 10 }}>
-                <Input
-                  label="Mã thuộc tính (Attribute)"
-                  value={newFactAttr}
-                  onChange={(e) => setNewFactAttr(e.target.value)}
-                  placeholder="length_mm, max_power_hp, charging_time..."
-                />
-                <Input
-                  label="Đơn vị (Unit)"
-                  value={newFactUnit}
-                  onChange={(e) => setNewFactUnit(e.target.value)}
-                  placeholder="mm, hp, phút, kg..."
-                />
-              </div>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginBottom: 10 }}>
-                <Input
-                  label="Giá trị chữ (Text)"
-                  value={newFactValueText}
-                  onChange={(e) => setNewFactValueText(e.target.value)}
-                  placeholder="Ví dụ: 30 phút sạc nhanh"
-                />
-                <Input
-                  label="Giá trị số (Numeric)"
-                  type="number"
-                  value={newFactValueNum}
-                  onChange={(e) => setNewFactValueNum(e.target.value)}
-                  placeholder="Ví dụ: 3190"
-                />
-              </div>
-              <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
-                <Button size="sm" variant="primary" onClick={handleAddFact} disabled={saving || !newFactAttr}>
-                  Lưu thông số
-                </Button>
-              </div>
+          <div className="awb-facts">
+            <div className="awb-facts__form">
+              <label>Mã thông số<input value={newFactAttr} onChange={(e) => setNewFactAttr(e.target.value)} placeholder="length_mm" /></label>
+              <label>Giá trị chữ<input value={newFactValueText} onChange={(e) => setNewFactValueText(e.target.value)} placeholder="30 phút sạc nhanh" /></label>
+              <label>Giá trị số<input type="number" value={newFactValueNum} onChange={(e) => setNewFactValueNum(e.target.value)} placeholder="3190" /></label>
+              <label>Đơn vị<input value={newFactUnit} onChange={(e) => setNewFactUnit(e.target.value)} placeholder="mm" /></label>
+              <button type="button" className="awb-btn awb-btn--primary" onClick={handleAddFact} disabled={saving || !newFactAttr}>Lưu</button>
             </div>
-
-            {/* List of facts */}
-            <div>
-              <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 8, color: '#0f172a' }}>
-                Danh sách Thông số hiện có ({facts.length})
-              </div>
-              {factsLoading ? (
-                <div style={{ padding: '20px 0', textAlign: 'center' }}>
-                  <Spinner label="Đang tải..." />
-                </div>
-              ) : facts.length === 0 ? (
-                <div style={{ color: '#64748b', fontSize: 13, padding: '12px 0' }}>
-                  Chưa có thông số kỹ thuật nào.
-                </div>
-              ) : (
-                <div style={{ maxHeight: 320, overflowY: 'auto', border: '1px solid #e2e8f0', borderRadius: 8 }}>
-                  <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12 }}>
-                    <thead>
-                      <tr style={{ background: '#f1f5f9', color: '#475569' }}>
-                        <th style={{ padding: '8px 10px', textAlign: 'left' }}>Thuộc tính</th>
-                        <th style={{ padding: '8px 10px', textAlign: 'left' }}>Giá trị</th>
-                        <th style={{ padding: '8px 10px', textAlign: 'left' }}>Đơn vị</th>
-                        <th style={{ padding: '8px 10px', textAlign: 'right' }}>Xóa</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {facts.map((f) => (
-                        <tr key={f.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
-                          <td style={{ padding: '8px 10px', fontWeight: 600 }}>{f.attribute}</td>
-                          <td style={{ padding: '8px 10px' }}>{f.value_text || f.value_numeric || '–'}</td>
-                          <td style={{ padding: '8px 10px', color: '#64748b' }}>{f.unit || '–'}</td>
-                          <td style={{ padding: '8px 10px', textAlign: 'right' }}>
-                            <button
-                              type="button"
-                              onClick={() => handleDeleteFact(f.id)}
-                              style={{ color: '#ef4444', background: 'none', border: 'none', cursor: 'pointer', fontWeight: 700 }}
-                            >
-                              ✕
-                            </button>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-            </div>
+            <input className="awb-facts__search" type="search" value={factFilter} onChange={(e) => setFactFilter(e.target.value)} placeholder={`Tìm trong ${facts.length} thông số`} aria-label="Tìm thông số" />
+            {factsLoading ? (
+              <Spinner label="Đang tải..." />
+            ) : shownFacts.length === 0 ? (
+              <p className="consult__muted">Không có thông số phù hợp.</p>
+            ) : (
+              <ul className="awb-facts__list">
+                {shownFacts.map((f) => (
+                  <li key={f.id}>
+                    <code>{f.attribute}</code>
+                    <span>{f.value_text || (f.value_numeric ?? '—')}{f.unit ? ` ${f.unit}` : ''}</span>
+                    <button type="button" onClick={() => handleDeleteFact(f.id)}>Xóa</button>
+                  </li>
+                ))}
+              </ul>
+            )}
 
             <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 12 }}>
               <Button variant="secondary" onClick={() => setManagingFactsVariant(null)}>

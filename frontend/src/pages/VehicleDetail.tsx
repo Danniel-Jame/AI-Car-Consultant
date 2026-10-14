@@ -28,6 +28,9 @@ import { TurntableComingSoon } from '../components/vehicle/showroom/TurntableCom
 import { Turntable360 } from '../components/vehicle/showroom/Turntable360';
 
 /** Provenances that are studio renders rather than photographs. */
+/** Filename hints for scenic exterior photography vs studio/showroom/detail shots. */
+const SCENE_PHOTO = /ngoai_canh|exterior-reviewed|banner|lifestyle|do_thi|duong|bien|sa_mac|desert|night|cam_trai|chuyen_dong/i;
+const STUDIO_PHOTO = /studio|showroom|trien_lam|chi_tiet|detail|compare|configurator/i;
 const RENDER_PROVENANCE = new Set(['official_configurator_render', 'official_configurator_360', 'official_capture_verified', 'official_order_color_render', 'official_launch_palette']);
 
 /** Vehicles with an official 36-frame exterior turntable (shop.vinfastauto.com). */
@@ -51,6 +54,7 @@ import { listVehicles } from '../api/catalogApi';
 import { TestDriveBanner } from '../components/layout/TestDriveBanner';
 import { SectionRail, type RailSection } from '../components/layout/SectionRail';
 import { getVehicleHeroBanner, VEHICLE_POSTER_OVERRIDES } from '../lib/vehicleBanners';
+import { canonicalMediaUrl, imageInfo, isSharp } from '../lib/imageQuality';
 import { consolidateColors, groupColors, type ColorGroup } from '../lib/colorUtils';
 import { galleryFrames, mediaBelongsToVehicle } from '../lib/vehicleDetailMedia';
 import { paintTint } from '../lib/paintTint';
@@ -169,7 +173,7 @@ function VehicleDetailContent() {
     (!variant || !asset.variant_ids.length || asset.variant_ids.some(id => id === variant.id)));
   const availableColors = consolidateColors([...(vehicle?.colors ?? []), ...(variant?.colors ?? [])], true)
     .filter(c => !variant || !c.variant_ids?.length || c.variant_ids.includes(variant.id))
-    .map(c => ({ ...c, image_url: c.image_url && mediaBelongsToVehicle(c.image_url, vehicleId) ? c.image_url :
+    .map(c => ({ ...c, image_url: c.image_url && mediaBelongsToVehicle(c.image_url, vehicleId) ? canonicalMediaUrl(c.image_url) :
       fallbackAssets.find(asset => asset.asset_type === 'VEHICLE_COLOR' && asset.color_code === c.id)?.url
       // No colour render: borrow the best real photo of the same paint.
       ?? fallbackAssets.filter(asset => asset.color_code === c.id && ['VEHICLE_EXTERIOR', 'EDITORIAL', 'LIFESTYLE'].includes(asset.asset_type))
@@ -180,7 +184,8 @@ function VehicleDetailContent() {
   const colorGroups = useMemo(() => groupColors(colors), [colors]);
   const selectedColor = colors.find((c) => c.id === colorId) ?? colors.find((c) => c.image_url) ?? colors[0];
   const selectedGroup = colorGroups.find(g => g.combinations.some(c => c.id === selectedColor?.id)) ?? colorGroups[0];
-  const assets = useMemo(() => variant?.assets ?? [], [variant]);
+  // Catalog rows may mis-case a file name; serve every photo under its real spelling.
+  const assets = useMemo(() => (variant?.assets ?? []).map((a) => ({ ...a, url: canonicalMediaUrl(a.url) })), [variant]);
   const interiorGallery = galleryFrames(assets, null, { vehicleId, colorId: selectedColor?.id, view: 'interior', fallbackAssets });
   const exteriorGallery = galleryFrames(assets,
     selectedColor ? selectedColor.image_url : vehicle?.primary_image_url ?? vehicleImageFor(vehicleId),
@@ -227,36 +232,50 @@ function VehicleDetailContent() {
         && ['VEHICLE_EXTERIOR', 'EDITORIAL', 'LIFESTYLE', 'VEHICLE_DETAIL_HERO', 'VEHICLE_INTERIOR'].includes(a.asset_type))
       .filter((a) => !seen.has(a.url) && seen.add(a.url))
       .map((a) => {
-        const width = Number(a.metadata_json?.width) || 0;
-        const height = Number(a.metadata_json?.height) || 0;
-        const wide = width >= 1200 && height > 0 && width / height >= 1.45;
+        // Real file size and sharpness (imageMeta); catalog metadata rarely has dimensions.
+        const info = imageInfo(a.url);
+        const width = info?.width ?? (Number(a.metadata_json?.width) || 0);
+        const height = info?.height ?? (Number(a.metadata_json?.height) || 0);
+        const sharpness = info?.effective ?? 0;
+        const wide = sharpness >= 1200 && height > 0 && width / height >= 1.45;
         // Studio cut-outs and colour renders repeat one angle; real photography reads better as card art.
         const render = RENDER_PROVENANCE.has(a.metadata_json?.provenance ?? '');
-        return { url: a.url, interior: a.asset_type === 'VEHICLE_INTERIOR', view: a.metadata_json?.view, width, wide, render, rank: rank(a.metadata_json?.view) };
+        // Wide-angle shots with surroundings (road, city, nature) read better in large panels than
+        // studio/showroom or close-up shots.
+        const scene = a.asset_type === 'LIFESTYLE' || a.asset_type === 'EDITORIAL' || a.metadata_json?.view === 'scene'
+          || (SCENE_PHOTO.test(a.url) && !STUDIO_PHOTO.test(a.url));
+        return { url: a.url, interior: a.asset_type === 'VEHICLE_INTERIOR', view: a.metadata_json?.view, sharpness, wide, render, scene, rank: rank(a.metadata_json?.view) };
       })
       .sort((a, b) => Number(a.render) - Number(b.render) || Number(b.wide) - Number(a.wide)
-        || Number(a.view === 'detail') - Number(b.view === 'detail') || b.width - a.width || a.rank - b.rank);
+        || Number(a.view === 'detail') - Number(b.view === 'detail') || b.sharpness - a.sharpness || a.rank - b.rank);
   }, [assets, vehicleId]);
   const editorialAsset = assets.find((a) => a.asset_type === 'EDITORIAL')
     ?? fallbackAssets.find((a) => a.asset_type === 'EDITORIAL');
-  const editorialWidth = Number((editorialAsset?.metadata_json as { width?: number } | undefined)?.width) || 0;
   // The design banner is full-bleed: only a sharp, wide photo of this vehicle may fill it.
-  const editorialHeight = Number((editorialAsset?.metadata_json as { height?: number } | undefined)?.height) || 0;
-  const posterUrl = VEHICLE_POSTER_OVERRIDES[vehicleId] ?? (editorialWidth >= 1600 && editorialWidth / Math.max(editorialHeight, 1) >= 1.45 ? editorialAsset?.url : undefined)
-    ?? ownPhotos.find((p) => !p.interior && !p.render && p.wide)?.url
+  const BLEED_SHARPNESS = 1600;
+  const sharpWide = ownPhotos.filter((p) => !p.interior && !p.render && p.wide);
+  const posterOverride = VEHICLE_POSTER_OVERRIDES[vehicleId];
+  const posterUrl = (isSharp(posterOverride, BLEED_SHARPNESS) ? posterOverride : undefined)
+    ?? (isSharp(editorialAsset?.url, BLEED_SHARPNESS, 1.45) ? editorialAsset?.url : undefined)
+    ?? sharpWide.find((p) => p.sharpness >= BLEED_SHARPNESS)?.url
+    ?? posterOverride ?? sharpWide[0]?.url
     ?? editorialAsset?.url ?? getVehicleHeroBanner(vehicleId) ?? exteriorGallery[0]?.url;
   const editorialVideo = EDITORIAL_VIDEOS[vehicleId];
   // The test-drive CTA sits right after the design banner, so it must show a different photo.
-  const ctaUrl = getVehicleHeroBanner(vehicleId) !== posterUrl
-    ? getVehicleHeroBanner(vehicleId)
-    : ownPhotos.find((p) => !p.interior && !p.render && p.wide && p.url !== posterUrl)?.url ?? getVehicleHeroBanner(vehicleId);
+  // Curated banner first while it is sharp enough for the full-width frame, else this vehicle's sharpest wide photo.
+  const curatedCta = getVehicleHeroBanner(vehicleId);
+  const ctaUrl = curatedCta !== posterUrl && isSharp(curatedCta, 1500)
+    ? curatedCta
+    : sharpWide.find((p) => p.url !== posterUrl)?.url ?? (curatedCta !== posterUrl ? curatedCta : undefined) ?? curatedCta;
   // Spec tabs show real photography of this vehicle: cabin groups an interior shot, every other group a
   // different wide exterior shot, never repeating the design banner or the test-drive CTA photo.
   const specPhotos = useMemo(() => {
     const taken = new Set([posterUrl, ctaUrl].filter(Boolean));
-    // Spec art fills a wide panel: photos under ~1400px wide visibly pixelate there.
-    const pool = ownPhotos.filter((p) => !p.render && !taken.has(p.url) && (p.width === 0 || p.width >= 1400));
-    return { exterior: pool.filter((p) => !p.interior), interior: pool.filter((p) => p.interior) };
+    // Spec art fills a large panel: photos with under ~1400px of real detail (cabin ~1200px) visibly blur there.
+    // Unmeasured photos are left out; with no sharp photo the panel falls back to the design banner.
+    const pool = ownPhotos.filter((p) => !p.render && !taken.has(p.url) && p.sharpness >= (p.interior ? 1200 : 1400));
+    const exterior = pool.filter((p) => !p.interior).sort((a, b) => Number(b.scene) - Number(a.scene));
+    return { exterior, interior: pool.filter((p) => p.interior) };
   }, [ownPhotos, posterUrl, ctaUrl]);
   const specGroupIndex = Math.max(0, specGroups.findIndex((group) => group.id === activeSpecGroup?.id));
   const specIsCabin = /interior|nội thất|tiện nghi|comfort|giải trí|infotainment/i.test(`${activeSpecGroup?.id ?? ''} ${activeSpecGroup?.label ?? ''}`);
@@ -480,8 +499,12 @@ function VehicleDetailContent() {
     return fresh.length ? fresh : list;
   };
   const specList = specIsCabin && specPhotos.interior.length ? freshPhotos(specPhotos.interior)
-    : specPhotos.exterior.length ? freshPhotos(specPhotos.exterior) : freshPhotos(specPhotos.interior);
-  const specVisual = specList.length ? specList[specGroupIndex % specList.length].url : posterUrl ?? null;
+    : specPhotos.exterior.length ? freshPhotos(specPhotos.exterior) : [];
+  // Too few sharp exterior photos: reuse the sharp design banner / CTA photo rather than show a cabin
+  // shot under "Ngoại thất" or a blurry picture.
+  const specFallback = [posterUrl, ctaUrl].filter((url): url is string => Boolean(url));
+  const specVisual = specList.length ? specList[specGroupIndex % specList.length].url
+    : specFallback.length ? specFallback[specGroupIndex % specFallback.length] : null;
 
   useEffect(() => {
     updateUiContext({ page: 'vehicle_detail', vehicleId, variantId: variant?.id ?? null, variantIds: [], search: '' });
