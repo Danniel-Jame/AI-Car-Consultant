@@ -9,12 +9,12 @@ from langchain_core.messages import HumanMessage, SystemMessage
 from src.agents.knowledge import get_knowledge_for_topics
 from src.agents.llm import extract_llm_text, get_llm
 from src.agents.nba import detect_nba_level, get_nba_cta_instruction
+from src.agents.parser import normalize_text
 from src.agents.persona import compose_persona
 from src.agents.state import AgentState
 from src.agents.timing import invoke_llm
 from src.services.grounded_answers import answer as grounded_answer
 from src.services.grounded_answers import is_grounded_fallback
-from src.agents.parser import normalize_text
 
 _logger = logging.getLogger(__name__)
 
@@ -331,8 +331,8 @@ async def _handle_tco(state: AgentState) -> dict:
 
     # Default distance benchmark for commuting/city driving if not explicitly stated
     if not daily:
-        daily = 33.33  # ~1,000 km/tháng
-        monthly = 1000.0
+        daily = 40.0  # 1,200 km/tháng (chuẩn dự toán chi phí dài hạn)
+        monthly = 1200.0
 
     variant_id = context.get("variant_id")
     # Check if query references "xe đầu tiên", "xe thứ nhất", "mẫu xe đầu tiên"
@@ -388,18 +388,32 @@ async def _handle_tco(state: AgentState) -> dict:
             pass
 
     variant_display = variant_id
+    price_val = 0
     if db:
         try:
             from src.models.catalog import VehicleVariant
             v_row = db.get(VehicleVariant, variant_id)
             if v_row:
                 variant_display = v_row.name
+                price_val = v_row.price_vnd or 0
         except Exception:
             pass
 
     display_title = f"{variant_display} ({variant_id})" if variant_display != variant_id else variant_id
     basis = f"{monthly:g} km/tháng" if monthly else f"{daily:g} km/ngày"
     charge_label = "sạc tại nhà ~2,800 đ/kWh (điện sinh hoạt)" if is_home_charging else f"trạm sạc V-GREEN {electricity_price:g} đ/kWh"
+
+    # Standard financial TCO benchmarks aligned with frontend TcoCalculator:
+    # 1. Insurance: ~1.2% vehicle price per year (rounded to 100,000 VND)
+    # 2. Maintenance: 3,000,000 VND per year
+    # 3. Resale value after N years: ~50% of vehicle price after 5 years
+    std_insurance = round(price_val * 0.012 / 100_000) * 100_000 if price_val else 6_000_000
+    std_maintenance = 3_000_000
+    std_resale = round(price_val * 0.5 / 1_000_000) * 1_000_000 if price_val else 0
+
+    annual_insurance = context.get("annual_insurance_vnd") if context.get("annual_insurance_vnd") is not None else std_insurance
+    annual_maintenance = context.get("annual_maintenance_vnd") if context.get("annual_maintenance_vnd") is not None else std_maintenance
+    resale_val = context.get("resale_value_vnd") if context.get("resale_value_vnd") is not None else std_resale
 
     # Multi-year comparative breakdown (e.g. "3 năm hay 7 năm thì sao", "3 năm hoặc 7 năm", "so sánh 3 năm và 7 năm")
     if len(found_years) >= 2:
@@ -411,19 +425,19 @@ async def _handle_tco(state: AgentState) -> dict:
                 "electricity_price_vnd": electricity_price,
                 "assumed_kwh_per_100km": context.get("assumed_kwh_per_100km"),
                 "ownership_years": yr,
-                "annual_insurance_vnd": context.get("annual_insurance_vnd"),
-                "annual_maintenance_vnd": context.get("annual_maintenance_vnd"),
-                "resale_value_vnd": context.get("resale_value_vnd"),
+                "annual_insurance_vnd": annual_insurance,
+                "annual_maintenance_vnd": annual_maintenance,
+                "resale_value_vnd": resale_val,
             })
             if "error" not in res_yr:
                 m_charge = res_yr.get('monthly_charging_cost_vnd', 0)
-                tot_charge = m_charge * 12 * yr
+                tot_charge = round(daily * 365 * (res_yr.get('consumption_kwh_per_100km') or 16.5) / 100 * electricity_price * yr)
                 denom = monthly if monthly else (daily * 30)
                 p_km = round(m_charge / denom) if denom else 0
                 tot_tco = res_yr.get("total_ownership_cost_vnd")
                 if tot_tco is None:
-                    p_price = res_yr.get("purchase_price_vnd") or 0
-                    tot_tco = p_price + tot_charge + (3_000_000 * yr)
+                    p_price = res_yr.get("purchase_price_vnd") or price_val
+                    tot_tco = round(p_price + tot_charge + yr * (annual_insurance + annual_maintenance) - resale_val)
                 m_avg = res_yr.get("average_monthly_tco_vnd") or round(tot_tco / (yr * 12))
                 yr_results.append({
                     "years": yr,
@@ -465,36 +479,44 @@ async def _handle_tco(state: AgentState) -> dict:
         "electricity_price_vnd": electricity_price,
         "assumed_kwh_per_100km": context.get("assumed_kwh_per_100km"),
         "ownership_years": years,
-        "annual_insurance_vnd": context.get("annual_insurance_vnd"),
-        "annual_maintenance_vnd": context.get("annual_maintenance_vnd"),
-        "resale_value_vnd": context.get("resale_value_vnd"),
+        "annual_insurance_vnd": annual_insurance,
+        "annual_maintenance_vnd": annual_maintenance,
+        "resale_value_vnd": resale_val,
     })
     if "error" in result:
         return {"response": f"Chưa thể tính chi phí cho {variant_id}: {result['error']}.{financing_note}"}
 
     monthly_charging = result.get('monthly_charging_cost_vnd', 0)
-    total_charging_5y = monthly_charging * 12 * years
+    total_charging_5y = round(daily * 365 * (result.get('consumption_kwh_per_100km') or 16.5) / 100 * electricity_price * years)
     denom = monthly if monthly else (daily * 30)
     per_km_cost = round(monthly_charging / denom) if denom else 0
+
+    purchase_price = result.get("purchase_price_vnd") or price_val
+    tot_insurance = annual_insurance * years
+    tot_maintenance = annual_maintenance * years
 
     if result.get("total_ownership_cost_vnd") is not None:
         total_5y = result["total_ownership_cost_vnd"]
         monthly_avg = result["average_monthly_tco_vnd"]
     else:
-        purchase_price = result.get("purchase_price_vnd") or 0
-        est_maintenance_5y = 3_000_000 * years
-        total_5y = purchase_price + total_charging_5y + est_maintenance_5y
+        total_5y = max(0, round(purchase_price + total_charging_5y + tot_insurance + tot_maintenance - resale_val))
         monthly_avg = round(total_5y / (years * 12))
 
     text = (f"Dạ em gửi bảng ước tính chi phí sở hữu cho **{display_title}** trong **{years} năm** ({basis}):\n\n"
-            f"- **Tổng chi phí sở hữu ước tính ({years} năm)**: **{total_5y:,} VNĐ** "
+            f"- **Tổng chi phí sở hữu thực tế ({years} năm)**: **{total_5y:,} VNĐ** "
             f"(trung bình khoảng **{monthly_avg:,} VNĐ/tháng**)\n"
-            f"- **Tổng tiền sạc điện ({years} năm)**: khoảng **{total_charging_5y:,} VNĐ** "
+            f"- **Giá xe niêm yết**: **{purchase_price:,} VNĐ**\n"
+            f"- **Tiền sạc điện ({years} năm)**: khoảng **{total_charging_5y:,} VNĐ** "
             f"(~{monthly_charging:,} VNĐ/tháng, chỉ ~{per_km_cost:,} đ/km)\n"
-            f"- **Mức tiêu thụ điện**: **{result['consumption_kwh_per_100km']:g} kWh/100 km**\n"
-            f"- **Bảo dưỡng định kỳ ({years} năm)**: Xe thuần điện không dùng dầu máy, bugi nên chi phí bảo dưỡng cực kỳ tiết kiệm (ước tính khoảng 10 - 15 triệu trong {years} năm).\n\n"
+            f"- **Bảo hiểm thân vỏ ({years} năm)**: khoảng **{tot_insurance:,} VNĐ** "
+            f"(~{annual_insurance:,} VNĐ/năm)\n"
+            f"- **Bảo dưỡng định kỳ ({years} năm)**: khoảng **{tot_maintenance:,} VNĐ** "
+            f"(~{annual_maintenance:,} VNĐ/năm, xe điện không tốn bugi, dầu nhớt)\n"
+            f"- **Giá trị thu hồi dự kiến (sau {years} năm)**: **- {resale_val:,} VNĐ** "
+            f"(ước tính giữ giá ~50% giá trị xe theo mô hình khấu hao)\n"
+            f"- **Mức tiêu thụ điện**: **{result['consumption_kwh_per_100km']:g} kWh/100 km**\n\n"
             f"*(Giả định: Đơn giá {charge_label}, nhu cầu di chuyển {basis}. "
-            f"Các con số chỉ mang tính ước tính dựa trên dữ liệu catalog và giả định hiện có).*{financing_note}")
+            f"Đã tính khấu hao thu hồi xe sau {years} năm theo mô hình TCO tiêu chuẩn).*{financing_note}")
     return {"response": text, "tco": result}
 
 
@@ -609,8 +631,10 @@ def _continues_handoff(state: AgentState) -> bool:
     query = state.get("query", "")
     if _HANDOFF_ASK_MODEL in last_ai:
         return bool(_mentioned_vehicle_ids(query))
-    if _HANDOFF_ASK_PHONE in last_ai:
-        return _extract_phone_number(query) is not None
+    if _HANDOFF_ASK_PHONE in last_ai or any(k in last_ai.lower() for k in ["số điện thoại", "so dien thoai", "sdt", "hồ sơ tư vấn"]):
+        return _extract_phone_number(query) is not None or any(
+            k in query.lower() for k in ["dung so do", "đúng rồi", "dung roi", "so do nhe", "số đó", "dung so nay"]
+        )
     return False
 
 
@@ -778,13 +802,20 @@ def _handle_segment_and_competitor(raw_query: str, q_norm: str, state: AgentStat
         v_id = (ui_ctx.get("vehicle_id") or "").lower()
         var_id = (ui_ctx.get("variant_id") or "").lower()
         comb = f"{v_id}_{var_id}"
-        if "vf6" in comb: target_model = "VF 6"
-        elif "vf8" in comb: target_model = "VF 8"
-        elif "vf5" in comb: target_model = "VF 5 Plus"
-        elif "vf7" in comb: target_model = "VF 7"
-        elif "vf9" in comb: target_model = "VF 9"
-        elif "vf3" in comb: target_model = "VF 3"
-        elif "limo" in comb: target_model = "Limo Green"
+        if "vf6" in comb:
+            target_model = "VF 6"
+        elif "vf8" in comb:
+            target_model = "VF 8"
+        elif "vf5" in comb:
+            target_model = "VF 5 Plus"
+        elif "vf7" in comb:
+            target_model = "VF 7"
+        elif "vf9" in comb:
+            target_model = "VF 9"
+        elif "vf3" in comb:
+            target_model = "VF 3"
+        elif "limo" in comb:
+            target_model = "Limo Green"
 
     segment_data = {
         "VF 8": {
@@ -925,7 +956,7 @@ def _handle_segment_and_competitor(raw_query: str, q_norm: str, state: AgentStat
     lines = [
         f"Dạ thưa anh/chị, **VinFast {target_model}** thuộc phân khúc **{data['segment_name']}**.\n",
         f"Tại thị trường Việt Nam, các mẫu xe cùng phân khúc với {target_model} gồm:\n",
-        f"1. **Các đối thủ xe xăng / dầu cùng phân khúc**:"
+        "1. **Các đối thủ xe xăng / dầu cùng phân khúc**:"
     ]
     for comp_name, comp_price in data["competitors"]:
         lines.append(f"   - **{comp_name}** (Giá niêm yết: {comp_price})")
@@ -1051,9 +1082,10 @@ Khách hàng yêu cầu: "{state.get('query', '')}"
 
 Nhiệm vụ của bạn:
 1. Chỉ so sánh đúng các dòng xe/phiên bản khách hàng đã nêu. Không gợi ý thêm mẫu xe khác ngoài yêu cầu.
-2. Trình bày khách quan, lịch thiệp, tôn trọng lựa chọn của khách: tối đa 3-4 điểm khác biệt cốt lõi (nhu cầu sử dụng, kích thước, công nghệ, giá bán, chi phí vận hành).
-3. Mọi con số phải từ dữ liệu catalog/kiến thức được cung cấp; nếu thiếu, nói rõ chưa thể xác minh.
-4. {nba_cta}
+2. Trình bày bảng so sánh Markdown chuẩn (| Tiêu chí | Mẫu A | Mẫu B |) gồm các tiêu chí cốt lõi: Giá niêm yết, Kích thước/Số chỗ, Quãng đường/Pin, Động cơ/Công suất.
+3. Kèm theo 1-2 gạch đầu dòng tư vấn khách quan, chuyên nghiệp giúp khách hàng dễ chọn xe phù hợp nhu cầu (ví dụ: gia đình vs cá nhân đi phố).
+4. Mọi con số phải từ dữ liệu catalog/kiến thức được cung cấp; nếu thiếu, nói rõ chưa thể xác minh.
+5. {nba_cta}
 """
 
         response = await invoke_llm(llm, [
@@ -1106,14 +1138,39 @@ async def _catalog_compare_text(names: list[str], db) -> str | None:
             return None
         compared = service.compare(variant_ids[:3])
         display = [f"{n[:2]} {n[2:]}" if n.upper().startswith("VF") and len(n) > 2 and n[2:].isdigit() else n for n in names]
-        lines = [f"Dạ em gửi bảng so sánh {' và '.join(display)} (chỉ các mẫu bạn đã hỏi):"]
+
+        def _fmt_val(label: str, val: Any) -> str:
+            if val is None or val == "":
+                return "—"
+            if isinstance(val, (int, float)):
+                if "giá" in label.lower() or val >= 50_000_000:
+                    if val >= 1_000_000_000:
+                        return f"{val / 1_000_000_000:g} tỷ VNĐ"
+                    return f"{int(val / 1_000_000):,} triệu VNĐ"
+                return f"{val:g}"
+            return str(val)
+
+        table_rows = [
+            "| Tiêu chí | " + " | ".join(display) + " |",
+            "| :--- | " + " | ".join([":---:"] * len(display)) + " |",
+        ]
         for criterion in compared.criteria[:8]:
             if criterion.code.startswith("features"):
                 continue
-            vals = " | ".join(f"{vid}: {val}" for vid, val in criterion.values.items())
-            lines.append(f"- {criterion.label}: {vals}")
-        lines.append("Nếu bạn ưu tiên không gian hơn chi phí ban đầu, tôi có thể phân tích sâu hơn.")
-        return "\n".join(lines)
+            row_vals = []
+            for vid in variant_ids[:len(display)]:
+                val = criterion.values.get(vid)
+                row_vals.append(_fmt_val(criterion.label, val))
+            table_rows.append(f"| **{criterion.label}** | " + " | ".join(row_vals) + " |")
+
+        table_md = "\n".join(table_rows)
+        advice = (
+            "\n\n💡 **Góc nhìn tư vấn từ chuyên viên**:\n"
+            f"- **{display[0]}**: Rất phù hợp nếu anh/chị ưu tiên tính linh hoạt khi đi phố, dễ dàng xoay chuyển và chi phí đầu tư ban đầu tối ưu.\n"
+            f"- **{display[1]}**: Lựa chọn toàn diện cho nhu cầu gia đình, không gian rộng rãi hơn và tiện nghi vận hành đầm chắc trên đường trường.\n\n"
+            "Dạ anh/chị đang có dự định tầm ngân sách khoảng bao nhiêu, hoặc muốn em hỗ trợ đặt lịch lái thử trực tiếp mẫu nào trước ạ?"
+        )
+        return f"Dạ em gửi bảng so sánh chi tiết giữa **{' và '.join(display)}** từ dữ liệu catalog chính thức:\n\n{table_md}{advice}"
     except Exception:
         return None
 
@@ -1389,23 +1446,23 @@ def _handle_catalog_feature_or_color_lookup(raw_query: str, q_norm: str, state: 
             lines = [f"Dạ thưa anh/chị, các dòng xe ô tô điện VinFast hiện có tùy chọn màu **{matched_color['title']}** gồm:\n"]
             for idx, (m_name, c_name, seats, note) in enumerate(matched_color["items"], 1):
                 lines.append(f"{idx}. **{m_name}** ({seats}):\n   - Tên màu: **{c_name}**.\n   - Đặc điểm: {note}\n")
-            
+
             # Bridge to customer context if present
             bridge_parts = []
             if matched_color.get("consult_hint"):
                 bridge_parts.append(matched_color["consult_hint"])
             if matched_color.get("seat_hint"):
                 bridge_parts.append(matched_color["seat_hint"])
-            
+
             if bridge_parts:
                 lines.append("💡 **Tư vấn theo nhu cầu của anh/chị**:\n" + "\n".join(f"- {p}" for p in bridge_parts if p) + "\n")
-            
+
             lines.append("Anh/chị có muốn em gửi hình ảnh thực tế của xe màu này hoặc hỗ trợ kiểm tra xe có sẵn giao ngay tại Showroom gần nhất không ạ?")
             return {"response": "\n".join(lines)}
 
     # 2. Feature Lookups (Camera 360, Trần kính, AWD, Tầm xa nhất, Xe 7 chỗ)
     is_feature_query = any(k in q_norm for k in ["dong nao co", "xe nao co", "mau xe nao co", "nhung dong nao co", "nhung xe nao co", "xe nao"])
-    
+
     # Camera 360
     if any(k in q_norm for k in ["camera 360", "cam 360", "cam toan canh"]):
         budget_tip = f"Với ngân sách khoảng {int(known_budget / 1_000_000):,} triệu của anh/chị, **VF 6 Plus (699 triệu)** là lựa chọn trang bị sẵn Camera 360 tối ưu kinh tế nhất!" if (known_budget and known_budget <= 750_000_000) else ""
@@ -1561,7 +1618,6 @@ def _calculate_on_the_road_cost(raw_query: str, q_norm: str, state: AgentState) 
     """Tính toán chi phí lăn bánh tạm tính chuẩn xác theo chính sách miễn 100% trước bạ của xe điện."""
     # 1. Determine location: HN/HCM vs Tỉnh
     is_tinh = any(k in q_norm for k in ["tinh", "ngoai thanh", "da nang", "hai phong", "can tho", "binh duong", "dong nai", "quang ninh"])
-    is_hn_hcm = any(k in q_norm for k in ["ha noi", "hanoi", "tp hcm", "tphcm", "ho chi minh", "sai gon", "hcm"])
     loc_name = "Các tỉnh/thành khác" if is_tinh else "Hà Nội / TP.HCM"
     plate_fee = 1_000_000 if is_tinh else 20_000_000
 
@@ -1620,14 +1676,14 @@ def _calculate_on_the_road_cost(raw_query: str, q_norm: str, state: AgentState) 
 
     lines = [
         f"Dạ em gửi anh/chị bảng dự toán **chi phí lăn bánh tạm tính của mẫu {name}** tại khu vực **{loc_name}**:\n",
-        f"1. **Các khoản phí làm thủ tục bắt buộc**:",
-        f"   - **Lệ phí trước bạ**: **0 VNĐ (Ưu đãi miễn 100% cho xe ô tô điện)** — Tiết kiệm ngay từ hàng chục đến hàng trăm triệu so với xe xăng!",
+        "1. **Các khoản phí làm thủ tục bắt buộc**:",
+        "   - **Lệ phí trước bạ**: **0 VNĐ (Ưu đãi miễn 100% cho xe ô tô điện)** — Tiết kiệm ngay từ hàng chục đến hàng trăm triệu so với xe xăng!",
         f"   - **Phí cấp biển số**: **{plate_fee:,} VNĐ**.",
         f"   - **Phí bảo trì đường bộ (1 năm)**: **{road_fee:,} VNĐ**.",
         f"   - **Bảo hiểm TNDS bắt buộc (1 năm)**: **{tnds_fee:,} VNĐ**.",
         f"   - **Phí đăng kiểm**: **{inspect_fee:,} VNĐ**.",
         f"   ➜ **Tổng các khoản phí thủ tục**: khoảng **{fixed_fees:,} VNĐ**.\n",
-        f"2. **Tổng chi phí lăn bánh tạm tính theo từng phiên bản**:"
+        "2. **Tổng chi phí lăn bánh tạm tính theo từng phiên bản**:"
     ]
 
     for trim_name, base_price in trims:
@@ -1636,12 +1692,12 @@ def _calculate_on_the_road_cost(raw_query: str, q_norm: str, state: AgentState) 
         lines.append(f"     - Giá niêm yết: **{base_price:,} VNĐ**")
         lines.append(f"     - **Tổng giá lăn bánh ước tính**: **{total_otc:,} VNĐ** (chưa bao gồm bảo hiểm thân vỏ tùy chọn)")
 
-    lines.append(f"\n💡 **Chính sách hỗ trợ trả góp VinFast**:")
+    lines.append("\n💡 **Chính sách hỗ trợ trả góp VinFast**:")
     min_price = trims[0][1]
     dp_30 = round(min_price * 0.3)
     lines.append(f"- Anh/chị chỉ cần thanh toán trước từ **30% (khoảng {dp_30:,} VNĐ)** là có thể nhận xe lăn bánh ngay.")
-    lines.append(f"- Lãi suất vay cố định ưu đãi đặc quyền từ các ngân hàng đối tác của VinFast.\n")
-    lines.append(f"Anh/chị có muốn em gửi bảng tính trả góp chi tiết theo từng tháng hoặc hỗ trợ kiểm tra xe có sẵn giao ngay tại Showroom không ạ?")
+    lines.append("- Lãi suất vay cố định ưu đãi đặc quyền từ các ngân hàng đối tác của VinFast.\n")
+    lines.append("Anh/chị có muốn em gửi bảng tính trả góp chi tiết theo từng tháng hoặc hỗ trợ kiểm tra xe có sẵn giao ngay tại Showroom không ạ?")
 
     return {"response": "\n".join(lines)}
 
@@ -2220,7 +2276,7 @@ async def _handle_factual_qa(state: AgentState) -> dict:
                         f"• Mẫu A-SUV **VinFast VF 5 Plus (496 triệu VNĐ)** vừa vặn ngân sách, sẵn các màu chuẩn mệnh {elem_name} giao ngay."
                     )
                     alt_options.append(
-                        f"• Hoặc dòng B-SUV **VF 6 Eco (646 triệu VNĐ)** nếu gia đình muốn cố thêm một chút để có xe rộng rãi hơn."
+                        "• Hoặc dòng B-SUV **VF 6 Eco (646 triệu VNĐ)** nếu gia đình muốn cố thêm một chút để có xe rộng rãi hơn."
                     )
                 else:
                     alt_options.append(
@@ -3053,6 +3109,21 @@ async def _handle_consultant_handoff(state: AgentState) -> dict:
     location = _extract_location(query, history)
     wants_drive = any(key in normalize_text(" ".join(user_texts)) for key in ("lai thu", "dat lich", "test drive"))
 
+    if not models and vehicle_ids:
+        models = [v.upper() for v in vehicle_ids]
+        interested = ", ".join(models[:2])
+
+    curr_prof = state.get("current_profile")
+    existing_phone = getattr(curr_prof, "phone", None) or (curr_prof.get("phone") if isinstance(curr_prof, dict) else None)
+    if not customer_name:
+        customer_name = getattr(curr_prof, "full_name", None) or (curr_prof.get("full_name") if isinstance(curr_prof, dict) else None)
+    if not location and (getattr(curr_prof, "city", None) or (curr_prof.get("city") if isinstance(curr_prof, dict) else None)):
+        location = getattr(curr_prof, "city", None) or curr_prof.get("city")
+
+    if not phone and existing_phone:
+        if any(k in query.lower() for k in ["dung so do", "đúng rồi", "dung roi", "so do nhe", "số đó", "dung so nay", "dung so cu"]):
+            phone = existing_phone
+
     if phone:
         name_str = f" {customer_name}" if customer_name else ""
         car_interest = f"mẫu {interested}" if interested else "mẫu xe anh/chị quan tâm"
@@ -3063,6 +3134,13 @@ async def _handle_consultant_handoff(state: AgentState) -> dict:
             state.get("session_id"), customer_name or "Khách hàng", phone, vehicle_ids, variant_ids,
             _city_code(location))
 
+        contact_patch = {
+            "phone": phone,
+            **({"full_name": customer_name} if customer_name else {}),
+            **({"city": _city_code(location)} if _city_code(location) else {}),
+        }
+        extracted_out = {**(state.get("extracted_profile") or {}), **contact_patch}
+
         if outcome == "created":
             car_interest = f"mẫu {', '.join(vehicle_names[:2])}" if vehicle_names else car_interest
             next_step = ("gọi lại để xác nhận nhu cầu và hẹn lịch lái thử" if wants_drive
@@ -3071,21 +3149,24 @@ async def _handle_consultant_handoff(state: AgentState) -> dict:
                        if wants_drive else "Trong lúc chờ, anh/chị cần em giải đáp thêm điều gì cứ hỏi em nhé.")
             return {
                 "response": (
-                    f"Dạ em đã chuyển yêu cầu của anh/chị{name_str} (SĐT **{phone}**) về {car_interest} "
-                    f"tới đội tư vấn viên VinFast. Tư vấn viên sẽ {next_step}.\n\n{closing}"
+                    f"Dạ em đã cập nhật số điện thoại **{phone}** vào **hồ sơ tư vấn** và chuyển yêu cầu của anh/chị{name_str} về {car_interest} "
+                    f"tới đội tư vấn viên VinFast. Tư vấn viên sẽ {next_step}.\n\n{closing}\n\n"
+                    "Anh/chị có thể theo dõi tiến độ xử lý tại mục **Hồ sơ tư vấn** bất cứ lúc nào ạ."
                 ),
                 "lead_captured": True,
                 "lead_phone": phone,
                 "lead_id": lead_id,
+                "extracted_profile": extracted_out,
             }
         if outcome == "no_vehicle":
             return {
                 "response": (
-                    f"Dạ em đã có số **{phone}** của anh/chị{name_str}. Anh/chị đang quan tâm mẫu xe nào "
-                    "(ví dụ VF 6, VF 8, Limo Green) để em chuyển đúng tư vấn viên phụ trách ạ?"
+                    f"Dạ em đã cập nhật số điện thoại **{phone}** vào **hồ sơ tư vấn** của anh/chị{name_str} rồi ạ! "
+                    "Anh/chị đang quan tâm đến mẫu xe nào của VinFast (ví dụ VF 3, VF 5, VF 6, VF 7, VF 8, VF 9) hoặc có tầm ngân sách ra sao để em hỗ trợ tư vấn chi tiết ạ?"
                 ),
                 "lead_captured": False,
                 "lead_phone": phone,
+                "extracted_profile": extracted_out,
             }
         _write_lead_backup(state.get("session_id"), customer_name or "Khách hàng", phone, vehicle_ids)
         return {
@@ -3095,6 +3176,7 @@ async def _handle_consultant_handoff(state: AgentState) -> dict:
             ),
             "lead_captured": False,
             "lead_phone": phone,
+            "extracted_profile": extracted_out,
         }
 
     car_interest_phrase = f" về mẫu {interested}" if interested else ""
@@ -3102,10 +3184,20 @@ async def _handle_consultant_handoff(state: AgentState) -> dict:
     place = {"hn": "Hà Nội", "hcm": "TP. Hồ Chí Minh"}.get(_city_code(location) or "", location)
     loc_phrase = f" tại {place}" if place else ""
     purpose = "hẹn lịch lái thử" if wants_drive else "tư vấn và gửi báo giá"
+
+    if existing_phone:
+        return {
+            "response": (
+                f"{greeting}Em thấy trong **hồ sơ tư vấn** của anh/chị đã có số điện thoại **{existing_phone}**. "
+                f"Em sẽ dùng số này để kết nối tư vấn viên VinFast{loc_phrase}{car_interest_phrase} để {purpose} nhé, "
+                "hay anh/chị muốn dùng số khác ạ?"
+            )
+        }
+
     return {
         "response": (
             f"{greeting}Em sẽ kết nối anh/chị với tư vấn viên VinFast{loc_phrase}{car_interest_phrase} để {purpose}.\n\n"
-            "Anh/chị cho em xin **họ tên và số điện thoại** liên hệ nhé ạ."
+            "Anh/chị cho em xin **họ tên và số điện thoại** để em lưu vào **hồ sơ tư vấn** và tư vấn viên liên hệ nhé ạ."
         )
     }
 

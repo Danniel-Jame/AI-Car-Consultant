@@ -6,11 +6,11 @@ if hasattr(sys.stdout, "reconfigure"):
 if hasattr(sys.stderr, "reconfigure"):
     sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
-from src.database import get_session_factory
 from src.agents.guardrails import check_guardrails
-from src.services.grounded_answers import answer
 from src.agents.nodes.intent_node import intent_node
 from src.agents.nodes.respond_node import respond_node
+from src.database import get_session_factory
+from src.services.grounded_answers import answer
 
 
 def test_issue_1_vf3_price():

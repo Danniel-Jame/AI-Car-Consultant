@@ -111,6 +111,18 @@ def claim_guest_session(db: Session, guest_client_id: str, session_id: str, cust
     db.add(ConversationMessage(id=f"msg-{uuid4()}", session_id=session_id,
                                role="assistant",
                                content="Lịch sử trò chuyện trước đăng nhập đã được giữ lại."))
+
+    from src.models.user import User
+    user = db.get(User, customer_id)
+    if user and record.customer_profile and isinstance(record.customer_profile, dict):
+        cp = record.customer_profile
+        if cp.get("phone") and not user.phone:
+            user.phone = cp["phone"]
+        if cp.get("full_name") and not user.full_name:
+            user.full_name = cp["full_name"]
+        if cp.get("city") and not user.city:
+            user.city = cp["city"]
+
     db.commit()
     db.refresh(record)
     return record

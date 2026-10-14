@@ -30,6 +30,10 @@ export function toBackendProfile(p: CustomerProfile): ApiProfile {
   }
   if (p.dailyDistanceKm !== null) out.daily_distance_km = p.dailyDistanceKm;
   if (p.priorities.length > 0) out.required_features = p.priorities;
+  if (p.phone) out.phone = p.phone;
+  if (p.fullName) out.full_name = p.fullName;
+  if (p.city) out.city = p.city;
+  if (p.email) out.email = p.email;
   return out;
 }
 
@@ -44,6 +48,10 @@ export function toAppProfilePatch(e: Record<string, unknown>): Partial<CustomerP
   if (Array.isArray(e.usage_modes)) patch.usageModes = e.usage_modes as string[];
   if (Array.isArray(e.priorities)) patch.priorities = e.priorities as string[];
   if (Array.isArray(e.required_features)) patch.priorities = e.required_features as string[];
+  if (typeof e.phone === 'string') patch.phone = e.phone;
+  if (typeof e.full_name === 'string') patch.fullName = e.full_name;
+  if (typeof e.city === 'string') patch.city = e.city;
+  if (typeof e.email === 'string') patch.email = e.email;
   return patch;
 }
 
@@ -177,6 +185,18 @@ export function useCopilot() {
       } else if (response.customer_profile) {
         updateProfile(toAppProfilePatch(response.customer_profile as unknown as Record<string, unknown>));
       }
+      if (response.customer_contact) {
+        const c = response.customer_contact;
+        useAuthStore.setState((s) => ({
+          user: s.user ? {
+            ...s.user,
+            ...(c.phone ? { phone: c.phone } : {}),
+            ...(c.full_name ? { full_name: c.full_name } : {}),
+            ...(c.city ? { city: c.city } : {}),
+            ...(c.email ? { email: c.email } : {}),
+          } : null,
+        }));
+      }
       if (response.recommendations && response.recommendations.length > 0) {
         setRecommendations(response.recommendations);
       } else {
@@ -185,7 +205,8 @@ export function useCopilot() {
       if (response.actions && response.actions.length > 0) {
         setHandoffActions(response.actions.filter((a) =>
           a.type === 'handoff_lead' || a.type === 'handoff_test_drive' ||
-          a.type === 'open_tco' || a.type === 'open_compare' || a.type === 'open_vehicle'));
+          a.type === 'open_tco' || a.type === 'open_compare' || a.type === 'open_vehicle' ||
+          a.type === 'open_my_leads'));
       } else {
         setHandoffActions([]);
       }

@@ -79,13 +79,38 @@ export function ChatPage() {
           )}
         </div>
 
-        {chips.length > 0 && (
-          <div className="chatpage__profile">
-            <span className="chatpage__label">Hồ sơ nhu cầu</span>
-            <div className="chatpage__chips">{chips.map((c) => <span key={c}>{c}</span>)}</div>
-            <button type="button" className="chatpage__link" onClick={() => void copilot.resetCustomerProfile()}>Làm mới hồ sơ</button>
+        <div className="chatpage__profile">
+          <div className="chatpage__profile-head">
+            <span className="chatpage__label">Hồ sơ tư vấn</span>
+            <button type="button" className="chatpage__link" onClick={() => navigate('/my-leads')}>
+              Xem chi tiết →
+            </button>
           </div>
-        )}
+
+          <div className="chatpage__contact-block">
+            <div className="chatpage__contact-item">
+              <span>Họ tên:</span>
+              <strong>{user?.full_name || profile.fullName || 'Chưa có'}</strong>
+            </div>
+            <div className="chatpage__contact-item">
+              <span>Điện thoại:</span>
+              <strong className={user?.phone || profile.phone ? 'is-phone-set' : ''}>
+                {user?.phone || profile.phone || 'Chưa có'}
+              </strong>
+            </div>
+          </div>
+
+          {chips.length > 0 && (
+            <div className="chatpage__chips-wrap">
+              <span className="chatpage__sublabel">Nhu cầu đã lưu:</span>
+              <div className="chatpage__chips">{chips.map((c) => <span key={c}>{c}</span>)}</div>
+            </div>
+          )}
+
+          <button type="button" className="chatpage__link chatpage__link--reset" onClick={() => void copilot.resetCustomerProfile()}>
+            Làm mới nhu cầu
+          </button>
+        </div>
 
       </aside>
 

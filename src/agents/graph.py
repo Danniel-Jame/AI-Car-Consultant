@@ -107,9 +107,6 @@ def route_after_extractor(state: AgentState) -> Literal["questioner", "retrieval
             return True
         return bool(d.get("usage"))
 
-    has_usage = _has_usage(extracted_dict) or _has_usage(current_dict)
-    has_range = bool(extracted_dict.get("range_min_km") or current_dict.get("range_min_km"))
-
     query = state.get("query", "")
     from src.agents.parser import normalize_text
     q_norm = normalize_text(query)

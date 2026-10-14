@@ -162,6 +162,11 @@ def extract_seats(query: str) -> int | None:
     if adults_m:
         return int(adults_m.group(1))
 
+    # 5. Số lượng đơn thuần khi khách hàng trả lời (ví dụ "7", "6", "5", "4", "8", "9", "chọn 7", "lấy 7", "tầm 7")
+    bare_m = re.search(r"^(?:chon\s+|lay\s+|tam\s+|khoang\s+)?([2-9]|1[0-6])\b", q)
+    if bare_m and not re.search(r"\b(?:ty|trieu|tr|km|tuoi|thang|nam)\b", q):
+        return int(bare_m.group(1))
+
     return None
 
 
@@ -240,4 +245,28 @@ def extract_range(query: str) -> float | None:
     if m:
         return float(m.group(1))
 
+    return None
+
+
+def extract_phone(query: str) -> str | None:
+    """Extract and normalize Vietnamese mobile phone numbers to 0xxxxxxxxx."""
+    match = re.search(r"(?:\+84|84|0)(?:[\s.-]*[35789])(?:[\s.-]*\d){8}\b", query)
+    if match:
+        raw = match.group(0)
+        digits = re.sub(r"[\s.-]", "", raw)
+        if digits.startswith("+84"):
+            digits = "0" + digits[3:]
+        elif digits.startswith("84") and len(digits) == 11:
+            digits = "0" + digits[2:]
+        return digits
+    return None
+
+
+def extract_city(query: str) -> str | None:
+    """Extract city code (hn or hcm) from query."""
+    q = normalize_text(query)
+    if re.search(r"\b(?:hcm|tphcm|sai gon|ho chi minh)\b", q):
+        return "hcm"
+    if re.search(r"\b(?:hn|ha noi)\b", q):
+        return "hn"
     return None

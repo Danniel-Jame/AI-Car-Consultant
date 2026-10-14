@@ -45,3 +45,4 @@ class ChatResponse(BaseModel):
     tco: dict[str, Any] | None = None
     sources: list[dict[str, Any]] | None = None
     guest_client_id: str | None = None
+    customer_contact: dict[str, Any] | None = Field(default=None, description="Thông tin liên hệ đồng bộ với Hồ sơ tư vấn")
