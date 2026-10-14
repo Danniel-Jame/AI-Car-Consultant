@@ -32,6 +32,7 @@
 .staff__brand { padding: 2px 8px 6px; }
 .staff__identity { display: flex; flex-direction: column; gap: 6px; padding: 12px; border-radius: 14px; background: var(--st-bg); }
 .staff__identity small { color: var(--st-muted); font-size: 12.5px; line-height: 1.35; }
+.staff__identity strong { font-size: 14px; line-height: 1.35; }
 .staff__role { width: fit-content; padding: 4px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 700; }
 .staff__role--consultant { background: #0a0a0a; color: #fff; }
 .staff__role--admin { background: linear-gradient(135deg, #1a3d8c, #146cff); color: #fff; }
@@ -100,3 +101,11 @@
 .staff-denied h1 { margin: 6px 0 0; font-size: 22px; letter-spacing: -0.01em; }
 .staff-denied p { margin: 0; color: var(--st-muted); font-size: 15px; line-height: 1.5; }
 .staff-denied a { margin-top: 8px; color: var(--st-ink); font-weight: 650; text-underline-offset: 3px; }
+
+/* Showroom submenu under "Showroom & đội ngũ". */
+.staff__nav-item { display: flex; flex-direction: column; }
+.staff__subnav { display: flex; flex-direction: column; gap: 2px; margin: 2px 0 4px 23px; padding-left: 12px; border-left: 1px solid var(--st-line, rgba(10, 10, 10, 0.1)); }
+.staff__subnav-link { display: block; padding: 6px 10px; border-radius: 9px; color: #63636b; text-decoration: none; font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.staff__subnav-link:hover { background: var(--st-bg); color: var(--st-ink); }
+.staff__subnav-link.is-active { background: var(--st-bg); color: var(--st-ink); box-shadow: inset 2px 0 0 var(--st-ink); }
+.staff__subnav-link:focus-visible { outline: 2px solid var(--st-ink); outline-offset: 2px; }

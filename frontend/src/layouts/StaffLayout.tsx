@@ -1,8 +1,7 @@
 /**
- * Staff portal shell: one frame and one menu for every staff account.
- * Features a role may not use stay visible with a lock and open a
- * "no permission" notice; data scope follows the role and the backend
- * enforces the same split.
+ * Staff portal shell: one frame for every staff account; the menu follows
+ * the role (2026-10-14: consultants no longer see the admin tools). Data
+ * scope follows the role and the backend enforces the same split.
  *
  * Live notifications (SSE) drive the bell, toasts and lead refreshes.
  * Consultants also keep a slow poll of their own leads as a fallback
@@ -23,6 +22,7 @@ import { LanguageSwitcher } from '../i18n/LanguageSwitcher';
 import './AdminLayout.css';
 import './ConsultantLayout.css';
 import './StaffLayout.css';
+import { announceStaffChange } from '../components/staff/useStaffLive';
 
 interface LeadPollState {
   leads: LeadResponse[];
@@ -44,7 +44,7 @@ export function useConsultantLeads(): LeadPollState {
   return useContext(LeadPollContext);
 }
 
-type NavItem = { to: string; label: string; icon: string; end?: boolean; badge?: boolean; roles?: Role[] };
+type NavItem = { to: string; label: string; icon: string; end?: boolean; badge?: boolean; roles?: Role[]; children?: Array<{ to: string; label: string }> };
 type NavGroup = { title: string; items: NavItem[] };
 
 const ICONS: Record<string, string> = {
@@ -71,7 +71,7 @@ function Icon({ name }: { name: string }) {
 const TITLES: Array<[RegExp, string]> = [
   [/^\/staff\/leads\/[^/]+/, 'Chi tiết lead'],
   [/^\/staff\/leads/, 'Lead & khách hàng tiềm năng'],
-  [/^\/staff\/pipeline/, 'Pipeline bán hàng'],
+  [/^\/staff\/trends/, 'Xu hướng dòng xe'],
   [/^\/staff\/test-drives/, 'Lịch lái thử'],
   [/^\/staff\/analytics/, 'Phân tích'],
   [/^\/staff\/team/, 'Showroom & đội ngũ'],
@@ -99,23 +99,31 @@ export function StaffLayout() {
   const knownIds = useRef<Set<string> | null>(null);
   const timer = useRef<number | null>(null);
 
-  // Same menu for every role; `roles` marks features other roles see locked.
-  // Admins hold every permission. Mirrors the route guards in App.tsx.
-  const groups: NavGroup[] = useMemo(() => [
-    { title: 'Tổng quan', items: [{ to: '/staff', label: 'Bảng điều khiển', icon: 'home', end: true }] },
-    { title: 'Bán hàng', items: [
-      { to: '/staff/leads', label: 'Lead', icon: 'leads', badge: true },
-      { to: '/staff/pipeline', label: 'Pipeline', icon: 'pipeline' },
-      { to: '/staff/test-drives', label: 'Lịch lái thử', icon: 'calendar' },
-      { to: '/staff/analytics', label: 'Phân tích', icon: 'chart' },
-    ] },
-    { title: 'Quản trị', items: [
-      { to: '/staff/team', label: 'Showroom & đội ngũ', icon: 'showroom', roles: ['admin'] },
-      { to: '/staff/customers', label: 'Khách hàng', icon: 'customers', roles: ['admin'] },
-      { to: '/staff/catalog', label: 'Dòng xe & thông số', icon: 'car', roles: ['admin'] },
-      { to: '/staff/media', label: 'Màu sắc & media', icon: 'media', roles: ['admin'] },
-    ] },
-  ], []);
+  // `roles` limits an item to those roles. Mirrors the route guards in App.tsx.
+  const groups: NavGroup[] = useMemo(() => {
+    const all: NavGroup[] = [
+      { title: 'Tổng quan', items: [
+        { to: '/staff', label: 'Bảng điều khiển', icon: 'home', end: true },
+        { to: '/staff/trends', label: 'Xu hướng dòng xe', icon: 'chart', roles: ['admin'] },
+      ] },
+      { title: 'Bán hàng', items: [
+        { to: '/staff/leads', label: 'Lead', icon: 'leads', badge: true },
+        { to: '/staff/test-drives', label: 'Lịch lái thử', icon: 'calendar' },
+        { to: '/staff/analytics', label: 'Phân tích của tôi', icon: 'chart', roles: ['consultant'] },
+      ] },
+      { title: 'Quản trị', items: [
+        { to: '/staff/team', label: 'Showroom & đội ngũ', icon: 'showroom', roles: ['admin'], end: true,
+          // One page per showroom, listed under the menu item.
+          children: (showrooms.value ?? []).map((s) => ({ to: `/staff/team/${encodeURIComponent(s.id)}`, label: s.name })) },
+        { to: '/staff/customers', label: 'Khách hàng', icon: 'customers', roles: ['admin'] },
+        { to: '/staff/catalog', label: 'Dòng xe & thông số', icon: 'car', roles: ['admin'] },
+        { to: '/staff/media', label: 'Màu sắc & media', icon: 'media', roles: ['admin'] },
+      ] },
+    ];
+    return all
+      .map((group) => ({ ...group, items: group.items.filter((item) => !item.roles || (user && item.roles.includes(user.role))) }))
+      .filter((group) => group.items.length > 0);
+  }, [user, showrooms.value]);
 
   // The first load always runs; only background refreshes pause while the tab is hidden.
   // `announce=false` refreshes without the "new lead" toast (e.g. right after a claim).
@@ -185,8 +193,11 @@ export function StaffLayout() {
     setToast(`${notificationTitle(item)}: ${item.customer_name}`);
   }, []);
   // Pushed changes (a claim, an assignment) refresh "my leads" without a toast.
-  const onChange = useCallback(() => void poll(true, false), [poll]);
-  const feed = useStaffNotifications(Boolean(user), { onChange, onArrive });
+  const onChange = useCallback(() => {
+    void poll(true, false);
+    announceStaffChange();
+  }, [poll]);
+  const feed = useStaffNotifications(Boolean(user), { onChange, onArrive, pollMs: isAdmin ? 60_000 : undefined });
 
   const dismissNew = useCallback(() => setNewLeadIds([]), []);
   const title = TITLES.find(([re]) => re.test(pathname))?.[1] ?? 'Tổng quan';
@@ -209,36 +220,42 @@ export function StaffLayout() {
           <div className="staff__brand">
             <BrandLogo size={30} />
           </div>
-          <div className="staff__identity">
-            <span className={`staff__role staff__role--${isAdmin ? 'admin' : 'consultant'}`}>{roleLabel}</span>
-            {!isAdmin && <small>{myShowroom ? myShowroom.name : 'Chưa gán showroom'}</small>}
-            {isAdmin && <small>Toàn hệ thống · {showrooms.value?.length ?? 0} showroom</small>}
-          </div>
+          {!isAdmin && myShowroom && (
+            <div className="staff__identity">
+              <strong>{myShowroom.name}</strong>
+            </div>
+          )}
           <nav className="staff__nav">
             {groups.map((group) => (
               <div key={group.title} className="staff__nav-group">
                 <span className="staff__nav-title">{group.title}</span>
                 {group.items.map((item) => {
-                  const locked = Boolean(item.roles && user && !item.roles.includes(user.role));
                   return (
-                    <NavLink
-                      key={item.to}
-                      to={item.to}
-                      end={item.end}
-                      className={({ isActive }) => `staff__nav-link${isActive ? ' is-active' : ''}${locked ? ' is-locked' : ''}`}
-                      title={locked ? 'Tài khoản của bạn không có quyền sử dụng chức năng này' : undefined}
-                    >
-                      <Icon name={item.icon} />
-                      <span>{item.label}</span>
-                      {locked && <span className="staff__lock"><Icon name="lock" /><span className="sr-only"> (không có quyền)</span></span>}
-                      {!locked && item.badge && newLeadIds.length > 0 && <span className="staff__badge" aria-label={`${newLeadIds.length} lead mới`}>{newLeadIds.length}</span>}
-                    </NavLink>
+                    <div key={item.to} className="staff__nav-item">
+                      <NavLink
+                        to={item.to}
+                        end={item.end}
+                        className={({ isActive }) => `staff__nav-link${isActive ? ' is-active' : ''}`}
+                      >
+                        <Icon name={item.icon} />
+                        <span>{item.label}</span>
+                        {item.badge && newLeadIds.length > 0 && <span className="staff__badge" aria-label={`${newLeadIds.length} lead mới`}>{newLeadIds.length}</span>}
+                      </NavLink>
+                      {item.children && item.children.length > 0 && (
+                        <div className="staff__subnav">
+                          {item.children.map((child) => (
+                            <NavLink key={child.to} to={child.to} className={({ isActive }) => `staff__subnav-link${isActive ? ' is-active' : ''}`}>
+                              {child.label}
+                            </NavLink>
+                          ))}
+                        </div>
+                      )}
+                    </div>
                   );
                 })}
               </div>
             ))}
           </nav>
-          <a className="staff__site-link" href="/" target="_blank" rel="noreferrer">Xem trang khách hàng ↗</a>
         </aside>
         {navOpen && <button type="button" className="staff__scrim" aria-label="Đóng menu" onClick={() => setNavOpen(false)} />}
 

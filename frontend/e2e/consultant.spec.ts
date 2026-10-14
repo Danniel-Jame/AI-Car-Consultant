@@ -96,7 +96,7 @@ test('consultant: dashboard → lead → HITL approve → analytics', async ({ p
   // --- Leads list ---
   await page.goto('/staff/leads');
   await expect(page.getByRole('heading', { name: 'Lead của tôi' })).toBeVisible();
-  await page.getByLabel(/Tìm theo tên/).fill(LEAD_NAME);
+  await page.getByLabel('Tìm kiếm').fill(LEAD_NAME);
   await expect(page.getByText('0900000222')).toBeVisible({ timeout: 15_000 });
   await page.screenshot({ path: 'test-results/consultant-leads.png' });
 
@@ -106,7 +106,8 @@ test('consultant: dashboard → lead → HITL approve → analytics', async ({ p
   await expect(page.getByRole('heading', { name: 'Nhu cầu khách hàng' })).toBeVisible({ timeout: 20_000 });
   await expect(page.getByText('900 triệu', { exact: true })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Đề xuất của AI' })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Phân bổ' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Khu vực mong muốn' })).toBeVisible();
+  await expect(page.getByText('Cách phân bổ')).toHaveCount(0);
   await page.screenshot({ path: 'test-results/consultant-lead.png' });
 
   // HITL review with fixed choices: keep the AI shortlist + a preset note.
@@ -122,6 +123,19 @@ test('consultant: dashboard → lead → HITL approve → analytics', async ({ p
   // --- Test-drive context visible ---
   await expect(page.getByRole('heading', { name: 'Lịch lái thử' })).toBeVisible();
   await expect(page.getByText('Chờ xác nhận').first()).toBeVisible();
+
+  // --- Consultation lifecycle (decision 2026-10-14): claimed → consulted (classified) → completed ---
+  await expect(page.locator('.st-hero .status-pill')).toHaveText('Đã nhận');
+  await page.getByRole('button', { name: 'Lưu kết quả tư vấn' }).click();
+  await expect(page.getByText('Chọn mức độ tiềm năng của khách.')).toBeVisible();
+  await page.getByText('Tiềm năng cao', { exact: true }).click();
+  await page.getByLabel(/Ghi chú cuộc gọi/).fill('Khách muốn lái thử cuối tuần.');
+  await page.getByRole('button', { name: 'Lưu kết quả tư vấn' }).click();
+  await expect(page.locator('.st-hero .status-pill')).toHaveText('Đã tư vấn', { timeout: 20_000 });
+  await page.getByText('Có lịch lái thử', { exact: true }).click();
+  await page.getByRole('button', { name: 'Hoàn tất & đóng lead' }).click();
+  await expect(page.locator('.st-hero .status-pill')).toHaveText('Hoàn tất', { timeout: 20_000 });
+  await expect(page.getByText('Chốt bán thành công')).toHaveCount(0);
 
   // --- Analytics renders backend metrics ---
   await page.goto('/staff/analytics');

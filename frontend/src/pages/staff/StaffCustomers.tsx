@@ -1,61 +1,109 @@
-/** Admin: registered customer accounts with their contact data and lead count. */
-import { useState } from 'react';
+/** Admin: registered customer accounts with their contact data and lead count (filters + pages). */
+import { useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useAsync } from 'react-use';
 import { fetchAdminCustomers } from '../../api/adminApi';
 import { apiErrorMessage } from '../../lib/api';
 import { CITY_LABELS } from '../../lib/slots';
 import { Spinner } from '../../components/ui/Spinner';
+import { Pagination, usePaged } from '../../components/staff/Pagination';
 import './staffPages.css';
 
 const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+const PERIODS = [
+  { value: '', label: 'Mọi thời gian' },
+  { value: '7', label: '7 ngày qua' },
+  { value: '30', label: '30 ngày qua' },
+  { value: '90', label: '90 ngày qua' },
+];
 
 export function StaffCustomers() {
   const customers = useAsync(() => fetchAdminCustomers(), []);
   const [query, setQuery] = useState('');
   const [city, setCity] = useState('');
+  const [leads, setLeads] = useState('');
+  const [period, setPeriod] = useState('');
+
+  const rows = useMemo(() => {
+    const since = period ? Date.now() - Number(period) * 86_400_000 : 0;
+    const q = norm(query.trim());
+    return (customers.value ?? [])
+      .filter((c) => !city || c.city === city)
+      .filter((c) => !leads || (leads === 'yes' ? c.lead_count > 0 : c.lead_count === 0))
+      .filter((c) => !since || (c.created_at && +new Date(c.created_at) >= since))
+      .filter((c) => !q || norm(`${c.full_name ?? ''} ${c.username} ${c.phone ?? ''} ${c.email ?? ''}`).includes(q));
+  }, [customers.value, city, leads, period, query]);
+  const paged = usePaged(rows, [query, city, leads, period].join('|'));
+  const hasFilters = Boolean(query || city || leads || period);
 
   if (customers.loading) return <Spinner label="Đang tải khách hàng…" />;
   if (customers.error) return <p role="alert" className="consult__notice consult__notice--error">{apiErrorMessage(customers.error)}</p>;
-  const rows = (customers.value ?? [])
-    .filter((c) => !city || c.city === city)
-    .filter((c) => !query.trim() || norm(`${c.full_name ?? ''} ${c.username} ${c.phone ?? ''} ${c.email ?? ''}`).includes(norm(query.trim())));
 
   return (
     <div className="consult__page">
       <header className="consult__page-head">
         <h1>Khách hàng</h1>
-        <p>Tài khoản khách đã đăng ký. Thông tin liên hệ được tự điền vào biểu mẫu lái thử và yêu cầu tư vấn của họ.</p>
       </header>
-      <div className="st-toolbar">
-        <label className="consult__search">
-          <span className="sr-only">Tìm khách hàng</span>
-          <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Tên, email, số điện thoại…" />
+      <div className="st-filters">
+        <label className="st-filters__search">
+          Tìm kiếm
+          <input className="consult__select" type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Tên, email, số điện thoại" maxLength={80} />
         </label>
-        <select className="consult__select" value={city} onChange={(e) => setCity(e.target.value)} aria-label="Lọc theo khu vực">
-          <option value="">Mọi khu vực</option>
-          {Object.entries(CITY_LABELS).map(([code, label]) => <option key={code} value={code}>{label}</option>)}
-        </select>
-        <span className="consult__muted">{rows.length} khách hàng</span>
+        <label>
+          Khu vực
+          <select className="consult__select" value={city} onChange={(e) => setCity(e.target.value)}>
+            <option value="">Mọi khu vực</option>
+            {Object.entries(CITY_LABELS).map(([code, label]) => <option key={code} value={code}>{label}</option>)}
+          </select>
+        </label>
+        <label>
+          Yêu cầu
+          <select className="consult__select" value={leads} onChange={(e) => setLeads(e.target.value)}>
+            <option value="">Tất cả</option>
+            <option value="yes">Đã gửi yêu cầu</option>
+            <option value="no">Chưa gửi yêu cầu</option>
+          </select>
+        </label>
+        <label>
+          Đăng ký
+          <select className="consult__select" value={period} onChange={(e) => setPeriod(e.target.value)}>
+            {PERIODS.map((p) => <option key={p.value} value={p.value}>{p.label}</option>)}
+          </select>
+        </label>
+        {hasFilters && (
+          <button type="button" className="st-filters__reset" onClick={() => { setQuery(''); setCity(''); setLeads(''); setPeriod(''); }}>Xóa bộ lọc</button>
+        )}
       </div>
-      <div className="consult__table-wrapper">
-        <table className="consult__table">
-          <thead>
-            <tr><th>Khách hàng</th><th>Liên hệ</th><th>Khu vực</th><th>Lead</th><th>Đăng ký</th><th>Đăng nhập gần nhất</th></tr>
-          </thead>
-          <tbody>
-            {rows.map((c) => (
-              <tr key={c.id}>
-                <td><div className="st-person"><strong>{c.full_name ?? '—'}</strong><small>{c.username}</small></div></td>
-                <td>{c.phone ? <a className="st-tel" href={`tel:${c.phone}`}>{c.phone}</a> : '—'}<br /><small>{c.email ?? ''}</small></td>
-                <td>{c.city ? CITY_LABELS[c.city] ?? c.city : '—'}</td>
-                <td className="tnum">{c.lead_count}</td>
-                <td>{c.created_at ? new Date(c.created_at).toLocaleDateString('vi-VN') : '—'}</td>
-                <td>{c.last_login_at ? new Date(c.last_login_at).toLocaleString('vi-VN') : 'Chưa đăng nhập'}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      {rows.length === 0 ? (
+        <p className="consult__muted">Không có khách hàng phù hợp.</p>
+      ) : (
+        <>
+          <div className="consult__table-wrapper">
+            <table className="consult__table">
+              <thead>
+                <tr><th>Khách hàng</th><th>Liên hệ</th><th>Khu vực</th><th>Lead</th><th>Đăng ký</th><th>Đăng nhập gần nhất</th></tr>
+              </thead>
+              <tbody>
+                {paged.items.map((c) => (
+                  <tr key={c.id}>
+                    <td><div className="st-person"><strong>{c.full_name ?? '—'}</strong><small>{c.username}</small></div></td>
+                    <td>{c.phone ? <a className="st-tel" href={`tel:${c.phone}`}>{c.phone}</a> : '—'}<br /><small>{c.email ?? ''}</small></td>
+                    <td>{c.city ? CITY_LABELS[c.city] ?? c.city : '—'}</td>
+                    <td className="tnum">
+                      {c.lead_count > 0 && c.phone
+                        ? <Link to={`/staff/leads?q=${encodeURIComponent(c.phone)}`}>{c.lead_count}</Link>
+                        : c.lead_count}
+                    </td>
+                    <td>{c.created_at ? new Date(c.created_at).toLocaleDateString('vi-VN') : '—'}</td>
+                    <td>{c.last_login_at ? new Date(c.last_login_at).toLocaleString('vi-VN') : 'Chưa đăng nhập'}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <Pagination {...paged} unit="khách hàng" />
+        </>
+      )}
     </div>
   );
 }
