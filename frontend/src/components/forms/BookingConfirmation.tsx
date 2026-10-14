@@ -30,15 +30,14 @@ export function BookingConfirmation({ booking, vehicleLabel, colorName, slot, sh
     <motion.section className="tdok" role="status" aria-labelledby="tdok-title" variants={fadeUp} initial="hidden" animate="show">
       <header className="tdok__head">
         <span className="tdok__badge" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+          <i /><i />
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
             <path className="tdok__check" d="M5 12.5 10 17.5 19 7.5" />
           </svg>
         </span>
-        <div>
-          <h2 id="tdok-title">Đã gửi yêu cầu lái thử</h2>
-          <p>Tư vấn viên{showroom ? ` của ${showroom.name}` : ''} sẽ gọi <strong>{contact.phone}</strong> để xác nhận lịch hẹn.</p>
-        </div>
-        <span className="tdok__code" title="Mã yêu cầu">{shortRequestCode(booking.lead_id)}</span>
+        <h2 id="tdok-title">Đã gửi yêu cầu lái thử</h2>
+        <p>Tư vấn viên{showroom ? ` của ${showroom.name}` : ''} sẽ gọi <strong>{contact.phone}</strong> để xác nhận lịch hẹn.</p>
+        <span className="tdok__code">Mã đặt lịch <strong>{shortRequestCode(booking.lead_id)}</strong></span>
       </header>
 
       <div className="tdok__when">

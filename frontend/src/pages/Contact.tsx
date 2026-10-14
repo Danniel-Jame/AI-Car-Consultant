@@ -176,6 +176,8 @@ export function Contact() {
         idempotency_key: idempotencyKey.current,
       });
       setDone(res);
+      // The confirmation replaces the form; bring its top into view instead of leaving the reader mid-page.
+      window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     } catch (err) {
       submitted.current = false;
       setError(apiErrorMessage(err));
@@ -189,14 +191,15 @@ export function Contact() {
   const callTime = done?.preferred_contact_time ? timeSlotLabel(done.preferred_contact_time) : null;
 
   return (
-    <div className="contact">
+    <div className={`contact${done ? ' contact--done' : ''}`}>
       <div className="contact__grid">
-        <aside className="contact__editorial">
+        {/* Once sent, the confirmation stands alone in the middle of the page. */}
+        {!done && <aside className="contact__editorial">
           <p className="v-eyebrow">Tư vấn viên VinFast</p>
           <h1 className="v-h1 contact__title">Nhận tư vấn từ chuyên viên VinFast</h1>
           <p className="v-lede contact__lede">Chọn mẫu xe bạn quan tâm. Tư vấn viên của showroom bạn chọn sẽ gọi lại theo khung giờ phù hợp.</p>
           <SelectedVehicleCard vehicle={selected} variant={selectedVariant} label="Xe bạn quan tâm" />
-        </aside>
+        </aside>}
 
         <div className="contact__panel">
           {!user ? (
@@ -216,7 +219,8 @@ export function Contact() {
             <section className="contact__success" role="status" aria-labelledby="contact-success-title">
               <header className="contact__success-head">
                 <span className="contact__success-mark" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+                  <i /><i />
+                  <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" pathLength="1" /></svg>
                 </span>
                 <div>
                   <h2 id="contact-success-title">Đã gửi yêu cầu tư vấn</h2>
@@ -373,14 +377,20 @@ export function Contact() {
         .contact__check input { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--v-text, #0a0a0a); flex: none; }
         .contact__field-error { color: #b42318; font-style: normal; font-size: 12.5px; font-weight: 600; }
         .contact__error { margin: 0; padding: 12px 14px; border-radius: 12px; background: #fff0f0; color: #b42318; border: 1px solid #f7c6c6; font-size: 14px; }
-        .contact__success { display: flex; flex-direction: column; gap: 22px; }
-        .contact__success-head { display: flex; gap: 16px; align-items: flex-start; }
-        .contact__success-mark { flex: none; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: #0a0a0a; color: #fff; }
-        .contact__success-head h2 { margin: 2px 0 6px; font-size: clamp(22px, 2.4vw, 28px); letter-spacing: -0.02em; line-height: 1.2; }
-        .contact__success-head p { margin: 0; color: var(--v-text-muted, #52525b); line-height: 1.6; }
+        /* Sent: one centred confirmation card instead of the two-column form layout. */
+        .contact--done .contact__grid { grid-template-columns: minmax(0, 1fr); justify-items: center; }
+        .contact--done .contact__panel { width: 100%; max-width: 760px; margin-top: clamp(8px, 4vh, 40px); padding: clamp(28px, 4vw, 48px); border-radius: 28px; box-shadow: 0 30px 70px -40px rgba(15, 23, 42, .28); }
+        .contact__success { display: flex; flex-direction: column; align-items: center; gap: 28px; text-align: center; animation: contact-rise .6s cubic-bezier(.22, 1, .36, 1) both; }
+        .contact__success-head { display: flex; flex-direction: column; align-items: center; gap: 18px; }
+        .contact__success-mark { position: relative; flex: none; display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: #0a0a0a; color: #fff; box-shadow: 0 14px 30px -10px rgba(10, 10, 10, .45); animation: contact-pop .5s cubic-bezier(.34, 1.4, .64, 1) both; }
+        .contact__success-mark i { position: absolute; inset: 0; border-radius: 50%; border: 1px solid #0a0a0a; animation: contact-ripple 1.4s ease-out .15s both; }
+        .contact__success-mark i + i { animation-duration: 1.1s; animation-delay: .27s; }
+        .contact__success-mark path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: contact-draw .45s ease-out .2s forwards; }
+        .contact__success-head h2 { margin: 0 0 8px; font-size: clamp(26px, 2.8vw, 34px); letter-spacing: -0.03em; line-height: 1.15; }
+        .contact__success-head p { margin: 0 auto; max-width: 46ch; color: var(--v-text-muted, #52525b); line-height: 1.6; text-wrap: balance; }
         .contact__success-head p strong { color: var(--v-text, #0a0a0a); }
         /* Same facts row as the booking confirmation: a small label above each value. */
-        .contact__summary { margin: 0; display: flex; border: 1px solid var(--vf-line, #e5e7eb); border-radius: 18px; overflow: hidden; }
+        .contact__summary { width: 100%; margin: 0; display: flex; border: 1px solid var(--vf-line, #e5e7eb); border-radius: 18px; overflow: hidden; text-align: left; background: var(--v-surface-muted, #fafafa); }
         .contact__summary > div { flex: 1 1 0; display: flex; flex-direction: column; gap: 6px; padding: 16px 18px; min-width: 0; }
         .contact__summary > .contact__fact--showroom { flex-grow: 1.7; }
         .contact__summary > div + div { border-left: 1px solid var(--vf-line, #e5e7eb); }
@@ -388,16 +398,35 @@ export function Contact() {
         .contact__summary dd { margin: 0; font-size: 16px; font-weight: 700; line-height: 1.3; letter-spacing: -0.01em; min-width: 0; }
         .contact__summary dd small { display: block; margin-top: 4px; color: var(--v-text-muted, #667386); font-size: 13px; font-weight: 500; line-height: 1.45; letter-spacing: 0; }
         .contact__code { font-variant-numeric: tabular-nums; letter-spacing: .04em; }
-        .contact__steps { list-style: none; margin: 0; padding: 0; display: grid; counter-reset: step; }
-        .contact__steps li { position: relative; display: flex; flex-direction: column; gap: 2px; padding: 0 0 16px 40px; counter-increment: step; }
-        .contact__steps li::before { content: counter(step); position: absolute; left: 0; top: -1px; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: 12.5px; font-weight: 700; border: 1.5px solid var(--vf-line, #d4d4d8); color: var(--v-text-muted, #667386); background: #fff; box-sizing: border-box; }
-        .contact__steps li:not(:last-child)::after { content: ""; position: absolute; left: 12.5px; top: 27px; bottom: 2px; width: 1.5px; background: var(--vf-line, #e4e4e7); }
+        /* Next steps run left to right, joined by a line, like a progress track. */
+        .contact__steps { width: 100%; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; counter-reset: step; }
+        .contact__steps li { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; padding-top: 40px; counter-increment: step; }
+        .contact__steps li::before { content: counter(step); position: absolute; left: 50%; top: 0; transform: translateX(-50%); z-index: 1; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-size: 12.5px; font-weight: 700; border: 1.5px solid var(--vf-line, #d4d4d8); color: var(--v-text-muted, #667386); background: #fff; box-sizing: border-box; }
+        .contact__steps li:not(:last-child)::after { content: ""; position: absolute; top: 13.5px; left: calc(50% + 22px); width: calc(100% - 28px); height: 1.5px; background: var(--vf-line, #e4e4e7); }
         .contact__steps li.is-done::before { content: "✓"; background: #0a0a0a; border-color: #0a0a0a; color: #fff; }
         .contact__steps strong { font-size: 14.5px; }
-        .contact__steps span { font-size: 13.5px; color: var(--v-text-muted, #667386); }
-        .contact__success-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+        .contact__steps span { max-width: 24ch; font-size: 13px; line-height: 1.5; color: var(--v-text-muted, #667386); }
+        .contact__success-actions { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+        @keyframes contact-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+        @keyframes contact-pop { from { opacity: 0; transform: scale(.5); } to { opacity: 1; transform: none; } }
+        @keyframes contact-ripple { from { opacity: .5; transform: scale(.85); } to { opacity: 0; transform: scale(2.1); } }
+        @keyframes contact-draw { to { stroke-dashoffset: 0; } }
+        @media (prefers-reduced-motion: reduce) {
+          .contact__success, .contact__success-mark { animation: none; }
+          .contact__success-mark i { display: none; }
+          .contact__success-mark path { animation: none; stroke-dashoffset: 0; }
+        }
         @media (max-width: 900px) { .contact__grid { grid-template-columns: 1fr; gap: 28px; } .contact__editorial { position: static; padding-top: 0; } }
-        @media (max-width: 560px) { .contact__summary { flex-direction: column; } .contact__summary > div + div { border-left: 0; border-top: 1px solid var(--vf-line, #e5e7eb); } }
+        @media (max-width: 560px) {
+          .contact__summary { flex-direction: column; }
+          .contact__summary > div + div { border-left: 0; border-top: 1px solid var(--vf-line, #e5e7eb); }
+          .contact__steps { grid-template-columns: 1fr; gap: 0; text-align: left; }
+          .contact__steps li { align-items: flex-start; padding: 0 0 16px 40px; }
+          .contact__steps li::before { left: 0; transform: none; }
+          .contact__steps li:not(:last-child)::after { top: 28px; left: 13.5px; bottom: 2px; width: 1.5px; height: auto; }
+          .contact__success-actions { width: 100%; flex-direction: column; }
+          .contact__success-actions > a, .contact__success-actions button { width: 100%; }
+        }
       `}</style>
     </div>
   );

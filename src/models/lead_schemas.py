@@ -1,7 +1,8 @@
 import re
-from datetime import date, datetime
+from datetime import date, datetime, time
 from enum import StrEnum
 from typing import Annotated
+from zoneinfo import ZoneInfo
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
@@ -80,6 +81,20 @@ TEST_DRIVE_SLOTS: dict[str, str] = {
     "15:30-17:30": "15:30 – 17:30",
     "18:00-20:00": "18:00 – 20:00",
 }
+
+# Booking times are the showroom's wall clock, not the server's.
+SHOWROOM_TZ = ZoneInfo("Asia/Ho_Chi_Minh")
+
+
+def showroom_now() -> datetime:
+    return datetime.now(SHOWROOM_TZ)
+
+
+def booking_slot_start(code: str | None) -> time | None:
+    """Start of a booking-form slot ("13:30-15:30" -> 13:30); None for free text."""
+    if code not in TEST_DRIVE_SLOTS:
+        return None
+    return time.fromisoformat(code.split("-")[0])
 
 
 Name = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=120)]
@@ -194,9 +209,13 @@ class TestDriveCreate(BaseModel):
             if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email):
                 raise ValueError("email must be a valid email address")
             object.__setattr__(self, "email", email)
-        today = date.today()
+        now = showroom_now()
+        today = now.date()
         if self.requested_date < today:
             raise ValueError("requested_date cannot be in the past")
+        start = booking_slot_start(self.preferred_time)
+        if self.requested_date == today and start is not None and start <= now.time():
+            raise ValueError("preferred_time has already started today; choose a later slot or another day")
         if self.requested_date > date(today.year + 5, today.month, today.day):
             raise ValueError("requested_date is too far in the future")
         return self

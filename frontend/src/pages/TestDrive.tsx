@@ -16,7 +16,7 @@ import { SelectedVehicleCard } from '../components/vehicle/SelectedVehicleCard';
 import { ShowroomPicker } from '../components/forms/ShowroomPicker';
 import { createTestDrive } from '../api/leadApi';
 import { listShowrooms } from '../api/showroomApi';
-import { TEST_DRIVE_SLOTS } from '../lib/slots';
+import { TEST_DRIVE_SLOTS, isSlotPast, localISODate } from '../lib/slots';
 import { ensureSessionExists } from '../api/sessionApi';
 import { isValidEmail, isValidPhone, normalizePhone, sanitizeText } from '../lib/validators';
 import { useAppStore } from '../store/useAppStore';
@@ -40,9 +40,13 @@ interface VariantOption {
 }
 
 const MAX_HORIZON_DAYS = 90;
+/** How often the form re-reads the clock so slots close as their start time passes. */
+const CLOCK_TICK_MS = 30_000;
 
-function toISODate(d: Date): string {
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+function addDays(d: Date, days: number): Date {
+  const out = new Date(d);
+  out.setDate(out.getDate() + days);
+  return out;
 }
 
 export function TestDrive() {
@@ -90,12 +94,29 @@ export function TestDrive() {
   }, [user]);
   const colors = consolidateColors(detail.value?.colors?.filter(c => c.color_type === 'exterior') ?? []);
 
-  const todayISO = useMemo(() => toISODate(new Date()), []);
-  const maxISO = useMemo(() => {
-    const d = new Date();
-    d.setDate(d.getDate() + MAX_HORIZON_DAYS);
-    return toISODate(d);
+  // Live clock: a slot that starts while the form is open closes on its own.
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const tick = () => setNow(new Date());
+    const id = window.setInterval(tick, CLOCK_TICK_MS);
+    const onVisible = () => { if (document.visibilityState === 'visible') tick(); };
+    document.addEventListener('visibilitychange', onVisible);
+    window.addEventListener('focus', tick);
+    return () => {
+      window.clearInterval(id);
+      document.removeEventListener('visibilitychange', onVisible);
+      window.removeEventListener('focus', tick);
+    };
   }, []);
+  const todayISO = localISODate(now);
+  const maxISO = localISODate(addDays(now, MAX_HORIZON_DAYS));
+  // Once every slot of today has started, the earliest bookable day is tomorrow.
+  const todayOpen = TEST_DRIVE_SLOTS.some((s) => !isSlotPast(s.code, todayISO, now));
+  const minISO = todayOpen ? todayISO : localISODate(addDays(now, 1));
+  // Only today's slots close by the clock; a past day is already refused by the date check.
+  const slotPast = (code: string) => date === todayISO && isSlotPast(code, date, now);
+  const pastSlotMsg = 'Khung giờ này đã qua. Vui lòng chọn khung giờ muộn hơn hoặc ngày khác.';
+  const slotExpired = Boolean(slot) && slotPast(slot);
 
   useEffect(() => {
     updateUiContext({ page: 'test-drive', vehicleId: vehicleId || null, variantId: variantId || null, variantIds: [], search: '' });
@@ -176,10 +197,13 @@ export function TestDrive() {
     }
     if (!date) {
       errs.date = need;
-    } else if (date < todayISO || date > maxISO) {
-      errs.date = t('testdrive.errDate', { defaultValue: `Ngày mong muốn từ hôm nay đến ${MAX_HORIZON_DAYS} ngày tới.` });
+    } else if (date < minISO || date > maxISO) {
+      errs.date = todayOpen || date !== todayISO
+        ? t('testdrive.errDate', { defaultValue: `Ngày mong muốn từ hôm nay đến ${MAX_HORIZON_DAYS} ngày tới.` })
+        : 'Hôm nay đã hết khung giờ lái thử. Vui lòng chọn từ ngày mai.';
     }
     if (!slot) errs.slot = need;
+    else if (slotExpired) errs.slot = pastSlotMsg;
     if (!city) errs.city = need;
     if (!showroomId || !chosenShowroom) errs.showroom = 'Vui lòng chọn showroom để tư vấn viên tại đó xác nhận lịch.';
     if (note.trim().length > 500 || /<[^>]*>/.test(note)) {
@@ -226,6 +250,8 @@ export function TestDrive() {
         idempotency_key: idempotencyKey.current,
       });
       setDone(res);
+      // The confirmation replaces the form; bring its top into view instead of leaving the reader mid-page.
+      window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     } catch (err) {
       submitted.current = false;
       setError(apiErrorMessage(err));
@@ -238,9 +264,10 @@ export function TestDrive() {
   const errText = (key: string) => (fieldErrors[key] ? <em role="alert" id={`td-err-${key}`} className="tdrive__field-error">{fieldErrors[key]}</em> : null);
 
   return (
-    <div className="tdrive">
+    <div className={`tdrive${done ? ' tdrive--done' : ''}`}>
       <div className="tdrive__grid">
-        <div className="tdrive__editorial">
+        {/* Once booked, the confirmation stands alone in the middle of the page. */}
+        {!done && <div className="tdrive__editorial">
           <p className="v-eyebrow">{t('lead.testTitle')}</p>
           <h1 className="v-h1 tdrive__title">
             <span className="tdrive__title-line">{t('testdrive.titleA', { defaultValue: 'Trải nghiệm VinFast' })}</span>
@@ -261,7 +288,7 @@ export function TestDrive() {
               defaultValue: 'Ngày, giờ và khu vực là mong muốn của bạn, chưa phải lịch hẹn được xác nhận.',
             })}
           </p>
-        </div>
+        </div>}
 
         <div className="tdrive__panel">
           {!done && <PageHead title={t('lead.testTitle')} subtitle={t('lead.testSub')} />}
@@ -369,18 +396,31 @@ export function TestDrive() {
                 <h2 id="td-sec-time">{t('testdrive.secTime', { defaultValue: 'Thời gian' })}</h2>
                 <div className="tdrive__duo">
                   <div>
-                    <Input label={t('lead.wantDate')} type="date" value={date} min={todayISO} max={maxISO} onChange={(e) => setDate(e.target.value)} required {...invalid('date')} />
+                    <Input label={t('lead.wantDate')} type="date" value={date} min={minISO} max={maxISO} onChange={(e) => setDate(e.target.value)} required {...invalid('date')} />
                     {errText('date')}
                   </div>
                   <div>
                     <label className="tdrive__field" htmlFor="td-slot">
                       <span>Khung giờ mong muốn</span>
-                      <select id="td-slot" value={slot} onChange={(e) => setSlot(e.target.value)} required {...invalid('slot')}>
+                      <select id="td-slot" value={slot} onChange={(e) => setSlot(e.target.value)} required
+                        {...(slotExpired ? { 'aria-invalid': true as const, 'aria-describedby': 'td-err-slot' } : invalid('slot'))}>
                         <option value="">Chọn khung giờ</option>
-                        {TEST_DRIVE_SLOTS.map((option) => <option key={option.code} value={option.code}>{option.label}</option>)}
+                        {TEST_DRIVE_SLOTS.map((option) => {
+                          const past = slotPast(option.code);
+                          return (
+                            <option key={option.code} value={option.code} disabled={past}>
+                              {past ? `${option.label} · đã qua` : option.label}
+                            </option>
+                          );
+                        })}
                       </select>
                     </label>
-                    {errText('slot')}
+                    {slotExpired && !fieldErrors.slot
+                      ? <em role="alert" id="td-err-slot" className="tdrive__field-error">{pastSlotMsg}</em>
+                      : errText('slot')}
+                    {date === todayISO && !slotExpired && !fieldErrors.slot && TEST_DRIVE_SLOTS.some((s) => slotPast(s.code)) && (
+                      <small className="tdrive__hint">Hôm nay chỉ còn các khung giờ chưa bắt đầu.</small>
+                    )}
                   </div>
                 </div>
               </motion.section>
@@ -439,7 +479,7 @@ export function TestDrive() {
         <div>
           <span className="v-eyebrow">{t('home.bookTest')}</span>
           <h2 className="v-h2" id="visit-title">Hệ thống showroom</h2>
-          <p className="v-lede">Lịch lái thử được chuyển thẳng đến đội tư vấn của showroom bạn chọn. Hotline toàn quốc: 1900 23 23 89.</p>
+          <p className="v-lede">Lịch lái thử được chuyển thẳng đến đội tư vấn của showroom bạn chọn.</p>
         </div>
         <dl className="tdrive__contacts">
           {(showrooms.value ?? []).map((sr) => (
@@ -459,6 +499,9 @@ export function TestDrive() {
         .tdrive__editorial { display: flex; flex-direction: column; gap: 20px; position: sticky; top: 96px; padding-top: 22px; }
         .tdrive__editorial h1 { margin: 0; }
         .tdrive__note { font-size: 12.5px; color: var(--v-text-muted); margin: 0; }
+        .tdrive--done .tdrive__grid { grid-template-columns: minmax(0, 1fr); justify-items: center; }
+        .tdrive--done .tdrive__panel { width: 100%; max-width: 820px; margin-top: clamp(8px, 4vh, 40px); padding: clamp(28px, 4vw, 48px); border-radius: 28px; box-shadow: 0 30px 70px -40px rgba(15, 23, 42, .28); }
+        .tdrive__hint { display: block; margin-top: 6px; font-size: 12.5px; color: var(--v-text-muted, #667386); }
         .tdrive__panel { background: var(--vf-surface, #fff); min-width: 0; padding: clamp(20px, 3vw, 36px); border: 1px solid var(--vf-line, #e5e7eb); border-radius: 20px; box-shadow: 0 8px 28px rgba(15, 23, 42, .06); }
         .tdrive__editorial h1 { font-size: clamp(32px, 3.3vw, 52px); font-weight: 600; line-height: 1.08; max-width: none; text-wrap: balance; }
         .tdrive__title-line { display: block; white-space: nowrap; }

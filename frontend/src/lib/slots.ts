@@ -19,6 +19,30 @@ export const TEST_DRIVE_SLOTS: Array<{ code: string; label: string }> = [
 
 const HHMM = /^(\d{1,2}):(\d{2})$/;
 
+/** Local calendar date as YYYY-MM-DD (what an <input type="date"> holds). */
+export function localISODate(d: Date): string {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+/** Minutes after midnight when a test-drive slot starts ("13:30-15:30" -> 810); null for anything else. */
+export function slotStartMinutes(code: string): number | null {
+  if (!TEST_DRIVE_SLOTS.some((s) => s.code === code)) return null;
+  const hm = HHMM.exec(code.split('-')[0]);
+  return hm ? Number(hm[1]) * 60 + Number(hm[2]) : null;
+}
+
+/**
+ * A slot that has already started cannot be booked: every slot on a past day,
+ * and on today the ones whose start time is now or earlier. The backend
+ * applies the same rule on the showroom clock (lead_schemas.TestDriveCreate).
+ */
+export function isSlotPast(code: string, dateISO: string, now: Date): boolean {
+  const today = localISODate(now);
+  if (dateISO !== today) return dateISO < today;
+  const start = slotStartMinutes(code);
+  return start != null && start <= now.getHours() * 60 + now.getMinutes();
+}
+
 /** Human label for any stored time value: slot codes, legacy words, or HH:MM. */
 export function timeSlotLabel(value?: string | null): string | null {
   if (!value) return null;
