@@ -4,8 +4,8 @@
  * feature must be present — backend rule), price slider unsets at max bound.
  */
 import { useTranslation } from 'react-i18next';
-import { formatPriceVnd } from '../../lib/format';
-import { featureCategoryVi } from '../../lib/catalogLabels';
+import { formatPriceVnd, toUILang } from '../../lib/format';
+import { featureCategoryT } from '../../lib/catalogLabels';
 import type { CatalogFilters, FilterOptions } from '../../api/catalogApi';
 
 interface Props {
@@ -22,7 +22,9 @@ const RANGE_VALUES: Array<number | undefined> = [undefined, 300, 450, 600];
 const PRICE_VALUES: Array<number | undefined> = [undefined, 500_000_000, 900_000_000, 1_200_000_000];
 
 export function FilterSidebar({ filters, bounds, search, onSearch, onChange, onClear }: Props) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const lang = toUILang(i18n.language);
+  const fallbackCat = t('catalog.features');
 
   const RANGE_PRESETS = RANGE_VALUES.map((value) => ({
     value,
@@ -54,7 +56,7 @@ export function FilterSidebar({ filters, bounds, search, onSearch, onChange, onC
   const features = bounds?.features ?? [];
   const grouped = new Map<string, typeof features>();
   for (const f of features) {
-    const key = f.category || 'Tính năng';
+    const key = f.category || fallbackCat;
     if (!grouped.has(key)) grouped.set(key, []);
     grouped.get(key)!.push(f);
   }
@@ -123,7 +125,7 @@ export function FilterSidebar({ filters, bounds, search, onSearch, onChange, onC
               t('catalog.seatsValue', { v: s }),
               filters.seat_count === s,
               () => onChange({ ...filters, seat_count: filters.seat_count === s ? undefined : s }),
-              t('catalog.seatsExact', { v: s, defaultValue: `${s} chỗ` }),
+              t('catalog.seatsExact', { v: s }),
             ),
           )}
         </div>
@@ -159,8 +161,8 @@ export function FilterSidebar({ filters, bounds, search, onSearch, onChange, onC
           aria-label={t('catalog.maxPriceAria')}
         />
         <div className="fside__range-labels" aria-hidden="true">
-          <span>{formatPriceVnd(minBound)}</span>
-          <span>{formatPriceVnd(filters.max_price ?? maxBound)}</span>
+          <span>{formatPriceVnd(minBound, lang)}</span>
+          <span>{formatPriceVnd(filters.max_price ?? maxBound, lang)}</span>
         </div>
         <div className="fside__opts">
           {PRICE_PRESETS.map((p) =>
@@ -177,11 +179,11 @@ export function FilterSidebar({ filters, bounds, search, onSearch, onChange, onC
       {features.length > 0 && (
         <section className="fside__group" aria-label={t('catalog.features')}>
           <h3>{t('catalog.features')}</h3>
-          <p className="fside__rule">{t('catalog.featureRule', { defaultValue: '' })}</p>
+          <p className="fside__rule">{t('catalog.featureRule')}</p>
           {[...grouped.entries()].map(([cat, list]) => (
             <div key={cat} className="fside__cat">
-              <h4>{t(`featCat.${cat}`, { defaultValue: featureCategoryVi(cat) })}</h4>
-              <div className="fside__opts" role="group" aria-label={t(`featCat.${cat}`, { defaultValue: featureCategoryVi(cat) })}>
+              <h4>{cat === fallbackCat ? fallbackCat : featureCategoryT(cat, t)}</h4>
+              <div className="fside__opts" role="group" aria-label={cat === fallbackCat ? fallbackCat : featureCategoryT(cat, t)}>
                 {list.map((f) =>
                   optButton(f.name, selectedFeatures.includes(f.code), () => toggleFeature(f.code), f.name),
                 )}

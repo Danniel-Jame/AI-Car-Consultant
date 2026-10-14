@@ -1,9 +1,14 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { calculateRollingCost, ROLLING_SOURCES, type PlateRegion } from '../../lib/rollingCost';
+import { toUILang } from '../../lib/format';
 
-const money = (value: number) => `${Math.round(value).toLocaleString('vi-VN')} ₫`;
+const money = (value: number, lang: 'vi' | 'en' = 'vi') =>
+  `${Math.round(value).toLocaleString(lang === 'en' ? 'en-US' : 'vi-VN')} ₫`;
 
 export function RollingCostCalculator({ priceVnd, seats }: { priceVnd: number; seats: number }) {
+  const { t, i18n } = useTranslation();
+  const lang = toUILang(i18n.language);
   const [region, setRegion] = useState<PlateRegion>('zone1');
   const result = calculateRollingCost({ priceVnd, seats, region });
   const scheduleExpired = new Date() > new Date('2030-12-31T23:59:59+07:00');
@@ -13,7 +18,7 @@ export function RollingCostCalculator({ priceVnd, seats }: { priceVnd: number; s
       <div className="rolling-cost__intro">
         <span className="rolling-cost__eyebrow">DỰ TOÁN BAN ĐẦU</span>
         <h3>Chi phí lăn bánh</h3>
-        <p>Xe điện mới · đăng ký lần đầu · sử dụng cá nhân · {seats} chỗ</p>
+        <p>Xe điện mới · đăng ký lần đầu · sử dụng cá nhân · {t('catalog.seatsExact', { v: seats })}</p>
       </div>
       <label className="rolling-cost__field">
         <span>Nơi đăng ký biển số</span>
@@ -28,14 +33,14 @@ export function RollingCostCalculator({ priceVnd, seats }: { priceVnd: number; s
         <p role="status" className="rolling-cost__alert">Dữ liệu xe này chưa đủ điều kiện tính: cần giá hợp lệ và xe chở người từ 2 đến 9 chỗ.</p>
       ) : (
         <div className="rolling-cost__result" aria-live="polite" key={region} style={{ animation: 'tco-in 300ms cubic-bezier(0.22, 1, 0.36, 1)' }}>
-          <div className="rolling-cost__row"><span>Giá xe</span><strong>{money(result.priceVnd)}</strong></div>
-          <div className="rolling-cost__row"><span>Lệ phí trước bạ lần đầu · 0%</span><strong>{money(result.registrationVnd)}</strong></div>
-          <div className="rolling-cost__row"><span>Đăng ký, cấp biển số</span><strong>{money(result.platesVnd)}</strong></div>
-          <div className="rolling-cost__row"><span>Phí sử dụng đường bộ · 12 tháng</span><strong>{money(result.roadYearVnd)}</strong></div>
-          <div className="rolling-cost__row"><span>Bảo hiểm TNDS bắt buộc · 12 tháng, gồm VAT 10%</span><strong>{money(result.liabilityInsuranceYearVnd)}</strong></div>
-          <div className="rolling-cost__row"><span>Lệ phí cấp tem & hồ sơ · miễn kiểm định lần đầu</span><strong>{money(result.inspectionVnd)}</strong></div>
-          <div className="rolling-cost__row rolling-cost__row--fees"><span>Các khoản phí đã tính</span><strong>{money(result.knownFeesVnd)}</strong></div>
-          <div className="rolling-cost__total"><span>Tạm tính lăn bánh</span><strong>{money(result.knownTotalVnd)}</strong></div>
+          <div className="rolling-cost__row"><span>{t('tco.carPrice')}</span><strong>{money(result.priceVnd, lang)}</strong></div>
+          <div className="rolling-cost__row"><span>Lệ phí trước bạ lần đầu · 0%</span><strong>{money(result.registrationVnd, lang)}</strong></div>
+          <div className="rolling-cost__row"><span>Đăng ký, cấp biển số</span><strong>{money(result.platesVnd, lang)}</strong></div>
+          <div className="rolling-cost__row"><span>Phí sử dụng đường bộ · 12 tháng</span><strong>{money(result.roadYearVnd, lang)}</strong></div>
+          <div className="rolling-cost__row"><span>Bảo hiểm TNDS bắt buộc · 12 tháng, gồm VAT 10%</span><strong>{money(result.liabilityInsuranceYearVnd, lang)}</strong></div>
+          <div className="rolling-cost__row"><span>Lệ phí cấp tem & hồ sơ · miễn kiểm định lần đầu</span><strong>{money(result.inspectionVnd, lang)}</strong></div>
+          <div className="rolling-cost__row rolling-cost__row--fees"><span>Các khoản phí đã tính</span><strong>{money(result.knownFeesVnd, lang)}</strong></div>
+          <div className="rolling-cost__total"><span>Tạm tính lăn bánh</span><strong>{money(result.knownTotalVnd, lang)}</strong></div>
           <p className="rolling-cost__caveat">Chưa gồm lựa chọn màu sơn nâng cao, phụ kiện, bảo hiểm thân vỏ tự nguyện và ưu đãi riêng tại đại lý.</p>
         </div>
       )}

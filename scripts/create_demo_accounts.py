@@ -36,12 +36,16 @@ routing, history and permissions as the web app):
    timestamps (lead, history, drive, notices, session, review) back to the
    day it is meant to have happened, so trends span 60 days.
 
-Credentials and a summary are written to .local/demo-accounts.json and
-.local/demo-accounts.md (both gitignored). Existing passwords are kept for
-usernames already in the file.
+Passwords: when DEMO_ACCOUNT_PASSWORD is set (.env, at least
+STAFF_PASSWORD_MIN_LENGTH characters) every demo account uses it, so a team that
+shares one value logs in with the same credentials on every machine. Otherwise
+passwords already in .local/demo-accounts.json are kept and new usernames get a
+random one. Credentials and a summary are written to .local/demo-accounts.json
+and .local/demo-accounts.md (both gitignored).
 
 Usage:
     python -m scripts.create_demo_accounts --reset   # wipe accounts and their data, rebuild
+    python -m scripts.create_demo_accounts --ensure  # Docker: seed an empty DB, else only sync logins
 """
 
 import os
@@ -64,7 +68,7 @@ from datetime import UTC, date, datetime, timedelta  # noqa: E402
 from uuid import uuid4  # noqa: E402
 from zoneinfo import ZoneInfo  # noqa: E402
 
-from sqlalchemy import select, text  # noqa: E402
+from sqlalchemy import func, select, text  # noqa: E402
 
 from src.config import get_settings  # noqa: E402
 from src.database import get_session_factory  # noqa: E402
@@ -73,6 +77,7 @@ from src.models.user import User, UserRole  # noqa: E402
 from src.services.auth import get_password_hash, verify_password  # noqa: E402
 
 CREDENTIAL_FILE = os.path.join(".local", "demo-accounts.json")
+SHARED_PASSWORD_ENV = "DEMO_ACCOUNT_PASSWORD"
 SUMMARY_FILE = os.path.join(".local", "demo-accounts.md")
 HOTLINE = "1900 23 23 89"
 LOCAL_TZ = ZoneInfo("Asia/Ho_Chi_Minh")
@@ -235,13 +240,25 @@ def _known_passwords(data: dict) -> dict[str, str]:
     return known
 
 
+def _shared_password() -> str | None:
+    """One password for every demo account, from the environment (None when unset)."""
+    value = os.getenv(SHARED_PASSWORD_ENV, "").strip()
+    if not value:
+        return None
+    minimum = get_settings().staff_password_min_length
+    if len(value) < minimum:
+        raise SystemExit(f"{SHARED_PASSWORD_ENV} must be at least {minimum} characters (staff password policy).")
+    return value
+
+
 def _load_or_create_credentials() -> dict:
-    """Credentials for the whole roster; keeps passwords of usernames already in the file."""
+    """Credentials for the whole roster: the shared password, else the file's, else a new random one."""
     data: dict = {}
     if os.path.exists(CREDENTIAL_FILE):
         with open(CREDENTIAL_FILE, encoding="utf-8") as handle:
             data = json.load(handle)
     known = _known_passwords(data)
+    shared = _shared_password()
     accounts = {}
     for account in ROSTER:
         showroom = SHOWROOM_BY_ID.get(account.showroom_id or "")
@@ -249,7 +266,8 @@ def _load_or_create_credentials() -> dict:
             "username": account.username,
             "email": account.username,
             "phone": account.phone,
-            "password": (known.get(account.username)
+            "password": (shared
+                         or known.get(account.username)
                          or known.get(account.username.replace("@vshowroom.vn", "@p088.local"))
                          or secrets.token_urlsafe(12)),
             "role": account.role.value.upper(),
@@ -259,16 +277,21 @@ def _load_or_create_credentials() -> dict:
             "showroom": showroom["name"] if showroom else None,
         }
     result = {"environment": "development", "generated_at": datetime.now(UTC).isoformat(timespec="seconds"),
-              "accounts": accounts, "seed": None}
+              "accounts": accounts, "seed": data.get("seed")}
     _write_json(result)
     return result
 
 
 def _write_json(data: dict) -> None:
-    os.makedirs(os.path.dirname(CREDENTIAL_FILE), exist_ok=True)
-    with open(CREDENTIAL_FILE, "w", encoding="utf-8") as handle:
-        json.dump(data, handle, indent=2, ensure_ascii=False)
-        handle.write("\n")
+    # A bind-mounted .local owned by another user must not stop the seed: the database is the record.
+    try:
+        os.makedirs(os.path.dirname(CREDENTIAL_FILE), exist_ok=True)
+        with open(CREDENTIAL_FILE, "w", encoding="utf-8") as handle:
+            json.dump(data, handle, indent=2, ensure_ascii=False)
+            handle.write("\n")
+    except OSError as exc:
+        print(f"Warning: could not write {CREDENTIAL_FILE}: {exc}")
+        return
     try:
         os.chmod(CREDENTIAL_FILE, 0o600)
     except OSError:
@@ -310,8 +333,11 @@ def _write_summary(data: dict) -> None:
         lines.append(f"| {entry['full_name']} | `{entry['username']}` | {entry['phone']} | `{entry['password']}` |"
                      f" {CITY_LABELS.get(entry['city'], '')} | {per_customer.get(account.key, 0)} |")
     lines.append("")
-    with open(SUMMARY_FILE, "w", encoding="utf-8") as handle:
-        handle.write("\n".join(lines))
+    try:
+        with open(SUMMARY_FILE, "w", encoding="utf-8") as handle:
+            handle.write("\n".join(lines))
+    except OSError as exc:
+        print(f"Warning: could not write {SUMMARY_FILE}: {exc}")
 
 
 # ------------------------------------------------------------------- database
@@ -448,7 +474,9 @@ def build_plans(rng: random.Random) -> list[Plan]:
             vehicle = _pick_vehicle(rng, days_ago)
             request = "test_drive" if rng.random() < 0.55 else "contact"
             showroom = rng.choice(city_showrooms[customer.city])
-            source = "test_drive" if request == "test_drive" else rng.choices(("contact", "chat"), weights=(3, 1))[0]
+            # Requests by form (contact), by form opened from the chat (chat_form), or made by the assistant (chat).
+            source = "test_drive" if request == "test_drive" else rng.choices(
+                ("contact", "chat_form", "chat"), weights=(3, 1, 1))[0]
             if request == "contact" and rng.random() < 0.25:
                 showroom = None  # "no preference": routed to the city's consultants
             pool = teams[showroom] if showroom else [k for sr in city_showrooms[customer.city] for k in teams[sr]]
@@ -606,6 +634,9 @@ def backdate(db, plan: Plan, rng: random.Random, now: datetime) -> datetime:
         db.execute(text("UPDATE lead_history SET created_at = :at WHERE id = :id"), {"at": stamp, "id": history_id})
     params = {"lead": plan.lead_id, "at": plan.at, "end": end, "claimed": claimed,
               "opened": plan.at - timedelta(minutes=20)}
+    if plan.source == "chat":
+        # The assistant creates these inside the conversation; the customer API cannot mark a lead as AI-made.
+        db.execute(text("UPDATE leads SET source = 'chat' WHERE lead_id = :lead"), {"lead": plan.lead_id})
     db.execute(text("UPDATE leads SET created_at = :at, updated_at = :end, assigned_at = :claimed, "
                     "consulted_at = CASE WHEN consulted_at IS NULL THEN NULL "
                     "ELSE :claimed + (:end - :claimed) * 0.5 END, "
@@ -622,30 +653,85 @@ def backdate(db, plan: Plan, rng: random.Random, now: datetime) -> datetime:
     return end
 
 
+def _api() -> Api:
+    from fastapi.testclient import TestClient
+
+    from src.main import app
+
+    # No context manager: the catalog warm-up in the app lifespan is not needed here.
+    return Api(TestClient(app))
+
+
+def sync_logins(db, accounts: dict) -> int:
+    """Roster accounts already in the database get the current password back; staff are re-activated."""
+    by_username = {entry["username"]: entry for entry in accounts.values()}
+    changed = 0
+    for user in db.scalars(select(User).where(User.username.in_(list(by_username)))):
+        entry = by_username[user.username]
+        if user.role != entry["role"].lower():
+            print(f"Warning: {user.username} has role {user.role}, expected {entry['role'].lower()}; left as is.")
+            continue
+        if not verify_password(entry["password"], user.password_hash):
+            user.password_hash = get_password_hash(entry["password"])
+            changed += 1
+        if user.role != UserRole.CUSTOMER:
+            user.active = True
+    db.commit()
+    return changed
+
+
+def ensure_world() -> None:
+    """Docker start-up: seed an empty database once; afterwards never wipe, only make the demo logins work."""
+    if get_settings().app_env == "production":
+        print("Demo seeding is disabled in production; skipped.")
+        return
+    with get_session_factory()() as db:
+        users = db.scalar(select(func.count()).select_from(User))
+    if not users:
+        print("Empty database: seeding the demo world (takes a minute or two)...")
+        seed_world(_load_or_create_credentials())
+        return
+
+    data = _load_or_create_credentials()
+    accounts = data["accounts"]
+    with get_session_factory()() as db:
+        ensure_showrooms(db)
+        bootstrap_admin(db, accounts["admin"]["password"])
+        changed = sync_logins(db, accounts)
+    api = _api()
+    admin_token = api.login(ADMIN.username, accounts["admin"]["password"], "staff")
+    ensure_consultants(api, admin_token, accounts)
+    _write_summary(data)
+    print(f"Demo logins ready ({changed} password(s) re-synced): {SUMMARY_FILE}. Existing data was kept;"
+          " customers and history are only rebuilt by `python -m scripts.create_demo_accounts --reset`.")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    parser.add_argument("--reset", action="store_true", help="delete every account and its data first (required)")
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--reset", action="store_true", help="delete every account and its data, then rebuild")
+    mode.add_argument("--ensure", action="store_true",
+                      help="seed an empty database; otherwise keep the data and only sync the demo logins")
     args = parser.parse_args()
-    settings = get_settings()
-    if settings.app_env == "production":
+    if args.ensure:
+        ensure_world()
+        return
+    if get_settings().app_env == "production":
         raise RuntimeError("Demo seeding is disabled in production")
-    if not args.reset:
-        raise SystemExit("The history is rebuilt from scratch: run with --reset.")
+    seed_world(_load_or_create_credentials())
 
+
+def seed_world(data: dict) -> None:
+    """Wipe every account and its data, then replay the 60-day history through the API."""
+    settings = get_settings()
     rng = random.Random(RANDOM_SEED)
-    data = _load_or_create_credentials()
     accounts = data["accounts"]
     with get_session_factory()() as db:
         removed = reset_accounts(db)
         ensure_showrooms(db)
         bootstrap_admin(db, accounts["admin"]["password"])
 
-    from fastapi.testclient import TestClient
-
-    from src.main import app
-
-    # No context manager: the catalog warm-up in the app lifespan is not needed here.
-    api = Api(TestClient(app))
+    api = _api()
     admin_token = api.login(ADMIN.username, accounts["admin"]["password"], "staff")
     consultant_ids = ensure_consultants(api, admin_token, accounts)
     staff = {key: {"id": consultant_ids[key],

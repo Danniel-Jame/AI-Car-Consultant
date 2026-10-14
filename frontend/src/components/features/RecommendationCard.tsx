@@ -1,11 +1,13 @@
 /**
- * RecommendationCard — Luxury Automotive AI Vehicle Recommendation Card
- * Displays car thumbnail, key specs, smart match tags, and interactive CTA.
+ * RecommendationCard — vehicle suggested by the AI concierge inside the chat.
+ * Light showroom plate for the car, model + exact variant name, price, key specs,
+ * why it matches and the main trade-off. Every text line wraps; nothing overflows.
  */
 
 import { motion } from 'framer-motion';
-import { Pill } from '../ui/Pill';
+import { useTranslation } from 'react-i18next';
 import { vehicleImageFor } from '../../lib/media';
+import { formatDistanceKm, toUILang } from '../../lib/format';
 import { cn } from '../../lib/cn';
 import './RecommendationCard.css';
 
@@ -13,6 +15,7 @@ export interface RecommendationCardData {
   vehicle_id: string;
   variant_id: string;
   vehicleName?: string;
+  variantName?: string;
   price_vnd: number;
   seat_count: number;
   range_km?: number;
@@ -35,10 +38,11 @@ export const RecommendationCard = ({
   formatPrice,
   className,
 }: RecommendationCardProps) => {
+  const { t, i18n } = useTranslation();
+  const lang = toUILang(i18n.language);
   const cleanId = rec.vehicle_id.toLowerCase().replace(/^vehicle_/, '').trim();
   const imageUrl = vehicleImageFor(cleanId) || vehicleImageFor(rec.vehicle_id) || `/vehicles/${cleanId}.webp`;
-  
-  // Format human-friendly name
+
   const name =
     rec.vehicleName ??
     cleanId
@@ -46,106 +50,78 @@ export const RecommendationCard = ({
       .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
       .join(' ')
       .replace(/^Vf/, 'VF ');
+  // The variant line keeps two versions of the same model apart (e.g. two Herio Green).
+  const variant = rec.variantName && rec.variantName !== name ? rec.variantName : null;
+  const reasons = (rec.match_reasons ?? []).filter(Boolean).slice(0, 2);
+  const tradeOff = rec.trade_offs?.find(Boolean);
 
   return (
     <motion.button
       type="button"
-      className={cn('vf-rec', className)}
+      className={cn('vf-rec', index === 0 && 'vf-rec--top', className)}
       onClick={onClick}
-      initial={{ opacity: 0, y: 12 }}
+      initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: index * 0.06, duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
-      whileHover={{ y: -3 }}
+      transition={{ delay: index * 0.06, duration: 0.26, ease: [0.16, 1, 0.3, 1] }}
       whileTap={{ scale: 0.985 }}
     >
-      {/* Vehicle Image Banner */}
       <div className="vf-rec__media">
-        <div className="vf-rec__glow" />
-        <span className="vf-rec__rank-badge">#{index + 1} Phù hợp nhất</span>
-        <span className="vf-rec__ev-badge">⚡ Thuần điện</span>
+        <span className="vf-rec__rank">
+          {index === 0 ? 'Phù hợp nhất' : `Gợi ý #${index + 1}`}
+        </span>
         <img
           src={imageUrl}
-          alt={name}
+          alt=""
           className="vf-rec__img"
           loading="lazy"
+          decoding="async"
           onError={(e) => {
-            // Show a minimal SVG silhouette instead of breaking
-            const parent = (e.currentTarget as HTMLElement).parentElement;
-            if (parent) {
-              e.currentTarget.style.display = 'none';
-              const ph = parent.querySelector('.vf-rec__placeholder') as HTMLElement | null;
-              if (ph) ph.style.display = 'flex';
-            }
+            e.currentTarget.style.visibility = 'hidden';
           }}
         />
-        {/* SVG placeholder shown when image fails */}
-        <div className="vf-rec__placeholder" style={{ display: 'none' }}>
-          <svg className="vf-rec__car-svg" viewBox="0 0 120 60" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <rect x="10" y="28" width="100" height="22" rx="8" fill="rgba(56,189,248,0.15)" />
-            <path d="M20 28 L35 12 L85 12 L100 28" fill="rgba(56,189,248,0.2)" />
-            <circle cx="32" cy="52" r="8" fill="rgba(56,189,248,0.3)" />
-            <circle cx="88" cy="52" r="8" fill="rgba(56,189,248,0.3)" />
-          </svg>
-          <span className="vf-rec__placeholder-label">{name}</span>
-        </div>
       </div>
 
       <div className="vf-rec__info">
-        <div className="vf-rec__header">
+        <div className="vf-rec__title">
           <div className="vf-rec__name">{name}</div>
-          <div className="vf-rec__price-wrap">
-            <span className="vf-rec__price-label">Giá từ</span>
-            <div className="vf-rec__price">{formatPrice(rec.price_vnd)}</div>
-          </div>
+          {variant && <div className="vf-rec__variant">{variant}</div>}
         </div>
 
-        {/* Specs */}
-        <div className="vf-rec__specs">
-          <span className="vf-rec__spec">
-            <span className="vf-rec__spec-icon" aria-hidden="true">👥</span>
-            {rec.seat_count} chỗ
-          </span>
-          {rec.range_km && (
-            <span className="vf-rec__spec">
-              <span className="vf-rec__spec-icon" aria-hidden="true">⚡</span>
-              {rec.range_km} km
-            </span>
-          )}
-          <span className="vf-rec__spec vf-rec__spec--ev">
-            EV
-          </span>
+        <div className="vf-rec__price-row">
+          <span className="vf-rec__price-label">{t('common.priceFrom')}</span>
+          <span className="vf-rec__price">{formatPrice(rec.price_vnd)}</span>
         </div>
 
-        {/* Smart Match Reasons */}
-        {rec.match_reasons && rec.match_reasons.length > 0 && (
-          <div className="vf-rec__reasons">
-            {rec.match_reasons.slice(0, 2).map((reason, i) => (
-              <Pill key={i} variant="green" size="sm" icon={<span style={{ fontSize: 11 }}>✓</span>}>
-                {reason}
-              </Pill>
+        <ul className="vf-rec__specs" aria-label={t('vehicle.specs')}>
+          <li>{t('catalog.seatsExact', { v: rec.seat_count })}</li>
+          {rec.range_km ? <li>{formatDistanceKm(rec.range_km, lang)}</li> : null}
+          <li>Thuần điện</li>
+        </ul>
+
+        {reasons.length > 0 && (
+          <ul className="vf-rec__reasons">
+            {reasons.map((reason, i) => (
+              <li key={i}>
+                <svg viewBox="0 0 16 16" aria-hidden="true" className="vf-rec__tick">
+                  <path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+                <span>{reason}</span>
+              </li>
             ))}
-          </div>
+          </ul>
         )}
 
-        {/* Trade-off notice */}
-        {rec.trade_offs && rec.trade_offs[0] && (
-          <div className="vf-rec__tradeoff">
-            <span className="vf-rec__tradeoff-icon">ℹ</span>
-            <span>{rec.trade_offs[0]}</span>
-          </div>
+        {tradeOff && (
+          <p className="vf-rec__tradeoff">
+            <span aria-hidden="true">!</span>
+            {tradeOff}
+          </p>
         )}
 
-        {/* Bottom CTA */}
         <div className="vf-rec__cta">
-          <span>Xem chi tiết cấu hình</span>
-          <svg className="vf-rec__arrow" viewBox="0 0 16 16" fill="none">
-            <path
-              d="M6 3L11 8L6 13"
-              stroke="currentColor"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
+          <span>Xem chi tiết phiên bản</span>
+          <svg className="vf-rec__arrow" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M6 3L11 8L6 13" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
         </div>
       </div>

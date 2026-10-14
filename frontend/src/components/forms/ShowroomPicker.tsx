@@ -5,10 +5,10 @@
  * Showrooms are radio cards carrying name, address and opening hours.
  */
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import type { CityCode, Showroom } from '../../types/api';
+import { cityLabelT } from '../../lib/slots';
 import './ShowroomPicker.css';
-
-const CITY_NAMES: Record<CityCode, string> = { hcm: 'TP. Hồ Chí Minh', hn: 'Hà Nội' };
 
 export function ShowroomPicker({
   idPrefix, showrooms, city, onCity, accountCity, value, onChange, hint, cityError, showroomError,
@@ -26,6 +26,7 @@ export function ShowroomPicker({
   cityError?: string;
   showroomError?: string;
 }) {
+  const { t } = useTranslation();
   const [editingCity, setEditingCity] = useState(false);
   const fromAccount = Boolean(accountCity) && city === accountCity && !editingCity;
   const options = city ? showrooms.filter((sr) => sr.city === city) : [];
@@ -35,7 +36,7 @@ export function ShowroomPicker({
       {fromAccount ? (
         <div className="srpick__area">
           <span className="srpick__area-label">Khu vực</span>
-          <strong>{CITY_NAMES[city as CityCode]}</strong>
+          <strong>{cityLabelT(city, t)}</strong>
           <span className="srpick__area-note">theo hồ sơ của bạn</span>
           <button type="button" className="srpick__change" onClick={() => setEditingCity(true)}>Đổi</button>
         </div>
@@ -50,8 +51,8 @@ export function ShowroomPicker({
             aria-describedby={cityError ? `${idPrefix}-err-city` : undefined}
           >
             <option value="">Chọn khu vực</option>
-            <option value="hcm">TP. Hồ Chí Minh</option>
-            <option value="hn">Hà Nội</option>
+            <option value="hcm">{cityLabelT('hcm', t)}</option>
+            <option value="hn">{cityLabelT('hn', t)}</option>
           </select>
         </label>
       )}

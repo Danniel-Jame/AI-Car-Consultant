@@ -12,7 +12,7 @@ import { listVehicles } from '../api/catalogApi';
 import { createLead } from '../api/leadApi';
 import { listShowrooms } from '../api/showroomApi';
 import { useAsync } from 'react-use';
-import { CONTACT_TIME_SLOTS, timeSlotLabel } from '../lib/slots';
+import { CONTACT_TIME_SLOTS, cityLabelT, contactSlotT, timeSlotLabelT } from '../lib/slots';
 import { ensureSessionExists } from '../api/sessionApi';
 import { isValidEmail, isValidPhone, normalizePhone, sanitizeText } from '../lib/validators';
 import { shortRequestCode } from '../lib/format';
@@ -26,10 +26,9 @@ import { SelectedVehicleCard } from '../components/vehicle/SelectedVehicleCard';
 import { ShowroomPicker } from '../components/forms/ShowroomPicker';
 import type { CityCode, LeadResponse, VehicleSummary } from '../types/api';
 
-const CITY_NAMES: Record<CityCode, string> = { hcm: 'TP. Hồ Chí Minh', hn: 'Hà Nội' };
-
 export function Contact() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const lang = i18n.language?.startsWith('en') ? 'en' as const : 'vi' as const;
   const [searchParams] = useSearchParams();
   const sessionId = useAppStore((s) => s.sessionId);
   const setSessionId = useAppStore((s) => s.setSessionId);
@@ -111,26 +110,26 @@ export function Contact() {
     const errs: Record<string, string> = {};
     const cleanName = sanitizeText(name, 120);
     if (cleanName.length < 2 || name.trim().length > 80 || /[<>{}]/.test(name)) {
-      errs.name = t('contact.errName', { defaultValue: 'Họ tên từ 2 đến 80 ký tự.' });
+      errs.name = t('contact.errName');
     }
     // SĐT Việt Nam: đúng 10 số quốc gia (09xxxxxxxx).
     if (!isValidPhone(phone)) {
-      errs.phone = t('contact.errPhone', { defaultValue: 'Số điện thoại di động Việt Nam chưa đúng (VD: 09xxxxxxxx).' });
+      errs.phone = t('contact.errPhone');
     }
     if (email.trim() !== '' && !isValidEmail(email)) {
-      errs.email = t('contact.errEmail', { defaultValue: 'Email chưa đúng định dạng.' });
+      errs.email = t('contact.errEmail');
     }
     if (!vehicleId || !vehicles.some((v) => v.id === vehicleId)) {
-      errs.vehicle = 'Hãy chọn mẫu xe bạn muốn được tư vấn.';
+      errs.vehicle = t('contact.errVehicle');
     }
     if (variantId && !selected?.variants.some((v) => v.id === variantId)) {
-      errs.variant = 'Phiên bản không thuộc mẫu xe đã chọn.';
+      errs.variant = t('contact.errVariant');
     }
     if (note.trim().length > 1000 || /<[^>]*>/.test(note)) {
-      errs.note = t('contact.errNote', { defaultValue: 'Ghi chú tối đa 1000 ký tự.' });
+      errs.note = t('contact.errNote');
     }
     if (!consent) {
-      errs.consent = 'Cần bạn đồng ý để tư vấn viên có thể liên hệ.';
+      errs.consent = t('contact.errConsent');
     }
     return errs;
   }
@@ -141,7 +140,7 @@ export function Contact() {
     const errs = validate();
     setFieldErrors(errs);
     if (Object.keys(errs).length > 0) {
-      setError('Một vài thông tin chưa đúng. Vui lòng xem lại các ô được đánh dấu đỏ.');
+      setError(t('contact.errForm'));
       requestAnimationFrame(() => {
         const first = document.querySelector('.contact__form [aria-invalid="true"]');
         if (first instanceof HTMLElement) {
@@ -172,7 +171,8 @@ export function Contact() {
         preferred_contact_time: slot === '' ? null : slot,
         showroom_id: showroomId || null,
         city: city || null,
-        source: fromChat ? 'chat' : 'contact',
+        // "chat" is reserved for leads the assistant creates itself; this is the customer's own form.
+        source: fromChat ? 'chat_form' : 'contact',
         idempotency_key: idempotencyKey.current,
       });
       setDone(res);
@@ -188,23 +188,23 @@ export function Contact() {
 
   const invalid = (key: string) => (fieldErrors[key] ? { 'aria-invalid': true as const } : {});
   const errText = (key: string) => (fieldErrors[key] ? <em role="alert" className="contact__field-error">{fieldErrors[key]}</em> : null);
-  const callTime = done?.preferred_contact_time ? timeSlotLabel(done.preferred_contact_time) : null;
+  const callTime = done?.preferred_contact_time ? timeSlotLabelT(done.preferred_contact_time, t, lang) : null;
 
   return (
     <div className={`contact${done ? ' contact--done' : ''}`}>
       <div className="contact__grid">
         {/* Once sent, the confirmation stands alone in the middle of the page. */}
         {!done && <aside className="contact__editorial">
-          <p className="v-eyebrow">Tư vấn viên VinFast</p>
-          <h1 className="v-h1 contact__title">Nhận tư vấn từ chuyên viên VinFast</h1>
-          <p className="v-lede contact__lede">Chọn mẫu xe bạn quan tâm. Tư vấn viên của showroom bạn chọn sẽ gọi lại theo khung giờ phù hợp.</p>
-          <SelectedVehicleCard vehicle={selected} variant={selectedVariant} label="Xe bạn quan tâm" />
+          <p className="v-eyebrow">{t('contact.eyebrow')}</p>
+          <h1 className="v-h1 contact__title">{t('contact.title')}</h1>
+          <p className="v-lede contact__lede">{t('contact.lede')}</p>
+          <SelectedVehicleCard vehicle={selected} variant={selectedVariant} label={t('contact.carLabel')} />
         </aside>}
 
         <div className="contact__panel">
           {!user ? (
             <div className="contact__gate">
-              <h2 className="contact__panel-title">Yêu cầu tư vấn</h2>
+              <h2 className="contact__panel-title">{t('contact.panelTitle')}</h2>
               <p>{t('lead.loginToBook')}</p>
               <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                 <Link to="/login" state={{ from: `/contact${searchParams.toString() ? `?${searchParams.toString()}` : ''}` }}>
@@ -223,32 +223,32 @@ export function Contact() {
                   <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" pathLength="1" /></svg>
                 </span>
                 <div>
-                  <h2 id="contact-success-title">Đã gửi yêu cầu tư vấn</h2>
+                  <h2 id="contact-success-title">{t('contact.doneTitle')}</h2>
                   <p>
-                    Tư vấn viên sẽ gọi cho bạn qua số <strong>{done.phone}</strong>
-                    {callTime ? <>, khung giờ <strong>{callTime}</strong>.</> : <> trong giờ làm việc.</>}
+                    {t('contact.doneViaPhone')} <strong>{done.phone}</strong>
+                    {callTime ? <>, {t('contact.doneSlotPrefix')} <strong>{callTime}</strong>.</> : <> {t('contact.doneWorkingHours')}</>}
                   </p>
                 </div>
               </header>
               <dl className="contact__summary">
-                <div><dt>Mã yêu cầu</dt><dd className="contact__code">{shortRequestCode(done.lead_id)}</dd></div>
-                <div><dt>Mẫu xe</dt><dd>{selectedVariant?.name ?? selected?.name ?? done.interested_vehicle_ids.join(', ')}</dd></div>
+                <div><dt>{t('contact.reqCode')}</dt><dd className="contact__code">{shortRequestCode(done.lead_id)}</dd></div>
+                <div><dt>{t('contact.modelLabel')}</dt><dd>{selectedVariant?.name ?? selected?.name ?? done.interested_vehicle_ids.join(', ')}</dd></div>
                 <div className="contact__fact--showroom">
-                  <dt>Showroom</dt>
+                  <dt>{t('contact.showroomLabel')}</dt>
                   <dd>
-                    {chosenShowroom ? chosenShowroom.name : city ? `Showroom phù hợp tại ${CITY_NAMES[city]}` : 'Showroom phù hợp gần bạn'}
+                    {chosenShowroom ? chosenShowroom.name : city ? t('contact.showroomFitCity', { v: cityLabelT(city, t) }) : t('contact.showroomFit')}
                     {chosenShowroom && <small>{chosenShowroom.address}</small>}
                   </dd>
                 </div>
               </dl>
-              <ol className="contact__steps" aria-label="Các bước tiếp theo">
-                <li className="is-done"><strong>Đã tiếp nhận</strong><span>Yêu cầu đã được chuyển tới đội tư vấn.</span></li>
-                <li><strong>Tư vấn viên gọi lại</strong><span>Xác nhận nhu cầu và đề xuất phiên bản phù hợp.</span></li>
-                <li><strong>Lái thử hoặc xem xe</strong><span>Hẹn lịch tại showroom khi bạn sẵn sàng.</span></li>
+              <ol className="contact__steps" aria-label={t('contact.stepsLabel')}>
+                <li className="is-done"><strong>{t('contact.step1')}</strong><span>{t('contact.step1Hint')}</span></li>
+                <li><strong>{t('contact.step2')}</strong><span>{t('contact.step2Hint')}</span></li>
+                <li><strong>{t('contact.step3')}</strong><span>{t('contact.step3Hint')}</span></li>
               </ol>
               <div className="contact__success-actions">
                 <Link to="/my-leads"><Button variant="primary">{t('lead.seeMine')}</Button></Link>
-                <Link to={`/test-drive${variantId ? `?variant=${encodeURIComponent(variantId)}` : ''}`}><Button variant="secondary">Đặt lịch lái thử</Button></Link>
+                <Link to={`/test-drive${variantId ? `?variant=${encodeURIComponent(variantId)}` : ''}`}><Button variant="secondary">{t('contact.bookDrive')}</Button></Link>
               </div>
             </section>
           ) : loading ? (
@@ -258,12 +258,12 @@ export function Contact() {
           ) : (
             <form onSubmit={onSubmit} className="contact__form" noValidate>
               <header>
-                <h2 className="contact__panel-title">Yêu cầu tư vấn</h2>
-                <p className="contact__panel-sub">Mất khoảng một phút. Thông tin tài khoản đã được điền sẵn.</p>
+                <h2 className="contact__panel-title">{t('contact.panelTitle')}</h2>
+                <p className="contact__panel-sub">{t('contact.panelSub')}</p>
               </header>
 
               <fieldset className="contact__section">
-                <legend>Thông tin liên hệ</legend>
+                <legend>{t('contact.secContact')}</legend>
                 <div className="contact__pair">
                   <div>
                     <Input label={t('lead.name')} value={name} onChange={(e) => setName(e.target.value)} required autoComplete="name" maxLength={80} minLength={2} {...invalid('name')} />
@@ -274,18 +274,18 @@ export function Contact() {
                     {errText('phone')}
                   </div>
                 </div>
-                <Input label="Email (không bắt buộc)" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" inputMode="email" maxLength={160} {...invalid('email')} />
+                <Input label={t('contact.email')} type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" inputMode="email" maxLength={160} {...invalid('email')} />
                 {errText('email')}
               </fieldset>
 
               <fieldset className="contact__section">
-                <legend>Xe quan tâm</legend>
+                <legend>{t('contact.secCar')}</legend>
                 <div className="contact__pair">
                   <div>
                     <label className="contact__field" htmlFor="contact-vehicle">
-                      <span>Mẫu xe</span>
+                      <span>{t('contact.model')}</span>
                       <select id="contact-vehicle" value={vehicleId} onChange={(e) => pickVehicle(e.target.value)} required {...invalid('vehicle')}>
-                        <option value="">Chọn mẫu xe</option>
+                        <option value="">{t('contact.pickModel')}</option>
                         {vehicles.map((v) => <option key={v.id} value={v.id}>{v.name}</option>)}
                       </select>
                     </label>
@@ -293,9 +293,9 @@ export function Contact() {
                   </div>
                   <div>
                     <label className="contact__field" htmlFor="contact-variant">
-                      <span>Phiên bản</span>
+                      <span>{t('contact.trim')}</span>
                       <select id="contact-variant" value={variantId} onChange={(e) => setVariantId(e.target.value)} disabled={!selected} {...invalid('variant')}>
-                        <option value="">{selected ? 'Chưa chắc, cần tư vấn thêm' : 'Chọn mẫu xe trước'}</option>
+                        <option value="">{selected ? t('contact.noTrimHint') : t('contact.pickModelFirst')}</option>
                         {(selected?.variants ?? []).map((v) => <option key={v.id} value={v.id}>{v.name}</option>)}
                       </select>
                     </label>
@@ -305,7 +305,7 @@ export function Contact() {
               </fieldset>
 
               <fieldset className="contact__section">
-                <legend>Showroom và thời gian</legend>
+                <legend>{t('contact.secPlace')}</legend>
                 <ShowroomPicker
                   idPrefix="contact"
                   showrooms={showrooms.value ?? []}
@@ -314,34 +314,34 @@ export function Contact() {
                   accountCity={(user.city as CityCode | null | undefined) ?? null}
                   value={showroomId}
                   onChange={setShowroomId}
-                  hint="Không chọn showroom: tư vấn viên trong khu vực của bạn sẽ liên hệ."
+                  hint={t('contact.showroomHint')}
                 />
                 <label className="contact__field" htmlFor="contact-slot">
-                  <span>Khung giờ gọi lại</span>
+                  <span>{t('contact.slotLabel')}</span>
                   <select id="contact-slot" value={slot} onChange={(e) => setSlot(e.target.value)}>
-                    <option value="">Bất kỳ lúc nào trong giờ làm việc</option>
-                    {CONTACT_TIME_SLOTS.filter((o) => o.code !== 'anytime').map((option) => <option key={option.code} value={option.code}>{option.label}</option>)}
+                    <option value="">{t('contact.slotAny')}</option>
+                    {CONTACT_TIME_SLOTS.filter((o) => o.code !== 'anytime').map((option) => <option key={option.code} value={option.code}>{contactSlotT(option.code, t)}</option>)}
                   </select>
                 </label>
               </fieldset>
 
               <fieldset className="contact__section">
-                <legend>Ghi chú</legend>
+                <legend>{t('contact.secNote')}</legend>
                 <label className="contact__field" htmlFor="contact-note">
-                  <span className="sr-only">Ghi chú cho tư vấn viên</span>
-                  <textarea id="contact-note" value={note} onChange={(e) => setNote(e.target.value)} rows={3} maxLength={1000} placeholder="Ví dụ: muốn hỏi về trả góp, đổi xe xăng sang xe điện…" {...invalid('note')} />
+                  <span className="sr-only">{t('contact.noteSr')}</span>
+                  <textarea id="contact-note" value={note} onChange={(e) => setNote(e.target.value)} rows={3} maxLength={1000} placeholder={t('contact.notePh')} {...invalid('note')} />
                 </label>
                 {errText('note')}
               </fieldset>
 
               <label className="contact__check">
                 <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} {...invalid('consent')} />
-                <span>Tôi đồng ý để VinFast liên hệ tư vấn và sử dụng thông tin trên cho mục đích này.</span>
+                <span>{t('contact.consent')}</span>
               </label>
               {errText('consent')}
               {error && <p role="alert" className="contact__error">{error}</p>}
               <Button type="submit" variant="primary" disabled={busy}>
-                {busy ? t('lead.booking') : t('contact.submit', { defaultValue: 'GỬI YÊU CẦU TƯ VẤN' })}
+                {busy ? t('lead.booking') : t('contact.submit')}
               </Button>
             </form>
           )}

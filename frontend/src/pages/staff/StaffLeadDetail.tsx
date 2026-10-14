@@ -15,16 +15,17 @@ import { getLeadContext, scheduleTestDrive, submitReview, updateLeadStatus, upda
 import { assignAdminLead, fetchAdminConsultants, fetchAdminLeadContext, rerouteAdminLead, updateAdminLeadStatus } from '../../api/adminApi';
 import { listVehicles } from '../../api/catalogApi';
 import { apiErrorMessage } from '../../lib/api';
-import { chargingLabelT, formatDistanceKm, formatPriceVnd, usageLabelT } from '../../lib/format';
-import { classificationVi, driveStatusVi, leadStatusVi, reviewStatusVi } from '../../lib/consultantLabels';
+import { chargingLabelT, formatDistanceKm, formatPriceVnd, toUILang, usageLabelT } from '../../lib/format';
+import { classificationT, driveStatusT, leadStatusT, reviewStatusT } from '../../lib/consultantLabels';
 import { leadStage } from '../../lib/consultantTheme';
-import { CITY_LABELS, LEAD_SOURCE_LABELS, timeSlotLabel } from '../../lib/slots';
+import { cityLabelT, leadSourceT, timeSlotLabelT } from '../../lib/slots';
 import { useAuthStore } from '../../store/authStore';
 import { Spinner } from '../../components/ui/Spinner';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { Button } from '../../components/ui/Button';
 import type { LeadStage, ReviewStatus, TestDriveStatus } from '../../types/api';
 import { LeadClose, LeadOutcome } from '../../components/staff/LeadOutcome';
+import { AiBadge } from '../../components/staff/AiBadge';
 import './staffPages.css';
 import { useStaffLive } from '../../components/staff/useStaffLive';
 
@@ -62,11 +63,12 @@ function Panel({ title, children, aside }: { title: string; children: React.Reac
   );
 }
 
-const fmtDateTime = (iso: string) => new Date(iso).toLocaleString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
-const fmtDate = (iso: string) => new Date(`${iso}T00:00:00`).toLocaleDateString('vi-VN', { weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric' });
-
 export function StaffLeadDetail() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const lang = toUILang(i18n.language);
+  const locale = lang === 'en' ? 'en-US' : 'vi-VN';
+  const fmtDateTime = (iso: string) => new Date(iso).toLocaleString(locale, { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  const fmtDate = (iso: string) => new Date(`${iso}T00:00:00`).toLocaleDateString(locale, { weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric' });
   const { leadId = '' } = useParams();
   const isAdmin = useAuthStore((s) => s.user?.role === 'admin');
   const context = useAsyncRetry(() => (isAdmin ? fetchAdminLeadContext(leadId) : getLeadContext(leadId)), [leadId, isAdmin]);
@@ -92,13 +94,13 @@ export function StaffLeadDetail() {
   const variantGroups = useMemo(() => (catalog.value?.items ?? []).filter((v) => v.variants.length > 0), [catalog.value]);
   const variantName = (id: string) => variants.get(id)?.label ?? id;
 
-  if (context.loading && !context.value) return <Spinner label="Đang tải hồ sơ lead…" />;
+  if (context.loading && !context.value) return <Spinner label={t('crm.dLoading')} />;
   if (context.error || !context.value) {
     return (
       <EmptyState
-        title="Không tải được lead"
+        title={t('crm.dFail')}
         description={context.error ? apiErrorMessage(context.error) : undefined}
-        action={<Link to="/staff/leads"><Button variant="secondary">Về danh sách lead</Button></Link>}
+        action={<Link to="/staff/leads"><Button variant="secondary">{t('crm.dBackList')}</Button></Link>}
       />
     );
   }
@@ -156,10 +158,10 @@ export function StaffLeadDetail() {
   }
 
   const needs = [
-    profile.budget_max_vnd ? { label: 'Ngân sách tối đa', value: formatPriceVnd(profile.budget_max_vnd) } : null,
-    profile.seat_count ? { label: 'Số chỗ', value: `${profile.seat_count} chỗ` } : null,
-    profile.usage || profile.usage_modes?.length ? { label: 'Mục đích', value: usageLabelT(profile.usage ?? profile.usage_modes?.[0], t) } : null,
-    profile.daily_distance_km ? { label: 'Quãng đường/ngày', value: formatDistanceKm(profile.daily_distance_km) } : null,
+    profile.budget_max_vnd ? { label: 'Ngân sách tối đa', value: formatPriceVnd(profile.budget_max_vnd, lang) } : null,
+    profile.seat_count ? { label: t('crm.dSeats'), value: `${profile.seat_count} chỗ` } : null,
+    profile.usage || profile.usage_modes?.length ? { label: t('crm.dPurpose'), value: usageLabelT(profile.usage ?? profile.usage_modes?.[0], t) } : null,
+    profile.daily_distance_km ? { label: t('crm.dDaily'), value: formatDistanceKm(profile.daily_distance_km, lang) } : null,
     profile.charging_availability ? { label: 'Điều kiện sạc', value: chargingLabelT(profile.charging_availability, t) } : null,
   ].filter((x): x is { label: string; value: string } => Boolean(x));
 
@@ -170,18 +172,18 @@ export function StaffLeadDetail() {
   };
   return (
     <div className="consult__page">
-      <Link to="/staff/leads" className="st-back">← Danh sách lead</Link>
+      <Link to="/staff/leads" className="st-back">{t('crm.dBackLeads')}</Link>
 
       <div className="st-hero">
         <div>
-          <h2>{lead.name}</h2>
+          <h2 className="ai-name">{lead.name}<AiBadge source={lead.source} size="md" /></h2>
           <p>
-            {LEAD_SOURCE_LABELS[lead.source ?? ''] ?? 'Yêu cầu tư vấn'} · tạo {fmtDateTime(lead.created_at)}
+            {lead.source ? leadSourceT(lead.source, t) : t('source.contact')} · tạo {fmtDateTime(lead.created_at)}
           </p>
         </div>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
-          <span className={`status-pill status-pill--${stage}`}>{leadStatusVi(lead.status)}</span>
-          {lead.classification && <span className={`class-pill class-pill--${lead.classification}`}>{classificationVi(lead.classification)}</span>}
+          <span className={`status-pill status-pill--${stage}`}>{leadStatusT(lead.status, t)}</span>
+          {lead.classification && <span className={`class-pill class-pill--${lead.classification}`}>{classificationT(lead.classification, t)}</span>}
           {ctx.showroom && <span className="st-chip">{ctx.showroom.name}</span>}
           <a className="v-btn v-btn--light" href={`tel:${lead.phone}`} style={{ minHeight: 40 }}>Gọi {lead.phone}</a>
         </div>
@@ -232,15 +234,15 @@ export function StaffLeadDetail() {
             </dl>
           </Panel>
 
-          <Panel title="Đề xuất của AI" aside={review && recIds.length > 0 ? <span className={`status-pill status-pill--${review.status}`}>{reviewStatusVi(review.status)}</span> : undefined}>
+          <Panel title="Đề xuất của AI" aside={review && recIds.length > 0 ? <span className={`status-pill status-pill--${review.status}`}>{reviewStatusT(review.status, t)}</span> : undefined}>
             {recIds.length === 0 ? (
-              <p className="consult__muted">Chưa có đề xuất từ trợ lý AI cho lead này.</p>
+              <p className="consult__muted">{t('crm.dNoSuggest')}</p>
             ) : (
               <ul className="st-recs">
                 {recIds.map((id) => (
                   <li key={id} className="st-rec">
                     <strong>{variantName(id)}</strong>
-                    {variants.get(id)?.price ? <span>{formatPriceVnd(variants.get(id)!.price)}</span> : null}
+                    {variants.get(id)?.price ? <span>{formatPriceVnd(variants.get(id)!.price, lang)}</span> : null}
                     {reasonsFor(id).length > 0 && <em>✓ {reasonsFor(id).join(' · ')}</em>}
                   </li>
                 ))}
@@ -249,8 +251,8 @@ export function StaffLeadDetail() {
             {review && review.status !== 'pending' && (
               <div className="st-review">
                 {review.approved_variant_ids.length > 0 && <p style={{ margin: 0 }}><strong>Phiên bản đã tư vấn:</strong> {review.approved_variant_ids.map(variantName).join(', ')}</p>}
-                {review.consultant_note && <p style={{ margin: 0 }}><strong>Ghi chú:</strong> {review.consultant_note}</p>}
-                {review.reviewed_at && <small>Duyệt lúc {fmtDateTime(review.reviewed_at)}</small>}
+                {review.consultant_note && <p style={{ margin: 0 }}><strong>{t('crm.dNote')}</strong> {review.consultant_note}</p>}
+                {review.reviewed_at && <small>{t('crm.dReviewedAt', { v: fmtDateTime(review.reviewed_at) })}</small>}
               </div>
             )}
             {review && review.status === 'pending' && recIds.length > 0 && canReview && (
@@ -258,7 +260,7 @@ export function StaffLeadDetail() {
                 <div className="st-decision" role="group" aria-label="Quyết định">
                   {(['approved', 'adjusted', 'rejected'] as const).map((d) => (
                     <button key={d} type="button" aria-pressed={decision === d} onClick={() => { setDecision(d); setPreset(''); }}>
-                      {d === 'approved' ? 'Giữ đề xuất' : d === 'adjusted' ? 'Điều chỉnh' : 'Từ chối'}
+                      {d === 'approved' ? 'Giữ đề xuất' : d === 'adjusted' ? t('crm.dAdjust') : t('crm.dReject')}
                     </button>
                   ))}
                 </div>
@@ -270,7 +272,7 @@ export function StaffLeadDetail() {
                         <option value="">{i === 0 ? '— Chọn phiên bản —' : '— Không chọn —'}</option>
                         {variantGroups.map((v) => (
                           <optgroup key={v.id} label={v.name}>
-                            {v.variants.map((x) => <option key={x.id} value={x.id}>{x.name}{x.price_vnd ? ` · ${formatPriceVnd(x.price_vnd)}` : ''}</option>)}
+                            {v.variants.map((x) => <option key={x.id} value={x.id}>{x.name}{x.price_vnd ? ` · ${formatPriceVnd(x.price_vnd, lang)}` : ''}</option>)}
                           </optgroup>
                         ))}
                       </select>
@@ -296,7 +298,7 @@ export function StaffLeadDetail() {
             )}
           </Panel>
 
-          <Panel title="Lịch lái thử">
+          <Panel title={t('staff.testDrives')}>
             {ctx.test_drive_requests.length === 0 ? (
               <p className="consult__muted">Chưa có lịch lái thử.</p>
             ) : (
@@ -307,12 +309,12 @@ export function StaffLeadDetail() {
                     <div key={d.id} className="st-drive">
                       <div className="st-drive__info">
                         <strong>{d.variant_name ?? variantName(d.variant_id)}</strong>
-                        <span>{fmtDate(d.requested_date)}{d.preferences?.preferred_time ? ` · ${timeSlotLabel(d.preferences.preferred_time)}` : ''}</span>
+                        <span>{fmtDate(d.requested_date)}{d.preferences?.preferred_time ? ` · ${timeSlotLabelT(d.preferences.preferred_time, t, lang)}` : ''}</span>
                         <span>{d.showroom_name ?? d.preferences?.preferred_location ?? 'Chưa chọn showroom'}</span>
                         {d.preferences?.note && <span>“{d.preferences.note}”</span>}
                       </div>
                       <div className="st-drive__actions">
-                        <span className={`status-pill status-pill--drive status-pill--${status}`}>{driveStatusVi(status)}</span>
+                        <span className={`status-pill status-pill--drive status-pill--${status}`}>{driveStatusT(status, t)}</span>
                         {canReview && status === 'requested' && <Button size="sm" variant="primary" disabled={busy} onClick={() => void run(() => scheduleTestDrive(d.id), 'Đã xác nhận lịch lái thử.')}>Xác nhận lịch</Button>}
                         {canReview && status === 'scheduled' && <Button size="sm" variant="secondary" disabled={busy} onClick={() => void run(() => updateTestDriveStatus(d.id, 'completed'), 'Đã ghi nhận hoàn thành.')}>Hoàn thành</Button>}
                         {canReview && (status === 'requested' || status === 'scheduled') && <Button size="sm" variant="secondary" disabled={busy} onClick={() => void run(() => updateTestDriveStatus(d.id, 'cancelled'), 'Đã hủy lịch.')}>Hủy</Button>}
@@ -349,7 +351,7 @@ export function StaffLeadDetail() {
               <dt>Họ tên</dt><dd>{contact?.full_name ?? lead.name}</dd>
               <dt>Điện thoại</dt><dd className="st-kv__line"><a href={`tel:${lead.phone}`}>{lead.phone}</a></dd>
               {(lead.email ?? contact?.email) && <><dt>Email</dt><dd className="st-kv__line" title={lead.email ?? contact?.email ?? undefined}><a href={`mailto:${lead.email ?? contact?.email}`}>{lead.email ?? contact?.email}</a></dd></>}
-              {lead.preferred_contact_time && <><dt>Giờ gọi</dt><dd>{timeSlotLabel(lead.preferred_contact_time)}</dd></>}
+              {lead.preferred_contact_time && <><dt>Giờ gọi</dt><dd>{timeSlotLabelT(lead.preferred_contact_time, t, lang)}</dd></>}
             </dl>
           </Panel>
 
@@ -364,7 +366,7 @@ export function StaffLeadDetail() {
               ) : (
                 <>
                   <span className="st-place__label">Khu vực</span>
-                  <strong>{contact?.city ? CITY_LABELS[contact.city] ?? contact.city : 'Chưa chọn'}</strong>
+                  <strong>{contact?.city ? cityLabelT(contact.city, t) : 'Chưa chọn'}</strong>
                 </>
               )}
             </div>
@@ -397,7 +399,7 @@ export function StaffLeadDetail() {
                 {[...(ctx.history ?? [])].reverse().map((h, i) => (
                   <li key={i}>
                     {h.from_status && h.from_status !== h.to_status
-                      ? <>{leadStatusVi(h.from_status)} → <strong>{leadStatusVi(h.to_status)}</strong></>
+                      ? <>{leadStatusT(h.from_status, t)} → <strong>{leadStatusT(h.to_status, t)}</strong></>
                       : !h.from_status
                         ? <>{h.actor_role === 'customer' || !h.actor_role ? 'Khách gửi yêu cầu' : 'Tạo lead'}</>
                         : h.actor_role === 'admin' ? <>Quản trị viên cập nhật phân công</> : <>Tiếp nhận lead</>}

@@ -7,16 +7,19 @@
  */
 import { useMemo, useState, type DragEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { updateAdminLeadStatus } from '../../api/adminApi';
 import { updateLeadStatus } from '../../api/leadApi';
 import { apiErrorMessage } from '../../lib/api';
+import { leadStatusT } from '../../lib/consultantLabels';
 import { LEAD_STAGES, LEAD_TRANSITIONS, leadStage, vehicleLabel } from '../../lib/consultantTheme';
 import type { LeadStage, LeadStatus } from '../../types/api';
+import { AiBadge } from '../../components/staff/AiBadge';
 
 /** Stages reached only through the lead's form, with the menu wording that opens it. */
 const NEEDS_FORM: Partial<Record<LeadStage, string>> = { consulted: 'Ghi kết quả tư vấn…', completed: 'Đóng lead…' };
 
-export type KanbanCard = { lead_id: string; name: string; phone: string; status: string; updated_at: string; interested_vehicle_ids: string[]; consultant_name?: string | null };
+export type KanbanCard = { lead_id: string; name: string; phone: string; status: string; updated_at: string; interested_vehicle_ids: string[]; consultant_name?: string | null; source?: string | null };
 type Card = KanbanCard;
 
 const DAY_MS = 86_400_000;
@@ -28,6 +31,7 @@ export function LeadKanban({ leads, isAdmin, names, refresh }: {
   refresh: () => void;
 }) {
   const navigate = useNavigate();
+  const { t } = useTranslation();
   // Optimistic moves until the next poll confirms them.
   const [moved, setMoved] = useState<Record<string, LeadStatus>>({});
   const [dragging, setDragging] = useState<Card | null>(null);
@@ -48,15 +52,15 @@ export function LeadKanban({ leads, isAdmin, names, refresh }: {
 
   async function move(lead: Card, target: LeadStatus) {
     if (!canMove(lead, target)) {
-      const from = LEAD_STAGES.find((s) => s.key === leadStage(current(lead)))?.label;
-      const to = LEAD_STAGES.find((s) => s.key === target)?.label;
+      const from = leadStatusT(leadStage(current(lead)), t);
+      const to = leadStatusT(target, t);
       setMessage({ tone: 'error', text: `Không thể chuyển trực tiếp từ "${from}" sang "${to}". Mở lead để ghi kết quả.` });
       return;
     }
     setMoved((prev) => ({ ...prev, [lead.lead_id]: target }));
     try {
       await (isAdmin ? updateAdminLeadStatus(lead.lead_id, target) : updateLeadStatus(lead.lead_id, target));
-      setMessage({ tone: 'ok', text: `Đã chuyển ${lead.name} sang "${LEAD_STAGES.find((s) => s.key === target)?.label}".` });
+      setMessage({ tone: 'ok', text: `Đã chuyển ${lead.name} sang "${leadStatusT(target, t)}".` });
       refresh();
     } catch (err) {
       setMoved((prev) => {
@@ -90,7 +94,7 @@ export function LeadKanban({ leads, isAdmin, names, refresh }: {
             <section
               key={col.key}
               className={`kanban__col${dragging ? (droppable ? ' is-droppable' : ' is-blocked') : ''}${overColumn === col.key && droppable ? ' is-over' : ''}`}
-              aria-label={`${col.label}: ${col.leads.length} lead`}
+              aria-label={`${leadStatusT(col.key, t)}: ${col.leads.length} lead`}
               onDragOver={(e) => {
                 if (!droppable) return;
                 e.preventDefault();
@@ -101,7 +105,7 @@ export function LeadKanban({ leads, isAdmin, names, refresh }: {
             >
               <header className="kanban__head" style={{ borderTopColor: col.color }}>
                 <span className="kanban__dot" style={{ background: col.color }} />
-                <h2>{col.label}</h2>
+                <h2>{leadStatusT(col.key, t)}</h2>
                 <span className="kanban__count tnum" style={{ color: col.color, background: col.bg }}>{col.leads.length}</span>
               </header>
               <div className="kanban__cards">
@@ -121,7 +125,10 @@ export function LeadKanban({ leads, isAdmin, names, refresh }: {
                       }}
                       onDragEnd={() => { setDragging(null); setOverColumn(null); }}
                     >
-                      <Link to={`/staff/leads/${lead.lead_id}`} className="kanban__name">{lead.name}</Link>
+                      <span className="ai-name">
+                        <Link to={`/staff/leads/${lead.lead_id}`} className="kanban__name">{lead.name}</Link>
+                        <AiBadge source={lead.source} />
+                      </span>
                       <span className="kanban__meta">{lead.phone}</span>
                       <span className="kanban__vehicles">🚗 {vehicleLabel(lead.interested_vehicle_ids, names)}</span>
                       {isAdmin && <span className="kanban__meta">{lead.consultant_name ? `Phụ trách: ${lead.consultant_name}` : 'Chưa có người nhận'}</span>}
@@ -139,8 +146,8 @@ export function LeadKanban({ leads, isAdmin, names, refresh }: {
                             }}
                           >
                             <option value="">Cập nhật…</option>
-                            {targets.map((t) => (
-                              <option key={t} value={t}>{NEEDS_FORM[t] ?? LEAD_STAGES.find((s) => s.key === t)?.label}</option>
+                            {targets.map((tgt) => (
+                              <option key={tgt} value={tgt}>{NEEDS_FORM[tgt] ?? leadStatusT(tgt, t)}</option>
                             ))}
                           </select>
                         )}

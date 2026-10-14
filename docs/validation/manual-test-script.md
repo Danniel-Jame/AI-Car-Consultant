@@ -14,12 +14,21 @@ docker compose --profile frontend --profile demo up -d --build
 
 Chờ `backend` và `frontend` ở trạng thái `healthy`
 (`docker compose ps`). Các container `migrate`, `seed`, `seed-demo-users`,
-`seed-leads` chạy một lần rồi `Exited (0)`; đó là bình thường.
+`seed-demo-world`, `seed-leads` chạy một lần rồi `Exited (0)`; đó là bình thường.
 
-### 0.2 Tạo thế giới demo (4 showroom, 1 admin, 8 tư vấn viên, 48 khách hàng, 60 ngày lịch sử)
+### 0.2 Thế giới demo (4 showroom, 1 admin, 8 tư vấn viên, 48 khách hàng, 60 ngày lịch sử)
 
-Mật khẩu và bảng tóm tắt dữ liệu đã seed nằm trong `.local/demo-accounts.json` và
-`.local/demo-accounts.md` (cả thư mục `.local/` đã gitignore, không chia sẻ ra ngoài).
+Docker tự tạo thế giới demo (`seed-demo-world`, lệnh `create_demo_accounts --ensure`):
+DB trống thì seed đầy đủ một lần (mất 1–2 phút); DB đã có dữ liệu thì **không xóa gì**,
+chỉ tạo lại admin/tư vấn viên còn thiếu và đặt lại mật khẩu các tài khoản demo cho khớp.
+
+Mật khẩu: nếu `.env` có `DEMO_ACCOUNT_PASSWORD` (≥ 12 ký tự) thì **mọi** tài khoản demo
+dùng chung giá trị đó — cả nhóm đặt cùng một giá trị thì đăng nhập giống nhau trên mọi
+máy. Để trống thì mật khẩu sinh ngẫu nhiên **riêng cho từng máy**; khi đó luôn đọc
+`.local/demo-accounts.md` trên chính máy mình, file của người khác không dùng được.
+Bảng tóm tắt nằm trong `.local/demo-accounts.json` và `.local/demo-accounts.md` (thư mục
+`.local/` đã gitignore). Đổi `DEMO_ACCOUNT_PASSWORD` rồi chạy lại
+`docker compose up -d` là mật khẩu được đồng bộ.
 
 Chỉ dùng **một** cơ sở dữ liệu: Postgres của Docker (`localhost:5433`). `DATABASE_URL`
 trong `.env` trỏ vào đó, nên script chạy trên máy ghi thẳng vào DB mà backend Docker dùng.
@@ -38,16 +47,17 @@ python -m scripts.create_demo_accounts --reset   # xóa toàn bộ tài khoản 
 ```
 
 `--reset` xóa người dùng, lead, lịch lái thử, phiên chat và hồ sơ nhu cầu; catalog và
-4 showroom được giữ. Mật khẩu của tên đăng nhập đã có trong file được giữ nguyên.
+4 showroom được giữ. Mật khẩu lấy từ `DEMO_ACCOUNT_PASSWORD`, nếu trống thì giữ mật khẩu
+của tên đăng nhập đã có trong file.
 
 | Vai trò | Tên đăng nhập | Showroom / khu vực |
 |---|---|---|
-| Quản trị viên | `admin.demo@p088.local` | Toàn hệ thống — `/staff/login` |
-| Tư vấn viên | `tvv.lan@p088.local`, `tvv.khoa@p088.local` | VinFast Landmark 81 (HCM) |
-| Tư vấn viên | `tvv.minh@p088.local`, `tvv.thao@p088.local` | VFXanh Thủ Đức (HCM) |
-| Tư vấn viên | `tvv.hoa@p088.local`, `tvv.nam@p088.local` | VinFast Phạm Văn Đồng (HN) |
-| Tư vấn viên | `tvv.tuan@p088.local`, `tvv.ngoc@p088.local` | VinFast Phan Trọng Tuệ (HN) |
-| Khách hàng | 48 tài khoản `…@p088.local` (24 HCM, 24 HN), danh sách trong `.local/demo-accounts.md` | `/login` |
+| Quản trị viên | `admin.demo@vshowroom.vn` | Toàn hệ thống — `/staff/login` |
+| Tư vấn viên | `tvv.lan@vshowroom.vn`, `tvv.khoa@vshowroom.vn` | VinFast Landmark 81 (HCM) |
+| Tư vấn viên | `tvv.minh@vshowroom.vn`, `tvv.thao@vshowroom.vn` | VFXanh Thủ Đức (HCM) |
+| Tư vấn viên | `tvv.hoa@vshowroom.vn`, `tvv.nam@vshowroom.vn` | VinFast Phạm Văn Đồng (HN) |
+| Tư vấn viên | `tvv.tuan@vshowroom.vn`, `tvv.ngoc@vshowroom.vn` | VinFast Phan Trọng Tuệ (HN) |
+| Khách hàng | 48 tài khoản `…@vshowroom.vn` (24 HCM, 24 HN), danh sách trong `.local/demo-accounts.md` | `/login` |
 
 Khách hàng đăng nhập được bằng tên đăng nhập, email hoặc số điện thoại. Tài khoản
 nhân viên bị từ chối ở trang khách hàng và ngược lại (backend kiểm tra `portal`/`role`).
@@ -113,7 +123,7 @@ Ghi kết quả từng bước vào cột **KQ** (Đạt / Lỗi + ghi chú, ả
 | 2.7 | Gửi câu thứ 6 | "Bạn đã dùng hết lượt tư vấn miễn phí…", nút **Đăng nhập** / **Đăng ký** / **Đóng thông báo**; ô nhập bị khóa | |
 | 2.8 | Ở trang `/vehicles/vf8`, hỏi `Xe này có camera 360 không?` | Trả lời theo đúng xe đang xem | |
 
-## 3. Khách hàng (đăng nhập `customer.demo@p088.local`)
+## 3. Khách hàng (đăng nhập `customer.demo@vshowroom.vn`)
 
 | # | Thao tác | Kỳ vọng | KQ |
 |---|---|---|---|
@@ -134,7 +144,7 @@ Ghi kết quả từng bước vào cột **KQ** (Đạt / Lỗi + ghi chú, ả
 | 3.13 | Đăng xuất | Header về "Đăng nhập"; mở chat **không** còn hội thoại của customer | |
 | 3.14 | Đăng xuất ngay khi vừa tải lại trang (bấm nhanh) | Vẫn đăng xuất hẳn, không tự đăng nhập lại (lỗi đã sửa) | |
 
-## 4. Tư vấn viên (Cổng nhân viên, đăng nhập `tvv.minh@p088.local`)
+## 4. Tư vấn viên (Cổng nhân viên, đăng nhập `tvv.minh@vshowroom.vn`)
 
 | # | Thao tác | Kỳ vọng | KQ |
 |---|---|---|---|
@@ -151,7 +161,7 @@ Ghi kết quả từng bước vào cột **KQ** (Đạt / Lỗi + ghi chú, ả
 | 4.8b | **Lịch lái thử**: Xác nhận → Hoàn thành | Trạng thái đổi theo thứ tự; hiện tên showroom và khung giờ | |
 | 4.9 | Mở `/staff/team` | Bị chuyển về `/staff` (chỉ admin) | |
 
-## 5. Quản trị viên (Cổng nhân viên, đăng nhập `admin.demo@p088.local`)
+## 5. Quản trị viên (Cổng nhân viên, đăng nhập `admin.demo@vshowroom.vn`)
 
 > Các thao tác sửa ở mục này ghi thẳng vào DB. Sau khi test xong, dựng lại môi
 > trường (bước 0.1) hoặc chạy lại `create_demo_accounts --reset` để trả dữ liệu về ban đầu.
@@ -176,7 +186,7 @@ Ghi kết quả từng bước vào cột **KQ** (Đạt / Lỗi + ghi chú, ả
 | # | Thao tác | Kỳ vọng | KQ |
 |---|---|---|---|
 | 5b.1 | `/register` với mật khẩu 7 ký tự | Báo "Mật khẩu cần ít nhất 8 ký tự."; 8 ký tự thì đăng ký được | |
-| 5b.2 | `/staff/login` nhập sai mật khẩu `tvv.minh@p088.local` 5 lần | Lần sau báo "Tài khoản tạm khóa … Thử lại sau 15 phút", kể cả khi nhập đúng | |
+| 5b.2 | `/staff/login` nhập sai mật khẩu `tvv.minh@vshowroom.vn` 5 lần | Lần sau báo "Tài khoản tạm khóa … Thử lại sau 15 phút", kể cả khi nhập đúng | |
 | 5b.3 | Đăng nhập sai liên tục hơn 10 lần/phút (bất kỳ tài khoản) | Báo "Bạn đăng nhập sai quá nhiều lần…" (HTTP 429) | |
 | 5b.4 | Khách chưa đăng nhập: xóa localStorage để đổi danh tính khách và chat tiếp | Sau 30 câu/ngày từ cùng mạng vẫn bị chặn ("dùng hết lượt tư vấn miễn phí") | |
 

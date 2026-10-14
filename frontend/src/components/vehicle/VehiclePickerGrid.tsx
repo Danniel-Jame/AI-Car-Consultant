@@ -9,7 +9,8 @@ import { useTranslation } from 'react-i18next';
 import { Dropdown } from '../ui/Dropdown';
 import { catalogImageFor } from '../../lib/media';
 import { Button } from '../ui/Button';
-import { bodyTypeVi } from '../../lib/catalogLabels';
+import { bodyTypeT } from '../../lib/catalogLabels';
+import { formatPriceVnd, toUILang } from '../../lib/format';
 import './VehiclePickerGrid.css';
 
 export interface PickerItem {
@@ -66,7 +67,8 @@ export function VehiclePickerGrid({
   onConfirm,
   labelledBy,
 }: Props) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const lang = toUILang(i18n.language);
   const set = (patch: Partial<PickerFilters>) => onFiltersChange({ ...filters, ...patch });
   const disabled = ctaDisabled ?? selected.length < 2;
   const normalize = (value: string) => value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '');
@@ -80,10 +82,10 @@ export function VehiclePickerGrid({
   });
 
   return (
-    <div className="vpc" aria-label={labelledBy ?? t('compare.pickerTitle', { defaultValue: 'Chọn xe để so sánh' })}>
+    <div className="vpc" aria-label={labelledBy ?? t('compare.pickerTitle')}>
       <div className="vpc__filters">
         <label className="vpc__filter">
-          <span>{t('compare.search', { defaultValue: 'Tìm mẫu xe' })}</span>
+          <span>{t('compare.search')}</span>
           <input
             id="vpc-search"
             type="search"
@@ -91,35 +93,36 @@ export function VehiclePickerGrid({
             maxLength={60}
             onChange={(e) => set({ query: e.target.value })}
             placeholder="VF 8…"
+            aria-label={t('compare.search')}
           />
         </label>
         <div className="vpc__filter">
-          <span>{t('compare.bodyType', { defaultValue: 'Kiểu thân xe' })}</span>
+          <span>{t('compare.bodyType')}</span>
           <Dropdown
-            label={t('compare.bodyType', { defaultValue: 'Kiểu thân xe' })}
+            label={t('compare.bodyType')}
             value={filters.body}
             onChange={(body) => set({ body })}
-            options={[{ value: '', label: t('compare.all', { defaultValue: 'Tất cả' }) }, ...bodyTypes.map((b) => ({ value: b, label: bodyTypeVi(b) }))]}
+            options={[{ value: '', label: t('compare.all') }, ...bodyTypes.map((b) => ({ value: b, label: bodyTypeT(b, t) }))]}
           />
         </div>
         <div className="vpc__filter">
-          <span>{t('compare.seats', { defaultValue: 'Số chỗ' })}</span>
+          <span>{t('compare.seats')}</span>
           <Dropdown
-            label={t('compare.seats', { defaultValue: 'Số chỗ' })}
+            label={t('compare.seats')}
             value={filters.seats}
             onChange={(seats) => set({ seats })}
-            options={[{ value: '', label: t('compare.all', { defaultValue: 'Tất cả' }) }, ...seatCounts.map((n) => ({ value: String(n), label: `${n} chỗ` }))]}
+            options={[{ value: '', label: t('compare.all') }, ...seatCounts.map((n) => ({ value: String(n), label: t('catalog.seatsExact', { v: Number(n) }) }))]}
           />
         </div>
         <div className="vpc__filter">
-          <span>{t('compare.maxPrice', { defaultValue: 'Giá tối đa' })}</span>
+          <span>{t('compare.maxPrice')}</span>
           <Dropdown
-            label={t('compare.maxPrice', { defaultValue: 'Giá tối đa' })}
+            label={t('compare.maxPrice')}
             value={filters.maxPrice}
             onChange={(maxPrice) => set({ maxPrice })}
-            options={[{ value: '', label: t('compare.all', { defaultValue: 'Tất cả' }) }, ...[500_000_000, 900_000_000, 1_200_000_000]
+            options={[{ value: '', label: t('compare.all') }, ...[500_000_000, 900_000_000, 1_200_000_000]
               .filter((v) => maxPriceBound == null || v <= maxPriceBound)
-              .map((v) => ({ value: String(v), label: `≤ ${(v / 1_000_000).toLocaleString('vi-VN')} triệu` }))]}
+              .map((v) => ({ value: String(v), label: `≤ ${formatPriceVnd(v, lang)}` }))]}
           />
         </div>
       </div>
@@ -147,23 +150,23 @@ export function VehiclePickerGrid({
               <span className="vpc__variant">{x.name}</span>
               <span className="vpc__price">
                 {typeof x.price_vnd === 'number'
-                  ? `${x.price_vnd.toLocaleString('vi-VN')} ₫`
-                  : t('compare.unknownPrice', { defaultValue: 'Chưa công bố' })}
+                  ? formatPriceVnd(x.price_vnd, lang)
+                  : t('compare.unknownPrice')}
               </span>
               <span className="vpc__meta">
-                {[x.bodyType, x.seat_count != null ? `${x.seat_count} chỗ` : null].filter(Boolean).join(' · ') ||
-                  t('compare.unknownPrice', { defaultValue: 'Chưa công bố' })}
+                {[x.bodyType, x.seat_count != null ? t('catalog.seatsExact', { v: x.seat_count }) : null].filter(Boolean).join(' · ') ||
+                  t('compare.unknownPrice')}
               </span>
             </button>
           );
         })}
       </div>
       {loading && <p className="vpc__loading">{t('compare.loading')}</p>}
-      {filteredItems.length === 0 && !loading && <p>{t('catalog.empty', { defaultValue: 'Không tìm thấy xe phù hợp.' })}</p>}
+      {filteredItems.length === 0 && !loading && <p>{t('catalog.empty')}</p>}
       {showCta && (
         <div className="vpc__cta">
           <Button variant="primary" size="lg" disabled={disabled} onClick={onConfirm}>
-            {t('compare.compareCta', { defaultValue: 'So sánh' })}
+            {t('compare.compareCta')}
           </Button>
         </div>
       )}

@@ -57,7 +57,7 @@ export function FloatingChat() {
             type="button"
             className="fchat-fab"
             onClick={copilot.open}
-            aria-label={t('chat.open', { defaultValue: `Mở trợ lý ${CONCIERGE_NAME}` })}
+            aria-label={t('chat.open')}
             title={`${CONCIERGE_NAME} · Concierge AI VinFast`}
             whileHover={{ y: -2 }}
             whileTap={{ scale: 0.97 }}
@@ -84,7 +84,7 @@ export function FloatingChat() {
             className="fchat"
             role="dialog"
             aria-modal="false"
-            aria-label={t('chat.dialogLabel', { defaultValue: `Trợ lý tư vấn ${CONCIERGE_NAME}` })}
+            aria-label={t('chat.dialogLabel')}
             initial={{ opacity: 0, y: 28, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 28, scale: 0.96 }}
@@ -99,10 +99,10 @@ export function FloatingChat() {
 
               <div className="fchat__title">
                 <div className="fchat__title-row">
-                  <strong>{t('chat.title', { defaultValue: CONCIERGE_NAME })}</strong>
+                  <strong>{t('chat.title')}</strong>
                 </div>
                 <small className="fchat__subtitle">
-                  {t('chat.online', { defaultValue: 'Concierge AI · VinFast' })}
+                  {t('chat.online')}
                 </small>
               </div>
 
@@ -129,7 +129,7 @@ export function FloatingChat() {
                 {/* Reset / New Chat */}
                 <button
                   type="button"
-                  aria-label="Cuộc trò chuyện mới"
+                  aria-label={t('chat.newChat')}
                   title="Bắt đầu cuộc trò chuyện mới"
                   className="fchat__ctrl-btn"
                   onClick={() => {
@@ -180,8 +180,8 @@ export function FloatingChat() {
                 {/* Close */}
                 <button
                   type="button"
-                  aria-label={t('chat.closeChat', { defaultValue: 'Đóng' })}
-                  title="Đóng chat"
+                  aria-label={t('chat.closeChat')}
+                  title={t('chat.closeChat')}
                   className="fchat__ctrl-btn"
                   onClick={copilot.close}
                 >

@@ -9,19 +9,22 @@
  */
 import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useAsync, useAsyncRetry } from 'react-use';
 import { assignAdminLead, fetchAdminConsultants, fetchAdminLeads, rerouteAdminLead } from '../../api/adminApi';
 import { listShowrooms } from '../../api/showroomApi';
 import { apiErrorMessage } from '../../lib/api';
-import { classificationVi, leadStatusVi } from '../../lib/consultantLabels';
+import { classificationT, leadStatusT } from '../../lib/consultantLabels';
 import { CLASSIFICATIONS, LEAD_STAGES, leadStage, useVehicleNames, vehicleLabel } from '../../lib/consultantTheme';
-import { LEAD_SOURCE_LABELS, timeSlotLabel } from '../../lib/slots';
+import { LEAD_SOURCE_LABELS, leadSourceT, timeSlotLabelT } from '../../lib/slots';
+import { toUILang } from '../../lib/format';
 import { useAuthStore } from '../../store/authStore';
 import { useConsultantLeads } from '../../layouts/StaffLayout';
 import { Spinner } from '../../components/ui/Spinner';
 import { Pagination, usePaged } from '../../components/staff/Pagination';
 import { useStaffLive } from '../../components/staff/useStaffLive';
 import { LeadKanban } from '../consultant/Pipeline';
+import { AiBadge } from '../../components/staff/AiBadge';
 import './staffPages.css';
 
 interface Row {
@@ -54,6 +57,9 @@ const UNASSIGNED = 'none';
 const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 
 export function StaffLeads() {
+  const { t, i18n } = useTranslation();
+  const lang = toUILang(i18n.language);
+  const locale = lang === 'en' ? 'en-US' : 'vi-VN';
   const isAdmin = useAuthStore((s) => s.user?.role === 'admin');
   const names = useVehicleNames();
   const [params, setParams] = useSearchParams();
@@ -168,7 +174,7 @@ export function StaffLeads() {
           <button type="button" aria-pressed={!status} onClick={() => setParam('status', '')}>Tất cả <span className="tnum">{base.length}</span></button>
           {LEAD_STAGES.map((s) => (
             <button key={s.key} type="button" aria-pressed={status === s.key} onClick={() => setParam('status', s.key)}>
-              {s.label} <span className="tnum">{counts[s.key]}</span>
+              {leadStatusT(s.key, t)} <span className="tnum">{counts[s.key]}</span>
             </button>
           ))}
         </div>
@@ -177,21 +183,21 @@ export function StaffLeads() {
       <div className="st-filters">
         <label className="st-filters__search">
           Tìm kiếm
-          <input className="consult__select" type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Tên hoặc số điện thoại" maxLength={80} />
+          <input className="consult__select" type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t('crm.searchPh')} maxLength={80} />
         </label>
         <label>
           Nguồn
           <select className="consult__select" value={source} onChange={(e) => setParam('source', e.target.value)}>
             <option value="">Tất cả nguồn</option>
-            {Object.entries(LEAD_SOURCE_LABELS).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+            {Object.entries(LEAD_SOURCE_LABELS).map(([key]) => <option key={key} value={key}>{leadSourceT(key, t)}</option>)}
           </select>
         </label>
         <label>
           Phân loại
           <select className="consult__select" value={classification} onChange={(e) => setParam('class', e.target.value)}>
             <option value="">Tất cả</option>
-            {CLASSIFICATIONS.map((c) => <option key={c.key} value={c.key}>{c.label}</option>)}
-            <option value={UNASSIGNED}>Chưa phân loại</option>
+            {CLASSIFICATIONS.map((c) => <option key={c.key} value={c.key}>{classificationT(c.key, t)}</option>)}
+            <option value={UNASSIGNED}>{t('leadStage.unclassified')}</option>
           </select>
         </label>
         <label>
@@ -240,26 +246,26 @@ export function StaffLeads() {
       {notice && <p role={notice.kind === 'error' ? 'alert' : 'status'} className={`consult__notice consult__notice--${notice.kind}`}>{notice.text}</p>}
 
       {loading ? (
-        <Spinner label="Đang tải lead…" />
+        <Spinner label={t('crm.loadingLeads')} />
       ) : adminLeads.error ? (
         <p role="alert" className="consult__notice consult__notice--error">{apiErrorMessage(adminLeads.error)}</p>
       ) : view === 'kanban' ? (
         <LeadKanban leads={base} isAdmin={isAdmin} names={names} refresh={isAdmin ? adminLeads.retry : consultantFeed.refresh} />
       ) : filtered.length === 0 ? (
-        <p className="consult__muted">Không có lead phù hợp.</p>
+        <p className="consult__muted">{t('crm.noLead')} {t('crm.tryOtherFilter')}</p>
       ) : (
         <>
           <div className="consult__table-wrapper">
-            <table className="consult__table">
+            <table className="consult__table st-leads-table">
               <thead>
                 <tr>
-                  <th>Khách hàng</th>
-                  <th>Xe quan tâm</th>
+                  <th>{t('crm.customer')}</th>
+                  <th>{t('crm.carInterest')}</th>
                   <th>Nguồn</th>
                   <th>Showroom</th>
                   {isAdmin && <th>Phụ trách</th>}
-                  <th>Trạng thái</th>
-                  <th>Tạo lúc</th>
+                  <th>{t('crm.status')}</th>
+                  <th>{t('crm.createdAt')}</th>
                   <th></th>
                 </tr>
               </thead>
@@ -268,14 +274,14 @@ export function StaffLeads() {
                   <tr key={r.lead_id}>
                     <td>
                       <div className="st-person">
-                        <strong>{r.name}</strong>
+                        <span className="ai-name"><strong>{r.name}</strong><AiBadge source={r.source} /></span>
                         <a className="st-tel" href={`tel:${r.phone}`}>{r.phone}</a>
                       </div>
                     </td>
                     <td>{vehicleLabel(r.interested_vehicle_ids, names)}</td>
                     <td>
-                      {LEAD_SOURCE_LABELS[r.source ?? ''] ?? 'Yêu cầu tư vấn'}
-                      {r.preferred_contact_time && <><br /><small>{timeSlotLabel(r.preferred_contact_time)}</small></>}
+                      <span className="st-nowrap">{r.source ? leadSourceT(r.source, t) : t('source.contact')}</span>
+                      {r.preferred_contact_time && <><br /><small>{timeSlotLabelT(r.preferred_contact_time, t, lang)}</small></>}
                     </td>
                     <td className="st-nowrap">{r.area ?? r.showroom_name ?? (r.showroom_id ? showroomNames.get(r.showroom_id) : null) ?? <small>Chưa chọn</small>}</td>
                     {isAdmin && (
@@ -298,13 +304,13 @@ export function StaffLeads() {
                     )}
                     <td>
                       <div className="st-status-cell">
-                        <span className={`status-pill status-pill--${leadStage(r.status)}`}>{leadStatusVi(r.status)}</span>
-                        {r.classification && <span className={`class-pill class-pill--${r.classification}`}>{classificationVi(r.classification)}</span>}
+                        <span className={`status-pill status-pill--${leadStage(r.status)}`}>{leadStatusT(r.status, t)}</span>
+                        {r.classification && <span className={`class-pill class-pill--${r.classification}`}>{classificationT(r.classification, t)}</span>}
                       </div>
                     </td>
-                    <td>{new Date(r.created_at).toLocaleDateString('vi-VN')}<br /><small>{new Date(r.created_at).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })}</small></td>
+                    <td>{new Date(r.created_at).toLocaleDateString(locale)}<br /><small>{new Date(r.created_at).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' })}</small></td>
                     <td style={{ whiteSpace: 'nowrap' }}>
-                      <Link to={`/staff/leads/${r.lead_id}`}>Chi tiết</Link>
+                      <Link to={`/staff/leads/${r.lead_id}`}>{t('crm.detail')}</Link>
                       {isAdmin && !['completed', 'lost'].includes(leadStage(r.status)) && (
                         <>
                           {' · '}

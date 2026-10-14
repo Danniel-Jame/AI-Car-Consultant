@@ -9,12 +9,15 @@
  */
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useAsyncRetry } from 'react-use';
 import { fetchAdminLeads, fetchAdminTestDrives, fetchSystemOverview, fetchVehicleTrends } from '../../api/adminApi';
 import { apiErrorMessage } from '../../lib/api';
 import { LEAD_STAGES, leadStage } from '../../lib/consultantTheme';
+import { leadStatusT } from '../../lib/consultantLabels';
 import { StageStrip } from '../../components/staff/StageStrip';
-import { LEAD_SOURCE_LABELS, timeSlotLabel } from '../../lib/slots';
+import { leadSourceT, timeSlotLabelT } from '../../lib/slots';
+import { toUILang } from '../../lib/format';
 import { Spinner } from '../../components/ui/Spinner';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { Button } from '../../components/ui/Button';
@@ -44,6 +47,9 @@ interface AttentionGroup {
 }
 
 export function AdminOverview() {
+  const { t, i18n } = useTranslation();
+  const lang = toUILang(i18n.language);
+  const locale = lang === 'en' ? 'en-US' : 'vi-VN';
   const [showroomId, setShowroomId] = useState('');
   const overview = useAsyncRetry(() => fetchSystemOverview(30), []);
   const trends = useAsyncRetry(() => fetchVehicleTrends(30), []);
@@ -57,7 +63,7 @@ export function AdminOverview() {
       <EmptyState
         title="Không tải được số liệu"
         description={overview.error ? apiErrorMessage(overview.error) : undefined}
-        action={<Button variant="primary" onClick={overview.retry}>Thử lại</Button>}
+        action={<Button variant="primary" onClick={overview.retry}>{t('common.retry')}</Button>}
       />
     );
   }
@@ -90,7 +96,7 @@ export function AdminOverview() {
       key: 'drives', title: 'Lái thử sắp tới chưa xác nhận', more: '/staff/test-drives',
       items: unconfirmed.map((d) => ({
         id: d.id, to: `/staff/leads/${d.lead_id}`, title: `${d.customer_name} · ${d.vehicle_name}`,
-        meta: [new Date(`${d.requested_date}T00:00:00`).toLocaleDateString('vi-VN'), timeSlotLabel(d.preferred_time), d.showroom_name].filter(Boolean).join(' · '),
+        meta: [new Date(`${d.requested_date}T00:00:00`).toLocaleDateString(locale), timeSlotLabelT(d.preferred_time, t, lang), d.showroom_name].filter(Boolean).join(' · '),
       })),
     },
   ];
@@ -104,9 +110,9 @@ export function AdminOverview() {
     { icon: '🚗', label: 'Lịch lái thử', value: f.test_drive_requests, note: `${f.drives_by_status?.completed ?? 0} đã lái thử` },
     { icon: '👤', label: 'Khách hàng', value: o.customers, note: 'Tài khoản đã đăng ký' },
   ];
-  const donut = LEAD_STAGES.map((s) => ({ key: s.key, label: s.label, value: o.status_counts[s.key] ?? 0, color: s.color }));
+  const donut = LEAD_STAGES.map((s) => ({ key: s.key, label: leadStatusT(s.key, t), value: o.status_counts[s.key] ?? 0, color: s.color }));
   const sourceTotal = Object.values(o.sources).reduce((a, b) => a + b, 0);
-  const sources = Object.entries(o.sources).sort((a, b) => b[1] - a[1]).map(([key, value]) => ({ key, label: LEAD_SOURCE_LABELS[key] ?? key, value }));
+  const sources = Object.entries(o.sources).sort((a, b) => b[1] - a[1]).map(([key, value]) => ({ key, label: leadSourceT(key, t), value }));
   const leaderboard = [...o.consultants]
     .filter((c) => !showroomId || c.showroom_id === showroomId)
     .sort((a, b) => b.completed - a.completed || b.hot - a.hot || b.total - a.total);
@@ -117,8 +123,8 @@ export function AdminOverview() {
   return (
     <div className="consult__page">
       <header className="consult__page-head consult__page-head--row">
-        <h1>Bảng điều khiển</h1>
-        <Link to="/staff/trends"><Button variant="secondary">Xu hướng dòng xe</Button></Link>
+        <h1>{t('staff.dashboard')}</h1>
+        <Link to="/staff/trends"><Button variant="secondary">{t('staff.trends')}</Button></Link>
       </header>
 
       <section className="ctasks" aria-labelledby="attention-title">

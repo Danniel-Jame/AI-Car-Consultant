@@ -13,8 +13,10 @@
  * 2026-10-14). The backend enforces the same rules (src/services/lead.py).
  */
 import { useState } from 'react';
-import { classificationVi } from '../../lib/consultantLabels';
+import { useTranslation } from 'react-i18next';
+import { classificationT, leadStatusT } from '../../lib/consultantLabels';
 import { CLASSIFICATIONS, leadStage } from '../../lib/consultantTheme';
+import { toUILang } from '../../lib/format';
 import type { LeadOutcome } from '../../api/leadApi';
 import type { LeadClassification, LeadResponse, LeadStage, TestDriveResponse } from '../../types/api';
 
@@ -25,7 +27,11 @@ const STEPS: Array<{ key: Exclude<LeadStage, 'lost'>; label: string; hint: strin
   { key: 'completed', label: 'Hoàn tất', hint: 'Đã đóng lead' },
 ];
 
-const fmt = (iso?: string | null) => (iso ? new Date(iso).toLocaleString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '');
+function useLocaleDate() {
+  const { i18n } = useTranslation();
+  const locale = toUILang(i18n.language) === 'en' ? 'en-US' : 'vi-VN';
+  return (iso?: string | null) => (iso ? new Date(iso).toLocaleString(locale, { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '');
+}
 
 export function LeadOutcome({ lead, canAct, busy, onMove }: {
   lead: LeadResponse;
@@ -35,6 +41,8 @@ export function LeadOutcome({ lead, canAct, busy, onMove }: {
   onMove: (status: LeadStage, outcome: LeadOutcome, ok: string) => void;
 }) {
   const stage = leadStage(lead.status);
+  const { t } = useTranslation();
+  const fmt = useLocaleDate();
   const stepIndex = STEPS.findIndex((s) => s.key === stage);
   const [editing, setEditing] = useState(false);
   const [classification, setClassification] = useState<LeadClassification | ''>(lead.classification ?? '');
@@ -60,7 +68,7 @@ export function LeadOutcome({ lead, canAct, busy, onMove }: {
           <label key={c.key} className={`lo-choice${classification === c.key ? ' is-active' : ''}`}>
             <input type="radio" name="lead-class" value={c.key} checked={classification === c.key} onChange={() => setClassification(c.key)} />
             <span className={`lo-choice__dot lo-choice__dot--${c.key}`} aria-hidden="true" />
-            <span className="lo-choice__text"><strong>{c.label}</strong><small>{c.hint}</small></span>
+            <span className="lo-choice__text"><strong>{classificationT(c.key, t)}</strong><small>{c.hint}</small></span>
           </label>
         ))}
         </div>
@@ -81,7 +89,7 @@ export function LeadOutcome({ lead, canAct, busy, onMove }: {
           return (
           <li key={s.key} className={`${s.key === stage ? 'is-current' : ''}${done ? ' is-done' : ''}`} aria-current={s.key === stage ? 'step' : undefined}>
             <span className="lo-steps__dot" aria-hidden="true">{done ? '✓' : i + 1}</span>
-            <strong>{s.label}</strong>
+            <strong>{leadStatusT(s.key, t)}</strong>
             <small>{s.hint}</small>
           </li>
           );
@@ -118,7 +126,7 @@ export function LeadOutcome({ lead, canAct, busy, onMove }: {
             <dl className="lo-summary">
               <div>
                 <dt>Mức độ tiềm năng</dt>
-                <dd><span className={`class-pill class-pill--${lead.classification}`}>{classificationVi(lead.classification)}</span></dd>
+                <dd><span className={`class-pill class-pill--${lead.classification}`}>{classificationT(lead.classification, t)}</span></dd>
               </div>
               {stage === 'completed' && (
                 <div>
@@ -165,6 +173,8 @@ export function LeadClose({ lead, drives, canAct, busy, onMove }: {
   onMove: (status: LeadStage, outcome: LeadOutcome, ok: string) => void;
 }) {
   const stage = leadStage(lead.status);
+  const { t } = useTranslation();
+  const fmt = useLocaleDate();
   const open = drives.filter((d) => OPEN_DRIVES.has(d.status ?? 'requested'));
   const drove = Boolean(lead.test_drive_confirmed) || drives.some((d) => d.status === 'completed');
 
@@ -173,7 +183,7 @@ export function LeadClose({ lead, drives, canAct, busy, onMove }: {
       <section className="consult__panel lo-final is-closed" aria-labelledby="lo-final-title">
         <h3 id="lo-final-title">Lead đã đóng</h3>
         <p className="lo-final__line">
-          <span className={`status-pill status-pill--${stage}`}>{stage === 'completed' ? 'Hoàn tất' : 'Không liên hệ được'}</span>
+          <span className={`status-pill status-pill--${stage}`}>{leadStatusT(stage, t)}</span>
           {stage === 'completed' && <span>{lead.test_drive_confirmed ? 'Có lái thử' : 'Không lái thử'}</span>}
           <span>Đóng lúc {fmt(lead.closed_at ?? lead.updated_at)}</span>
         </p>

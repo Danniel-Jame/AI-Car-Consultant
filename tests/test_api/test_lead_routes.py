@@ -524,3 +524,23 @@ async def test_a_lead_whose_drive_was_cancelled_closes_without_a_test_drive(clie
     lost = await client.patch(url, json={"status": "lost"}, headers=auth_context)
     assert lost.status_code == 200, lost.text
     assert lost.json()["test_drive_confirmed"] is False
+
+
+@pytest.mark.asyncio
+async def test_only_the_assistant_marks_a_lead_as_ai_made(client, seeded_catalog, db_session):
+    """Customer request 2026-10-14: AI-made leads ("chat", set by the assistant in respond_node)
+    stand apart from forms sent after a chat."""
+    async def create(source):
+        session_id = f"session-{uuid4()}"
+        await _create_session(client, session_id)
+        response = await client.post("/api/v1/leads", json={
+            "name": "Khach Nguon", "phone": "0900000197", "session_id": session_id,
+            "interested_vehicle_ids": [VF8_ID], **({"source": source} if source else {})})
+        assert response.status_code == 201, response.text
+        return response.json()["source"]
+
+    # The customer's own form: never "chat", even from an older client that still sends it.
+    assert await create("chat_form") == "chat_form"
+    assert await create("chat") == "chat_form"
+    assert await create(None) == "contact"
+    assert await create("test_drive") == "contact"

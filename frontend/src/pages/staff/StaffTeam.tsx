@@ -10,15 +10,17 @@
  */
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useAsyncRetry } from 'react-use';
 import {
   fetchAdminConsultants, fetchAdminLeads, fetchAdminShowrooms, fetchAdminTestDrives, fetchSystemOverview,
   updateAdminConsultant, updateAdminShowroom,
 } from '../../api/adminApi';
 import { apiErrorMessage } from '../../lib/api';
-import { classificationVi, driveStatusVi, leadStatusVi } from '../../lib/consultantLabels';
+import { classificationT, driveStatusT, leadStatusT } from '../../lib/consultantLabels';
 import { leadStage, useVehicleNames, vehicleLabel } from '../../lib/consultantTheme';
-import { timeSlotLabel } from '../../lib/slots';
+import { timeSlotLabelT } from '../../lib/slots';
+import { toUILang } from '../../lib/format';
 import { Spinner } from '../../components/ui/Spinner';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { StageStrip } from '../../components/staff/StageStrip';
@@ -29,6 +31,7 @@ import './staffPages.css';
 const pct = (value: number) => `${Math.round(value * 100)}%`;
 
 export function StaffTeam() {
+  const { t } = useTranslation();
   const { showroomId } = useParams();
   const showrooms = useAsyncRetry(() => fetchAdminShowrooms(), []);
   const consultants = useAsyncRetry(() => fetchAdminConsultants(), []);
@@ -118,7 +121,7 @@ export function StaffTeam() {
   return (
     <div className="consult__page">
       <header className="consult__page-head">
-        <h1>Showroom & đội ngũ</h1>
+        <h1>{t('staff.team')}</h1>
       </header>
       {noticeEl}
       <div className="consult__table-wrapper">
@@ -201,6 +204,9 @@ function ShowroomPage({ showroom: s, stats, team, member, busy, run, notice }: {
   run: (key: string, fn: () => Promise<unknown>, ok: string) => Promise<void>;
   notice: React.ReactNode;
 }) {
+  const { t, i18n } = useTranslation();
+  const lang = toUILang(i18n.language);
+  const locale = lang === 'en' ? 'en-US' : 'vi-VN';
   const names = useVehicleNames();
   const leads = useAsyncRetry(() => fetchAdminLeads(), []);
   const drives = useAsyncRetry(() => fetchAdminTestDrives(), []);
@@ -265,11 +271,11 @@ function ShowroomPage({ showroom: s, stats, team, member, busy, run, notice }: {
                 <li key={l.lead_id}>
                   <div>
                     <Link to={`/staff/leads/${l.lead_id}`}><strong>{l.name}</strong></Link>
-                    <small>{vehicleLabel(l.interested_vehicle_ids, names)} · {new Date(l.created_at).toLocaleDateString('vi-VN')}</small>
+                    <small>{vehicleLabel(l.interested_vehicle_ids, names)} · {new Date(l.created_at).toLocaleDateString(locale)}</small>
                   </div>
                   <div className="sr-list__tags">
-                    <span className={`status-pill status-pill--${leadStage(l.status)}`}>{leadStatusVi(l.status)}</span>
-                    {l.classification && <span className={`class-pill class-pill--${l.classification}`}>{classificationVi(l.classification)}</span>}
+                    <span className={`status-pill status-pill--${leadStage(l.status)}`}>{leadStatusT(l.status, t)}</span>
+                    {l.classification && <span className={`class-pill class-pill--${l.classification}`}>{classificationT(l.classification, t)}</span>}
                   </div>
                 </li>
               ))}
@@ -284,9 +290,9 @@ function ShowroomPage({ showroom: s, stats, team, member, busy, run, notice }: {
                 <li key={d.id}>
                   <div>
                     <Link to={`/staff/leads/${d.lead_id}`}><strong>{d.customer_name}</strong></Link>
-                    <small>{d.vehicle_name} · {new Date(`${d.requested_date}T00:00:00`).toLocaleDateString('vi-VN')}{d.preferred_time ? ` · ${timeSlotLabel(d.preferred_time)}` : ''}</small>
+                    <small>{d.vehicle_name} · {new Date(`${d.requested_date}T00:00:00`).toLocaleDateString(locale)}{d.preferred_time ? ` · ${timeSlotLabelT(d.preferred_time, t, lang)}` : ''}</small>
                   </div>
-                  <span className={`status-pill status-pill--${d.status}`}>{driveStatusVi(d.status)}</span>
+                  <span className={`status-pill status-pill--${d.status}`}>{driveStatusT(d.status, t)}</span>
                 </li>
               ))}
             </ul>

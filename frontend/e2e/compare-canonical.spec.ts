@@ -8,15 +8,31 @@ test.setTimeout(120_000);
 
 const IDS2 = 'vf8_eco,vf6_plus';
 
-async function openAllSections(page) {
-  await page.locator('.cmp__section-trigger').first().waitFor({ timeout: 30_000 });
-  for (const name of ['Tổng quan', 'Kích thước', 'Hệ thống truyền động', 'Pin', 'Sạc', 'Ngoại thất', 'Nội thất', 'An ninh', 'ADAS', 'thông minh']) {
-    const trigger = page.getByRole('button', { name: new RegExp(name.replace(/[&]/g, '.')), exact: false });
-    if (await trigger.first().isVisible()) {
-      const expanded = await trigger.first().getAttribute('aria-expanded');
-      if (expanded === 'false') await trigger.first().click();
-    }
+const tabs = (page) => page.getByRole('tablist').getByRole('tab');
+
+/** Visit every spec tab and gather the row labels each one renders. */
+async function collectRowLabels(page): Promise<string[]> {
+  await tabs(page).first().waitFor({ timeout: 30_000 });
+  const labels: string[] = [];
+  const count = await tabs(page).count();
+  for (let i = 0; i < count; i++) {
+    await tabs(page).nth(i).click();
+    await expect(tabs(page).nth(i)).toHaveAttribute('aria-selected', 'true');
+    labels.push(...(await page.locator('.cmp__table tbody th').allInnerTexts()));
   }
+  return labels;
+}
+
+/** Open the tab whose table holds a row containing `text`, and return that row. */
+async function showRow(page, text: string) {
+  await tabs(page).first().waitFor({ timeout: 30_000 });
+  const count = await tabs(page).count();
+  for (let i = 0; i < count; i++) {
+    await tabs(page).nth(i).click();
+    const row = page.locator('.cmp__table tbody tr', { hasText: text });
+    if (await row.count()) return row;
+  }
+  throw new Error(`no compare row contains "${text}"`);
 }
 
 test('0 vehicles → selection state, no fake table', async ({ page }) => {
@@ -31,7 +47,7 @@ test('1 vehicle → selection state, no fake table', async ({ page }) => {
   await expect(page.locator('.cmp__table')).toHaveCount(0);
 });
 
-test('2 vehicles → cards, sticky nav, full schema', async ({ page }) => {
+test('2 vehicles → cards, spec tabs, full schema', async ({ page }) => {
   await page.goto(`/compare?ids=${IDS2}`);
   await expect(page.locator('.cmp__card')).toHaveCount(2, { timeout: 30_000 });
   const rightVehicle = await page.locator('.cmp__card').nth(1).boundingBox();
@@ -39,12 +55,11 @@ test('2 vehicles → cards, sticky nav, full schema', async ({ page }) => {
   expect(rightVehicle).not.toBeNull();
   expect(chooseVehicle).not.toBeNull();
   expect(chooseVehicle!.x).toBeGreaterThan(rightVehicle!.x + rightVehicle!.width - 2);
-  await expect(page.locator('.cmp__catnav button')).toHaveCount(10);
-  await openAllSections(page);
-  const rows = page.locator('.cmp__table tbody tr');
-  expect(await rows.count()).toBeGreaterThan(40);
+  await expect(tabs(page)).toHaveCount(10);
+  const labels = await collectRowLabels(page);
+  expect(labels.length).toBeGreaterThan(40);
   for (const label of ['Giá niêm yết', 'Kiểu thân xe', 'Số chỗ', 'Dài × rộng × cao', 'Dung lượng pin', 'Cảnh báo điểm mù']) {
-    await expect(page.locator('.cmp__table tbody th', { hasText: label }).first()).toBeVisible();
+    expect(labels.some((l) => l.includes(label))).toBe(true);
   }
 });
 
@@ -73,17 +88,15 @@ test('picker search + body-type filters work', async ({ page }) => {
 
 test('both-missing rows render the missing label on both sides', async ({ page }) => {
   await page.goto(`/compare?ids=${IDS2}`);
-  await openAllSections(page);
   // A field neither VF 8 Eco nor VF 6 Plus publishes (shown as "Không công bố" for on-sale models).
-  const row = page.locator('.cmp__table tbody tr', { hasText: 'Hệ thống quản lý nhiệt tích hợp' });
+  const row = await showRow(page, 'Hệ thống quản lý nhiệt tích hợp');
   await expect(row).toBeVisible({ timeout: 30_000 });
   expect(await row.locator('td', { hasText: 'Không công bố' }).count()).toBe(2);
 });
 
 test('explicit false renders Không; verified split gets a star', async ({ page }) => {
   await page.goto(`/compare?ids=${IDS2}`);
-  await openAllSections(page);
-  const row = page.locator('.cmp__table tbody tr', { hasText: 'Cảnh báo phương tiện cắt ngang phía sau' });
+  const row = await showRow(page, 'Cảnh báo phương tiện cắt ngang phía sau');
   await expect(row).toBeVisible({ timeout: 30_000 });
   await expect(row).toContainText('Không');
   await expect(row.locator('.cmp__star')).toHaveCount(1);
@@ -91,28 +104,42 @@ test('explicit false renders Không; verified split gets a star', async ({ page 
 
 test('unknown opposite side never gets a unique marker', async ({ page }) => {
   await page.goto(`/compare?ids=${IDS2}`);
-  await openAllSections(page);
-  const rows = page.locator('.cmp__table tbody tr', { hasText: 'Không công bố' });
-  expect(await rows.count()).toBeGreaterThan(0);
-  expect(await rows.evaluateAll((els) => els.every((el) => !el.querySelector('.cmp__star')))).toBe(true);
+  await tabs(page).first().waitFor({ timeout: 30_000 });
+  let seen = 0;
+  for (let i = 0; i < (await tabs(page).count()); i++) {
+    await tabs(page).nth(i).click();
+    const rows = page.locator('.cmp__table tbody tr', { hasText: 'Không công bố' });
+    seen += await rows.count();
+    expect(await rows.evaluateAll((els) => els.every((el) => !el.querySelector('.cmp__star')))).toBe(true);
+  }
+  expect(seen).toBeGreaterThan(0);
 });
 
-test('accordions open and close', async ({ page }) => {
+test('tabs swap the table in place, without scrolling the page', async ({ page }) => {
   await page.goto(`/compare?ids=${IDS2}`);
-  const trigger = page.locator('.cmp__section-trigger', { hasText: /Ngoại thất/ });
-  await expect(trigger).toBeVisible({ timeout: 30_000 });
-  await expect(trigger).toHaveAttribute('aria-expanded', 'false');
-  await trigger.click();
-  await expect(trigger).toHaveAttribute('aria-expanded', 'true');
-  await trigger.click();
-  await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+  const overview = page.getByRole('tab', { name: 'Tổng quan' });
+  const exterior = page.getByRole('tab', { name: 'Ngoại thất' });
+  await expect(exterior).toBeVisible({ timeout: 30_000 });
+  await expect(overview).toHaveAttribute('aria-selected', 'true');
+  await expect(exterior).toHaveAttribute('aria-selected', 'false');
+  const before = await page.evaluate(() => window.scrollY);
+  await exterior.click();
+  await expect(exterior).toHaveAttribute('aria-selected', 'true');
+  await expect(overview).toHaveAttribute('aria-selected', 'false');
+  // Exactly one panel, the selected one, right under the bar; the page did not jump.
+  await expect(page.getByRole('tabpanel')).toHaveCount(1);
+  await expect(page.getByRole('tabpanel')).toHaveAttribute('aria-labelledby', await exterior.getAttribute('id'));
+  expect(await page.evaluate(() => window.scrollY)).toBe(before);
+  // Arrow keys move between tabs.
+  await exterior.press('ArrowRight');
+  await expect(page.getByRole('tab', { name: 'Nội thất' })).toHaveAttribute('aria-selected', 'true');
 });
 
-test('category nav opens and scrolls to the section', async ({ page }) => {
+test('category tab shows that group right below', async ({ page }) => {
   await page.goto(`/compare?ids=${IDS2}`);
-  await page.locator('.cmp__catnav button', { hasText: 'Nội thất' }).click();
-  const section = page.locator('.cmp__section', { hasText: 'Màn hình' });
-  await expect(section.first()).toBeVisible({ timeout: 15_000 });
+  await page.getByRole('tab', { name: 'Nội thất' }).click();
+  const panel = page.getByRole('tabpanel');
+  await expect(panel).toContainText('Màn hình', { timeout: 15_000 });
 });
 
 test('refresh preserves selection via URL', async ({ page }) => {

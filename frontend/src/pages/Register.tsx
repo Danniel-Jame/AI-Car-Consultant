@@ -6,6 +6,7 @@
  */
 import { useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useAuthStore } from '../store/authStore';
 import { apiErrorMessage } from '../lib/api';
 import {
@@ -33,6 +34,7 @@ const LEVEL_LABEL = ['', 'Yếu', 'Trung bình', 'Khá', 'Mạnh'];
 
 /** `active`: the form is the visible pane of the shared auth card (only then may it take focus). */
 export function RegisterForm({ active = true }: { active?: boolean }) {
+  const { t } = useTranslation();
   const registerAsCustomer = useAuthStore((s) => s.registerAsCustomer);
   const navigate = useNavigate();
   const location = useLocation();
@@ -51,9 +53,9 @@ export function RegisterForm({ active = true }: { active?: boolean }) {
 
   function validate(): Record<string, string> {
     const errs: Record<string, string> = {};
-    if (validateName(form.fullName)) errs.fullName = 'Họ tên từ 2 đến 80 ký tự.';
+    if (validateName(form.fullName)) errs.fullName = t('contact.errName');
     if (!isValidPhone(form.phone)) errs.phone = 'Số điện thoại di động Việt Nam (VD: 09xxxxxxxx).';
-    if (!isValidEmail(form.email) || form.email.trim().length > 100) errs.email = 'Email chưa đúng định dạng.';
+    if (!isValidEmail(form.email) || form.email.trim().length > 100) errs.email = t('contact.errEmail');
     if (validateNewPassword(form.password)) errs.password = `Mật khẩu cần ít nhất ${NEW_PASSWORD_MIN} ký tự.`;
     if (form.confirm !== form.password || !form.confirm) errs.confirm = 'Mật khẩu xác nhận không khớp.';
     if (!agree) errs.agree = 'Vui lòng đồng ý điều khoản để tiếp tục.';

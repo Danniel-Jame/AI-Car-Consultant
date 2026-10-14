@@ -132,13 +132,16 @@ export function consolidateColors(rawColors: VehicleColor[], preservePaintCombin
   return result;
 }
 
-export function getRoofLabel(colorName: string): string {
+export const MONO_ROOF_VI = 'Đồng màu thân xe';
+export const MONO_ROOF_EN = 'Same as body';
+
+export function getRoofLabel(colorName: string, lang: 'vi' | 'en' = 'vi'): string {
   const match = colorName.match(/(?:Body\s*-\s*|\s*-\s*)(.*?)\s*Roof/i);
   if (match) {
     const roofName = match[1].trim();
-    return `Nóc ${roofName}`;
+    return lang === 'en' ? `${roofName} roof` : `Nóc ${roofName}`;
   }
-  return 'Đồng màu thân xe';
+  return lang === 'en' ? MONO_ROOF_EN : MONO_ROOF_VI;
 }
 
 export interface ColorCombination {
@@ -187,8 +190,8 @@ export function groupColors(rawColors: VehicleColor[]): ColorGroup[] {
   // Sort combinations inside each group so that monotone ("Đồng màu thân xe") is first
   for (const group of groups.values()) {
     group.combinations.sort((a, b) => {
-      const aMono = a.roofLabel === 'Đồng màu thân xe';
-      const bMono = b.roofLabel === 'Đồng màu thân xe';
+      const aMono = a.roofLabel === MONO_ROOF_VI || a.roofLabel === MONO_ROOF_EN;
+      const bMono = b.roofLabel === MONO_ROOF_VI || b.roofLabel === MONO_ROOF_EN;
       if (aMono && !bMono) return -1;
       if (!aMono && bMono) return 1;
       return a.name.localeCompare(b.name, 'vi');

@@ -4,7 +4,7 @@
  */
 import { useTranslation } from 'react-i18next';
 import type { CatalogFilters } from '../../api/catalogApi';
-import { bodyTypeVi } from '../../lib/catalogLabels';
+import { bodyTypeT } from '../../lib/catalogLabels';
 import './QuickTabs.css';
 
 interface Props {
@@ -27,7 +27,7 @@ export function QuickTabs({ filters, bodyTypes, onChange }: Props) {
             className={`qtabs__tab${active ? ' is-active' : ''}`}
             onClick={() => onChange({ ...filters, body_type: type || undefined })}
           >
-            {type === '' ? t('catalog.all') : t(`bodyType.${type}`, { defaultValue: bodyTypeVi(type) })}
+            {type === '' ? t('catalog.all') : bodyTypeT(type, t)}
           </button>
         );
       })}

@@ -9,11 +9,13 @@
  */
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useAsync } from 'react-use';
 import { useAuthStore } from '../store/authStore';
 import { listAssignedLeads } from '../api/leadApi';
 import { listShowrooms } from '../api/showroomApi';
 import { ApiError } from '../lib/api';
+import { toUILang } from '../lib/format';
 import type { LeadResponse, Role, StaffNotification } from '../types/api';
 import { BrandLogo } from '../components/layout/BrandLogo';
 import { NotificationBell } from '../components/staff/NotificationBell';
@@ -69,19 +71,21 @@ function Icon({ name }: { name: string }) {
 }
 
 const TITLES: Array<[RegExp, string]> = [
-  [/^\/staff\/leads\/[^/]+/, 'Chi tiết lead'],
-  [/^\/staff\/leads/, 'Lead & khách hàng tiềm năng'],
-  [/^\/staff\/trends/, 'Xu hướng dòng xe'],
-  [/^\/staff\/test-drives/, 'Lịch lái thử'],
-  [/^\/staff\/analytics/, 'Phân tích'],
-  [/^\/staff\/team/, 'Showroom & đội ngũ'],
-  [/^\/staff\/customers/, 'Khách hàng'],
-  [/^\/staff\/catalog/, 'Dòng xe & thông số'],
-  [/^\/staff\/media/, 'Màu sắc & media'],
-  [/^\/staff/, 'Tổng quan'],
+  [/^\/staff\/leads\/[^/]+/, 'staff.leadDetail'],
+  [/^\/staff\/leads/, 'staff.leadsCustomers'],
+  [/^\/staff\/trends/, 'staff.trends'],
+  [/^\/staff\/test-drives/, 'staff.testDrives'],
+  [/^\/staff\/analytics/, 'staff.analytics'],
+  [/^\/staff\/team/, 'staff.team'],
+  [/^\/staff\/customers/, 'staff.customers'],
+  [/^\/staff\/catalog/, 'staff.catalog'],
+  [/^\/staff\/media/, 'staff.media'],
+  [/^\/staff/, 'staff.overview'],
 ];
 
 export function StaffLayout() {
+  const { t, i18n } = useTranslation();
+  const locale = toUILang(i18n.language) === 'en' ? 'en-US' : 'vi-VN';
   const user = useAuthStore((s) => s.user);
   const logout = useAuthStore((s) => s.logout);
   const navigate = useNavigate();
@@ -100,30 +104,32 @@ export function StaffLayout() {
   const timer = useRef<number | null>(null);
 
   // `roles` limits an item to those roles. Mirrors the route guards in App.tsx.
+  // Group titles 'Bán hàng' / 'Quản trị' and the short 'Lead' label stay
+  // Vietnamese: no fitting dict key (see unmapped report).
   const groups: NavGroup[] = useMemo(() => {
     const all: NavGroup[] = [
-      { title: 'Tổng quan', items: [
-        { to: '/staff', label: 'Bảng điều khiển', icon: 'home', end: true },
-        { to: '/staff/trends', label: 'Xu hướng dòng xe', icon: 'chart', roles: ['admin'] },
+      { title: t('staff.overview'), items: [
+        { to: '/staff', label: t('staff.dashboard'), icon: 'home', end: true },
+        { to: '/staff/trends', label: t('staff.trends'), icon: 'chart', roles: ['admin'] },
       ] },
       { title: 'Bán hàng', items: [
         { to: '/staff/leads', label: 'Lead', icon: 'leads', badge: true },
-        { to: '/staff/test-drives', label: 'Lịch lái thử', icon: 'calendar' },
-        { to: '/staff/analytics', label: 'Phân tích của tôi', icon: 'chart', roles: ['consultant'] },
+        { to: '/staff/test-drives', label: t('staff.testDrives'), icon: 'calendar' },
+        { to: '/staff/analytics', label: t('staff.myAnalytics'), icon: 'chart', roles: ['consultant'] },
       ] },
       { title: 'Quản trị', items: [
-        { to: '/staff/team', label: 'Showroom & đội ngũ', icon: 'showroom', roles: ['admin'], end: true,
+        { to: '/staff/team', label: t('staff.team'), icon: 'showroom', roles: ['admin'], end: true,
           // One page per showroom, listed under the menu item.
           children: (showrooms.value ?? []).map((s) => ({ to: `/staff/team/${encodeURIComponent(s.id)}`, label: s.name })) },
-        { to: '/staff/customers', label: 'Khách hàng', icon: 'customers', roles: ['admin'] },
-        { to: '/staff/catalog', label: 'Dòng xe & thông số', icon: 'car', roles: ['admin'] },
-        { to: '/staff/media', label: 'Màu sắc & media', icon: 'media', roles: ['admin'] },
+        { to: '/staff/customers', label: t('staff.customers'), icon: 'customers', roles: ['admin'] },
+        { to: '/staff/catalog', label: t('staff.catalog'), icon: 'car', roles: ['admin'] },
+        { to: '/staff/media', label: t('staff.media'), icon: 'media', roles: ['admin'] },
       ] },
     ];
     return all
       .map((group) => ({ ...group, items: group.items.filter((item) => !item.roles || (user && item.roles.includes(user.role))) }))
       .filter((group) => group.items.length > 0);
-  }, [user, showrooms.value]);
+  }, [user, showrooms.value, t]);
 
   // The first load always runs; only background refreshes pause while the tab is hidden.
   // `announce=false` refreshes without the "new lead" toast (e.g. right after a claim).
@@ -141,7 +147,7 @@ export function StaffLayout() {
       knownIds.current = ids;
       if (fresh.length > 0 && announce) {
         setNewLeadIds((prev) => [...fresh.map((l) => l.lead_id), ...prev].slice(0, 20));
-        setToast(`Có ${fresh.length} lead mới được phân bổ cho bạn`);
+        setToast(t('staff.newLeadsToast', { n: fresh.length }));
       }
     } catch (err) {
       if (err instanceof ApiError && err.status === 401) {
@@ -150,7 +156,7 @@ export function StaffLayout() {
         navigate('/staff/login', { replace: true });
       }
     }
-  }, [isAdmin, navigate]);
+  }, [isAdmin, navigate, t]);
 
   useEffect(() => {
     if (isAdmin) return;
@@ -200,13 +206,16 @@ export function StaffLayout() {
   const feed = useStaffNotifications(Boolean(user), { onChange, onArrive, pollMs: isAdmin ? 60_000 : undefined });
 
   const dismissNew = useCallback(() => setNewLeadIds([]), []);
-  const title = TITLES.find(([re]) => re.test(pathname))?.[1] ?? 'Tổng quan';
+  const titleKey = TITLES.find(([re]) => re.test(pathname))?.[1] ?? 'staff.overview';
+  const title = t(titleKey);
   useEffect(() => {
     const count = feed.unread > 0 ? `(${feed.unread}) ` : '';
-    document.title = `${count}${title} | Cổng nhân viên V-Showroom`;
-  }, [title, feed.unread]);
+    document.title = `${count}${title} | ${t('staff.portalTitle')}`;
+  }, [title, feed.unread, t]);
   const displayName = user?.full_name || user?.username || '';
-  const roleLabel = isAdmin ? 'Quản trị viên' : 'Tư vấn viên';
+  const shortName = isAdmin ? displayName : displayName.split(' ').slice(-1)[0];
+  const greeting = shortName ? t('staff.hello', { v: shortName }) : t('staff.helloGuest');
+  const roleLabel = t(isAdmin ? 'staff.adminRole' : 'staff.consultantRole');
 
   function onLogout() {
     logout();
@@ -216,7 +225,7 @@ export function StaffLayout() {
   return (
     <LeadPollContext.Provider value={{ leads, newLeadIds, newCount: newLeadIds.length, refresh: () => void poll(true), dismissNew }}>
       <div className={`staff${navOpen ? ' is-nav-open' : ''}`}>
-        <aside className="staff__sidebar" aria-label="Điều hướng cổng nhân viên">
+        <aside className="staff__sidebar" aria-label={t('staff.portalAria')}>
           <div className="staff__brand">
             <BrandLogo size={30} />
           </div>
@@ -239,7 +248,7 @@ export function StaffLayout() {
                       >
                         <Icon name={item.icon} />
                         <span>{item.label}</span>
-                        {item.badge && newLeadIds.length > 0 && <span className="staff__badge" aria-label={`${newLeadIds.length} lead mới`}>{newLeadIds.length}</span>}
+                        {item.badge && newLeadIds.length > 0 && <span className="staff__badge" aria-label={t('staff.newLeads', { n: newLeadIds.length })}>{newLeadIds.length}</span>}
                       </NavLink>
                       {item.children && item.children.length > 0 && (
                         <div className="staff__subnav">
@@ -257,16 +266,16 @@ export function StaffLayout() {
             ))}
           </nav>
         </aside>
-        {navOpen && <button type="button" className="staff__scrim" aria-label="Đóng menu" onClick={() => setNavOpen(false)} />}
+        {navOpen && <button type="button" className="staff__scrim" aria-label={t('staff.closeMenu')} onClick={() => setNavOpen(false)} />}
 
         <div className="staff__main">
           <header className="staff__topbar">
-            <button type="button" className="staff__burger" aria-label="Mở menu" aria-expanded={navOpen} onClick={() => setNavOpen((v) => !v)}>
+            <button type="button" className="staff__burger" aria-label={t('staff.openMenu')} aria-expanded={navOpen} onClick={() => setNavOpen((v) => !v)}>
               <span /><span /><span />
             </button>
             <div className="staff__title">
-              <strong>Chào {isAdmin ? displayName : displayName.split(' ').slice(-1)[0] || 'bạn'}</strong>
-              <small>{new Date().toLocaleDateString('vi-VN', { weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric' })}</small>
+              <strong>{greeting}</strong>
+              <small>{new Date().toLocaleDateString(locale, { weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric' })}</small>
             </div>
             <div className="staff__tools">
               <LanguageSwitcher compact />
@@ -285,7 +294,7 @@ export function StaffLayout() {
                       <strong>{displayName}</strong>
                       <small>{user?.username}</small>
                     </div>
-                    <button type="button" role="menuitem" onClick={onLogout}>Đăng xuất</button>
+                    <button type="button" role="menuitem" onClick={onLogout}>{t('staff.signOut')}</button>
                   </div>
                 )}
               </div>

@@ -76,13 +76,27 @@ export function registerUnauthorizedHandler(handler: UnauthorizedHandler | null)
 export function apiErrorMessage(err: unknown): string {
   // i18n instance (not the react bindings) so the lib layer stays UI-free.
   // Falls back to Vietnamese when i18n is unavailable (tests, SSR).
+  const en = (() => {
+    try {
+      return String(i18n.language ?? '').toLowerCase().startsWith('en');
+    } catch {
+      return false;
+    }
+  })();
   let t = (key: string): string => {
-    const fb: Record<string, string> = {
+    const fbVi: Record<string, string> = {
       'err.sessionExpired': 'Phiên đăng nhập hết hạn. Vui lòng đăng nhập lại.',
       'err.forbidden': 'Tài khoản của bạn không có quyền thực hiện thao tác này.',
       'err.notFound': 'Không tìm thấy dữ liệu yêu cầu.',
       'err.generic': 'Đã có lỗi xảy ra. Vui lòng thử lại.',
     };
+    const fbEn: Record<string, string> = {
+      'err.sessionExpired': 'Session expired. Please sign in again.',
+      'err.forbidden': 'Your account cannot perform this action.',
+      'err.notFound': 'Requested data not found.',
+      'err.generic': 'Something went wrong. Please retry.',
+    };
+    const fb = en ? fbEn : fbVi;
     return fb[key] ?? key;
   };
   try {
@@ -95,7 +109,7 @@ export function apiErrorMessage(err: unknown): string {
     if (err.status === 401) return t('err.sessionExpired');
     if (err.status === 403) return t('err.forbidden');
     if (err.status === 404) return t('err.notFound');
-    return err.detail || `Lỗi ${err.status}`;
+    return err.detail || (en ? `Error ${err.status}` : `Lỗi ${err.status}`);
   }
   return t('err.generic');
 }

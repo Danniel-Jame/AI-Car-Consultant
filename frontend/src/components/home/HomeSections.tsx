@@ -146,22 +146,14 @@ export function TeamAndBlog() {
   const blogArticles = [
     {
       image: '/images/blog/blog-1-luxury-car.webp',
-      title: t('homeEditorial.blogArticle1Title', {
-        defaultValue: 'Trải nghiệm VinFast VF 9: Đẳng cấp SUV điện hạng sang cho gia đình hiện đại',
-      }),
-      date: t('homeEditorial.blogArticle1Date', {
-        defaultValue: '03/05/2026',
-      }),
+      title: t('homeEditorial.blogArticle1Title'),
+      date: t('homeEditorial.blogArticle1Date'),
       href: '/catalog',
     },
     {
       image: '/images/blog/blog-2-finance-leasing.webp',
-      title: t('homeEditorial.blogArticle2Title', {
-        defaultValue: 'Tối ưu bài toán tài chính: Thuê pin hay mua đứt pin cùng hệ sinh thái V-GREEN 2026',
-      }),
-      date: t('homeEditorial.blogArticle2Date', {
-        defaultValue: '03/05/2026',
-      }),
+      title: t('homeEditorial.blogArticle2Title'),
+      date: t('homeEditorial.blogArticle2Date'),
       href: '/tco',
     },
   ];

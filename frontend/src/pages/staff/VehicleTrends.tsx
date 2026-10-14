@@ -5,6 +5,7 @@
  */
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useAsyncRetry } from 'react-use';
 import {
   Bar,
@@ -65,6 +66,7 @@ function Sparkline({ values }: { values: number[] }) {
 }
 
 export function VehicleTrends() {
+  const { t } = useTranslation();
   const [days, setDays] = useState<number>(30);
   const data = useAsyncRetry(() => fetchVehicleTrends(days), [days]);
   useStaffLive(() => data.retry());
@@ -87,7 +89,7 @@ export function VehicleTrends() {
 
   const header = (
     <header className="consult__page-head consult__page-head--row">
-      <h1>Xu hướng dòng xe</h1>
+      <h1>{t('staff.trends')}</h1>
       <div className="st-tabs" role="group" aria-label="Khoảng thời gian">
         {PERIODS.map((p) => (
           <button key={p} type="button" aria-pressed={days === p} onClick={() => setDays(p)}>{p} ngày</button>
@@ -104,7 +106,7 @@ export function VehicleTrends() {
         <EmptyState
           title="Không tải được số liệu"
           description={data.error ? apiErrorMessage(data.error) : undefined}
-          action={<Button variant="primary" onClick={data.retry}>Thử lại</Button>}
+          action={<Button variant="primary" onClick={data.retry}>{t('common.retry')}</Button>}
         />
       </div>
     );

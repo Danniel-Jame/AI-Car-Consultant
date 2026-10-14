@@ -7,7 +7,7 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
 import { VehicleImage } from '../vehicle/VehicleImage';
-import { formatPriceVnd } from '../../lib/format';
+import { formatPriceVnd, toUILang } from '../../lib/format';
 import { catalogImageFor } from '../../lib/media';
 import type { VehicleColor } from '../../types/api';
 import './InventoryItem.css';
@@ -45,7 +45,8 @@ export function InventoryItem({
   onToggleCompare,
   compareDisabled,
 }: Props) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const lang = toUILang(i18n.language);
   const lifecycleLabels: Record<string, string> = {
     CURRENT: 'Đang mở bán',
     UPCOMING: 'Chưa mở bán',
@@ -101,12 +102,12 @@ export function InventoryItem({
         )}
         <div className="inv-item__row1">
           <h3 className="inv-item__name">{name}</h3>
-          <span className="inv-item__price tnum">{minPrice !== null ? `${t('common.priceFrom')} ${formatPriceVnd(minPrice)}` : t('common.notAnnounced')}</span>
+          <span className="inv-item__price tnum">{minPrice !== null ? `${t('common.priceFrom')} ${formatPriceVnd(minPrice, lang)}` : t('common.notAnnounced')}</span>
         </div>
         <p className="inv-item__meta">{meta}</p>
         <div className="inv-item__facts">
           {colors && colors.length > 0 && <span className="inv-item__color-count">{colors.length} màu sắc</span>}
-          {rangeKm !== null && <span>Quãng đường di chuyển: {Math.round(rangeKm)} km</span>}
+          {rangeKm !== null && <span>{t('vehicle.range')}: {Math.round(rangeKm).toLocaleString(lang === 'en' ? 'en-US' : 'vi-VN')} km</span>}
         </div>
       </div>
     </motion.article>

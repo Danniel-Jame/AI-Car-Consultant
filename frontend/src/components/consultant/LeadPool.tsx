@@ -7,12 +7,14 @@
  */
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useAsyncRetry } from 'react-use';
 import { claimLead, listLeadPool } from '../../api/notificationApi';
 import { ApiError, apiErrorMessage } from '../../lib/api';
-import { LEAD_SOURCE_LABELS } from '../../lib/slots';
+import { leadSourceT } from '../../lib/slots';
 import { announceStaffChange, useStaffLive } from '../staff/useStaffLive';
 import { Spinner } from '../ui/Spinner';
+import { AiBadge } from '../staff/AiBadge';
 import './LeadPool.css';
 
 /** Waiting this long, the lead is also flagged to admins (staff_notifications.UNCLAIMED_AFTER). */
@@ -28,6 +30,7 @@ function waited(iso: string, now: number): { label: string; minutes: number } {
 }
 
 export function LeadPool() {
+  const { t } = useTranslation();
   const pool = useAsyncRetry(() => listLeadPool(), []);
   useStaffLive(pool.retry);
   const [now, setNow] = useState(() => Date.now());
@@ -93,9 +96,9 @@ export function LeadPool() {
             return (
               <li key={item.lead_id} className={`lpool__item${long ? ' is-long' : ''}`}>
                 <div className="lpool__who">
-                  <strong>{item.customer_name}</strong>
+                  <span className="ai-name"><strong>{item.customer_name}</strong><AiBadge source={item.source} /></span>
                   <span className="lpool__meta">
-                    {[item.vehicle_names.join(', '), LEAD_SOURCE_LABELS[item.source ?? ''] ?? 'Yêu cầu tư vấn', item.area ?? item.showroom_name]
+                    {[item.vehicle_names.join(', '), item.source ? leadSourceT(item.source, t) : t('source.contact'), item.area ?? item.showroom_name]
                       .filter(Boolean).join(' · ')}
                   </span>
                 </div>

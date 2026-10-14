@@ -315,6 +315,9 @@
 .sr-list__tags { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
 .st-filters { align-items: start; }
 .st-person strong, .st-person a.st-tel, .st-nowrap { white-space: nowrap; }
+/* Lead list: a full name plus the AI badge, and the source label, each stay on one line. */
+.st-leads-table th { white-space: nowrap; }
+.st-leads-table .st-assign { min-width: 172px; }
 /* Six KPI cards: one row on wide screens, three per row otherwise. */
 .ov-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 @media (min-width: 1500px) { .ov-kpis { grid-template-columns: repeat(6, minmax(0, 1fr)); } }

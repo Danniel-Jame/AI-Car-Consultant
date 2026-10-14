@@ -14,9 +14,9 @@ import { fetchMe } from '../api/authApi';
 import { listVehicles } from '../api/catalogApi';
 import { apiErrorMessage } from '../lib/api';
 import { catalogImageFor } from '../lib/media';
-import { chargingLabelT, formatDistanceKm, formatPriceVnd, shortRequestCode, usageLabelT } from '../lib/format';
+import { chargingLabelT, formatDistanceKm, formatPriceVnd, formatSeats, shortRequestCode, toUILang, usageLabelT } from '../lib/format';
 import { isValidEmail, isValidPhone, normalizePhone, sanitizeText, validateName } from '../lib/validators';
-import { CITY_LABELS, LEAD_SOURCE_LABELS, timeSlotLabel } from '../lib/slots';
+import { cityLabelT, leadSourceT, timeSlotLabelT } from '../lib/slots';
 import { useAuthStore } from '../store/authStore';
 import { Spinner } from '../components/ui/Spinner';
 import { Button } from '../components/ui/Button';
@@ -40,7 +40,9 @@ const DRIVE_LABEL: Record<string, string> = {
 };
 
 export function MyLeads() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const lang = toUILang(i18n.language);
+  const locale = lang === 'en' ? 'en-US' : 'vi-VN';
   const navigate = useNavigate();
   const user = useAuthStore((s) => s.user);
   const updateProfile = useAuthStore((s) => s.updateProfile);
@@ -67,9 +69,9 @@ export function MyLeads() {
   async function onSave(e: React.FormEvent) {
     e.preventDefault();
     const errs: Record<string, string> = {};
-    if (validateName(form.full_name)) errs.full_name = 'Họ tên từ 2 đến 80 ký tự.';
+    if (validateName(form.full_name)) errs.full_name = t('contact.errName');
     if (!isValidPhone(form.phone)) errs.phone = 'Số điện thoại di động Việt Nam (VD: 09xxxxxxxx).';
-    if (!isValidEmail(form.email)) errs.email = 'Email chưa đúng định dạng.';
+    if (!isValidEmail(form.email)) errs.email = t('contact.errEmail');
     setErrors(errs);
     if (Object.keys(errs).length) return;
     setSaving(true);
@@ -86,10 +88,10 @@ export function MyLeads() {
 
   const p = needs.value ?? {};
   const needChips = [
-    p.budget_max_vnd ? ['Ngân sách', formatPriceVnd(p.budget_max_vnd)] : null,
-    p.seat_count ? ['Số chỗ', `${p.seat_count} chỗ`] : null,
+    p.budget_max_vnd ? ['Ngân sách', formatPriceVnd(p.budget_max_vnd, lang)] : null,
+    p.seat_count ? ['Số chỗ', formatSeats(p.seat_count, lang)] : null,
     p.usage || p.usage_modes?.length ? ['Mục đích', usageLabelT(p.usage ?? p.usage_modes?.[0], t)] : null,
-    p.daily_distance_km ? ['Mỗi ngày', formatDistanceKm(p.daily_distance_km)] : null,
+    p.daily_distance_km ? ['Mỗi ngày', formatDistanceKm(p.daily_distance_km, lang)] : null,
     p.charging_availability ? ['Sạc', chargingLabelT(p.charging_availability, t)] : null,
   ].filter(Boolean) as Array<[string, string]>;
   const vehicleOf = (id: string) => catalog.value?.items.find((v) => v.id === id);
@@ -121,7 +123,7 @@ export function MyLeads() {
                 <dt>Họ tên</dt><dd>{user?.full_name || <span className="mylead__missing">Chưa có</span>}</dd>
                 <dt>Điện thoại</dt><dd>{user?.phone || <span className="mylead__missing">Chưa có</span>}</dd>
                 <dt>Email</dt><dd className="mylead__oneline" title={user?.email ?? undefined}>{user?.email || <span className="mylead__missing">Chưa có</span>}</dd>
-                <dt>Khu vực</dt><dd>{user?.city ? CITY_LABELS[user.city] : <span className="mylead__missing">Chưa chọn</span>}</dd>
+                <dt>Khu vực</dt><dd>{user?.city ? cityLabelT(user.city, t) : <span className="mylead__missing">Chưa chọn</span>}</dd>
               </dl>
             ) : (
               <form className="mylead__form" onSubmit={onSave} noValidate>
@@ -136,8 +138,8 @@ export function MyLeads() {
                   Khu vực
                   <select value={form.city} onChange={(e) => setForm((f) => ({ ...f, city: e.target.value as CityCode | '' }))}>
                     <option value="">Chưa chọn</option>
-                    <option value="hcm">TP. Hồ Chí Minh</option>
-                    <option value="hn">Hà Nội</option>
+                    <option value="hcm">{t('city.hcm')}</option>
+                    <option value="hn">{t('city.hn')}</option>
                   </select>
                 </label>
                 {errors.form && <em role="alert">{errors.form}</em>}
@@ -192,8 +194,8 @@ export function MyLeads() {
                   <div className="mylead__body">
                     <header>
                       <div>
-                        <h3>{lead.vehicle_names.join(', ') || 'Yêu cầu tư vấn'}</h3>
-                        <p>{LEAD_SOURCE_LABELS[lead.source ?? ''] ?? 'Yêu cầu tư vấn'}, gửi ngày {new Date(lead.created_at).toLocaleDateString('vi-VN')}</p>
+                        <h3>{lead.vehicle_names.join(', ') || t('source.contact')}</h3>
+                        <p>{lead.source ? leadSourceT(lead.source, t) : t('source.contact')}, gửi ngày {new Date(lead.created_at).toLocaleDateString(locale)}</p>
                       </div>
                       <span className="mylead__code" title="Mã yêu cầu">{shortRequestCode(lead.lead_id)}</span>
                     </header>
@@ -218,8 +220,8 @@ export function MyLeads() {
                         <div>
                           <dt>Lịch lái thử</dt>
                           <dd>
-                            {new Date(`${lead.test_drive_date}T00:00:00`).toLocaleDateString('vi-VN', { weekday: 'long', day: '2-digit', month: '2-digit' })}
-                            {lead.test_drive_time ? `, ${timeSlotLabel(lead.test_drive_time)}` : ''}
+                            {new Date(`${lead.test_drive_date}T00:00:00`).toLocaleDateString(locale, { weekday: 'long', day: '2-digit', month: '2-digit' })}
+                            {lead.test_drive_time ? `, ${timeSlotLabelT(lead.test_drive_time, t, lang)}` : ''}
                             {lead.test_drive_status && <small>{DRIVE_LABEL[lead.test_drive_status] ?? ''}</small>}
                           </dd>
                         </div>

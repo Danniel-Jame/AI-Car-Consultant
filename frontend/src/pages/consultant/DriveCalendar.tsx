@@ -6,11 +6,14 @@
  */
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useAsyncRetry } from 'react-use';
 import { listTestDrives, scheduleTestDrive, updateTestDriveStatus } from '../../api/leadApi';
 import { fetchAdminTestDrives } from '../../api/adminApi';
 import { useAuthStore } from '../../store/authStore';
-import { timeSlotLabel } from '../../lib/slots';
+import { timeSlotLabelT } from '../../lib/slots';
+import { driveStatusT } from '../../lib/consultantLabels';
+import { toUILang } from '../../lib/format';
 import { apiErrorMessage } from '../../lib/api';
 import { DRIVE_STAGES } from '../../lib/consultantTheme';
 import { Spinner } from '../../components/ui/Spinner';
@@ -57,6 +60,9 @@ async function loadAllDrives(): Promise<TestDriveQueueItem[]> {
 }
 
 export function ConsultantDriveCalendar() {
+  const { t, i18n } = useTranslation();
+  const lang = toUILang(i18n.language);
+  const locale = lang === 'en' ? 'en-US' : 'vi-VN';
   // Admins see every showroom read-only; consultants act on their own queue.
   const isAdmin = useAuthStore((s) => s.user?.role === 'admin');
   const drives = useAsyncRetry(() => (isAdmin ? fetchAdminTestDrives() : loadAllDrives()), [isAdmin]);
@@ -104,12 +110,12 @@ export function ConsultantDriveCalendar() {
     }
   }
 
-  const range = `${days[0].toLocaleDateString('vi-VN', { day: 'numeric', month: 'numeric' })} – ${days[6].toLocaleDateString('vi-VN', { day: 'numeric', month: 'numeric', year: 'numeric' })}`;
+  const range = `${days[0].toLocaleDateString(locale, { day: 'numeric', month: 'numeric' })} – ${days[6].toLocaleDateString(locale, { day: 'numeric', month: 'numeric', year: 'numeric' })}`;
 
   return (
     <div className="consult__page">
       <header className="consult__page-head consult__page-head--row">
-        <h1>Lịch lái thử</h1>
+        <h1>{t('staff.testDrives')}</h1>
         {isAdmin && showrooms.length > 0 && (
           <select className="consult__select" value={showroom} onChange={(e) => setShowroom(e.target.value)} aria-label="Lọc theo showroom">
             <option value="">Tất cả showroom</option>
@@ -139,7 +145,7 @@ export function ConsultantDriveCalendar() {
             })}
           >
             <span className="dcal__chip-dot" />
-            {s.label} <span className="tnum">{countBy(s.key)}</span>
+            {driveStatusT(s.key, t)} <span className="tnum">{countBy(s.key)}</span>
           </button>
         ))}
         {awaitingOutside > 0 && (
@@ -182,11 +188,11 @@ export function ConsultantDriveCalendar() {
                         const stage = DRIVE_STAGES.find((s) => s.key === d.status)!;
                         return (
                           <article key={d.id} className="dcal__event" style={{ borderLeftColor: stage.color, background: stage.bg }}>
-                            <span className="dcal__time">{timeSlotLabel(d.preferred_time) ?? 'Chưa chọn giờ'}</span>
+                            <span className="dcal__time">{timeSlotLabelT(d.preferred_time, t, lang) ?? 'Chưa chọn giờ'}</span>
                             <Link to={`/staff/leads/${d.lead_id}`} className="dcal__who">{d.customer_name}</Link>
                             <span className="dcal__car">{d.vehicle_name} · {d.variant_name}</span>
                             {(d.showroom_name || d.preferred_location) && <span className="dcal__where">{d.showroom_name ?? d.preferred_location}</span>}
-                            <span className="dcal__status" style={{ color: stage.color }}>{stage.label}</span>
+                            <span className="dcal__status" style={{ color: stage.color }}>{driveStatusT(d.status, t)}</span>
                             {!isAdmin && (d.status === 'requested' || d.status === 'scheduled') && (
                               <div className="dcal__actions">
                                 {d.status === 'requested' && (

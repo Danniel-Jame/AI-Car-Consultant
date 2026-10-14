@@ -60,10 +60,61 @@ export function timeSlotLabel(value?: string | null): string | null {
   return v;
 }
 
+type TFn = (key: string, opts?: Record<string, unknown>) => string;
+
+/** i18n-aware contact-slot label — prefers `slots.*`, falls back to Vietnamese. */
+export function contactSlotT(code: string, t: TFn): string {
+  const found = CONTACT_TIME_SLOTS.find((s) => s.code === code.toLowerCase());
+  return t(`slots.${code.toLowerCase()}`, { defaultValue: found?.label ?? code });
+}
+
+/** i18n-aware time-slot label for any stored value (contact codes, drive codes, HH:MM). */
+export function timeSlotLabelT(value: string | null | undefined, t: TFn, lang: 'vi' | 'en' = 'vi'): string | null {
+  if (!value) return null;
+  const v = value.trim();
+  const contact = CONTACT_TIME_SLOTS.find((s) => s.code === v.toLowerCase());
+  if (contact) return contactSlotT(v, t);
+  const drive = TEST_DRIVE_SLOTS.find((s) => s.code === v);
+  if (drive) return drive.label;
+  const hm = HHMM.exec(v);
+  if (hm) {
+    const hour = Number(hm[1]);
+    if (lang === 'en') {
+      const suffix = hour < 12 ? 'AM' : 'PM';
+      return `${String(hour).padStart(2, '0')}:${hm[2]} ${suffix}`;
+    }
+    const part = t(`slots.${hour < 12 ? 'am' : hour < 17 ? 'pm' : 'night'}`, {
+      defaultValue: hour < 12 ? 'sáng' : hour < 17 ? 'chiều' : 'tối',
+    });
+    return `${String(hour).padStart(2, '0')}:${hm[2]} (${part})`;
+  }
+  return v;
+}
+
+/** i18n-aware lead-source label — prefers `source.*`. */
+export function leadSourceT(code: string | null | undefined, t: TFn): string {
+  if (!code) return '';
+  return t(`source.${code}`, { defaultValue: LEAD_SOURCE_LABELS[code] ?? code });
+}
+
+/** i18n-aware assignment-reason label — prefers `assignment.*`. */
+export function assignmentReasonT(code: string | null | undefined, t: TFn): string {
+  if (!code) return '';
+  return t(`assignment.${code}`, { defaultValue: ASSIGNMENT_REASON_LABELS[code] ?? code });
+}
+
+/** i18n-aware city label — prefers `city.*`. */
+export function cityLabelT(code: string | null | undefined, t: TFn): string {
+  if (!code) return '';
+  return t(`city.${code}`, { defaultValue: CITY_LABELS[code] ?? code });
+}
+
+/** Lead origin. "chat": Vera (the chat assistant) created it in the conversation; "chat_form": the customer sent a form from the chat. */
 export const LEAD_SOURCE_LABELS: Record<string, string> = {
   test_drive: 'Đặt lịch lái thử',
   contact: 'Yêu cầu tư vấn',
-  chat: 'Trợ lý AI',
+  chat: 'Vera',
+  chat_form: 'Form gửi từ chat',
 };
 
 export const ASSIGNMENT_REASON_LABELS: Record<string, string> = {

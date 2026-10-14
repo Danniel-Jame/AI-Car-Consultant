@@ -19,6 +19,7 @@ from src.models.lead_schemas import (
     TestDriveResponse,
     TestDriveStatus,
     TestDriveStatusUpdate,
+    customer_lead_source,
     normalize_lead_status,
 )
 from src.models.session import ConversationMessage, SessionStateRecord
@@ -58,6 +59,8 @@ def create_lead(
     try:
         # Verify the session belongs to this customer
         session_service.get(payload.session_id, user_id=current_user.id)
+        # Only the chat assistant marks a lead as AI-made; a customer's form is never "chat".
+        payload = payload.model_copy(update={"source": customer_lead_source(payload.source)})
         return LeadResponse.model_validate(service.create(payload, customer_id=current_user.id))
     except (LeadVehicleNotFoundError, LeadShowroomNotFoundError) as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc

@@ -10,12 +10,16 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { useAsync } from 'react-use';
 import { getVehicle, listVehicleVariants } from '../api/catalogApi';
 import { useAppStore } from '../store/useAppStore';
-import { formatSeats, vehicleImageFor } from '../lib/media';
+import { vehicleImageFor } from '../lib/media';
 import {
   formatBatteryKwh,
   formatDistanceKm,
   formatPriceVnd,
+  formatSeats as formatSeatsLang,
+  toUILang,
+  type UILang,
 } from '../lib/format';
+import { getRoofLabel } from '../lib/colorUtils';
 import { apiErrorMessage } from '../lib/api';
 import { Button } from '../components/ui/Button';
 import { Spinner } from '../components/ui/Spinner';
@@ -63,15 +67,17 @@ import { useCinematicVideo } from '../lib/cinematicVideo';
 import { useSectionPager } from '../lib/sectionPager';
 import './VehicleDetail.css';
 
-function formatCatalogFact(f: { value_numeric?: number | null; value_text?: string | null; unit?: string | null }): string {
-  const value = f.value_text ?? (f.value_numeric == null ? '' : Number(f.value_numeric).toLocaleString('vi-VN', { maximumFractionDigits: 2 }));
+function formatCatalogFact(f: { value_numeric?: number | null; value_text?: string | null; unit?: string | null }, lang: UILang = 'vi'): string {
+  const locale = lang === 'en' ? 'en-US' : 'vi-VN';
+  const value = f.value_text ?? (f.value_numeric == null ? '' : Number(f.value_numeric).toLocaleString(locale, { maximumFractionDigits: 2 }));
   const unit = f.unit === 'airbags' ? '' : f.unit;
   return `${value}${unit && value !== unit ? ` ${unit}` : ''}`;
 }
 
 /** Number set large with its unit set small, e.g. 110 kW. */
-function FactValue({ fact }: { fact: { value_numeric?: number | null; value_text?: string | null; unit?: string | null } }) {
-  const value = fact.value_text ?? (fact.value_numeric == null ? '' : Number(fact.value_numeric).toLocaleString('vi-VN', { maximumFractionDigits: 1 }));
+function FactValue({ fact, lang = 'vi' }: { fact: { value_numeric?: number | null; value_text?: string | null; unit?: string | null }; lang?: UILang }) {
+  const locale = lang === 'en' ? 'en-US' : 'vi-VN';
+  const value = fact.value_text ?? (fact.value_numeric == null ? '' : Number(fact.value_numeric).toLocaleString(locale, { maximumFractionDigits: 1 }));
   const unit = fact.unit === 'airbags' ? 'túi' : fact.unit;
   return <>{value}{unit && value !== unit && <span className="vdetail__fact-unit">{unit}</span>}</>;
 }
@@ -139,7 +145,8 @@ export function VehicleDetail() {
 }
 
 function VehicleDetailContent() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const lang = toUILang(i18n.language);
   const { vehicleId = '' } = useParams();
   const [searchParams, setSearchParams] = useSearchParams();
   const updateUiContext = useAppStore((s) => s.updateUiContext);
@@ -219,7 +226,7 @@ function VehicleDetailContent() {
   const fallbackSpecRows = (variant?.facts ?? []).filter((f) => f.verification_status === 'verified' && technicalLabels[f.attribute] && f.attribute !== 'list_price_vnd' && (f.value_numeric != null || f.value_text)).map((f) => ({
     id: f.attribute,
     label: technicalLabels[f.attribute],
-    value: formatCatalogFact(f),
+    value: formatCatalogFact(f, lang),
   }));
   const specGroups = (variant?.spec_groups?.length ? variant.spec_groups : [{ id: 'verified-facts', label: 'Thông số đã xác minh', rows: fallbackSpecRows }]).filter((group) => group.rows.length > 0);
   const activeSpecGroup = specGroups.find((group) => group.id === activeSpecGroupId) ?? specGroups[0];
@@ -609,7 +616,7 @@ function VehicleDetailContent() {
                       setSearchParams(next, { replace: true });
                     }}
                   >
-                    {comb.roofLabel}
+                    {getRoofLabel(comb.name, lang)}
                   </button>
                 ))}
               </div>
@@ -638,10 +645,16 @@ function VehicleDetailContent() {
 
   // Price is the headline number: it sits in its own card beside the name, the rest share one row.
   const keySpecs = [
-    { label: t('catalog.seats'), value: formatSeats(variant.seat_count) },
-    ...(variant.range_km != null ? [{ label: t('vehicle.range'), value: formatDistanceKm(variant.range_km) }] : []),
-    ...(variant.battery_kwh != null ? [{ label: t('vehicle.battery'), value: formatBatteryKwh(variant.battery_kwh) }] : []),
+    { label: t('catalog.seats'), value: formatSeatsLang(variant.seat_count, lang) },
+    ...(variant.range_km != null ? [{ label: t('vehicle.range'), value: formatDistanceKm(variant.range_km, lang) }] : []),
+    ...(variant.battery_kwh != null ? [{ label: t('vehicle.battery'), value: formatBatteryKwh(variant.battery_kwh, lang) }] : []),
   ];
+  // formatPriceVnd returns one string ("900 triệu" / "VND 900M"): split on the
+  // LAST space so the big number and small unit style correctly in both languages.
+  const priceStr = variant ? formatPriceVnd(variant.price_vnd, lang) : '';
+  const priceCut = priceStr.lastIndexOf(' ');
+  const priceHead = priceCut > 0 ? priceStr.slice(0, priceCut) : priceStr;
+  const priceUnit = priceCut > 0 ? priceStr.slice(priceCut + 1) : '';
 
   return (
     <motion.div ref={pageRef} className="vdetail" variants={fadeUp} initial="hidden" animate="show">
@@ -659,11 +672,11 @@ function VehicleDetailContent() {
           )}
           <div className="vdetail__title-row">
             <h1 className="v-h1 vdetail__title">{vehicle.name}</h1>
-            <div className="vdetail__price" aria-label={`${t('common.priceFrom')} ${formatPriceVnd(variant.price_vnd)}`}>
+            <div className="vdetail__price" aria-label={`${t('common.priceFrom')} ${priceStr}`}>
               <span className="vdetail__price-label">{t('common.priceFrom')}</span>
               <strong className="vdetail__price-value tnum">
-                {formatPriceVnd(variant.price_vnd).split(' ')[0]}
-                <small>{formatPriceVnd(variant.price_vnd).split(' ').slice(1).join(' ')}</small>
+                {priceHead}
+                <small>{priceUnit}</small>
               </strong>
             </div>
           </div>
@@ -766,7 +779,7 @@ function VehicleDetailContent() {
                       aria-pressed={selectedColor?.id === comb.id}
                       onClick={() => selectColor(comb.id)}
                     >
-                      {comb.roofLabel}
+                      {getRoofLabel(comb.name, lang)}
                     </button>
                   ))}
                 </div>
@@ -792,8 +805,8 @@ function VehicleDetailContent() {
       <section id="vehicle-technical" className="vdetail__technical-intro" aria-label="Thông số kỹ thuật tiêu biểu">
         <div className="vdetail__technical-heading"><h2>Thông số kỹ thuật tiêu biểu</h2><span className="vdetail__technical-variant">{variant.name}</span></div>
         {technicalFacts.length > 0 && <dl className={`vdetail__technical-grid${heroFact ? '' : ' vdetail__technical-grid--flat'}`}>
-          {heroFact && <div className="vdetail__technical-hero"><dt>{technicalLabels[heroFact.attribute]}</dt><dd><FactValue fact={heroFact} /></dd></div>}
-          {restFacts.map((f, index) => <div key={f.attribute} style={index === restFacts.length - 1 && lastSpan > 1 ? { gridColumn: `span ${lastSpan}` } : undefined}><dt>{technicalLabels[f.attribute]}</dt><dd><FactValue fact={f} /></dd></div>)}
+          {heroFact && <div className="vdetail__technical-hero"><dt>{technicalLabels[heroFact.attribute]}</dt><dd><FactValue fact={heroFact} lang={lang} /></dd></div>}
+          {restFacts.map((f, index) => <div key={f.attribute} style={index === restFacts.length - 1 && lastSpan > 1 ? { gridColumn: `span ${lastSpan}` } : undefined}><dt>{technicalLabels[f.attribute]}</dt><dd><FactValue fact={f} lang={lang} /></dd></div>)}
         </dl>}
       </section>
 
@@ -808,7 +821,7 @@ function VehicleDetailContent() {
       {/* Tính năng nổi bật — fixed-geometry cards (image + text never shift) */}
       {highlights.length > 0 && (
         <motion.section id="vehicle-highlights" aria-label={t('vehicle.features')} className="vdetail__specs" variants={fadeUp} initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.15 }}>
-          <span className="v-eyebrow">{t('vehicle.highlightsEyebrow', { defaultValue: 'TRANG BỊ TIÊU BIỂU' })}</span>
+          <span className="v-eyebrow">{t('vehicle.highlightsEyebrow')}</span>
           <h2 className="v-h2">{t('vehicle.features')}</h2>
           <div className="vdetail__highlights" data-count={highlights.length}>
             {highlights.map((f) => (
@@ -832,7 +845,7 @@ function VehicleDetailContent() {
         </div>
         <div className="vdetail__spec-content">
           <div className="vdetail__spec-visual" style={specVisual ? { backgroundImage: `linear-gradient(0deg, rgba(7, 18, 34, .72), transparent 60%), url(${specVisual})` } : undefined}><span>{vehicle.name}</span></div>
-          <div className="vdetail__spec-panel" role="tabpanel" id="vehicle-spec-panel" aria-labelledby={`spec-tab-${activeSpecGroup.id}`}><h3>{activeSpecGroup.label}</h3><dl className="vdetail__rows">{activeSpecGroup.rows.map((row) => <div className="vdetail__row" key={row.id}><dt>{row.label}</dt><dd>{row.value ?? (vehicle.lifecycle_status === 'ANNOUNCED' || vehicle.lifecycle_status === 'UPCOMING' ? 'Chưa công bố' : 'Không công bố')}</dd></div>)}</dl></div>
+          <div className="vdetail__spec-panel" role="tabpanel" id="vehicle-spec-panel" aria-labelledby={`spec-tab-${activeSpecGroup.id}`}><h3>{activeSpecGroup.label}</h3><dl className="vdetail__rows">{activeSpecGroup.rows.map((row) => <div className="vdetail__row" key={row.id}><dt>{row.label}</dt><dd>{row.value ?? (vehicle.lifecycle_status === 'ANNOUNCED' || vehicle.lifecycle_status === 'UPCOMING' ? t('common.notAnnounced') : 'Không công bố')}</dd></div>)}</dl></div>
         </div>
       </motion.section>}
 

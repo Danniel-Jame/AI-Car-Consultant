@@ -44,6 +44,16 @@ usernames is a no-op (returns 2); omitting all four variables seeds nothing
 (returns 0). Docker Compose runs this automatically as the `seed-demo-users`
 service after catalog seeding.
 
+## Demo world (admin, consultants, customers, 60-day history)
+
+`python -m scripts.create_demo_accounts --reset` rebuilds the full local demo roster through the API.
+Docker Compose runs it as `seed-demo-world` with `--ensure`: an empty database is seeded once; a
+database with users is never wiped, only the roster's staff are recreated if missing and every
+existing roster login is re-synced. With `DEMO_ACCOUNT_PASSWORD` set (at least
+`STAFF_PASSWORD_MIN_LENGTH` characters) every demo account uses that password, so teammates sharing
+the value share the logins; otherwise passwords are random per machine and listed in the gitignored
+`.local/demo-accounts.md` (bind-mounted into the seed container). Production refuses to seed.
+
 RBAC truth: `/api/v1/profile`, `/api/v1/chat`, `/api/v1/sessions/*`,
 `/api/v1/recommendations`, `/api/v1/leads`, `/api/v1/test-drive-requests`,
 `/api/v1/feedback` require the `customer` role; `/api/v1/consultant/*`

@@ -4,8 +4,9 @@
  */
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
 import { VehicleImage } from './VehicleImage';
-import { formatPriceVnd } from '../../lib/format';
+import { formatDistanceKm, formatPriceVnd, toUILang } from '../../lib/format';
 import { catalogImageFor } from '../../lib/media';
 import './ShowcaseCard.css';
 
@@ -18,6 +19,8 @@ interface Props {
 }
 
 export function ShowcaseCard({ vehicleId, name, variantCount, minPrice, rangeKm }: Props) {
+  const { t, i18n } = useTranslation();
+  const lang = toUILang(i18n.language);
   return (
     <motion.div whileHover={{ y: -4 }} transition={{ duration: 0.3, ease: [0.2, 0, 0, 1] }}>
       <Link to={`/vehicles/${vehicleId}`} className="showcase" aria-label={`Xem chi tiết ${name}`}>
@@ -28,11 +31,11 @@ export function ShowcaseCard({ vehicleId, name, variantCount, minPrice, rangeKm 
         <span className="showcase__body">
           <span className="showcase__name">{name}</span>
           <span className="showcase__meta">
-            {variantCount} phiên bản
-            {rangeKm ? ` · ${Math.round(rangeKm)} km` : ''}
+            {t('catalog.variants', { n: variantCount })}
+            {rangeKm ? ` · ${formatDistanceKm(rangeKm, lang)}` : ''}
           </span>
           <span className="showcase__price tnum">
-            {minPrice !== null ? `Từ ${formatPriceVnd(minPrice)}` : 'Chưa công bố'}
+            {minPrice !== null ? `Từ ${formatPriceVnd(minPrice, lang)}` : t('common.notAnnounced')}
           </span>
         </span>
       </Link>

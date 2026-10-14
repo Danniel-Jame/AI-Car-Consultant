@@ -78,6 +78,26 @@ services:
         condition: service_completed_successfully
     restart: "no"
 
+  # Demo world (4 showrooms, 1 admin, 8 consultants, 48 customers, 60 days of closed history).
+  # An empty database is seeded once; afterwards nothing is wiped, only the demo logins are re-synced
+  # to DEMO_ACCOUNT_PASSWORD (or the passwords in .local/demo-accounts.json). Logins: .local/demo-accounts.md
+  seed-demo-world:
+    image: p088-backend:local
+    command: ["python", "-m", "scripts.create_demo_accounts", "--ensure"]
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql+psycopg2://${POSTGRES_USER:-p088}:${POSTGRES_PASSWORD:-p088_local_password}@postgres:5432/${POSTGRES_DB:-p088}
+      LANGCHAIN_TRACING_V2: "false"
+    volumes:
+      - ./.local:/app/.local
+    networks:
+      - backend-net
+    depends_on:
+      seed-demo-users:
+        condition: service_completed_successfully
+    restart: "no"
+
   # Optional synthetic leads for local demos; never runs on normal backend startup.
   seed-leads:
     profiles: ["demo"]
@@ -121,7 +141,7 @@ services:
     networks:
       - backend-net
     depends_on:
-      seed-demo-users:
+      seed-demo-world:
         condition: service_completed_successfully
     restart: unless-stopped
     healthcheck:

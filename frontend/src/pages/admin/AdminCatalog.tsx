@@ -3,6 +3,7 @@
  * cards with price, seats, range and battery, plus the detailed spec list.
  */
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   deleteAdminFact,
   fetchAdminFacts,
@@ -22,6 +23,7 @@ import { AdminModelList } from '../../components/admin/AdminModelList';
 import type { AdminFactItem, AdminVariantItem, AdminVehicleItem } from '../../types/api';
 
 export function AdminCatalog() {
+  const { t } = useTranslation();
   const [vehicles, setVehicles] = useState<AdminVehicleItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedVehicle, setSelectedVehicle] = useState<AdminVehicleItem | null>(null);
@@ -205,7 +207,7 @@ export function AdminCatalog() {
   return (
     <div className="consult__page">
       <header className="awb-page-head">
-        <h1>Dòng xe & thông số</h1>
+        <h1>{t('staff.catalog')}</h1>
       </header>
 
       {feedback && (

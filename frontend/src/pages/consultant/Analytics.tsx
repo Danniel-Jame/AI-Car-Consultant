@@ -3,6 +3,7 @@ import { useAsyncRetry } from 'react-use';
 import { useTranslation } from 'react-i18next';
 import { getBehaviorOverview, getConversion, getTrend } from '../../api/analyticsApi';
 import { apiErrorMessage } from '../../lib/api';
+import { driveStatusT, leadStatusT } from '../../lib/consultantLabels';
 import { DRIVE_STAGES, LEAD_STAGES } from '../../lib/consultantTheme';
 import { Spinner } from '../../components/ui/Spinner';
 import { EmptyState } from '../../components/ui/EmptyState';
@@ -29,8 +30,8 @@ export function ConsultantAnalytics() {
     new: m.new_leads ?? 0, claimed: m.claimed_leads ?? 0, consulted: m.consulted_leads ?? 0,
     completed: m.completed_leads ?? 0, lost: m.lost_leads ?? 0,
   };
-  const leadStages = LEAD_STAGES.map((s) => ({ key: s.key, label: s.label, value: leadCounts[s.key], color: s.color }));
-  const driveStages = DRIVE_STAGES.map((s) => ({ key: s.key, label: s.label, value: m.drives_by_status?.[s.key] ?? 0, color: s.color }));
+  const leadStages = LEAD_STAGES.map((s) => ({ key: s.key, label: leadStatusT(s.key, t), value: leadCounts[s.key], color: s.color }));
+  const driveStages = DRIVE_STAGES.map((s) => ({ key: s.key, label: driveStatusT(s.key, t), value: m.drives_by_status?.[s.key] ?? 0, color: s.color }));
   const metrics = [
     { icon: '💬', tint: '#eff6ff', label: t('crm.metricConvs'), value: m.conversations },
     { icon: '🎯', tint: '#f5f3ff', label: t('crm.metricReco'), value: m.recommendation_reached },
@@ -81,18 +82,18 @@ export function ConsultantAnalytics() {
 
       <div className="consult__dashboard-grid consult__dashboard-grid--analytics">
         <section className="consult__panel">
-          <h2>{t('crm.leadsByStatus', { defaultValue: 'Lead theo trạng thái' })}</h2>
+          <h2>{t('crm.leadsByStatus')}</h2>
           <StageBars data={leadStages} />
         </section>
         <section className="consult__panel">
-          <h2>{t('crm.drivesByStatus', { defaultValue: 'Lịch lái thử theo trạng thái' })}</h2>
+          <h2>{t('crm.drivesByStatus')}</h2>
           <StatusDonut data={driveStages} centerLabel="lịch lái thử" />
         </section>
       </div>
 
       {(m.top_vehicles ?? []).length > 0 && (
         <section className="consult__panel">
-          <h2>{t('crm.topVehicles', { defaultValue: 'Mẫu xe được quan tâm' })}</h2>
+          <h2>{t('crm.topVehicles')}</h2>
           <RankedBars data={(m.top_vehicles ?? []).map((v) => ({ label: v.name, value: v.leads }))} unit="lead" />
         </section>
       )}
@@ -100,7 +101,7 @@ export function ConsultantAnalytics() {
       {behavior.value && behavior.value.total_events > 0 && (
         <div className="consult__dashboard-grid consult__dashboard-grid--analytics">
           <section className="consult__panel">
-            <h2>{t('crm.behaviorTitle', { defaultValue: 'Hành vi khám phá xe (7 ngày)' })}</h2>
+            <h2>{t('crm.behaviorTitle')}</h2>
             <RankedBars data={top(behavior.value.top_vehicles)} unit="lượt" color="#0ea5e9" />
           </section>
           <section className="consult__panel">

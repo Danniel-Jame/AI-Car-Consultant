@@ -6,9 +6,10 @@ import { useAsyncRetry } from 'react-use';
 import { getConversion, getTrend } from '../../api/analyticsApi';
 import { listTestDrives, scheduleTestDrive } from '../../api/leadApi';
 import { ApiError, apiErrorMessage } from '../../lib/api';
-import { driveStatusVi, leadStatusVi } from '../../lib/consultantLabels';
+import { driveStatusT, leadStatusT } from '../../lib/consultantLabels';
 import { LEAD_STAGES, useVehicleNames, vehicleLabel } from '../../lib/consultantTheme';
-import { timeSlotLabel } from '../../lib/slots';
+import { timeSlotLabelT } from '../../lib/slots';
+import { toUILang } from '../../lib/format';
 import { useAuthStore } from '../../store/authStore';
 import { useConsultantLeads } from '../../layouts/StaffLayout';
 import { Spinner } from '../../components/ui/Spinner';
@@ -17,11 +18,13 @@ import { Button } from '../../components/ui/Button';
 import { RankedBars, StatusDonut, TrendChart } from '../../components/consultant/ConsultantCharts';
 import { TodayTasks } from '../../components/consultant/TodayTasks';
 import { LeadPool } from '../../components/consultant/LeadPool';
+import { AiBadge } from '../../components/staff/AiBadge';
 import { useStaffLive } from '../../components/staff/useStaffLive';
 
 export function ConsultantDashboard() {
   const { t, i18n } = useTranslation();
-  const locale = i18n.language?.startsWith('en') ? 'en-US' : 'vi-VN';
+  const lang = toUILang(i18n.language);
+  const locale = lang === 'en' ? 'en-US' : 'vi-VN';
   const navigate = useNavigate();
   const names = useVehicleNames();
   // Leads come from the single polling owner in ConsultantLayout —
@@ -84,7 +87,7 @@ export function ConsultantDashboard() {
     new: m.new_leads ?? 0, claimed: m.claimed_leads ?? 0, consulted: m.consulted_leads ?? 0,
     completed: m.completed_leads ?? 0, lost: m.lost_leads ?? 0,
   };
-  const donut = LEAD_STAGES.map((s) => ({ key: s.key, label: s.label, value: stageCounts[s.key], color: s.color }));
+  const donut = LEAD_STAGES.map((s) => ({ key: s.key, label: leadStatusT(s.key, t), value: stageCounts[s.key], color: s.color }));
   const topVehicles = (m.top_vehicles ?? []).slice(0, 5).map((v) => ({ label: v.name, value: v.leads }));
 
   return (
@@ -117,26 +120,26 @@ export function ConsultantDashboard() {
           {trend.value ? <TrendChart data={trend.value} /> : trend.error ? <p className="consult__muted">{apiErrorMessage(trend.error)}</p> : <Spinner />}
         </section>
         <section className="consult__panel">
-          <h3>{t('crm.leadsByStatus', { defaultValue: 'Tiến độ xử lý lead' })}</h3>
+          <h3>{t('crm.leadsByStatus')}</h3>
           <StatusDonut data={donut} centerLabel="lead" />
         </section>
       </div>
 
       {topVehicles.length > 0 && (
         <section className="consult__panel">
-          <h3>{t('crm.topVehicles', { defaultValue: 'Dòng xe được quan tâm nhất' })}</h3>
+          <h3>{t('crm.topVehicles')}</h3>
           <RankedBars data={topVehicles} unit="lead" />
         </section>
       )}
 
       <section className="consult__section">
-        <h2>{t('crm.pendingDrives', { defaultValue: 'Lịch lái thử cần xác nhận' })} <span className="consult__count">{pendingDrives.length}</span></h2>
+        <h2>{t('crm.pendingDrives')} <span className="consult__count">{pendingDrives.length}</span></h2>
         {queue.loading && !queue.value ? (
           <Spinner label={t('crm.loadingOverview')} />
         ) : queue.error ? (
           <p role="alert" className="consult__notice consult__notice--error">{apiErrorMessage(queue.error)}</p>
         ) : pendingDrives.length === 0 ? (
-          <p className="consult__muted">{t('crm.noPendingDrives', { defaultValue: 'Không có lịch nào đang chờ xác nhận.' })}</p>
+          <p className="consult__muted">{t('crm.noPendingDrives')}</p>
         ) : (
           <div className="consult__table-wrapper">
             <table className="consult__table">
@@ -144,7 +147,7 @@ export function ConsultantDashboard() {
                 <tr>
                   <th>{t('crm.customer')}</th>
                   <th>{t('crm.carInterest')}</th>
-                  <th>{t('crm.driveDate', { defaultValue: 'Ngày mong muốn' })}</th>
+                  <th>{t('crm.driveDate')}</th>
                   <th>{t('crm.status')}</th>
                   <th></th>
                 </tr>
@@ -153,9 +156,9 @@ export function ConsultantDashboard() {
                 {pendingDrives.map((d) => (
                   <tr key={d.id}>
                     <td>{d.customer_name}<br /><small>{d.customer_phone}</small></td>
-                    <td>{d.vehicle_name} · {d.variant_name}<br /><small>{[d.showroom_name ?? d.preferred_location, timeSlotLabel(d.preferred_time)].filter(Boolean).join(' · ') || '—'}</small></td>
+                    <td>{d.vehicle_name} · {d.variant_name}<br /><small>{[d.showroom_name ?? d.preferred_location, timeSlotLabelT(d.preferred_time, t, lang)].filter(Boolean).join(' · ') || '—'}</small></td>
                     <td>{new Date(`${d.requested_date}T00:00:00`).toLocaleDateString(locale)}</td>
-                    <td><span className={`status-pill status-pill--drive status-pill--${d.status}`}>{driveStatusVi(d.status)}</span></td>
+                    <td><span className={`status-pill status-pill--drive status-pill--${d.status}`}>{driveStatusT(d.status, t)}</span></td>
                     <td style={{ whiteSpace: 'nowrap' }}>
                       <Button
                         variant="secondary"
@@ -167,7 +170,7 @@ export function ConsultantDashboard() {
                           refresh();
                         }}
                       >
-                        {t('crm.confirmDrive', { defaultValue: 'Xác nhận' })}
+                        {t('crm.confirmDrive')}
                       </Button>{' '}
                       <Link to={`/staff/leads/${d.lead_id}`}>{t('crm.detail')}</Link>
                     </td>
@@ -198,10 +201,10 @@ export function ConsultantDashboard() {
               <tbody>
                 {sorted.slice(0, 5).map((l) => (
                   <tr key={l.lead_id}>
-                    <td>{l.name}<br /><small>{l.phone}</small></td>
+                    <td><span className="ai-name">{l.name}<AiBadge source={l.source} /></span><br /><small>{l.phone}</small></td>
                     <td>{vehicleLabel(l.interested_vehicle_ids, names)}</td>
                     <td>{new Date(l.created_at).toLocaleString(locale)}</td>
-                    <td><span className={`status-pill status-pill--${l.status}`}>{leadStatusVi(l.status)}</span></td>
+                    <td><span className={`status-pill status-pill--${l.status}`}>{leadStatusT(l.status, t)}</span></td>
                     <td><Link to={`/staff/leads/${l.lead_id}`}>{t('crm.detail')}</Link></td>
                   </tr>
                 ))}

@@ -28,6 +28,7 @@ export function RequireCustomer() {
 
 /** Shown in place of a staff page the signed-in account may not use. */
 export function NoPermission() {
+  const { t } = useTranslation();
   return (
     <div className="consult__page">
       <section className="staff-denied" role="alert">
@@ -36,9 +37,9 @@ export function NoPermission() {
             <rect x="4" y="11" width="16" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" />
           </svg>
         </span>
-        <h1>Không có quyền truy cập</h1>
-        <p>Tài khoản của bạn không có quyền sử dụng chức năng này.</p>
-        <Link to="/staff">← Về bảng điều khiển</Link>
+        <h1>{t('staff.noAccessTitle')}</h1>
+        <p>{t('staff.noAccessBody')}</p>
+        <Link to="/staff">{t('staff.backToPortal')}</Link>
       </section>
     </div>
   );

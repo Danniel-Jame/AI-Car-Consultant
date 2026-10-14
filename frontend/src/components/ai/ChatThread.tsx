@@ -3,7 +3,8 @@
  * welcome starters, messages, recommended cars, handoff actions, errors,
  * follow-up chips and the composer.
  */
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
+import { useAsync } from 'react-use';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuthStore } from '../../store/authStore';
@@ -11,7 +12,8 @@ import { useAppStore } from '../../store/useAppStore';
 import { ChatMessage } from '../features/ChatMessage';
 import { ChatInput } from '../features/ChatInput';
 import { RecommendationCard } from '../features/RecommendationCard';
-import { formatPriceVnd } from '../../lib/format';
+import { formatPriceVnd, toUILang } from '../../lib/format';
+import { listVehicles } from '../../api/catalogApi';
 import { useCopilotContext } from './CopilotProvider';
 import { CONCIERGE_NAME, ConciergeMark } from './ConciergeMark';
 
@@ -51,13 +53,28 @@ export const FOLLOW_UP_SUGGESTIONS = [
 
 /** Scrollable thread; `bodyClassName` lets each view size and style it. */
 export function ChatThreadBody({ bodyClassName = 'fchat__body', onLeave }: { bodyClassName?: string; onLeave?: () => void }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const lang = toUILang(i18n.language);
   const copilot = useCopilotContext();
   const navigate = useNavigate();
   const authStatus = useAuthStore((s) => s.status);
   const authExpiredState = authStatus === 'expired';
   const bodyRef = useRef<HTMLDivElement>(null);
   const { messages, isTyping, isOpen } = copilot;
+  const hasRecs = copilot.recommendations.length > 0;
+
+  // Recommendations carry ids only; the catalog supplies the model and exact variant names.
+  const catalog = useAsync(
+    async () => (hasRecs ? listVehicles({ page_size: 100, include_inactive: true }).catch(() => null) : null),
+    [hasRecs],
+  );
+  const names = useMemo(() => {
+    const map = new Map<string, { vehicle: string; variant: string }>();
+    for (const v of catalog.value?.items ?? []) {
+      for (const x of v.variants) map.set(x.id, { vehicle: v.name, variant: x.name });
+    }
+    return map;
+  }, [catalog.value]);
 
   useEffect(() => {
     bodyRef.current?.scrollTo({ top: bodyRef.current.scrollHeight, behavior: 'smooth' });
@@ -140,6 +157,8 @@ export function ChatThreadBody({ bodyClassName = 'fchat__body', onLeave }: { bod
                 rec={{
                   vehicle_id: rec.vehicle_id,
                   variant_id: rec.variant_id,
+                  vehicleName: names.get(rec.variant_id)?.vehicle,
+                  variantName: names.get(rec.variant_id)?.variant,
                   price_vnd: rec.price_vnd,
                   seat_count: rec.seat_count,
                   range_km: rec.range_km ?? undefined,
@@ -148,7 +167,7 @@ export function ChatThreadBody({ bodyClassName = 'fchat__body', onLeave }: { bod
                 }}
                 index={idx}
                 onClick={() => goAction(`/vehicles/${rec.vehicle_id}?variant=${rec.variant_id}`)}
-                formatPrice={(v) => formatPriceVnd(v)}
+                formatPrice={(v) => formatPriceVnd(v, lang)}
               />
             ))}
           </div>
@@ -163,29 +182,29 @@ export function ChatThreadBody({ bodyClassName = 'fchat__body', onLeave }: { bod
               <button
                 type="button"
                 className="fchat__handoff-btn fchat__handoff-btn--primary"
-                onClick={() => {
-                  const params = new URLSearchParams();
-                  const vehicle = contextVehicle();
-                  const variant = contextVariant();
-                  if (vehicle) params.set('vehicle', vehicle);
-                  if (variant) params.set('variant', variant);
-                  const qs = params.toString();
-                  goAction(`/contact?${qs ? `${qs}&` : ''}from=chat`);
-                }}
-              >
-                Nhờ tư vấn viên liên hệ
+              onClick={() => {
+                const params = new URLSearchParams();
+                const vehicle = contextVehicle();
+                const variant = contextVariant();
+                if (vehicle) params.set('vehicle', vehicle);
+                if (variant) params.set('variant', variant);
+                const qs = params.toString();
+                goAction(`/contact?${qs ? `${qs}&` : ''}from=chat`);
+              }}
+            >
+              Nhờ tư vấn viên liên hệ
               </button>
             )}
             {copilot.handoffActions.some((a) => a.type === 'handoff_test_drive') && (
               <button
                 type="button"
                 className="fchat__handoff-btn fchat__handoff-btn--accent"
-                onClick={() => {
-                  const variant = contextVariant();
-                  goAction(`/test-drive${variant ? `?variant=${encodeURIComponent(variant)}` : ''}`);
-                }}
-              >
-                Đặt lịch lái thử
+              onClick={() => {
+                const variant = contextVariant();
+                goAction(`/test-drive${variant ? `?variant=${encodeURIComponent(variant)}` : ''}`);
+              }}
+            >
+              {t('chat.book')}
               </button>
             )}
             {copilot.handoffActions.some((a) => a.type === 'open_my_leads') && (
@@ -226,7 +245,7 @@ export function ChatThreadBody({ bodyClassName = 'fchat__body', onLeave }: { bod
                 if (!to) return null;
                 return (
                   <button key={`${a.type}-${i}`} type="button" className="fchat__handoff-btn" onClick={() => goAction(to as string)}>
-                    {a.label ?? 'Xem chi tiết'}
+                    {a.label ?? t('recs.detail')}
                   </button>
                 );
               })}
@@ -240,7 +259,7 @@ export function ChatThreadBody({ bodyClassName = 'fchat__body', onLeave }: { bod
           <div className="fchat__error-btns">
             {copilot.sessionExpired && (
               <button type="button" className="fchat__btn-sm" onClick={copilot.reset}>
-                {t('chat.newChat', { defaultValue: 'Bắt đầu đoạn chat mới' })}
+                {t('chat.newChat')}
               </button>
             )}
             {(copilot.authExpired || authExpiredState) && (
@@ -269,13 +288,13 @@ export function ChatComposer({ onLeave }: { onLeave?: () => void }) {
     };
     return (
       <footer className="fchat__compose fchat__gate" role="status">
-        <p className="fchat__gate-text">{t('chat.loginToContinue', { defaultValue: 'Đăng nhập để tiếp tục trò chuyện' })}</p>
+        <p className="fchat__gate-text">{t('chat.loginToContinue')}</p>
         <div className="fchat__gate-actions">
           <button type="button" className="fchat__gate-btn fchat__gate-btn--primary" onClick={() => go('/login')}>
-            {t('common.login', { defaultValue: 'Đăng nhập' })}
+            {t('common.login')}
           </button>
           <button type="button" className="fchat__gate-btn" onClick={() => go('/register')}>
-            {t('common.register', { defaultValue: 'Đăng ký' })}
+            {t('common.register')}
           </button>
         </div>
       </footer>

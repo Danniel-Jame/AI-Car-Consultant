@@ -6,9 +6,11 @@
  * Recomputed reactively in real time and verified against backend deterministic TCO engine.
  */
 import { useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useAsync } from 'react-use';
 import { getVariant } from '../../api/catalogApi';
 import { calculateTco } from '../../api/tcoApi';
+import { toUILang } from '../../lib/format';
 
 interface Props {
   variantId: string;
@@ -20,9 +22,11 @@ interface Props {
   onDone?: (hasResult: boolean) => void;
 }
 
-const money = (value: number) => `${Math.round(value).toLocaleString('vi-VN')} ₫`;
+const money = (value: number, lang: 'vi' | 'en' = 'vi') =>
+  `${Math.round(value).toLocaleString(lang === 'en' ? 'en-US' : 'vi-VN')} ₫`;
 
-const formatVndNumber = (num: number) => (num > 0 ? num.toLocaleString('vi-VN') : '');
+const formatVndNumber = (num: number, lang: 'vi' | 'en' = 'vi') =>
+  (num > 0 ? num.toLocaleString(lang === 'en' ? 'en-US' : 'vi-VN') : '');
 const parseVndNumber = (str: string) => {
   const clean = str.replace(/[^\d]/g, '');
   return clean ? Number(clean) : 0;
@@ -37,6 +41,8 @@ export function TcoCalculator({
   initialMonthlyKm,
   onDone,
 }: Props) {
+  const { t, i18n } = useTranslation();
+  const lang = toUILang(i18n.language);
   // Load variant details if catalog facts are needed
   const variantDetail = useAsync(() => getVariant(variantId).catch(() => null), [variantId]);
 
@@ -82,20 +88,20 @@ export function TcoCalculator({
   // Annual cost assumption inputs initialized intelligently from initial price
   const [insuranceInput, setInsuranceInput] = useState<string>(() => {
     const initialPrice = propPrice && propPrice > 0 ? propPrice : 800_000_000;
-    return formatVndNumber(Math.round(initialPrice * 0.012 / 100_000) * 100_000);
+    return formatVndNumber(Math.round(initialPrice * 0.012 / 100_000) * 100_000, lang);
   });
-  const [maintenanceInput, setMaintenanceInput] = useState<string>(() => formatVndNumber(3_000_000));
+  const [maintenanceInput, setMaintenanceInput] = useState<string>(() => formatVndNumber(3_000_000, lang));
   const [resaleInput, setResaleInput] = useState<string>(() => {
     const initialPrice = propPrice && propPrice > 0 ? propPrice : 800_000_000;
-    return formatVndNumber(Math.round(initialPrice * 0.5 / 1_000_000) * 1_000_000);
+    return formatVndNumber(Math.round(initialPrice * 0.5 / 1_000_000) * 1_000_000, lang);
   });
 
   useEffect(() => {
     if (resolvedPrice > 0) {
-      setInsuranceInput(formatVndNumber(Math.round(resolvedPrice * 0.012 / 100_000) * 100_000));
-      setResaleInput(formatVndNumber(Math.round(resolvedPrice * 0.5 / 1_000_000) * 1_000_000));
+      setInsuranceInput(formatVndNumber(Math.round(resolvedPrice * 0.012 / 100_000) * 100_000, lang));
+      setResaleInput(formatVndNumber(Math.round(resolvedPrice * 0.5 / 1_000_000) * 1_000_000, lang));
     }
-  }, [resolvedPrice]);
+  }, [resolvedPrice, lang]);
 
   // Numeric parsed values
   const annualInsurance = parseVndNumber(insuranceInput);
@@ -135,11 +141,11 @@ export function TcoCalculator({
   }, [variantId, dailyKm, priceKwh, years, consumption, annualInsurance, annualMaintenance, resaleValue, resolvedPrice, onDone]);
 
   return (
-    <section className="rolling-cost tco-cost" aria-label="Ước tính chi phí sử dụng dài hạn">
+    <section className="rolling-cost tco-cost" aria-label={t('tco.calcTitle')}>
       <div className="rolling-cost__intro">
         <span className="rolling-cost__eyebrow">DỰ TOÁN DÀI HẠN</span>
-        <h3>Chi phí sử dụng dài hạn ({years} năm)</h3>
-        <p>{resolvedName} · {resolvedSeats} chỗ · mô hình chi phí sạc điện, bảo hiểm và bảo dưỡng định kỳ</p>
+        <h3>Chi phí sử dụng dài hạn ({years} {t('tco.yearUnit')})</h3>
+        <p>{resolvedName} · {t('catalog.seatsExact', { v: resolvedSeats })} · mô hình chi phí sạc điện, bảo hiểm và bảo dưỡng định kỳ</p>
       </div>
 
       {/* Primary Usage Controls */}
@@ -147,7 +153,7 @@ export function TcoCalculator({
         <div className="tco-cost__param-grid">
           {/* A group, not a <label>: a label would name and click only its first button. */}
           <div className="rolling-cost__field" role="group" aria-labelledby="tco-years-label">
-            <span id="tco-years-label">Thời gian sở hữu</span>
+            <span id="tco-years-label">{t('tco.years')}</span>
             <div className="tco-cost__years-picker">
               {[3, 5, 7, 10].map((y) => (
                 <button
@@ -157,7 +163,7 @@ export function TcoCalculator({
                   aria-pressed={years === y}
                   onClick={() => setYears(y)}
                 >
-                  {y} năm
+                  {y} {t('tco.yearUnit')}
                 </button>
               ))}
             </div>
@@ -179,7 +185,7 @@ export function TcoCalculator({
           </label>
 
           <label className="rolling-cost__field">
-            <span>Đơn giá điện sạc (₫/kWh)</span>
+            <span>{t('tco.powerPrice')}</span>
             <div className="tco-cost__input-wrap">
               <input
                 type="number"
@@ -210,7 +216,7 @@ export function TcoCalculator({
           </label>
 
           <label className="rolling-cost__field">
-            <span>Mức tiêu thụ điện (kWh/100km)</span>
+            <span>{t('tco.consumption')}</span>
             <div className="tco-cost__input-wrap">
               <input
                 type="number"
@@ -218,6 +224,8 @@ export function TcoCalculator({
                 max={40}
                 step={0.1}
                 value={consumption}
+                placeholder={t('tco.consumptionPh')}
+                aria-label={t('tco.consumption')}
                 onChange={(e) => setCustomConsumption(Math.max(1, Number(e.target.value) || 0))}
               />
               <span className="tco-cost__unit">kWh/100km</span>
@@ -229,82 +237,85 @@ export function TcoCalculator({
       {/* Main Cost Breakdown Table — Exact Rolling Cost Structure with Editable Inputs */}
       <div className="rolling-cost__result" aria-live="polite">
         <div className="rolling-cost__row">
-          <span>Giá xe</span>
-          <strong>{money(resolvedPrice)}</strong>
+          <span>{t('tco.carPrice')}</span>
+          <strong>{money(resolvedPrice, lang)}</strong>
         </div>
 
         <div className="rolling-cost__row">
           <div>
-            <span>Chi phí sạc điện ({years} năm)</span>
-            <span className="tco-cost__sublabel">Bình quân ~{money(monthlyChargingVnd)} / tháng</span>
+            <span>Chi phí sạc điện ({years} {t('tco.yearUnit')})</span>
+            <span className="tco-cost__sublabel">{t('tco.monthlyCharge')} {t('tco.estimateTag')} ~{money(monthlyChargingVnd, lang)} / tháng</span>
           </div>
-          <strong>{money(totalChargingVnd)}</strong>
+          <strong>{money(totalChargingVnd, lang)}</strong>
         </div>
 
         <div className="rolling-cost__row rolling-cost__row--editable">
           <div className="tco-cost__editable-label">
-            <span>Bảo hiểm thân vỏ ({years} năm)</span>
+            <span>Bảo hiểm thân vỏ ({years} {t('tco.yearUnit')})</span>
             <div className="tco-cost__inline-input">
               <span>Mỗi năm:</span>
               <input
                 type="text"
                 value={insuranceInput}
                 placeholder="0"
-                onChange={(e) => setInsuranceInput(formatVndNumber(parseVndNumber(e.target.value)))}
+                aria-label={t('tco.insurance')}
+                onChange={(e) => setInsuranceInput(formatVndNumber(parseVndNumber(e.target.value), lang))}
               />
               <span>₫</span>
             </div>
           </div>
-          <strong>{money(totalInsuranceVnd)}</strong>
+          <strong>{money(totalInsuranceVnd, lang)}</strong>
         </div>
 
         <div className="rolling-cost__row rolling-cost__row--editable">
           <div className="tco-cost__editable-label">
-            <span>Bảo dưỡng & phụ tùng ({years} năm)</span>
+            <span>Bảo dưỡng & phụ tùng ({years} {t('tco.yearUnit')})</span>
             <div className="tco-cost__inline-input">
               <span>Mỗi năm:</span>
               <input
                 type="text"
                 value={maintenanceInput}
                 placeholder="0"
-                onChange={(e) => setMaintenanceInput(formatVndNumber(parseVndNumber(e.target.value)))}
+                aria-label={t('tco.maintenance')}
+                onChange={(e) => setMaintenanceInput(formatVndNumber(parseVndNumber(e.target.value), lang))}
               />
               <span>₫</span>
             </div>
           </div>
-          <strong>{money(totalMaintenanceVnd)}</strong>
+          <strong>{money(totalMaintenanceVnd, lang)}</strong>
         </div>
 
         <div className="rolling-cost__row rolling-cost__row--editable">
           <div className="tco-cost__editable-label">
-            <span>Giá trị bán lại / thu hồi sau {years} năm</span>
+            <span>Giá trị bán lại / thu hồi sau {years} {t('tco.yearUnit')}</span>
             <div className="tco-cost__inline-input">
               <span>Dự kiến:</span>
               <input
                 type="text"
                 value={resaleInput}
                 placeholder="0"
-                onChange={(e) => setResaleInput(formatVndNumber(parseVndNumber(e.target.value)))}
+                aria-label={t('tco.resale')}
+                onChange={(e) => setResaleInput(formatVndNumber(parseVndNumber(e.target.value), lang))}
               />
               <span>₫</span>
             </div>
           </div>
-          <strong className="tco-cost__resale-value">- {money(resaleValue)}</strong>
+          <strong className="tco-cost__resale-value">- {money(resaleValue, lang)}</strong>
         </div>
 
         <div className="rolling-cost__row rolling-cost__row--fees">
-          <span>Tổng chi phí vận hành & bảo dưỡng ({years} năm)</span>
-          <strong>{money(totalOperatingVnd)}</strong>
+          <span>Tổng chi phí vận hành & bảo dưỡng ({years} {t('tco.yearUnit')})</span>
+          <strong>{money(totalOperatingVnd, lang)}</strong>
         </div>
 
         <div className="rolling-cost__total">
-          <span>Tổng chi phí sở hữu sau {years} năm</span>
-          <strong>{money(totalTcoVnd)}</strong>
+          <span>{t('tco.totalAfter', { n: years })}</span>
+          <strong>{money(totalTcoVnd, lang)}</strong>
         </div>
 
         <div className="tco-cost__monthly-avg">
-          <span>Bình quân chi phí mỗi tháng (gồm xe & vận hành)</span>
-          <strong>{money(avgMonthlyVnd)} / tháng</strong>
+          <span>{t('tco.monthlyAvg')}</span>
+          <strong>{money(avgMonthlyVnd, lang)} / tháng</strong>
         </div>
       </div>
 

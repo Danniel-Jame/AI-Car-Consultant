@@ -14,7 +14,7 @@ import { getProfile } from '../api/profileApi';
 import { listVehicles } from '../api/catalogApi';
 import { useAppStore } from '../store/useAppStore';
 import { apiErrorMessage } from '../lib/api';
-import { formatRange, formatSeats, formatVND } from '../lib/media';
+import { formatDistanceKm, formatPriceVnd, formatSeats as formatSeatsLang, toUILang, type UILang } from '../lib/format';
 import { PageHead } from '../components/layout/PageHead';
 import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
@@ -25,22 +25,20 @@ import { fadeUp, staggerParent } from '../lib/motion';
 import type { CustomerProfile, RecommendationCandidate } from '../types/api';
 import type { TFunction } from 'i18next';
 
-const compactTrieu = (vnd: number) => `${Math.round(vnd / 1_000_000).toLocaleString('vi-VN')} triệu`;
-
 /** Short Vietnamese fit reasons derived from data — never raw engine text. */
-function fitReasons(c: RecommendationCandidate, profile: CustomerProfile | null, t: TFunction): string[] {
+function fitReasons(c: RecommendationCandidate, profile: CustomerProfile | null, t: TFunction, lang: UILang): string[] {
   const out: string[] = [];
   if (profile?.budget_max_vnd && c.price_vnd <= profile.budget_max_vnd) {
-    out.push(t('recs.fitBudget', { v: compactTrieu(profile.budget_max_vnd), defaultValue: `Phù hợp trong ngân sách ${compactTrieu(profile.budget_max_vnd)}` }));
+    out.push(t('recs.fitBudget', { v: formatPriceVnd(profile.budget_max_vnd, lang) }));
   }
   const needSeats = profile?.seat_count ?? profile?.family_size ?? null;
   if (needSeats && c.seat_count >= needSeats) {
-    out.push(t('recs.fitSeats', { v: c.seat_count, defaultValue: `${c.seat_count} chỗ, đáp ứng nhu cầu đi lại` }));
+    out.push(t('recs.fitSeats', { v: c.seat_count }));
   } else if (c.seat_count) {
-    out.push(t('recs.spaceSeats', { v: c.seat_count, defaultValue: `Không gian ${c.seat_count} chỗ` }));
+    out.push(t('recs.spaceSeats', { v: c.seat_count }));
   }
   if (c.range_km) {
-    out.push(t('recs.fitRange', { v: c.range_km, defaultValue: `Quãng đường ${c.range_km} km mỗi lần sạc` }));
+    out.push(t('recs.fitRange', { v: c.range_km }));
   }
   return out.slice(0, 3);
 }
@@ -52,7 +50,8 @@ function hasStatedNeeds(p: CustomerProfile): boolean {
 }
 
 export function Recommendations() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const lang = toUILang(i18n.language);
   const toggleAiDrawer = useAppStore((s) => s.toggleAiDrawer);
   const updateUiContext = useAppStore((s) => s.updateUiContext);
   const navigate = useNavigate();
@@ -97,11 +96,11 @@ export function Recommendations() {
     return (
       <EmptyState
         icon="✦"
-        title={t('recs.noNeeds', { defaultValue: 'Chưa có nhu cầu để gợi ý' })}
-        description={t('recs.noNeedsHint', { defaultValue: 'Hãy cho Vera biết ngân sách, số chỗ và cách bạn thường di chuyển, hoặc hoàn thiện hồ sơ. Gợi ý sẽ xuất hiện ngay sau đó.' })}
+        title={t('recs.noNeeds')}
+        description={t('recs.noNeedsHint')}
         action={
           <div style={{ display: 'flex', gap: 8, justifyContent: 'center', flexWrap: 'wrap' }}>
-            <Button variant="ai" onClick={() => toggleAiDrawer(true)}>{t('recs.tellVera', { defaultValue: 'Kể nhu cầu với Vera' })}</Button>
+            <Button variant="ai" onClick={() => toggleAiDrawer(true)}>{t('recs.tellVera')}</Button>
             <Link to="/profile"><Button variant="secondary">{t('recs.completeProfile')}</Button></Link>
           </div>
         }
@@ -129,21 +128,21 @@ export function Recommendations() {
 
   const actionsFor = (c: RecommendationCandidate) => (
     <>
-      <Button variant="secondary" size="sm" onClick={() => navigate(`/vehicles/${c.vehicle_id}?variant=${c.variant_id}`)}>{t('recs.detail', { defaultValue: 'Xem chi tiết' })}</Button>
-      <Button variant="secondary" size="sm" onClick={() => navigate(`/tco?variant=${c.variant_id}`)}>{t('recs.estimate', { defaultValue: 'Ước tính chi phí' })}</Button>
-      <Button variant="secondary" size="sm" onClick={() => navigate(`/test-drive?variant=${c.variant_id}`)}>{t('recs.bookDrive', { defaultValue: 'Đặt lịch lái thử' })}</Button>
+      <Button variant="secondary" size="sm" onClick={() => navigate(`/vehicles/${c.vehicle_id}?variant=${c.variant_id}`)}>{t('recs.detail')}</Button>
+      <Button variant="secondary" size="sm" onClick={() => navigate(`/tco?variant=${c.variant_id}`)}>{t('recs.estimate')}</Button>
+      <Button variant="secondary" size="sm" onClick={() => navigate(`/test-drive?variant=${c.variant_id}`)}>{t('recs.bookDrive')}</Button>
     </>
   );
 
   const cardFor = (c: RecommendationCandidate) => {
-    const reasons = fitReasons(c, profile, t);
+    const reasons = fitReasons(c, profile, t, lang);
     return (
       <Card variant="elevated" padding="lg" className="reco-card">
         <VehicleImage vehicleId={c.vehicle_id} name={label(c)} className="reco-card__image" />
         <div className="reco-card__body">
           <h2>{label(c)}</h2>
-          <strong className="reco-card__price">{formatVND(c.price_vnd)}</strong>
-          <span className="reco-card__meta">{formatSeats(c.seat_count)} · {formatRange(c.range_km)}</span>
+          <strong className="reco-card__price">{formatPriceVnd(c.price_vnd, lang)}</strong>
+          <span className="reco-card__meta">{formatSeatsLang(c.seat_count, lang)} · {formatDistanceKm(c.range_km, lang)}</span>
           {reasons.length > 0 && (
             <ul className="reco-card__reasons">
               {reasons.map((r, i) => <li key={i}>{r}</li>)}
@@ -158,9 +157,9 @@ export function Recommendations() {
   return (
     <motion.div variants={staggerParent(0.08, 0.05)} initial="hidden" animate="show" style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
       <PageHead
-        eyebrow={t('recs.eyebrow', { defaultValue: 'Dành riêng cho bạn' })}
-        title={t('recs.titleNew', { defaultValue: 'Gợi ý phù hợp với bạn' })}
-        subtitle={t('recs.subNew', { defaultValue: 'Dựa trên nhu cầu và ngân sách bạn đã chia sẻ.' })}
+        eyebrow={t('recs.eyebrow')}
+        title={t('recs.titleNew')}
+        subtitle={t('recs.subNew')}
         actions={
           <>
             <Button variant="ai" onClick={() => toggleAiDrawer(true)} leadingIcon={<span>✦</span>}>{t('recs.askMore')}</Button>

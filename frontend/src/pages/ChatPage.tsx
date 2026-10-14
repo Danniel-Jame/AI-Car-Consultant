@@ -5,19 +5,20 @@
  * brand mark), the conversation a bright reading panel with Vera on the left
  * and the customer on the right.
  */
-import { usageLabel } from '../lib/catalogLabels';
+import { usageLabelT } from '../lib/catalogLabels';
 import { useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { useCopilotContext } from '../components/ai/CopilotProvider';
 import { ChatComposer, ChatThreadBody } from '../components/ai/ChatThread';
 import { CONCIERGE_NAME, ConciergeMark } from '../components/ai/ConciergeMark';
-import { formatPriceVnd } from '../lib/format';
 import { useAppStore } from '../store/useAppStore';
 import { useAuthStore } from '../store/authStore';
 import '../components/ai/FloatingChat.css';
 import './ChatPage.css';
 
 export function ChatPage() {
+  const { t } = useTranslation();
   const copilot = useCopilotContext();
   const navigate = useNavigate();
   const user = useAuthStore((s) => s.user);
@@ -32,9 +33,9 @@ export function ChatPage() {
   }, []);
 
   const chips = [
-    profile.budgetMaxVND ? `Ngân sách ${formatPriceVnd(profile.budgetMaxVND)}` : null,
-    profile.passengerCount ? `${profile.passengerCount} chỗ` : null,
-    profile.usageModes?.[0] ? usageLabel(profile.usageModes[0]) : null,
+    profile.budgetMaxVND ? t('profile.budgetUpTo', { v: Math.round(profile.budgetMaxVND / 1_000_000) }) : null,
+    profile.passengerCount ? t('catalog.seatsExact', { v: profile.passengerCount }) : null,
+    profile.usageModes?.[0] ? usageLabelT(profile.usageModes[0], t) : null,
   ].filter(Boolean) as string[];
 
   return (
@@ -53,7 +54,7 @@ export function ChatPage() {
         </div>
 
         <button type="button" className="chatpage__new" onClick={() => copilot.startNewConversation()}>
-          <span aria-hidden="true">＋</span> Cuộc trò chuyện mới
+          <span aria-hidden="true">＋</span> {t('chat.newChat')}
         </button>
 
         <div className="chatpage__history">
@@ -83,13 +84,13 @@ export function ChatPage() {
           <div className="chatpage__profile-head">
             <span className="chatpage__label">Hồ sơ tư vấn</span>
             <button type="button" className="chatpage__link" onClick={() => navigate('/my-leads')}>
-              Xem chi tiết →
+              {t('home.seeDetail')}
             </button>
           </div>
 
           <div className="chatpage__contact-block">
             <div className="chatpage__contact-item">
-              <span>Họ tên:</span>
+              <span>{t('lead.name')}:</span>
               <strong>{user?.full_name || profile.fullName || 'Chưa có'}</strong>
             </div>
             <div className="chatpage__contact-item">

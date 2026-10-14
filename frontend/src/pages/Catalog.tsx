@@ -21,8 +21,8 @@ import { EmptyState } from '../components/ui/EmptyState';
 import { InventoryItem } from '../components/catalog/InventoryItem';
 import { FilterSidebar } from '../components/catalog/FilterSidebar';
 import { QuickTabs } from '../components/catalog/QuickTabs';
-import { formatPriceVnd } from '../lib/format';
-import { bodyTypeVi } from '../lib/catalogLabels';
+import { formatPriceVnd, toUILang } from '../lib/format';
+import { bodyTypeT } from '../lib/catalogLabels';
 import { fadeOnly, prefersSimplifiedMotion, staggerParent } from '../lib/motion';
 import { HeroKpi } from '../components/home/HeroKpi';
 import { HeroSearch } from '../components/home/HeroSearch';
@@ -46,7 +46,8 @@ function filtersFromParams(params: URLSearchParams): CatalogFilters {
 }
 
 export const Catalog = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const lang = toUILang(i18n.language);
   const { updateUiContext, setStage } = useAppStore();
   const [searchParams, setSearchParams] = useSearchParams();
   const [vehicles, setVehicles] = useState<VehicleSummary[]>([]);
@@ -223,14 +224,14 @@ export const Catalog = () => {
 
   const chips: Array<{ key: string; label: string; clear: () => void }> = [];
   if (filters.body_type) {
-    const label = filters.body_type.split(',').map((type) => t(`bodyType.${type}`, { defaultValue: bodyTypeVi(type) })).join(', ');
+    const label = filters.body_type.split(',').map((type) => bodyTypeT(type, t)).join(', ');
     chips.push({ key: 'body', label, clear: () => applyFilters({ ...filters, body_type: undefined }) });
   }
   if (filters.max_price !== undefined) {
-    chips.push({ key: 'price', label: t('catalog.priceLe', { v: formatPriceVnd(filters.max_price) }), clear: () => applyFilters({ ...filters, max_price: undefined }) });
+    chips.push({ key: 'price', label: t('catalog.priceLe', { v: formatPriceVnd(filters.max_price, lang) }), clear: () => applyFilters({ ...filters, max_price: undefined }) });
   }
   if (filters.seat_count !== undefined) {
-    chips.push({ key: 'seats', label: t('catalog.seatsExact', { v: filters.seat_count, defaultValue: `${filters.seat_count} chỗ` }), clear: () => applyFilters({ ...filters, seat_count: undefined }) });
+    chips.push({ key: 'seats', label: t('catalog.seatsExact', { v: filters.seat_count }), clear: () => applyFilters({ ...filters, seat_count: undefined }) });
   }
   if (filters.min_range_km !== undefined) {
     chips.push({ key: 'range', label: t('catalog.rangeGe', { v: filters.min_range_km }), clear: () => applyFilters({ ...filters, min_range_km: undefined }) });
@@ -388,7 +389,7 @@ export const Catalog = () => {
               catalogResultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
             }}
             placeholder={t('home.searchPh')}
-            ariaLabel={t('catalog.quickSearch', { defaultValue: 'Tìm nhanh dòng xe' })}
+            ariaLabel={t('catalog.quickSearch')}
           />
         </div>
 
@@ -488,7 +489,7 @@ export const Catalog = () => {
                   <motion.div key={v.id} variants={fadeOnly}>
                     <InventoryItem
                       imageUrl={v.primary_image_url}
-                      bodyType={v.body_type ? bodyTypeVi(v.body_type) : null}
+                      bodyType={v.body_type ? bodyTypeT(v.body_type, t) : null}
                       vehicleId={v.id}
                       name={v.name}
                       lifecycleStatus={v.lifecycle_status}

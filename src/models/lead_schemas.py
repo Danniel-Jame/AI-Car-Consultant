@@ -82,6 +82,20 @@ TEST_DRIVE_SLOTS: dict[str, str] = {
     "18:00-20:00": "18:00 – 20:00",
 }
 
+# Where a lead came from (customer request 2026-10-14: AI-made leads must stand out).
+# "chat" is reserved for leads the assistant creates inside the conversation;
+# a form the customer submits after leaving the chat is "chat_form".
+LEAD_SOURCE_AI = "chat"
+CUSTOMER_LEAD_SOURCES = ("contact", "chat_form")
+
+
+def customer_lead_source(value: str | None) -> str:
+    """Source a customer may set on POST /leads; older clients still send "chat" for the form."""
+    if value == LEAD_SOURCE_AI:
+        return "chat_form"
+    return value if value in CUSTOMER_LEAD_SOURCES else "contact"
+
+
 # Booking times are the showroom's wall clock, not the server's.
 SHOWROOM_TZ = ZoneInfo("Asia/Ho_Chi_Minh")
 

@@ -5,13 +5,15 @@
  */
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { fadeUp } from '../../lib/motion';
 import { shortRequestCode } from '../../lib/format';
 import { timeSlotLabel } from '../../lib/slots';
 import type { Showroom, TestDriveResponse } from '../../types/api';
 import './BookingConfirmation.css';
 
-const STEPS = ['Đã gửi yêu cầu', 'Tư vấn viên gọi xác nhận', 'Lái thử tại showroom', 'Hoàn tất'];
+// No dict keys for the first three journey steps yet — kept as source VI until keys are added.
+const UNMAPPED_STEPS = ['Đã gửi yêu cầu', 'Tư vấn viên gọi xác nhận', 'Lái thử tại showroom'];
 
 export function BookingConfirmation({ booking, vehicleLabel, colorName, slot, showroom, contact, onBookAnother }: {
   booking: TestDriveResponse;
@@ -22,9 +24,11 @@ export function BookingConfirmation({ booking, vehicleLabel, colorName, slot, sh
   contact: { name: string; phone: string };
   onBookAnother: () => void;
 }) {
+  const { t } = useTranslation();
   const day = new Date(`${booking.requested_date}T00:00:00`);
   const weekday = day.toLocaleDateString('vi-VN', { weekday: 'long' });
   const date = day.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' });
+  const steps = [...UNMAPPED_STEPS, t('lead.doneBtn')];
 
   return (
     <motion.section className="tdok" role="status" aria-labelledby="tdok-title" variants={fadeUp} initial="hidden" animate="show">
@@ -35,14 +39,14 @@ export function BookingConfirmation({ booking, vehicleLabel, colorName, slot, sh
             <path className="tdok__check" d="M5 12.5 10 17.5 19 7.5" />
           </svg>
         </span>
-        <h2 id="tdok-title">Đã gửi yêu cầu lái thử</h2>
+        <h2 id="tdok-title">{t('lead.bookedTitle')}</h2>
         <p>Tư vấn viên{showroom ? ` của ${showroom.name}` : ''} sẽ gọi <strong>{contact.phone}</strong> để xác nhận lịch hẹn.</p>
-        <span className="tdok__code">Mã đặt lịch <strong>{shortRequestCode(booking.lead_id)}</strong></span>
+        <span className="tdok__code">{t('lead.bookCode')} <strong>{shortRequestCode(booking.lead_id)}</strong></span>
       </header>
 
       <div className="tdok__when">
         <div>
-          <small>Ngày hẹn</small>
+          <small>{t('lead.date')}</small>
           <strong>{date}</strong>
           <span>{weekday}</span>
         </div>
@@ -62,7 +66,7 @@ export function BookingConfirmation({ booking, vehicleLabel, colorName, slot, sh
       </dl>
 
       <ol className="tdok__steps" aria-label="Các bước tiếp theo">
-        {STEPS.map((label, i) => (
+        {steps.map((label, i) => (
           <li key={label} className={i === 0 ? 'is-done' : i === 1 ? 'is-current' : undefined} aria-current={i === 1 ? 'step' : undefined}>
             <span className="tdok__dot" aria-hidden="true" />
             <span>{label}</span>

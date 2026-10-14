@@ -104,7 +104,7 @@
 .chatpage .fchat__hero-headline { font-size: clamp(26px, 3vw, 34px); }
 .chatpage .fchat__hero-subhead { max-width: 52ch; margin-inline: auto; font-size: 15px; }
 .chatpage .fchat__starters-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-.chatpage .fchat__recs-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+.chatpage .fchat__recs-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 14px; align-items: stretch; }
 .chatpage__composer { border-top: 1px solid var(--c-line); background: rgba(255, 255, 255, 0.85); }
 .chatpage__composer .fchat__quick-suggestions { padding-inline: max(28px, calc((100% - 1080px) / 2)); border-top: 0; }
 .chatpage__composer .fchat__compose { width: 100%; max-width: 1136px; margin-inline: auto; padding: 12px 28px 16px; border-top: 0; background: transparent; }

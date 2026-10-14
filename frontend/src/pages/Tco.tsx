@@ -10,7 +10,7 @@ import { motion } from 'framer-motion';
 import { listVehicles } from '../api/catalogApi';
 import { useAppStore } from '../store/useAppStore';
 import { apiErrorMessage } from '../lib/api';
-import { formatPriceVnd } from '../lib/format';
+import { formatPriceVnd, toUILang } from '../lib/format';
 import { PageHead } from '../components/layout/PageHead';
 import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
@@ -31,7 +31,8 @@ interface VariantOption {
 }
 
 export const TcoPage = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const lang = toUILang(i18n.language);
   const [searchParams] = useSearchParams();
   const paramYears = searchParams.get('years') ? Number(searchParams.get('years')) : undefined;
   const paramMonthlyKm = searchParams.get('monthly_km') ? Number(searchParams.get('monthly_km')) : undefined;
@@ -148,13 +149,13 @@ export const TcoPage = () => {
               {current && (
                 <button type="button" className="tco-page__current" onClick={() => { setDraft(selected); setGridFilters({ query: '', body: '', seats: '', maxPrice: '' }); setPickerOpen(true); }} aria-label={`Đổi xe đang chọn: ${current.vehicle_name} ${current.name}`}>
                   <img className="tco-page__photo" src={catalogImageFor(current.vehicle_id, vehicleItems.find((item) => item.id === current.id)?.imageUrl) ?? ''} alt={current.vehicle_name} decoding="async" />
-                  <span className="tco-page__current-copy"><strong>{current.vehicle_name}</strong><span>{current.name} · {formatPriceVnd(current.price_vnd)}</span></span>
-                  <span className="tco-page__change">{t('compare.openPicker', { defaultValue: 'Chọn xe' })} →</span>
+                  <span className="tco-page__current-copy"><strong>{current.vehicle_name}</strong><span>{current.name} · {formatPriceVnd(current.price_vnd, lang)}</span></span>
+                  <span className="tco-page__change">{t('compare.openPicker')} →</span>
                 </button>
               )}
               {!current && (
                 <Button variant="primary" onClick={() => { setDraft(''); setPickerOpen(true); }}>
-                  {t('compare.openPicker', { defaultValue: 'Chọn xe' })}
+                  {t('compare.openPicker')}
                 </Button>
               )}
               <Modal
@@ -165,7 +166,7 @@ export const TcoPage = () => {
                 size="xl"
                 footer={
                   <Button variant="primary" size="lg" disabled={!draft} onClick={() => { if (draft) setSelected(draft); setPickerOpen(false); }}>
-                    {t('tco.pickVariant', { defaultValue: 'Chọn xe này' })}
+                    {t('tco.pickVariant')}
                   </Button>
                 }
               >
@@ -205,11 +206,11 @@ export const TcoPage = () => {
               )}
               {current && (
                 <div className="tco-page__initial">
-                  <h4>{t('tco.initialCost', { defaultValue: 'Chi phí ban đầu' })}</h4>
+                  <h4>{t('tco.initialCost')}</h4>
                   <dl>
                     <div>
                       <dt>{t('tco.carPrice')}</dt>
-                      <dd className="tnum">{formatPriceVnd(current.price_vnd)}</dd>
+                      <dd className="tnum">{formatPriceVnd(current.price_vnd, lang)}</dd>
                     </div>
                   </dl>
 

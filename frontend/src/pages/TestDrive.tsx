@@ -115,7 +115,7 @@ export function TestDrive() {
   const minISO = todayOpen ? todayISO : localISODate(addDays(now, 1));
   // Only today's slots close by the clock; a past day is already refused by the date check.
   const slotPast = (code: string) => date === todayISO && isSlotPast(code, date, now);
-  const pastSlotMsg = 'Khung giờ này đã qua. Vui lòng chọn khung giờ muộn hơn hoặc ngày khác.';
+  const pastSlotMsg = t('testdrive.pastSlot');
   const slotExpired = Boolean(slot) && slotPast(slot);
 
   useEffect(() => {
@@ -175,42 +175,42 @@ export function TestDrive() {
 
   function validate(): Record<string, string> {
     const errs: Record<string, string> = {};
-    const need = t('testdrive.errRequired', { defaultValue: 'Trường này là bắt buộc.' });
+    const need = t('testdrive.errRequired');
     const cleanName = sanitizeText(name, 120);
     if (cleanName.length < 2 || name.trim().length > 80 || /[<>{}]/.test(name)) {
-      errs.name = t('testdrive.errName', { defaultValue: 'Họ tên từ 2 đến 80 ký tự.' });
+      errs.name = t('testdrive.errName');
     }
     // SĐT Việt Nam: đúng 10 số quốc gia (09xxxxxxxx), chấp nhận +84xxxxxxxxx.
     if (!isValidPhone(phone)) {
-      errs.phone = t('testdrive.errPhone', { defaultValue: 'Số điện thoại di động Việt Nam chưa đúng (VD: 09xxxxxxxx).' });
+      errs.phone = t('testdrive.errPhone');
     }
     if (email.trim() !== '' && !isValidEmail(email)) {
-      errs.email = t('testdrive.errEmail', { defaultValue: 'Email chưa đúng định dạng.' });
+      errs.email = t('testdrive.errEmail');
     }
     if (!vehicleId) errs.vehicle = need;
     const variant = variants.find((v) => v.id === variantId);
     if (!variantId || !variant || variant.vehicleId !== vehicleId) {
-      errs.variant = t('testdrive.errVariant', { defaultValue: 'Vui lòng chọn phiên bản thuộc mẫu xe đã chọn.' });
+      errs.variant = t('testdrive.errVariant');
     }
     if (colorId !== '' && !colors.some((c) => c.id === colorId)) {
-      errs.color = t('testdrive.errColor', { defaultValue: 'Màu đã chọn không thuộc phiên bản này.' });
+      errs.color = t('testdrive.errColor');
     }
     if (!date) {
       errs.date = need;
     } else if (date < minISO || date > maxISO) {
       errs.date = todayOpen || date !== todayISO
-        ? t('testdrive.errDate', { defaultValue: `Ngày mong muốn từ hôm nay đến ${MAX_HORIZON_DAYS} ngày tới.` })
-        : 'Hôm nay đã hết khung giờ lái thử. Vui lòng chọn từ ngày mai.';
+        ? t('testdrive.errDate')
+        : t('testdrive.errTodayClosed');
     }
     if (!slot) errs.slot = need;
     else if (slotExpired) errs.slot = pastSlotMsg;
     if (!city) errs.city = need;
-    if (!showroomId || !chosenShowroom) errs.showroom = 'Vui lòng chọn showroom để tư vấn viên tại đó xác nhận lịch.';
+    if (!showroomId || !chosenShowroom) errs.showroom = t('testdrive.errShowroom');
     if (note.trim().length > 500 || /<[^>]*>/.test(note)) {
-      errs.note = t('testdrive.errNote', { defaultValue: 'Ghi chú tối đa 500 ký tự.' });
+      errs.note = t('testdrive.errNote');
     }
     if (!consent) {
-      errs.consent = t('testdrive.errConsent', { defaultValue: 'Vui lòng đồng ý xử lý dữ liệu cá nhân để tiếp tục.' });
+      errs.consent = t('testdrive.errConsent');
     }
     return errs;
   }
@@ -221,7 +221,7 @@ export function TestDrive() {
     const errs = validate();
     setFieldErrors(errs);
     if (Object.keys(errs).length > 0) {
-      setError(t('testdrive.errForm', { defaultValue: 'Vui lòng kiểm tra lại các trường chưa hợp lệ.' }));
+      setError(t('testdrive.errForm'));
       return;
     }
     setError(null);
@@ -270,23 +270,19 @@ export function TestDrive() {
         {!done && <div className="tdrive__editorial">
           <p className="v-eyebrow">{t('lead.testTitle')}</p>
           <h1 className="v-h1 tdrive__title">
-            <span className="tdrive__title-line">{t('testdrive.titleA', { defaultValue: 'Trải nghiệm VinFast' })}</span>
-            <span className="tdrive__title-line">{t('testdrive.titleB', { defaultValue: 'trước khi quyết định.' })}</span>
+            <span className="tdrive__title-line">{t('testdrive.titleA')}</span>
+            <span className="tdrive__title-line">{t('testdrive.titleB')}</span>
           </h1>
           <p className="v-lede">
-            {t('testdrive.sub', {
-              defaultValue: 'Điền một biểu mẫu duy nhất — tư vấn viên xác nhận lịch hẹn với bạn.',
-            })}
+            {t('testdrive.sub')}
           </p>
           <SelectedVehicleCard
             vehicle={vehicles.find((v) => v.id === vehicleId)}
             variant={vehicles.find((v) => v.id === vehicleId)?.variants.find((v) => v.id === variantId)}
-            label="Xe lái thử"
+            label={t('testdrive.driveCarLabel')}
           />
           <p className="tdrive__note">
-            {t('testdrive.locNote', {
-              defaultValue: 'Ngày, giờ và khu vực là mong muốn của bạn, chưa phải lịch hẹn được xác nhận.',
-            })}
+            {t('testdrive.locNote')}
           </p>
         </div>}
 
@@ -333,7 +329,7 @@ export function TestDrive() {
           ) : (
             <form onSubmit={onSubmit} className="tdrive__form" noValidate>
               <motion.section aria-labelledby="td-sec-customer" variants={fadeUp} initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.3 }}>
-                <h2 id="td-sec-customer">{t('testdrive.secCustomer', { defaultValue: 'Thông tin khách hàng' })}</h2>
+                <h2 id="td-sec-customer">{t('testdrive.secCustomer')}</h2>
                 <div className="tdrive__pair">
                   <div>
                     <Input label={t('lead.name')} value={name} onChange={(e) => setName(e.target.value)} required autoComplete="name" maxLength={80} minLength={2} {...invalid('name')} />
@@ -344,18 +340,18 @@ export function TestDrive() {
                     {errText('phone')}
                   </div>
                 </div>
-                <Input label={t('testdrive.email', { defaultValue: 'Email (không bắt buộc)' })} type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" inputMode="email" maxLength={160} {...invalid('email')} />
+                <Input label={t('testdrive.email')} type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" inputMode="email" maxLength={160} {...invalid('email')} />
                 {errText('email')}
               </motion.section>
 
               <motion.section aria-labelledby="td-sec-vehicle" variants={fadeUp} initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.3 }}>
-                <h2 id="td-sec-vehicle">{t('testdrive.secVehicle', { defaultValue: 'Lựa chọn xe' })}</h2>
+                <h2 id="td-sec-vehicle">{t('testdrive.secVehicle')}</h2>
                 <div className="tdrive__pair">
                   <div>
                     <label className="tdrive__field" htmlFor="td-vehicle">
-                      <span>{t('testdrive.vehicle', { defaultValue: 'Mẫu xe' })}</span>
+                      <span>{t('testdrive.vehicle')}</span>
                       <select id="td-vehicle" value={vehicleId} onChange={(e) => pickVehicle(e.target.value)} required {...invalid('vehicle')}>
-                        <option value="">{t('testdrive.pickVehicle', { defaultValue: 'Chọn mẫu xe' })}</option>
+                        <option value="">{t('testdrive.pickVehicle')}</option>
                         {vehicles.map((v) => (
                           <option key={v.id} value={v.id}>{v.name}</option>
                         ))}
@@ -379,9 +375,9 @@ export function TestDrive() {
                 {colors.length > 0 && (
                   <>
                     <label className="tdrive__field" htmlFor="td-color">
-                      <span>{t('testdrive.color', { defaultValue: 'Màu ngoại thất (không bắt buộc)' })}</span>
+                      <span>{t('testdrive.color')}</span>
                       <select id="td-color" value={colorId} onChange={(e) => setColorId(e.target.value)} {...invalid('color')}>
-                        <option value="">{t('testdrive.noColor', { defaultValue: 'Chưa chọn màu' })}</option>
+                        <option value="">{t('testdrive.noColor')}</option>
                         {colors.map((c) => (
                           <option key={c.id} value={c.id}>{c.name}</option>
                         ))}
@@ -393,7 +389,7 @@ export function TestDrive() {
               </motion.section>
 
               <motion.section aria-labelledby="td-sec-time" variants={fadeUp} initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.3 }}>
-                <h2 id="td-sec-time">{t('testdrive.secTime', { defaultValue: 'Thời gian' })}</h2>
+                <h2 id="td-sec-time">{t('testdrive.secTime')}</h2>
                 <div className="tdrive__duo">
                   <div>
                     <Input label={t('lead.wantDate')} type="date" value={date} min={minISO} max={maxISO} onChange={(e) => setDate(e.target.value)} required {...invalid('date')} />
@@ -401,15 +397,15 @@ export function TestDrive() {
                   </div>
                   <div>
                     <label className="tdrive__field" htmlFor="td-slot">
-                      <span>Khung giờ mong muốn</span>
+                      <span>{t('testdrive.slotLabel')}</span>
                       <select id="td-slot" value={slot} onChange={(e) => setSlot(e.target.value)} required
                         {...(slotExpired ? { 'aria-invalid': true as const, 'aria-describedby': 'td-err-slot' } : invalid('slot'))}>
-                        <option value="">Chọn khung giờ</option>
+                        <option value="">{t('testdrive.pickSlot')}</option>
                         {TEST_DRIVE_SLOTS.map((option) => {
                           const past = slotPast(option.code);
                           return (
                             <option key={option.code} value={option.code} disabled={past}>
-                              {past ? `${option.label} · đã qua` : option.label}
+                              {past ? `${option.label} ${t('testdrive.slotPastSuffix')}` : option.label}
                             </option>
                           );
                         })}
@@ -419,14 +415,14 @@ export function TestDrive() {
                       ? <em role="alert" id="td-err-slot" className="tdrive__field-error">{pastSlotMsg}</em>
                       : errText('slot')}
                     {date === todayISO && !slotExpired && !fieldErrors.slot && TEST_DRIVE_SLOTS.some((s) => slotPast(s.code)) && (
-                      <small className="tdrive__hint">Hôm nay chỉ còn các khung giờ chưa bắt đầu.</small>
+                      <small className="tdrive__hint">{t('testdrive.todayOnlyLeft')}</small>
                     )}
                   </div>
                 </div>
               </motion.section>
 
               <motion.section aria-labelledby="td-sec-place" variants={fadeUp} initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.3 }}>
-                <h2 id="td-sec-place">Showroom lái thử</h2>
+                <h2 id="td-sec-place">{t('testdrive.showroomTitle')}</h2>
                 <ShowroomPicker
                   idPrefix="td"
                   showrooms={showrooms.value ?? []}
@@ -441,24 +437,24 @@ export function TestDrive() {
               </motion.section>
 
               <motion.section aria-labelledby="td-sec-note" variants={fadeUp} initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.3 }}>
-                <h2 id="td-sec-note">{t('testdrive.secNote', { defaultValue: 'Yêu cầu khác' })}</h2>
+                <h2 id="td-sec-note">{t('testdrive.secNote')}</h2>
                 <label className="tdrive__field" htmlFor="td-note">
-                  <span>{t('testdrive.note', { defaultValue: 'Ghi chú' })}</span>
+                  <span>{t('testdrive.note')}</span>
                   <textarea id="td-note" value={note} onChange={(e) => setNote(e.target.value)} rows={3} maxLength={500} {...invalid('note')} />
                 </label>
                 {errText('note')}
               </motion.section>
 
               <motion.section aria-labelledby="td-sec-consent" className="tdrive__consent" variants={fadeUp} initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.3 }}>
-                <h2 id="td-sec-consent">{t('testdrive.secConsent', { defaultValue: 'Xác nhận' })}</h2>
+                <h2 id="td-sec-consent">{t('testdrive.secConsent')}</h2>
                 <label className="tdrive__check">
-                  <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} aria-label={t('testdrive.consent', { defaultValue: 'Tôi đồng ý để VinFast liên hệ về lịch lái thử' })} {...invalid('consent')} />
-                  <span>{t('testdrive.consent', { defaultValue: 'Tôi đồng ý để VinFast liên hệ về lịch lái thử.' })}</span>
+                  <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} aria-label={t('testdrive.consent')} {...invalid('consent')} />
+                  <span>{t('testdrive.consent')}</span>
                 </label>
                 {errText('consent')}
                 <label className="tdrive__check">
-                  <input type="checkbox" checked={marketing} onChange={(e) => setMarketing(e.target.checked)} aria-label={t('testdrive.marketing', { defaultValue: 'Tôi muốn nhận thông tin ưu đãi (không bắt buộc)' })} />
-                  <span>{t('testdrive.marketing', { defaultValue: 'Tôi muốn nhận thông tin ưu đãi (không bắt buộc).' })}</span>
+                  <input type="checkbox" checked={marketing} onChange={(e) => setMarketing(e.target.checked)} aria-label={t('testdrive.marketing')} />
+                  <span>{t('testdrive.marketing')}</span>
                 </label>
               </motion.section>
 
@@ -468,7 +464,7 @@ export function TestDrive() {
                 </p>
               )}
               <Button type="submit" variant="primary" disabled={busy}>
-                {busy ? t('lead.booking') : t('testdrive.submit', { defaultValue: 'ĐĂNG KÝ LÁI THỬ' })}
+                {busy ? t('lead.booking') : t('testdrive.submit')}
               </Button>
             </form>
           )}
@@ -478,8 +474,8 @@ export function TestDrive() {
       <section className="tdrive__visit" aria-labelledby="visit-title">
         <div>
           <span className="v-eyebrow">{t('home.bookTest')}</span>
-          <h2 className="v-h2" id="visit-title">Hệ thống showroom</h2>
-          <p className="v-lede">Lịch lái thử được chuyển thẳng đến đội tư vấn của showroom bạn chọn.</p>
+          <h2 className="v-h2" id="visit-title">{t('testdrive.visitTitle')}</h2>
+          <p className="v-lede">{t('testdrive.visitSub')}</p>
         </div>
         <dl className="tdrive__contacts">
           {(showrooms.value ?? []).map((sr) => (

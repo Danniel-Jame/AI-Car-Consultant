@@ -29,12 +29,12 @@ export function NotFound() {
         <motion.p className="nf__eyebrow" variants={fadeUp}>Lỗi 404</motion.p>
         <motion.h1 id="nf-title" variants={fadeUp}>Trang này không có trong showroom.</motion.h1>
         <motion.p className="nf__sub" variants={fadeUp}>
-          {t('notfound.sub', { defaultValue: 'Trang bạn tìm không tồn tại hoặc đã được di chuyển.' })}
+          {t('notfound.sub')}
         </motion.p>
         <motion.p className="nf__path" variants={fadeUp} title={pathname}>{pathname}</motion.p>
         <motion.div className="nf__actions" variants={fadeUp}>
           <Link to="/" className="v-btn v-btn--light">
-            {t('notfound.home', { defaultValue: 'Về trang chủ' })}
+            {t('notfound.home')}
             <span className="v-btn__arrow" aria-hidden="true">→</span>
           </Link>
         </motion.div>

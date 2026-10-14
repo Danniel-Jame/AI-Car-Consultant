@@ -5,6 +5,7 @@
  * main picture or removed. The "Bảng màu" tab manages the model's paints.
  */
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   addAdminAsset,
   deleteAdminAsset,
@@ -34,6 +35,7 @@ const MEDIA_GROUPS: Array<{ key: string; label: string; types: string[] }> = [
 const NO_COLOR = '__none';
 
 export function AdminMedia() {
+  const { t } = useTranslation();
   const [vehicles, setVehicles] = useState<AdminVehicleItem[]>([]);
   const [selectedVehicleId, setSelectedVehicleId] = useState<string>('');
   const [variants, setVariants] = useState<AdminVariantItem[]>([]);
@@ -232,7 +234,7 @@ export function AdminMedia() {
   return (
     <div className="consult__page">
       <header className="awb-page-head">
-        <h1>Màu sắc & media</h1>
+        <h1>{t('staff.media')}</h1>
       </header>
 
       {feedback && (

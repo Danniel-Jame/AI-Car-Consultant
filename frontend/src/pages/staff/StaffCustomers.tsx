@@ -1,10 +1,12 @@
 /** Admin: registered customer accounts with their contact data and lead count (filters + pages). */
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useAsync } from 'react-use';
 import { fetchAdminCustomers } from '../../api/adminApi';
 import { apiErrorMessage } from '../../lib/api';
-import { CITY_LABELS } from '../../lib/slots';
+import { cityLabelT } from '../../lib/slots';
+import { toUILang } from '../../lib/format';
 import { Spinner } from '../../components/ui/Spinner';
 import { Pagination, usePaged } from '../../components/staff/Pagination';
 import './staffPages.css';
@@ -18,6 +20,8 @@ const PERIODS = [
 ];
 
 export function StaffCustomers() {
+  const { t, i18n } = useTranslation();
+  const locale = toUILang(i18n.language) === 'en' ? 'en-US' : 'vi-VN';
   const customers = useAsync(() => fetchAdminCustomers(), []);
   const [query, setQuery] = useState('');
   const [city, setCity] = useState('');
@@ -42,7 +46,7 @@ export function StaffCustomers() {
   return (
     <div className="consult__page">
       <header className="consult__page-head">
-        <h1>Khách hàng</h1>
+        <h1>{t('staff.customers')}</h1>
       </header>
       <div className="st-filters">
         <label className="st-filters__search">
@@ -53,7 +57,8 @@ export function StaffCustomers() {
           Khu vực
           <select className="consult__select" value={city} onChange={(e) => setCity(e.target.value)}>
             <option value="">Mọi khu vực</option>
-            {Object.entries(CITY_LABELS).map(([code, label]) => <option key={code} value={code}>{label}</option>)}
+            <option value="hcm">{t('city.hcm')}</option>
+            <option value="hn">{t('city.hn')}</option>
           </select>
         </label>
         <label>
@@ -81,21 +86,21 @@ export function StaffCustomers() {
           <div className="consult__table-wrapper">
             <table className="consult__table">
               <thead>
-                <tr><th>Khách hàng</th><th>Liên hệ</th><th>Khu vực</th><th>Lead</th><th>Đăng ký</th><th>Đăng nhập gần nhất</th></tr>
+                <tr><th>{t('crm.customer')}</th><th>Liên hệ</th><th>Khu vực</th><th>Lead</th><th>Đăng ký</th><th>Đăng nhập gần nhất</th></tr>
               </thead>
               <tbody>
                 {paged.items.map((c) => (
                   <tr key={c.id}>
                     <td><div className="st-person"><strong>{c.full_name ?? '—'}</strong><small>{c.username}</small></div></td>
                     <td>{c.phone ? <a className="st-tel" href={`tel:${c.phone}`}>{c.phone}</a> : '—'}<br /><small>{c.email ?? ''}</small></td>
-                    <td>{c.city ? CITY_LABELS[c.city] ?? c.city : '—'}</td>
+                    <td>{c.city ? cityLabelT(c.city, t) : '—'}</td>
                     <td className="tnum">
                       {c.lead_count > 0 && c.phone
                         ? <Link to={`/staff/leads?q=${encodeURIComponent(c.phone)}`}>{c.lead_count}</Link>
                         : c.lead_count}
                     </td>
-                    <td>{c.created_at ? new Date(c.created_at).toLocaleDateString('vi-VN') : '—'}</td>
-                    <td>{c.last_login_at ? new Date(c.last_login_at).toLocaleString('vi-VN') : 'Chưa đăng nhập'}</td>
+                    <td>{c.created_at ? new Date(c.created_at).toLocaleDateString(locale) : '—'}</td>
+                    <td>{c.last_login_at ? new Date(c.last_login_at).toLocaleString(locale) : 'Chưa đăng nhập'}</td>
                   </tr>
                 ))}
               </tbody>

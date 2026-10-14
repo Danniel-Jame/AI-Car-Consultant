@@ -181,7 +181,7 @@ export const TopBar = () => {
             aria-controls="v-mega"
             onClick={openMega}
           >
-            {t('nav.models', { defaultValue: 'Mẫu xe' })}
+            {t('nav.models')}
             <svg className="v-header__caret" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
           </button>
           {NAV_ITEMS.map((item) => (

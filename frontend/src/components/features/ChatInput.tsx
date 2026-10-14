@@ -27,7 +27,7 @@ export const ChatInput = ({
   disabled = false,
 }: ChatInputProps) => {
   const { t } = useTranslation();
-  const ph = placeholder ?? t('chat.inputPh', { defaultValue: 'Hỏi ViVi về giá xe, sạc điện, chi phí nuôi xe...' });
+  const ph = placeholder ?? t('chat.inputPh');
   const [focused, setFocused] = useState(false);
   const hasText = Boolean(value.trim());
 
@@ -63,7 +63,7 @@ export const ChatInput = ({
           }
         }}
         disabled={disabled || !hasText}
-        aria-label={t('chat.send', { defaultValue: 'Gửi' })}
+        aria-label={t('chat.send')}
         whileHover={hasText && !disabled ? { scale: 1.05 } : {}}
         whileTap={hasText && !disabled ? { scale: 0.92 } : {}}
       >

@@ -12,6 +12,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useAppStore, type CustomerProfile } from '../../store/useAppStore';
 import { GUEST_AI_MESSAGE_LIMIT, fetchGuestQuota, getGuestClientId, sendChatMessage } from '../../api/chatApi';
 import { ApiError, apiErrorMessage } from '../../lib/api';
+import i18n from '../../i18n/config';
 import { useAuthStore } from '../../store/authStore';
 import type { ChatAction, CustomerProfile as ApiProfile, RecommendationCandidate } from '../../types/api';
 
@@ -229,7 +230,7 @@ export function useCopilot() {
         useAuthStore.getState().handleUnauthorized();
         setAuthExpired(true);
         setInputText(userMsgText);
-        setChatError('Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại để tiếp tục.');
+        setChatError(i18n.t('err.sessionExpired'));
         return;
       }
       if (error instanceof ApiError && (error.code === 'GUEST_CHAT_LIMIT_REACHED' || error.status === 403)) {

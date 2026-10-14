@@ -6,11 +6,13 @@
  */
 import { useState } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useAuthStore } from '../../store/authStore';
 import { ApiError, apiErrorMessage } from '../../lib/api';
 import { AuthField, AuthShell, PasswordToggle } from '../auth/AuthShell';
 
 export function StaffLogin() {
+  const { t } = useTranslation();
   const loginStaff = useAuthStore((s) => s.loginStaff);
   const status = useAuthStore((s) => s.status);
   const user = useAuthStore((s) => s.user);
@@ -59,10 +61,10 @@ export function StaffLogin() {
         content: (
           <form className="auth__form" onSubmit={onSubmit} noValidate>
             {status === 'expired' && <p className="auth__notice auth__notice--warn" role="alert">Phiên làm việc đã hết hạn. Vui lòng đăng nhập lại.</p>}
-            <AuthField id="staff-username" label="Tên đăng nhập" value={username} onChange={(e) => setUsername(e.target.value)} autoComplete="username" maxLength={160} autoFocus />
+            <AuthField id="staff-username" label={t('auth.username')} value={username} onChange={(e) => setUsername(e.target.value)} autoComplete="username" maxLength={160} autoFocus />
             <AuthField
               id="staff-password"
-              label="Mật khẩu"
+              label={t('auth.password')}
               type={showPassword ? 'text' : 'password'}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
@@ -78,7 +80,7 @@ export function StaffLogin() {
             </div>
             {error && <p className="auth__notice auth__notice--error" role="alert">{error}</p>}
             <button type="submit" className="auth__submit" disabled={busy}>
-              {busy ? 'Đang đăng nhập…' : 'Đăng nhập'}
+              {busy ? t('auth.loggingIn') : t('common.login')}
               {!busy && <span className="auth__submit-arrow" aria-hidden="true">→</span>}
             </button>
           </form>

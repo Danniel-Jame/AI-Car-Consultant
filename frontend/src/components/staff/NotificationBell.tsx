@@ -6,9 +6,11 @@
  */
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { ApiError, apiErrorMessage } from '../../lib/api';
-import { LEAD_SOURCE_LABELS } from '../../lib/slots';
-import { leadStatusVi } from '../../lib/consultantLabels';
+import { leadSourceT } from '../../lib/slots';
+import { leadStatusT } from '../../lib/consultantLabels';
+import { AiBadge } from './AiBadge';
 import type { StaffNotification } from '../../types/api';
 import { notificationTitle, type StaffNotificationFeed } from './useStaffNotifications';
 import './NotificationBell.css';
@@ -24,12 +26,14 @@ function timeAgo(iso: string): string {
 
 /** Where the lead stands: its stage once it is the reader's, otherwise whether it is still open. */
 function Status({ item, isAdmin }: { item: StaffNotification; isAdmin: boolean }) {
-  if (item.state === 'mine') return <span className="ntf__chip ntf__chip--mine">{leadStatusVi(item.lead_status)}</span>;
+  const { t } = useTranslation();
+  if (item.state === 'mine') return <span className="ntf__chip ntf__chip--mine">{leadStatusT(item.lead_status, t)}</span>;
   if (item.state === 'taken') return <span className="ntf__chip ntf__chip--taken">Đã được tiếp nhận</span>;
   return <span className="ntf__chip ntf__chip--open">{isAdmin ? 'Chờ phân công' : 'Chờ tiếp nhận'}</span>;
 }
 
 export function NotificationBell({ feed, isAdmin }: { feed: StaffNotificationFeed; isAdmin: boolean }) {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<{ id: string; text: string } | null>(null);
@@ -99,9 +103,9 @@ export function NotificationBell({ feed, isAdmin }: { feed: StaffNotificationFee
                     <span className="ntf__kind">{notificationTitle(item)}</span>
                     <time dateTime={item.created_at}>{timeAgo(item.created_at)}</time>
                   </div>
-                  <strong className="ntf__name">{item.customer_name}</strong>
+                  <span className="ai-name"><strong className="ntf__name">{item.customer_name}</strong><AiBadge source={item.source} /></span>
                   <p className="ntf__meta">
-                    {[item.vehicle_names.join(', '), LEAD_SOURCE_LABELS[item.source ?? ''] ?? 'Yêu cầu tư vấn', item.area ?? item.showroom_name]
+                    {[item.vehicle_names.join(', '), item.source ? leadSourceT(item.source, t) : t('source.contact'), item.area ?? item.showroom_name]
                       .filter(Boolean).join(' · ')}
                   </p>
                   <div className="ntf__actions">
