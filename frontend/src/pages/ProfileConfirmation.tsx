@@ -1,37 +1,36 @@
 /**
  * Customer needs profile — backend GET/PATCH /profile is the source of truth.
- * Refresh-safe: PostgreSQL persists everything.
+ * Refresh-safe: PostgreSQL persists everything. Setting it up or editing it
+ * re-runs the /onboarding question flow; chat keeps it current in between.
  */
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
 import { useAsyncRetry } from 'react-use';
-import { getProfile, updateProfile } from '../api/profileApi';
+import { getProfile } from '../api/profileApi';
 import { useAppStore } from '../store/useAppStore';
 import { toAppProfilePatch } from '../components/ai/useCopilot';
 import { apiErrorMessage } from '../lib/api';
+import { isProfileEmpty } from '../lib/onboarding';
 import { PageHead } from '../components/layout/PageHead';
 import { Button } from '../components/ui/Button';
 import { Pill } from '../components/ui/Pill';
 import { Card } from '../components/ui/Card';
-import { Input } from '../components/ui/Input';
 import { Spinner } from '../components/ui/Spinner';
 import { EmptyState } from '../components/ui/EmptyState';
 import { chargingLabelT, usageLabelT } from '../lib/format';
 import { fadeUp, staggerParent } from '../lib/motion';
-import type { ChargingAvailability, CustomerProfile, UsageType } from '../types/api';
+import type { CustomerProfile } from '../types/api';
 
-const USAGE_VALUES: UsageType[] = ['family', 'city', 'urban', 'long_distance', 'mixed', 'weekend_trip'];
-const CHARGING_VALUES: ChargingAvailability[] = ['home', 'workplace', 'public_only', 'home_and_workplace'];
-
+/** Readiness counts the questions the onboarding flow asks. */
 function completeness(p: CustomerProfile): { done: number; total: number } {
   const slots = [
     p.budget_max_vnd != null,
     p.seat_count != null,
     p.usage != null || (p.usage_modes?.length ?? 0) > 0,
     p.daily_distance_km != null,
-    p.charging_availability != null,
+    (p.priorities?.length ?? 0) > 0,
   ];
   return { done: slots.filter(Boolean).length, total: slots.length };
 }
@@ -41,17 +40,6 @@ export const ProfileConfirmation = () => {
   const locale = i18n.language?.startsWith('en') ? 'en-US' : 'vi-VN';
   const toggleAiDrawer = useAppStore((s) => s.toggleAiDrawer);
   const navigate = useNavigate();
-  const [editing, setEditing] = useState(false);
-  const [saving, setSaving] = useState(false);
-  const [saveError, setSaveError] = useState<string | null>(null);
-  const [form, setForm] = useState({
-    budget: '',
-    seats: '',
-    usage: '' as '' | UsageType,
-    daily: '',
-    charging: '' as '' | ChargingAvailability,
-  });
-
   const state = useAsyncRetry(() => getProfile(), []);
   const profile = state.value ?? null;
 
@@ -61,38 +49,9 @@ export const ProfileConfirmation = () => {
     }
   }, [profile]);
 
-  function toggleEditing() {
-    if (!editing && profile) {
-      setForm({
-        budget: profile.budget_max_vnd ? String(profile.budget_max_vnd / 1_000_000) : '',
-        seats: profile.seat_count ? String(profile.seat_count) : '',
-        usage: (profile.usage || (profile.usage_modes?.[0] as UsageType) || '') as UsageType | '',
-        daily: profile.daily_distance_km ? String(profile.daily_distance_km) : '',
-        charging: (profile.charging_availability || '') as ChargingAvailability | '',
-      });
-    }
-    setEditing((v) => !v);
-  }
-
-  async function onSave() {
-    setSaving(true);
-    setSaveError(null);
-    const changes: CustomerProfile = {};
-    if (form.budget) changes.budget_max_vnd = Math.round(Number(form.budget) * 1_000_000);
-    if (form.seats) changes.seat_count = Number(form.seats);
-    if (form.usage) changes.usage = form.usage;
-    if (form.daily) changes.daily_distance_km = Number(form.daily);
-    if (form.charging) changes.charging_availability = form.charging;
-    try {
-      await updateProfile(changes);
-      useAppStore.getState().updateProfile(toAppProfilePatch(changes as unknown as Record<string, unknown>));
-      setEditing(false);
-      state.retry();
-    } catch (err) {
-      setSaveError(apiErrorMessage(err));
-    } finally {
-      setSaving(false);
-    }
+  function openSetup(empty: boolean) {
+    // An empty profile gets the full first-run flow; an existing one is re-asked from question one.
+    navigate(empty ? '/onboarding' : '/onboarding?mode=edit', { state: { from: '/profile' } });
   }
 
   if (state.loading) {
@@ -144,12 +103,22 @@ export const ProfileConfirmation = () => {
       set: profile.daily_distance_km != null,
     },
     {
+      label: t('profile.priorities'),
+      icon: '🎯',
+      value: profile.priorities?.length
+        ? profile.priorities.map((p) => t(`onboarding.priorities.${p}`)).join(', ')
+        : unknown,
+      set: (profile.priorities?.length ?? 0) > 0,
+    },
+    // Charging is not asked in onboarding; it only shows once chat has learned it.
+    ...(profile.charging_availability != null ? [{
       label: t('profile.chargingL'),
       icon: '⚡',
       value: chargingLabelT(profile.charging_availability, t),
-      set: profile.charging_availability != null,
-    },
+      set: true,
+    }] : []),
   ];
+  const empty = isProfileEmpty(profile);
 
   return (
     <div className="profile-page">
@@ -163,7 +132,7 @@ export const ProfileConfirmation = () => {
         eyebrow={t('profile.ready', { n: readiness })}
         title={t('profile.title')}
         subtitle={t('profile.sub')}
-        actions={<Button variant="secondary" onClick={toggleEditing}>{editing ? t('profile.close') : t('profile.edit')}</Button>}
+        actions={<Button variant={empty ? 'primary' : 'secondary'} onClick={() => openSetup(empty)}>{empty ? t('profile.setup') : t('profile.edit')}</Button>}
       />
 
       <div className="profile-page__layout">
@@ -184,73 +153,20 @@ export const ProfileConfirmation = () => {
                 />
               </div>
 
-              {editing ? (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-                  <Input
-                    label={t('profile.budgetMaxM')}
-                    type="number"
-                    min={0}
-                    placeholder={profile.budget_max_vnd ? String(profile.budget_max_vnd / 1_000_000) : t('profile.exBudget')}
-                    value={form.budget}
-                    onChange={(e) => setForm({ ...form, budget: e.target.value })}
-                  />
-                  <Input
-                    label={t('profile.seatsCount')}
-                    type="number"
-                    min={2}
-                    max={9}
-                    placeholder={profile.seat_count ? String(profile.seat_count) : t('profile.exSeats')}
-                    value={form.seats}
-                    onChange={(e) => setForm({ ...form, seats: e.target.value })}
-                  />
-                  <label className="profile-page__filter">
-                    <span>{t('profile.purpose')}</span>
-                    <select value={form.usage} onChange={(e) => setForm({ ...form, usage: e.target.value as UsageType | '' })}>
-                      <option value="">{t('profile.keepAsIs')}</option>
-                      {USAGE_VALUES.map((v) => (
-                        <option key={v} value={v}>{t(`usage.${v}`)}</option>
-                      ))}
-                    </select>
-                  </label>
-                  <Input
-                    label={t('profile.dailyEvery')}
-                    type="number"
-                    min={1}
-                    max={500}
-                    placeholder={profile.daily_distance_km ? String(profile.daily_distance_km) : t('profile.exDaily')}
-                    value={form.daily}
-                    onChange={(e) => setForm({ ...form, daily: e.target.value })}
-                  />
-                  <label className="profile-page__filter">
-                    <span>{t('profile.chargingCap')}</span>
-                    <select value={form.charging} onChange={(e) => setForm({ ...form, charging: e.target.value as ChargingAvailability | '' })}>
-                      <option value="">{t('profile.keepAsIs')}</option>
-                      {CHARGING_VALUES.map((v) => (
-                        <option key={v} value={v}>{t(`charging.${v}`)}</option>
-                      ))}
-                    </select>
-                  </label>
-                  {saveError && <p role="alert" style={{ color: '#b42318', margin: 0 }}>{saveError}</p>}
-                  <Button variant="primary" onClick={onSave} disabled={saving}>
-                    {saving ? t('profile.saving') : t('profile.save')}
-                  </Button>
-                </div>
-              ) : (
-                <div className="profile-page__fields">
-                  {rows.map((field) => (
-                    <div key={field.label} className={`profile-page__field ${field.set ? 'is-set' : ''}`}>
-                      <span className="profile-page__field-icon">{field.icon}</span>
-                      <div className="profile-page__field-body">
-                        <span className="profile-page__field-label">{field.label}</span>
-                        <span className="profile-page__field-value">{field.value}</span>
-                      </div>
-                      <Pill variant={field.set ? 'green' : 'amber'} size="sm">
-                        {field.set ? t('profile.confirmed') : t('profile.needMore')}
-                      </Pill>
+              <div className="profile-page__fields">
+                {rows.map((field) => (
+                  <div key={field.label} className={`profile-page__field ${field.set ? 'is-set' : ''}`}>
+                    <span className="profile-page__field-icon">{field.icon}</span>
+                    <div className="profile-page__field-body">
+                      <span className="profile-page__field-label">{field.label}</span>
+                      <span className="profile-page__field-value">{field.value}</span>
                     </div>
-                  ))}
-                </div>
-              )}
+                    <Pill variant={field.set ? 'green' : 'amber'} size="sm">
+                      {field.set ? t('profile.confirmed') : t('profile.needMore')}
+                    </Pill>
+                  </div>
+                ))}
+              </div>
             </Card>
           </motion.div>
 
@@ -303,8 +219,6 @@ export const ProfileConfirmation = () => {
         .profile-page__field-body { flex: 1; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
         .profile-page__field-label { font-size: 11px; color: var(--vf-muted); text-transform: uppercase; letter-spacing: .06em; font-weight: 700; }
         .profile-page__field-value { font-weight: 650; line-height: 1.45; overflow-wrap: anywhere; }
-        .profile-page__filter { display: flex; flex-direction: column; gap: 6px; font-weight: 600; }
-        .profile-page__filter select { padding: 12px 14px; border: 1px solid var(--vf-line); border-radius: 10px; background: #fff; color: var(--vf-ink, #101926); min-height: 48px; }
         .profile-page__actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
         .profile-page__actions > a { grid-column: 1 / -1; }
         @media (max-width: 720px) { .profile-page__actions { grid-template-columns: 1fr; } .profile-page__actions > a { grid-column: auto; } }
