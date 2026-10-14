@@ -163,5 +163,48 @@
 
 ---
 
-<!-- Tiếp tục copy block trên cho Week 4, 5, ... -->
+## Week 4: 2026-10-08 — 2026-10-14 (Production Polish, Lead Lifecycle, TCO Synchronization & Cyber-Luxury UI)
+
+### Mục tiêu tuần
+- Hoàn thiện trọn vẹn luồng Lead Lifecycle (`new` -> `claimed` -> `consulted` -> `completed`) và Unified Staff Portal phục vụ vận hành thực tế tại showroom VinFast.
+- Bổ sung bộ phân tích chi phí lăn bánh và so sánh TCO đa năm (3/5/7/10 năm) đồng bộ 100% giữa AI Agent và Web.
+- Nâng cấp giao diện chat Cyber-Luxury Glassmorphism, thanh lịch sử hội thoại (Past Conversations Drawer) và duy trì multi-turn memory.
+- Tăng cường bảo mật: Per-IP Rate Limiting, Staff Account Lockout, Guest Quota 5 tin nhắn.
+- Kiểm thử chịu tải (Load Testing với Locust 50-100 users, p95 < 2s) và chuẩn bị nghiệm thu dự án.
+
+### Công việc đã làm
+- **Nguyễn Phi Nhật (nhánh `nhatUI` / `main` — Team Lead & Fullstack AI Engineer)**:
+  - **Multi-Turn Memory & Profile Sync (`AI-37`, PR #30)**: Lưu trữ và đồng bộ hồ sơ khách hàng liên tục qua nhiều lượt trao đổi, chống mất ngữ cảnh khi tư vấn dài.
+  - **On-the-Road Cost & Multi-Year TCO Comparison Engine (`AI-38`, PR #32, #34)**: Nhận diện intent lăn bánh, tính toán chi phí trước bạ/biển số/bảo hiểm theo khu vực; xây dựng thuật toán so sánh TCO 3/5/7/10 năm giữa xe điện và xe xăng; đồng bộ 100% dữ liệu tính toán giữa AI prompt và giao diện Web.
+  - **Past Conversations History Drawer (`FE-06`, PR #31)**: Thanh sidebar xem lại các phiên trò chuyện cũ, chuyển đổi phiên linh hoạt và tự khởi tạo fresh session khi đăng nhập/đăng xuất.
+  - **Cyber-Luxury Glassmorphism Chat UI (`FE-07`, PR #32)**: Thiết kế giao diện kính mờ cao cấp chuẩn VinFast Luxury, hiệu ứng blur, rich vehicle recommendation cards kèm màu sắc thực tế và tư vấn Phong Thủy.
+  - **Project Documentation & Excel**: Quản lý WBS (124 tasks), đồng bộ `Task_List_Team_P088.xlsx` (4 sheets nguyên vẹn), `WORKLOG.md` (append-only), `JOURNAL.md` (Week 4).
+- **Trần Quốc Sáng (nhánh `stran` — Data, Backend Services & 3D/AR Specialist)**:
+  - **Catalog 12/10 Refresh & Specs Normalization (`STR-27`, PR #28)**: Chuẩn hóa lại toàn bộ thông số xe theo catalogue VinFast cập nhật ngày 12/10/2026, đánh dấu xe dừng bán VF e34, gán nhãn Unpublished Specs.
+  - **Per-IP Abuse Rate Limiter & Staff Account Lockout (`STR-26`, PR #28)**: Cơ chế giới hạn tần suất request theo IP chống spam/DDoS; tự động khóa tài khoản nhân viên sau 5 lần nhập sai mật khẩu.
+  - **Full Consultation Lead Lifecycle & Trends API (`STR-28`, PR #33)**: Thiết kế và triển khai trạng thái Lead chuyển đổi tuần tự kèm audit log; API phân tích xu hướng quan tâm xe theo mẫu và thời gian.
+  - **Unified Staff Portal (`FE-08`, PR #33)**: Xây dựng các trang `StaffHome.tsx` và `StaffShowroomDetail.tsx` giúp tư vấn viên tiếp nhận lead, ghi chú tiến trình tư vấn và xem báo cáo tổng hợp.
+  - **Guest Chat Quota & Demo Seed Generator (`SEC-01`, `AUTH-01`, PR #33)**: Áp dụng hạn mức 5 tin nhắn miễn phí cho khách vãng lai để tiết kiệm chi phí LLM và thúc đẩy đăng ký; script sinh dữ liệu demo 60 ngày tư vấn cho các tài khoản `@vshowroom.vn`.
+- **Nguyễn Thành Nam (nhánh `Nam` — AI Quality Assurance & Presentation Lead)**:
+  - **Load Testing & Performance Verification (`NAM-20`)**: Xây dựng kịch bản Locust giả lập 50-100 người dùng đồng thời tương tác với hệ sinh thái AI chat và backend API; đo đạc độ trễ đạt p95 < 2s; kiểm tra sức bền của Guest Quota và Rate Limiter.
+  - **Slide Pitch Deck & Demo Script Hoàn Thiện (`NAM-21`)**: Cập nhật slide thuyết trình và kịch bản demo live sân khấu theo giao diện Cyber-Luxury mới và quy trình tiếp nhận lead trên Staff Portal.
+
+### Khó khăn & Giải pháp
+| Khó khăn | Giải pháp | Kết quả |
+|----------|-----------|---------|
+| Sai lệch thông số và số liệu chi phí TCO giữa câu trả lời AI và công cụ Web Calculator | Chuẩn hóa chung bộ hằng số tính toán (suất tiêu thụ điện kWh/100km, giá điện bậc 5 vs giá xăng RON 95-III, biểu phí trước bạ địa phương, tỷ lệ bảo dưỡng/khấu hao); ép cấu trúc AI xuất đúng schema dữ liệu | Đồng bộ 100% dữ liệu số giữa AI chatbox và giao diện web |
+| Khách vãng lai gửi request liên tục làm quá tải tài nguyên mô hình AI và tăng chi phí API | Triển khai **Guest Chat Quota** (tối đa 5 tin nhắn/phiên) kết hợp **Per-IP Rate Limiting Middleware**; tự động hiển thị modal đăng ký/đăng nhập khi vượt hạn mức | Tiết kiệm chi phí vận hành, bảo vệ an toàn server, tăng tỷ lệ chuyển đổi user đăng ký |
+| Nhân viên tư vấn showroom thiếu công cụ trực quan để theo dõi và cập nhật trạng thái chăm sóc khách hàng | Xây dựng **Unified Staff Portal** (`StaffHome.tsx`, `StaffShowroomDetail.tsx`) với quy trình Lead chuẩn (`new` -> `claimed` -> `consulted` -> `completed`) và lưu vết audit log | Tăng hiệu suất vận hành của đội ngũ sales showroom, không bỏ sót khách hàng tiềm năng |
+
+### Bài học
+- **Tính nhất quán giữa AI và UI (Single Source of Truth)**: Khi AI đưa ra số liệu tài chính hoặc chi phí lăn bánh, số liệu đó phải trùng khớp tuyệt đối với công cụ tính toán trên web để tạo dựng niềm tin cao nhất cho người mua xe.
+- **Phân tầng bảo vệ hệ thống**: Kết hợp Rate Limiter ở tầng mạng, Guest Quota ở tầng ứng dụng và Account Lockout ở tầng định danh tạo ra lá chắn vững chắc trước các hành vi lạm dụng mà không gây khó chịu cho người dùng thông thường.
+
+### Kế hoạch tiếp theo
+- [ ] Hoàn tất kiểm thử chịu tải nâng cao (50-100 CCU) và bàn giao hệ thống cho mentor review
+- [ ] Diễn tập kịch bản Demo Day nghiệm thu dự án
+
+---
+
+<!-- Tiếp tục copy block trên cho Week 5, ... -->
 

@@ -134,5 +134,29 @@
 
 ---
 
+## [2026-10-08] (Thu) — [2026-10-14] (Wed) — PR #28 to #33: Full Lead Lifecycle, Staff Portal, Cyber-Luxury Chat & Multi-Year TCO Engine
+
+| Member | Task | Status | Output | Time |
+|--------|------|--------|--------|------|
+| Nguyễn Phi Nhật | **AI-37**: Sales Consultant Multi-Turn Conversational Memory & Dynamic Profile Sync — đồng bộ profile khách hàng real-time, lưu nhớ context và tiêu chí mua xe qua nhiều lượt hội thoại không bị reset (PR #30) | ✅ Done | `src/agents/nodes/extractor_node.py`, `src/agents/nodes/respond_node.py` | 4h |
+| Nguyễn Phi Nhật | **AI-38**: On-the-Road Cost Intent & Multi-Year TCO Comparison Engine — bóc tách intent chi phí lăn bánh, tính toán lệ phí trước bạ, biển số, bảo hiểm theo tỉnh thành; phân tích so sánh TCO 3/5/7/10 năm giữa xe điện VinFast và xe xăng (PR #32, #34) | ✅ Done | `src/agents/nodes/intent_node.py`, `src/agents/nodes/respond_node.py` | 5h |
+| Nguyễn Phi Nhật | **FE-06**: Past Conversations History Drawer & Fresh Session Lifecycle — thanh drawer xem lại danh sách các phiên chat trước đó, tải lại ngữ cảnh cũ, tự động khởi tạo fresh session khi đăng nhập/đăng xuất (PR #31) | ✅ Done | `frontend/src/components/ai/ChatThread.tsx`, `frontend/src/context/ChatContext.tsx` | 3.5h |
+| Nguyễn Phi Nhật | **FE-07**: Cyber-Luxury Glassmorphism Chatbot UI & Rich Recommendation Cards — nâng cấp giao diện kính mờ sang trọng, thẻ xe đề xuất trực quan kèm bảng màu, tính năng nổi bật, tư vấn màu xe hợp mệnh Phong Thủy (PR #32) | ✅ Done | `frontend/src/components/ai/ChatThread.tsx`, `frontend/src/index.css` | 4.5h |
+| Nguyễn Phi Nhật | **PM & Integration**: Đồng bộ 100% công thức TCO AI-Web, sửa lỗi định dạng Markdown & ruff clean (PR #34); cập nhật file quản lý dự án: `Task_List_Team_P088.xlsx` (124 tasks, 4 sheet nguyên vẹn), `WORKLOG.md` (append-only), `JOURNAL.md` (Week 4) | ✅ Done | `frontend/src/components/features/markdownUtils.tsx`, PM Documents | 2.5h |
+| Trần Quốc Sáng | **STR-26**: Per-IP Abuse Rate Limiter & Staff Account Lockout Security — cơ chế chống brute-force và lạm dụng API, khóa tạm thời tài khoản staff sau 5 lần sai mật khẩu (PR #28) | ✅ Done | `src/api/routes.py`, `src/services/auth_service.py` | 3.5h |
+| Trần Quốc Sáng | **STR-27**: Official VinFast Catalog Refresh (12/10) & Specs Normalization — chuẩn hóa lại giá niêm yết, thông số catalogue 12/10, nhãn Unpublished Specs, đánh dấu xe dừng bán VF e34 (PR #28) | ✅ Done | `data/catalog_seed.json`, `src/services/knowledge.py` | 3h |
+| Trần Quốc Sáng | **STR-28**: Full Consultation Lead Lifecycle Engine (`new` -> `claimed` -> `consulted` -> `completed`) & Vehicle Trends API — quản lý toàn bộ vòng đời lead tư vấn kèm audit trail và API phân tích xu hướng quan tâm xe (PR #33) | ✅ Done | `src/api/routes.py`, `src/services/lead_service.py` | 4h |
+| Trần Quốc Sáng | **FE-08**: Unified Staff Portal — phát triển giao diện `StaffHome.tsx` và `StaffShowroomDetail.tsx` cho tư vấn viên showroom quản lý lead, nhận lead, cập nhật trạng thái tư vấn và xem biểu đồ xu hướng (PR #33) | ✅ Done | `frontend/src/components/staff/StaffHome.tsx`, `StaffShowroomDetail.tsx` | 4.5h |
+| Trần Quốc Sáng | **SEC-01 & AUTH-01**: Guest Chat Quota Enforcement & Email Authentication Demo Accounts — giới hạn 5 tin nhắn miễn phí cho khách vãng lai, tạo tài khoản demo `@vshowroom.vn` kèm lịch sử tư vấn 60 ngày phục vụ nghiệm thu (PR #33) | ✅ Done | `src/services/auth_service.py`, `scripts/seed_demo_accounts.py` | 3.5h |
+| Nguyễn Thành Nam | **NAM-20**: Load Testing & Performance Verification — kịch bản kiểm thử chịu tải với Locust giả lập 50-100 người dùng đồng thời, đo đạc độ trễ p95 < 2s và kiểm tra ngưỡng giới hạn Rate Limiting / Guest Quota | ✅ Done | `tests/load/locustfile.py`, `docs/LOAD_TEST_REPORT.md` | 4h |
+| Nguyễn Thành Nam | **NAM-21**: Cập nhật Slide Pitch Deck & Kịch Bản Demo Live — bổ sung nội dung về tính năng so sánh TCO, quy trình Lead Lifecycle trên Staff Portal và giao diện Cyber-Luxury phục vụ nghiệm thu | ✅ Done | `presentation/pitch_deck.pptx`, `presentation/demo_script.md` | 3h |
+
+**Tổng kết sprint (08/10 — 14/10):**
+- **AI Agent & TCO Intelligence**: Bổ sung bộ phân tích chi phí lăn bánh và so sánh TCO đa năm (3/5/7/10 năm) đồng bộ 100% giữa AI và Web. Nâng cấp bộ nhớ hội thoại đa lượt không mất context và giao diện Cyber-Luxury Glassmorphism chuẩn VinFast.
+- **Consultant CRM & Staff Portal**: Hoàn tất trọn vẹn vòng đời Lead (`new` -> `claimed` -> `consulted` -> `completed`) trên Unified Staff Portal, cung cấp công cụ đắc lực cho nhân viên showroom theo dõi và chăm sóc khách hàng.
+- **Bảo mật, Dữ liệu & Nghiệm thu**: Cập nhật catalog chính thức ngày 12/10, áp dụng Rate Limiter, Staff Lockout, Guest Quota 5 tin nhắn; hoàn thành Load Testing Locust đạt p95 < 2s, sẵn sàng nghiệm thu và review cùng mentor.
+
+---
+
 <!-- Format: copy block trên cho mỗi ngày làm việc tiếp theo -->
 
