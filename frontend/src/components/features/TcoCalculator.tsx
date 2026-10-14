@@ -15,6 +15,8 @@ interface Props {
   priceVnd?: number;
   vehicleName?: string;
   seats?: number;
+  initialYears?: number;
+  initialMonthlyKm?: number;
   onDone?: (hasResult: boolean) => void;
 }
 
@@ -26,7 +28,15 @@ const parseVndNumber = (str: string) => {
   return clean ? Number(clean) : 0;
 };
 
-export function TcoCalculator({ variantId, priceVnd: propPrice, vehicleName: propName, seats: propSeats, onDone }: Props) {
+export function TcoCalculator({
+  variantId,
+  priceVnd: propPrice,
+  vehicleName: propName,
+  seats: propSeats,
+  initialYears,
+  initialMonthlyKm,
+  onDone,
+}: Props) {
   // Load variant details if catalog facts are needed
   const variantDetail = useAsync(() => getVariant(variantId).catch(() => null), [variantId]);
 
@@ -39,17 +49,32 @@ export function TcoCalculator({ variantId, priceVnd: propPrice, vehicleName: pro
   const catalogConsumption = useMemo(() => {
     const fact = variantDetail.value?.facts?.find((f) => f.attribute === 'energy_consumption_kwh_per_100km');
     const n = fact?.value_numeric == null ? null : Number(fact.value_numeric);
-    return n !== null && Number.isFinite(n) && n > 0 ? n : null;
-  }, [variantDetail.value?.facts]);
+    if (n !== null && Number.isFinite(n) && n > 0) return n;
+    const b = variantDetail.value?.battery_kwh;
+    const r = variantDetail.value?.range_km;
+    if (b && r && Number(r) > 0) {
+      return Math.round((Number(b) / Number(r)) * 10000) / 100;
+    }
+    return null;
+  }, [variantDetail.value]);
 
   const resolvedName = propName || variantDetail.value?.name || 'VinFast';
   const resolvedSeats = propSeats || variantDetail.value?.seat_count || 5;
 
   // Editable parameters
-  const [years, setYears] = useState<number>(5);
-  const [monthlyKm, setMonthlyKm] = useState<number>(1200);
+  const [years, setYears] = useState<number>(initialYears || 5);
+  const [monthlyKm, setMonthlyKm] = useState<number>(initialMonthlyKm || 1200);
   const [priceKwh, setPriceKwh] = useState<number>(3858); // Standard V-GREEN public station tariff in Vietnam
   const [customConsumption, setCustomConsumption] = useState<number | null>(null);
+
+  // Sync if initial props change
+  useEffect(() => {
+    if (initialYears && initialYears > 0) setYears(initialYears);
+  }, [initialYears]);
+
+  useEffect(() => {
+    if (initialMonthlyKm && initialMonthlyKm > 0) setMonthlyKm(initialMonthlyKm);
+  }, [initialMonthlyKm]);
 
   // Effective consumption: user custom if edited, else catalog fact, else fallback 16.5
   const consumption = customConsumption ?? (catalogConsumption ?? 16.5);
@@ -64,6 +89,13 @@ export function TcoCalculator({ variantId, priceVnd: propPrice, vehicleName: pro
     const initialPrice = propPrice && propPrice > 0 ? propPrice : 800_000_000;
     return formatVndNumber(Math.round(initialPrice * 0.5 / 1_000_000) * 1_000_000);
   });
+
+  useEffect(() => {
+    if (resolvedPrice > 0) {
+      setInsuranceInput(formatVndNumber(Math.round(resolvedPrice * 0.012 / 100_000) * 100_000));
+      setResaleInput(formatVndNumber(Math.round(resolvedPrice * 0.5 / 1_000_000) * 1_000_000));
+    }
+  }, [resolvedPrice]);
 
   // Numeric parsed values
   const annualInsurance = parseVndNumber(insuranceInput);

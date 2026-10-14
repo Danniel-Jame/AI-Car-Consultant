@@ -44,28 +44,65 @@ INTENT_TO_MODE = {
 }
 
 
-def _mode_and_actions(intent: str | None, result: dict) -> tuple[str, list[dict]]:
+def _mode_and_actions(intent: str | None, result: dict, query: str = "") -> tuple[str, list[dict]]:
+    from src.agents.nodes.respond_node import _mentioned_vehicle_ids
     mode = INTENT_TO_MODE.get(intent or "", "general_help")
     actions: list[dict] = []
+
+    resp_text = result.get("response", "")
+    query_vids = _mentioned_vehicle_ids(query)
+    resp_vids = _mentioned_vehicle_ids(resp_text)
+    target_vids = query_vids or resp_vids
+
     if mode == "handoff":
         actions = [
             {"type": "handoff_lead", "label": "Nhờ tư vấn viên"},
             {"type": "handoff_test_drive", "label": "Đặt lịch lái thử"},
+            {"type": "open_my_leads", "label": "Xem hồ sơ tư vấn"},
         ]
+        if target_vids:
+            v_name = target_vids[0].upper().replace("VF", "VF ")
+            actions.append({"type": "open_vehicle", "label": f"Xem xe {v_name} trên trang →", "payload": {"vehicle_id": target_vids[0]}})
     elif mode == "tco":
-        tco = result.get("tco")
-        actions = [{"type": "open_tco", "label": "Xem chi tiết TCO",
-                    "payload": {"variant_id": (tco or {}).get("variant_id")}}]
+        tco = result.get("tco") or {}
+        assumptions = tco.get("assumptions") or {}
+        payload = {
+            "variant_id": tco.get("variant_id"),
+            "years": tco.get("ownership_years") or assumptions.get("ownership_years") or 5,
+            "monthly_km": round(tco.get("monthly_distance_km") or 1200),
+        }
+        actions = [{"type": "open_tco", "label": "Xem chi tiết TCO", "payload": payload}]
+        if target_vids:
+            v_name = target_vids[0].upper().replace("VF", "VF ")
+            actions.append({"type": "open_vehicle", "label": f"Xem xe {v_name} trên trang →", "payload": {"vehicle_id": target_vids[0]}})
     elif mode == "compare":
-        actions = [{"type": "open_compare", "label": "So sánh chi tiết"}]
-    elif mode == "recommendation":
+        actions = [{"type": "open_compare", "label": "So sánh chi tiết trên trang →"}]
+    else:
+        # General help, factual_qa, recommendation, profile_update
         recs = result.get("recommendations") or []
         if recs:
-            first = recs[0]
-            variant_id = first.variant_id if hasattr(first, "variant_id") else first.get("variant_id")
-            if variant_id:
-                actions = [{"type": "open_vehicle", "label": "Chi tiết",
-                            "payload": {"variant_id": variant_id}}]
+            for r in recs[:2]:
+                vid = r.variant_id if hasattr(r, "variant_id") else r.get("variant_id")
+                veh_id = getattr(r, "vehicle_id", None) or (r.get("vehicle_id") if isinstance(r, dict) else None)
+                model_name = getattr(r, "model_name", None) or (r.get("model_name") if isinstance(r, dict) else None)
+                if not veh_id and vid:
+                    veh_id = vid.split("_")[0]
+                label_text = f"Xem xe {model_name or veh_id.upper().replace('VF', 'VF ')} trên trang →"
+                actions.append({"type": "open_vehicle", "label": label_text, "payload": {"vehicle_id": veh_id, "variant_id": vid}})
+        elif target_vids:
+            for vid in target_vids[:2]:
+                v_name = vid.upper().replace("VF", "VF ")
+                actions.append({
+                    "type": "open_vehicle",
+                    "label": f"Xem xe {v_name} trên trang →",
+                    "payload": {"vehicle_id": vid}
+                })
+            actions.append({
+                "type": "handoff_test_drive",
+                "label": f"Đặt lịch lái thử {target_vids[0].upper().replace('VF', 'VF ')}",
+                "payload": {"vehicle_id": target_vids[0]}
+            })
+
     return mode, actions
 
 
@@ -201,7 +238,7 @@ async def chat(request: ChatRequest, user: User | None = Depends(optional_custom
         # atomically up front; failures refunded above).
         quota.session_id = record.session_id
         db.commit()
-        mode, actions = _mode_and_actions(result.get("intent"), result)
+        mode, actions = _mode_and_actions(result.get("intent"), result, request.message)
         return ChatResponse(
             response=result.get("response", ""),
             intent=result.get("intent"),
@@ -219,12 +256,26 @@ async def chat(request: ChatRequest, user: User | None = Depends(optional_custom
             guest_remaining_turns=remaining_after,
             tco=result.get("tco"),
             sources=result.get("sources"),
+            customer_contact={
+                "phone": guest_profile.phone,
+                "full_name": guest_profile.full_name,
+                "email": guest_profile.email,
+                "city": guest_profile.city,
+            } if (guest_profile.phone or guest_profile.full_name or guest_profile.city) else None,
         )
     session_id = request.session_id or f"session-{uuid4()}"
     sessions = SessionService(db)
     profiles = ProfileService(db)
     with stage("profile_load"):
         profile = profiles.get(user.id)
+        if user.phone and not profile.phone:
+            profile.phone = user.phone
+        if user.full_name and not profile.full_name:
+            profile.full_name = user.full_name
+        if user.city and not profile.city:
+            profile.city = user.city
+        if user.email and not profile.email:
+            profile.email = user.email
     if request.session_id:
         try:
             with stage("session_load"):
@@ -299,6 +350,21 @@ async def chat(request: ChatRequest, user: User | None = Depends(optional_custom
                        if value is not None and value != []}
             if changes:
                 profile = profiles.update(user.id, changes)
+                contact_updated = False
+                if "phone" in changes and changes["phone"] and user.phone != changes["phone"]:
+                    user.phone = changes["phone"]
+                    contact_updated = True
+                if "full_name" in changes and changes["full_name"] and user.full_name != changes["full_name"]:
+                    user.full_name = changes["full_name"]
+                    contact_updated = True
+                if "city" in changes and changes["city"] and user.city != changes["city"]:
+                    user.city = changes["city"]
+                    contact_updated = True
+                if "email" in changes and changes["email"] and user.email != changes["email"]:
+                    user.email = changes["email"]
+                    contact_updated = True
+                if contact_updated:
+                    db.commit()
         with stage("persistence"):
             previous = sessions.get(session_id, user_id=user.id)
             sessions.save(session_id, SessionStateInput(
@@ -320,7 +386,7 @@ async def chat(request: ChatRequest, user: User | None = Depends(optional_custom
             db.add(ConversationMessage(id=message_id, session_id=session_id,
                                        role="assistant", content=result.get("response", "")))
             db.commit()
-        mode, actions = _mode_and_actions(result.get("intent"), result)
+        mode, actions = _mode_and_actions(result.get("intent"), result, request.message)
         # Persist last TCO context for later consultant handoff.
         if result.get("tco"):
             record.tco_context = result.get("tco")
@@ -341,6 +407,12 @@ async def chat(request: ChatRequest, user: User | None = Depends(optional_custom
             current_state=result.get("current_state", "START"),
             tco=result.get("tco"),
             sources=result.get("sources"),
+            customer_contact={
+                "phone": user.phone,
+                "full_name": user.full_name,
+                "email": user.email,
+                "city": user.city,
+            },
         )
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))

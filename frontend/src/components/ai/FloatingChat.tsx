@@ -11,6 +11,7 @@ import { formatPriceVnd } from '../../lib/format';
 import { useCopilotContext } from './CopilotProvider';
 import { ChatComposer, ChatThreadBody } from './ChatThread';
 import { CONCIERGE_NAME, ConciergeMark } from './ConciergeMark';
+import { useAuthStore } from '../../store/authStore';
 import './FloatingChat.css';
 
 export function FloatingChat() {
@@ -20,13 +21,16 @@ export function FloatingChat() {
   const { pathname } = useLocation();
   const [isHistoryOpen, setIsHistoryOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
+  const user = useAuthStore((s) => s.user);
 
   const profile = copilot.customerProfile;
+  const userPhone = user?.phone || profile.phone;
   const hasActiveProfile = Boolean(
     profile.budgetMaxVND ||
     profile.passengerCount ||
     (profile.usageModes && profile.usageModes.length > 0) ||
-    (profile.priorities && profile.priorities.length > 0)
+    (profile.priorities && profile.priorities.length > 0) ||
+    userPhone
   );
 
   const handleResetProfile = async () => {
@@ -209,8 +213,13 @@ export function FloatingChat() {
             {hasActiveProfile && (
               <div className="fchat__hud-bar">
                 <div className="fchat__hud-left">
-                  <span className="fchat__hud-label">Hồ sơ đã lưu:</span>
+                  <span className="fchat__hud-label">Hồ sơ tư vấn:</span>
                   <div className="fchat__hud-chips">
+                    {userPhone && (
+                      <span className="fchat__hud-chip" title="Số điện thoại đã lưu trong Hồ sơ tư vấn">
+                        📞 {userPhone}
+                      </span>
+                    )}
                     {profile.budgetMaxVND && (
                       <span className="fchat__hud-chip">
                         {formatPriceVnd(profile.budgetMaxVND)}

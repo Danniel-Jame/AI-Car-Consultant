@@ -4,20 +4,12 @@ import re
 
 from src.agents.parser import (
     extract_budget as _extract_budget,
-)
-from src.agents.parser import (
+    extract_city as _extract_city,
     extract_distance as _extract_distance,
-)
-from src.agents.parser import (
+    extract_phone as _extract_phone,
     extract_range as _extract_range,
-)
-from src.agents.parser import (
     extract_seats as _extract_seats,
-)
-from src.agents.parser import (
     extract_usage as _extract_usage,
-)
-from src.agents.parser import (
     normalize_text as _normalize,
 )
 from src.agents.state import AgentState, ExtractedProfile
@@ -111,6 +103,34 @@ def _rule_based_extraction(query: str) -> ExtractedProfile:
         if re.search(r"(?:ve\s*que|di\s*tinh|duong\s*dai)", q):
             usage_modes.append("long_distance")
 
+    phone = _extract_phone(query)
+    city = _extract_city(query)
+    email_m = re.search(r"[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+", query)
+    email = email_m.group(0).lower() if email_m else None
+
+    full_name = None
+    name_m = re.search(
+        r"(?:tôi tên(?: là)?|toi ten(?: la)?|t tên(?: là)?|t ten(?: la)?|tên tôi(?: là)?|ten toi(?: la)?|tên t(?: là)?|ten t(?: la)?|mình tên(?: là)?|minh ten(?: la)?|em tên(?: là)?|em ten(?: la)?|anh tên(?: là)?|anh ten(?: la)?|chị tên(?: là)?|chi ten(?: la)?|tên:\s*|họ tên:\s*)\s+([A-Za-zÀ-ỹA-Zà-ỹ]{2,15}(?:\s+[A-Za-zÀ-ỹA-Zà-ỹ]{2,15}){0,3})",
+        query,
+        re.IGNORECASE,
+    )
+    if name_m:
+        raw_name = name_m.group(1).strip()
+        raw_split = re.split(r"[,;.\n]|(?:\s+ở\s+)|(?:\s+tai\s+)|(?:\s+tại\s+)|(?:\s+sdt\s*)", raw_name, flags=re.IGNORECASE)[0].strip()
+        if raw_split and len(raw_split.split()) <= 4:
+            full_name = raw_split.title()
+    elif not full_name:
+        name_la = re.search(
+            r"(?:tôi là|toi la|mình là|minh la|anh là|anh la|chị là|chi la|em là|em la|t là|t la)\s+([A-Za-zÀ-ỹA-Zà-ỹ]{2,15}(?:\s+[A-Za-zÀ-ỹA-Zà-ỹ]{2,15}){0,3})\b",
+            query,
+            re.IGNORECASE,
+        )
+        if name_la:
+            raw_name = name_la.group(1).strip()
+            raw_split = re.split(r"[,;.\n]|(?:\s+ở\s+)|(?:\s+tai\s+)|(?:\s+tại\s+)|(?:\s+sdt\s*)", raw_name, flags=re.IGNORECASE)[0].strip()
+            if raw_split and len(raw_split.split()) <= 4:
+                full_name = raw_split.title()
+
     return {
         "budget_max_vnd": budget,
         "seat_count": seats,
@@ -122,6 +142,10 @@ def _rule_based_extraction(query: str) -> ExtractedProfile:
         "family_size": int(family_match.group(1)) if family_match else None,
         "charging_availability": charging,
         "priorities": priorities,
+        "phone": phone,
+        "city": city,
+        "email": email,
+        "full_name": full_name,
     }
 
 
@@ -237,6 +261,26 @@ async def extractor_node(state: AgentState) -> dict:
         "required_features": rule_extracted.get("required_features") or existing_extracted.get("required_features") or (current_dict.get("required_features") if current_dict else []),
         "charging_availability": rule_extracted.get("charging_availability") or (current_dict.get("charging_availability") if current_dict else None),
         "priorities": rule_extracted.get("priorities") or (current_dict.get("priorities") if current_dict else []),
+        "phone": (
+            rule_extracted.get("phone")
+            or existing_extracted.get("phone")
+            or (current_dict.get("phone") if current_dict else None)
+        ),
+        "full_name": (
+            rule_extracted.get("full_name")
+            or existing_extracted.get("full_name")
+            or (current_dict.get("full_name") if current_dict else None)
+        ),
+        "city": (
+            rule_extracted.get("city")
+            or existing_extracted.get("city")
+            or (current_dict.get("city") if current_dict else None)
+        ),
+        "email": (
+            rule_extracted.get("email")
+            or existing_extracted.get("email")
+            or (current_dict.get("email") if current_dict else None)
+        ),
     }
 
     return {

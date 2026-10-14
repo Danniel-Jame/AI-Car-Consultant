@@ -61,10 +61,14 @@ export interface CustomerProfile {
   usage_modes?: string[];
   charging_availability?: ChargingAvailability | null;
   priorities?: Priority[];
+  full_name?: string | null;
+  phone?: string | null;
+  email?: string | null;
+  city?: CityCode | string | null;
 }
 
 export interface ChatAction {
-  type: 'handoff_lead' | 'handoff_test_drive' | 'open_tco' | 'open_compare' | 'open_vehicle' | 'login_gate';
+  type: 'handoff_lead' | 'handoff_test_drive' | 'open_tco' | 'open_compare' | 'open_vehicle' | 'open_my_leads' | 'login_gate';
   label?: string;
   payload?: Record<string, unknown> | null;
 }
@@ -87,6 +91,12 @@ export interface ChatResponse {
   guest_client_id?: string | null;
   tco?: Record<string, unknown> | null;
   sources?: Array<Record<string, unknown>> | null;
+  customer_contact?: {
+    phone?: string | null;
+    full_name?: string | null;
+    email?: string | null;
+    city?: CityCode | null;
+  } | null;
 }
 
 export interface RecommendationCandidate {

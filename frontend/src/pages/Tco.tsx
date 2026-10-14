@@ -32,9 +32,19 @@ interface VariantOption {
 
 export const TcoPage = () => {
   const { t } = useTranslation();
+  const [searchParams] = useSearchParams();
+  const paramYears = searchParams.get('years') ? Number(searchParams.get('years')) : undefined;
+  const paramMonthlyKm = searchParams.get('monthly_km') ? Number(searchParams.get('monthly_km')) : undefined;
   const [variants, setVariants] = useState<VariantOption[]>([]);
   const [selected, setSelected] = useState<string>('');
-  const [view, setView] = useState<'rolling' | 'ownership'>('rolling');
+  const initialView =
+    searchParams.get('tab') === 'ownership' ||
+    searchParams.get('view') === 'ownership' ||
+    searchParams.get('tab') === 'tco' ||
+    searchParams.get('view') === 'tco'
+      ? 'ownership'
+      : 'rolling';
+  const [view, setView] = useState<'rolling' | 'ownership'>(initialView);
   const [compareIds, setCompareIds] = useState<string[]>([]);
   const [vehicleItems, setVehicleItems] = useState<PickerItem[]>([]);
   const [gridFilters, setGridFilters] = useState<PickerFilters>({ query: '', body: '', seats: '', maxPrice: '' });
@@ -44,8 +54,16 @@ export const TcoPage = () => {
   const [error, setError] = useState<string | null>(null);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [draft, setDraft] = useState<string>('');
-  const [searchParams] = useSearchParams();
   const updateUiContext = useAppStore((s) => s.updateUiContext);
+
+  useEffect(() => {
+    const tabParam = searchParams.get('tab') ?? searchParams.get('view');
+    if (tabParam === 'ownership' || tabParam === 'tco') {
+      setView('ownership');
+    } else if (tabParam === 'rolling') {
+      setView('rolling');
+    }
+  }, [searchParams]);
 
   useEffect(() => {
     let mounted = true;
@@ -221,6 +239,8 @@ export const TcoPage = () => {
                   priceVnd={current.price_vnd}
                   vehicleName={`${current.vehicle_name} ${current.name}`}
                   seats={current.seat_count}
+                  initialYears={paramYears}
+                  initialMonthlyKm={paramMonthlyKm}
                 />
               </motion.div>
             )}

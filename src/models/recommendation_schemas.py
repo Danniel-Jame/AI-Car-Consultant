@@ -45,6 +45,10 @@ class CustomerProfile(BaseModel):
     usage_modes: list[UsageType] | None = None
     charging_availability: ChargingAvailability | None = None
     priorities: list[PriorityFactor] = Field(default_factory=list, max_length=5)
+    full_name: str | None = None
+    phone: str | None = None
+    email: str | None = None
+    city: str | None = None
 
     @property
     def required_seats(self) -> int | None:

@@ -16,6 +16,10 @@ export interface CustomerProfile {
   usageModes: string[];
   dailyDistanceKm: number | null;
   priorities: string[];
+  phone?: string | null;
+  fullName?: string | null;
+  email?: string | null;
+  city?: string | null;
 }
 
 export interface UiContext {
@@ -173,6 +177,10 @@ const emptyProfile = (): CustomerProfile => ({
   usageModes: [],
   dailyDistanceKm: null,
   priorities: [],
+  phone: null,
+  fullName: null,
+  email: null,
+  city: null,
 });
 
 function formatTitle(messages: Message[]): string {

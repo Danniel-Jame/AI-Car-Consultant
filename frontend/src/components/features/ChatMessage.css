@@ -148,6 +148,13 @@
 
 .vf-msg__num-item {
   display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 6px;
+}
+
+.vf-msg__num-header {
+  display: flex;
   align-items: baseline;
   gap: 9px;
   font-size: 13.5px;
@@ -162,10 +169,27 @@
   border-radius: 50%;
   background: #0b0b0c;
   color: #ffffff;
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 700;
   flex-shrink: 0;
   transform: translateY(-1px);
+}
+
+.vf-msg__sublist {
+  list-style: none;
+  padding: 0 0 0 29px;
+  margin: 3px 0 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.vf-msg__sublist-item {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 13px;
+  color: #3f3f46;
 }
 
 .vf-msg__item-text {
@@ -197,6 +221,105 @@
   font-size: 11.5px;
   border: 1px solid rgba(10, 10, 10, 0.08);
   margin: 0 2px;
+}
+
+/* === Markdown Comparison Table === */
+.vf-msg__table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  margin: 10px 0;
+  border-radius: 12px;
+  background: #ffffff;
+  border: 1px solid rgba(10, 10, 10, 0.08);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
+  -webkit-overflow-scrolling: touch;
+}
+
+.vf-msg__table {
+  width: 100%;
+  min-width: 320px;
+  border-collapse: collapse;
+  font-size: 13px;
+  text-align: left;
+}
+
+.vf-msg__table th {
+  background: #0b0b0c;
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 12.5px;
+  padding: 10px 14px;
+  letter-spacing: -0.01em;
+  border-right: 1px solid rgba(255, 255, 255, 0.1);
+  white-space: nowrap;
+}
+
+.vf-msg__table th:last-child {
+  border-right: none;
+}
+
+.vf-msg__table td {
+  padding: 10px 14px;
+  color: #27272a;
+  border-top: 1px solid rgba(10, 10, 10, 0.06);
+  border-right: 1px solid rgba(10, 10, 10, 0.04);
+  vertical-align: middle;
+  line-height: 1.5;
+}
+
+.vf-msg__table td:last-child {
+  border-right: none;
+}
+
+.vf-msg__table td:first-child {
+  font-weight: 600;
+  color: #09090b;
+  background: rgba(244, 244, 245, 0.5);
+  white-space: nowrap;
+}
+
+.vf-msg__table tr.vf-msg__tr--alt td:not(:first-child) {
+  background: rgba(250, 250, 250, 0.7);
+}
+
+.vf-msg__table tr:hover td {
+  background: rgba(240, 243, 246, 0.8) !important;
+}
+
+/* Callout Note / Pro Advisor Card */
+.vf-msg__callout {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 8px 0;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: #ffffff;
+  border: 1px solid rgba(10, 10, 10, 0.08);
+  border-left: 3.5px solid #0b0b0c;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+}
+
+.vf-msg__callout-icon {
+  font-size: 16px;
+  line-height: 1.3;
+  flex-shrink: 0;
+}
+
+.vf-msg__callout-body {
+  font-size: 13px;
+  line-height: 1.6;
+  color: #18181b;
+  flex: 1;
+}
+
+.vf-msg__code {
+  font-family: 'JetBrains Mono', Consolas, Monaco, monospace;
+  font-size: 12px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: rgba(10, 10, 10, 0.06);
+  color: #09090b;
 }
 
 /* === Footer metadata & feedback === */

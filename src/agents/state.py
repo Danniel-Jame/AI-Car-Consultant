@@ -21,6 +21,10 @@ class ExtractedProfile(TypedDict, total=False):
     priorities: list[str]
     required_features: list[str]
     range_min_km: float | None
+    full_name: str | None
+    phone: str | None
+    email: str | None
+    city: str | None
 
 class Constraints(TypedDict, total=False):
     budget_max_vnd: int

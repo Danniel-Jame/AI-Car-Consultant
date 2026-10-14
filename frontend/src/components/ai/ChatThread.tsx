@@ -188,21 +188,40 @@ export function ChatThreadBody({ bodyClassName = 'fchat__body', onLeave }: { bod
                 Đặt lịch lái thử
               </button>
             )}
+            {copilot.handoffActions.some((a) => a.type === 'open_my_leads') && (
+              <button
+                type="button"
+                className="fchat__handoff-btn"
+                onClick={() => goAction('/my-leads')}
+              >
+                Xem hồ sơ tư vấn →
+              </button>
+            )}
             {copilot.handoffActions
               .filter((a) => a.type === 'open_tco' || a.type === 'open_compare' || a.type === 'open_vehicle')
               .map((a, i) => {
                 const payload = (a.payload ?? {}) as Record<string, unknown>;
                 const variant = typeof payload.variant_id === 'string' && payload.variant_id ? payload.variant_id : contextVariant();
                 let to: string | null = null;
-                if (a.type === 'open_tco' && variant) to = `/tco?variant=${encodeURIComponent(variant)}`;
+                if (a.type === 'open_tco' && variant) {
+                  const qYears = payload.years ? `&years=${encodeURIComponent(String(payload.years))}` : '';
+                  const qMonthly = payload.monthly_km ? `&monthly_km=${encodeURIComponent(String(payload.monthly_km))}` : '';
+                  to = `/tco?variant=${encodeURIComponent(variant)}&tab=ownership${qYears}${qMonthly}`;
+                }
                 if (a.type === 'open_compare') {
                   const ids = useAppStore.getState().uiContext.variantIds ?? [];
                   to = ids.length >= 2 ? `/compare?ids=${ids.slice(0, 3).map(encodeURIComponent).join(',')}` : '/compare';
                 }
                 if (a.type === 'open_vehicle') {
-                  const rec = copilot.recommendations.find((r) => r.variant_id === variant);
-                  if (rec) to = `/vehicles/${rec.vehicle_id}?variant=${encodeURIComponent(rec.variant_id)}`;
-                  else if (variant) to = `/compare?ids=${encodeURIComponent(variant)}`;
+                  if (typeof payload.vehicle_id === 'string' && payload.vehicle_id) {
+                    to = variant
+                      ? `/vehicles/${payload.vehicle_id}?variant=${encodeURIComponent(variant)}`
+                      : `/vehicles/${payload.vehicle_id}`;
+                  } else {
+                    const rec = copilot.recommendations.find((r) => r.variant_id === variant);
+                    if (rec) to = `/vehicles/${rec.vehicle_id}?variant=${encodeURIComponent(rec.variant_id)}`;
+                    else if (variant) to = `/vehicles/${variant.split('_')[0]}?variant=${encodeURIComponent(variant)}`;
+                  }
                 }
                 if (!to) return null;
                 return (
