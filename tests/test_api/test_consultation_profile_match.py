@@ -1,6 +1,7 @@
+from uuid import uuid4
+
 import pytest
 import pytest_asyncio
-from uuid import uuid4
 
 from src.models.user import User, UserRole
 from src.services.auth import create_access_token, get_password_hash

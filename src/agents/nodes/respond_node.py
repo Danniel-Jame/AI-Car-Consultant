@@ -9,12 +9,12 @@ from langchain_core.messages import HumanMessage, SystemMessage
 from src.agents.knowledge import get_knowledge_for_topics
 from src.agents.llm import extract_llm_text, get_llm
 from src.agents.nba import detect_nba_level, get_nba_cta_instruction
+from src.agents.parser import normalize_text
 from src.agents.persona import compose_persona
 from src.agents.state import AgentState
 from src.agents.timing import invoke_llm
 from src.services.grounded_answers import answer as grounded_answer
 from src.services.grounded_answers import is_grounded_fallback
-from src.agents.parser import normalize_text
 
 _logger = logging.getLogger(__name__)
 
@@ -802,13 +802,20 @@ def _handle_segment_and_competitor(raw_query: str, q_norm: str, state: AgentStat
         v_id = (ui_ctx.get("vehicle_id") or "").lower()
         var_id = (ui_ctx.get("variant_id") or "").lower()
         comb = f"{v_id}_{var_id}"
-        if "vf6" in comb: target_model = "VF 6"
-        elif "vf8" in comb: target_model = "VF 8"
-        elif "vf5" in comb: target_model = "VF 5 Plus"
-        elif "vf7" in comb: target_model = "VF 7"
-        elif "vf9" in comb: target_model = "VF 9"
-        elif "vf3" in comb: target_model = "VF 3"
-        elif "limo" in comb: target_model = "Limo Green"
+        if "vf6" in comb:
+            target_model = "VF 6"
+        elif "vf8" in comb:
+            target_model = "VF 8"
+        elif "vf5" in comb:
+            target_model = "VF 5 Plus"
+        elif "vf7" in comb:
+            target_model = "VF 7"
+        elif "vf9" in comb:
+            target_model = "VF 9"
+        elif "vf3" in comb:
+            target_model = "VF 3"
+        elif "limo" in comb:
+            target_model = "Limo Green"
 
     segment_data = {
         "VF 8": {
@@ -949,7 +956,7 @@ def _handle_segment_and_competitor(raw_query: str, q_norm: str, state: AgentStat
     lines = [
         f"Dạ thưa anh/chị, **VinFast {target_model}** thuộc phân khúc **{data['segment_name']}**.\n",
         f"Tại thị trường Việt Nam, các mẫu xe cùng phân khúc với {target_model} gồm:\n",
-        f"1. **Các đối thủ xe xăng / dầu cùng phân khúc**:"
+        "1. **Các đối thủ xe xăng / dầu cùng phân khúc**:"
     ]
     for comp_name, comp_price in data["competitors"]:
         lines.append(f"   - **{comp_name}** (Giá niêm yết: {comp_price})")
@@ -1144,7 +1151,7 @@ async def _catalog_compare_text(names: list[str], db) -> str | None:
             return str(val)
 
         table_rows = [
-            f"| Tiêu chí | " + " | ".join(display) + " |",
+            "| Tiêu chí | " + " | ".join(display) + " |",
             "| :--- | " + " | ".join([":---:"] * len(display)) + " |",
         ]
         for criterion in compared.criteria[:8]:
@@ -1439,23 +1446,23 @@ def _handle_catalog_feature_or_color_lookup(raw_query: str, q_norm: str, state: 
             lines = [f"Dạ thưa anh/chị, các dòng xe ô tô điện VinFast hiện có tùy chọn màu **{matched_color['title']}** gồm:\n"]
             for idx, (m_name, c_name, seats, note) in enumerate(matched_color["items"], 1):
                 lines.append(f"{idx}. **{m_name}** ({seats}):\n   - Tên màu: **{c_name}**.\n   - Đặc điểm: {note}\n")
-            
+
             # Bridge to customer context if present
             bridge_parts = []
             if matched_color.get("consult_hint"):
                 bridge_parts.append(matched_color["consult_hint"])
             if matched_color.get("seat_hint"):
                 bridge_parts.append(matched_color["seat_hint"])
-            
+
             if bridge_parts:
                 lines.append("💡 **Tư vấn theo nhu cầu của anh/chị**:\n" + "\n".join(f"- {p}" for p in bridge_parts if p) + "\n")
-            
+
             lines.append("Anh/chị có muốn em gửi hình ảnh thực tế của xe màu này hoặc hỗ trợ kiểm tra xe có sẵn giao ngay tại Showroom gần nhất không ạ?")
             return {"response": "\n".join(lines)}
 
     # 2. Feature Lookups (Camera 360, Trần kính, AWD, Tầm xa nhất, Xe 7 chỗ)
     is_feature_query = any(k in q_norm for k in ["dong nao co", "xe nao co", "mau xe nao co", "nhung dong nao co", "nhung xe nao co", "xe nao"])
-    
+
     # Camera 360
     if any(k in q_norm for k in ["camera 360", "cam 360", "cam toan canh"]):
         budget_tip = f"Với ngân sách khoảng {int(known_budget / 1_000_000):,} triệu của anh/chị, **VF 6 Plus (699 triệu)** là lựa chọn trang bị sẵn Camera 360 tối ưu kinh tế nhất!" if (known_budget and known_budget <= 750_000_000) else ""
@@ -1611,7 +1618,6 @@ def _calculate_on_the_road_cost(raw_query: str, q_norm: str, state: AgentState) 
     """Tính toán chi phí lăn bánh tạm tính chuẩn xác theo chính sách miễn 100% trước bạ của xe điện."""
     # 1. Determine location: HN/HCM vs Tỉnh
     is_tinh = any(k in q_norm for k in ["tinh", "ngoai thanh", "da nang", "hai phong", "can tho", "binh duong", "dong nai", "quang ninh"])
-    is_hn_hcm = any(k in q_norm for k in ["ha noi", "hanoi", "tp hcm", "tphcm", "ho chi minh", "sai gon", "hcm"])
     loc_name = "Các tỉnh/thành khác" if is_tinh else "Hà Nội / TP.HCM"
     plate_fee = 1_000_000 if is_tinh else 20_000_000
 
@@ -1670,14 +1676,14 @@ def _calculate_on_the_road_cost(raw_query: str, q_norm: str, state: AgentState) 
 
     lines = [
         f"Dạ em gửi anh/chị bảng dự toán **chi phí lăn bánh tạm tính của mẫu {name}** tại khu vực **{loc_name}**:\n",
-        f"1. **Các khoản phí làm thủ tục bắt buộc**:",
-        f"   - **Lệ phí trước bạ**: **0 VNĐ (Ưu đãi miễn 100% cho xe ô tô điện)** — Tiết kiệm ngay từ hàng chục đến hàng trăm triệu so với xe xăng!",
+        "1. **Các khoản phí làm thủ tục bắt buộc**:",
+        "   - **Lệ phí trước bạ**: **0 VNĐ (Ưu đãi miễn 100% cho xe ô tô điện)** — Tiết kiệm ngay từ hàng chục đến hàng trăm triệu so với xe xăng!",
         f"   - **Phí cấp biển số**: **{plate_fee:,} VNĐ**.",
         f"   - **Phí bảo trì đường bộ (1 năm)**: **{road_fee:,} VNĐ**.",
         f"   - **Bảo hiểm TNDS bắt buộc (1 năm)**: **{tnds_fee:,} VNĐ**.",
         f"   - **Phí đăng kiểm**: **{inspect_fee:,} VNĐ**.",
         f"   ➜ **Tổng các khoản phí thủ tục**: khoảng **{fixed_fees:,} VNĐ**.\n",
-        f"2. **Tổng chi phí lăn bánh tạm tính theo từng phiên bản**:"
+        "2. **Tổng chi phí lăn bánh tạm tính theo từng phiên bản**:"
     ]
 
     for trim_name, base_price in trims:
@@ -1686,12 +1692,12 @@ def _calculate_on_the_road_cost(raw_query: str, q_norm: str, state: AgentState) 
         lines.append(f"     - Giá niêm yết: **{base_price:,} VNĐ**")
         lines.append(f"     - **Tổng giá lăn bánh ước tính**: **{total_otc:,} VNĐ** (chưa bao gồm bảo hiểm thân vỏ tùy chọn)")
 
-    lines.append(f"\n💡 **Chính sách hỗ trợ trả góp VinFast**:")
+    lines.append("\n💡 **Chính sách hỗ trợ trả góp VinFast**:")
     min_price = trims[0][1]
     dp_30 = round(min_price * 0.3)
     lines.append(f"- Anh/chị chỉ cần thanh toán trước từ **30% (khoảng {dp_30:,} VNĐ)** là có thể nhận xe lăn bánh ngay.")
-    lines.append(f"- Lãi suất vay cố định ưu đãi đặc quyền từ các ngân hàng đối tác của VinFast.\n")
-    lines.append(f"Anh/chị có muốn em gửi bảng tính trả góp chi tiết theo từng tháng hoặc hỗ trợ kiểm tra xe có sẵn giao ngay tại Showroom không ạ?")
+    lines.append("- Lãi suất vay cố định ưu đãi đặc quyền từ các ngân hàng đối tác của VinFast.\n")
+    lines.append("Anh/chị có muốn em gửi bảng tính trả góp chi tiết theo từng tháng hoặc hỗ trợ kiểm tra xe có sẵn giao ngay tại Showroom không ạ?")
 
     return {"response": "\n".join(lines)}
 
@@ -2270,7 +2276,7 @@ async def _handle_factual_qa(state: AgentState) -> dict:
                         f"• Mẫu A-SUV **VinFast VF 5 Plus (496 triệu VNĐ)** vừa vặn ngân sách, sẵn các màu chuẩn mệnh {elem_name} giao ngay."
                     )
                     alt_options.append(
-                        f"• Hoặc dòng B-SUV **VF 6 Eco (646 triệu VNĐ)** nếu gia đình muốn cố thêm một chút để có xe rộng rãi hơn."
+                        "• Hoặc dòng B-SUV **VF 6 Eco (646 triệu VNĐ)** nếu gia đình muốn cố thêm một chút để có xe rộng rãi hơn."
                     )
                 else:
                     alt_options.append(

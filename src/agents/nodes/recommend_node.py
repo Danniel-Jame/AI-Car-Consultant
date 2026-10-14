@@ -155,6 +155,7 @@ async def recommend_node(state: AgentState) -> dict:
 
     try:
         from contextlib import nullcontext
+
         from src.agents.parser import normalize_text
         with (nullcontext(state["db_session"]) if state.get("db_session") is not None else get_session_factory()()) as db_session:
             # Build profile for recommendation - use current_dict

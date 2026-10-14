@@ -4,12 +4,26 @@ import re
 
 from src.agents.parser import (
     extract_budget as _extract_budget,
+)
+from src.agents.parser import (
     extract_city as _extract_city,
+)
+from src.agents.parser import (
     extract_distance as _extract_distance,
+)
+from src.agents.parser import (
     extract_phone as _extract_phone,
+)
+from src.agents.parser import (
     extract_range as _extract_range,
+)
+from src.agents.parser import (
     extract_seats as _extract_seats,
+)
+from src.agents.parser import (
     extract_usage as _extract_usage,
+)
+from src.agents.parser import (
     normalize_text as _normalize,
 )
 from src.agents.state import AgentState, ExtractedProfile
