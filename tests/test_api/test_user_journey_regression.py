@@ -252,12 +252,13 @@ async def test_lead_lifecycle_and_test_drive_separation(client, seeded_catalog, 
                                       "interested_vehicle_ids": [VF8_ID, VF5_ID]})
     lead_id = created.json()["lead_id"]
     await _claim(client, lead_id, regression_users)
-    # Illegal jump NEW → CONVERTED is rejected.
-    bad = await client.patch(f"/api/v1/consultant/leads/{lead_id}", json={"status": "converted"},
+    # Illegal jump CLAIMED → COMPLETED (skipping the consultation) is rejected.
+    bad = await client.patch(f"/api/v1/consultant/leads/{lead_id}", json={"status": "completed"},
                              headers=regression_users)
     assert bad.status_code == 409
-    for status in ("contacted", "qualified", "converted"):
-        response = await client.patch(f"/api/v1/consultant/leads/{lead_id}", json={"status": status},
+    for body in ({"status": "consulted", "classification": "hot"},
+                 {"status": "completed", "test_drive_confirmed": True}):
+        response = await client.patch(f"/api/v1/consultant/leads/{lead_id}", json=body,
                                       headers=regression_users)
         assert response.status_code == 200, response.text
     assert (await client.get(f"/api/v1/consultant/leads/{lead_id}/history",
@@ -274,8 +275,8 @@ async def test_lead_lifecycle_and_test_drive_separation(client, seeded_catalog, 
         headers=regression_users)
     assert scheduled.status_code == 200
     assert scheduled.json()["status"] == "scheduled"
-    # The lead stays CONVERTED (explicit sale close), never auto-derived.
-    assert db_session.get(Lead, lead_id).status == "converted"
+    # Scheduling a drive never moves the stage of a closed lead.
+    assert db_session.get(Lead, lead_id).status == "completed"
 
 
 # HITL — REJECTED requires reason, ADJUSTED requires rationale + changed list.

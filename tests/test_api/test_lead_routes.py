@@ -63,20 +63,50 @@ async def test_create_list_and_update_lead_persists(client, seeded_catalog, db_s
     assert listed.status_code == 200
     assert lead["lead_id"] in {item["lead_id"] for item in listed.json()}
 
-    contacted = await client.patch(f"/api/v1/consultant/leads/{lead['lead_id']}", json={"status": "contacted"}, headers=auth_context)
-    assert contacted.status_code == 200
-    assert contacted.json()["status"] == "contacted"
-    assert contacted.json()["updated_at"] > lead["updated_at"]
     db_session.expire_all()
-    assert db_session.get(Lead, lead["lead_id"]).status == "contacted"
+    # Claiming is the "Đã nhận" stage.
+    assert db_session.get(Lead, lead["lead_id"]).status == "claimed"
+    url = f"/api/v1/consultant/leads/{lead['lead_id']}"
 
-    scheduled = await client.patch(f"/api/v1/consultant/leads/{lead['lead_id']}", json={"status": "scheduled"}, headers=auth_context)
-    assert scheduled.status_code == 200
-    # Legacy "scheduled" lead status normalizes to the canonical QUALIFIED
-    # stage (test-drive scheduling lives on test_drive_requests now).
-    assert scheduled.json()["status"] == "qualified"
+    unclassified = await client.patch(url, json={"status": "consulted"}, headers=auth_context)
+    assert unclassified.status_code == 409
+    consulted = await client.patch(url, json={"status": "consulted", "classification": "hot",
+                                              "consultation_note": "  Muốn lái thử cuối tuần  "}, headers=auth_context)
+    assert consulted.status_code == 200, consulted.text
+    body = consulted.json()
+    assert body["status"] == "consulted"
+    assert body["classification"] == "hot"
+    assert body["consultation_note"] == "Muốn lái thử cuối tuần"
+    assert body["consulted_at"] is not None
+    assert body["updated_at"] > lead["updated_at"]
+
+    undecided = await client.patch(url, json={"status": "completed"}, headers=auth_context)
+    assert undecided.status_code == 409
+    completed = await client.patch(url, json={"status": "completed", "test_drive_confirmed": False}, headers=auth_context)
+    assert completed.status_code == 200, completed.text
+    assert completed.json()["status"] == "completed"
+    assert completed.json()["test_drive_confirmed"] is False
     db_session.expire_all()
-    assert db_session.get(Lead, lead["lead_id"]).status == "qualified"
+    persisted = db_session.get(Lead, lead["lead_id"])
+    assert persisted.status == "completed" and persisted.closed_at is not None
+    # A closed lead stays closed.
+    reopened = await client.patch(url, json={"status": "claimed"}, headers=auth_context)
+    assert reopened.status_code == 409
+
+
+@pytest.mark.asyncio
+async def test_legacy_status_values_are_read_as_consultation_stages(client, seeded_catalog, db_session, auth_context):
+    session_id = f"session-{uuid4()}"
+    await _create_session(client, session_id)
+    created = await client.post("/api/v1/leads", json={"name": "Legacy Client", "phone": "0900000133",
+                                                       "session_id": session_id, "interested_vehicle_ids": [VF6_ID]})
+    lead_id = created.json()["lead_id"]
+    await _claim(client, lead_id, auth_context)
+    # Older clients still send "contacted"; it means the call happened (consulted).
+    legacy = await client.patch(f"/api/v1/consultant/leads/{lead_id}",
+                                json={"status": "contacted", "classification": "considering"}, headers=auth_context)
+    assert legacy.status_code == 200, legacy.text
+    assert legacy.json()["status"] == "consulted"
 
 
 @pytest.mark.asyncio
@@ -94,9 +124,7 @@ async def test_lead_status_filter_returns_matching_leads(client, seeded_catalog,
     )
     lead_id = created.json()["lead_id"]
     await _claim(client, lead_id, auth_context)
-    await client.patch(f"/api/v1/consultant/leads/{lead_id}", json={"status": "contacted"}, headers=auth_context)
-
-    filtered = await client.get("/api/v1/consultant/leads", params={"status": "contacted"}, headers=auth_context)
+    filtered = await client.get("/api/v1/consultant/leads", params={"status": "claimed"}, headers=auth_context)
 
     assert filtered.status_code == 200
     assert [item["lead_id"] for item in filtered.json()] == [lead_id]
@@ -336,3 +364,62 @@ async def test_consultant_trend_counts_own_leads_per_day(client, seeded_catalog,
     assert (await client.get("/api/v1/consultant/analytics/trend", params={"days": 3},
                              headers=auth_context)).status_code == 422
     assert (await client.get("/api/v1/consultant/analytics/trend")).status_code == 403
+
+
+@pytest.mark.asyncio
+async def test_lead_keeps_customer_trim_and_note_for_consultant(client, seeded_catalog, db_session):
+    session_id = f"session-{uuid4()}"
+    await _create_session(client, session_id)
+    payload = {"name": "Khach Chon Ban", "phone": "0900000131", "session_id": session_id,
+               "interested_vehicle_ids": [VF8_ID], "variant_id": VF8_ECO_ID, "note": "  Hỏi về trả góp  "}
+
+    created = await client.post("/api/v1/leads", json=payload)
+
+    assert created.status_code == 201, created.text
+    context = db_session.get(Lead, created.json()["lead_id"]).handoff_context
+    assert context["customer_variant_id"] == VF8_ECO_ID
+    assert context["customer_note"] == "Hỏi về trả góp"
+
+
+@pytest.mark.asyncio
+async def test_lead_rejects_trim_of_another_model(client, seeded_catalog, db_session):
+    session_id = f"session-{uuid4()}"
+    await _create_session(client, session_id)
+    payload = {"name": "Khach Chon Sai", "phone": "0900000132", "session_id": session_id,
+               "interested_vehicle_ids": [VF5_ID], "variant_id": VF8_ECO_ID}
+
+    created = await client.post("/api/v1/leads", json=payload)
+
+    assert created.status_code in (404, 422)
+    assert db_session.scalar(select(Lead).where(Lead.phone == "0900000132")) is None
+
+
+@pytest.mark.asyncio
+async def test_overlapping_test_drives_are_both_accepted_and_confirmed(client, seeded_catalog, db_session, auth_context):
+    """Customer decision 2026-10-14: two bookings of the same model, day and slot may coexist."""
+    from datetime import date, timedelta
+
+    from src.models.lead import TestDriveRequest
+
+    day = (date.today() + timedelta(days=5)).isoformat()
+    drives = []
+    for index in range(2):
+        session_id = f"session-{uuid4()}"
+        await _create_session(client, session_id)
+        drive = await client.post("/api/v1/test-drive-requests", json={
+            "name": f"Trung Lich {index}", "phone": f"090000014{index}", "session_id": session_id,
+            "variant_id": VF8_ECO_ID, "requested_date": day, "preferred_time": "10:00-12:00",
+            "idempotency_key": f"drive-{uuid4()}"})
+        assert drive.status_code == 201, drive.text
+        await _claim(client, drive.json()["lead_id"], auth_context)
+        drives.append(drive.json())
+
+    for drive in drives:
+        confirmed = await client.post(f"/api/v1/consultant/leads/test-drives/{drive['id']}/schedule", headers=auth_context)
+        assert confirmed.status_code == 200, confirmed.text
+    db_session.expire_all()
+    stored = [db_session.get(TestDriveRequest, d["id"]) for d in drives]
+    assert [d.status for d in stored] == ["scheduled", "scheduled"]
+    assert stored[0].requested_date == stored[1].requested_date
+    # Confirming the drive records "test drive arranged" on each lead.
+    assert all(db_session.get(Lead, d["lead_id"]).test_drive_confirmed for d in drives)
