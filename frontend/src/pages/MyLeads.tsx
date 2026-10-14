@@ -104,7 +104,6 @@ export function MyLeads() {
           <p>Theo dõi các yêu cầu bạn đã gửi, tư vấn viên phụ trách và lịch lái thử. {open > 0 ? `${open} yêu cầu đang được xử lý.` : ''}</p>
         </div>
         <div className="mylead__head-actions">
-          <Link to="/test-drive" className="v-btn">Đặt lịch lái thử<span className="v-btn__arrow" aria-hidden="true">→</span></Link>
           <Link to="/contact" className="v-pillbtn">Thêm yêu cầu tư vấn</Link>
         </div>
       </header>
@@ -177,7 +176,6 @@ export function MyLeads() {
             <div className="mylead__empty">
               <h2>Bạn chưa gửi yêu cầu nào</h2>
               <p>Đặt lịch lái thử hoặc gửi yêu cầu tư vấn. Tiến độ xử lý sẽ hiện ở đây.</p>
-              <Link to="/test-drive" className="v-btn">Đặt lịch lái thử<span className="v-btn__arrow" aria-hidden="true">→</span></Link>
             </div>
           ) : (
             items.map((lead) => {
