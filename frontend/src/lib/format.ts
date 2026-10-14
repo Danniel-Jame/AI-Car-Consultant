@@ -195,3 +195,8 @@ export function formatFactValue(attribute: string, value: number | string | null
     }
   }
 }
+
+/** Short, readable request code: the last six characters of a lead id (`#E2FDF3`); staff keep the full id. */
+export function shortRequestCode(id: string): string {
+  return `#${id.slice(-6).toUpperCase()}`;
+}

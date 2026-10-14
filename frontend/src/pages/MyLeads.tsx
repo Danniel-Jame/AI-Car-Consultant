@@ -5,23 +5,25 @@
  * Customers only ever see their own data (backend filters by customer).
  */
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAsync, useAsyncRetry } from 'react-use';
 import { myLeads } from '../api/leadApi';
 import { getProfile } from '../api/profileApi';
+import { fetchMe } from '../api/authApi';
 import { listVehicles } from '../api/catalogApi';
 import { apiErrorMessage } from '../lib/api';
 import { catalogImageFor } from '../lib/media';
-import { chargingLabelT, formatDistanceKm, formatPriceVnd, usageLabelT } from '../lib/format';
+import { chargingLabelT, formatDistanceKm, formatPriceVnd, shortRequestCode, usageLabelT } from '../lib/format';
 import { isValidEmail, isValidPhone, normalizePhone, sanitizeText, validateName } from '../lib/validators';
 import { CITY_LABELS, LEAD_SOURCE_LABELS, timeSlotLabel } from '../lib/slots';
 import { useAuthStore } from '../store/authStore';
 import { Spinner } from '../components/ui/Spinner';
+import { Button } from '../components/ui/Button';
 import type { CityCode, CustomerLeadItem } from '../types/api';
 import './MyLeads.css';
 
-const JOURNEY = ['Đã gửi yêu cầu', 'Tư vấn viên liên hệ', 'Chốt nhu cầu & lái thử', 'Hoàn tất'];
+const JOURNEY = ['Đã gửi yêu cầu', 'Tư vấn viên liên hệ', 'Xác nhận & lái thử', 'Hoàn tất'];
 
 function journeyStep(lead: CustomerLeadItem): number {
   if (lead.lead_status === 'converted' || lead.test_drive_status === 'completed') return 3;
@@ -39,6 +41,7 @@ const DRIVE_LABEL: Record<string, string> = {
 
 export function MyLeads() {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const user = useAuthStore((s) => s.user);
   const updateProfile = useAuthStore((s) => s.updateProfile);
   const leads = useAsyncRetry(() => myLeads(), []);
@@ -49,6 +52,13 @@ export function MyLeads() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState<string | null>(null);
+
+  // A booking can fill in the area on the account; show the server's copy, not the one cached at sign-in.
+  useEffect(() => {
+    fetchMe()
+      .then((me) => useAuthStore.setState((s) => (s.user?.id === me.id ? { user: me } : {})))
+      .catch(() => undefined);
+  }, []);
 
   useEffect(() => {
     if (user) setForm({ full_name: user.full_name ?? '', phone: user.phone ?? '', email: user.email ?? '', city: (user.city as CityCode) ?? '' });
@@ -95,7 +105,7 @@ export function MyLeads() {
         </div>
         <div className="mylead__head-actions">
           <Link to="/test-drive" className="v-btn">Đặt lịch lái thử<span className="v-btn__arrow" aria-hidden="true">→</span></Link>
-          <Link to="/contact" className="v-pillbtn">Nhờ tư vấn viên gọi lại</Link>
+          <Link to="/contact" className="v-pillbtn">Thêm yêu cầu tư vấn</Link>
         </div>
       </header>
 
@@ -111,7 +121,7 @@ export function MyLeads() {
               <dl className="mylead__kv">
                 <dt>Họ tên</dt><dd>{user?.full_name || <span className="mylead__missing">Chưa có</span>}</dd>
                 <dt>Điện thoại</dt><dd>{user?.phone || <span className="mylead__missing">Chưa có</span>}</dd>
-                <dt>Email</dt><dd>{user?.email || <span className="mylead__missing">Chưa có</span>}</dd>
+                <dt>Email</dt><dd className="mylead__oneline" title={user?.email ?? undefined}>{user?.email || <span className="mylead__missing">Chưa có</span>}</dd>
                 <dt>Khu vực</dt><dd>{user?.city ? CITY_LABELS[user.city] : <span className="mylead__missing">Chưa chọn</span>}</dd>
               </dl>
             ) : (
@@ -152,7 +162,9 @@ export function MyLeads() {
             ) : (
               <p className="mylead__muted">Trò chuyện với trợ lý AI để hệ thống ghi nhận ngân sách, số chỗ và quãng đường đi lại của bạn.</p>
             )}
-            <Link to="/chat" className="mylead__text-btn">Mở trợ lý AI</Link>
+            <Button variant="ai" fullWidth className="mylead__ai" leadingIcon={<span aria-hidden="true">✦</span>} onClick={() => navigate('/chat')}>
+              Mở trợ lý AI
+            </Button>
           </section>
         </aside>
 
@@ -164,7 +176,7 @@ export function MyLeads() {
           ) : items.length === 0 ? (
             <div className="mylead__empty">
               <h2>Bạn chưa gửi yêu cầu nào</h2>
-              <p>Đặt lịch lái thử tại showroom gần bạn hoặc để tư vấn viên gọi lại — mọi tiến độ sẽ hiện ở đây.</p>
+              <p>Đặt lịch lái thử hoặc gửi yêu cầu tư vấn. Tiến độ xử lý sẽ hiện ở đây.</p>
               <Link to="/test-drive" className="v-btn">Đặt lịch lái thử<span className="v-btn__arrow" aria-hidden="true">→</span></Link>
             </div>
           ) : (
@@ -185,7 +197,7 @@ export function MyLeads() {
                         <h3>{lead.vehicle_names.join(', ') || 'Yêu cầu tư vấn'}</h3>
                         <p>{LEAD_SOURCE_LABELS[lead.source ?? ''] ?? 'Yêu cầu tư vấn'}, gửi ngày {new Date(lead.created_at).toLocaleDateString('vi-VN')}</p>
                       </div>
-                      <span className="mylead__code" title="Mã yêu cầu">#{lead.lead_id.slice(-6).toUpperCase()}</span>
+                      <span className="mylead__code" title="Mã yêu cầu">{shortRequestCode(lead.lead_id)}</span>
                     </header>
 
                     {lost ? (

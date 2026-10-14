@@ -2,6 +2,8 @@
  * Personalized recommendations — user-facing Vietnamese only.
  * Fit reasons are derived from verified candidate + profile data;
  * no raw engine strings, scores, or rankings are ever rendered.
+ * With no stated need (e.g. a new account) the engine would still return its
+ * default ranking, so the page asks for needs instead of showing "suggestions".
  */
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -43,6 +45,12 @@ function fitReasons(c: RecommendationCandidate, profile: CustomerProfile | null,
   return out.slice(0, 3);
 }
 
+/** True once the profile carries at least one criterion the engine can match on. */
+function hasStatedNeeds(p: CustomerProfile): boolean {
+  return Boolean(p.budget_max_vnd || p.seat_count || p.family_size || p.daily_distance_km || p.usage
+    || p.usage_modes?.length || p.required_features?.length || p.priorities?.length);
+}
+
 export function Recommendations() {
   const { t } = useTranslation();
   const toggleAiDrawer = useAppStore((s) => s.toggleAiDrawer);
@@ -51,6 +59,7 @@ export function Recommendations() {
 
   const data = useAsyncRetry(async () => {
     const [profile, catalog] = await Promise.all([getProfile(), listVehicles({ page_size: 50 })]);
+    if (!hasStatedNeeds(profile)) return { rec: null, names: new Map<string, string>(), profile };
     const rec = await getRecommendations(profile);
     const names = new Map<string, string>();
     for (const v of catalog.items) {
@@ -84,6 +93,21 @@ export function Recommendations() {
   }
 
   const { rec, names, profile } = data.value;
+  if (!rec) {
+    return (
+      <EmptyState
+        icon="✦"
+        title={t('recs.noNeeds', { defaultValue: 'Chưa có nhu cầu để gợi ý' })}
+        description={t('recs.noNeedsHint', { defaultValue: 'Hãy cho Vera biết ngân sách, số chỗ và cách bạn thường di chuyển, hoặc hoàn thiện hồ sơ. Gợi ý sẽ xuất hiện ngay sau đó.' })}
+        action={
+          <div style={{ display: 'flex', gap: 8, justifyContent: 'center', flexWrap: 'wrap' }}>
+            <Button variant="ai" onClick={() => toggleAiDrawer(true)}>{t('recs.tellVera', { defaultValue: 'Kể nhu cầu với Vera' })}</Button>
+            <Link to="/profile"><Button variant="secondary">{t('recs.completeProfile')}</Button></Link>
+          </div>
+        }
+      />
+    );
+  }
   if (rec.candidates.length === 0) {
     return (
       <EmptyState
