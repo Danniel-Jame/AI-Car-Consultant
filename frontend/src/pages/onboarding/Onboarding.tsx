@@ -1,15 +1,15 @@
 /**
  * First-run needs-profile setup (and its "redo" from the profile page).
  *
- * Vera asks five questions one screen at a time beside a studio turntable; the
- * answers are PATCHed to /profile (the same record chat reads and updates on
- * every message), then mirrored into the app store so the next chat turn sends
- * the new values instead of stale ones.
+ * Vera asks five questions one screen at a time beside a real VinFast photo
+ * that changes with each question; the answers are PATCHed to /profile (the
+ * same record chat reads and updates on every message), then mirrored into the
+ * app store so the next chat turn sends the new values instead of stale ones.
  */
-import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion, type Variants } from 'framer-motion';
+import { AnimatePresence, motion, useReducedMotion, type Transition, type Variants } from 'framer-motion';
 import { getProfile, updateProfile } from '../../api/profileApi';
 import { useAuthStore } from '../../store/authStore';
 import { useAppStore } from '../../store/useAppStore';
@@ -22,16 +22,19 @@ import {
   BUDGET_OPTIONS, DAILY_OPTIONS, EMPTY_ANSWERS, MAX_PRIORITIES, PRIORITY_OPTIONS, SEAT_OPTIONS, STEPS, USAGE_OPTIONS,
   answersFromProfile, isAnswered, profileChanges, stageModelFor, type Answers, type StepId,
 } from './steps';
-import { FRAME_COUNT, StudioStage, preloadModel, type StageChip } from './StudioStage';
-import { CheckMark, PRIORITY_ICONS, SeatMap, USAGE_ICONS } from './icons';
+import { StudioStage, type SheetSlot } from './StudioStage';
+import { MODEL_SCENES, SCREEN_SCENES, preloadScene } from './scenes';
+import { PRIORITY_ICONS, SeatMap, USAGE_ICONS } from './icons';
 import './Onboarding.css';
 
-/** Turntable angle (frame index) each screen settles on: welcome, five questions, done. */
-const SCREEN_ANGLE = [0, 5, 10, 20, 26, 31, 0];
 const DONE = STEPS.length + 1;
 const AUTO_ADVANCE_MS = 420;
 
 const EASE_OUT: [number, number, number, number] = [0.22, 1, 0.36, 1];
+/* Spring presets: settled, never bouncy. */
+const SILKY: Transition = { type: 'spring', stiffness: 320, damping: 32, mass: 0.85 };
+const MORPH: Transition = { type: 'spring', stiffness: 420, damping: 34, mass: 0.7 };
+const PAGE: Transition = { type: 'spring', stiffness: 260, damping: 30, mass: 0.9 };
 
 function firstName(fullName?: string | null): string {
   const parts = (fullName ?? '').trim().split(/\s+/).filter(Boolean);
@@ -44,78 +47,106 @@ function moneyLabel(vnd: number, locale: string, t: (key: string, o?: Record<str
     : t('onboarding.unit.million', { v: (vnd / 1_000_000).toLocaleString(locale) });
 }
 
-/* ---------- Vera speaks: words rise in sequence ---------- */
+const pad = (n: number) => String(n).padStart(2, '0');
 
-const lineVariants: Variants = {
-  enter: {},
-  center: { transition: { staggerChildren: 0.035 } },
-};
-const wordVariants: Variants = {
-  enter: { opacity: 0, y: '0.35em', filter: 'blur(6px)' },
-  center: { opacity: 1, y: 0, filter: 'blur(0px)', transition: { duration: 0.5, ease: EASE_OUT } },
-};
+/* ---------- Vera speaks: the line types itself out, each letter clearing from a blur ---------- */
 
-function SpokenLine({ text, as: Tag = 'h1', className, id }: { text: string; as?: 'h1' | 'p'; className?: string; id?: string }) {
-  const MotionTag = Tag === 'h1' ? motion.h1 : motion.p;
+function TypeLine({ text, className }: { text: string; className?: string }) {
+  const words = text.normalize('NFC').split(' ');
+  const starts = words.reduce<number[]>((acc, _word, i) => [...acc, i ? acc[i - 1] + [...words[i - 1]].length + 1 : 0], []);
   return (
-    <MotionTag className={className} variants={lineVariants} aria-label={text} id={id} tabIndex={-1}>
-      {text.split(' ').map((word, i) => (
-        <Fragment key={`${word}-${i}`}>
-          <motion.span className="onb-word" variants={wordVariants} aria-hidden="true">{word}</motion.span>{' '}
+    <h1 className={`onb-type ${className ?? ''}`} aria-label={text} tabIndex={-1}>
+      {words.map((word, wi) => (
+        <Fragment key={`${word}-${wi}`}>
+          <span className="onb-type__word" aria-hidden="true">
+            {[...word].map((ch, ci) => (
+              <span key={ci} className="onb-type__ch" style={{ '--i': starts[wi] + ci } as CSSProperties}>{ch}</span>
+            ))}
+          </span>{' '}
         </Fragment>
       ))}
-    </MotionTag>
+    </h1>
   );
 }
 
-/* ---------- Options ---------- */
+/** Seconds the TypeLine above takes to finish, so what follows can wait for it. */
+const typeDuration = (text: string) => Math.min(1.1, [...text].length * 0.016);
+
+/* ---------- Choices ---------- */
 
 const listVariants = (delay: number): Variants => ({
   enter: {},
   center: { transition: { staggerChildren: 0.055, delayChildren: delay } },
 });
 const optionVariants: Variants = {
-  enter: { opacity: 0, y: 18 },
-  center: { opacity: 1, y: 0, transition: { type: 'spring', visualDuration: 0.5, bounce: 0.18 } },
+  enter: { opacity: 0, y: 16, scale: 0.98 },
+  center: { opacity: 1, y: 0, scale: 1, transition: SILKY },
 };
 const fadeInVariants = (delay: number): Variants => ({
   enter: { opacity: 0, y: 8 },
   center: { opacity: 1, y: 0, transition: { duration: 0.5, delay, ease: EASE_OUT } },
 });
 
-function Option({
-  index, selected, multi, onSelect, icon, label, hint, visual, rank,
+/** Round check whose tick draws itself in. */
+function Tick({ on, reduced, delay = 0 }: { on: boolean; reduced: boolean; delay?: number }) {
+  return (
+    <span className={`onb-tick${on ? ' is-on' : ''}`} aria-hidden="true">
+      <svg viewBox="0 0 16 16" fill="none">
+        <motion.path
+          d="M3.5 8.5 6.5 11.5 12.5 4.5"
+          stroke="currentColor"
+          strokeWidth="2.2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          initial={false}
+          animate={{ pathLength: on ? 1 : 0, opacity: on ? 1 : 0 }}
+          transition={{ duration: reduced ? 0 : 0.24, ease: 'easeOut', delay: on && !reduced ? delay + 0.04 : 0 }}
+        />
+      </svg>
+    </span>
+  );
+}
+
+/**
+ * One answer card. Single-choice groups share one outline that slides from
+ * the old answer to the new one; multi-choice cards each light their own.
+ */
+function Choice({
+  group, index, selected, multi, onSelect, reduced, className, children,
 }: {
+  group: StepId;
   index: number;
   selected: boolean;
   multi?: boolean;
   onSelect: () => void;
-  icon?: ReactNode;
-  label: string;
-  hint?: string;
-  visual?: ReactNode;
-  rank?: number;
+  reduced: boolean;
+  className: string;
+  children: ReactNode;
 }) {
   return (
     <motion.button
       type="button"
       role={multi ? 'checkbox' : 'radio'}
       aria-checked={selected}
-      className={`onb-opt${selected ? ' is-selected' : ''}`}
+      className={`onb-choice ${className}${selected ? ' is-selected' : ''}`}
       variants={optionVariants}
-      whileTap={{ scale: 0.985 }}
+      whileHover={reduced ? undefined : { y: -2 }}
+      whileTap={reduced ? undefined : { scale: 0.975 }}
+      transition={MORPH}
       onClick={onSelect}
     >
-      <kbd className="onb-opt__key" aria-hidden="true">{index + 1}</kbd>
-      {icon && <span className="onb-opt__icon">{icon}</span>}
-      <span className="onb-opt__text">
-        <span className="onb-opt__label">{label}</span>
-        {hint && <span className="onb-opt__hint">{hint}</span>}
-      </span>
-      {visual}
-      <span className="onb-opt__check" aria-hidden="true">
-        {rank ? <span className="onb-opt__rank">{rank}</span> : <CheckMark />}
-      </span>
+      {selected && (
+        <motion.span
+          className="onb-choice__ring"
+          layoutId={multi ? undefined : `onb-ring-${group}`}
+          initial={multi && !reduced ? { opacity: 0, scale: 1.04 } : false}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={reduced ? { duration: 0 } : MORPH}
+          aria-hidden="true"
+        />
+      )}
+      <kbd className="onb-key" aria-hidden="true">{index + 1}</kbd>
+      {children}
     </motion.button>
   );
 }
@@ -164,55 +195,21 @@ export function Onboarding() {
     return () => { alive = false; };
   }, [editMode]);
 
-  /* Warm the photo sets: the default car first, the rest once the page is idle. */
+  /* Warm the photos: this screen's first, every other question's once the page is idle. */
   useEffect(() => {
-    preloadModel('vf8');
-    const rest = () => (['vf7', 'vf3', 'vf9', 'vf6'] as const).forEach(preloadModel);
+    preloadScene(SCREEN_SCENES[editMode ? 'usage' : 'welcome']);
+    const rest = () => Object.values(SCREEN_SCENES).forEach(preloadScene);
     const idle = window.requestIdleCallback?.(rest) ?? window.setTimeout(rest, 1200);
     return () => {
       if (window.cancelIdleCallback) window.cancelIdleCallback(idle);
       else window.clearTimeout(idle);
     };
-  }, []);
+  }, [editMode]);
 
-  /* Turntable: idle drift on the welcome screen, a measured turn per answer, a full lap at the end. */
-  const frame = useMotionValue(SCREEN_ANGLE[editMode ? 1 : 0] - 14);
-  const prevModel = useRef(model);
-  const prevScreen = useRef(screen);
+  /* The finish shows the car the answers point at; fetch it before it is needed. */
   useEffect(() => {
-    const current = frame.get();
-    let target: number;
-    if (prevScreen.current === screen && prevModel.current !== model) {
-      // Same question, new car on the table: present it with a short turn.
-      target = current + 6;
-    } else {
-      const base = current - (((current % FRAME_COUNT) + FRAME_COUNT) % FRAME_COUNT);
-      target = base + SCREEN_ANGLE[screen];
-      if (target - current < 3) target += FRAME_COUNT;
-      if (screen === DONE) target += FRAME_COUNT;
-    }
-    prevModel.current = model;
-    prevScreen.current = screen;
-    if (reduced) {
-      frame.set(target);
-      return;
-    }
-    let drift: ReturnType<typeof animate> | undefined;
-    const turn = animate(frame, target, {
-      type: 'spring',
-      visualDuration: screen === DONE ? 2.2 : 1.25,
-      bounce: 0.08,
-      onComplete: () => {
-        if (screen === 0) {
-          drift = animate(frame, [target, target + FRAME_COUNT], { duration: 26, ease: 'linear', repeat: Infinity });
-        }
-      },
-    });
-    return () => {
-      turn.stop();
-      drift?.stop();
-    };
-  }, [screen, model, frame, reduced]);
+    if (screen >= 2) preloadScene(MODEL_SCENES[model]);
+  }, [screen, model]);
 
   /* Move focus to the new question so screen readers announce it. */
   useEffect(() => {
@@ -321,77 +318,94 @@ export function Onboarding() {
     return () => window.removeEventListener('keydown', onKey);
   });
 
-  /* Answers pinned to the stage as they are given. */
-  const chips: StageChip[] = useMemo(() => {
-    const out: StageChip[] = [];
-    answers.usage.forEach((u) => out.push({ id: `u-${u}`, label: t(`usage.${u}`) }));
-    if (answers.seats) out.push({ id: 'seats', label: t('onboarding.chip.seats', { n: answers.seats }) });
-    if (answers.budget) out.push({ id: 'budget', label: t('onboarding.chip.budget', { v: moneyLabel(answers.budget, locale, t) }) });
-    if (answers.daily) out.push({ id: 'daily', label: t('onboarding.chip.daily', { n: answers.daily }) });
-    answers.priorities.forEach((p, i) => out.push({ id: `p-${p}`, label: `${i + 1}. ${t(`onboarding.prioShort.${p}`)}` }));
-    return out;
-  }, [answers, t, locale]);
+  /* Build sheet under the photo: one slot per question, filled as answers are given. */
+  const sheet: SheetSlot[] = useMemo(() => {
+    const values: Record<StepId, string | null> = {
+      usage: answers.usage.length ? answers.usage.map((u) => t(`usage.${u}`)).join(', ') : null,
+      seats: answers.seats ? t('onboarding.chip.seats', { n: answers.seats }) : null,
+      budget: answers.budget ? moneyLabel(answers.budget, locale, t) : null,
+      daily: answers.daily ? t('onboarding.chip.daily', { n: answers.daily }) : null,
+      priorities: answers.priorities.length
+        ? answers.priorities.map((p) => t(`onboarding.prioShort.${p}`)).join(', ')
+        : null,
+    };
+    return STEPS.map((id) => ({ id, label: t(`onboarding.summary.${id}`), value: values[id], active: id === step }));
+  }, [answers, t, locale, step]);
 
+  /* Screens slide in from the side they are travelling toward, clearing from a soft blur. */
   const stepVariants: Variants = {
-    enter: (dir: number) => (reduced ? { opacity: 0 } : { opacity: 0, x: dir * 56, filter: 'blur(6px)' }),
-    center: {
-      opacity: 1,
-      x: 0,
-      filter: 'blur(0px)',
-      transition: { x: { type: 'spring', visualDuration: 0.55, bounce: 0 }, opacity: { duration: 0.3 }, filter: { duration: 0.35 } },
-    },
+    enter: (dir: number) => (reduced ? { opacity: 0 } : { opacity: 0, x: dir * 56, scale: 0.985, filter: 'blur(8px)' }),
+    center: { opacity: 1, x: 0, scale: 1, filter: 'blur(0px)', transition: reduced ? { duration: 0.2 } : PAGE },
     exit: (dir: number) => (reduced
       ? { opacity: 0, transition: { duration: 0.15 } }
-      : { opacity: 0, x: dir * -56, filter: 'blur(6px)', transition: { duration: 0.22, ease: [0.4, 0, 1, 1] } }),
+      : { opacity: 0, x: dir * -44, scale: 0.985, filter: 'blur(6px)', transition: { duration: 0.2, ease: [0.32, 0, 0.67, 0] } }),
   };
 
   const question = step ? t(`onboarding.${step}.q`) : '';
-  const optionDelay = Math.min(0.9, question.split(' ').length * 0.035 + 0.2);
+  const optionDelay = 0.12 + Math.min(0.45, typeDuration(question) * 0.5);
 
   function renderStep(s: StepId) {
     const opts = optionsFor(s);
     switch (s) {
       case 'usage':
         return (
-          <motion.div className="onb-opts" role="group" aria-label={question} variants={listVariants(optionDelay)}>
+          <motion.div className="onb-grid onb-grid--usage" role="group" aria-label={question} variants={listVariants(optionDelay)}>
             {USAGE_OPTIONS.map((u, i) => (
-              <Option key={u} index={i} multi selected={opts[i].selected} onSelect={opts[i].select}
-                icon={USAGE_ICONS[u]} label={t(`onboarding.usage.${u}`)} hint={t(`onboarding.usage.${u}Hint`)} />
+              <Choice key={u} group={s} index={i} multi selected={opts[i].selected} onSelect={opts[i].select}
+                reduced={reduced} className="onb-card">
+                <span className="onb-card__top">
+                  <span className="onb-card__icon">{USAGE_ICONS[u]}</span>
+                  <Tick on={opts[i].selected} reduced={reduced} />
+                </span>
+                <span className="onb-card__label">{t(`onboarding.usage.${u}`)}</span>
+                <span className="onb-card__hint">{t(`onboarding.usage.${u}Hint`)}</span>
+              </Choice>
             ))}
           </motion.div>
         );
       case 'seats':
         return (
-          <motion.div className="onb-seats" role="radiogroup" aria-label={question} variants={listVariants(optionDelay)}>
+          <motion.div className="onb-grid onb-grid--seats" role="radiogroup" aria-label={question} variants={listVariants(optionDelay)}>
             {SEAT_OPTIONS.map((n, i) => (
-              <motion.button key={n} type="button" role="radio" aria-checked={opts[i].selected}
-                className={`onb-seat${opts[i].selected ? ' is-selected' : ''}`}
-                variants={optionVariants} whileTap={{ scale: 0.97 }} onClick={opts[i].select}>
-                <kbd className="onb-opt__key" aria-hidden="true">{i + 1}</kbd>
+              <Choice key={n} group={s} index={i} selected={opts[i].selected} onSelect={opts[i].select}
+                reduced={reduced} className="onb-seat">
+                <span className="onb-seat__tick"><Tick on={opts[i].selected} reduced={reduced} /></span>
                 <SeatMap seats={n} />
                 <span className="onb-seat__label">{t(`onboarding.seats.s${n}`)}</span>
                 <span className="onb-seat__hint">{t(`onboarding.seats.s${n}Hint`)}</span>
-              </motion.button>
+              </Choice>
             ))}
           </motion.div>
         );
       case 'budget':
         return (
-          <motion.div className="onb-opts" role="radiogroup" aria-label={question} variants={listVariants(optionDelay)}>
+          <motion.div className="onb-list" role="radiogroup" aria-label={question} variants={listVariants(optionDelay)}>
             {BUDGET_OPTIONS.map((b, i) => (
-              <Option key={b} index={i} selected={opts[i].selected} onSelect={opts[i].select}
-                label={t(`onboarding.budget.b${b / 1_000_000}`)} hint={t(`onboarding.budget.b${b / 1_000_000}Hint`)}
-                visual={<ScaleBar from={i / BUDGET_OPTIONS.length} to={(i + 1) / BUDGET_OPTIONS.length} />} />
+              <Choice key={b} group={s} index={i} selected={opts[i].selected} onSelect={opts[i].select}
+                reduced={reduced} className="onb-row">
+                <span className="onb-row__text">
+                  <span className="onb-row__label">{t(`onboarding.budget.b${b / 1_000_000}`)}</span>
+                  <span className="onb-row__hint">{t(`onboarding.budget.b${b / 1_000_000}Hint`)}</span>
+                </span>
+                <ScaleBar from={i / BUDGET_OPTIONS.length} to={(i + 1) / BUDGET_OPTIONS.length} />
+                <Tick on={opts[i].selected} reduced={reduced} />
+              </Choice>
             ))}
           </motion.div>
         );
       case 'daily':
         return (
-          <motion.div className="onb-opts" role="radiogroup" aria-label={question} variants={listVariants(optionDelay)}>
+          <motion.div className="onb-grid onb-grid--daily" role="radiogroup" aria-label={question} variants={listVariants(optionDelay)}>
             {DAILY_OPTIONS.map((d, i) => (
-              <Option key={d} index={i} selected={opts[i].selected} onSelect={opts[i].select}
-                label={t(`onboarding.daily.d${d}`)} hint={t(`onboarding.daily.d${d}Hint`)}
-                visual={<ScaleBar from={0} to={[0.14, 0.33, 0.6, 1][i]} />} />
+              <Choice key={d} group={s} index={i} selected={opts[i].selected} onSelect={opts[i].select}
+                reduced={reduced} className="onb-card onb-card--distance">
+                <span className="onb-card__top">
+                  <span className="onb-card__label">{t(`onboarding.daily.d${d}`)}</span>
+                  <Tick on={opts[i].selected} reduced={reduced} />
+                </span>
+                <span className="onb-card__hint">{t(`onboarding.daily.d${d}Hint`)}</span>
+                <ScaleBar from={0} to={[0.14, 0.33, 0.6, 1][i]} />
+              </Choice>
             ))}
           </motion.div>
         );
@@ -404,17 +418,23 @@ export function Onboarding() {
               return (
                 <motion.button key={p} type="button" role="checkbox" aria-checked={rank > 0} aria-disabled={full}
                   className={`onb-prio${rank ? ' is-selected' : ''}${full ? ' is-full' : ''}`}
-                  variants={optionVariants} whileTap={full ? undefined : { scale: 0.97 }} onClick={opts[i].select}>
-                  <kbd className="onb-opt__key" aria-hidden="true">{i + 1}</kbd>
+                  variants={optionVariants} layout={!reduced} transition={MORPH}
+                  whileHover={full || reduced ? undefined : { y: -2 }}
+                  whileTap={full || reduced ? undefined : { scale: 0.95 }} onClick={opts[i].select}>
                   <span className="onb-prio__icon">{PRIORITY_ICONS[p]}</span>
                   <span className="onb-prio__label">{t(`onboarding.priorities.${p}`)}</span>
-                  <AnimatePresence>
-                    {rank > 0 && (
+                  <AnimatePresence initial={false} mode="popLayout">
+                    {rank > 0 ? (
                       <motion.span key="rank" className="onb-prio__rank"
                         initial={{ scale: 0.4, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.4, opacity: 0 }}
-                        transition={{ type: 'spring', visualDuration: 0.3, bounce: 0.4 }}>
+                        transition={{ type: 'spring', visualDuration: 0.3, bounce: 0.35 }}>
                         {rank}
                       </motion.span>
+                    ) : (
+                      <motion.kbd key="key" className="onb-key onb-key--inline" aria-hidden="true"
+                        initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+                        {i + 1}
+                      </motion.kbd>
                     )}
                   </AnimatePresence>
                 </motion.button>
@@ -435,30 +455,32 @@ export function Onboarding() {
 
   function renderScreen() {
     if (screen === 0) {
+      const title = t('onboarding.welcome.title');
+      const after = typeDuration(title);
       return (
         <>
-          <motion.div className="onb-vera" variants={fadeInVariants(0)}>
-            <ConciergeMark size={34} />
+          <motion.div className="onb-badge" variants={fadeInVariants(0)}>
+            <ConciergeMark size={24} />
             <span>{name ? t('onboarding.welcome.hello', { name, vera: CONCIERGE_NAME }) : t('onboarding.welcome.helloAnon', { vera: CONCIERGE_NAME })}</span>
           </motion.div>
           <div ref={headingRef}>
-            <SpokenLine className="onb-title onb-title--hero" text={t('onboarding.welcome.title')} />
+            <TypeLine className="onb-title onb-title--hero" text={title} />
           </div>
-          <motion.p className="onb-lede" variants={fadeInVariants(0.55)}>{t('onboarding.welcome.body')}</motion.p>
-          <motion.ul className="onb-perks" variants={listVariants(0.75)}>
-            {(['perk1', 'perk2', 'perk3'] as const).map((k) => (
+          <motion.p className="onb-lede" variants={fadeInVariants(after * 0.6)}>{t('onboarding.welcome.body')}</motion.p>
+          <motion.ul className="onb-perks" variants={listVariants(after * 0.6 + 0.15)}>
+            {(['perk1', 'perk2', 'perk3'] as const).map((k, i) => (
               <motion.li key={k} variants={optionVariants}>
-                <span className="onb-perks__tick"><CheckMark /></span>
+                <Tick on reduced={reduced} delay={after * 0.6 + 0.35 + i * 0.12} />
                 {t(`onboarding.welcome.${k}`)}
               </motion.li>
             ))}
           </motion.ul>
-          <motion.div className="onb-welcome-actions" variants={fadeInVariants(1.05)}>
+          <motion.div className="onb-welcome-actions" variants={fadeInVariants(after * 0.6 + 0.4)}>
             <AnimatePresence mode="wait" initial={false}>
               {nudge ? (
                 <motion.div key="nudge" className="onb-nudge" role="alertdialog" aria-labelledby="onb-nudge-title"
                   initial={{ opacity: 0, y: 12, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 8 }}
-                  transition={{ type: 'spring', visualDuration: 0.4, bounce: 0.15 }}>
+                  transition={SILKY}>
                   <strong id="onb-nudge-title">{t('onboarding.welcome.nudgeTitle')}</strong>
                   <p>{t('onboarding.welcome.nudgeBody')}</p>
                   <div className="onb-nudge__row">
@@ -472,9 +494,11 @@ export function Onboarding() {
                 </motion.div>
               ) : (
                 <motion.div key="cta" className="onb-cta" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-                  <button type="button" className="onb-btn onb-btn--primary onb-btn--lg" onClick={() => goTo(1)}>
+                  <motion.button type="button" className="onb-btn onb-btn--primary onb-btn--lg" onClick={() => goTo(1)}
+                    whileHover={reduced ? undefined : { scale: 1.025, y: -1 }} whileTap={reduced ? undefined : { scale: 0.97 }} transition={MORPH}>
                     {t('onboarding.welcome.start')}
-                  </button>
+                    <span className="onb-btn__arrow" aria-hidden="true">→</span>
+                  </motion.button>
                   <button type="button" className="onb-btn onb-btn--quiet" onClick={() => setNudge(true)}>
                     {t('onboarding.welcome.later')}
                   </button>
@@ -490,17 +514,17 @@ export function Onboarding() {
     if (step) {
       return (
         <>
-          <motion.div className="onb-vera onb-vera--small" variants={fadeInVariants(0)}>
-            <ConciergeMark size={26} />
+          <motion.p className="onb-eyebrow" variants={fadeInVariants(0)}>
+            <ConciergeMark size={20} />
             <span>{CONCIERGE_NAME}</span>
-          </motion.div>
+            {step === 'usage' && <span className="onb-eyebrow__note">{t('onboarding.multiHint')}</span>}
+            {step === 'priorities' && <span className="onb-eyebrow__note">{t('onboarding.rankHint')}</span>}
+          </motion.p>
           <div ref={headingRef}>
-            <SpokenLine className="onb-title" text={question} />
+            <TypeLine className="onb-title" text={question} />
           </div>
-          <motion.p className="onb-why" variants={fadeInVariants(optionDelay - 0.1)}>
+          <motion.p className="onb-why" variants={fadeInVariants(optionDelay - 0.08)}>
             {t(`onboarding.${step}.why`)}
-            {step === 'usage' && <span className="onb-why__note">{t('onboarding.multiHint')}</span>}
-            {step === 'priorities' && <span className="onb-why__note">{t('onboarding.rankHint')}</span>}
           </motion.p>
           {renderStep(step)}
         </>
@@ -508,49 +532,68 @@ export function Onboarding() {
     }
 
     const answeredCount = summary.filter((r) => r.value).length;
+    const title = name ? t('onboarding.done.title', { name }) : t('onboarding.done.titleAnon');
+    const after = typeDuration(title);
     return (
       <>
-        <motion.div className="onb-vera" variants={fadeInVariants(0)}>
-          <ConciergeMark size={34} />
+        <motion.div className="onb-done-head" variants={fadeInVariants(0)}>
+          <span className="onb-done-mark" aria-hidden="true">
+            {!reduced && (
+              <>
+                <motion.i initial={{ scale: 0.8, opacity: 0.5 }} animate={{ scale: 2.2, opacity: 0 }} transition={{ duration: 1.4, ease: 'easeOut', delay: 0.15 }} />
+                <motion.i initial={{ scale: 0.8, opacity: 0.35 }} animate={{ scale: 1.65, opacity: 0 }} transition={{ duration: 1.1, ease: 'easeOut', delay: 0.27 }} />
+              </>
+            )}
+            <motion.span className="onb-done-mark__core" initial={reduced ? false : { scale: 0.5, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={MORPH}>
+              <svg viewBox="0 0 20 20" fill="none">
+                <motion.path d="M4.5 10.5 8.2 14.2 15.5 6.5" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"
+                  initial={{ pathLength: reduced ? 1 : 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.45, delay: 0.15 }} />
+              </svg>
+            </motion.span>
+          </span>
           <span>{t('onboarding.done.vera')}</span>
         </motion.div>
         <div ref={headingRef}>
-          <SpokenLine className="onb-title" text={name ? t('onboarding.done.title', { name }) : t('onboarding.done.titleAnon')} />
+          <TypeLine className="onb-title" text={title} />
         </div>
-        <motion.p className="onb-lede" variants={fadeInVariants(0.4)}>
+        <motion.p className="onb-lede" variants={fadeInVariants(after * 0.5)}>
           {answeredCount ? t('onboarding.done.body') : t('onboarding.done.empty')}
         </motion.p>
-        <motion.dl className="onb-summary" variants={listVariants(0.55)}>
+        <motion.dl className="onb-summary" variants={listVariants(after * 0.5 + 0.1)}>
           {summary.map((row) => (
             <motion.div key={row.id} className={`onb-summary__row${row.value ? '' : ' is-empty'}`} variants={optionVariants}>
               <dt>{t(`onboarding.summary.${row.id}`)}</dt>
               <dd>{row.value ?? t('onboarding.done.skipped')}</dd>
-              <button type="button" className="onb-summary__edit" onClick={() => goTo(STEPS.indexOf(row.id) + 1)}
+              <button type="button" className="onb-link" onClick={() => goTo(STEPS.indexOf(row.id) + 1)}
                 aria-label={`${t('onboarding.done.edit')}: ${t(`onboarding.summary.${row.id}`)}`}>
                 {t('onboarding.done.edit')}
               </button>
             </motion.div>
           ))}
         </motion.dl>
-        <motion.p className={`onb-save onb-save--${save}`} role="status" variants={fadeInVariants(0.9)}>
-          {save === 'saving' && t('onboarding.done.saving')}
-          {save === 'saved' && <><CheckMark /> {t('onboarding.done.saved')}</>}
+        <motion.p className={`onb-save onb-save--${save}`} role="status" variants={fadeInVariants(after * 0.5 + 0.5)}>
+          {save === 'saving' && <><span className="onb-save__spin" aria-hidden="true" /> {t('onboarding.done.saving')}</>}
+          {save === 'saved' && <><Tick on reduced={reduced} /> {t('onboarding.done.saved')}</>}
           {save === 'error' && (
             <>
               {t('onboarding.done.saveFail')} {saveError}
-              <button type="button" className="onb-summary__edit" onClick={() => void persist()}>{t('onboarding.done.retry')}</button>
+              <button type="button" className="onb-link" onClick={() => void persist()}>{t('onboarding.done.retry')}</button>
             </>
           )}
         </motion.p>
-        <motion.div className="onb-cta onb-cta--done" variants={fadeInVariants(1)}>
-          <button type="button" className="onb-btn onb-btn--primary onb-btn--lg" disabled={save === 'saving'}
+        <motion.div className="onb-cta onb-cta--done" variants={fadeInVariants(after * 0.5 + 0.6)}>
+          <motion.button type="button" className="onb-btn onb-btn--primary onb-btn--lg" disabled={save === 'saving'}
+            whileHover={reduced || save === 'saving' ? undefined : { scale: 1.02, y: -1 }} whileTap={reduced ? undefined : { scale: 0.98 }} transition={MORPH}
             onClick={() => navigate('/recommendations', { replace: true })}>
             {t('onboarding.done.seeRecs')}
-          </button>
-          <button type="button" className="onb-btn onb-btn--ghost" disabled={save === 'saving'}
+            <span className="onb-btn__arrow" aria-hidden="true">→</span>
+          </motion.button>
+          <motion.button type="button" className="onb-btn onb-btn--ghost" disabled={save === 'saving'}
+            whileHover={reduced || save === 'saving' ? undefined : { scale: 1.02, y: -1 }} whileTap={reduced ? undefined : { scale: 0.98 }} transition={MORPH}
             onClick={() => navigate('/chat', { replace: true })}>
+            <span className="onb-btn__dot" aria-hidden="true" />
             {t('onboarding.done.askVera', { vera: CONCIERGE_NAME })}
-          </button>
+          </motion.button>
           <button type="button" className="onb-btn onb-btn--quiet" disabled={save === 'saving'}
             onClick={() => navigate(editMode ? '/profile' : from, { replace: true })}>
             {editMode ? t('onboarding.done.backProfile') : t('onboarding.done.later')}
@@ -562,80 +605,113 @@ export function Onboarding() {
 
   const answeredHere = step ? isAnswered(answers, step) : false;
   const stepNumber = step ? STEPS.indexOf(step) + 1 : 0;
+  const progress = screen === DONE ? 1 : stepNumber / STEPS.length;
+  const finishScene = MODEL_SCENES[model];
+  const scene = screen === DONE ? finishScene : step ? SCREEN_SCENES[step] : SCREEN_SCENES.welcome;
 
   return (
     <div className={`onb onb--screen-${screen === 0 ? 'welcome' : screen === DONE ? 'done' : 'step'}`}>
-      <header className="onb__bar">
-        <div className="onb__brand">
-          <span className="onb__brand-title">{editMode ? t('onboarding.editTitle') : t('onboarding.title')}</span>
-        </div>
-        <AnimatePresence>
-          {screen > 0 && (
-            <motion.div className="onb-progress" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-              role="progressbar" aria-valuemin={0} aria-valuemax={STEPS.length}
-              aria-valuenow={screen === DONE ? STEPS.length : stepNumber - 1}
-              aria-label={step ? t('onboarding.progress', { n: stepNumber, total: STEPS.length }) : t('onboarding.title')}>
-              <div className="onb-progress__track">
-                {STEPS.map((s, i) => {
-                  const fill = screen === DONE || i < stepNumber - 1 ? 1 : i === stepNumber - 1 ? 0.4 : 0;
-                  return (
-                    <span key={s} className="onb-progress__seg">
-                      <motion.i initial={false} animate={{ scaleX: fill }} transition={{ type: 'spring', visualDuration: 0.5, bounce: 0 }} />
-                    </span>
-                  );
-                })}
-              </div>
-              <span className="onb-progress__label">
-                {step ? t('onboarding.progress', { n: stepNumber, total: STEPS.length }) : t('onboarding.progressDone')}
-              </span>
+      <section className="onb__panel">
+        <header className="onb__bar">
+          <div className="onb__brand">
+            <span className="onb__brand-mark" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4">
+                <path d="M4 5 12 19 20 5" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </span>
+            <span className="onb__brand-title">{editMode ? t('onboarding.editTitle') : t('onboarding.title')}</span>
+          </div>
+          <div className="onb__bar-right">
+            <AnimatePresence initial={false}>
+              {screen > 0 && (
+                <motion.span key="count" className="onb-count" aria-hidden="true"
+                  initial={{ opacity: 0, x: 6 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 6 }} transition={SILKY}>
+                  {step ? (
+                    <>
+                      <span className="onb-count__roll">
+                        <AnimatePresence mode="popLayout" initial={false} custom={direction}>
+                          <motion.span key={stepNumber} custom={direction}
+                            variants={{
+                              in: (dir: number) => ({ y: reduced ? 0 : dir > 0 ? '100%' : '-100%', opacity: 0 }),
+                              at: { y: 0, opacity: 1 },
+                              out: (dir: number) => ({ y: reduced ? 0 : dir > 0 ? '-100%' : '100%', opacity: 0 }),
+                            }}
+                            initial="in" animate="at" exit="out" transition={SILKY}>
+                            {pad(stepNumber)}
+                          </motion.span>
+                        </AnimatePresence>
+                      </span>
+                      <span className="onb-count__sep">/</span>
+                      <span>{pad(STEPS.length)}</span>
+                    </>
+                  ) : (
+                    <span className="onb-count__done">{t('onboarding.progressDone')}</span>
+                  )}
+                </motion.span>
+              )}
+            </AnimatePresence>
+            <button type="button" className="onb__close" onClick={() => void leave()} aria-label={t('onboarding.close')}>
+              <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
+                <path d="M5 5l10 10M15 5 5 15" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+              </svg>
+            </button>
+          </div>
+          <div className="onb-progress" role="progressbar" aria-valuemin={0} aria-valuemax={STEPS.length}
+            aria-valuenow={screen === DONE ? STEPS.length : Math.max(0, stepNumber - 1)}
+            aria-label={step ? t('onboarding.progress', { n: stepNumber, total: STEPS.length }) : screen === DONE ? t('onboarding.progressDone') : t('onboarding.title')}>
+            <motion.i initial={false} animate={{ scaleX: progress }}
+              transition={reduced ? { duration: 0 } : { type: 'spring', stiffness: 110, damping: 24, mass: 0.8 }} />
+          </div>
+        </header>
+
+        <div className="onb__scroll">
+          <AnimatePresence mode="wait" custom={direction} initial={true}>
+            <motion.div key={screen} className="onb__screen" custom={direction} variants={stepVariants}
+              initial="enter" animate="center" exit="exit">
+              {renderScreen()}
             </motion.div>
+          </AnimatePresence>
+        </div>
+
+        <AnimatePresence>
+          {step && (
+            <motion.footer className="onb__nav" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 16 }}
+              transition={{ type: 'spring', visualDuration: 0.4, bounce: 0 }}>
+              <button type="button" className="onb-btn onb-btn--back" onClick={() => goTo(screen - 1)}
+                disabled={editMode && screen === 1}>
+                <span aria-hidden="true">←</span> {t('onboarding.back')}
+              </button>
+              <span className="onb__nav-hint" aria-hidden="true">{t('onboarding.keyHint')}</span>
+              <div className="onb__nav-right">
+                {!answeredHere && (
+                  <button type="button" className="onb-btn onb-btn--quiet" onClick={() => goTo(screen + 1)}>
+                    {t('onboarding.skip')}
+                  </button>
+                )}
+                <motion.button type="button" className="onb-btn onb-btn--primary" disabled={!answeredHere} onClick={() => goTo(screen + 1)}
+                  whileHover={reduced || !answeredHere ? undefined : { scale: 1.025, y: -1 }} whileTap={reduced || !answeredHere ? undefined : { scale: 0.97 }}
+                  transition={MORPH}>
+                  {screen === STEPS.length ? t('onboarding.finish') : t('onboarding.next')}
+                  <span className="onb-btn__arrow" aria-hidden="true">{screen === STEPS.length ? '✓' : '→'}</span>
+                </motion.button>
+              </div>
+            </motion.footer>
           )}
         </AnimatePresence>
-        <button type="button" className="onb__close" onClick={() => void leave()} aria-label={t('onboarding.close')}>
-          <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
-            <path d="M5 5l10 10M15 5 5 15" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-          </svg>
-        </button>
-      </header>
+      </section>
 
-      <div className="onb__body">
-        <section className="onb__panel">
-          <div className="onb__scroll">
-            <AnimatePresence mode="wait" custom={direction} initial={true}>
-              <motion.div key={screen} className="onb__screen" custom={direction} variants={stepVariants}
-                initial="enter" animate="center" exit="exit">
-                {renderScreen()}
-              </motion.div>
-            </AnimatePresence>
-          </div>
-
-          <AnimatePresence>
-            {step && (
-              <motion.footer className="onb__nav" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 16 }}
-                transition={{ type: 'spring', visualDuration: 0.4, bounce: 0 }}>
-                <button type="button" className="onb-btn onb-btn--ghost" onClick={() => goTo(screen - 1)}
-                  disabled={editMode && screen === 1}>
-                  {t('onboarding.back')}
-                </button>
-                <span className="onb__nav-hint" aria-hidden="true">{t('onboarding.keyHint')}</span>
-                <div className="onb__nav-right">
-                  {!answeredHere && (
-                    <button type="button" className="onb-btn onb-btn--quiet" onClick={() => goTo(screen + 1)}>
-                      {t('onboarding.skip')}
-                    </button>
-                  )}
-                  <button type="button" className="onb-btn onb-btn--primary" disabled={!answeredHere} onClick={() => goTo(screen + 1)}>
-                    {screen === STEPS.length ? t('onboarding.finish') : t('onboarding.next')}
-                  </button>
-                </div>
-              </motion.footer>
-            )}
-          </AnimatePresence>
-        </section>
-
-        <StudioStage model={model} frame={frame} chips={screen === 0 ? [] : chips} celebrate={screen === DONE}
-          reduced={reduced} label={t('onboarding.stageLabel')} />
-      </div>
+      <StudioStage
+        scene={scene}
+        sheet={screen === 0 ? [] : sheet}
+        finish={screen === DONE ? {
+          caption: t('onboarding.stageCaption'),
+          name: finishScene.model,
+          length: t('onboarding.stageLength', { mm: finishScene.lengthMm.toLocaleString(locale) }),
+        } : undefined}
+        celebrate={screen === DONE}
+        reduced={reduced}
+        label={t('onboarding.stageLabel')}
+      />
     </div>
   );
 }
