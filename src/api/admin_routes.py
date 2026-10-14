@@ -36,11 +36,11 @@ from src.models.lead import Lead, LeadHistory, TestDriveRequest
 from src.models.lead_schemas import LeadStatusUpdate, TestDriveQueueItem, TestDriveStatus
 from src.models.showroom import Showroom
 from src.models.user import User, UserRole
-from src.services.analytics import system_overview
+from src.services.analytics import system_overview, vehicle_trends
 from src.services.auth import require_admin
 from src.services.lead import LeadNotFoundError, LeadService, LeadTransitionError
 from src.services.lead_routing import OPEN_STATUSES, apply_routing, route_lead
-from src.services.staff_notifications import notify_assigned, offer_lead, publish_lead
+from src.services.staff_notifications import lead_areas, notify_assigned, offer_lead, publish_lead
 
 router = APIRouter(prefix="/admin", tags=["admin"], dependencies=[Depends(require_admin)])
 
@@ -435,7 +435,8 @@ def delete_asset(asset_id: str, db: Session = Depends(get_db)):
 
 # === Leads & Staff Management ===
 
-def _lead_item(lead: Lead, consultants: dict[str, str], showrooms: dict[str, str]) -> AdminLeadItem:
+def _lead_item(lead: Lead, consultants: dict[str, str], showrooms: dict[str, str],
+               area: str | None = None) -> AdminLeadItem:
     return AdminLeadItem(
         lead_id=lead.lead_id,
         name=lead.name,
@@ -448,8 +449,11 @@ def _lead_item(lead: Lead, consultants: dict[str, str], showrooms: dict[str, str
         preferred_contact_time=lead.preferred_contact_time,
         showroom_id=lead.showroom_id,
         showroom_name=showrooms.get(lead.showroom_id) if lead.showroom_id else None,
+        area=area,
         assignment_reason=lead.assignment_reason,
         source=lead.source,
+        classification=lead.classification,
+        test_drive_confirmed=lead.test_drive_confirmed,
         created_at=lead.created_at,
         updated_at=lead.updated_at,
     )
@@ -477,7 +481,9 @@ def list_admin_leads(
     if showroom_filter:
         query = query.where(Lead.showroom_id == showroom_filter)
     consultants, showrooms = _name_maps(db)
-    return [_lead_item(lead, consultants, showrooms) for lead in db.scalars(query)]
+    leads = list(db.scalars(query))
+    areas = lead_areas(db, leads, showrooms)
+    return [_lead_item(lead, consultants, showrooms, areas.get(lead.lead_id)) for lead in leads]
 
 
 @router.get("/leads/{lead_id}/context")
@@ -504,9 +510,15 @@ def assign_lead(
         if lead.showroom_id is None and consultant.showroom_id:
             lead.showroom_id = consultant.showroom_id
 
+    previous_status = lead.status
     lead.consultant_id = payload.consultant_id
     lead.assignment_reason = "manual" if payload.consultant_id else None
     lead.assigned_at = datetime.now(UTC) if payload.consultant_id else None
+    # Having an owner is what "Đã nhận" means; taking the owner away returns a claimed lead to "Mới".
+    if payload.consultant_id and lead.status == "new":
+        lead.status = "claimed"
+    elif not payload.consultant_id and lead.status == "claimed":
+        lead.status = "new"
     if payload.consultant_id:
         notify_assigned(db, lead, payload.consultant_id)
 
@@ -514,7 +526,7 @@ def assign_lead(
     history = LeadHistory(
         id=str(uuid.uuid4()),
         lead_id=lead_id,
-        from_status=lead.status,
+        from_status=previous_status,
         to_status=lead.status,
         actor_id=admin_user.id,
     )
@@ -550,7 +562,9 @@ def update_admin_lead_status(lead_id: str, payload: LeadStatusUpdate, db: Sessio
                              admin_user: User = Depends(require_admin)):
     """Admins may move any lead along the same transitions consultants use."""
     try:
-        lead = LeadService(db).update_status(lead_id, payload.status, consultant_id=None, actor_id=admin_user.id)
+        lead = LeadService(db).update_status(
+            lead_id, payload.status, consultant_id=None, actor_id=admin_user.id, classification=payload.classification,
+            consultation_note=payload.consultation_note, test_drive_confirmed=payload.test_drive_confirmed)
     except LeadNotFoundError as exc:
         raise HTTPException(status_code=404, detail="Lead not found") from exc
     except LeadTransitionError as exc:
@@ -574,7 +588,7 @@ def _consultant_item(db: Session, user: User, showrooms: dict[str, str]) -> Admi
         showroom_name=showrooms.get(user.showroom_id) if user.showroom_id else None,
         city=user.city,
         open_lead_count=sum(counts.get(key, 0) for key in OPEN_STATUSES),
-        converted_lead_count=counts.get("converted", 0),
+        completed_lead_count=counts.get("completed", 0) + counts.get("converted", 0),
         last_login_at=user.last_login_at,
     )
 
@@ -645,3 +659,9 @@ def list_admin_test_drives(db: Session = Depends(get_db),
 def admin_analytics(db: Session = Depends(get_db), days: int = Query(30, ge=7, le=90)) -> dict:
     """System-wide funnel, per-showroom and per-consultant performance, daily trend."""
     return system_overview(db, days=days)
+
+
+@router.get("/analytics/vehicles")
+def admin_vehicle_trends(db: Session = Depends(get_db), days: int = Query(30, ge=7, le=90)) -> dict:
+    """Per-model leads, test drives and conversions: this period against the previous one."""
+    return vehicle_trends(db, days=days)

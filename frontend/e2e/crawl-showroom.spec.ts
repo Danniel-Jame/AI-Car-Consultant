@@ -43,7 +43,7 @@ test('Compare picker → detail → refresh → Test Drive keep selection', asyn
   await expect(page.locator('.cmp__card')).toHaveCount(2, { timeout: 30_000 });
   await expect(page.locator('.cmp__table').first()).toBeVisible();
   await expect(page.locator('.cmp__table').first()).toContainText('Không công bố');
-  await page.locator('.cmp__card').filter({ hasText: 'VF 6 Plus' }).getByRole('link', { name: 'Chi tiết xe' }).click();
+  await page.locator('.cmp__card').filter({ hasText: 'VF 6 Plus' }).getByRole('link', { name: 'Thông tin chi tiết' }).click();
   await expect(page).toHaveURL(/\/vehicles\/vf6\?variant=vf6_plus/);
   await page.goBack();
   await page.reload();

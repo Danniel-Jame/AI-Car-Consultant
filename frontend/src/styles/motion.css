@@ -197,28 +197,6 @@ img.vehicle-image,
   outline: none;
 }
 
-@keyframes td-success-in {
-  from { opacity: 0; transform: translateY(10px) scale(0.99); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
-}
-
-.tdrive__success {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  animation: td-success-in 380ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-@keyframes td-check-draw {
-  to { stroke-dashoffset: 0; }
-}
-
-.tdrive__check-path {
-  stroke-dasharray: 48;
-  stroke-dashoffset: 48;
-  animation: td-check-draw 450ms cubic-bezier(0.22, 1, 0.36, 1) 120ms forwards;
-}
-
 /* === Consultant: functional only — no cinematic keyframes apply === */
 .consult__page .consult__card {
   animation: consult-in 240ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
@@ -254,7 +232,6 @@ img.vehicle-image,
   .home-search,
   .home-cine__badges,
   .tco-calc__result,
-  .tdrive__success,
   .consult__page .consult__card {
     animation: none;
     opacity: 1;

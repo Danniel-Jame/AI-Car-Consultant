@@ -87,7 +87,7 @@ test('unknown spec displays as unavailable, not zero', async ({ page }) => {
 
 test('404 catches invalid routes', async ({ page }) => {
   await page.goto('/nope-xyz-123');
-  await expect(page.getByRole('heading', { name: '404' })).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByRole('heading', { name: /không có trong showroom/ })).toBeVisible({ timeout: 15_000 });
   await page.getByRole('link', { name: /Về trang chủ/ }).click();
   await expect(page).toHaveURL(/\/$/, { timeout: 10_000 });
 });

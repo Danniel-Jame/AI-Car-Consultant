@@ -229,7 +229,10 @@ export interface SessionState {
   agent_stage: string;
 }
 
-export type LeadStatus = 'new' | 'contacted' | 'qualified' | 'converted' | 'lost' | 'scheduled';
+/** Consultation stages; the legacy sales-style values may still arrive from old rows. */
+export type LeadStage = 'new' | 'claimed' | 'consulted' | 'completed' | 'lost';
+export type LeadStatus = LeadStage | 'contacted' | 'qualified' | 'converted' | 'scheduled';
+export type LeadClassification = 'hot' | 'considering' | 'no_need';
 
 export interface LeadCreate {
   name: string;
@@ -242,6 +245,9 @@ export interface LeadCreate {
   showroom_id?: string | null;
   city?: CityCode | null;
   source?: string | null;
+  /** Trim the customer picked (kept in the lead's handoff context). */
+  variant_id?: string | null;
+  note?: string | null;
 }
 
 export interface LeadResponse {
@@ -258,6 +264,13 @@ export interface LeadResponse {
   consultant_id?: string | null;
   assignment_reason?: string | null;
   source?: string | null;
+  /** Consultation outcome (after the call): hot | considering | no_need. */
+  classification?: LeadClassification | null;
+  consultation_note?: string | null;
+  /** Whether a test drive was arranged; recorded when the lead is closed. */
+  test_drive_confirmed?: boolean | null;
+  consulted_at?: string | null;
+  closed_at?: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -330,6 +343,7 @@ export interface LeadHistoryItem {
   to_status: string;
   actor_id?: string | null;
   actor_name?: string | null;
+  actor_role?: 'customer' | 'consultant' | 'admin' | null;
   created_at: string;
 }
 
@@ -373,11 +387,13 @@ export interface ConversionMetrics {
   recommendation_reached: number;
   leads: number;
   new_leads?: number;
-  contacted_leads?: number;
-  qualified_leads?: number;
-  converted_leads?: number;
+  claimed_leads?: number;
+  consulted_leads?: number;
+  completed_leads?: number;
   lost_leads?: number;
-  conversion_rate?: number;
+  completion_rate?: number;
+  classifications?: Record<LeadClassification, number>;
+  test_drive_confirmed_leads?: number;
   test_drive_requests: number;
   drives_by_status?: Record<string, number>;
   top_vehicles?: Array<{ vehicle_id: string; name: string; leads: number }>;
@@ -490,8 +506,12 @@ export interface AdminLeadItem {
   preferred_contact_time?: string | null;
   showroom_id?: string | null;
   showroom_name?: string | null;
+  /** Showroom, or "Khu vực …" for a lead offered to a city team. */
+  area?: string | null;
   assignment_reason?: string | null;
   source?: string | null;
+  classification?: LeadClassification | null;
+  test_drive_confirmed?: boolean | null;
   created_at: string;
   updated_at: string;
 }
@@ -499,7 +519,7 @@ export interface AdminLeadItem {
 /** Staff notice about one lead; text and claim state come from the lead. */
 export interface StaffNotification {
   id: string;
-  kind: 'lead_pool' | 'lead_new' | 'lead_assigned';
+  kind: 'lead_pool' | 'lead_assigned' | 'lead_no_team' | 'lead_unclaimed';
   lead_id: string;
   created_at: string;
   read_at: string | null;
@@ -507,6 +527,8 @@ export interface StaffNotification {
   vehicle_names: string[];
   showroom_id: string | null;
   showroom_name: string | null;
+  /** Showroom, or "Khu vực …" for a lead routed to a city team. */
+  area?: string | null;
   source: string | null;
   lead_status: string;
   /** open: nobody owns it yet · mine: you own it · taken: someone else does */
@@ -533,7 +555,7 @@ export interface AdminConsultantItem {
   showroom_name?: string | null;
   city?: string | null;
   open_lead_count?: number;
-  converted_lead_count?: number;
+  completed_lead_count?: number;
   last_login_at?: string | null;
 }
 
@@ -553,9 +575,15 @@ export interface AdminCustomerItem {
 export interface PerformanceSummary {
   total: number;
   open: number;
-  converted: number;
+  new: number;
+  claimed: number;
+  consulted: number;
+  completed: number;
   lost: number;
-  conversion_rate: number;
+  /** Leads classified "Tiềm năng cao". */
+  hot: number;
+  test_drive_confirmed: number;
+  completion_rate: number;
 }
 
 export interface SystemOverview {
@@ -571,3 +599,31 @@ export interface SystemOverview {
   trend: Array<{ date: string; leads: number; test_drives: number }>;
 }
 
+
+/** GET /admin/analytics/vehicles — per-model interest, this period vs the previous one. */
+export interface VehicleTrendItem {
+  vehicle_id: string;
+  name: string;
+  leads: number;
+  previous_leads: number;
+  change: number;
+  /** null when the previous period had no lead (no base to compare). */
+  change_rate: number | null;
+  share: number;
+  test_drives: number;
+  previous_test_drives: number;
+  completed: number;
+  completion_rate: number;
+  /** Leads per equal bucket of the period (`bucket_days` long), oldest first. */
+  series: number[];
+}
+
+export interface VehicleTrends {
+  days: number;
+  period: { start: string; end: string };
+  previous_period: { start: string; end: string };
+  bucket_days: number;
+  bucket_starts: string[];
+  totals: { leads: number; previous_leads: number; test_drives: number; completed: number };
+  vehicles: VehicleTrendItem[];
+}

@@ -60,10 +60,15 @@
 /* ---- Status pills (same colours as the admin portal) ---- */
 .status-pill { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; white-space: nowrap; }
 .status-pill--new { background: #eff6ff; color: #2563eb; }
-.status-pill--contacted { background: #fffbeb; color: #b45309; }
-.status-pill--qualified, .status-pill--scheduled { background: #f5f3ff; color: #7c3aed; }
+.status-pill--claimed, .status-pill--contacted { background: #fffbeb; color: #b45309; }
+.status-pill--consulted, .status-pill--qualified { background: #f5f3ff; color: #7c3aed; }
 .status-pill--converted { background: #f0fdf4; color: #15803d; }
-.status-pill--lost { background: #fef2f2; color: #dc2626; }
+/* Classification chips (after the consultation call). */
+.class-pill { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.class-pill--hot { background: #fef3f2; color: #b42318; }
+.class-pill--considering { background: #fffaeb; color: #b54708; }
+.class-pill--no_need { background: #f2f4f7; color: #475467; }
+.status-pill--lost { background: #f1f5f9; color: #475569; }
 .status-pill--requested { background: #fffbeb; color: #b45309; }
 .status-pill--completed { background: #f0fdf4; color: #15803d; }
 .status-pill--cancelled { background: #f1f5f9; color: #64748b; }
@@ -123,7 +128,9 @@
 .ctasks__card--today { border-top-color: #2563eb; }
 .ctasks__card--pending { border-top-color: #d97706; }
 .ctasks__card--stale { border-top-color: #7c3aed; }
-.ctasks__card-head { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: start; }
+.ctasks__card-head { display: flex; gap: 10px; align-items: flex-start; }
+.ctasks__card-head > div { flex: 1; min-width: 0; }
+.ctasks__card--clear { border-top-color: #cbd5e1; }
 .ctasks__card-head h3 { margin: 0; font-size: 14px; font-weight: 700; color: #0f172a; }
 .ctasks__card-head p { margin: 2px 0 0; font-size: 12px; color: #64748b; }
 .ctasks__icon { font-size: 20px; line-height: 1; }
@@ -168,15 +175,21 @@
 .dcal__chip[aria-pressed='true'] { background: var(--chip-bg); color: var(--chip); border-color: var(--chip); }
 .dcal__chip-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--chip); }
 .dcal__outside { font-size: 13px; color: #b45309; font-weight: 600; margin-left: 4px; }
-.dcal__grid { display: grid; grid-template-columns: repeat(7, minmax(150px, 1fr)); gap: 10px; overflow-x: auto; }
-.dcal__day { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; min-height: 360px; display: flex; flex-direction: column; }
-.dcal__day.is-today { border-color: #2563eb; box-shadow: 0 0 0 2px #dbeafe; }
-.dcal__day.is-past { background: #fafafa; }
-.dcal__day-head { display: flex; justify-content: space-between; align-items: baseline; padding: 10px 12px; border-bottom: 1px solid #f1f5f9; font-size: 13px; color: #64748b; }
+.dcal__scroll { overflow-x: auto; border: 1px solid #e2e8f0; border-radius: 14px; background: #fff; }
+.dcal__table { display: grid; grid-template-columns: 104px repeat(7, minmax(150px, 1fr)); min-width: 1150px; }
+.dcal__row { display: contents; }
+.dcal__corner, .dcal__day-head { position: sticky; top: 0; z-index: 1; background: #f8fafc; border-bottom: 1px solid #e2e8f0; }
+.dcal__day-head { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; padding: 10px 12px; border-left: 1px solid #eef2f7; font-size: 13px; color: #64748b; }
 .dcal__day-head strong { color: #0f172a; font-size: 15px; }
-.dcal__day.is-today .dcal__day-head strong { color: #2563eb; }
-.dcal__events { display: flex; flex-direction: column; gap: 8px; padding: 10px; }
-.dcal__none { color: #cbd5e1; text-align: center; margin: 12px 0; }
+.dcal__day-head.is-today { background: #eff6ff; }
+.dcal__day-head.is-today strong { color: #2563eb; }
+.dcal__part { display: flex; flex-direction: column; gap: 2px; padding: 12px; border-top: 1px solid #eef2f7; background: #f8fafc; }
+.dcal__part strong { font-size: 14px; color: #0f172a; }
+.dcal__part small { font-size: 11.5px; color: #64748b; }
+.dcal__cell { display: flex; flex-direction: column; gap: 8px; min-height: 96px; padding: 8px; border-top: 1px solid #eef2f7; border-left: 1px solid #eef2f7; }
+.dcal__cell.is-today { background: #f8fbff; }
+.dcal__cell.is-past { background: #fafafa; }
+.dcal__time { font-weight: 800; font-size: 12.5px; color: #0f172a; }
 .dcal__event { border-left: 4px solid; border-radius: 10px; padding: 8px 10px; display: flex; flex-direction: column; gap: 2px; font-size: 12.5px; }
 .dcal__who { font-weight: 700; color: #0f172a; text-decoration: none; font-size: 13.5px; }
 .dcal__who:hover { color: #1d4ed8; }
@@ -202,6 +215,5 @@
   .consult__rate-grid { grid-template-columns: 1fr; }
   .cchart-donut { grid-template-columns: 1fr; }
   .kanban { grid-template-columns: repeat(5, minmax(240px, 80vw)); }
-  .dcal__grid { grid-template-columns: repeat(7, minmax(180px, 80vw)); }
   .consult__search input, .consult__select { min-width: 0; width: 100%; }
 }

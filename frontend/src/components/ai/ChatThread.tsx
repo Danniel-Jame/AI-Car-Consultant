@@ -73,17 +73,6 @@ export function ChatThreadBody({ bodyClassName = 'fchat__body', onLeave }: { bod
 
   return (
     <div className={bodyClassName} ref={bodyRef}>
-      {copilot.guestNotice && (
-        <div className="fchat__notice-pill">
-          <span>ℹ</span>
-          <span>{copilot.guestNotice}</span>
-        </div>
-      )}
-
-      {copilot.guestRemaining !== null && !copilot.guestGated && copilot.guestRemaining < 5 && (
-        <div className="fchat__remaining-pill">Còn {copilot.guestRemaining} lượt tư vấn miễn phí hôm nay</div>
-      )}
-
       {messages.length === 0 && (
         <div className="fchat__welcome-hero">
           <div className="fchat__hero-avatar-ring" aria-hidden="true">
@@ -238,12 +227,6 @@ export function ChatThreadBody({ bodyClassName = 'fchat__body', onLeave }: { bod
             {(copilot.authExpired || authExpiredState) && (
               <button type="button" className="fchat__btn-sm" onClick={() => goAction('/login')}>Đăng nhập lại</button>
             )}
-            {copilot.guestGated && (
-              <>
-                <button type="button" className="fchat__btn-sm" onClick={() => goAction('/login')}>{t('common.login', { defaultValue: 'Đăng nhập' })}</button>
-                <button type="button" className="fchat__btn-sm" onClick={() => goAction('/register')}>{t('common.register', { defaultValue: 'Đăng ký' })}</button>
-              </>
-            )}
             <button type="button" className="fchat__btn-sm fchat__btn-sm--ghost" onClick={() => copilot.setChatError(null)}>Đóng thông báo</button>
           </div>
         </div>
@@ -252,11 +235,34 @@ export function ChatThreadBody({ bodyClassName = 'fchat__body', onLeave }: { bod
   );
 }
 
-/** Follow-up chips and the composer. */
-export function ChatComposer({ footnote = true }: { footnote?: boolean }) {
+/** Follow-up chips and the composer; once a guest's free questions are used, a sign-in bar instead. */
+export function ChatComposer({ onLeave }: { onLeave?: () => void }) {
+  const { t } = useTranslation();
   const copilot = useCopilotContext();
+  const navigate = useNavigate();
   const authStatus = useAuthStore((s) => s.status);
   const { messages, isTyping } = copilot;
+
+  if (copilot.guestGated) {
+    const go = (path: string) => {
+      onLeave?.();
+      navigate(path);
+    };
+    return (
+      <footer className="fchat__compose fchat__gate" role="status">
+        <p className="fchat__gate-text">{t('chat.loginToContinue', { defaultValue: 'Đăng nhập để tiếp tục trò chuyện' })}</p>
+        <div className="fchat__gate-actions">
+          <button type="button" className="fchat__gate-btn fchat__gate-btn--primary" onClick={() => go('/login')}>
+            {t('common.login', { defaultValue: 'Đăng nhập' })}
+          </button>
+          <button type="button" className="fchat__gate-btn" onClick={() => go('/register')}>
+            {t('common.register', { defaultValue: 'Đăng ký' })}
+          </button>
+        </div>
+      </footer>
+    );
+  }
+
   return (
     <>
       {messages.length > 0 && !isTyping && (
@@ -273,13 +279,8 @@ export function ChatComposer({ footnote = true }: { footnote?: boolean }) {
           value={copilot.inputText}
           onChange={copilot.setInputText}
           onSend={() => void copilot.send()}
-          disabled={isTyping || authStatus === 'loading' || copilot.guestGated}
+          disabled={isTyping || authStatus === 'loading'}
         />
-        {footnote && (
-          <div className="fchat__compose-foot">
-            <span className="fchat__tech-label">{CONCIERGE_NAME} có thể nhầm lẫn · Giá & ưu đãi chốt tại showroom</span>
-          </div>
-        )}
       </footer>
     </>
   );

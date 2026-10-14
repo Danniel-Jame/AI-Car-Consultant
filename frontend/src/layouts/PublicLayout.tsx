@@ -21,16 +21,27 @@ const pageBlocks: SectionPicker = (app) => {
   return tallEnough.length > 1 ? tallEnough : [];
 };
 
+/**
+ * Compare reads as one long table: it scrolls natively, and only the closing booking poster is
+ * a page stop, so the last wheel turn lands it full screen instead of half in view.
+ */
+const compareBlocks: SectionPicker = (app) => {
+  const page = app.querySelector<HTMLElement>(':scope > main');
+  const poster = app.querySelector<HTMLElement>(':scope > .public-booking');
+  return page && poster && page.offsetHeight > 0 && poster.offsetHeight > 0 ? [page, poster] : [];
+};
+
 export function PublicLayout() {
   const { pathname } = useLocation();
   const conversationVersion = useAppStore((s) => s.conversationVersion);
   const appRef = useRef<HTMLDivElement>(null);
   // Home and vehicle detail run their own pager over full-screen sections.
-  // Compare is a long reading table: paging would jump past its detail rows.
+  // Compare is a long reading table: only its closing poster is a page stop (compareBlocks).
   // Full-screen surfaces (sign-in, chat) carry no booking banner or footer.
   const immersive = pathname === '/chat' || pathname === '/login' || pathname === '/register';
-  const pagerOff = immersive || pathname === '/' || pathname.startsWith('/vehicles/') || pathname.startsWith('/compare');
-  useSectionPager(appRef, !pagerOff, pageBlocks);
+  const isCompare = pathname.startsWith('/compare');
+  const pagerOff = immersive || pathname === '/' || pathname.startsWith('/vehicles/');
+  useSectionPager(appRef, !pagerOff, isCompare ? compareBlocks : pageBlocks);
   return (
     // Remount the copilot on owner/conversation switches so no state leaks across accounts.
     <CopilotProvider key={conversationVersion}>

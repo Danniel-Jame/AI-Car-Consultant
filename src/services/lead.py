@@ -11,6 +11,7 @@ from src.models.foundation import Color, ColorVariant
 from src.models.lead import Lead, LeadHistory, LeadRecommendationReview, LeadVehicle, TestDriveRequest
 from src.models.lead_schemas import (
     LEAD_TRANSITIONS,
+    LEGACY_STATUS_MAP,
     TEST_DRIVE_TRANSITIONS,
     LeadCreate,
     LeadStatus,
@@ -21,8 +22,8 @@ from src.models.lead_schemas import (
     normalize_lead_status,
 )
 from src.models.session import SessionStateRecord
-from src.models.showroom import Showroom
-from src.models.user import User
+from src.models.showroom import CITY_LABELS, Showroom
+from src.models.user import User, UserRole
 from src.services.lead_routing import apply_routing, route_lead
 from src.services.staff_notifications import offer_lead, publish_lead
 
@@ -106,6 +107,12 @@ class LeadService:
 
         data = payload.model_dump()
         data.pop("idempotency_key", None)
+        variant_id = data.pop("variant_id", None)
+        note = (data.pop("note", None) or "").strip() or None
+        if variant_id:
+            variant = self.session.get(VehicleVariant, variant_id)
+            if variant is None or variant.vehicle_id not in payload.interested_vehicle_ids:
+                raise LeadVehicleNotFoundError(f"variant '{variant_id}' does not belong to the selected vehicle")
         city = data.pop("city", None)
         if city is None and owner_id:
             city = self.session.scalar(select(User.city).where(User.id == owner_id))
@@ -120,11 +127,14 @@ class LeadService:
                 "compare_variant_ids": list(conversation.compare_variant_ids or []),
                 "tco_context": conversation.tco_context,
                 "agent_stage": conversation.agent_stage,
+                **({"customer_variant_id": variant_id} if variant_id else {}),
+                **({"customer_note": note} if note else {}),
             },
             **data,
         )
         decision = route_lead(self.session, showroom_id=payload.showroom_id, city=city)
         apply_routing(lead, decision)
+        self._remember_city(owner_id, city, lead.showroom_id)
         self.session.add(lead)
         self.session.flush()
         offer_lead(self.session, lead, decision)
@@ -153,33 +163,77 @@ class LeadService:
         publish_lead(self.session, lead.lead_id)
         return lead
 
+    def _remember_city(self, owner_id: str | None, city: str | None, showroom_id: str | None) -> None:
+        """A customer without a saved area keeps the one picked on the form (or its showroom's city).
+
+        The contact data on "Hồ sơ tư vấn" then matches what the customer chose; an area
+        already on the account is never overwritten.
+        """
+        owner = self.session.get(User, owner_id) if owner_id else None
+        if owner is None or owner.role != UserRole.CUSTOMER or owner.city:
+            return
+        if not city and showroom_id:
+            showroom = self.session.get(Showroom, showroom_id)
+            city = showroom.city if showroom else None
+        if city in CITY_LABELS:
+            owner.city = city
+
     def list(self, status: LeadStatus | None = None, consultant_id: str | None = None) -> list[Lead]:
         query = select(Lead)
         if consultant_id is not None:
             query = query.where(Lead.consultant_id == consultant_id)
         if status is not None:
-            query = query.where(Lead.status == status.value)
+            stage = normalize_lead_status(status.value)
+            query = query.where(Lead.status.in_([stage, *(old for old, new in LEGACY_STATUS_MAP.items() if new == stage)]))
         query = query.order_by(Lead.created_at.desc(), Lead.lead_id.desc())
         return list(self.session.scalars(query))
 
     def update_status(self, lead_id: str, status: LeadStatus, consultant_id: str | None = None,
-                      actor_id: str | None = None) -> Lead:
-        """``consultant_id`` scopes the change to that consultant's lead; ``None`` is admin scope."""
+                      actor_id: str | None = None, *, classification: str | None = None,
+                      consultation_note: str | None = None, test_drive_confirmed: bool | None = None) -> Lead:
+        """``consultant_id`` scopes the change to that consultant's lead; ``None`` is admin scope.
+
+        Consultation lifecycle: "consulted" needs a classification, "completed" also
+        needs the test-drive decision; values given here are stored with the move.
+        """
         lead = self.session.get(Lead, lead_id)
         if lead is None or (consultant_id is not None and lead.consultant_id != consultant_id):
             raise LeadNotFoundError(f"lead '{lead_id}' was not found")
         target = normalize_lead_status(status.value)
         current = normalize_lead_status(lead.status)
+        now = datetime.now(UTC)
+        if classification is not None:
+            lead.classification = str(classification)
+        if consultation_note is not None:
+            lead.consultation_note = consultation_note.strip() or None
+        if test_drive_confirmed is not None:
+            lead.test_drive_confirmed = test_drive_confirmed
         if target != current:
             allowed = LEAD_TRANSITIONS.get(current, set())
             if target not in allowed:
+                self.session.rollback()
                 raise LeadTransitionError(f"Cannot transition lead from {current} to {target}")
+            if target in ("claimed", "consulted", "completed") and lead.consultant_id is None:
+                self.session.rollback()
+                raise LeadTransitionError("Lead must have a consultant before it is worked")
+            if target in ("consulted", "completed") and not lead.classification:
+                self.session.rollback()
+                raise LeadTransitionError("Classify the customer before marking the lead consulted")
+            if target == "completed" and lead.test_drive_confirmed is None:
+                self.session.rollback()
+                raise LeadTransitionError("Record whether a test drive was arranged before completing the lead")
             previous = lead.status
             lead.status = target
-            lead.updated_at = datetime.now(UTC)
+            if target == "consulted":
+                lead.consulted_at = now
+            if target in ("completed", "lost"):
+                lead.closed_at = now
             self._history(lead_id, previous, target, actor_id or consultant_id)
+        lead.updated_at = now
         self.session.commit()
         self.session.refresh(lead)
+        # Staff views (admin board, the team's notices) follow status changes live.
+        publish_lead(self.session, lead_id)
         return lead
 
     def get_assigned(self, lead_id: str, consultant_id: str | None) -> Lead:
@@ -230,6 +284,7 @@ class LeadService:
         review.reviewed_at = datetime.now(UTC)
         self.session.commit()
         self.session.refresh(review)
+        publish_lead(self.session, lead_id)
         return review
 
     def test_drives_for_lead(self, lead_id: str, consultant_id: str | None) -> list[TestDriveRequest]:
@@ -379,17 +434,17 @@ class LeadService:
             drive.status = target
         self.session.commit()
         self.session.refresh(drive)
+        publish_lead(self.session, drive.lead_id)
         return drive
 
     def schedule_test_drive(self, drive_id: str, consultant_id: str) -> TestDriveRequest:
-        """Scheduling a drive may qualify the lead but never converts it."""
+        """Confirming a drive records "test drive arranged" on the lead; it never moves the stage."""
         drive = self.update_test_drive_status(drive_id, TestDriveStatus.SCHEDULED, consultant_id)
         lead = self.session.get(Lead, drive.lead_id)
-        if lead is not None and normalize_lead_status(lead.status) == "contacted":
-            previous = lead.status
-            lead.status = "qualified"
+        if lead is not None and lead.test_drive_confirmed is not True:
+            lead.test_drive_confirmed = True
             lead.updated_at = datetime.now(UTC)
-            self._history(lead.lead_id, previous, "qualified", consultant_id)
             self.session.commit()
             self.session.refresh(lead)
+            publish_lead(self.session, lead.lead_id)
         return drive

@@ -1,7 +1,8 @@
 /**
  * Lead dossier for staff. One screen answers: who is this, what do they
- * need, what did the AI suggest, what happens next. Consultants act on
- * their own leads; admins read any lead and can reassign it.
+ * need, what did the AI suggest, what happens next. The consultant works the
+ * lead through the consultation stages (LeadOutcome); admins can do the same
+ * on any lead and reassign it within the showroom's team.
  *
  * Decisions use fixed choices (status stepper, note presets, variant
  * dropdowns) so records stay comparable across consultants.
@@ -10,27 +11,22 @@ import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAsync, useAsyncRetry } from 'react-use';
-import { getLeadContext, scheduleTestDrive, submitReview, updateLeadStatus, updateTestDriveStatus } from '../../api/leadApi';
-import { assignAdminLead, fetchAdminConsultants, fetchAdminLeadContext, rerouteAdminLead } from '../../api/adminApi';
+import { getLeadContext, scheduleTestDrive, submitReview, updateLeadStatus, updateTestDriveStatus, type LeadOutcome as Outcome } from '../../api/leadApi';
+import { assignAdminLead, fetchAdminConsultants, fetchAdminLeadContext, rerouteAdminLead, updateAdminLeadStatus } from '../../api/adminApi';
 import { listVehicles } from '../../api/catalogApi';
 import { apiErrorMessage } from '../../lib/api';
 import { chargingLabelT, formatDistanceKm, formatPriceVnd, usageLabelT } from '../../lib/format';
-import { driveStatusVi, leadStatusVi, reviewStatusVi } from '../../lib/consultantLabels';
-import { LEAD_TRANSITIONS, leadStage } from '../../lib/consultantTheme';
-import { ASSIGNMENT_REASON_LABELS, CITY_LABELS, LEAD_SOURCE_LABELS, timeSlotLabel } from '../../lib/slots';
+import { classificationVi, driveStatusVi, leadStatusVi, reviewStatusVi } from '../../lib/consultantLabels';
+import { leadStage } from '../../lib/consultantTheme';
+import { CITY_LABELS, LEAD_SOURCE_LABELS, timeSlotLabel } from '../../lib/slots';
 import { useAuthStore } from '../../store/authStore';
 import { Spinner } from '../../components/ui/Spinner';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { Button } from '../../components/ui/Button';
-import type { LeadStatus, ReviewStatus, TestDriveStatus } from '../../types/api';
+import type { LeadStage, ReviewStatus, TestDriveStatus } from '../../types/api';
+import { LeadOutcome } from '../../components/staff/LeadOutcome';
 import './staffPages.css';
-
-const STEPS: Array<{ key: Exclude<LeadStatus, 'lost' | 'scheduled'>; label: string; hint: string }> = [
-  { key: 'new', label: 'Mới', hint: 'Vừa tiếp nhận' },
-  { key: 'contacted', label: 'Đã liên hệ', hint: 'Đã gọi / nhắn khách' },
-  { key: 'qualified', label: 'Tiềm năng', hint: 'Rõ nhu cầu, có lịch' },
-  { key: 'converted', label: 'Đã chuyển đổi', hint: 'Chốt bán thành công' },
-];
+import { useStaffLive } from '../../components/staff/useStaffLive';
 
 const NOTE_PRESETS: Record<Exclude<ReviewStatus, 'pending'>, string[]> = {
   approved: [
@@ -75,6 +71,7 @@ export function StaffLeadDetail() {
   const isAdmin = useAuthStore((s) => s.user?.role === 'admin');
   const context = useAsyncRetry(() => (isAdmin ? fetchAdminLeadContext(leadId) : getLeadContext(leadId)), [leadId, isAdmin]);
   const catalog = useAsync(() => listVehicles({ page_size: 100, include_inactive: true }), []);
+  useStaffLive(() => context.retry());
   const consultants = useAsync(() => (isAdmin ? fetchAdminConsultants() : Promise.resolve([])), [isAdmin]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -109,10 +106,13 @@ export function StaffLeadDetail() {
   const ctx = context.value;
   const lead = ctx.lead;
   const stage = leadStage(lead.status);
-  const stepIndex = STEPS.findIndex((s) => s.key === stage);
-  const allowed = LEAD_TRANSITIONS[lead.status] ?? [];
   const review = ctx.recommendation_review;
-  const canAct = !isAdmin;
+  // Consultants act on their own leads (the API only returns those); admins act on any lead.
+  const canAct = true;
+  const canReview = !isAdmin;
+  const team = (consultants.value ?? []).filter((c) => c.active && (ctx.showroom ? c.showroom_id === ctx.showroom.id : true));
+  const moveLead = (status: LeadStage, outcome: Outcome, ok: string) => void run(
+    () => (isAdmin ? updateAdminLeadStatus(leadId, status, outcome) : updateLeadStatus(leadId, status, outcome)), ok);
   const profile = ctx.profile ?? {};
   const contact = ctx.customer;
 
@@ -166,12 +166,6 @@ export function StaffLeadDetail() {
     const entry = review?.ai_recommendations.find((r) => (r as { variant_id?: string }).variant_id === id) as { match_reasons?: unknown } | undefined;
     return Array.isArray(entry?.match_reasons) ? (entry!.match_reasons as unknown[]).map(String) : [];
   };
-  const nextHint = review?.status === 'pending' && recIds.length > 0
-    ? 'Duyệt đề xuất AI trước khi gọi khách.'
-    : stage === 'new' ? 'Liên hệ khách và chuyển sang “Đã liên hệ”.'
-      : ctx.test_drive_requests.length === 0 && stage !== 'converted' && stage !== 'lost' ? 'Mời khách đặt lịch lái thử tại showroom.'
-        : stage === 'qualified' ? 'Chỉ đánh dấu “Đã chuyển đổi” khi đã chốt bán.' : null;
-
   return (
     <div className="consult__page">
       <Link to="/staff/leads" className="st-back">← Danh sách lead</Link>
@@ -184,7 +178,8 @@ export function StaffLeadDetail() {
           </p>
         </div>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
-          <span className={`status-pill status-pill--${lead.status}`}>{leadStatusVi(lead.status)}</span>
+          <span className={`status-pill status-pill--${stage}`}>{leadStatusVi(lead.status)}</span>
+          {lead.classification && <span className={`class-pill class-pill--${lead.classification}`}>{classificationVi(lead.classification)}</span>}
           {ctx.showroom && <span className="st-chip">{ctx.showroom.name}</span>}
           <a className="v-btn v-btn--light" href={`tel:${lead.phone}`} style={{ minHeight: 40 }}>Gọi {lead.phone}</a>
         </div>
@@ -195,38 +190,14 @@ export function StaffLeadDetail() {
 
       <div className="st-detail">
         <div className="st-detail__main">
-          <Panel title="Tiến độ" aside={nextHint && canAct ? <small className="consult__muted">Gợi ý: {nextHint}</small> : undefined}>
-            <div className="st-stepper" role="group" aria-label="Trạng thái lead">
-              {STEPS.map((s, i) => {
-                const isCurrent = s.key === stage;
-                const isNext = canAct && allowed.includes(s.key);
-                return (
-                  <button
-                    key={s.key}
-                    type="button"
-                    className={`st-step${isCurrent ? ' is-current' : ''}${i < stepIndex ? ' is-done' : ''}${isNext ? ' is-next' : ''}`}
-                    disabled={!isNext || busy}
-                    aria-current={isCurrent ? 'step' : undefined}
-                    onClick={() => isNext && void run(() => updateLeadStatus(leadId, s.key), `Đã chuyển sang “${s.label}”.`)}
-                  >
-                    <small>{i < stepIndex ? 'Đã qua' : isCurrent ? 'Hiện tại' : isNext ? 'Bấm để chuyển' : `Bước ${i + 1}`}</small>
-                    <strong>{s.label}</strong>
-                    <small>{s.hint}</small>
-                  </button>
-                );
-              })}
-            </div>
-            {stage === 'lost' && <p className="consult__muted" style={{ marginTop: 10 }}>Lead đã kết thúc (khách không tiếp tục).</p>}
-            {canAct && allowed.includes('lost') && (
-              <div className="st-lost">
-                <span>Khách không còn nhu cầu?</span>
-                <button type="button" className="consult__linkbtn" disabled={busy}
-                  onClick={() => window.confirm('Đánh dấu lead này là “Đã mất”? Thao tác không thể hoàn tác.') && void run(() => updateLeadStatus(leadId, 'lost'), 'Đã đánh dấu lead đã mất.')}>
-                  Đánh dấu đã mất
-                </button>
-              </div>
-            )}
-          </Panel>
+          <LeadOutcome
+            key={`${lead.status}-${lead.updated_at}`}
+            lead={lead}
+            drives={ctx.test_drive_requests}
+            canAct={canAct}
+            busy={busy}
+            onMove={moveLead}
+          />
 
           <Panel title="Nhu cầu khách hàng">
             {needs.length > 0 ? (
@@ -234,17 +205,22 @@ export function StaffLeadDetail() {
                 {needs.map((n) => <div key={n.label} className="st-need"><small>{n.label}</small><strong>{n.value}</strong></div>)}
               </div>
             ) : (
-              <p className="consult__muted">Khách chưa chia sẻ nhu cầu qua trợ lý AI. Hãy hỏi ngân sách, số chỗ và quãng đường hằng ngày khi gọi.</p>
+              <p className="consult__muted">Chưa có thông tin nhu cầu.</p>
             )}
-            {lead.interested_vehicle_ids.length > 0 && (
-              <p style={{ margin: '14px 0 0', fontSize: 14 }}>
-                <strong>Xe quan tâm:</strong>{' '}
-                {lead.interested_vehicle_ids.map((id) => catalog.value?.items.find((v) => v.id === id)?.name ?? id).join(', ')}
-              </p>
-            )}
-            {(ctx.session.compare_variant_ids?.length ?? 0) > 1 && (
-              <p className="consult__muted" style={{ marginTop: 6 }}>Đã so sánh: {ctx.session.compare_variant_ids!.map(variantName).join(' · ')}</p>
-            )}
+            <dl className="st-kv st-kv--wide" style={{ marginTop: needs.length > 0 ? 16 : 0 }}>
+              {lead.interested_vehicle_ids.length > 0 && (
+                <><dt>Xe quan tâm</dt><dd>{lead.interested_vehicle_ids.map((id) => catalog.value?.items.find((v) => v.id === id)?.name ?? id).join(', ')}</dd></>
+              )}
+              {typeof ctx.handoff_context?.customer_variant_id === 'string' && (
+                <><dt>Phiên bản</dt><dd>{variantName(ctx.handoff_context.customer_variant_id)}</dd></>
+              )}
+              {typeof ctx.handoff_context?.customer_note === 'string' && (
+                <><dt>Khách ghi chú</dt><dd>“{ctx.handoff_context.customer_note}”</dd></>
+              )}
+              {(ctx.session.compare_variant_ids?.length ?? 0) > 1 && (
+                <><dt>Đã so sánh</dt><dd>{ctx.session.compare_variant_ids!.map(variantName).join(' · ')}</dd></>
+              )}
+            </dl>
           </Panel>
 
           <Panel title="Đề xuất của AI" aside={review && recIds.length > 0 ? <span className={`status-pill status-pill--${review.status}`}>{reviewStatusVi(review.status)}</span> : undefined}>
@@ -263,12 +239,12 @@ export function StaffLeadDetail() {
             )}
             {review && review.status !== 'pending' && (
               <div className="st-review">
-                {review.approved_variant_ids.length > 0 && <p style={{ margin: 0 }}><strong>Phiên bản chốt tư vấn:</strong> {review.approved_variant_ids.map(variantName).join(', ')}</p>}
+                {review.approved_variant_ids.length > 0 && <p style={{ margin: 0 }}><strong>Phiên bản đã tư vấn:</strong> {review.approved_variant_ids.map(variantName).join(', ')}</p>}
                 {review.consultant_note && <p style={{ margin: 0 }}><strong>Ghi chú:</strong> {review.consultant_note}</p>}
                 {review.reviewed_at && <small>Duyệt lúc {fmtDateTime(review.reviewed_at)}</small>}
               </div>
             )}
-            {review && review.status === 'pending' && recIds.length > 0 && canAct && (
+            {review && review.status === 'pending' && recIds.length > 0 && canReview && (
               <div className="st-review">
                 <div className="st-decision" role="group" aria-label="Quyết định">
                   {(['approved', 'adjusted', 'rejected'] as const).map((d) => (
@@ -306,7 +282,6 @@ export function StaffLeadDetail() {
                     <textarea value={otherNote} maxLength={500} onChange={(e) => setOtherNote(e.target.value)} placeholder="Ghi chú ngắn cho hồ sơ" />
                   </label>
                 )}
-                <small>Ghi chú nội bộ của tư vấn viên, không phải thông số catalog chính thức.</small>
                 <div><Button variant="primary" disabled={busy} onClick={submitDecision}>Lưu quyết định</Button></div>
               </div>
             )}
@@ -329,9 +304,9 @@ export function StaffLeadDetail() {
                       </div>
                       <div className="st-drive__actions">
                         <span className={`status-pill status-pill--drive status-pill--${status}`}>{driveStatusVi(status)}</span>
-                        {canAct && status === 'requested' && <Button size="sm" variant="primary" disabled={busy} onClick={() => void run(() => scheduleTestDrive(d.id), 'Đã xác nhận lịch lái thử.')}>Xác nhận lịch</Button>}
-                        {canAct && status === 'scheduled' && <Button size="sm" variant="secondary" disabled={busy} onClick={() => void run(() => updateTestDriveStatus(d.id, 'completed'), 'Đã ghi nhận hoàn thành.')}>Hoàn thành</Button>}
-                        {canAct && (status === 'requested' || status === 'scheduled') && <Button size="sm" variant="secondary" disabled={busy} onClick={() => void run(() => updateTestDriveStatus(d.id, 'cancelled'), 'Đã hủy lịch.')}>Hủy</Button>}
+                        {canReview && status === 'requested' && <Button size="sm" variant="primary" disabled={busy} onClick={() => void run(() => scheduleTestDrive(d.id), 'Đã xác nhận lịch lái thử.')}>Xác nhận lịch</Button>}
+                        {canReview && status === 'scheduled' && <Button size="sm" variant="secondary" disabled={busy} onClick={() => void run(() => updateTestDriveStatus(d.id, 'completed'), 'Đã ghi nhận hoàn thành.')}>Hoàn thành</Button>}
+                        {canReview && (status === 'requested' || status === 'scheduled') && <Button size="sm" variant="secondary" disabled={busy} onClick={() => void run(() => updateTestDriveStatus(d.id, 'cancelled'), 'Đã hủy lịch.')}>Hủy</Button>}
                       </div>
                     </div>
                   );
@@ -360,18 +335,29 @@ export function StaffLeadDetail() {
           <Panel title="Liên hệ">
             <dl className="st-kv">
               <dt>Họ tên</dt><dd>{contact?.full_name ?? lead.name}</dd>
-              <dt>Điện thoại</dt><dd><a href={`tel:${lead.phone}`}>{lead.phone}</a></dd>
-              {(lead.email ?? contact?.email) && <><dt>Email</dt><dd><a href={`mailto:${lead.email ?? contact?.email}`}>{lead.email ?? contact?.email}</a></dd></>}
-              {lead.preferred_contact_time && <><dt>Khung liên hệ</dt><dd>{timeSlotLabel(lead.preferred_contact_time)}</dd></>}
-              {contact?.city && <><dt>Khu vực</dt><dd>{CITY_LABELS[contact.city] ?? contact.city}</dd></>}
+              <dt>Điện thoại</dt><dd className="st-kv__line"><a href={`tel:${lead.phone}`}>{lead.phone}</a></dd>
+              {(lead.email ?? contact?.email) && <><dt>Email</dt><dd className="st-kv__line" title={lead.email ?? contact?.email ?? undefined}><a href={`mailto:${lead.email ?? contact?.email}`}>{lead.email ?? contact?.email}</a></dd></>}
+              {lead.preferred_contact_time && <><dt>Giờ gọi</dt><dd>{timeSlotLabel(lead.preferred_contact_time)}</dd></>}
             </dl>
           </Panel>
 
-          <Panel title="Phân bổ">
-            <dl className="st-kv">
-              <dt>Showroom</dt><dd>{ctx.showroom ? <>{ctx.showroom.name}<br /><small className="consult__muted">{ctx.showroom.address}</small></> : 'Chưa chọn'}</dd>
-              <dt>Phụ trách</dt><dd>{ctx.consultant?.name ?? 'Chưa phân bổ'}</dd>
-              <dt>Cách phân bổ</dt><dd>{ASSIGNMENT_REASON_LABELS[lead.assignment_reason ?? 'unassigned'] ?? lead.assignment_reason}</dd>
+          <Panel title="Khu vực mong muốn">
+            <div className="st-place">
+              {ctx.showroom ? (
+                <>
+                  <span className="st-place__label">Showroom</span>
+                  <strong>{ctx.showroom.name}</strong>
+                  <small>{ctx.showroom.address}</small>
+                </>
+              ) : (
+                <>
+                  <span className="st-place__label">Khu vực</span>
+                  <strong>{contact?.city ? CITY_LABELS[contact.city] ?? contact.city : 'Chưa chọn'}</strong>
+                </>
+              )}
+            </div>
+            <dl className="st-kv" style={{ marginTop: 14 }}>
+              <dt>Phụ trách</dt><dd>{ctx.consultant?.name ?? 'Chưa có người nhận'}</dd>
             </dl>
             {isAdmin && (
               <div style={{ display: 'grid', gap: 8, marginTop: 14 }}>
@@ -382,10 +368,9 @@ export function StaffLeadDetail() {
                   aria-label="Phân công tư vấn viên"
                   onChange={(e) => void run(() => assignAdminLead(leadId, e.target.value || null), 'Đã phân công lại.')}
                 >
-                  <option value="">— Chưa phân bổ —</option>
-                  {(consultants.value ?? []).filter((c) => c.active).map((c) => (
-                    <option key={c.id} value={c.id}>{c.full_name ?? c.username}{c.showroom_name ? ` · ${c.showroom_name}` : ''}</option>
-                  ))}
+                  <option value="">— Chưa có người nhận —</option>
+                  {team.map((c) => <option key={c.id} value={c.id}>{c.full_name ?? c.username}</option>)}
+                  {ctx.consultant && !team.some((c) => c.id === ctx.consultant?.id) && <option value={ctx.consultant.id}>{ctx.consultant.name}</option>}
                 </select>
                 <Button variant="secondary" disabled={busy} onClick={() => void run(() => rerouteAdminLead(leadId), 'Đã chạy lại định tuyến tự động.')}>Định tuyến tự động</Button>
               </div>
@@ -401,7 +386,9 @@ export function StaffLeadDetail() {
                   <li key={i}>
                     {h.from_status && h.from_status !== h.to_status
                       ? <>{leadStatusVi(h.from_status)} → <strong>{leadStatusVi(h.to_status)}</strong></>
-                      : h.from_status ? <>Cập nhật phân công</> : <>Tiếp nhận lead</>}
+                      : !h.from_status
+                        ? <>{h.actor_role === 'customer' || !h.actor_role ? 'Khách gửi yêu cầu' : 'Tạo lead'}</>
+                        : h.actor_role === 'admin' ? <>Quản trị viên cập nhật phân công</> : <>Tiếp nhận lead</>}
                     <small>{fmtDateTime(h.created_at)}{h.actor_name ? ` · ${h.actor_name}` : ''}</small>
                   </li>
                 ))}

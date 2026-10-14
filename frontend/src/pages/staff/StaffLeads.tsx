@@ -1,7 +1,11 @@
 /**
- * Lead list for both staff roles.
- * Consultant: own leads from the layout poller. Admin: every lead with
- * showroom filter, manual assignment and automatic re-routing.
+ * Lead page for both staff roles, as a paged list or a Kanban board.
+ * Consultant: own leads from the layout poller. Admin: every lead, with
+ * showroom / consultant filters, manual assignment and re-opening to the pool.
+ * A showroom has a small team, so the consultant filter and the per-lead
+ * "Phụ trách" picker only offer the consultants of that showroom (or city).
+ * Filters live in the URL so other pages can link to a filtered view
+ * (e.g. `?consultant=<id>` from the team page).
  */
 import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
@@ -9,12 +13,15 @@ import { useAsync, useAsyncRetry } from 'react-use';
 import { assignAdminLead, fetchAdminConsultants, fetchAdminLeads, rerouteAdminLead } from '../../api/adminApi';
 import { listShowrooms } from '../../api/showroomApi';
 import { apiErrorMessage } from '../../lib/api';
-import { leadStatusVi } from '../../lib/consultantLabels';
-import { LEAD_STAGES, leadStage, useVehicleNames, vehicleLabel } from '../../lib/consultantTheme';
-import { ASSIGNMENT_REASON_LABELS, LEAD_SOURCE_LABELS, timeSlotLabel } from '../../lib/slots';
+import { classificationVi, leadStatusVi } from '../../lib/consultantLabels';
+import { CLASSIFICATIONS, LEAD_STAGES, leadStage, useVehicleNames, vehicleLabel } from '../../lib/consultantTheme';
+import { LEAD_SOURCE_LABELS, timeSlotLabel } from '../../lib/slots';
 import { useAuthStore } from '../../store/authStore';
 import { useConsultantLeads } from '../../layouts/StaffLayout';
 import { Spinner } from '../../components/ui/Spinner';
+import { Pagination, usePaged } from '../../components/staff/Pagination';
+import { useStaffLive } from '../../components/staff/useStaffLive';
+import { LeadKanban } from '../consultant/Pipeline';
 import './staffPages.css';
 
 interface Row {
@@ -27,11 +34,22 @@ interface Row {
   source?: string | null;
   showroom_id?: string | null;
   showroom_name?: string | null;
+  area?: string | null;
   consultant_id?: string | null;
   consultant_name?: string | null;
   assignment_reason?: string | null;
+  classification?: string | null;
   created_at: string;
+  updated_at: string;
 }
+
+const PERIODS: Array<{ value: string; label: string; days?: number }> = [
+  { value: '', label: 'Mọi thời gian' },
+  { value: '7', label: '7 ngày qua', days: 7 },
+  { value: '30', label: '30 ngày qua', days: 30 },
+  { value: '90', label: '90 ngày qua', days: 90 },
+];
+const UNASSIGNED = 'none';
 
 const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 
@@ -39,39 +57,82 @@ export function StaffLeads() {
   const isAdmin = useAuthStore((s) => s.user?.role === 'admin');
   const names = useVehicleNames();
   const [params, setParams] = useSearchParams();
+  const view = params.get('view') === 'kanban' ? 'kanban' : 'list';
   const status = params.get('status') ?? '';
-  const showroom = params.get('showroom') ?? '';
-  const [query, setQuery] = useState('');
+  const consultant = params.get('consultant') ?? '';
+  const classification = params.get('class') ?? '';
+  const source = params.get('source') ?? '';
+  const vehicle = params.get('vehicle') ?? '';
+  const period = params.get('period') ?? '';
+  const [query, setQuery] = useState(() => params.get('q') ?? '');
   const [busy, setBusy] = useState<string | null>(null);
   const [notice, setNotice] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null);
-  const [onlyUnassigned, setOnlyUnassigned] = useState(false);
 
   const consultantFeed = useConsultantLeads();
   const adminLeads = useAsyncRetry(() => (isAdmin ? fetchAdminLeads() : Promise.resolve([])), [isAdmin]);
   const consultants = useAsync(() => (isAdmin ? fetchAdminConsultants() : Promise.resolve([])), [isAdmin]);
   const showrooms = useAsync(() => listShowrooms().catch(() => []), []);
+  useStaffLive(() => { if (isAdmin) adminLeads.retry(); });
   const showroomNames = useMemo(() => new Map((showrooms.value ?? []).map((s) => [s.id, s.name])), [showrooms.value]);
+  const activeConsultants = useMemo(() => (consultants.value ?? []).filter((c) => c.active), [consultants.value]);
+  // A link such as ?consultant=<id> (team page) implies that consultant's showroom.
+  const showroom = params.get('showroom')
+    ?? (consultant && consultant !== UNASSIGNED ? activeConsultants.find((c) => c.id === consultant)?.showroom_id ?? '' : '');
+  const showroomTeam = useMemo(() => activeConsultants.filter((c) => c.showroom_id === showroom), [activeConsultants, showroom]);
 
-  const rows: Row[] = isAdmin
+  const rows: Row[] = useMemo(() => (isAdmin
     ? (adminLeads.value ?? [])
-    : consultantFeed.leads.map((l) => ({ ...l, showroom_name: l.showroom_id ? showroomNames.get(l.showroom_id) : null }));
+    : consultantFeed.leads.map((l) => ({ ...l, showroom_name: l.showroom_id ? showroomNames.get(l.showroom_id) : null }))),
+  [isAdmin, adminLeads.value, consultantFeed.leads, showroomNames]);
 
-  const filtered = rows
-    .filter((r) => !status || leadStage(r.status) === status)
-    .filter((r) => !showroom || r.showroom_id === showroom)
-    .filter((r) => !onlyUnassigned || !r.consultant_id)
-    .filter((r) => !query.trim() || norm(`${r.name} ${r.phone}`).includes(norm(query.trim())))
-    .sort((a, b) => +new Date(b.created_at) - +new Date(a.created_at));
-  const counts = LEAD_STAGES.reduce<Record<string, number>>((acc, s) => {
-    acc[s.key] = rows.filter((r) => leadStage(r.status) === s.key && (!showroom || r.showroom_id === showroom)).length;
+  const vehicleOptions = useMemo(() => {
+    const ids = new Set(rows.flatMap((r) => r.interested_vehicle_ids));
+    return [...ids].map((id) => ({ id, name: names[id] ?? id })).sort((a, b) => a.name.localeCompare(b.name, 'vi'));
+  }, [rows, names]);
+
+  // Every filter except status, so the status tabs show counts for the rest of the selection.
+  const base = useMemo(() => {
+    const days = PERIODS.find((p) => p.value === period)?.days;
+    const since = days ? Date.now() - days * 86_400_000 : 0;
+    const q = norm(query.trim());
+    return rows
+      .filter((r) => !showroom || r.showroom_id === showroom)
+      .filter((r) => !consultant || (consultant === UNASSIGNED ? !r.consultant_id : r.consultant_id === consultant))
+      .filter((r) => !source || (r.source ?? 'contact') === source)
+      .filter((r) => !classification || (classification === UNASSIGNED ? !r.classification : r.classification === classification))
+      .filter((r) => !vehicle || r.interested_vehicle_ids.includes(vehicle))
+      .filter((r) => !since || +new Date(r.created_at) >= since)
+      .filter((r) => !q || norm(`${r.name} ${r.phone}`).includes(q))
+      .sort((a, b) => +new Date(b.created_at) - +new Date(a.created_at));
+  }, [rows, showroom, consultant, classification, source, vehicle, period, query]);
+  const filtered = useMemo(() => base.filter((r) => !status || leadStage(r.status) === status), [base, status]);
+  const counts = useMemo(() => LEAD_STAGES.reduce<Record<string, number>>((acc, s) => {
+    acc[s.key] = base.filter((r) => leadStage(r.status) === s.key).length;
     return acc;
-  }, {});
-  const activeConsultants = (consultants.value ?? []).filter((c) => c.active);
+  }, {}), [base]);
+  const paged = usePaged(filtered, [status, showroom, consultant, classification, source, vehicle, period, query].join('|'));
+  /** Who may take this lead: its showroom's team, else its city's, else everyone active. */
+  const teamFor = (r: Row) => {
+    const lead = r.showroom_id ? activeConsultants.filter((c) => c.showroom_id === r.showroom_id) : [];
+    if (lead.length) return lead;
+    const city = (showrooms.value ?? []).find((s) => s.id === r.showroom_id)?.city;
+    const cityTeam = city ? activeConsultants.filter((c) => c.city === city) : [];
+    return cityTeam.length ? cityTeam : activeConsultants;
+  };
+  const hasFilters = Boolean(params.get('showroom') || consultant || classification || source || vehicle || period || query);
 
   function setParam(key: string, value: string) {
     const next = new URLSearchParams(params);
     if (value) next.set(key, value); else next.delete(key);
     setParams(next, { replace: true });
+  }
+
+  function clearFilters() {
+    const next = new URLSearchParams();
+    if (view === 'kanban') next.set('view', 'kanban');
+    if (status) next.set('status', status);
+    setParams(next, { replace: true });
+    setQuery('');
   }
 
   async function run(leadId: string, fn: () => Promise<unknown>, ok: string) {
@@ -93,41 +154,87 @@ export function StaffLeads() {
   return (
     <div className="consult__page">
       <header className="consult__page-head consult__page-head--row">
-        <div>
-          <h1>{isAdmin ? 'Tất cả lead' : 'Lead của tôi'}</h1>
-          <p>{isAdmin
-            ? 'Lead mới được thông báo cho cả đội tư vấn của showroom khách chọn; người bấm "Nhận lead" trước sẽ phụ trách. Bạn có thể phân công trực tiếp hoặc mở lại cho đội nhận.'
-            : 'Các lead bạn đã nhận. Lead mới của showroom hiện ở chuông thông báo — bấm "Nhận lead" để nhận trước đồng nghiệp.'}</p>
-        </div>
+        <h1>{isAdmin ? 'Tất cả lead' : 'Lead của tôi'}</h1>
+        <nav className="consult__view-switch" aria-label="Kiểu hiển thị">
+          <Link to={{ search: (() => { const p = new URLSearchParams(params); p.delete('view'); return p.toString(); })() }}
+            className={view === 'list' ? 'is-active' : undefined} aria-current={view === 'list' ? 'page' : undefined}>Danh sách</Link>
+          <Link to={{ search: (() => { const p = new URLSearchParams(params); p.set('view', 'kanban'); return p.toString(); })() }}
+            className={view === 'kanban' ? 'is-active' : undefined} aria-current={view === 'kanban' ? 'page' : undefined}>Kanban</Link>
+        </nav>
       </header>
 
-      <div className="st-toolbar">
+      {view === 'list' && (
         <div className="st-tabs" role="group" aria-label="Lọc theo trạng thái">
-          <button type="button" aria-pressed={!status} onClick={() => setParam('status', '')}>Tất cả <span className="tnum">{rows.length}</span></button>
+          <button type="button" aria-pressed={!status} onClick={() => setParam('status', '')}>Tất cả <span className="tnum">{base.length}</span></button>
           {LEAD_STAGES.map((s) => (
             <button key={s.key} type="button" aria-pressed={status === s.key} onClick={() => setParam('status', s.key)}>
               {s.label} <span className="tnum">{counts[s.key]}</span>
             </button>
           ))}
         </div>
-      </div>
-      <div className="st-toolbar">
-        <label className="consult__search">
-          <span className="sr-only">Tìm theo tên hoặc số điện thoại</span>
-          <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Tìm theo tên hoặc số điện thoại…" />
+      )}
+
+      <div className="st-filters">
+        <label className="st-filters__search">
+          Tìm kiếm
+          <input className="consult__select" type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Tên hoặc số điện thoại" maxLength={80} />
+        </label>
+        <label>
+          Nguồn
+          <select className="consult__select" value={source} onChange={(e) => setParam('source', e.target.value)}>
+            <option value="">Tất cả nguồn</option>
+            {Object.entries(LEAD_SOURCE_LABELS).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+          </select>
+        </label>
+        <label>
+          Phân loại
+          <select className="consult__select" value={classification} onChange={(e) => setParam('class', e.target.value)}>
+            <option value="">Tất cả</option>
+            {CLASSIFICATIONS.map((c) => <option key={c.key} value={c.key}>{c.label}</option>)}
+            <option value={UNASSIGNED}>Chưa phân loại</option>
+          </select>
+        </label>
+        <label>
+          Dòng xe
+          <select className="consult__select" value={vehicle} onChange={(e) => setParam('vehicle', e.target.value)}>
+            <option value="">Tất cả dòng xe</option>
+            {vehicleOptions.map((v) => <option key={v.id} value={v.id}>{v.name}</option>)}
+          </select>
+        </label>
+        <label>
+          Thời gian tạo
+          <select className="consult__select" value={period} onChange={(e) => setParam('period', e.target.value)}>
+            {PERIODS.map((p) => <option key={p.value} value={p.value}>{p.label}</option>)}
+          </select>
         </label>
         {isAdmin && (
           <>
-            <select className="consult__select" value={showroom} onChange={(e) => setParam('showroom', e.target.value)} aria-label="Lọc theo showroom">
-              <option value="">Tất cả showroom</option>
-              {(showrooms.value ?? []).map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
-            </select>
-            <label className="auth__check" style={{ fontSize: 14 }}>
-              <input type="checkbox" checked={onlyUnassigned} onChange={(e) => setOnlyUnassigned(e.target.checked)} />
-              <span>Chỉ lead chưa phân bổ</span>
+            <label>
+              Showroom
+              <select className="consult__select" value={showroom} onChange={(e) => {
+                const next = new URLSearchParams(params);
+                if (e.target.value) next.set('showroom', e.target.value); else next.delete('showroom');
+                // The consultant belongs to the previous showroom: start the team choice again.
+                if (consultant !== UNASSIGNED) next.delete('consultant');
+                setParams(next, { replace: true });
+              }}>
+                <option value="">Tất cả showroom</option>
+                {(showrooms.value ?? []).map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+              </select>
+            </label>
+            <label>
+              Tư vấn viên
+              <select className="consult__select" value={consultant} onChange={(e) => setParam('consultant', e.target.value)}>
+                <option value="">{showroom ? 'Cả đội showroom' : 'Tất cả'}</option>
+                <option value={UNASSIGNED}>Chưa có người nhận</option>
+                {showroom
+                  ? showroomTeam.map((c) => <option key={c.id} value={c.id}>{c.full_name ?? c.username}</option>)
+                  : <option disabled value="__pick">Chọn showroom để xem tư vấn viên</option>}
+              </select>
             </label>
           </>
         )}
+        {hasFilters && <button type="button" className="st-filters__reset" onClick={clearFilters}>Xóa bộ lọc</button>}
       </div>
 
       {notice && <p role={notice.kind === 'error' ? 'alert' : 'status'} className={`consult__notice consult__notice--${notice.kind}`}>{notice.text}</p>}
@@ -136,74 +243,85 @@ export function StaffLeads() {
         <Spinner label="Đang tải lead…" />
       ) : adminLeads.error ? (
         <p role="alert" className="consult__notice consult__notice--error">{apiErrorMessage(adminLeads.error)}</p>
+      ) : view === 'kanban' ? (
+        <LeadKanban leads={base} isAdmin={isAdmin} names={names} refresh={isAdmin ? adminLeads.retry : consultantFeed.refresh} />
       ) : filtered.length === 0 ? (
-        <p className="consult__muted">Không có lead phù hợp bộ lọc.</p>
+        <p className="consult__muted">Không có lead phù hợp.</p>
       ) : (
-        <div className="consult__table-wrapper">
-          <table className="consult__table">
-            <thead>
-              <tr>
-                <th>Khách hàng</th>
-                <th>Xe quan tâm</th>
-                <th>Nguồn và khung liên hệ</th>
-                <th>Showroom</th>
-                {isAdmin && <th>Phụ trách</th>}
-                <th>Trạng thái</th>
-                <th>Tạo lúc</th>
-                <th></th>
-              </tr>
-            </thead>
-            <tbody>
-              {filtered.map((r) => (
-                <tr key={r.lead_id}>
-                  <td>
-                    <div className="st-person">
-                      <strong>{r.name}</strong>
-                      <a className="st-tel" href={`tel:${r.phone}`}>{r.phone}</a>
-                    </div>
-                  </td>
-                  <td>{vehicleLabel(r.interested_vehicle_ids, names)}</td>
-                  <td>
-                    {LEAD_SOURCE_LABELS[r.source ?? ''] ?? 'Yêu cầu tư vấn'}
-                    {r.preferred_contact_time && <><br /><small>{timeSlotLabel(r.preferred_contact_time)}</small></>}
-                  </td>
-                  <td>{r.showroom_name ?? (r.showroom_id ? showroomNames.get(r.showroom_id) : null) ?? <small>Chưa chọn</small>}</td>
-                  {isAdmin && (
-                    <td>
-                      <select
-                        className="consult__select st-assign"
-                        value={r.consultant_id ?? ''}
-                        disabled={busy === r.lead_id}
-                        onChange={(e) => void run(r.lead_id, () => assignAdminLead(r.lead_id, e.target.value || null), 'Đã cập nhật người phụ trách.')}
-                        aria-label={`Phân công lead ${r.name}`}
-                      >
-                        <option value="">— Chưa phân bổ —</option>
-                        {activeConsultants.map((c) => (
-                          <option key={c.id} value={c.id}>{c.full_name ?? c.username}{c.showroom_name ? ` · ${c.showroom_name}` : ''}</option>
-                        ))}
-                      </select>
-                      {r.assignment_reason && <><br /><small>{ASSIGNMENT_REASON_LABELS[r.assignment_reason] ?? r.assignment_reason}</small></>}
-                    </td>
-                  )}
-                  <td><span className={`status-pill status-pill--${r.status}`}>{leadStatusVi(r.status)}</span></td>
-                  <td>{new Date(r.created_at).toLocaleDateString('vi-VN')}<br /><small>{new Date(r.created_at).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })}</small></td>
-                  <td style={{ whiteSpace: 'nowrap' }}>
-                    <Link to={`/staff/leads/${r.lead_id}`}>Chi tiết</Link>
-                    {isAdmin && (
-                      <>
-                        {' · '}
-                        <button type="button" className="consult__linkbtn" disabled={busy === r.lead_id}
-                          onClick={() => void run(r.lead_id, () => rerouteAdminLead(r.lead_id), 'Đã mở lại lead cho đội tư vấn nhận.')}>
-                          Mở lại cho đội nhận
-                        </button>
-                      </>
-                    )}
-                  </td>
+        <>
+          <div className="consult__table-wrapper">
+            <table className="consult__table">
+              <thead>
+                <tr>
+                  <th>Khách hàng</th>
+                  <th>Xe quan tâm</th>
+                  <th>Nguồn</th>
+                  <th>Showroom</th>
+                  {isAdmin && <th>Phụ trách</th>}
+                  <th>Trạng thái</th>
+                  <th>Tạo lúc</th>
+                  <th></th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody>
+                {paged.items.map((r) => (
+                  <tr key={r.lead_id}>
+                    <td>
+                      <div className="st-person">
+                        <strong>{r.name}</strong>
+                        <a className="st-tel" href={`tel:${r.phone}`}>{r.phone}</a>
+                      </div>
+                    </td>
+                    <td>{vehicleLabel(r.interested_vehicle_ids, names)}</td>
+                    <td>
+                      {LEAD_SOURCE_LABELS[r.source ?? ''] ?? 'Yêu cầu tư vấn'}
+                      {r.preferred_contact_time && <><br /><small>{timeSlotLabel(r.preferred_contact_time)}</small></>}
+                    </td>
+                    <td className="st-nowrap">{r.area ?? r.showroom_name ?? (r.showroom_id ? showroomNames.get(r.showroom_id) : null) ?? <small>Chưa chọn</small>}</td>
+                    {isAdmin && (
+                      <td>
+                        <select
+                          className="consult__select st-assign"
+                          value={r.consultant_id ?? ''}
+                          disabled={busy === r.lead_id}
+                          onChange={(e) => void run(r.lead_id, () => assignAdminLead(r.lead_id, e.target.value || null), 'Đã cập nhật người phụ trách.')}
+                          aria-label={`Phân công lead ${r.name}`}
+                        >
+                          <option value="">— Chưa có người nhận —</option>
+                          {teamFor(r).map((c) => <option key={c.id} value={c.id}>{c.full_name ?? c.username}</option>)}
+                          {/* Keep a current owner from another team selectable. */}
+                          {r.consultant_id && !teamFor(r).some((c) => c.id === r.consultant_id) && (
+                            <option value={r.consultant_id}>{r.consultant_name ?? 'Tư vấn viên khác'}</option>
+                          )}
+                        </select>
+                      </td>
+                    )}
+                    <td>
+                      <div className="st-status-cell">
+                        <span className={`status-pill status-pill--${leadStage(r.status)}`}>{leadStatusVi(r.status)}</span>
+                        {r.classification && <span className={`class-pill class-pill--${r.classification}`}>{classificationVi(r.classification)}</span>}
+                      </div>
+                    </td>
+                    <td>{new Date(r.created_at).toLocaleDateString('vi-VN')}<br /><small>{new Date(r.created_at).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })}</small></td>
+                    <td style={{ whiteSpace: 'nowrap' }}>
+                      <Link to={`/staff/leads/${r.lead_id}`}>Chi tiết</Link>
+                      {isAdmin && !['completed', 'lost'].includes(leadStage(r.status)) && (
+                        <>
+                          {' · '}
+                          <button type="button" className="consult__linkbtn" disabled={busy === r.lead_id}
+                            onClick={() => void run(r.lead_id, () => rerouteAdminLead(r.lead_id), 'Đã mở lại lead cho đội tư vấn nhận.')}>
+                            Mở lại cho đội nhận
+                          </button>
+                        </>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <Pagination {...paged} unit="lead" />
+        </>
       )}
     </div>
   );

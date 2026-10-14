@@ -68,15 +68,17 @@ def create_lead(
 def _next_action(lead_status: str, drive_status: str | None) -> str:
     normalized = normalize_lead_status(lead_status)
     if normalized == "new":
-        return "Tư vấn viên sẽ liên hệ xác nhận nhu cầu."
-    if normalized == "contacted":
-        return "Chờ xác nhận lịch lái thử hoặc tư vấn chi tiết."
-    if normalized == "qualified":
-        return "Lịch lái thử đã được ghi nhận. Chờ tư vấn viên xác nhận." if drive_status else "Hồ sơ đã đủ điều kiện. Chờ lịch lái thử."
-    if normalized == "converted":
-        return "Hồ sơ đã hoàn tất."
+        return "Yêu cầu đang chờ tư vấn viên tiếp nhận."
+    if normalized == "claimed":
+        return "Tư vấn viên đã tiếp nhận và sẽ gọi cho bạn."
+    if normalized == "consulted":
+        if drive_status in ("requested", "scheduled"):
+            return "Đã tư vấn. Lịch lái thử đang chờ xác nhận." if drive_status == "requested" else "Đã tư vấn. Lịch lái thử đã được xác nhận."
+        return "Đã tư vấn. Tư vấn viên sẽ hỗ trợ thêm khi bạn cần."
+    if normalized == "completed":
+        return "Hồ sơ tư vấn đã hoàn tất."
     if normalized == "lost":
-        return "Yêu cầu đã kết thúc. Tạo yêu cầu mới nếu vẫn cần tư vấn."
+        return "Chưa liên hệ được với bạn. Gửi yêu cầu mới nếu vẫn cần tư vấn."
     return "Theo dõi trạng thái yêu cầu."
 
 
@@ -150,7 +152,9 @@ def update_lead_status(
     current_user: User = Depends(require_consultant),
 ) -> LeadResponse:
     try:
-        return LeadResponse.model_validate(service.update_status(lead_id, payload.status, consultant_id=current_user.id))
+        return LeadResponse.model_validate(service.update_status(
+            lead_id, payload.status, consultant_id=current_user.id, classification=payload.classification,
+            consultation_note=payload.consultation_note, test_drive_confirmed=payload.test_drive_confirmed))
     except LeadNotFoundError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
     except LeadTransitionError as exc:
@@ -236,8 +240,9 @@ def build_lead_context(db: Session, service: LeadService, lead_id: str, consulta
     showroom = db.get(Showroom, lead.showroom_id) if lead.showroom_id else None
     consultant = db.get(User, lead.consultant_id) if lead.consultant_id else None
     actor_ids = {item.actor_id for item in history if item.actor_id}
-    actors = {user.id: (user.full_name or user.username) for user in
-              db.scalars(select(User).where(User.id.in_(actor_ids)))} if actor_ids else {}
+    actor_users = {user.id: user for user in db.scalars(select(User).where(User.id.in_(actor_ids)))} if actor_ids else {}
+    actors = {uid: (user.full_name or user.username) for uid, user in actor_users.items()}
+    roles = {uid: getattr(user.role, "value", user.role) for uid, user in actor_users.items()}
     variant_ids = {d.variant_id for d in drives}
     variant_names = {row.id: row.name if row.name.startswith(row.vehicle_name) else f"{row.vehicle_name} {row.name}"
                      for row in db.execute(
@@ -269,6 +274,7 @@ def build_lead_context(db: Session, service: LeadService, lead_id: str, consulta
                                     for item in drives],
             "history": [{"from_status": item.from_status, "to_status": item.to_status,
                          "actor_id": item.actor_id, "actor_name": actors.get(item.actor_id or ""),
+                         "actor_role": roles.get(item.actor_id or ""),
                          "created_at": item.created_at} for item in history]}
 
 

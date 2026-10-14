@@ -4,14 +4,23 @@
  */
 import { useEffect, useState } from 'react';
 import { listVehicles } from '../api/catalogApi';
-import type { LeadStatus, TestDriveStatus } from '../types/api';
+import type { LeadClassification, LeadStage, TestDriveStatus } from '../types/api';
 
-export const LEAD_STAGES: Array<{ key: Exclude<LeadStatus, 'scheduled'>; label: string; color: string; bg: string }> = [
+/** Consultation lifecycle: Mới → Đã nhận → Đã tư vấn → Hoàn tất; "Không liên hệ được" closes early. */
+export const LEAD_STAGES: Array<{ key: LeadStage; label: string; color: string; bg: string }> = [
   { key: 'new', label: 'Mới', color: '#2563eb', bg: '#eff6ff' },
-  { key: 'contacted', label: 'Đã liên hệ', color: '#d97706', bg: '#fffbeb' },
-  { key: 'qualified', label: 'Tiềm năng', color: '#7c3aed', bg: '#f5f3ff' },
-  { key: 'converted', label: 'Đã chuyển đổi', color: '#16a34a', bg: '#f0fdf4' },
-  { key: 'lost', label: 'Đã mất', color: '#dc2626', bg: '#fef2f2' },
+  { key: 'claimed', label: 'Đã nhận', color: '#d97706', bg: '#fffbeb' },
+  { key: 'consulted', label: 'Đã tư vấn', color: '#7c3aed', bg: '#f5f3ff' },
+  { key: 'completed', label: 'Hoàn tất', color: '#16a34a', bg: '#f0fdf4' },
+  { key: 'lost', label: 'Không liên hệ được', color: '#64748b', bg: '#f1f5f9' },
+];
+
+export const OPEN_STAGES: LeadStage[] = ['new', 'claimed', 'consulted'];
+
+export const CLASSIFICATIONS: Array<{ key: LeadClassification; label: string; hint: string; color: string; bg: string }> = [
+  { key: 'hot', label: 'Tiềm năng cao', hint: 'Có nhu cầu rõ, sẵn sàng lái thử hoặc xem xe', color: '#b42318', bg: '#fef3f2' },
+  { key: 'considering', label: 'Đang cân nhắc', hint: 'Quan tâm, cần thêm thông tin hoặc thời gian', color: '#b54708', bg: '#fffaeb' },
+  { key: 'no_need', label: 'Chưa có nhu cầu', hint: 'Chỉ tham khảo, chưa có kế hoạch mua', color: '#475467', bg: '#f2f4f7' },
 ];
 
 export const DRIVE_STAGES: Array<{ key: TestDriveStatus; label: string; color: string; bg: string }> = [
@@ -21,16 +30,17 @@ export const DRIVE_STAGES: Array<{ key: TestDriveStatus; label: string; color: s
   { key: 'cancelled', label: 'Đã hủy', color: '#64748b', bg: '#f1f5f9' },
 ];
 
-/** Legacy "scheduled" leads belong to the qualified stage. */
-export const leadStage = (status: string) => (status === 'scheduled' ? 'qualified' : status);
+const LEGACY_STAGE: Record<string, LeadStage> = { contacted: 'consulted', qualified: 'consulted', scheduled: 'consulted', converted: 'completed' };
+
+/** Legacy sales-style values read as their consultation stage (backend LEGACY_STATUS_MAP). */
+export const leadStage = (status: string): LeadStage => (LEGACY_STAGE[status] ?? status) as LeadStage;
 
 /** Mirrors backend LEAD_TRANSITIONS (src/models/lead_schemas.py). */
-export const LEAD_TRANSITIONS: Record<string, string[]> = {
-  new: ['contacted', 'lost'],
-  contacted: ['qualified', 'lost'],
-  scheduled: ['qualified', 'contacted', 'lost'],
-  qualified: ['converted', 'lost'],
-  converted: [],
+export const LEAD_TRANSITIONS: Record<LeadStage, LeadStage[]> = {
+  new: ['claimed', 'lost'],
+  claimed: ['consulted', 'lost'],
+  consulted: ['completed'],
+  completed: [],
   lost: [],
 };
 

@@ -28,7 +28,7 @@ async function watch(page: Page, errors: string[]) {
 }
 
 async function expectLive(page: Page, name: string) {
-  await expect(page.getByRole('heading', { name: '404' })).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: /không có trong showroom/ })).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
   void name;
 }
@@ -73,7 +73,7 @@ test('compare card actions transfer state', async ({ page }) => {
   await page.goto('/compare?ids=vf8_eco,vf6_plus');
   await expect(page.locator('.cmp__card')).toHaveCount(2, { timeout: 30_000 });
 
-  await page.locator('.cmp__card').first().getByRole('link', { name: 'Chi tiết xe' }).click();
+  await page.locator('.cmp__card').first().getByRole('link', { name: 'Thông tin chi tiết' }).click();
   await expect(page).toHaveURL(/\/vehicles\/vf8\?variant=vf8_eco/);
   await expectLive(page, 'compare-detail');
 

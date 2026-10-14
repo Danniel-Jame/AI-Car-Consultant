@@ -8,12 +8,15 @@
  *   "So sánh" in the picker modal (`/compare` → `/compare?ids=a,b`) or a
  *   Detail → Compare transfer. Catalog filter keys (body_type, max_price,
  *   seat_count, min_range_km, features, sort, ...) never force a scroll.
- * - browser back/forward follows the same rule (pathname change → top).
+ * - browser back/forward follows the same rule (pathname change → top);
+ * - paths sharing one frame (sign-in ⇄ registration) keep the scroll position.
  */
 import { useLayoutEffect, useRef } from 'react';
 import { useLocation } from 'react-router-dom';
 
 const SCROLL_KEYS = ['ids', 'variants', 'variant'] as const;
+/** Routes rendered inside the same persistent frame: moving between them is not a new page. */
+const SHARED_FRAME = new Set(['/login', '/register']);
 
 function scrollSignature(search: string): string {
   const params = new URLSearchParams(search);
@@ -46,7 +49,8 @@ export function ScrollToTop() {
       prev.current = { pathname, sig };
       return;
     }
-    const pathChanged = prev.current.pathname !== pathname;
+    const pathChanged = prev.current.pathname !== pathname
+      && !(SHARED_FRAME.has(prev.current.pathname) && SHARED_FRAME.has(pathname));
     const viewChanged = prev.current.sig !== sig;
     prev.current = { pathname, sig };
     if (!pathChanged && !viewChanged) return;

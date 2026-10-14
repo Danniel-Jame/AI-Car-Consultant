@@ -7,28 +7,47 @@ from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_vali
 
 
 class LeadStatus(StrEnum):
+    """Consultation lifecycle (customer decision 2026-10-14): a lead is a call to
+    make, not a sale. Mới → Đã nhận → Đã tư vấn → Hoàn tất; "lost" closes it
+    early ("Không liên hệ được")."""
+
     NEW = "new"
+    CLAIMED = "claimed"
+    CONSULTED = "consulted"
+    COMPLETED = "completed"
+    LOST = "lost"
+    # Legacy sales-style values: accepted on input, normalized (migration 0019).
     CONTACTED = "contacted"
     QUALIFIED = "qualified"
-    CONVERTED = "converted"
-    LOST = "lost"
-    # Legacy alias: pre-0013 rows used "scheduled" for a qualified/test-drive
-    # pipeline stage. It is accepted on input and normalized to QUALIFIED.
     SCHEDULED = "scheduled"
+    CONVERTED = "converted"
 
+
+OPEN_LEAD_STATUSES = ("new", "claimed", "consulted")
 
 LEAD_TRANSITIONS: dict[str, set[str]] = {
-    "new": {"contacted", "lost"},
-    "contacted": {"qualified", "lost"},
-    "scheduled": {"qualified", "contacted", "lost"},
-    "qualified": {"converted", "lost"},
-    "converted": set(),
+    # An owner is set by claim / admin assignment, which moves new → claimed.
+    "new": {"claimed", "lost"},
+    "claimed": {"consulted", "lost"},
+    "consulted": {"completed"},
+    "completed": set(),
     "lost": set(),
 }
 
+LEGACY_STATUS_MAP = {"contacted": "consulted", "qualified": "consulted", "scheduled": "consulted",
+                  "converted": "completed"}
+
 
 def normalize_lead_status(value: str) -> str:
-    return "qualified" if value == "scheduled" else value
+    return LEGACY_STATUS_MAP.get(value, value)
+
+
+class LeadClassification(StrEnum):
+    """How promising the customer is after the consultation call."""
+
+    HOT = "hot"  # Tiềm năng cao
+    CONSIDERING = "considering"  # Đang cân nhắc
+    NO_NEED = "no_need"  # Chưa có nhu cầu
 
 
 class TestDriveStatus(StrEnum):
@@ -81,6 +100,9 @@ class LeadCreate(BaseModel):
     showroom_id: str | None = Field(default=None, max_length=50)
     city: str | None = Field(default=None, max_length=20)
     source: str | None = Field(default=None, max_length=20)
+    # The trim the customer picked and their free-text note; kept in handoff_context for the consultant.
+    variant_id: str | None = Field(default=None, max_length=64)
+    note: str | None = Field(default=None, max_length=1000)
 
     @model_validator(mode="after")
     def require_unique_vehicle_ids(self):
@@ -90,7 +112,13 @@ class LeadCreate(BaseModel):
 
 
 class LeadStatusUpdate(BaseModel):
+    """Moving to ``consulted`` needs a classification; ``completed`` needs the
+    test-drive decision. Values sent here are stored with the move."""
+
     status: LeadStatus
+    classification: LeadClassification | None = None
+    consultation_note: str | None = Field(default=None, max_length=1000)
+    test_drive_confirmed: bool | None = None
 
 
 class LeadResponse(BaseModel):
@@ -109,6 +137,11 @@ class LeadResponse(BaseModel):
     consultant_id: str | None = None
     assignment_reason: str | None = None
     source: str | None = None
+    classification: str | None = None
+    consultation_note: str | None = None
+    test_drive_confirmed: bool | None = None
+    consulted_at: datetime | None = None
+    closed_at: datetime | None = None
     created_at: datetime
     updated_at: datetime
 

@@ -16,34 +16,25 @@ Chờ `backend` và `frontend` ở trạng thái `healthy`
 (`docker compose ps`). Các container `migrate`, `seed`, `seed-demo-users`,
 `seed-leads` chạy một lần rồi `Exited (0)`; đó là bình thường.
 
-### 0.2 Tạo thế giới demo (4 showroom, 1 admin, 8 tư vấn viên, 10 khách hàng)
+### 0.2 Tạo thế giới demo (4 showroom, 1 admin, 8 tư vấn viên, 48 khách hàng, 60 ngày lịch sử)
 
 Mật khẩu và bảng tóm tắt dữ liệu đã seed nằm trong `.local/demo-accounts.json` và
 `.local/demo-accounts.md` (cả thư mục `.local/` đã gitignore, không chia sẻ ra ngoài).
 
+Chỉ dùng **một** cơ sở dữ liệu: Postgres của Docker (`localhost:5433`). `DATABASE_URL`
+trong `.env` trỏ vào đó, nên script chạy trên máy ghi thẳng vào DB mà backend Docker dùng.
+
 Seed chạy **qua API thật** của ứng dụng (FastAPI TestClient trong tiến trình), không
 chèn tay bản ghi tài khoản hay lead: admin tạo tư vấn viên rồi gán showroom; từng
-khách tự đăng ký, đăng nhập, xác nhận nhu cầu, so sánh xe, chat với AI (4 khách),
-rồi đặt lịch lái thử hoặc gửi yêu cầu tư vấn; hệ thống tự phân bổ lead; tư vấn viên
-được phân bổ tự xử lý lead (liên hệ, duyệt đề xuất AI, xác nhận/hoàn thành lái thử,
-chuyển đổi hoặc đóng); admin phân công lại một lead. Chỉ showroom (dữ liệu tham chiếu,
-không có API tạo) và admin đầu tiên (chỉ admin mới tạo được admin) được tạo trực tiếp.
+khách tự đăng ký, đăng nhập, xác nhận nhu cầu, so sánh xe rồi đặt lịch lái thử hoặc gửi
+yêu cầu tư vấn (không chat AI, không gọi LLM); hệ thống tự phân bổ lead; tư vấn viên
+nhận lead (một số lead do admin phân công) và xử lý đến cuối: liên hệ, xác nhận /
+hoàn thành / hủy lái thử, chốt hoặc đóng. Sau đó mốc thời gian của từng lead được lùi
+về ngày tương ứng trong 60 ngày qua để biểu đồ xu hướng có dữ liệu. Chỉ showroom
+(dữ liệu tham chiếu) và admin đầu tiên được tạo trực tiếp.
 
 ```bash
-python -m scripts.create_demo_accounts --reset            # xóa toàn bộ tài khoản + dữ liệu của họ rồi dựng lại
-python -m scripts.create_demo_accounts --reset --no-chat  # như trên nhưng bỏ lượt chat AI (không gọi LLM)
-python -m scripts.create_demo_accounts                    # chỉ bổ sung phần còn thiếu, giữ dữ liệu hiện có
-```
-
-Trên Docker, chép file mật khẩu vào container rồi chạy script tương tự:
-
-```bash
-python -c "from scripts.create_demo_accounts import _load_or_create_credentials as f; f()"
-docker compose exec -T backend mkdir -p /app/.local
-docker compose cp .local/demo-accounts.json backend:/app/.local/demo-accounts.json
-docker compose exec -T backend python -m scripts.create_demo_accounts --reset
-docker compose cp backend:/app/.local/demo-accounts.md .local/demo-accounts.md
-docker compose exec -T -u root backend rm -rf /app/.local
+python -m scripts.create_demo_accounts --reset   # xóa toàn bộ tài khoản + dữ liệu của họ rồi dựng lại
 ```
 
 `--reset` xóa người dùng, lead, lịch lái thử, phiên chat và hồ sơ nhu cầu; catalog và
@@ -51,27 +42,25 @@ docker compose exec -T -u root backend rm -rf /app/.local
 
 | Vai trò | Tên đăng nhập | Showroom / khu vực |
 |---|---|---|
-| Quản trị viên | `admin.demo@p088.local` | Toàn hệ thống — `/staff/login`, chọn “Quản trị viên” |
+| Quản trị viên | `admin.demo@p088.local` | Toàn hệ thống — `/staff/login` |
 | Tư vấn viên | `tvv.lan@p088.local`, `tvv.khoa@p088.local` | VinFast Landmark 81 (HCM) |
 | Tư vấn viên | `tvv.minh@p088.local`, `tvv.thao@p088.local` | VFXanh Thủ Đức (HCM) |
 | Tư vấn viên | `tvv.hoa@p088.local`, `tvv.nam@p088.local` | VinFast Phạm Văn Đồng (HN) |
-| Tư vấn viên | `tvv.tuan@p088.local`, `tvv.ngoc@p088.local` | VinFast Long Biên (HN) |
-| Khách hàng (HCM) | `customer.demo`, `khach.huy`, `khach.mai`, `khach.phong`, `khach.vy` (`@p088.local`) | `/login` |
-| Khách hàng (HN) | `khach.trang`, `khach.ducanh`, `khach.quan`, `khach.ha`, `khach.son` (`@p088.local`) | `/login` |
+| Tư vấn viên | `tvv.tuan@p088.local`, `tvv.ngoc@p088.local` | VinFast Phan Trọng Tuệ (HN) |
+| Khách hàng | 48 tài khoản `…@p088.local` (24 HCM, 24 HN), danh sách trong `.local/demo-accounts.md` | `/login` |
 
 Khách hàng đăng nhập được bằng tên đăng nhập, email hoặc số điện thoại. Tài khoản
 nhân viên bị từ chối ở trang khách hàng và ngược lại (backend kiểm tra `portal`/`role`).
 
-Dữ liệu demo (chi tiết từng khách trong `.local/demo-accounts.md`):
-- Mỗi khách một hành trình, đủ các trạng thái: mới, đã liên hệ, tiềm năng (đã xác
-  nhận lịch), đã chuyển đổi (lái thử xong), đã đóng; một yêu cầu không chọn showroom
-  (phân bổ theo thành phố) và một lead admin phân công lại.
-- Lead được **phân bổ theo showroom khách chọn**: tư vấn viên của showroom đó, người
-  ít lead đang mở nhất được ưu tiên; showroom chưa có người → tư vấn viên cùng thành
-  phố; không có showroom/thành phố → toàn hệ thống. Lý do phân bổ hiện ở chi tiết lead.
-- Lead từ chat AI có danh sách đề xuất của AI để tư vấn viên duyệt; lead từ form không
-  qua chat thì không có (đúng như trên web).
-- Mọi dữ liệu được tạo tại thời điểm chạy seed nên biểu đồ xu hướng dồn vào ngày seed.
+Dữ liệu demo:
+- Khoảng 120 lead và 60 lịch lái thử trải đều 60 ngày; VF 3, VF 6, Limo Green tăng ở
+  30 ngày gần nhất, VF 8 và VF 9 giảm (trang “Xu hướng dòng xe”).
+- **Không có việc đang chờ**: mọi lead đã chốt hoặc đã đóng, mọi lịch lái thử đã hoàn
+  thành hoặc đã hủy, chuông thông báo trống. Tự gửi yêu cầu mới (đặt lái thử / nhờ tư
+  vấn) để thử luồng nhận lead.
+- Lead được **mời cho cả đội showroom khách chọn**, người bấm “Nhận lead” trước sẽ phụ
+  trách; showroom chưa có người → tư vấn viên cùng thành phố. Admin chỉ nhận thông báo
+  khi lead cần admin: showroom không có đội phù hợp, hoặc quá 30 phút chưa ai nhận.
 - Không chạy `seed_playwright_users` (E2E) hay `load_leads` trên DB dùng để test tay:
   chúng thêm tài khoản/lead tổng hợp ngoài đội hình này.
 - Dùng cửa sổ ẩn danh riêng cho mỗi vai trò để tránh lẫn phiên. “Ghi nhớ đăng nhập”

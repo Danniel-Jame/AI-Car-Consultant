@@ -1,11 +1,13 @@
 /**
  * Full-page Vera concierge: the same conversation as the floating dialog,
- * with room to read. Porcelain canvas like the rest of the showroom; the only
- * photograph is the showroom card in the sidebar, where its text sits on a
- * dark gradient rather than directly on the image.
+ * with room to read. A VinFast VF 9 at dusk fills the page (slow drift); the
+ * sidebar is smoked glass titled "Vera AI" (the header already carries the
+ * brand mark), the conversation a bright reading panel with Vera on the left
+ * and the customer on the right.
  */
+import { usageLabel } from '../lib/catalogLabels';
 import { useEffect } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { useCopilotContext } from '../components/ai/CopilotProvider';
 import { ChatComposer, ChatThreadBody } from '../components/ai/ChatThread';
 import { CONCIERGE_NAME, ConciergeMark } from '../components/ai/ConciergeMark';
@@ -14,13 +16,6 @@ import { useAppStore } from '../store/useAppStore';
 import { useAuthStore } from '../store/authStore';
 import '../components/ai/FloatingChat.css';
 import './ChatPage.css';
-
-const QUICK_LINKS = [
-  { to: '/catalog', label: 'Khám phá mẫu xe' },
-  { to: '/compare', label: 'So sánh xe' },
-  { to: '/tco', label: 'Dự toán chi phí' },
-  { to: '/test-drive', label: 'Đặt lịch lái thử' },
-];
 
 export function ChatPage() {
   const copilot = useCopilotContext();
@@ -39,17 +34,21 @@ export function ChatPage() {
   const chips = [
     profile.budgetMaxVND ? `Ngân sách ${formatPriceVnd(profile.budgetMaxVND)}` : null,
     profile.passengerCount ? `${profile.passengerCount} chỗ` : null,
-    profile.usageModes?.[0] ? profile.usageModes[0] : null,
+    profile.usageModes?.[0] ? usageLabel(profile.usageModes[0]) : null,
   ].filter(Boolean) as string[];
 
   return (
     <div className="chatpage">
+      <div className="chatpage__backdrop" aria-hidden="true">
+        <img src="/images/chat/chat-backdrop-vf9-dusk.webp" alt="" decoding="async" />
+      </div>
       <aside className="chatpage__side" aria-label="Lịch sử và hồ sơ tư vấn">
+        <div className="chatpage__side-hero">
+          <img src="/images/chat/chat-backdrop-vf9-dusk.webp" alt="" aria-hidden="true" decoding="async" />
+          <h1 className="chatpage__brand">{CONCIERGE_NAME} <span>AI</span></h1>
+        </div>
         <div className="chatpage__side-head">
-          <img className="chatpage__photo" src="/cinematic/vinfast-showroom-trio.webp" alt="" aria-hidden="true" />
-          <div className="chatpage__photo-veil" aria-hidden="true" />
-          <span className="chatpage__eyebrow">{CONCIERGE_NAME} · Concierge AI</span>
-          <h1>Tư vấn xe điện<br />cùng AI</h1>
+          <span className="chatpage__eyebrow">Concierge · VinFast V-Showroom</span>
           <p>{user?.full_name && user.role === 'customer' ? `Chào ${user.full_name.split(' ').slice(-1)[0]}, hãy hỏi` : 'Hỏi'} bất cứ điều gì về xe VinFast: giá, tầm hoạt động, chi phí sạc hay lịch lái thử.</p>
         </div>
 
@@ -88,9 +87,6 @@ export function ChatPage() {
           </div>
         )}
 
-        <nav className="chatpage__links" aria-label="Công cụ mua xe">
-          {QUICK_LINKS.map((l) => <Link key={l.to} to={l.to}>{l.label}</Link>)}
-        </nav>
       </aside>
 
       <section className="chatpage__main" aria-label={`Cuộc trò chuyện với ${CONCIERGE_NAME}`}>
@@ -102,12 +98,14 @@ export function ChatPage() {
             </span>
             <span className="chatpage__status-text">
               <strong>{CONCIERGE_NAME}</strong>
-              <small>Trả lời dựa trên dữ liệu catalog VinFast</small>
+              <small>Đang trực tuyến</small>
             </span>
           </div>
           <button
             type="button"
             className="chatpage__mini"
+            aria-label="Thu nhỏ thành hộp chat"
+            title="Thu nhỏ thành hộp chat"
             onClick={() => {
               // Back to the page the visitor came from (or home), with the dialog open.
               if (window.history.state?.idx > 0) navigate(-1);
@@ -115,12 +113,14 @@ export function ChatPage() {
               window.setTimeout(() => copilot.open(), 60);
             }}
           >
-            Thu nhỏ thành hộp chat
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7" />
+            </svg>
           </button>
         </header>
         <ChatThreadBody bodyClassName="fchat__body chatpage__thread" />
         <div className="chatpage__composer">
-          <ChatComposer footnote={false} />
+          <ChatComposer />
         </div>
       </section>
     </div>

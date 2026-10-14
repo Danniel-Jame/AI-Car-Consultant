@@ -4,7 +4,8 @@ import type { LeadResponse, TestDriveQueueItem } from '../../types/api';
 import { leadStage } from '../../lib/consultantTheme';
 
 const DAY_MS = 86_400_000;
-const STALE_QUALIFIED_DAYS = 7;
+/** A consulted lead left open this long should be closed (or followed up). */
+const STALE_CONSULTED_DAYS = 7;
 
 function localIso(date: Date): string {
   const y = date.getFullYear();
@@ -24,7 +25,6 @@ interface TaskGroup {
   key: string;
   icon: string;
   title: string;
-  hint: string;
   tone: 'urgent' | 'today' | 'pending' | 'stale';
   items: TaskItem[];
   more?: { to: string; label: string };
@@ -40,41 +40,38 @@ export function TodayTasks({ leads, drives, now = new Date() }: {
   const tomorrow = localIso(new Date(now.getTime() + DAY_MS));
   const ago = (iso: string) => Math.floor((now.getTime() - new Date(iso).getTime()) / DAY_MS);
 
+  // Claimed but not yet called for over a day.
   const overdue = leads
-    .filter((l) => l.status === 'new' && now.getTime() - new Date(l.created_at).getTime() > DAY_MS)
+    .filter((l) => leadStage(l.status) === 'claimed' && now.getTime() - new Date(l.created_at).getTime() > DAY_MS)
     .sort((a, b) => +new Date(a.created_at) - +new Date(b.created_at));
   const upcoming = drives
     .filter((d) => (d.status === 'requested' || d.status === 'scheduled') && (d.requested_date === today || d.requested_date === tomorrow))
     .sort((a, b) => a.requested_date.localeCompare(b.requested_date));
   const awaiting = drives.filter((d) => d.status === 'requested');
   const stale = leads
-    .filter((l) => leadStage(l.status) === 'qualified' && ago(l.updated_at) >= STALE_QUALIFIED_DAYS)
+    .filter((l) => leadStage(l.status) === 'consulted' && ago(l.updated_at) >= STALE_CONSULTED_DAYS)
     .sort((a, b) => +new Date(a.updated_at) - +new Date(b.updated_at));
 
   const groups: TaskGroup[] = [
     {
-      key: 'overdue', icon: '⏰', tone: 'urgent', title: 'Lead mới quá 24 giờ chưa liên hệ',
-      hint: 'Gọi lại sớm để không mất khách.',
+      key: 'overdue', icon: '⏰', tone: 'urgent', title: 'Lead đã nhận quá 24 giờ chưa gọi',
       items: overdue.map((l) => ({ id: l.lead_id, to: `/staff/leads/${l.lead_id}`, title: l.name, meta: `${l.phone} · tạo ${ago(l.created_at)} ngày trước` })),
       more: { to: '/staff/leads', label: 'Xem danh sách lead' },
     },
     {
       key: 'today', icon: '🚗', tone: 'today', title: 'Lái thử hôm nay & ngày mai',
-      hint: 'Chuẩn bị xe và nhắc khách trước giờ hẹn.',
       items: upcoming.map((d) => ({ id: d.id, to: `/staff/leads/${d.lead_id}`, title: `${d.customer_name} · ${d.vehicle_name}`, meta: `${d.requested_date === today ? 'Hôm nay' : 'Ngày mai'} · ${d.status === 'requested' ? 'chưa xác nhận' : 'đã xếp lịch'}` })),
       more: { to: '/staff/test-drives', label: 'Mở lịch lái thử' },
     },
     {
       key: 'awaiting', icon: '📅', tone: 'pending', title: 'Lịch lái thử đang chờ xác nhận',
-      hint: 'Xác nhận để khách nhận được lịch hẹn.',
       items: awaiting.map((d) => ({ id: d.id, to: `/staff/leads/${d.lead_id}`, title: `${d.customer_name} · ${d.vehicle_name}`, meta: new Date(`${d.requested_date}T00:00:00`).toLocaleDateString('vi-VN') })),
       more: { to: '/staff/test-drives', label: 'Xác nhận trên lịch' },
     },
     {
-      key: 'stale', icon: '💤', tone: 'stale', title: `Lead tiềm năng ${STALE_QUALIFIED_DAYS}+ ngày chưa cập nhật`,
-      hint: 'Chăm sóc lại để chốt hoặc đóng lead.',
+      key: 'stale', icon: '💤', tone: 'stale', title: `Đã tư vấn ${STALE_CONSULTED_DAYS}+ ngày chưa đóng lead`,
       items: stale.map((l) => ({ id: l.lead_id, to: `/staff/leads/${l.lead_id}`, title: l.name, meta: `cập nhật ${ago(l.updated_at)} ngày trước` })),
-      more: { to: '/staff/pipeline', label: 'Mở pipeline' },
+      more: { to: '/staff/leads?status=consulted', label: 'Xem lead đã tư vấn' },
     },
   ];
 
@@ -84,7 +81,7 @@ export function TodayTasks({ leads, drives, now = new Date() }: {
     <section className="ctasks" aria-labelledby="ctasks-title">
       <header className="ctasks__head">
         <h2 id="ctasks-title">Việc cần làm hôm nay</h2>
-        <span className={`ctasks__total${total === 0 ? ' is-clear' : ''}`}>{total === 0 ? 'Đã xử lý hết 🎉' : `${total} việc`}</span>
+        <span className={`ctasks__total${total === 0 ? ' is-clear' : ''}`}>{total === 0 ? 'Không có việc tồn' : `${total} việc`}</span>
       </header>
       <div className="ctasks__grid">
         {groups.map((g) => (
@@ -93,7 +90,6 @@ export function TodayTasks({ leads, drives, now = new Date() }: {
               <span className="ctasks__icon" aria-hidden="true">{g.icon}</span>
               <div>
                 <h3>{g.title}</h3>
-                <p>{g.hint}</p>
               </div>
               <strong className="ctasks__count tnum">{g.items.length}</strong>
             </div>

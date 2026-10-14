@@ -1,3 +1,9 @@
+/**
+ * Admin: colours and photos per model. Pick a model on the left and a trim on
+ * top; photos are grouped (Ảnh đại diện, Ngoại thất, Nội thất, Màu xe, Khác)
+ * and filterable by colour; each photo can be tagged with a colour, made the
+ * main picture or removed. The "Bảng màu" tab manages the model's paints.
+ */
 import { useEffect, useState } from 'react';
 import {
   addAdminAsset,
@@ -11,11 +17,21 @@ import {
   updateAdminAsset,
 } from '../../api/adminApi';
 import { Button } from '../../components/ui/Button';
-import { Card } from '../../components/ui/Card';
 import { Input } from '../../components/ui/Input';
 import { Modal } from '../../components/ui/Modal';
 import { Spinner } from '../../components/ui/Spinner';
+import { AdminModelList } from '../../components/admin/AdminModelList';
+import { paintTint } from '../../lib/paintTint';
 import type { AdminAssetItem, AdminColorItem, AdminVariantItem, AdminVehicleItem } from '../../types/api';
+
+const MEDIA_GROUPS: Array<{ key: string; label: string; types: string[] }> = [
+  { key: 'primary', label: 'Ảnh đại diện', types: ['CATALOG_PRIMARY', 'VEHICLE_DETAIL_HERO'] },
+  { key: 'exterior', label: 'Ngoại thất', types: ['VEHICLE_EXTERIOR'] },
+  { key: 'interior', label: 'Nội thất', types: ['VEHICLE_INTERIOR'] },
+  { key: 'color', label: 'Màu xe', types: ['VEHICLE_COLOR'] },
+  { key: 'other', label: 'Khác', types: [] },
+];
+const NO_COLOR = '__none';
 
 export function AdminMedia() {
   const [vehicles, setVehicles] = useState<AdminVehicleItem[]>([]);
@@ -24,6 +40,8 @@ export function AdminMedia() {
   const [selectedVariantId, setSelectedVariantId] = useState<string>('');
 
   const [activeTab, setActiveTab] = useState<'media' | 'colors'>('media');
+  const [mediaGroup, setMediaGroup] = useState('all');
+  const [colorFilter, setColorFilter] = useState('');
 
   // Colors state
   const [colors, setColors] = useState<AdminColorItem[]>([]);
@@ -199,323 +217,155 @@ export function AdminMedia() {
     }
   }
 
+  const selectedVehicle = vehicles.find((v) => v.id === selectedVehicleId) ?? null;
+  const colorName = (code?: string | null) => colors.find((c) => c.id === code)?.name ?? null;
+  const groupOf = (type: string) => MEDIA_GROUPS.find((g) => g.types.includes(type))?.key ?? 'other';
+  const counts = MEDIA_GROUPS.reduce<Record<string, number>>((acc, g) => {
+    acc[g.key] = assets.filter((a) => groupOf(a.asset_type) === g.key).length;
+    return acc;
+  }, {});
+  const shown = assets
+    .filter((a) => mediaGroup === 'all' || groupOf(a.asset_type) === mediaGroup)
+    .filter((a) => !colorFilter || (colorFilter === NO_COLOR ? !a.color_code : a.color_code === colorFilter));
+  const groups = MEDIA_GROUPS.map((g) => ({ ...g, items: shown.filter((a) => groupOf(a.asset_type) === g.key) })).filter((g) => g.items.length > 0);
+
   return (
-    <div>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 24 }}>
-        <div>
-          <h1 style={{ fontSize: 26, fontWeight: 800, margin: '0 0 6px 0', color: '#0f172a' }}>
-            Quản lý Màu sắc & Thư viện Ảnh Media
-          </h1>
-          <p style={{ margin: 0, color: '#64748b', fontSize: 14 }}>
-            Quản lý bảng màu ngoại thất/nội thất, phân loại ảnh thật vs AI Concept, gán mã màu và ảnh đại diện.
-          </p>
-        </div>
-      </div>
+    <div className="consult__page">
+      <header className="awb-page-head">
+        <h1>Màu sắc & media</h1>
+      </header>
 
       {feedback && (
-        <div style={{ background: '#f0fdf4', border: '1px solid #bbf7d0', borderRadius: 8, padding: '10px 16px', color: '#166534', marginBottom: 20, fontSize: 13, display: 'flex', justifyContent: 'space-between' }}>
+        <div className="awb-feedback" role="status">
           <span>{feedback}</span>
-          <button type="button" onClick={() => setFeedback(null)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#166534', fontWeight: 700 }}>✕</button>
+          <button type="button" aria-label="Đóng thông báo" onClick={() => setFeedback(null)}>×</button>
         </div>
       )}
 
-      {/* Selectors Bar */}
-      <Card padding="md" style={{ marginBottom: 24, display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'center' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <label style={{ fontSize: 13, fontWeight: 700, color: '#334155' }}>Chọn Dòng xe:</label>
-          <select
-            value={selectedVehicleId}
-            onChange={(e) => setSelectedVehicleId(e.target.value)}
-            style={{ padding: '8px 12px', borderRadius: 8, border: '1px solid #cbd5e1', fontSize: 13, fontWeight: 600, background: '#fff' }}
-          >
-            {vehicles.map((v) => (
-              <option key={v.id} value={v.id}>
-                {v.name} ({v.id})
-              </option>
-            ))}
-          </select>
-        </div>
+      <div className="awb">
+        <AdminModelList items={vehicles} selectedId={selectedVehicleId} onSelect={(item) => { setSelectedVehicleId(item.id); setColorFilter(''); }} />
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <label style={{ fontSize: 13, fontWeight: 700, color: '#334155' }}>Chọn Phiên bản:</label>
-          <select
-            value={selectedVariantId}
-            onChange={(e) => setSelectedVariantId(e.target.value)}
-            disabled={variants.length === 0}
-            style={{ padding: '8px 12px', borderRadius: 8, border: '1px solid #cbd5e1', fontSize: 13, fontWeight: 600, background: '#fff' }}
-          >
-            {variants.map((v) => (
-              <option key={v.id} value={v.id}>
-                {v.name} ({v.id})
-              </option>
-            ))}
-          </select>
-        </div>
-
-        {/* Tab switch */}
-        <div style={{ marginLeft: 'auto', display: 'flex', background: '#f1f5f9', borderRadius: 8, padding: 4 }}>
-          <button
-            type="button"
-            onClick={() => setActiveTab('media')}
-            style={{
-              padding: '6px 14px',
-              borderRadius: 6,
-              border: 'none',
-              background: activeTab === 'media' ? '#ffffff' : 'transparent',
-              color: activeTab === 'media' ? '#0f172a' : '#64748b',
-              fontWeight: 700,
-              fontSize: 13,
-              cursor: 'pointer',
-              boxShadow: activeTab === 'media' ? '0 1px 3px rgba(0,0,0,0.1)' : 'none',
-            }}
-          >
-            🖼️ Thư viện Ảnh ({assets.length})
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTab('colors')}
-            style={{
-              padding: '6px 14px',
-              borderRadius: 6,
-              border: 'none',
-              background: activeTab === 'colors' ? '#ffffff' : 'transparent',
-              color: activeTab === 'colors' ? '#0f172a' : '#64748b',
-              fontWeight: 700,
-              fontSize: 13,
-              cursor: 'pointer',
-              boxShadow: activeTab === 'colors' ? '0 1px 3px rgba(0,0,0,0.1)' : 'none',
-            }}
-          >
-            🎨 Bảng Màu sắc ({colors.length})
-          </button>
-        </div>
-      </Card>
-
-      {/* Tab: Media Gallery */}
-      {activeTab === 'media' && (
-        <div>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-            <h3 style={{ fontSize: 16, fontWeight: 700, margin: 0, color: '#0f172a' }}>
-              Tài nguyên Ảnh của Phiên bản ({assets.length})
-            </h3>
-            <Button variant="primary" size="sm" onClick={() => setShowAddModal(true)}>
-              + Thêm ảnh mới
-            </Button>
-          </div>
-
-          {assetsLoading ? (
-            <div style={{ padding: '60px 0', textAlign: 'center' }}>
-              <Spinner label="Đang tải danh sách ảnh..." />
-            </div>
-          ) : assets.length === 0 ? (
-            <Card padding="lg" style={{ textAlign: 'center', color: '#64748b' }}>
-              Phiên bản này chưa có hình ảnh nào. Nhấn "+ Thêm ảnh mới" để thêm.
-            </Card>
-          ) : (
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: 16 }}>
-              {assets.map((asset) => {
-                const isAi = Boolean(asset.metadata_json?.is_ai);
-                return (
-                  <Card key={asset.id} padding="sm" style={{ display: 'flex', flexDirection: 'column' }}>
-                    <div style={{ position: 'relative', width: '100%', height: 160, borderRadius: 8, overflow: 'hidden', background: '#0f172a', marginBottom: 10 }}>
-                      <img
-                        src={asset.url}
-                        alt={asset.id}
-                        style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                        onError={(e) => {
-                          (e.target as HTMLImageElement).src = '/images/placeholder.webp';
-                        }}
-                      />
-                      {asset.is_primary && (
-                        <span
-                          style={{
-                            position: 'absolute',
-                            top: 8,
-                            left: 8,
-                            background: '#eab308',
-                            color: '#000',
-                            padding: '2px 8px',
-                            borderRadius: 999,
-                            fontSize: 10,
-                            fontWeight: 800,
-                          }}
-                        >
-                          ⭐ Ảnh chính
-                        </span>
-                      )}
-                      <span
-                        style={{
-                          position: 'absolute',
-                          top: 8,
-                          right: 8,
-                          background: isAi ? '#9333ea' : '#059669',
-                          color: '#fff',
-                          padding: '2px 8px',
-                          borderRadius: 999,
-                          fontSize: 10,
-                          fontWeight: 700,
-                        }}
-                      >
-                        {isAi ? 'AI Concept' : 'Ảnh thật'}
-                      </span>
-                    </div>
-
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 8, flex: 1 }}>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                        <span style={{ fontSize: 11, fontWeight: 700, color: '#2563eb', background: '#eff6ff', padding: '2px 6px', borderRadius: 4 }}>
-                          {asset.asset_type}
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => handleTogglePrimary(asset)}
-                          style={{
-                            background: 'none',
-                            border: 'none',
-                            fontSize: 11,
-                            fontWeight: 600,
-                            color: asset.is_primary ? '#eab308' : '#64748b',
-                            cursor: 'pointer',
-                          }}
-                        >
-                          {asset.is_primary ? '★ Bỏ ảnh chính' : '☆ Đặt ảnh chính'}
-                        </button>
-                      </div>
-
-                      <div style={{ fontSize: 11, color: '#94a3b8', wordBreak: 'break-all' }}>
-                        URL: {asset.url}
-                      </div>
-
-                      {/* Color Code Assignment */}
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                        <span style={{ fontSize: 11, fontWeight: 600, color: '#475569' }}>Màu:</span>
-                        <select
-                          value={asset.color_code || ''}
-                          onChange={(e) => handleUpdateAssetColor(asset, e.target.value)}
-                          style={{ flex: 1, padding: '4px 8px', borderRadius: 6, border: '1px solid #cbd5e1', fontSize: 11, background: '#fff' }}
-                        >
-                          <option value="">(Không gán màu)</option>
-                          {colors.map((c) => (
-                            <option key={c.id} value={c.id}>
-                              {c.name} ({c.id})
-                            </option>
-                          ))}
-                        </select>
-                      </div>
-
-                      <div style={{ marginTop: 'auto', paddingTop: 8, display: 'flex', justifyContent: 'flex-end' }}>
-                        <button
-                          type="button"
-                          onClick={() => handleDeleteAsset(asset.id)}
-                          style={{ color: '#ef4444', background: 'none', border: 'none', cursor: 'pointer', fontSize: 12, fontWeight: 600 }}
-                        >
-                          🗑️ Xóa ảnh
-                        </button>
-                      </div>
-                    </div>
-                  </Card>
-                );
-              })}
-            </div>
-          )}
-        </div>
-      )}
-
-      {/* Tab: Colors Management */}
-      {activeTab === 'colors' && (
-        <div style={{ display: 'grid', gridTemplateColumns: '360px 1fr', gap: 24, alignItems: 'start' }}>
-          {/* Add Color Form */}
-          <Card padding="md">
-            <h3 style={{ fontSize: 15, fontWeight: 700, margin: '0 0 14px 0', color: '#0f172a' }}>
-              + Thêm màu sắc mới
-            </h3>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-              <Input
-                label="Mã màu (Color Code / ID)"
-                value={newColorId}
-                onChange={(e) => setNewColorId(e.target.value)}
-                placeholder="vf8_crimson_red, sunset_orange..."
-                required
-              />
-              <Input
-                label="Tên màu tiếng Việt"
-                value={newColorName}
-                onChange={(e) => setNewColorName(e.target.value)}
-                placeholder="Đỏ Crimson Red, Xanh VinFast..."
-                required
-              />
+        <div className="awb-main">
+          <section className="awb-panel">
+            <div className="awb-toolbar">
               <div>
-                <label style={{ display: 'block', fontSize: 12, fontWeight: 600, color: '#334155', marginBottom: 4 }}>
-                  Loại màu
-                </label>
-                <select
-                  value={newColorType}
-                  onChange={(e) => setNewColorType(e.target.value)}
-                  style={{ width: '100%', padding: '8px 12px', borderRadius: 8, border: '1px solid #cbd5e1', fontSize: 13, background: '#fff' }}
-                >
-                  <option value="EXTERIOR">Ngoại thất (EXTERIOR)</option>
-                  <option value="INTERIOR">Nội thất (INTERIOR)</option>
-                </select>
+                <h3 style={{ marginBottom: 4 }}>{selectedVehicle?.name ?? 'Chọn dòng xe'}</h3>
+                <span className="consult__muted">{assets.length} ảnh · {colors.length} màu</span>
               </div>
-              <Button variant="primary" onClick={handleAddColor} disabled={saving || !newColorId || !newColorName}>
-                {saving ? 'Đang thêm...' : 'Lưu màu sắc'}
-              </Button>
+              <div className="awb-tabs" role="group" aria-label="Nội dung">
+                <button type="button" aria-pressed={activeTab === 'media'} onClick={() => setActiveTab('media')}>Thư viện ảnh <span className="tnum">{assets.length}</span></button>
+                <button type="button" aria-pressed={activeTab === 'colors'} onClick={() => setActiveTab('colors')}>Bảng màu <span className="tnum">{colors.length}</span></button>
+              </div>
             </div>
-          </Card>
-
-          {/* List of Colors */}
-          <Card padding="md">
-            <h3 style={{ fontSize: 15, fontWeight: 700, margin: '0 0 14px 0', color: '#0f172a' }}>
-              Danh sách Màu xe hiện tại ({colors.length})
-            </h3>
-            {colorsLoading ? (
-              <div style={{ padding: '40px 0', textAlign: 'center' }}>
-                <Spinner label="Đang tải..." />
-              </div>
-            ) : colors.length === 0 ? (
-              <div style={{ color: '#64748b', fontSize: 13, padding: '16px 0' }}>
-                Chưa có màu sắc nào cho dòng xe này.
-              </div>
-            ) : (
-              <div style={{ overflowX: 'auto' }}>
-                <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
-                  <thead>
-                    <tr style={{ background: '#f8fafc', color: '#475569', borderBottom: '1px solid #e2e8f0' }}>
-                      <th style={{ padding: '8px 12px', textAlign: 'left' }}>Tên màu</th>
-                      <th style={{ padding: '8px 12px', textAlign: 'left' }}>Mã màu (ID)</th>
-                      <th style={{ padding: '8px 12px', textAlign: 'left' }}>Loại</th>
-                      <th style={{ padding: '8px 12px', textAlign: 'right' }}>Thao tác</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {colors.map((c) => (
-                      <tr key={c.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
-                        <td style={{ padding: '10px 12px', fontWeight: 700, color: '#0f172a' }}>{c.name}</td>
-                        <td style={{ padding: '10px 12px', color: '#64748b' }}>
-                          <code>{c.id}</code>
-                        </td>
-                        <td style={{ padding: '10px 12px' }}>
-                          <span style={{ fontSize: 11, background: '#f1f5f9', padding: '2px 8px', borderRadius: 4, fontWeight: 600 }}>
-                            {c.color_type}
-                          </span>
-                        </td>
-                        <td style={{ padding: '10px 12px', textAlign: 'right' }}>
-                          <button
-                            type="button"
-                            onClick={() => handleDeleteColor(c.id)}
-                            style={{ color: '#ef4444', background: 'none', border: 'none', cursor: 'pointer', fontWeight: 700 }}
-                          >
-                            ✕
-                          </button>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+            {activeTab === 'media' && variants.length > 1 && (
+              <div className="awb-tabs" role="group" aria-label="Phiên bản" style={{ marginTop: 16 }}>
+                {variants.map((v) => (
+                  <button key={v.id} type="button" aria-pressed={selectedVariantId === v.id} onClick={() => setSelectedVariantId(v.id)}>{v.name}</button>
+                ))}
               </div>
             )}
-          </Card>
+          </section>
+
+          {activeTab === 'media' && (
+            <section className="awb-panel">
+              <div className="awb-toolbar" style={{ marginBottom: 18 }}>
+                <div className="awb-tabs" role="group" aria-label="Loại ảnh">
+                  <button type="button" aria-pressed={mediaGroup === 'all'} onClick={() => setMediaGroup('all')}>Tất cả <span className="tnum">{assets.length}</span></button>
+                  {MEDIA_GROUPS.filter((g) => counts[g.key] > 0).map((g) => (
+                    <button key={g.key} type="button" aria-pressed={mediaGroup === g.key} onClick={() => setMediaGroup(g.key)}>{g.label} <span className="tnum">{counts[g.key]}</span></button>
+                  ))}
+                </div>
+                <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+                  <select className="consult__select" style={{ minWidth: 0 }} value={colorFilter} onChange={(e) => setColorFilter(e.target.value)} aria-label="Lọc theo màu">
+                    <option value="">Mọi màu</option>
+                    <option value={NO_COLOR}>Chưa gán màu</option>
+                    {colors.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+                  </select>
+                  <button type="button" className="awb-btn awb-btn--primary" onClick={() => setShowAddModal(true)} disabled={!selectedVariantId}>Thêm ảnh</button>
+                </div>
+              </div>
+
+              {assetsLoading ? (
+                <Spinner label="Đang tải danh sách ảnh..." />
+              ) : assets.length === 0 ? (
+                <p className="consult__muted">Phiên bản này chưa có ảnh. Bấm “Thêm ảnh” để thêm.</p>
+              ) : groups.length === 0 ? (
+                <p className="consult__muted">Không có ảnh phù hợp bộ lọc.</p>
+              ) : groups.map((g) => (
+                <div key={g.key} className="awb-group">
+                  <h4>{g.label} <span>{g.items.length} ảnh</span></h4>
+                  <div className="awb-media">
+                    {g.items.map((asset) => {
+                      const isAi = Boolean(asset.metadata_json?.is_ai) || asset.metadata_json?.provenance === 'ai_concept';
+                      const file = asset.url.split('/').pop() ?? asset.url;
+                      return (
+                        <article key={asset.id} className={`awb-shot${asset.is_primary ? ' is-primary' : ''}`}>
+                          <div className="awb-shot__img">
+                            <img src={asset.url} alt={colorName(asset.color_code) ?? g.label} loading="lazy" />
+                            <div className="awb-shot__badges">
+                              {asset.is_primary && <span className="is-primary">Ảnh chính</span>}
+                              <span className={isAi ? 'is-ai' : undefined}>{isAi ? 'Phác họa AI' : 'Ảnh thật'}</span>
+                            </div>
+                          </div>
+                          <div className="awb-shot__body">
+                            <span className="awb-shot__name" title={asset.url}>{file}</span>
+                            <select value={asset.color_code ?? ''} onChange={(e) => handleUpdateAssetColor(asset, e.target.value)} aria-label={`Màu của ảnh ${file}`}>
+                              <option value="">Chưa gán màu</option>
+                              {colors.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+                            </select>
+                            <div className="awb-shot__actions">
+                              <button type="button" className="awb-btn awb-btn--sm" onClick={() => handleTogglePrimary(asset)}>{asset.is_primary ? 'Bỏ ảnh chính' : 'Đặt làm ảnh chính'}</button>
+                              <button type="button" className="awb-btn awb-btn--sm awb-btn--danger" onClick={() => window.confirm('Xóa ảnh này khỏi phiên bản?') && handleDeleteAsset(asset.id)}>Xóa</button>
+                            </div>
+                          </div>
+                        </article>
+                      );
+                    })}
+                  </div>
+                </div>
+              ))}
+            </section>
+          )}
+
+          {activeTab === 'colors' && (
+            <>
+              <section className="awb-panel">
+                <h3>Thêm màu</h3>
+                <div className="awb-facts__form" style={{ gridTemplateColumns: '1fr 1.3fr 1fr auto' }}>
+                  <label>Mã màu<input value={newColorId} onChange={(e) => setNewColorId(e.target.value)} placeholder={`${selectedVehicleId}_jet_black`} /></label>
+                  <label>Tên màu<input value={newColorName} onChange={(e) => setNewColorName(e.target.value)} placeholder="Jet Black" /></label>
+                  <label>Loại
+                    <select className="consult__select" style={{ minWidth: 0, minHeight: 38 }} value={newColorType} onChange={(e) => setNewColorType(e.target.value)}>
+                      <option value="EXTERIOR">Ngoại thất</option>
+                      <option value="INTERIOR">Nội thất</option>
+                    </select>
+                  </label>
+                  <button type="button" className="awb-btn awb-btn--primary" onClick={handleAddColor} disabled={saving || !newColorId || !newColorName}>{saving ? 'Đang lưu…' : 'Lưu màu'}</button>
+                </div>
+              </section>
+              <section className="awb-panel">
+                <h3>Bảng màu ({colors.length})</h3>
+                {colorsLoading ? <Spinner label="Đang tải..." /> : colors.length === 0 ? (
+                  <p className="consult__muted">Dòng xe này chưa có màu.</p>
+                ) : (
+                  <div className="awb-swatches">
+                    {colors.map((c) => (
+                      <div key={c.id} className="awb-swatch">
+                        <span className="awb-swatch__chip" style={{ background: paintTint(c.name) }} aria-hidden="true" />
+                        <span className="awb-swatch__text">
+                          <strong>{c.name}</strong>
+                          <small title={c.id}>{c.color_type?.toUpperCase() === 'INTERIOR' ? 'Nội thất' : 'Ngoại thất'} · {assets.filter((a) => a.color_code === c.id).length} ảnh · {c.id}</small>
+                        </span>
+                        <button type="button" className="awb-btn awb-btn--sm awb-btn--danger" onClick={() => window.confirm(`Xóa màu ${c.name}?`) && handleDeleteColor(c.id)}>Xóa</button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </section>
+            </>
+          )}
         </div>
-      )}
+      </div>
 
       {/* Add Asset Modal */}
       {showAddModal && (

@@ -3,6 +3,7 @@
  * Protected by admin JWT token.
  */
 import { request } from '../lib/api';
+import type { LeadOutcome } from './leadApi';
 import type {
   AdminAssetItem,
   AdminColorItem,
@@ -11,6 +12,7 @@ import type {
   ConsultantLeadContext,
   Showroom,
   SystemOverview,
+  VehicleTrends,
   TestDriveQueueItem,
   TestDriveStatus,
   AdminFactItem,
@@ -158,10 +160,10 @@ export function assignAdminLead(leadId: string, consultantId: string | null): Pr
 }
 
 /** Admins move any lead along the same transitions consultants use. */
-export function updateAdminLeadStatus(leadId: string, status: string): Promise<AdminLeadItem> {
+export function updateAdminLeadStatus(leadId: string, status: string, outcome: LeadOutcome = {}): Promise<AdminLeadItem> {
   return request<AdminLeadItem>(`/admin/leads/${encodeURIComponent(leadId)}/status`, {
     method: 'PATCH',
-    body: { status },
+    body: { status, ...outcome },
   });
 }
 
@@ -208,4 +210,8 @@ export function fetchAdminTestDrives(status?: TestDriveStatus): Promise<TestDriv
 
 export function fetchSystemOverview(days = 30): Promise<SystemOverview> {
   return request<SystemOverview>('/admin/analytics/overview', { query: { days } });
+}
+
+export function fetchVehicleTrends(days = 30): Promise<VehicleTrends> {
+  return request<VehicleTrends>('/admin/analytics/vehicles', { query: { days } });
 }

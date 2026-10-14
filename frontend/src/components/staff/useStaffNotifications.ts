@@ -6,6 +6,8 @@
  * - 401 stops the stream (the auth store handles expiry); 403 stops it too.
  * - `onChange` fires on every pushed change so lead lists can refresh;
  *   `onArrive` fires once per notice this tab had not seen yet.
+ * - `pollMs` also reloads the list on a timer while the tab is visible
+ *   (admins: "nobody claimed it in time" notices are created on read).
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { claimLead, listNotifications, markNotificationsRead, openNotificationStream, type NotificationEvent } from '../../api/notificationApi';
@@ -14,9 +16,16 @@ import type { StaffNotification } from '../../types/api';
 
 const MAX_ITEMS = 30;
 
+const TITLES: Record<StaffNotification['kind'], string> = {
+  lead_pool: 'Lead mới',
+  lead_assigned: 'Được giao cho bạn',
+  lead_no_team: 'Cần phân công',
+  lead_unclaimed: 'Chưa có người nhận',
+};
+
+/** Short label of what happened; the details (customer, car, area) are shown separately. */
 export function notificationTitle(item: StaffNotification): string {
-  if (item.kind === 'lead_assigned') return 'Quản trị viên giao cho bạn một lead';
-  return `Lead mới · ${item.showroom_name ?? 'Chưa chọn showroom'}`;
+  return TITLES[item.kind] ?? 'Lead mới';
 }
 
 export interface StaffNotificationFeed {
@@ -30,7 +39,7 @@ export interface StaffNotificationFeed {
 
 export function useStaffNotifications(
   enabled: boolean,
-  { onChange, onArrive }: { onChange?: () => void; onArrive?: (item: StaffNotification) => void } = {},
+  { onChange, onArrive, pollMs }: { onChange?: () => void; onArrive?: (item: StaffNotification) => void; pollMs?: number } = {},
 ): StaffNotificationFeed {
   const [items, setItems] = useState<StaffNotification[]>([]);
   const [unread, setUnread] = useState(0);
@@ -43,7 +52,9 @@ export function useStaffNotifications(
 
   const reload = useCallback(async () => {
     const body = await listNotifications();
+    const fresh = seen.current.size > 0 ? body.items.filter((item) => !seen.current.has(item.id)) : [];
     body.items.forEach((item) => seen.current.add(item.id));
+    fresh.forEach((item) => handlers.current.onArrive?.(item));
     setItems(body.items);
     setUnread(body.unread);
   }, []);
@@ -106,6 +117,14 @@ export function useStaffNotifications(
       window.clearTimeout(timer);
     };
   }, [enabled, apply, reload]);
+
+  useEffect(() => {
+    if (!enabled || !pollMs) return;
+    const id = window.setInterval(() => {
+      if (!document.hidden) void reload().catch(() => undefined);
+    }, pollMs);
+    return () => window.clearInterval(id);
+  }, [enabled, pollMs, reload]);
 
   const claim = useCallback(async (item: StaffNotification) => {
     try {

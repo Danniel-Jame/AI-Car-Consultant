@@ -60,14 +60,11 @@ export const ChatMessage = ({
           <p className="vf-msg__text">{content}</p>
         )}
 
-        {isAi && !isTyping && (
+        {isAi && !isTyping && sessionId && (
           <div className="vf-msg__footer">
-            <span className="vf-msg__tag">{CONCIERGE_NAME} · AI</span>
-            {sessionId && (
-              <div className="vf-msg__feedback-wrap">
-                <FeedbackButtons sessionId={sessionId} messageId={messageId} />
-              </div>
-            )}
+            <div className="vf-msg__feedback-wrap">
+              <FeedbackButtons sessionId={sessionId} messageId={messageId} />
+            </div>
           </div>
         )}
       </div>

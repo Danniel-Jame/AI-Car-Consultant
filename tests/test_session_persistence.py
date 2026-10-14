@@ -48,7 +48,8 @@ def test_customer_session_and_lead_survive_database_session_recreation(seeded_ca
     lead = LeadService(db_session).create(LeadCreate(name="Persistence Demo", phone="0900000120",
         session_id=session_id, interested_vehicle_ids=["model-x8"]))
     claim_lead(db_session, lead.lead_id, consultant)
-    LeadService(db_session).update_status(lead.lead_id, LeadStatus.CONTACTED, consultant_id=consultant.id)
+    LeadService(db_session).update_status(lead.lead_id, LeadStatus.CONSULTED, consultant_id=consultant.id,
+                                          classification="hot")
 
     recreated_factory = sessionmaker(bind=db_session.get_bind(), autoflush=False, expire_on_commit=False)
     with recreated_factory() as fresh:
@@ -57,5 +58,6 @@ def test_customer_session_and_lead_survive_database_session_recreation(seeded_ca
         assert restored.customer_profile.daily_distance_km == 40
         assert restored.selected_variant_ids == [VF8_ECO_ID]
         assert persisted_lead.session_id == session_id
-        assert persisted_lead.status == "contacted"
+        assert persisted_lead.status == "consulted"
+        assert persisted_lead.classification == "hot"
         assert persisted_lead.consultant_id == consultant.id

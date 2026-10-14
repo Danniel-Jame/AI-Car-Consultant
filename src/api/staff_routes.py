@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 
 from src.database import get_db
 from src.models.lead_schemas import LeadResponse
-from src.models.user import User
+from src.models.user import User, UserRole
 from src.services.auth import require_consultant, require_staff
 from src.services.realtime import broker, event_stream
 from src.services.staff_notifications import (
@@ -31,7 +31,7 @@ class MarkReadRequest(BaseModel):
 
 @router.get("/notifications")
 def list_notifications(db: Session = Depends(get_db), user: User = Depends(require_staff)) -> dict:
-    return list_for(db, user.id)
+    return list_for(db, user.id, is_admin=user.role == UserRole.ADMIN)
 
 
 @router.post("/notifications/read")

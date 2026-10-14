@@ -5,6 +5,7 @@
  */
 import { request } from '../lib/api';
 import type {
+  LeadClassification,
   ConsultantLeadContext,
   CustomerLeadItem,
   LeadCreate,
@@ -37,10 +38,17 @@ export function listAssignedLeads(status?: LeadStatus): Promise<LeadResponse[]> 
   return request<LeadResponse[]>('/consultant/leads', { query: { status: status ?? undefined } });
 }
 
-export function updateLeadStatus(leadId: string, status: LeadStatus): Promise<LeadResponse> {
+/** Outcome fields stored with a stage change: "consulted" needs a classification, "completed" the test-drive decision. */
+export interface LeadOutcome {
+  classification?: LeadClassification;
+  consultation_note?: string;
+  test_drive_confirmed?: boolean;
+}
+
+export function updateLeadStatus(leadId: string, status: LeadStatus, outcome: LeadOutcome = {}): Promise<LeadResponse> {
   return request<LeadResponse>(`/consultant/leads/${encodeURIComponent(leadId)}`, {
     method: 'PATCH',
-    body: { status },
+    body: { status, ...outcome },
   });
 }
 

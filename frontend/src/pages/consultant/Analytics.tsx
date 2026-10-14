@@ -26,8 +26,8 @@ export function ConsultantAnalytics() {
 
   const m = data.value;
   const leadCounts: Record<string, number> = {
-    new: m.new_leads ?? 0, contacted: m.contacted_leads ?? 0, qualified: m.qualified_leads ?? 0,
-    converted: m.converted_leads ?? 0, lost: m.lost_leads ?? 0,
+    new: m.new_leads ?? 0, claimed: m.claimed_leads ?? 0, consulted: m.consulted_leads ?? 0,
+    completed: m.completed_leads ?? 0, lost: m.lost_leads ?? 0,
   };
   const leadStages = LEAD_STAGES.map((s) => ({ key: s.key, label: s.label, value: leadCounts[s.key], color: s.color }));
   const driveStages = DRIVE_STAGES.map((s) => ({ key: s.key, label: s.label, value: m.drives_by_status?.[s.key] ?? 0, color: s.color }));
@@ -42,7 +42,6 @@ export function ConsultantAnalytics() {
     <div className="consult__page">
       <header className="consult__page-head">
         <h1>{t('crm.analytics')}</h1>
-        <p>{t('crm.aggNote')}</p>
       </header>
 
       <div className="consult__cards">
@@ -69,22 +68,20 @@ export function ConsultantAnalytics() {
           <small>{m.leads_with_test_drive} / {m.leads} {t('crm.metricLeads').toLowerCase()}</small>
         </div>
         <div className="consult__rate-card">
-          <span>{t('crm.mConvRate', { defaultValue: 'Tỷ lệ chuyển đổi' })}</span>
-          <strong>{((m.conversion_rate ?? 0) * 100).toFixed(1)}%</strong>
-          <small>{m.converted_leads ?? 0} / {m.leads} {t('crm.metricLeads').toLowerCase()}</small>
+          <span>Tỷ lệ hoàn tất tư vấn</span>
+          <strong>{((m.completion_rate ?? 0) * 100).toFixed(1)}%</strong>
+          <small>{m.completed_leads ?? 0} / {m.leads} {t('crm.metricLeads').toLowerCase()} · {m.classifications?.hot ?? 0} khách tiềm năng cao</small>
         </div>
       </div>
 
       <section className="consult__panel">
-        <h2>Xu hướng 30 ngày</h2>
-        <p className="consult__panel-sub">Lead mới và yêu cầu lái thử theo ngày (giờ Việt Nam).</p>
+        <h2>Lead và lái thử 30 ngày</h2>
         {trend.value ? <TrendChart data={trend.value} /> : trend.error ? <p className="consult__muted">{apiErrorMessage(trend.error)}</p> : <Spinner />}
       </section>
 
       <div className="consult__dashboard-grid consult__dashboard-grid--analytics">
         <section className="consult__panel">
           <h2>{t('crm.leadsByStatus', { defaultValue: 'Lead theo trạng thái' })}</h2>
-          <p className="consult__panel-sub">Tổng {m.leads} lead được phân công cho bạn.</p>
           <StageBars data={leadStages} />
         </section>
         <section className="consult__panel">
@@ -104,14 +101,10 @@ export function ConsultantAnalytics() {
         <div className="consult__dashboard-grid consult__dashboard-grid--analytics">
           <section className="consult__panel">
             <h2>{t('crm.behaviorTitle', { defaultValue: 'Hành vi khám phá xe (7 ngày)' })}</h2>
-            <p className="consult__panel-sub">
-              {t('crm.behaviorSub', { defaultValue: 'Số lượt tương tác ẩn danh theo xe và bộ phận — chỉ số lượng, không chấm điểm khách hàng.' })}
-            </p>
             <RankedBars data={top(behavior.value.top_vehicles)} unit="lượt" color="#0ea5e9" />
           </section>
           <section className="consult__panel">
             <h2>Bộ phận xe được xem nhiều</h2>
-            <p className="consult__panel-sub">Trong trải nghiệm 3D / chi tiết xe, 7 ngày gần nhất.</p>
             <RankedBars data={top(behavior.value.top_parts)} unit="lượt" color="#7c3aed" />
           </section>
         </div>

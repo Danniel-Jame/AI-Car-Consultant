@@ -81,17 +81,44 @@ async def test_new_lead_is_offered_to_the_whole_showroom_team(client, db_session
         assert item["vehicle_names"] and item["vehicle_names"] != [VF8_ID]
         # Contact details stay in the lead until someone owns it.
         assert "phone" not in item
-    # Another showroom's consultant is not bothered; admins get a heads-up they cannot claim.
+    # Another showroom's consultant is not bothered; a lead the team can take needs no admin.
     assert (await _notices(client, team["cuong"]))["items"] == []
-    [admin_item] = (await _notices(client, team["admin"]))["items"]
-    assert (admin_item["kind"], admin_item["can_claim"]) == ("lead_new", False)
+    assert (await _notices(client, team["admin"]))["items"] == []
+
+
+@pytest.mark.asyncio
+async def test_admin_is_told_when_the_showroom_has_no_team(client, db_session, team):
+    for name in ("an", "binh"):
+        team[name].active = False
+    db_session.commit()
+    lead_id = await _new_lead(client, team["customer"])
+    [item] = (await _notices(client, team["admin"]))["items"]
+    assert (item["kind"], item["lead_id"], item["state"], item["can_claim"]) == ("lead_no_team", lead_id, "open", False)
+    # Cầu Giấy (same city) was offered the lead; once claimed, the admin notice is resolved.
+    assert (await client.post(f"/api/v1/staff/leads/{lead_id}/claim", headers=_bearer(team["cuong"]))).status_code == 200
+    body = await _notices(client, team["admin"])
+    assert body["unread"] == 0
+    assert body["items"][0]["state"] == "taken"
+
+
+@pytest.mark.asyncio
+async def test_admin_is_told_about_a_lead_nobody_claimed_in_time(client, db_session, team):
+    from datetime import UTC, datetime, timedelta
+
+    lead_id = await _new_lead(client, team["customer"])
+    lead = db_session.get(Lead, lead_id)
+    lead.created_at = datetime.now(UTC) - timedelta(minutes=31)
+    db_session.commit()
+    [item] = (await _notices(client, team["admin"]))["items"]
+    assert (item["kind"], item["lead_id"]) == ("lead_unclaimed", lead_id)
+    # Listing again does not duplicate it.
+    assert len((await _notices(client, team["admin"]))["items"]) == 1
 
 
 @pytest.mark.asyncio
 async def test_first_claim_wins_and_the_rest_of_the_team_sees_it_live(client, db_session, team):
     lead_id = await _new_lead(client, team["customer"])
     binh_stream = broker.subscribe(team["binh"].id)
-    admin_stream = broker.subscribe(team["admin"].id)
 
     won = await client.post(f"/api/v1/staff/leads/{lead_id}/claim", headers=_bearer(team["an"]))
     assert won.status_code == 200, won.text
@@ -99,15 +126,14 @@ async def test_first_claim_wins_and_the_rest_of_the_team_sees_it_live(client, db
 
     pushed = await asyncio.wait_for(binh_stream.queue.get(), timeout=2)
     assert pushed["type"] == "notification"
+    # The rest of the team only learns that the lead was taken, not by whom.
     assert (pushed["item"]["state"], pushed["item"]["owner_name"], pushed["item"]["can_claim"]) == (
-        "taken", "Nguyễn Văn An", False)
+        "taken", None, False)
     assert pushed["unread"] == 0
-    admin_pushed = await asyncio.wait_for(admin_stream.queue.get(), timeout=2)
-    assert admin_pushed["item"]["owner_name"] == "Nguyễn Văn An"
 
     lost = await client.post(f"/api/v1/staff/leads/{lead_id}/claim", headers=_bearer(team["binh"]))
     assert lost.status_code == 409
-    assert "Nguyễn Văn An" in lost.json()["detail"]
+    assert lost.json()["detail"] == "Lead đã được tiếp nhận."
     # Claiming again is harmless for the owner.
     assert (await client.post(f"/api/v1/staff/leads/{lead_id}/claim", headers=_bearer(team["an"]))).status_code == 200
 
@@ -151,10 +177,11 @@ async def test_admin_assignment_closes_the_pool_and_notifies_the_assignee(client
 
     # Admins move any lead along the normal transitions.
     moved = await client.patch(f"/api/v1/admin/leads/{lead_id}/status", headers=_bearer(team["admin"]),
-                               json={"status": "contacted"})
-    assert moved.status_code == 200 and moved.json()["status"] == "contacted"
+                               json={"status": "consulted", "classification": "considering"})
+    assert moved.status_code == 200 and moved.json()["status"] == "consulted"
+    assert moved.json()["classification"] == "considering"
     skipped = await client.patch(f"/api/v1/admin/leads/{lead_id}/status", headers=_bearer(team["admin"]),
-                                 json={"status": "converted"})
+                                 json={"status": "lost"})
     assert skipped.status_code == 409
     assert (await client.patch(f"/api/v1/admin/leads/{lead_id}/status", headers=_bearer(team["an"]),
                                json={"status": "contacted"})).status_code == 403

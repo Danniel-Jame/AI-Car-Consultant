@@ -1,5 +1,6 @@
 /**
- * Weekly test-drive calendar (Mon–Sun) for the signed-in consultant.
+ * Weekly test-drive calendar: rows are the parts of the day (Sáng / Chiều /
+ * Tối), columns Monday–Sunday; each booking shows its exact time window.
  * Requested drives can be confirmed; scheduled ones completed or cancelled,
  * following the backend TEST_DRIVE_TRANSITIONS.
  */
@@ -14,8 +15,30 @@ import { apiErrorMessage } from '../../lib/api';
 import { DRIVE_STAGES } from '../../lib/consultantTheme';
 import { Spinner } from '../../components/ui/Spinner';
 import type { TestDriveQueueItem, TestDriveStatus } from '../../types/api';
+import { useStaffLive } from '../../components/staff/useStaffLive';
 
 const WEEKDAYS = ['Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7', 'Chủ nhật'];
+
+type DayPart = 'morning' | 'afternoon' | 'evening' | 'unknown';
+const DAY_PARTS: Array<{ key: DayPart; label: string; hours: string }> = [
+  { key: 'morning', label: 'Sáng', hours: '08:00 – 12:00' },
+  { key: 'afternoon', label: 'Chiều', hours: '12:00 – 17:30' },
+  { key: 'evening', label: 'Tối', hours: '17:30 – 20:00' },
+  { key: 'unknown', label: 'Chưa chọn giờ', hours: '' },
+];
+
+/** Part of the day of a stored time value: slot code "08:00-10:00", "HH:MM" or morning/afternoon/evening. */
+function dayPart(value?: string | null): DayPart {
+  const v = (value ?? '').trim().toLowerCase();
+  if (v === 'morning' || v === 'afternoon' || v === 'evening') return v;
+  const hm = /^(\d{1,2}):(\d{2})/.exec(v);
+  if (!hm) return 'unknown';
+  const minutes = Number(hm[1]) * 60 + Number(hm[2]);
+  return minutes < 12 * 60 ? 'morning' : minutes < 17 * 60 + 30 ? 'afternoon' : 'evening';
+}
+
+/** Start time for ordering within a cell. */
+const startOf = (value?: string | null) => (/^(\d{1,2}):(\d{2})/.exec((value ?? '').trim())?.[0] ?? '99:99').padStart(5, '0');
 
 function localIso(date: Date): string {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
@@ -37,6 +60,7 @@ export function ConsultantDriveCalendar() {
   // Admins see every showroom read-only; consultants act on their own queue.
   const isAdmin = useAuthStore((s) => s.user?.role === 'admin');
   const drives = useAsyncRetry(() => (isAdmin ? fetchAdminTestDrives() : loadAllDrives()), [isAdmin]);
+  useStaffLive(() => drives.retry());
   const [showroom, setShowroom] = useState('');
   const [weekStart, setWeekStart] = useState(() => startOfWeek(new Date()));
   const [hidden, setHidden] = useState<Set<TestDriveStatus>>(new Set(['cancelled']));
@@ -85,12 +109,7 @@ export function ConsultantDriveCalendar() {
   return (
     <div className="consult__page">
       <header className="consult__page-head consult__page-head--row">
-        <div>
-          <h1>Lịch lái thử</h1>
-          <p>{isAdmin
-            ? 'Toàn bộ lịch hẹn của các showroom theo tuần. Tư vấn viên phụ trách xác nhận và cập nhật trạng thái.'
-            : 'Lịch hẹn theo tuần của các lead bạn phụ trách. Xác nhận, đánh dấu hoàn thành hoặc hủy ngay trên lịch.'}</p>
-        </div>
+        <h1>Lịch lái thử</h1>
         {isAdmin && showrooms.length > 0 && (
           <select className="consult__select" value={showroom} onChange={(e) => setShowroom(e.target.value)} aria-label="Lọc theo showroom">
             <option value="">Tất cả showroom</option>
@@ -135,46 +154,59 @@ export function ConsultantDriveCalendar() {
       ) : drives.error ? (
         <p role="alert" className="consult__notice consult__notice--error">{apiErrorMessage(drives.error)}</p>
       ) : (
-        <div className="dcal__grid">
-          {days.map((day, i) => {
-            const iso = localIso(day);
-            const items = byDay(iso);
-            return (
-              <section key={iso} className={`dcal__day${iso === todayIso ? ' is-today' : ''}${iso < todayIso ? ' is-past' : ''}`} aria-label={`${WEEKDAYS[i]} ${day.toLocaleDateString('vi-VN')}`}>
-                <header className="dcal__day-head">
+        <div className="dcal__scroll">
+          <div className="dcal__table" role="table" aria-label={`Lịch lái thử ${range}`}>
+            <div className="dcal__corner" role="columnheader" />
+            {days.map((day, i) => {
+              const iso = localIso(day);
+              return (
+                <div key={iso} role="columnheader" className={`dcal__day-head${iso === todayIso ? ' is-today' : ''}${iso < todayIso ? ' is-past' : ''}`}>
                   <span>{WEEKDAYS[i]}</span>
                   <strong>{day.getDate()}/{day.getMonth() + 1}</strong>
-                </header>
-                <div className="dcal__events">
-                  {items.length === 0 && <p className="dcal__none">—</p>}
-                  {items.map((d) => {
-                    const stage = DRIVE_STAGES.find((s) => s.key === d.status)!;
-                    return (
-                      <article key={d.id} className="dcal__event" style={{ borderLeftColor: stage.color, background: stage.bg }}>
-                        <Link to={`/staff/leads/${d.lead_id}`} className="dcal__who">{d.customer_name}</Link>
-                        <span className="dcal__car">{d.vehicle_name} · {d.variant_name}</span>
-                        {(d.preferred_time || d.showroom_name || d.preferred_location) && (
-                          <span className="dcal__where">{[timeSlotLabel(d.preferred_time), d.showroom_name ?? d.preferred_location].filter(Boolean).join(' · ')}</span>
-                        )}
-                        <span className="dcal__status" style={{ color: stage.color }}>{stage.label}</span>
-                        {!isAdmin && (d.status === 'requested' || d.status === 'scheduled') && (
-                          <div className="dcal__actions">
-                            {d.status === 'requested' && (
-                              <button type="button" disabled={busy === d.id} onClick={() => void act(d, 'confirm')}>Xác nhận</button>
-                            )}
-                            {d.status === 'scheduled' && (
-                              <button type="button" disabled={busy === d.id} onClick={() => void act(d, 'completed')}>Hoàn thành</button>
-                            )}
-                            <button type="button" className="is-quiet" disabled={busy === d.id} onClick={() => void act(d, 'cancelled')}>Hủy</button>
-                          </div>
-                        )}
-                      </article>
-                    );
-                  })}
                 </div>
-              </section>
-            );
-          })}
+              );
+            })}
+            {DAY_PARTS.filter((part) => part.key !== 'unknown' || inWeek.some((d) => dayPart(d.preferred_time) === 'unknown' && !hidden.has(d.status))).map((part) => (
+              <div key={part.key} role="row" className="dcal__row">
+                <div role="rowheader" className="dcal__part">
+                  <strong>{part.label}</strong>
+                  {part.hours && <small>{part.hours}</small>}
+                </div>
+                {days.map((day) => {
+                  const iso = localIso(day);
+                  const items = byDay(iso).filter((d) => dayPart(d.preferred_time) === part.key)
+                    .sort((a, b) => startOf(a.preferred_time).localeCompare(startOf(b.preferred_time)));
+                  return (
+                    <div key={iso} role="cell" className={`dcal__cell${iso === todayIso ? ' is-today' : ''}${iso < todayIso ? ' is-past' : ''}`}>
+                      {items.map((d) => {
+                        const stage = DRIVE_STAGES.find((s) => s.key === d.status)!;
+                        return (
+                          <article key={d.id} className="dcal__event" style={{ borderLeftColor: stage.color, background: stage.bg }}>
+                            <span className="dcal__time">{timeSlotLabel(d.preferred_time) ?? 'Chưa chọn giờ'}</span>
+                            <Link to={`/staff/leads/${d.lead_id}`} className="dcal__who">{d.customer_name}</Link>
+                            <span className="dcal__car">{d.vehicle_name} · {d.variant_name}</span>
+                            {(d.showroom_name || d.preferred_location) && <span className="dcal__where">{d.showroom_name ?? d.preferred_location}</span>}
+                            <span className="dcal__status" style={{ color: stage.color }}>{stage.label}</span>
+                            {!isAdmin && (d.status === 'requested' || d.status === 'scheduled') && (
+                              <div className="dcal__actions">
+                                {d.status === 'requested' && (
+                                  <button type="button" disabled={busy === d.id} onClick={() => void act(d, 'confirm')}>Xác nhận</button>
+                                )}
+                                {d.status === 'scheduled' && (
+                                  <button type="button" disabled={busy === d.id} onClick={() => void act(d, 'completed')}>Hoàn thành</button>
+                                )}
+                                <button type="button" className="is-quiet" disabled={busy === d.id} onClick={() => void act(d, 'cancelled')}>Hủy</button>
+                              </div>
+                            )}
+                          </article>
+                        );
+                      })}
+                    </div>
+                  );
+                })}
+              </div>
+            ))}
+          </div>
         </div>
       )}
     </div>
