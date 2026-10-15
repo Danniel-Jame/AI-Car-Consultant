@@ -1,0 +1,128 @@
+name: Deploy backend (AWS)
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Branch, tag or commit to build and deploy (default: main)"
+        required: false
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  AWS_REGION: ap-southeast-1
+  # Filled in after provisioning; not secrets.
+  AWS_ACCOUNT_ID: "205930610431"
+  OPS_BUCKET: "p088-ops-205930610431"
+  ECR_REPOSITORY: p088-backend
+  APP_TARGET_TAG: p088-app        # EC2 tag Role=p088-app
+
+jobs:
+  deploy:
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    runs-on: [self-hosted, p088]
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || inputs.ref || 'main' }}
+
+      - name: Compute image coordinates
+        run: |
+          SHA=$(git rev-parse HEAD)
+          SHORT=${SHA::12}
+          REGISTRY=$AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com
+          echo "SHA=$SHA" >> "$GITHUB_ENV"
+          echo "SHORT=$SHORT" >> "$GITHUB_ENV"
+          echo "REGISTRY=$REGISTRY" >> "$GITHUB_ENV"
+
+      - name: ECR login
+        run: aws ecr get-login-password --region "$AWS_REGION" | docker login --username AWS --password-stdin "$REGISTRY"
+
+      - name: Build and push image
+        run: |
+          if aws ecr describe-images --repository-name "$ECR_REPOSITORY" --image-ids imageTag="$SHORT" >/dev/null 2>&1; then
+            echo "Image tag $SHORT already exists in ECR; skipping build and upload."
+          else
+            docker build -t "$REGISTRY/$ECR_REPOSITORY:$SHORT" -t "$REGISTRY/$ECR_REPOSITORY:main" .
+            docker push "$REGISTRY/$ECR_REPOSITORY:$SHORT"
+            docker push "$REGISTRY/$ECR_REPOSITORY:main"
+          fi
+
+      - name: Bundle and upload host files
+        run: |
+          tar --exclude=.env --exclude=.env.bak -czf "host-$SHORT.tgz" -C deploy/aws/host .
+          aws s3 cp "host-$SHORT.tgz" "s3://$OPS_BUCKET/releases/host-$SHORT.tgz" --region "$AWS_REGION"
+
+      - name: Send SSM deploy command
+        run: |
+          jq -n --arg bucket "$OPS_BUCKET" --arg short "$SHORT" --arg region "$AWS_REGION" '{
+            commands: [
+              "set -eu",
+              ("aws s3 cp s3://" + $bucket + "/releases/host-" + $short + ".tgz /tmp/host.tgz --region " + $region),
+              "rm -rf /tmp/p088-host && mkdir -p /tmp/p088-host && tar -xzf /tmp/host.tgz -C /tmp/p088-host",
+              "rm -f /tmp/p088-host/.env /tmp/p088-host/.env.bak && mkdir -p /opt/p088 && cp -a /tmp/p088-host/. /opt/p088/ && chown -R root:root /opt/p088 && chmod +x /opt/p088/*.sh",
+              ("/opt/p088/deploy.sh " + $short)
+            ],
+            executionTimeout: ["900"]
+          }' > ssm-params.json
+          CMD=$(aws ssm send-command --region "$AWS_REGION" \
+            --document-name AWS-RunShellScript \
+            --targets "Key=tag:Role,Values=$APP_TARGET_TAG" \
+            --comment "p088 deploy $SHORT" \
+            --timeout-seconds 600 \
+            --parameters file://ssm-params.json \
+            --query Command.CommandId --output text)
+          echo "CMD=$CMD" >> "$GITHUB_ENV"
+          echo "SSM command id: $CMD"
+
+      - name: Wait for SSM command
+        run: |
+          START=$(date +%s)
+          DEADLINE=$((START + 900))
+          SEEN=false
+          RESULT=""
+          while :; do
+            RESULT=$(aws ssm list-command-invocations --command-id "$CMD" --details --region "$AWS_REGION" --output json)
+            COUNT=$(jq '.CommandInvocations | length' <<< "$RESULT")
+            if [ "$COUNT" -gt 0 ]; then
+              SEEN=true
+              PENDING=$(jq '[.CommandInvocations[] | select(.Status == "Pending" or .Status == "InProgress" or .Status == "Delayed")] | length' <<< "$RESULT")
+              if [ "$PENDING" -eq 0 ]; then
+                break
+              fi
+            elif [ "$SEEN" = false ] && [ $(( $(date +%s) - START )) -ge 120 ]; then
+              echo "::error::No SSM invocation appeared within 2 minutes; no instance matched tag Role=$APP_TARGET_TAG"
+              exit 1
+            fi
+            if [ "$(date +%s)" -ge "$DEADLINE" ]; then
+              echo "::error::Timed out after 15 minutes waiting for SSM command $CMD"
+              exit 1
+            fi
+            sleep 10
+          done
+          jq -r '.CommandInvocations[] | "=== \(.InstanceId) status=\(.Status) ===", (.CommandPlugins[]?.Output // "")' <<< "$RESULT"
+          FAILED=$(jq '[.CommandInvocations[] | select(.Status != "Success")] | length' <<< "$RESULT")
+          if [ "$FAILED" -gt 0 ]; then
+            echo "::error::SSM command $CMD finished with $FAILED non-success invocation(s)"
+            exit 1
+          fi
+
+      - name: Deployment summary
+        run: |
+          {
+            echo "### Deployed backend"
+            echo "- Tag: \`$SHORT\`"
+            echo "- Commit: \`$SHA\`"
+          } >> "$GITHUB_STEP_SUMMARY"

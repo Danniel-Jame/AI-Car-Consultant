@@ -42,28 +42,8 @@ const homeSections: RailSection[] = [
   { label: 'Hỏi đáp', selector: '.home-faq' },
 ];
 import { RevealText } from './components/home/RevealText';
-import { ProfileConfirmation } from './pages/ProfileConfirmation';
-import { Catalog } from './pages/Catalog';
-import { VehicleDetail } from './pages/VehicleDetail';
-import { Compare } from './pages/Compare';
-import { Recommendations } from './pages/Recommendations';
-import { MyLeads } from './pages/MyLeads';
-import { usageLabel } from './lib/catalogLabels';
-import { CustomerAuth } from './pages/auth/CustomerAuth';
-import { StaffLogin } from './pages/staff/StaffLogin';
-import { StaffLeads } from './pages/staff/StaffLeads';
-import { StaffLeadDetail } from './pages/staff/StaffLeadDetail';
-import { StaffTeam } from './pages/staff/StaffTeam';
-import { StaffCustomers } from './pages/staff/StaffCustomers';
-import { ConsultantDriveCalendar } from './pages/consultant/DriveCalendar';
-import { AdminCatalog } from './pages/admin/AdminCatalog';
-import { AdminMedia } from './pages/admin/AdminMedia';
-import { ChatPage } from './pages/ChatPage';
-import { TcoPage } from './pages/Tco';
-import { TestDrive } from './pages/TestDrive';
-import { Contact } from './pages/Contact';
 import { NotFound } from './pages/NotFound';
-import { MercedesAMGDemo } from './pages/MercedesAMGDemo';
+import { usageLabel } from './lib/catalogLabels';
 import { fadeUp, prefersSimplifiedMotion, staggerParent } from './lib/motion';
 import { useCinematicVideo } from './lib/cinematicVideo';
 import { useSectionPager } from './lib/sectionPager';
@@ -74,12 +54,34 @@ import './App.css';
 import './styles/motion.css';
 import './pages/MercedesAMGDemo.css';
 
+// Route pages are code-split so the first visit downloads only what it needs.
+const ProfileConfirmation = lazy(() => import('./pages/ProfileConfirmation').then((m) => ({ default: m.ProfileConfirmation })));
+const Catalog = lazy(() => import('./pages/Catalog').then((m) => ({ default: m.Catalog })));
+const VehicleDetail = lazy(() => import('./pages/VehicleDetail').then((m) => ({ default: m.VehicleDetail })));
+const Compare = lazy(() => import('./pages/Compare').then((m) => ({ default: m.Compare })));
+const Recommendations = lazy(() => import('./pages/Recommendations').then((m) => ({ default: m.Recommendations })));
+const MyLeads = lazy(() => import('./pages/MyLeads').then((m) => ({ default: m.MyLeads })));
+const CustomerAuth = lazy(() => import('./pages/auth/CustomerAuth').then((m) => ({ default: m.CustomerAuth })));
+const StaffLogin = lazy(() => import('./pages/staff/StaffLogin').then((m) => ({ default: m.StaffLogin })));
+const StaffLeads = lazy(() => import('./pages/staff/StaffLeads').then((m) => ({ default: m.StaffLeads })));
+const StaffLeadDetail = lazy(() => import('./pages/staff/StaffLeadDetail').then((m) => ({ default: m.StaffLeadDetail })));
+const StaffTeam = lazy(() => import('./pages/staff/StaffTeam').then((m) => ({ default: m.StaffTeam })));
+const StaffCustomers = lazy(() => import('./pages/staff/StaffCustomers').then((m) => ({ default: m.StaffCustomers })));
+const ConsultantDriveCalendar = lazy(() => import('./pages/consultant/DriveCalendar').then((m) => ({ default: m.ConsultantDriveCalendar })));
+const AdminCatalog = lazy(() => import('./pages/admin/AdminCatalog').then((m) => ({ default: m.AdminCatalog })));
+const AdminMedia = lazy(() => import('./pages/admin/AdminMedia').then((m) => ({ default: m.AdminMedia })));
+const ChatPage = lazy(() => import('./pages/ChatPage').then((m) => ({ default: m.ChatPage })));
+const TcoPage = lazy(() => import('./pages/Tco').then((m) => ({ default: m.TcoPage })));
+const TestDrive = lazy(() => import('./pages/TestDrive').then((m) => ({ default: m.TestDrive })));
+const Contact = lazy(() => import('./pages/Contact').then((m) => ({ default: m.Contact })));
+const MercedesAMGDemo = lazy(() => import('./pages/MercedesAMGDemo').then((m) => ({ default: m.MercedesAMGDemo })));
+
 // Chart-heavy staff pages load Recharts in their own chunk, not the public bundle.
 const StaffDashboard = lazy(() => import('./pages/staff/StaffHome').then((m) => ({ default: m.StaffDashboard })));
 const StaffAnalytics = lazy(() => import('./pages/staff/StaffHome').then((m) => ({ default: m.StaffAnalytics })));
 const VehicleTrends = lazy(() => import('./pages/staff/VehicleTrends').then((m) => ({ default: m.VehicleTrends })));
 const Onboarding = lazy(() => import('./pages/onboarding/Onboarding').then((m) => ({ default: m.Onboarding })));
-function ChartPage({ children }: { children: ReactNode }) {
+function LazyPage({ children }: { children: ReactNode }) {
   return <Suspense fallback={<Spinner />}>{children}</Suspense>;
 }
 
@@ -332,49 +334,49 @@ function App() {
       <Routes>
         {/* First-run needs-profile setup: full screen, outside the site chrome. */}
         <Route element={<RequireCustomer />}>
-          <Route path="/onboarding" element={<ChartPage><Onboarding /></ChartPage>} />
+          <Route path="/onboarding" element={<LazyPage><Onboarding /></LazyPage>} />
         </Route>
 
         {/* Public + customer */}
         <Route element={<PublicLayout />}>
           <Route path="/" element={<Home />} />
-          <Route path="/catalog" element={<Catalog />} />
-          <Route path="/vehicles/:vehicleId" element={<VehicleDetail />} />
-          <Route path="/compare" element={<Compare />} />
-          <Route path="/tco" element={<TcoPage />} />
-          <Route path="/test-drive" element={<TestDrive />} />
-          <Route path="/contact" element={<Contact />} />
-          <Route path="/mercedes-amg" element={<MercedesAMGDemo />} />
-          <Route path="/login" element={<CustomerAuth />} />
-          <Route path="/register" element={<CustomerAuth />} />
-          <Route path="/chat" element={<ChatPage />} />
+          <Route path="/catalog" element={<LazyPage><Catalog /></LazyPage>} />
+          <Route path="/vehicles/:vehicleId" element={<LazyPage><VehicleDetail /></LazyPage>} />
+          <Route path="/compare" element={<LazyPage><Compare /></LazyPage>} />
+          <Route path="/tco" element={<LazyPage><TcoPage /></LazyPage>} />
+          <Route path="/test-drive" element={<LazyPage><TestDrive /></LazyPage>} />
+          <Route path="/contact" element={<LazyPage><Contact /></LazyPage>} />
+          <Route path="/mercedes-amg" element={<LazyPage><MercedesAMGDemo /></LazyPage>} />
+          <Route path="/login" element={<LazyPage><CustomerAuth /></LazyPage>} />
+          <Route path="/register" element={<LazyPage><CustomerAuth /></LazyPage>} />
+          <Route path="/chat" element={<LazyPage><ChatPage /></LazyPage>} />
           <Route element={<RequireCustomer />}>
-            <Route path="/profile" element={<ProfileConfirmation />} />
-            <Route path="/recommendations" element={<Recommendations />} />
-            <Route path="/my-leads" element={<MyLeads />} />
+            <Route path="/profile" element={<LazyPage><ProfileConfirmation /></LazyPage>} />
+            <Route path="/recommendations" element={<LazyPage><Recommendations /></LazyPage>} />
+            <Route path="/my-leads" element={<LazyPage><MyLeads /></LazyPage>} />
           </Route>
           <Route path="*" element={<NotFound />} />
         </Route>
 
         {/* Staff portal: one shell for every staff account, features unlocked by role */}
-        <Route path="/staff/login" element={<StaffLogin />} />
+        <Route path="/staff/login" element={<LazyPage><StaffLogin /></LazyPage>} />
         <Route element={<RequireStaff />}>
           <Route element={<StaffLayout />}>
-            <Route path="/staff" element={<ChartPage><StaffDashboard /></ChartPage>} />
-            <Route path="/staff/leads" element={<StaffLeads />} />
-            <Route path="/staff/leads/:leadId" element={<StaffLeadDetail />} />
-            <Route path="/staff/test-drives" element={<ConsultantDriveCalendar />} />
-            <Route path="/staff/analytics" element={<ChartPage><StaffAnalytics /></ChartPage>} />
+            <Route path="/staff" element={<LazyPage><StaffDashboard /></LazyPage>} />
+            <Route path="/staff/leads" element={<LazyPage><StaffLeads /></LazyPage>} />
+            <Route path="/staff/leads/:leadId" element={<LazyPage><StaffLeadDetail /></LazyPage>} />
+            <Route path="/staff/test-drives" element={<LazyPage><ConsultantDriveCalendar /></LazyPage>} />
+            <Route path="/staff/analytics" element={<LazyPage><StaffAnalytics /></LazyPage>} />
             {/* The pipeline is now the Kanban view of the lead page. */}
             <Route path="/staff/pipeline" element={<Navigate to="/staff/leads?view=kanban" replace />} />
             {/* Admin-only tools (hidden from the consultant menu; direct URLs get a no-permission notice). */}
             <Route element={<RequireStaff roles={['admin']} />}>
-              <Route path="/staff/trends" element={<ChartPage><VehicleTrends /></ChartPage>} />
-              <Route path="/staff/team" element={<StaffTeam />} />
-              <Route path="/staff/team/:showroomId" element={<StaffTeam />} />
-              <Route path="/staff/customers" element={<StaffCustomers />} />
-              <Route path="/staff/catalog" element={<AdminCatalog />} />
-              <Route path="/staff/media" element={<AdminMedia />} />
+              <Route path="/staff/trends" element={<LazyPage><VehicleTrends /></LazyPage>} />
+              <Route path="/staff/team" element={<LazyPage><StaffTeam /></LazyPage>} />
+              <Route path="/staff/team/:showroomId" element={<LazyPage><StaffTeam /></LazyPage>} />
+              <Route path="/staff/customers" element={<LazyPage><StaffCustomers /></LazyPage>} />
+              <Route path="/staff/catalog" element={<LazyPage><AdminCatalog /></LazyPage>} />
+              <Route path="/staff/media" element={<LazyPage><AdminMedia /></LazyPage>} />
             </Route>
           </Route>
         </Route>

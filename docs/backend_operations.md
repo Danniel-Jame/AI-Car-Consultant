@@ -76,6 +76,12 @@ For Docker development:
 docker compose up --build
 ```
 
+For a container start driven by `scripts/start_backend.py`, the process applies
+`alembic upgrade head` and then starts the API without seeding, so an idle
+service wakes quickly. To load the catalog and demo users on start, set
+`RUN_STARTUP_SEED=true` (or run `python -m scripts.load_catalog` /
+`python -m scripts.seed_demo_users` once).
+
 The backend container does not run migrations itself. Compose runs the
 one-shot `migrate` service, which reuses `p088-backend:local`. PostgreSQL data
 is stored in the named `postgres_data` volume and survives ordinary

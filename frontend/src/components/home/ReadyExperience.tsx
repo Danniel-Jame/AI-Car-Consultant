@@ -23,6 +23,8 @@ export function ReadyExperience() {
         width={1376}
         height={768}
         fetchPriority="low"
+        loading="lazy"
+        decoding="async"
       />
       <div className="home-ready__shade" aria-hidden="true" />
       <div className="home-ready__content">

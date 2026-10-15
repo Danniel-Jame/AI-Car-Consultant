@@ -1,7 +1,18 @@
+from pathlib import Path
+
+import pytest
+
 from scripts.data_pipeline.audit_dataset import audit
 from scripts.data_pipeline.reconcile_warranty import build as build_warranty
 
+RAW_GENERAL_DIR = Path(__file__).resolve().parents[2] / "data" / "raw" / "vinfast" / "general"
+requires_raw_captures = pytest.mark.skipif(
+    not any(RAW_GENERAL_DIR.glob("*.json")),
+    reason="data/raw/vinfast/general is local-only (not in the repository); run where the raw captures exist",
+)
 
+
+@requires_raw_captures
 def test_warranty_groups_follow_archived_excerpt():
     policy = build_warranty()
     personal = {vehicle_id: row for row in policy["warranties"] for vehicle_id in row["vehicle_ids"]}
@@ -12,6 +23,7 @@ def test_warranty_groups_follow_archived_excerpt():
     assert policy["charging_policy"]["free_charges_per_month"] == 10
 
 
+@requires_raw_captures
 def test_dataset_audit_reports_real_coverage():
     report = audit()
     assert report["errors"] == []

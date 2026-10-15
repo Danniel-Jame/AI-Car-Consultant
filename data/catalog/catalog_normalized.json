@@ -9272,7 +9272,7 @@
             {
               "id": "vf5_plus-vf5-exterior-city-concept-ai",
               "asset_type": "VEHICLE_EXTERIOR",
-              "url": "/vehicles/crawl/vf5/exterior-city-concept-ai.png",
+              "url": "/vehicles/crawl/vf5/exterior-city-concept-ai.webp",
               "format": "png",
               "color_code": "vf5_solar_ruby",
               "is_primary": false,
@@ -35707,7 +35707,7 @@
             {
               "id": "ecvan_base-ecvan-dealer-ec-van-1-1-png",
               "asset_type": "VEHICLE_EXTERIOR",
-              "url": "/vehicles/crawl/ecvan/dealer-ec-van-1-1.png",
+              "url": "/vehicles/crawl/ecvan/dealer-ec-van-1-1.webp",
               "format": "png",
               "color_code": "ecvan_infinity_blanc",
               "is_primary": false,
@@ -37539,7 +37539,7 @@
             {
               "id": "ecvan_sliding_door-ecvan-dealer-ec-van-1-1-png",
               "asset_type": "VEHICLE_EXTERIOR",
-              "url": "/vehicles/crawl/ecvan/dealer-ec-van-1-1.png",
+              "url": "/vehicles/crawl/ecvan/dealer-ec-van-1-1.webp",
               "format": "png",
               "color_code": "ecvan_infinity_blanc",
               "is_primary": false,
@@ -39371,7 +39371,7 @@
             {
               "id": "ecvan_no_sliding_door-ecvan-dealer-ec-van-1-1-png",
               "asset_type": "VEHICLE_EXTERIOR",
-              "url": "/vehicles/crawl/ecvan/dealer-ec-van-1-1.png",
+              "url": "/vehicles/crawl/ecvan/dealer-ec-van-1-1.webp",
               "format": "png",
               "color_code": "ecvan_infinity_blanc",
               "is_primary": false,
@@ -55908,7 +55908,7 @@
             {
               "id": "vf_wild_base-vf_wild-interior-concept-rear",
               "asset_type": "VEHICLE_INTERIOR",
-              "url": "/vehicles/crawl/vf_wild/interior-rear-concept-ai.png",
+              "url": "/vehicles/crawl/vf_wild/interior-rear-concept-ai.webp",
               "format": "png",
               "color_code": null,
               "is_primary": false,
@@ -55932,7 +55932,7 @@
             {
               "id": "vf_wild_base-vf_wild-interior-concept-door",
               "asset_type": "VEHICLE_INTERIOR",
-              "url": "/vehicles/crawl/vf_wild/interior-door-concept-ai.png",
+              "url": "/vehicles/crawl/vf_wild/interior-door-concept-ai.webp",
               "format": "png",
               "color_code": null,
               "is_primary": false,

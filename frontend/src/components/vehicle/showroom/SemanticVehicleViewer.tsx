@@ -389,6 +389,7 @@ export function SemanticVehicleViewer({
               className="sr-stage__img"
               loading="eager"
               fetchPriority="high"
+              decoding="async"
             />
 
             <svg

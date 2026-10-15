@@ -254,8 +254,17 @@ def _feature_terms(query, variants):
     return matched
 
 
+def format_vnd(amount) -> str:
+    """Price as shown to customers: "285 triệu" or "1.05 tỷ" (unit VNĐ added by caller)."""
+    num = float(amount)
+    if num >= 1_000_000_000:
+        return f"{num / 1_000_000_000:g} tỷ"
+    return f"{int(num / 1_000_000)} triệu"
+
+
 def _matches_term(term: str, folded_query: str) -> bool:
-    t_folded = _fold(term)
+    # Queries fold "đ" to "d" (NFD keeps "đ"), so terms must too or "quãng đường" never matches.
+    t_folded = _fold(term).replace("đ", "d")
     if " " in t_folded:
         return t_folded in folded_query
     return bool(re.search(rf"\b{re.escape(t_folded)}\b", folded_query))
@@ -339,11 +348,7 @@ def answer(query, *, compare=False, db=None, context=None):
             value = fact.get("value_numeric") if fact.get("value_numeric") is not None else fact.get("value_text")
             unit = fact.get("unit") or ""
             if isinstance(value, (int, float)) and (field == "list_price_vnd" or unit.upper() == "VND"):
-                num = float(value)
-                if num >= 1_000_000_000:
-                    value = f"{num / 1_000_000_000:g} tỷ"
-                else:
-                    value = f"{int(num / 1_000_000)} triệu"
+                value = format_vnd(value)
                 unit = "VNĐ"
             elif isinstance(value, float):
                 value = f"{value:g}"

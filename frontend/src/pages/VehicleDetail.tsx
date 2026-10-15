@@ -567,7 +567,7 @@ function VehicleDetailContent() {
             <p className="v-lede">{vehicle.description ?? 'Thông tin phiên bản và thông số kỹ thuật đang được cập nhật.'}</p>
             <span className={`inv-item__status inv-item__status--${(vehicle.lifecycle_status ?? '').toLowerCase()}`}>{status[vehicle.lifecycle_status ?? ''] ?? 'Thông tin đang cập nhật'}</span>
           </div>
-          <div className="vdetail__stage vdetail__stage--no-variant">{referenceFrame ? <img src={referenceFrame.url} alt={referenceFrame.label} className="vdetail__photo" /> : <div className="vdetail__media-missing"><strong>Ảnh đang cập nhật</strong></div>}
+          <div className="vdetail__stage vdetail__stage--no-variant">{referenceFrame ? <img src={referenceFrame.url} alt={referenceFrame.label} className="vdetail__photo" loading="eager" fetchPriority="high" decoding="async" /> : <div className="vdetail__media-missing"><strong>Ảnh đang cập nhật</strong></div>}
             {referenceFrame?.illustrative && <span className="vdetail__concept-note">Phác họa AI · không phải ảnh xe thật</span>}
             {(mediaView === 'interior' ? interiorPhotos : exteriorPhotos).length > 1 && <div className="vdetail__media-strip" aria-label={`Ảnh ${mediaView === 'interior' ? 'nội thất' : 'ngoại thất'}`}>{(mediaView === 'interior' ? interiorPhotos : exteriorPhotos).map((frame, index) => <button type="button" key={frame.id} aria-label={frame.label || `Ảnh ${index + 1}`} aria-pressed={frame.id === referenceFrame.id} onClick={() => setGalleryId(frame.id)}><span className="vdetail__thumb-photo" style={{ backgroundImage: `url(${frame.url})` }} /></button>)}</div>}
           </div>

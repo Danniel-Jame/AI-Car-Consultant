@@ -55,7 +55,7 @@ function SpinCanvas({ color, frame, zoom, poster, onProgress }: { color: SpinCol
     context.drawImage(image, 0, 0, 1024, 576);
     setHasDrawn(true);
   }, [frame, revision, color]);
-  return <>{!hasDrawn && <img className="vf3-studio__poster" src={poster} alt="VF 3 — đang tải góc nhìn" />}<canvas ref={canvas} width={1024} height={576} style={{ transform: `scale(${zoom})` }} aria-label="Ngoại thất VinFast VF 3" /></>;
+  return <>{!hasDrawn && <img className="vf3-studio__poster" src={poster} alt="VF 3 — đang tải góc nhìn" decoding="async" />}<canvas ref={canvas} width={1024} height={576} style={{ transform: `scale(${zoom})` }} aria-label="Ngoại thất VinFast VF 3" /></>;
 }
 
 export function VF3Showroom({ initialManifest, poster = '/vehicles/crawl/vf3/vf3_mau_trang.webp', cabin = '/vehicles/crawl/vf3/vf3_interior_cockpit.webp' }: { initialManifest?: SpinManifest; poster?: string; cabin?: string } = {}) {
@@ -115,9 +115,9 @@ export function VF3Showroom({ initialManifest, poster = '/vehicles/crawl/vf3/vf3
         onPointerDown={event => { if (event.button !== 0) return; event.currentTarget.setPointerCapture(event.pointerId); drag.current = { x: event.clientX, frame, width: event.currentTarget.clientWidth }; }}
         onPointerMove={move} onPointerUp={() => { drag.current = null; }} onPointerCancel={() => { drag.current = null; }} onLostPointerCapture={() => { drag.current = null; }}
         onKeyDown={event => { if (['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) { event.preventDefault(); setFrame(event.key === 'Home' ? 0 : event.key === 'End' ? count - 1 : wrapFrame(frame + (event.key === 'ArrowRight' ? 1 : -1), count)); } }}>
-        {color ? <SpinCanvas key={attempt} color={color} frame={frame} zoom={zoom} poster={poster} onProgress={report} /> : <img src={poster} alt="VinFast VF 3 màu trắng" />}
+        {color ? <SpinCanvas key={attempt} color={color} frame={frame} zoom={zoom} poster={poster} onProgress={report} /> : <img src={poster} alt="VinFast VF 3 màu trắng" decoding="async" />}
         <span className="vf3-studio__drag">Kéo để xoay xe</span>
-      </div> : <div className="vf3-studio__cabin"><img src={cabin} alt="Khoang lái VF 3 nhìn từ cửa bên hành khách" style={{ transform: `scale(${zoom})` }} /><span className="vf3-studio__caption">Khoang lái · ảnh tham khảo, chưa có góc nhìn 360°</span></div>}
+      </div> : <div className="vf3-studio__cabin"><img src={cabin} alt="Khoang lái VF 3 nhìn từ cửa bên hành khách" loading="lazy" decoding="async" style={{ transform: `scale(${zoom})` }} /><span className="vf3-studio__caption">Khoang lái · ảnh tham khảo, chưa có góc nhìn 360°</span></div>}
       <div className="vf3-studio__tools" role="group" aria-label="Điều khiển góc nhìn">
         {mode === 'exterior' && <><button type="button" onClick={() => setFrame(wrapFrame(frame - 1, count))} aria-label="Xoay sang trái">←</button><button type="button" onClick={() => setFrame(wrapFrame(frame + 1, count))} aria-label="Xoay sang phải">→</button></>}
         <button type="button" disabled={zoom <= 1} onClick={() => setZoom(z => Math.max(1, z - .15))} aria-label="Thu nhỏ">−</button>

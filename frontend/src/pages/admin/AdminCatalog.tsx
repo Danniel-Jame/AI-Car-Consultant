@@ -227,7 +227,7 @@ export function AdminCatalog() {
             {selectedVehicle && (
               <>
                 <section className="awb-panel awb-hero">
-                  <div className="awb-hero__img">{heroImage && <img src={heroImage} alt="" />}</div>
+                  <div className="awb-hero__img">{heroImage && <img src={heroImage} alt="" decoding="async" />}</div>
                   <div>
                     <h2>{selectedVehicle.name}</h2>
                     <div className="awb-hero__meta">
