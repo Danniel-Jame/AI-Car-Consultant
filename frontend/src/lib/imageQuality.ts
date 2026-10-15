@@ -28,7 +28,12 @@ const REAL_PATH = new Map(Object.keys(META).map((path) => [path.toLowerCase(), p
  * The served spelling of a vehicle photo URL. Catalog rows sometimes lower-case a file
  * name; Windows finds the file anyway, but the dev server and Linux hosts match case
  * exactly and answer with the HTML page, which shows as an empty thumbnail.
+ * A PNG with a WebP sibling resolves to the much smaller WebP.
  */
 export function canonicalMediaUrl(url: string): string {
+  if (/\.png$/i.test(url)) {
+    const webp = REAL_PATH.get(url.toLowerCase().replace(/\.png$/, '.webp'));
+    if (webp) return webp;
+  }
   return META[url] ? url : REAL_PATH.get(url.toLowerCase()) ?? url;
 }

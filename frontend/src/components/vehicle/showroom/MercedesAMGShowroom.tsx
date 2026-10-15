@@ -69,7 +69,7 @@ function SpinCanvas({
 
   return (
     <>
-      {!hasDrawn && <img className="mercedes-studio__poster" src={poster} alt={`Mercedes-AMG ${color.label}`} />}
+      {!hasDrawn && <img className="mercedes-studio__poster" src={poster} alt={`Mercedes-AMG ${color.label}`} decoding="async" />}
       <canvas
         ref={canvas}
         width={1024}
@@ -264,7 +264,7 @@ export function MercedesAMGShowroom({
                 onProgress={report}
               />
             ) : (
-              <img src={poster} alt="Mercedes-AMG GT 43 màu đen Obsidian" />
+              <img src={poster} alt="Mercedes-AMG GT 43 màu đen Obsidian" decoding="async" />
             )}
             <span className="mercedes-studio__drag">Kéo để xoay xe</span>
           </div>
@@ -274,10 +274,12 @@ export function MercedesAMGShowroom({
               <img
                 src={manifest.value.interior.upholsteryImages[upholsteryId]}
                 alt={`Nội thất Mercedes-AMG GT 43 - ${upholstery.vietnamese}`}
+                loading="lazy"
+                decoding="async"
                 style={{ transform: `scale(${zoom})` }}
               />
             ) : (
-              <img src={cabin} alt="Khoang lái Mercedes-AMG GT 43" style={{ transform: `scale(${zoom})` }} />
+              <img src={cabin} alt="Khoang lái Mercedes-AMG GT 43" loading="lazy" decoding="async" style={{ transform: `scale(${zoom})` }} />
             )}
             <span className="mercedes-studio__caption">Khoang lái · ảnh tham khảo</span>
           </div>

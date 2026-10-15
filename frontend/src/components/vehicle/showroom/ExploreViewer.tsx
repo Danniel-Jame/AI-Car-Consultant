@@ -99,6 +99,7 @@ export function ExploreViewer({ vehicleId, vehicleName, variantId, variantName, 
             src={image}
             alt={imageAlt}
             className="sr-stage__img"
+            decoding="async"
             onLoad={(e) => {
               const img = e.target as HTMLImageElement;
               if (img.naturalWidth > 0 && img.naturalHeight > 0) {

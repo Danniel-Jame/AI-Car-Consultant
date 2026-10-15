@@ -58,7 +58,7 @@ useEffect(() => {
 
   return (
     <>
-      {!hasDrawn && <img className="vf3-studio__poster" src={poster} alt="Đang tải góc nhìn" />}
+      {!hasDrawn && <img className="vf3-studio__poster" src={poster} alt="Đang tải góc nhìn" decoding="async" />}
       <canvas
         ref={canvas}
         width={1024}
@@ -201,7 +201,7 @@ export function SpinShowroom({
           {color ? (
             <SpinCanvas key={attempt} color={color} frame={frame} zoom={zoom} poster={poster} onProgress={report} />
           ) : (
-            <img src={poster} alt={`${vehicleName} mặc định`} />
+            <img src={poster} alt={`${vehicleName} mặc định`} decoding="async" />
           )}
           <span className="vf3-studio__drag">{dragLabel}</span>
         </div>

@@ -49,7 +49,7 @@ export function AuthShell({ image, imageAlt, photoPosition, eyebrow, title, lede
   const active = activeKey ?? panes[0]?.key;
   return (
     <div className={`auth auth--${tone} auth--${size}${brand ? ' auth--standalone' : ''}`}>
-      <img src={image} alt="" className="auth__photo" decoding="async" fetchPriority="high" style={photoPosition ? { objectPosition: photoPosition } : undefined} />
+      <img src={image} alt="" className="auth__photo" loading="eager" decoding="async" fetchPriority="high" style={photoPosition ? { objectPosition: photoPosition } : undefined} />
       <div className="auth__veil" aria-hidden="true" />
       <section className="auth__visual" aria-label={imageAlt}>
         {brand && (

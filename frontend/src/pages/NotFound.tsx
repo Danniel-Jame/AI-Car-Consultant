@@ -21,7 +21,7 @@ export function NotFound() {
   const { pathname } = useLocation();
   return (
     <section className="nf" aria-labelledby="nf-title">
-      <img className="nf__bg" src="/cinematic/vinfast-showroom-trio.webp" alt="" aria-hidden="true" />
+      <img className="nf__bg" src="/cinematic/vinfast-showroom-trio.webp" alt="" aria-hidden="true" decoding="async" />
       <span className="nf__glow" aria-hidden="true" />
       <span className="nf__code" aria-hidden="true">404</span>
 
