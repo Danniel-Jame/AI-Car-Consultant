@@ -10,6 +10,28 @@ jobs:
   lint-and-test:
     runs-on: [self-hosted, p088]
 
+    services:
+      postgres:
+        image: postgres:18.6-alpine
+        env:
+          POSTGRES_DB: p088_test
+          POSTGRES_USER: p088
+          POSTGRES_PASSWORD: p088_test_password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U p088 -d p088_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+
+    env:
+      APP_ENV: test
+      OPENAI_API_KEY: test-key
+      DATABASE_URL: postgresql+psycopg2://p088:p088_test_password@localhost:5432/p088_test
+      EMBEDDER: hashing
+      VECTOR_BACKEND: bm25
+
     steps:
       - uses: actions/checkout@v4
 
@@ -24,6 +46,12 @@ jobs:
 
       - name: Lint with ruff
         run: ruff check src/ tests/
+
+      - name: Run migrations
+        run: python -m alembic upgrade head
+
+      - name: Seed catalog
+        run: python -m scripts.load_catalog
 
       - name: Run tests
         run: pytest tests/ -v --tb=short

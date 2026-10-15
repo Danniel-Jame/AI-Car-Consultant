@@ -7,7 +7,7 @@ from sqlalchemy import select
 
 from src.database import get_session_factory
 from src.models.catalog import CatalogFact, Source
-from src.services.grounded_answers import answer
+from src.services.grounded_answers import answer, format_vnd
 
 DATASET = Path("eval/Golden/catalog_factual_50.json")
 
@@ -43,7 +43,8 @@ def run() -> tuple[int, list[str]]:
                 failures.append(f"{case['id']}: catalog value or provenance changed")
                 continue
             response = answer(case["question"], db=db)
-            value = f"{float(case['expected_value']):g}"
+            # Prices are shown as "285 triệu"; other numbers as plain values like "215".
+            value = format_vnd(case["expected_value"]) if case["unit"] == "VND" else f"{float(case['expected_value']):g}"
             if value not in response or case["source_url"] not in response:
                 failures.append(f"{case['id']}: answer omitted exact value or source")
         for case in dataset["reused_legacy_cases"]:
