@@ -77,7 +77,44 @@ runner into `/home/ghrunner/actions-runner` and runs
 `bin/installdependencies.sh`. It does **not** register the runner: the
 registration token lives one hour, so run `config.sh` by hand after bootstrap.
 
+## Load test
+
+`loadtest/catalog-browse.js` is a read-only k6 script for the public catalog
+API (list, filters, vehicle detail, health); chat is excluded because it calls
+the paid LLM and is rate limited per IP. Two modes via `MODE`: `browse` = 50
+then 100 concurrent visitors with 1-3 s think time (realistic traffic),
+`stress` = 100 VUs without think time (maximum throughput). Run it from
+another machine (e.g. the CI runner) so the app host is not measured under its
+own load:
+
+```bash
+docker run --rm -v "$PWD/deploy/aws/loadtest:/scripts:ro" -v /tmp/k6out:/out \
+  -e BASE_URL=https://<API_DOMAIN> -e MODE=browse \
+  grafana/k6:0.54.0 run /scripts/catalog-browse.js
+```
+
 ## Rules
 
 - Shell scripts are LF-only with `#!/usr/bin/env bash` and must run on Ubuntu 24.04.
 - No real secrets, keys, account IDs or IPs are committed here.
+
+## Monitoring
+
+Self-hosted, open source, on the app host as a separate compose project `p088-mon`
+(`host/monitoring/`): Prometheus (15 days retention), Grafana, node-exporter (host CPU/RAM/disk),
+cAdvisor (per-container CPU/RAM), postgres-exporter, plus Caddy's built-in HTTP metrics
+(request rate, latency, status codes) scraped from the internal `:2020` site. `deploy.sh`
+syncs the files but does not start or restart the stack; after changing them run:
+
+```bash
+docker compose --env-file /opt/p088/.env -f /opt/p088/monitoring/compose.yml up -d
+```
+
+- Grafana: `https://<API_DOMAIN>/grafana/`, user `admin`, dashboard **P-088 / P-088 Overview**.
+- Password: `aws ssm get-parameter --name /p088/app/GRAFANA_ADMIN_PASSWORD --with-decryption --query Parameter.Value --output text --profile p088 --region ap-southeast-1`
+  (copied into `GRAFANA_ADMIN_PASSWORD` in `/opt/p088/.env`).
+- Alert rules (`host/monitoring/rules.yml`: RAM, disk, CPU, 5xx, p95 latency, backend/Postgres down, stale backup)
+  show in Grafana and Prometheus but are not pushed anywhere until a notifier (e.g. Discord) is configured.
+- Pushed alerts today come from AWS: CloudWatch alarms `p088-*` (instance checks with auto-recover/reboot,
+  CPU, CPU surplus charges) and the Route 53 health check on `/health` (alarm `p088-api-down`, us-east-1),
+  both to SNS topic `p088-alerts` by email.

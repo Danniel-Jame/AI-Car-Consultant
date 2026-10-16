@@ -1,6 +1,22 @@
+{
+	servers {
+		metrics
+	}
+}
+
 {$API_DOMAIN} {
 	encode zstd gzip
-	reverse_proxy backend:8000 {
-		header_up X-Real-IP {remote_host}
+	handle /grafana* {
+		reverse_proxy p088-grafana:3000
 	}
+	handle {
+		reverse_proxy backend:8000 {
+			header_up X-Real-IP {remote_host}
+		}
+	}
+}
+
+# Prometheus scrape endpoint, reachable only inside the Docker network (port not published).
+:2020 {
+	metrics
 }
