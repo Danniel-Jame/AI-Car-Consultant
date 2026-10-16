@@ -44,13 +44,27 @@ jobs:
     env:
       APP_ENV: test
       DATABASE_URL: postgresql+psycopg2://p088:p088_test_password@localhost:5432/p088_test
-      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
       # Use hashing embedder + BM25 in CI (no model download)
       EMBEDDER: hashing
       VECTOR_BACKEND: bm25
 
     steps:
       - uses: actions/checkout@v4
+
+      - name: Load OpenAI key (GitHub secret, else SSM /p088/runner/OPENAI_API_KEY)
+        env:
+          SECRET_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: |
+          K="$SECRET_KEY"
+          if [ -z "$K" ]; then
+            K=$(aws ssm get-parameter --name /p088/runner/OPENAI_API_KEY --with-decryption --query Parameter.Value --output text --region ap-southeast-1 2>/dev/null || true)
+          fi
+          if [ -n "$K" ]; then
+            echo "::add-mask::$K"
+            echo "OPENAI_API_KEY=$K" >> "$GITHUB_ENV"
+          else
+            echo "::warning::No OpenAI key (GitHub secret or SSM /p088/runner/OPENAI_API_KEY); LLM-dependent cases will fail"
+          fi
 
       - name: Set up Python
         uses: actions/setup-python@v5
