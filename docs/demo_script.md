@@ -78,7 +78,6 @@
 | Area | Status | Talking point |
 |---|---|---|
 | **3D Showroom** | 5% — research only | "3D GLB showroom is on the roadmap pending licensed asset acquisition. Today's viewer is the high-res image gallery with hotspot navigation." (see `docs/3d_asset_pipeline.md`) |
-| **Live cloud URL** | Local only | "We have docker-compose working locally. Cloud deploy (Railway/Render) is on the punch-list for next week." |
 | **Factual grounding** | 52/52 deterministic PASS | "50 catalog facts plus 2 supported legacy claims run green on every E2E (`python -m scripts.run_factual_eval`). Legacy-200 audit shows only gc012/gc022 currently resolvable to exact catalog claims; the rest need review or new evaluators." |
 | **OpenTelemetry** | Structured JSON logs | "We emit structured JSON logs with `request_id` and `session_id` for every chat. Full OTel spans are next sprint." |
 
