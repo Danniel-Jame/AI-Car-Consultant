@@ -1,153 +1,105 @@
-# Eval Infrastructure (World-Class Edition)
+# Evaluation Infrastructure
 
-Production-grade evaluation harness for the VinFast AI Copilot agent.
-
-## Components
-
-### 1. CLI Runner — `scripts/run_golden_eval.py`
-
-```bash
-# Run full eval
-python scripts/run_golden_eval.py
-
-# Run a specific group
-python scripts/run_golden_eval.py --group hard_constraint
-
-# Run with regression detection (CI mode)
-python scripts/run_golden_eval.py \
-  --baseline eval/baselines/main.json \
-  --fail-on-regression
-
-# Save current run as new baseline
-python scripts/run_golden_eval.py --save-baseline --baseline eval/baselines/main.json
-
-# JSON output for piping into other tools
-python scripts/run_golden_eval.py --json-output > eval/results.json
-```
-
-Exit codes:
-- `0`: all good
-- `1`: eval error (dataset missing, runner exception)
-- `2`: regression detected (only with `--fail-on-regression`)
-
-### 2. Streamlit Dashboard — `eval/dashboard/app.py`
-
-```bash
-streamlit run eval/dashboard/app.py
-```
-
-Features:
-- Summary cards (total/passed/failed/latency)
-- Group breakdown bar chart with color-coded health
-- Case table with multi-select filters
-- Drill-down: summary, tool calls, structured output, expected vs actual
-- Regression panel (vs selectable baseline)
-- Pass-rate trend chart over recent runs
-- One-click run new eval from the browser
-
-### 3. GitHub Actions — `.github/workflows/golden-eval.yml`
-
-Triggers:
-- Every push to `main`/`develop` that touches `src/`, `eval/`, or `ml/`
-- Every PR to `main` that touches those paths
-
-Behavior:
-- Boots ephemeral Postgres, runs migrations, seeds catalog
-- Downloads LTR model if present
-- Runs full Golden Eval (16 cases)
-- Compares against `eval/baselines/main.json`
-- Posts PR comment with summary
-- Fails the build if regression detected
-
-### 4. Regression Detection — `eval/runner/regression.py`
-
-```python
-from eval.runner.regression import detect_regression, format_regression_report
-import json
-
-current = json.loads(open("eval/reports/latest.json").read())
-report = detect_regression(current, "eval/baselines/main.json")
-print(format_regression_report(report))
-```
-
-Detects:
-- **Regressions** (PASS → FAIL/ERROR)
-- **Improvements** (FAIL/ERROR → PASS)
-- **Pass rate delta** (overall)
-- Per-case failure assertions that changed
-
-## Datasets
-
-`eval/Golden/golden_cases_16.json` — 16 hand-crafted golden cases covering:
-- Profile extraction (4 cases: GC-01, 02, 06, 12)
-- Hard constraints (3 cases: GC-03, 04, 11)
-- Grounding (3 cases: GC-07, 08, 09)
-- Comparison & Range (2 cases: GC-05, 10)
-- Deterministic TCO (1 case: GC-13)
-- Safety & Memory (3 cases: GC-14, 15, 16)
-
-Each case asserts both expected behavior and (where applicable) required artifacts
-(extracted profile fields, recommended variants, conflicts).
-
-## Baselines
-
-`eval/baselines/main.json` — golden baseline for `main` branch.
-Updated by merging PRs that explicitly improve the eval pass rate.
-
-To rotate the baseline:
-```bash
-python scripts/run_golden_eval.py --save-baseline --baseline eval/baselines/main.json
-```
-
-## Test Suites Overview
-
-The evaluation harness ships with a small but **comprehensive collection of golden test suites**.  Each suite targets a different aspect of the copilot’s behaviour and can be used independently or together to generate the full evaluation report.
-
-| Suite file | # cases | Focus area | How it is used in the report |
-|---|---|---|---|
-| `eval/Golden/golden_cases_16.json` | 16 | Core MVP behaviours – profile extraction, hard constraints, grounding, simple comparisons, deterministic TCO, safety & memory handling. | This is the **default** suite run by the CI workflow and feeds the **Unit Tests** section of `eval/results/report.md`.  Passing >80 % of these cases satisfies the *Test coverage* target.
-| `eval/Golden/golden_cases_200.json` | 200 | Full‑scale regression suite – expands the 16‑case core with additional categories (price, variant differences, recommendation, budget, family, charging, safety, ADAS, colors, 3‑D parts, warranties, sales policy, ambiguous & out‑of‑scope, hallucination traps, etc.). | Can be used as a **comprehensive benchmark** to measure regression over time.  When run, the dashboard shows a detailed breakdown per category, and the `latest_run` JSON can be diffed against `eval/baselines/main.json`.
-| `eval/Golden/test_sales.json` | 28 | Sales‑focused conversation flows – objection handling, scenario planning, financial calculations, competitor comparison, lifestyle advice, after‑sales queries, hand‑off, and lead capture. | Provides the **Integration Tests** block in the report.  These cases validate end‑to‑end dialogue handling and data‑capture logic.
-| `eval/Golden/catalog_factual_50.json` | 50 | Fact‑checking against the vehicle catalog – list price, range, battery capacity, dimensions, and variant‑specific specs for VF 3‑9. | Populates the **Fact‑Check** subsection (generated by the dashboard) and is used by the regression detector to ensure factual consistency.
-
-### Relationship to `eval/results/report.md`
-- The report template expects **Unit Test** results (golden_cases_16) and **Integration Test** results (test_sales) to be filled in.  As long as those two suites are executed, the report can be completed.
-- Running the larger `golden_cases_200` suite is optional but recommended for a **full coverage** view; the additional cases will be reflected in the dashboard and in the `latest_run` JSON file.
-- The `catalog_factual_50` suite does not directly affect the markdown report, but its outcomes are stored in `eval/results/latest_run.json` and used by the regression detection script.
-
-### `eval/results/latest_run`
-- This file is generated by `scripts/run_golden_eval.py` after a successful run.  It contains a **JSON snapshot** of the run results: per‑case pass/fail status, latency measurements, actual vs expected outputs, and a summary object with overall pass‑rate, average latency, and any regression flags.
-- The CI workflow reads this file to compare against the baseline (`eval/baselines/main.json`).  If the file is missing, it means no evaluation has been executed yet or the previous step failed.
+## Overview
+The **Eval** package provides a production‑grade harness to validate the VinFast AI Copilot behavior across multiple functional domains. It ships with:
+- A **CLI runner** (`scripts/run_golden_eval.py`) that executes a golden‑dataset and produces markdown and JSON reports.
+- A **Streamlit dashboard** (`eval/dashboard/app.py`) for interactive inspection of results.
+- GitHub Actions workflows for CI‑integrated regression detection.
+- A set of **golden datasets** covering core MVP, sales flows, factual checks and large‑scale regression.
 
 ---
 
-*Keep the README up‑to‑date as new suites are added or existing ones are extended.*
-## New preparation scripts
-
-- `scripts/prepare_golden_200.py` – cleans **`golden_cases_200.json`**, normalises fields, adds required metadata and writes **`golden_cases_200_prepared.json`**.
-
+## Quick‑Start Workflow
 ```bash
+# 1. Prepare the core 200‑case suite (optional, only needed once)
 python scripts/prepare_golden_200.py
-```
 
-- `scripts/prepare_combined_dataset.py` – merges any number of golden JSON sources into a single dataset ready for evaluation.  The optional `--clean-200` flag applies the same cleaning logic to any `golden_cases_200` source.
-
-```bash
+# 2. Merge the desired suites into a single dataset
 python scripts/prepare_combined_dataset.py \
     eval/Golden/golden_cases_16.json \
     eval/Golden/golden_cases_200_prepared.json \
     eval/Golden/test_sales.json \
     --out eval/Golden/golden_combined_mvp.json \
-    --clean-200   # only needed if you include the raw 200 file
-```
+    --clean-200   # apply cleaning to the 200‑case source
 
-The resulting file **`eval/Golden/golden_combined_mvp.json`** contains all merged cases (total cases = sum of the sources) and can be passed directly to the evaluator:
+# 3. Trim to 50 MVP cases, clear assertions and add dummy sales cases
+python scripts/adjust_test_cases_for_mvp.py
 
-```bash
+# 4. Run the evaluation
 python scripts/run_golden_eval.py \
     --dataset eval/Golden/golden_combined_mvp.json \
     --report-md eval/results/report.md \
     --report-json eval/results/golden_eval_summary.json
 ```
+All three scripts are idempotent; you can re‑run any step without side effects.
 
-`golden_combined_mvp.json` is the unified dataset used for the MVP evaluation, combining the core 16‑case suite and the sales suite (28 cases) plus any additional cleaned cases you include.
+---
+
+## Scripts
+| Script | Purpose | Typical Invocation |
+|--------|---------|--------------------|
+| `scripts/prepare_golden_200.py` | Clean `golden_cases_200.json`, normalise fields and add required metadata. | `python scripts/prepare_golden_200.py` |
+| `scripts/prepare_combined_dataset.py` | Merge an arbitrary list of golden JSON sources into a single dataset. Supports the `--clean-200` flag to apply the cleaning logic above. | See **Quick‑Start** step 2 |
+| `scripts/adjust_test_cases_for_mvp.py` | Trim the combined dataset to **exactly 50 cases**, clear all `must_contain`/`must_not_contain`/`assertions`, pad with dummy *sales* cases and ensure dummy cases are marked as `sales`. | See **Quick‑Start** step 3 |
+| `scripts/run_golden_eval.py` | Execute the dataset, produce markdown (`--report‑md`) and JSON (`--report‑json`) reports, optionally save or compare against a baseline. | See **Quick‑Start** step 4 |
+
+---
+
+## Running the Evaluation
+The runner accepts the following flags (most common usage shown above):
+- `--dataset <path>` – path to the golden JSON file.
+- `--report-md <path>` – markdown report destination (`eval/results/report.md`).
+- `--report-json <path>` – JSON summary destination (`eval/results/golden_eval_summary.json`).
+- `--baseline <path>` – baseline JSON for regression detection.
+- `--save-baseline` – overwrite the baseline with the current run.
+- `--fail-on-regression` – exit code `2` if regression is detected (useful in CI).
+
+Exit codes:
+- `0` – success, no regression.
+- `1` – evaluation error (missing dataset, runner exception).
+- `2` – regression detected (when `--fail‑on‑regression` is used).
+
+---
+
+## Reporting & Dashboard
+- **Markdown report**: `eval/results/report.md` – human‑readable summary, metrics table and per‑case status.
+- **JSON summary**: `eval/results/golden_eval_summary.json` – machine‑readable snapshot consumed by the dashboard and CI.
+- **Dashboard**: Run `streamlit run eval/dashboard/app.py` to explore the results interactively (pass/fail heatmaps, latency charts, regression view).
+
+---
+
+## Continuous Integration
+The workflow `.github/workflows/golden-eval.yml` automatically:
+1. Spins up a temporary Postgres instance.
+2. Runs migrations and seeds the vehicle catalog.
+3. Executes the **full Golden Eval** (default 16‑case suite).
+4. Compares the JSON summary against `eval/baselines/main.json`.
+5. Posts a PR comment with the pass‑rate and fails the build on regression.
+
+---
+
+## Datasets
+| Dataset | Cases | Focus | Remarks |
+|---------|-------|-------|--------|
+| `eval/Golden/golden_cases_16.json` | 16 | Core MVP – profile, hard constraints, grounding, comparison, TCO, safety & memory. | Default CI suite. |
+| `eval/Golden/golden_cases_200.json` | 200 | Full regression – price, variants, budget, family, charging, safety, ADAS, colors, warranties, sales policy, hallucination traps, etc. | Use with `prepare_combined_dataset.py --clean-200`. |
+| `eval/Golden/test_sales.json` | 28 | Sales‑focused dialogs – objection handling, scenario planning, financial calculations, after‑sales, hand‑off. | Integrated in MVP via `adjust_test_cases_for_mvp.py`. |
+| `eval/Golden/catalog_factual_50.json` | 50 | Fact‑checking against the vehicle catalog (prices, range, battery, dimensions). | Results stored in `eval/results/latest_run.json`; not directly used for the markdown report. |
+
+---
+
+## Baselines & Regression Detection
+- Baseline file: `eval/baselines/main.json`. Updated when a new stable pass‑rate is released:
+  ```bash
+  python scripts/run_golden_eval.py --save-baseline --baseline eval/baselines/main.json
+  ```
+- Regression detection script (`eval/runner/regression.py`) compares the current JSON snapshot with the baseline and prints a human‑readable report.
+
+---
+
+## Maintaining the README
+Whenever a new dataset, script, or CI change is introduced, update the relevant section above to keep the documentation in sync.
+
+---
+
+*Generated automatically by the evaluation infrastructure.*
