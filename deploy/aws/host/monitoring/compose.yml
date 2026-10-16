@@ -101,9 +101,29 @@ services:
     networks:
       - p088
 
+  alertmanager:
+    # v0.27.0's config validator rejects webhook_url_file (fixed in v0.28.0);
+    # pin to the first line that can load alertmanager.yml.
+    image: prom/alertmanager:v0.28.1
+    container_name: p088-alertmanager
+    restart: unless-stopped
+    <<: *default-logging
+    environment:
+      DISCORD_WEBHOOK_URL: ${DISCORD_WEBHOOK_URL:-}
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - 'printf "%s" "$$DISCORD_WEBHOOK_URL" > /tmp/discord_webhook_url && exec /bin/alertmanager --config.file=/etc/alertmanager/alertmanager.yml --storage.path=/alertmanager'
+    volumes:
+      - ./alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
+      - am_data:/alertmanager
+    mem_limit: 64m
+    networks:
+      - p088
+
 volumes:
   prom_data:
   grafana_data:
+  am_data:
 
 networks:
   p088:

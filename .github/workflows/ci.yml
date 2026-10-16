@@ -58,3 +58,11 @@ jobs:
         env:
           APP_ENV: test
           OPENAI_API_KEY: test-key
+
+      - name: Notify Discord on failure (main only)
+        if: failure() && github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          W=$(aws ssm get-parameter --name /p088/runner/DISCORD_WEBHOOK_URL --with-decryption --query Parameter.Value --output text --region ap-southeast-1 2>/dev/null || true)
+          [ -n "$W" ] || exit 0
+          P=$(jq -n --arg c "❌ CI trên main lỗi (${GITHUB_SHA::12}) — ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" '{content:$c}')
+          curl -fsS -H 'Content-Type: application/json' -d "$P" "$W" >/dev/null || true

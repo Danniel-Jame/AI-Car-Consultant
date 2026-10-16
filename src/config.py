@@ -26,6 +26,11 @@ class Settings(BaseSettings):
     jwt_algorithm: str = "HS256"
     jwt_expire_minutes: int = 1440  # 24 hours
 
+    # Observability (Sentry). Empty DSN disables it (local dev, tests, CI).
+    sentry_dsn: str = ""
+    sentry_traces_sample_rate: float = Field(default=0.1, ge=0.0, le=1.0)
+    app_release: str = ""
+
     # Abuse protection (per client IP, in-process; see src/services/rate_limit.py)
     rate_limit_enabled: bool = True
     # Only enable behind a proxy that overwrites X-Real-IP (the bundled nginx does).

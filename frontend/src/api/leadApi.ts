@@ -4,6 +4,7 @@
  * TestDriveCreate/ReviewUpdate exactly — backend wins.
  */
 import { request } from '../lib/api';
+import { track } from '../lib/monitoring';
 import type {
   LeadClassification,
   ConsultantLeadContext,
@@ -21,11 +22,13 @@ import type {
 } from '../types/api';
 
 export function createLead(payload: LeadCreate): Promise<LeadResponse> {
-  return request<LeadResponse>('/leads', { method: 'POST', body: payload });
+  return request<LeadResponse>('/leads', { method: 'POST', body: payload })
+    .then((r) => { track('lead_submitted'); return r; });
 }
 
 export function createTestDrive(payload: TestDriveCreate): Promise<TestDriveResponse> {
-  return request<TestDriveResponse>('/test-drive-requests', { method: 'POST', body: payload });
+  return request<TestDriveResponse>('/test-drive-requests', { method: 'POST', body: payload })
+    .then((r) => { track('test_drive_booked'); return r; });
 }
 
 export function myLeads(): Promise<CustomerLeadItem[]> {

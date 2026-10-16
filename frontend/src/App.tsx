@@ -8,9 +8,9 @@
  *   AICopilot (portal drawer)
  */
 
-import { BrowserRouter as Router, Routes, Route, Link, Navigate, useNavigate } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { ScrollToTop } from './components/layout/ScrollToTop';
-import { lazy, Suspense, useMemo, useRef, useState, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { motion, MotionConfig, useReducedMotion, useScroll, useTransform } from 'framer-motion';
 import { useAsync } from 'react-use';
@@ -47,6 +47,7 @@ import { usageLabel } from './lib/catalogLabels';
 import { fadeUp, prefersSimplifiedMotion, staggerParent } from './lib/motion';
 import { useCinematicVideo } from './lib/cinematicVideo';
 import { useSectionPager } from './lib/sectionPager';
+import { trackPageview } from './lib/monitoring';
 import './styles/tokens.css';
 import './styles/base.css';
 import './styles/v-showroom.css';
@@ -326,11 +327,21 @@ const Home = () => {
 
 // === Root App ==============================================================
 
+// Fires a pageview (and vehicle/compare events) on every route change.
+function PageviewTracker() {
+  const location = useLocation();
+  useEffect(() => {
+    trackPageview(location.pathname);
+  }, [location.pathname]);
+  return null;
+}
+
 function App() {
   return (
     <MotionConfig reducedMotion="user">
     <Router>
       <ScrollToTop />
+      <PageviewTracker />
       <Routes>
         {/* First-run needs-profile setup: full screen, outside the site chrome. */}
         <Route element={<RequireCustomer />}>

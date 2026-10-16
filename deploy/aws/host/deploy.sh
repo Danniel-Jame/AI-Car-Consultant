@@ -5,10 +5,15 @@
 set -euo pipefail
 
 COMPOSE_DIR="/opt/p088"
+STATE_DIR="/var/lib/p088/applied"
 
 usage() {
   echo "Usage: $(basename "$0") <image_tag>" >&2
   exit 1
+}
+
+hash_of() {
+  find "$@" -type f -print0 | sort -z | xargs -0 sha256sum | sha256sum | cut -d' ' -f1
 }
 
 notify() {
@@ -53,6 +58,8 @@ if [[ "${EUID}" -ne 0 ]]; then
   echo "ERROR: deploy.sh must run as root" >&2
   exit 1
 fi
+
+mkdir -p "$STATE_DIR"
 
 cd "$COMPOSE_DIR"
 if [[ ! -f .env ]]; then
@@ -116,6 +123,16 @@ if ! docker compose up -d --remove-orphans; then
   fail "docker compose up -d failed"
 fi
 
+# Caddy bind-mounts a single file, so a plain `compose up` keeps the stale
+# content until the container is recreated.
+CADDY_HASH="$(hash_of Caddyfile)"
+if [[ ! -f "$STATE_DIR/caddy.sha256" || "$(cat "$STATE_DIR/caddy.sha256")" != "$CADDY_HASH" ]]; then
+  echo "==> Caddyfile changed, recreating caddy"
+  if ! docker compose up -d --force-recreate --no-deps caddy; then
+    fail "docker compose up -d --force-recreate caddy failed"
+  fi
+fi
+
 echo "==> Health checking https://$API_DOMAIN/health (up to 40 attempts, 5s apart)"
 HTTPS_ANSWERED=0
 HEALTHY=0
@@ -145,6 +162,22 @@ fi
 
 if [[ "$HEALTHY" -ne 1 ]]; then
   fail "health check failed after 40 attempts against https://$API_DOMAIN/health"
+fi
+
+echo "$CADDY_HASH" > "$STATE_DIR/caddy.sha256"
+
+# Monitoring is a separate compose project. Recreate it when its files change
+# or when Prometheus is not running. Monitoring must never block a release.
+MON_HASH="$(hash_of monitoring)"
+PROM_RUNNING="$(docker inspect -f '{{.State.Running}}' p088-prometheus 2>/dev/null || true)"
+if [[ ! -f "$STATE_DIR/monitoring.sha256" || "$(cat "$STATE_DIR/monitoring.sha256")" != "$MON_HASH" || "$PROM_RUNNING" != "true" ]]; then
+  echo "==> Monitoring changed, recreating monitoring stack"
+  if docker compose --env-file "$COMPOSE_DIR/.env" -f "$COMPOSE_DIR/monitoring/compose.yml" up -d --force-recreate --remove-orphans; then
+    echo "$MON_HASH" > "$STATE_DIR/monitoring.sha256"
+  else
+    echo "WARNING: monitoring stack recreate failed; continuing deploy" >&2
+    notify "P-088 deploy \`$TAG\` on $(hostname): WARNING monitoring stack recreate failed (release not blocked)."
+  fi
 fi
 
 echo "==> Pruning dangling images older than 72h"

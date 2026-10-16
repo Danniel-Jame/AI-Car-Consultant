@@ -55,6 +55,18 @@ prints `ROLLED BACK to <previous>` and notifies Discord; exit code is 1 either
 way. DB migrations are *not* rolled back. `DISCORD_WEBHOOK_URL` is optional and
 only used for failure reports.
 
+## Pipeline (push main)
+
+1. CI runs (ruff, migrations, seed, tests) on the self-hosted runner.
+2. Backend deploy: builds the image tagged with the commit, uploads `host/` to S3 and runs
+   `/opt/p088/deploy.sh <tag>` via SSM (migrations, health check, automatic rollback). Caddy and the
+   monitoring stack are recreated only when their tracked files changed.
+3. Frontend deploy to Vercel (`pull`/`build`/`deploy --prebuilt`). Needs SSM
+   `/p088/runner/VERCEL_TOKEN`; create a token at https://vercel.com/account/tokens and store it with
+   `aws ssm put-parameter --profile p088 --region ap-southeast-1 --type SecureString --name /p088/runner/VERCEL_TOKEN --value "<token>"`.
+   Without it the frontend step warns and is skipped.
+4. A Discord summary reports the backend and frontend results.
+
 ## Backup / restore
 
 - Cron `/etc/cron.d/p088-backup` runs `/opt/p088/backup.sh` at 19:00 UTC
@@ -114,7 +126,6 @@ docker compose --env-file /opt/p088/.env -f /opt/p088/monitoring/compose.yml up 
 - Password: `aws ssm get-parameter --name /p088/app/GRAFANA_ADMIN_PASSWORD --with-decryption --query Parameter.Value --output text --profile p088 --region ap-southeast-1`
   (copied into `GRAFANA_ADMIN_PASSWORD` in `/opt/p088/.env`).
 - Alert rules (`host/monitoring/rules.yml`: RAM, disk, CPU, 5xx, p95 latency, backend/Postgres down, stale backup)
-  show in Grafana and Prometheus but are not pushed anywhere until a notifier (e.g. Discord) is configured.
-- Pushed alerts today come from AWS: CloudWatch alarms `p088-*` (instance checks with auto-recover/reboot,
-  CPU, CPU surplus charges) and the Route 53 health check on `/health` (alarm `p088-api-down`, us-east-1),
-  both to SNS topic `p088-alerts` by email.
+  show in Grafana and Prometheus.
+- Alerts: Prometheus -> Alertmanager -> Discord for the rules above; backup/deploy failures post to Discord
+  from the host; AWS alarms (instance, Route 53 uptime, budget) go to email via SNS.

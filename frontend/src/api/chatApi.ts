@@ -5,6 +5,7 @@
  * see VITE_DEMO_MOCK_CHAT=1 — and is labeled as such.)
  */
 import { request } from '../lib/api';
+import { track } from '../lib/monitoring';
 import type { ChatResponse, CustomerProfile } from '../types/api';
 
 export interface ChatOptions {
@@ -48,7 +49,8 @@ export function sendChatMessage(message: string, options: ChatOptions = {}): Pro
   if (options.uiContext) body.ui_context = options.uiContext;
   if (options.history?.length) body.history = options.history;
   if (options.guestClientId) body.guest_client_id = options.guestClientId;
-  return request<ChatResponse>('/chat', { method: 'POST', body, timeoutMs: 90000 });
+  return request<ChatResponse>('/chat', { method: 'POST', body, timeoutMs: 90000 })
+    .then((r) => { track('chat_message_sent'); return r; });
 }
 
 export function claimGuestSession(): Promise<{ session_id: string } | null> {

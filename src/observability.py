@@ -1,7 +1,9 @@
-"""Structured JSON logging for observability.
+"""Observability: structured JSON logging and Sentry error monitoring.
 
-Swaps the root logger formatter to emit one-line JSON per record, including
-``request_id``, ``session_id``, ``user_id`` (when available in ContextVar).
+``configure_logging`` swaps the root logger formatter to emit one-line JSON per
+record, including ``request_id``, ``session_id``, ``user_id`` (when available in
+ContextVar). ``init_sentry`` wires up Sentry when ``SENTRY_DSN`` is set, with a
+``before_send`` scrubber that keeps request bodies, cookies and auth headers out.
 
 This is the lightweight precursor to OpenTelemetry: it gives us
 machine-parseable logs that can later be shipped to Loki/Datadog/CloudWatch
@@ -20,6 +22,10 @@ import threading
 import time
 from contextvars import ContextVar
 from typing import Any
+
+import sentry_sdk
+
+from src.config import get_settings
 
 # ContextVars are propagated across async boundaries for free
 request_id_var: ContextVar[str | None] = ContextVar("request_id", default=None)
@@ -193,3 +199,41 @@ class RequestContextMiddleware:
                 _safe_reset(session_id_var, token_sid)
         finally:
             _safe_reset(request_id_var, token_rid)
+
+
+def _scrub(event: dict[str, Any], hint: dict[str, Any]) -> dict[str, Any]:
+    """Strip private data from a Sentry event before it leaves the process.
+
+    Drops request cookies and body, authentication/cookie headers, and all user
+    fields except ``id`` (never email, username, name or IP).
+    """
+    request = event.get("request")
+    if isinstance(request, dict):
+        request.pop("cookies", None)
+        request.pop("data", None)
+        headers = request.get("headers")
+        if isinstance(headers, dict):
+            for key in list(headers):
+                if key.lower() in ("authorization", "cookie", "x-api-key"):
+                    del headers[key]
+    user = event.get("user")
+    if isinstance(user, dict):
+        event["user"] = {k: v for k, v in user.items() if k == "id"}
+    return event
+
+
+def init_sentry() -> bool:
+    """Initialise Sentry. No-op returning False when no DSN is configured."""
+    settings = get_settings()
+    if not settings.sentry_dsn:
+        return False
+    sentry_sdk.init(
+        dsn=settings.sentry_dsn,
+        environment=settings.app_env,
+        release=settings.app_release or None,
+        traces_sample_rate=settings.sentry_traces_sample_rate,
+        send_default_pii=False,
+        max_request_body_size="never",
+        before_send=_scrub,
+    )
+    return True

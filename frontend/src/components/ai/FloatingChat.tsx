@@ -2,10 +2,11 @@
  * Floating Vera concierge dialog. Shares one conversation with the full-page
  * chat (/chat) through CopilotProvider; hidden while that page is open.
  */
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { AnimatePresence, motion } from 'framer-motion';
+import { track } from '../../lib/monitoring';
 import { useCopilotContext } from './CopilotProvider';
 import { ChatComposer, ChatThreadBody } from './ChatThread';
 import { CONCIERGE_NAME, ConciergeMark } from './ConciergeMark';
@@ -26,6 +27,15 @@ export function FloatingChat() {
   };
 
   const { isOpen, close, unread } = copilot;
+
+  // Track the closed -> open transition (the /chat route tracks a pageview).
+  const wasOpen = useRef(false);
+  useEffect(() => {
+    if (isOpen && !wasOpen.current && !pathname.startsWith('/chat')) {
+      track('chat_opened');
+    }
+    wasOpen.current = isOpen;
+  }, [isOpen, pathname]);
 
   useEffect(() => {
     if (!isOpen) setIsHistoryOpen(false);

@@ -25,6 +25,8 @@ env:
   OPS_BUCKET: "p088-ops-205930610431"
   ECR_REPOSITORY: p088-backend
   APP_TARGET_TAG: p088-app        # EC2 tag Role=p088-app
+  VERCEL_ORG_ID: team_91fLMjFEzwSIEtV8Jc5qj08G
+  VERCEL_PROJECT_ID: prj_AmsyepCJCjFtM9niaCc2F5J7YyJl
 
 jobs:
   deploy:
@@ -55,7 +57,7 @@ jobs:
           if aws ecr describe-images --repository-name "$ECR_REPOSITORY" --image-ids imageTag="$SHORT" >/dev/null 2>&1; then
             echo "Image tag $SHORT already exists in ECR; skipping build and upload."
           else
-            docker build -t "$REGISTRY/$ECR_REPOSITORY:$SHORT" -t "$REGISTRY/$ECR_REPOSITORY:main" .
+            docker build --build-arg APP_RELEASE="$SHORT" -t "$REGISTRY/$ECR_REPOSITORY:$SHORT" -t "$REGISTRY/$ECR_REPOSITORY:main" .
             docker push "$REGISTRY/$ECR_REPOSITORY:$SHORT"
             docker push "$REGISTRY/$ECR_REPOSITORY:main"
           fi
@@ -126,3 +128,94 @@ jobs:
             echo "- Tag: \`$SHORT\`"
             echo "- Commit: \`$SHA\`"
           } >> "$GITHUB_STEP_SUMMARY"
+
+  deploy-frontend:
+    needs: deploy
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    runs-on: [self-hosted, p088]
+    timeout-minutes: 20
+    outputs:
+      skipped: ${{ steps.token.outputs.skip }}
+      url: ${{ steps.vercel.outputs.url }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || inputs.ref || 'main' }}
+
+      - name: Read Vercel token
+        id: token
+        run: |
+          T=$(aws ssm get-parameter --name /p088/runner/VERCEL_TOKEN --with-decryption --query Parameter.Value --output text --region "$AWS_REGION" 2>/dev/null || true)
+          if [ -z "$T" ]; then
+            echo "::warning::/p088/runner/VERCEL_TOKEN not set; skipping frontend deploy"
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::add-mask::$T"
+            echo "VERCEL_TOKEN=$T" >> "$GITHUB_ENV"
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Read Sentry token and release
+        if: steps.token.outputs.skip != 'true'
+        run: |
+          T=$(aws ssm get-parameter --name /p088/runner/SENTRY_AUTH_TOKEN --with-decryption --query Parameter.Value --output text --region "$AWS_REGION" 2>/dev/null || true)
+          if [ -n "$T" ]; then
+            echo "::add-mask::$T"
+            echo "SENTRY_AUTH_TOKEN=$T" >> "$GITHUB_ENV"
+          fi
+          SHA=$(git rev-parse HEAD)
+          echo "VITE_APP_RELEASE=${SHA::12}" >> "$GITHUB_ENV"
+
+      - name: Set up Node
+        if: steps.token.outputs.skip != 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Vercel pull
+        if: steps.token.outputs.skip != 'true'
+        run: npx --yes vercel@62.2.0 pull --yes --environment=production --token "$VERCEL_TOKEN"
+
+      - name: Vercel build
+        if: steps.token.outputs.skip != 'true'
+        run: npx --yes vercel@62.2.0 build --prod --token "$VERCEL_TOKEN"
+
+      - name: Vercel deploy
+        id: vercel
+        if: steps.token.outputs.skip != 'true'
+        run: |
+          URL=$(npx --yes vercel@62.2.0 deploy --prebuilt --prod --token "$VERCEL_TOKEN")
+          echo "url=$URL" >> "$GITHUB_OUTPUT"
+          echo "Frontend deployed: $URL" >> "$GITHUB_STEP_SUMMARY"
+
+  notify:
+    needs: [deploy, deploy-frontend]
+    if: always() && needs.deploy.result != 'skipped'
+    runs-on: [self-hosted, p088]
+
+    steps:
+      - name: Notify Discord
+        env:
+          DEPLOY_RESULT: ${{ needs.deploy.result }}
+          FRONTEND_RESULT: ${{ needs.deploy-frontend.result }}
+          FRONTEND_SKIPPED: ${{ needs.deploy-frontend.outputs.skipped }}
+          FRONTEND_URL: ${{ needs.deploy-frontend.outputs.url }}
+          REF_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          W=$(aws ssm get-parameter --name /p088/runner/DISCORD_WEBHOOK_URL --with-decryption --query Parameter.Value --output text --region "$AWS_REGION" 2>/dev/null || true)
+          [ -n "$W" ] || exit 0
+          SHORT=${REF_SHA::12}
+          if [ "$DEPLOY_RESULT" = "success" ] && [ "$FRONTEND_SKIPPED" = "true" ]; then
+            MSG="✅ Deploy main ${SHORT}: backend OK, frontend bỏ qua (chưa có VERCEL_TOKEN)"
+          elif [ "$DEPLOY_RESULT" = "success" ] && [ "$FRONTEND_RESULT" = "success" ]; then
+            MSG="✅ Deploy main ${SHORT}: backend OK, frontend OK ${FRONTEND_URL}"
+          else
+            MSG="❌ Deploy main ${SHORT} lỗi: backend=${DEPLOY_RESULT}, frontend=${FRONTEND_RESULT} — ${RUN_URL}"
+          fi
+          PAYLOAD=$(jq -n --arg c "$MSG" '{content:$c}')
+          curl -fsS -H 'Content-Type: application/json' -d "$PAYLOAD" "$W" >/dev/null || true

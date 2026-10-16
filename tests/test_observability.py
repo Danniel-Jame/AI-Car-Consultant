@@ -239,3 +239,77 @@ def test_middleware_handles_duplicate_headers():
     assert any(k == b"x-request-id" for k, _ in start_msg.get("headers", [])), (
         f"x-request-id missing from response start headers: {start_msg!r}"
     )
+
+
+class _StubSettings:
+    def __init__(self, dsn: str = "") -> None:
+        self.sentry_dsn = dsn
+        self.app_env = "test"
+        self.app_release = ""
+        self.sentry_traces_sample_rate = 0.1
+
+
+def test_init_sentry_is_noop_without_dsn(monkeypatch):
+    """Empty SENTRY_DSN must disable Sentry: return False, never call init()."""
+    import src.observability as obs
+
+    monkeypatch.setattr(obs, "get_settings", lambda: _StubSettings(dsn=""))
+    calls: list[dict] = []
+    monkeypatch.setattr(obs.sentry_sdk, "init", lambda **kwargs: calls.append(kwargs))
+
+    assert obs.init_sentry() is False
+    assert calls == []
+
+
+def test_init_sentry_initialises_with_scrubber_when_configured(monkeypatch):
+    """A configured DSN initialises Sentry with PII off and the scrubber attached."""
+    import src.observability as obs
+
+    monkeypatch.setattr(obs, "get_settings", lambda: _StubSettings(dsn="https://k@example.ingest.sentry.io/1"))
+    calls: list[dict] = []
+    monkeypatch.setattr(obs.sentry_sdk, "init", lambda **kwargs: calls.append(kwargs))
+
+    assert obs.init_sentry() is True
+    assert len(calls) == 1
+    assert calls[0]["send_default_pii"] is False
+    assert calls[0]["max_request_body_size"] == "never"
+    assert calls[0]["before_send"] is obs._scrub
+    assert calls[0]["traces_sample_rate"] == 0.1
+
+
+def test_scrub_removes_cookies_body_and_sensitive_headers():
+    """_scrub must drop request cookies/body, auth headers, and non-id user data."""
+    from src.observability import _scrub
+
+    event = {
+        "request": {
+            "cookies": {"session": "secret"},
+            "data": {"message": "never send chat text"},
+            "headers": {
+                "Authorization": "Bearer should-not-leak",
+                "cookie": "session=secret",
+                "X-Api-Key": "should-not-leak",
+                "Accept": "application/json",
+            },
+        },
+        "user": {"id": "u-1", "email": "a@b.com", "username": "ada", "ip_address": "1.2.3.4"},
+    }
+
+    result = _scrub(event, {})
+
+    assert "cookies" not in result["request"]
+    assert "data" not in result["request"]
+    headers = result["request"]["headers"]
+    assert "Authorization" not in headers
+    assert "cookie" not in headers
+    assert "X-Api-Key" not in headers
+    assert headers["Accept"] == "application/json"
+    assert result["user"] == {"id": "u-1"}
+
+
+def test_scrub_tolerates_missing_fields():
+    """_scrub must be safe on events without a request/user section."""
+    from src.observability import _scrub
+
+    event: dict = {"message": "boom"}
+    assert _scrub(event, {}) == {"message": "boom"}

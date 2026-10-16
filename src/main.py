@@ -29,10 +29,11 @@ from src.api.tco_routes import router as tco_router
 from src.api.vehicle_intelligence_routes import router as vehicle_intelligence_router
 from src.config import DEV_JWT_SECRET, get_settings
 from src.database import get_db
-from src.observability import RequestContextMiddleware, configure_logging
+from src.observability import RequestContextMiddleware, configure_logging, init_sentry
 from src.services.rate_limit import RateLimitMiddleware
 
 configure_logging()
+init_sentry()
 
 
 @asynccontextmanager

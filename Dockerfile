@@ -36,6 +36,10 @@ COPY ml/ ./ml/
 # Create required directories with correct ownership
 RUN mkdir -p /app/data && chown -R appuser:appuser /app
 
+# Release identifier for Sentry (set at build time from the commit SHA).
+ARG APP_RELEASE=""
+ENV APP_RELEASE=$APP_RELEASE
+
 USER appuser
 
 EXPOSE 8000
