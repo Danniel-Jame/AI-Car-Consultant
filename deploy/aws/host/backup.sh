@@ -57,6 +57,19 @@ fi
 
 aws s3 cp "$DUMP_PATH" "s3://$OPS_BUCKET/backups/$FILE" --region "$AWS_REGION"
 
+# Freshness metric for Prometheus (node-exporter textfile collector); BackupStale alerts on it.
+TEXTFILE_DIR="/var/lib/node_exporter/textfile"
+mkdir -p "$TEXTFILE_DIR"
+cat > "$TEXTFILE_DIR/p088_backup.prom.tmp" <<METRIC
+# HELP p088_backup_last_success_timestamp_seconds Unix time of the last successful P-088 backup upload.
+# TYPE p088_backup_last_success_timestamp_seconds gauge
+p088_backup_last_success_timestamp_seconds $(date +%s)
+# HELP p088_backup_last_size_bytes Size of the last successful P-088 backup dump.
+# TYPE p088_backup_last_size_bytes gauge
+p088_backup_last_size_bytes $SIZE
+METRIC
+mv "$TEXTFILE_DIR/p088_backup.prom.tmp" "$TEXTFILE_DIR/p088_backup.prom"
+
 # Keep only the newest local dumps.
 OLD_DUMPS="$(ls -1t "$BACKUP_DIR"/p088-*.dump 2>/dev/null | tail -n +$((KEEP_LOCAL + 1)) || true)"
 if [[ -n "$OLD_DUMPS" ]]; then
