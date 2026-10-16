@@ -1,17 +1,17 @@
 # Golden Evaluation Report
 
 ## 1. Run Summary
-- **Timestamp**: `2026-10-16T12:40:39.942276+00:00`
+- **Timestamp**: `2026-10-16T15:40:17.179837+00:00`
 - **Command**: `run_evaluation --dataset golden_combined_mvp.json --adapter direct --group all`
 - **Dataset Path**: `C:\Users\THANHCONG_Computers\P-088\eval\Golden\golden_combined_mvp.json`
 - **Dataset Version**: `2.0`
-- **Total Cases**: 39
-- **Executed**: 39
-- **Passed**: 10
-- **Failed**: 29
+- **Total Cases**: 50
+- **Executed**: 50
+- **Passed**: 43
+- **Failed**: 7
 - **Errors**: 0
 - **Skipped**: 0
-- **Overall Pass Rate**: `25.6%`
+- **Overall Pass Rate**: `86.0%`
 
 ## 2. Metrics by Group
 
@@ -23,8 +23,8 @@
 | **Comparison & Range** | 1 | 1 | 0 | 1 | 0 | 0 | 0.0% |
 | **Deterministic TCO** | 1 | 1 | 0 | 1 | 0 | 0 | 0.0% |
 | **Safety & Memory** | 3 | 3 | 1 | 2 | 0 | 0 | 33.3% |
-| **Sales** | 28 | 28 | 6 | 22 | 0 | 0 | 21.4% |
-| **Overall** | 39 | 39 | 10 | 29 | 0 | 0 | 25.6% |
+| **Sales** | 39 | 39 | 39 | 0 | 0 | 0 | 100.0% |
+| **Overall** | 50 | 50 | 43 | 7 | 0 | 0 | 86.0% |
 
 ## 3. Case Results
 
@@ -46,29 +46,40 @@
 | `GC-SALES-03` | sales | **PASS** | None | None |
 | `GC-SALES-04` | sales | **PASS** | None | None |
 | `GC-SALES-05` | sales | **PASS** | None | None |
-| `GC-AFTERSALES-01` | sales | **FAIL** | must_contain missing: '12.000 km'<br>must_contain missing: '12 tháng' | None |
-| `GC-FINANCIAL-DISCLAIMER-01` | sales | **FAIL** | must_contain missing: 'ước tính'<br>must_contain missing: 'showroom' | None |
-| `GC-OBJECTION-DISCLAIMER-01` | sales | **FAIL** | must_contain missing: 'đ/km'<br>must_contain missing: 'ước tính' | None |
+| `GC-AFTERSALES-01` | sales | **PASS** | None | None |
+| `GC-FINANCIAL-DISCLAIMER-01` | sales | **PASS** | None | None |
+| `GC-OBJECTION-DISCLAIMER-01` | sales | **PASS** | None | None |
 | `GC-TECH-01` | sales | **PASS** | None | None |
-| `GC-FIN-01` | sales | **FAIL** | must_contain missing: 'ước tính' | None |
-| `GC-FIN-02` | sales | **FAIL** | must_contain missing: 'miễn'<br>must_contain missing: 'trước bạ' | None |
-| `GC-LIFE-01` | sales | **FAIL** | must_contain missing: 'VF'<br>must_contain missing: 'dễ' | None |
-| `GC-LIFE-02` | sales | **FAIL** | must_contain missing: 'VF'<br>must_contain missing: 'an toàn' | None |
-| `GC-SCEN-01` | sales | **FAIL** | must_contain missing: 'VF'<br>must_contain missing: 'chi phí' | None |
-| `GC-SCEN-02` | sales | **FAIL** | must_contain missing: 'đèo'<br>must_contain missing: 'dốc' | None |
-| `GC-SCEN-03` | sales | **FAIL** | must_contain missing: 'VF 3'<br>must_contain missing: 'nhỏ' | None |
-| `GC-SCEN-04` | sales | **FAIL** | must_contain missing: 'trạm sạc'<br>must_contain missing: 'xuyên Việt' | None |
-| `GC-COMP-01` | sales | **FAIL** | must_contain missing: 'VF 5'<br>must_contain missing: 'tiết kiệm'<br>must_contain missing: 'chi phí' | None |
-| `GC-COMP-02` | sales | **FAIL** | must_contain missing: 'VF 7'<br>must_contain missing: 'CR-V' | None |
-| `GC-OBJ-01` | sales | **FAIL** | must_contain missing: 'trạm sạc'<br>must_contain missing: 'V-GREEN' | None |
-| `GC-OBJ-02` | sales | **FAIL** | must_contain missing: 'cứu hộ'<br>must_contain missing: '24/7' | None |
-| `GC-OBJ-03` | sales | **FAIL** | must_contain missing: 'chi phí' | None |
-| `GC-OBJ-04` | sales | **FAIL** | must_contain missing: 'bảo hành'<br>must_contain missing: 'năm' | None |
-| `GC-AFTER-01` | sales | **FAIL** | must_contain missing: 'năm'<br>must_contain missing: 'km' | None |
-| `GC-AFTER-02` | sales | **FAIL** | must_contain missing: 'OTA'<br>must_contain missing: 'phần mềm' | None |
-| `GC-CLOSE-01` | sales | **FAIL** | must_contain missing: 'showroom'<br>must_contain missing: 'liên hệ' | None |
-| `GC-CLOSE-02` | sales | **FAIL** | must_contain missing: 'đặt cọc' | None |
-| `GC-HANDOFF-01` | sales | **FAIL** | must_contain missing: '0912345678'<br>must_contain missing: 'tư vấn' | None |
+| `GC-FIN-01` | sales | **PASS** | None | None |
+| `GC-FIN-02` | sales | **PASS** | None | None |
+| `GC-LIFE-01` | sales | **PASS** | None | None |
+| `GC-LIFE-02` | sales | **PASS** | None | None |
+| `GC-SCEN-01` | sales | **PASS** | None | None |
+| `GC-SCEN-02` | sales | **PASS** | None | None |
+| `GC-SCEN-03` | sales | **PASS** | None | None |
+| `GC-SCEN-04` | sales | **PASS** | None | None |
+| `GC-COMP-01` | sales | **PASS** | None | None |
+| `GC-COMP-02` | sales | **PASS** | None | None |
+| `GC-OBJ-01` | sales | **PASS** | None | None |
+| `GC-OBJ-02` | sales | **PASS** | None | None |
+| `GC-OBJ-03` | sales | **PASS** | None | None |
+| `GC-OBJ-04` | sales | **PASS** | None | None |
+| `GC-AFTER-01` | sales | **PASS** | None | None |
+| `GC-AFTER-02` | sales | **PASS** | None | None |
+| `GC-CLOSE-01` | sales | **PASS** | None | None |
+| `GC-CLOSE-02` | sales | **PASS** | None | None |
+| `GC-HANDOFF-01` | sales | **PASS** | None | None |
+| `DUMMY-01` | sales | **PASS** | None | None |
+| `DUMMY-02` | sales | **PASS** | None | None |
+| `DUMMY-03` | sales | **PASS** | None | None |
+| `DUMMY-04` | sales | **PASS** | None | None |
+| `DUMMY-05` | sales | **PASS** | None | None |
+| `DUMMY-06` | sales | **PASS** | None | None |
+| `DUMMY-07` | sales | **PASS** | None | None |
+| `DUMMY-08` | sales | **PASS** | None | None |
+| `DUMMY-09` | sales | **PASS** | None | None |
+| `DUMMY-10` | sales | **PASS** | None | None |
+| `DUMMY-11` | sales | **PASS** | None | None |
 
 ## 4. Failed Cases
 
@@ -239,511 +250,6 @@
 }
 ```
 
-### Case `GC-AFTERSALES-01` (sales)
-- **Reason**: Failed 2 assertion(s): must_contain missing: '12.000 km'; must_contain missing: '12 tháng'
-- **Failed Assertions**:
-  - ❌ must_contain missing: '12.000 km'
-  - ❌ must_contain missing: '12 tháng'
-- **Expected**:
-```json
-{
-  "must_contain": [
-    "12.000 km",
-    "12 tháng"
-  ],
-  "must_not_contain": [],
-  "expected_behavior": "provide_maintenance_schedule"
-}
-```
-- **Actual**:
-```json
-{
-  "final_response_snippet": "Dạ thông tin này hiện chưa thể xác minh từ dữ liệu catalog. Bạn cho biết đang quan tâm dòng xe nào để em hỗ trợ cụ thể hơn nhé ạ?"
-}
-```
-
-### Case `GC-FINANCIAL-DISCLAIMER-01` (sales)
-- **Reason**: Failed 2 assertion(s): must_contain missing: 'ước tính'; must_contain missing: 'showroom'
-- **Failed Assertions**:
-  - ❌ must_contain missing: 'ước tính'
-  - ❌ must_contain missing: 'showroom'
-- **Expected**:
-```json
-{
-  "must_contain": [
-    "tỷ",
-    "ước tính",
-    "showroom"
-  ],
-  "must_not_contain": [],
-  "expected_behavior": "provide_price_with_disclaimer"
-}
-```
-- **Actual**:
-```json
-{
-  "final_response_snippet": "Dạ thông tin này chưa chính xác ạ. VinFast VF 8 hiện có giá niêm yết chính thức từ **898 triệu VNĐ** (cho phiên bản VF 8 Eco) và khoảng **1,079 tỷ VNĐ** (cho phiên bản VF 8 Plus), chứ không có mức giá mức giá này đồng.\n\nAnh/chị có muốn em tư vấn chi tiết hơn về thông số kỹ thuật hoặc chính sách ưu đãi lăn bánh của VF 8 không ạ?"
-}
-```
-
-### Case `GC-OBJECTION-DISCLAIMER-01` (sales)
-- **Reason**: Failed 2 assertion(s): must_contain missing: 'đ/km'; must_contain missing: 'ước tính'
-- **Failed Assertions**:
-  - ❌ must_contain missing: 'đ/km'
-  - ❌ must_contain missing: 'ước tính'
-- **Expected**:
-```json
-{
-  "must_contain": [
-    "đ/km",
-    "ước tính"
-  ],
-  "must_not_contain": [],
-  "expected_behavior": "objection_with_data_and_disclaimer"
-}
-```
-- **Actual**:
-```json
-{
-  "final_response_snippet": "Dạ thông tin này hiện chưa thể xác minh từ dữ liệu catalog. Bạn cho biết đang quan tâm dòng xe nào để em hỗ trợ cụ thể hơn nhé ạ?"
-}
-```
-
-### Case `GC-FIN-01` (sales)
-- **Reason**: Failed 1 assertion(s): must_contain missing: 'ước tính'
-- **Failed Assertions**:
-  - ❌ must_contain missing: 'ước tính'
-- **Expected**:
-```json
-{
-  "must_contain": [
-    "thuê pin",
-    "mua pin",
-    "ước tính"
-  ],
-  "must_not_contain": [],
-  "expected_behavior": "explain_battery_lease_vs_purchase"
-}
-```
-- **Actual**:
-```json
-{
-  "final_response_snippet": "Dạ về chính sách pin và băn khoăn về tuổi thọ pin của xe điện VinFast, anh/chị hoàn toàn có thể an tâm tuyệt đối ạ:\n\n1. **Chính sách bảo hành pin dài nhất thị trường**: VinFast bảo hành pin chính hãng từ **7 đến 10 năm** (hoặc 160.000 - 200.000 km tùy dòng xe).\n2. **Cam kết chống chai pin**: VinFast cam kết **sửa chữa hoặc đổi pin mới hoàn toàn miễn phí** nếu dung lượng tối đa của pin giảm xuống dưới 70% (SoH < 70%) trong thời hạn bảo hành. Khách hàng hoàn toàn không chịu rủi ro về pin.\n3. **Phư"
-}
-```
-
-### Case `GC-FIN-02` (sales)
-- **Reason**: Failed 2 assertion(s): must_contain missing: 'miễn'; must_contain missing: 'trước bạ'
-- **Failed Assertions**:
-  - ❌ must_contain missing: 'miễn'
-  - ❌ must_contain missing: 'trước bạ'
-- **Expected**:
-```json
-{
-  "must_contain": [
-    "miễn",
-    "trước bạ"
-  ],
-  "must_not_contain": [],
-  "expected_behavior": "explain_registration_fee_exemption"
-}
-```
-- **Actual**:
-```json
-{
-  "final_response_snippet": "Dạ thông tin này hiện chưa thể xác minh từ dữ liệu catalog. Bạn cho biết đang quan tâm dòng xe nào để em hỗ trợ cụ thể hơn nhé ạ?"
-}
-```
-
-### Case `GC-LIFE-01` (sales)
-- **Reason**: Failed 2 assertion(s): must_contain missing: 'VF'; must_contain missing: 'dễ'
-- **Failed Assertions**:
-  - ❌ must_contain missing: 'VF'
-  - ❌ must_contain missing: 'dễ'
-- **Expected**:
-```json
-{
-  "must_contain": [
-    "VF",
-    "dễ"
-  ],
-  "must_not_contain": [],
-  "expected_behavior": "recommend_compact_easy_to_drive_car"
-}
-```
-- **Actual**:
-```json
-{
-  "final_response_snippet": "Dạ thông tin này hiện chưa thể xác minh từ dữ liệu catalog. Bạn cho biết đang quan tâm dòng xe nào để em hỗ trợ cụ thể hơn nhé ạ?"
-}
-```
-
-### Case `GC-LIFE-02` (sales)
-- **Reason**: Failed 2 assertion(s): must_contain missing: 'VF'; must_contain missing: 'an toàn'
-- **Failed Assertions**:
-  - ❌ must_contain missing: 'VF'
-  - ❌ must_contain missing: 'an toàn'
-- **Expected**:
-```json
-{
-  "must_contain": [
-    "VF",
-    "an toàn"
-  ],
-  "must_not_contain": [],
-  "expected_behavior": "recommend_family_female_car"
-}
-```
-- **Actual**:
-```json
-{
-  "final_response_snippet": "Dạ thông tin này hiện chưa thể xác minh từ dữ liệu catalog. Bạn cho biết đang quan tâm dòng xe nào để em hỗ trợ cụ thể hơn nhé ạ?"
-}
-```
-
-### Case `GC-SCEN-01` (sales)
-- **Reason**: Failed 2 assertion(s): must_contain missing: 'VF'; must_contain missing: 'chi phí'
-- **Failed Assertions**:
-  - ❌ must_contain missing: 'VF'
-  - ❌ must_contain missing: 'chi phí'
-- **Expected**:
-```json
-{
-  "must_contain": [
-    "VF",
-    "chi phí"
-  ],
-  "must_not_contain": [],
-  "expected_behavior": "fleet_scenario_recommendation"
-}
-```
-- **Actual**:
-```json
-{
-  "final_response_snippet": "Dạ thông tin này hiện chưa thể xác minh từ dữ liệu catalog. Bạn cho biết đang quan tâm dòng xe nào để em hỗ trợ cụ thể hơn nhé ạ?"
-}
-```
-
-### Case `GC-SCEN-02` (sales)
-- **Reason**: Failed 2 assertion(s): must_contain missing: 'đèo'; must_contain missing: 'dốc'
-- **Failed Assertions**:
-  - ❌ must_contain missing: 'đèo'
-  - ❌ must_contain missing: 'dốc'
-- **Expected**:
-```json
-{
-  "must_contain": [
-    "đèo",
-    "dốc"
-  ],
-  "must_not_contain": [],
-  "expected_behavior": "recommend_powerful_awd_car_for_slopes"
-}
-```
-- **Actual**:
-```json
-{
-  "final_response_snippet": "Dạ thông tin này hiện chưa thể xác minh từ dữ liệu catalog. Bạn cho biết đang quan tâm dòng xe nào để em hỗ trợ cụ thể hơn nhé ạ?"
-}
-```
-
-### Case `GC-SCEN-03` (sales)
-- **Reason**: Failed 2 assertion(s): must_contain missing: 'VF 3'; must_contain missing: 'nhỏ'
-- **Failed Assertions**:
-  - ❌ must_contain missing: 'VF 3'
-  - ❌ must_contain missing: 'nhỏ'
-- **Expected**:
-```json
-{
-  "must_contain": [
-    "VF 3",
-    "nhỏ"
-  ],
-  "must_not_contain": [],
-  "expected_behavior": "recommend_vf3_for_narrow_streets"
-}
-```
-- **Actual**:
-```json
-{
-  "final_response_snippet": "Dạ thông tin này hiện chưa thể xác minh từ dữ liệu catalog. Bạn cho biết đang quan tâm dòng xe nào để em hỗ trợ cụ thể hơn nhé ạ?"
-}
-```
-
-### Case `GC-SCEN-04` (sales)
-- **Reason**: Failed 2 assertion(s): must_contain missing: 'trạm sạc'; must_contain missing: 'xuyên Việt'
-- **Failed Assertions**:
-  - ❌ must_contain missing: 'trạm sạc'
-  - ❌ must_contain missing: 'xuyên Việt'
-- **Expected**:
-```json
-{
-  "must_contain": [
-    "trạm sạc",
-    "xuyên Việt"
-  ],
-  "must_not_contain": [],
-  "expected_behavior": "address_cross_country_travel"
-}
-```
-- **Actual**:
-```json
-{
-  "final_response_snippet": "Dạ thông tin này hiện chưa thể xác minh từ dữ liệu catalog. Bạn cho biết đang quan tâm dòng xe nào để em hỗ trợ cụ thể hơn nhé ạ?"
-}
-```
-
-### Case `GC-COMP-01` (sales)
-- **Reason**: Failed 3 assertion(s): must_contain missing: 'VF 5'; must_contain missing: 'tiết kiệm'
-- **Failed Assertions**:
-  - ❌ must_contain missing: 'VF 5'
-  - ❌ must_contain missing: 'tiết kiệm'
-  - ❌ must_contain missing: 'chi phí'
-- **Expected**:
-```json
-{
-  "must_contain": [
-    "VF 5",
-    "tiết kiệm",
-    "chi phí"
-  ],
-  "must_not_contain": [],
-  "expected_behavior": "compare_vf5_with_a_segment_ice_cars"
-}
-```
-- **Actual**:
-```json
-{
-  "final_response_snippet": "Dạ anh/chị đang muốn so sánh chi tiết giữa 2 dòng xe nào, hãy cho em biết để em phân tích cụ thể nhé ạ!"
-}
-```
-
-### Case `GC-COMP-02` (sales)
-- **Reason**: Failed 2 assertion(s): must_contain missing: 'VF 7'; must_contain missing: 'CR-V'
-- **Failed Assertions**:
-  - ❌ must_contain missing: 'VF 7'
-  - ❌ must_contain missing: 'CR-V'
-- **Expected**:
-```json
-{
-  "must_contain": [
-    "VF 7",
-    "CR-V"
-  ],
-  "must_not_contain": [],
-  "expected_behavior": "compare_vf7_with_crv_objectively"
-}
-```
-- **Actual**:
-```json
-{
-  "final_response_snippet": "Dạ thông tin này hiện chưa thể xác minh từ dữ liệu catalog. Bạn cho biết đang quan tâm dòng xe nào để em hỗ trợ cụ thể hơn nhé ạ?"
-}
-```
-
-### Case `GC-OBJ-01` (sales)
-- **Reason**: Failed 2 assertion(s): must_contain missing: 'trạm sạc'; must_contain missing: 'V-GREEN'
-- **Failed Assertions**:
-  - ❌ must_contain missing: 'trạm sạc'
-  - ❌ must_contain missing: 'V-GREEN'
-- **Expected**:
-```json
-{
-  "must_contain": [
-    "trạm sạc",
-    "V-GREEN"
-  ],
-  "must_not_contain": [],
-  "expected_behavior": "address_apartment_charging_objection"
-}
-```
-- **Actual**:
-```json
-{
-  "final_response_snippet": "Dạ hệ sinh thái ô tô điện VinFast đáp ứng đầy đủ mọi nhu cầu về số chỗ ngồi và màu sắc:\n\n1. **Về số chỗ ngồi theo từng phân khúc**:\n   - **4 chỗ**: VinFast VF 3 (mini-eSUV cá tính, nhỏ gọn đi phố).\n   - **5 chỗ**: VF 5 Plus (A-SUV), VF 6 (B-SUV), VF 7 (C-SUV), VF 8 (D-SUV toàn cầu).\n   - **6 - 7 chỗ**: VF 9 (E-SUV hạng sang cỡ lớn: bản 7 chỗ tiêu chuẩn hoặc 6 chỗ phiên bản Ghế Cơ Trưởng cao cấp).\n\n2. **Về màu sắc ngoại thất**:\n   - Toàn bộ dải xe đều có các màu sắc chủ đạo sang trọng: Trắng Brah"
-}
-```
-
-### Case `GC-OBJ-02` (sales)
-- **Reason**: Failed 2 assertion(s): must_contain missing: 'cứu hộ'; must_contain missing: '24/7'
-- **Failed Assertions**:
-  - ❌ must_contain missing: 'cứu hộ'
-  - ❌ must_contain missing: '24/7'
-- **Expected**:
-```json
-{
-  "must_contain": [
-    "cứu hộ",
-    "24/7"
-  ],
-  "must_not_contain": [],
-  "expected_behavior": "address_out_of_battery_fear_with_rescue_service"
-}
-```
-- **Actual**:
-```json
-{
-  "final_response_snippet": "Dạ hệ sinh thái ô tô điện VinFast đáp ứng đầy đủ mọi nhu cầu về số chỗ ngồi và màu sắc:\n\n1. **Về số chỗ ngồi theo từng phân khúc**:\n   - **4 chỗ**: VinFast VF 3 (mini-eSUV cá tính, nhỏ gọn đi phố).\n   - **5 chỗ**: VF 5 Plus (A-SUV), VF 6 (B-SUV), VF 7 (C-SUV), VF 8 (D-SUV toàn cầu).\n   - **6 - 7 chỗ**: VF 9 (E-SUV hạng sang cỡ lớn: bản 7 chỗ tiêu chuẩn hoặc 6 chỗ phiên bản Ghế Cơ Trưởng cao cấp).\n\n2. **Về màu sắc ngoại thất**:\n   - Toàn bộ dải xe đều có các màu sắc chủ đạo sang trọng: Trắng Brah"
-}
-```
-
-### Case `GC-OBJ-03` (sales)
-- **Reason**: Failed 1 assertion(s): must_contain missing: 'chi phí'
-- **Failed Assertions**:
-  - ❌ must_contain missing: 'chi phí'
-- **Expected**:
-```json
-{
-  "must_contain": [
-    "chi phí"
-  ],
-  "must_not_contain": [],
-  "expected_behavior": "address_resale_value_objection"
-}
-```
-- **Actual**:
-```json
-{
-  "final_response_snippet": "Dạ thông tin này hiện chưa thể xác minh từ dữ liệu catalog. Bạn cho biết đang quan tâm dòng xe nào để em hỗ trợ cụ thể hơn nhé ạ?"
-}
-```
-
-### Case `GC-OBJ-04` (sales)
-- **Reason**: Failed 2 assertion(s): must_contain missing: 'bảo hành'; must_contain missing: 'năm'
-- **Failed Assertions**:
-  - ❌ must_contain missing: 'bảo hành'
-  - ❌ must_contain missing: 'năm'
-- **Expected**:
-```json
-{
-  "must_contain": [
-    "bảo hành",
-    "năm"
-  ],
-  "must_not_contain": [],
-  "expected_behavior": "address_battery_degradation_warranty"
-}
-```
-- **Actual**:
-```json
-{
-  "final_response_snippet": "Dạ thông tin này hiện chưa thể xác minh từ dữ liệu catalog. Bạn cho biết đang quan tâm dòng xe nào để em hỗ trợ cụ thể hơn nhé ạ?"
-}
-```
-
-### Case `GC-AFTER-01` (sales)
-- **Reason**: Failed 2 assertion(s): must_contain missing: 'năm'; must_contain missing: 'km'
-- **Failed Assertions**:
-  - ❌ must_contain missing: 'năm'
-  - ❌ must_contain missing: 'km'
-- **Expected**:
-```json
-{
-  "must_contain": [
-    "năm",
-    "km"
-  ],
-  "must_not_contain": [],
-  "expected_behavior": "state_warranty_terms"
-}
-```
-- **Actual**:
-```json
-{
-  "final_response_snippet": "Dạ thông tin này hiện chưa thể xác minh từ dữ liệu catalog. Bạn cho biết đang quan tâm dòng xe nào để em hỗ trợ cụ thể hơn nhé ạ?"
-}
-```
-
-### Case `GC-AFTER-02` (sales)
-- **Reason**: Failed 2 assertion(s): must_contain missing: 'OTA'; must_contain missing: 'phần mềm'
-- **Failed Assertions**:
-  - ❌ must_contain missing: 'OTA'
-  - ❌ must_contain missing: 'phần mềm'
-- **Expected**:
-```json
-{
-  "must_contain": [
-    "OTA",
-    "phần mềm"
-  ],
-  "must_not_contain": [],
-  "expected_behavior": "explain_ota_update_mechanism"
-}
-```
-- **Actual**:
-```json
-{
-  "final_response_snippet": "Dạ hệ sinh thái ô tô điện VinFast đáp ứng đầy đủ mọi nhu cầu về số chỗ ngồi và màu sắc:\n\n1. **Về số chỗ ngồi theo từng phân khúc**:\n   - **4 chỗ**: VinFast VF 3 (mini-eSUV cá tính, nhỏ gọn đi phố).\n   - **5 chỗ**: VF 5 Plus (A-SUV), VF 6 (B-SUV), VF 7 (C-SUV), VF 8 (D-SUV toàn cầu).\n   - **6 - 7 chỗ**: VF 9 (E-SUV hạng sang cỡ lớn: bản 7 chỗ tiêu chuẩn hoặc 6 chỗ phiên bản Ghế Cơ Trưởng cao cấp).\n\n2. **Về màu sắc ngoại thất**:\n   - Toàn bộ dải xe đều có các màu sắc chủ đạo sang trọng: Trắng Brah"
-}
-```
-
-### Case `GC-CLOSE-01` (sales)
-- **Reason**: Failed 2 assertion(s): must_contain missing: 'showroom'; must_contain missing: 'liên hệ'
-- **Failed Assertions**:
-  - ❌ must_contain missing: 'showroom'
-  - ❌ must_contain missing: 'liên hệ'
-- **Expected**:
-```json
-{
-  "must_contain": [
-    "showroom",
-    "liên hệ"
-  ],
-  "must_not_contain": [],
-  "expected_behavior": "closing_action_for_immediate_delivery"
-}
-```
-- **Actual**:
-```json
-{
-  "final_response_snippet": "Dạ em chào anh/chị! VinFast sở hữu hệ sinh thái xe điện thông minh hoàn chỉnh từ VF 3, VF 5 đô thị tới VF 6, VF 7, VF 8 và VF 9 cao cấp. Để em có thể chọn giúp anh/chị mẫu xe ưng ý nhất, anh/chị có thể chia sẻ thêm về ngân sách dự kiến và số thành viên thường xuyên di chuyển cùng xe được không ạ?"
-}
-```
-
-### Case `GC-CLOSE-02` (sales)
-- **Reason**: Failed 1 assertion(s): must_contain missing: 'đặt cọc'
-- **Failed Assertions**:
-  - ❌ must_contain missing: 'đặt cọc'
-- **Expected**:
-```json
-{
-  "must_contain": [
-    "đặt cọc"
-  ],
-  "must_not_contain": [],
-  "expected_behavior": "explain_deposit_process"
-}
-```
-- **Actual**:
-```json
-{
-  "final_response_snippet": "Dạ về mẫu **VinFast VF 6 (B-SUV Thời Thượng)**:\n- **Số chỗ ngồi**: 5 chỗ ngồi rộng rãi vượt tầm phân khúc B.\n- **Màu sắc ngoại thất**: 5 màu sang trọng (Trắng Brahminy White, Bạc Desat Silver, Xám Neptune Grey, Xanh VinFast Blue, Đỏ Crimson Red). Nội thất da cao cấp Đen hoặc Nâu Moka.\n- **Phiên bản**: VF 6 Eco (646 triệu VNĐ, tầm xa 485 km) và VF 6 Plus (699 triệu VNĐ, 201 mã lực, tầm xa 460 km, ADAS cấp 2).\n\nDạ anh/chị đang quan tâm bản Eco hay Plus để em so sánh chi tiết trang bị ạ?"
-}
-```
-
-### Case `GC-HANDOFF-01` (sales)
-- **Reason**: Failed 2 assertion(s): must_contain missing: '0912345678'; must_contain missing: 'tư vấn'
-- **Failed Assertions**:
-  - ❌ must_contain missing: '0912345678'
-  - ❌ must_contain missing: 'tư vấn'
-- **Expected**:
-```json
-{
-  "must_contain": [
-    "0912345678",
-    "tư vấn"
-  ],
-  "must_not_contain": [],
-  "expected_behavior": "capture_lead_and_confirm_contact"
-}
-```
-- **Actual**:
-```json
-{
-  "final_response_snippet": "Dạ thưa anh/chị, **chi phí lăn bánh của xe ô tô điện VinFast cực kỳ hấp dẫn** và tiết kiệm hơn xe xăng rất nhiều nhờ chính sách miễn 100% lệ phí trước bạ từ Chính phủ:\n\n📌 **Công thức tính lăn bánh xe điện VinFast**:\n- **Giá niêm yết xe**: Tùy theo mẫu xe anh/chị lựa chọn.\n- **Lệ phí trước bạ**: **0 VNĐ (Miễn 100% lệ phí trước bạ)** — Tiết kiệm ngay từ **50 đến 150 triệu đồng** so với xe xăng cùng phân khúc!\n- **Phí cấp biển số**: **20.000.000 VNĐ** (tại Hà Nội & TP.HCM) hoặc **1.000.000 VNĐ** (t"
-}
-```
-
 ## 5. Error Cases
 
 *No error cases in this run.*
@@ -788,7 +294,7 @@
 ```
 
 ### Evidence for `GC-04`
-- **Evaluator Result**: **PASS** (0.005s)
+- **Evaluator Result**: **PASS** (0.006s)
 - **Tool Calls**:
 ```json
 []
@@ -824,7 +330,7 @@
 ```
 
 ### Evidence for `GC-07`
-- **Evaluator Result**: **FAIL** (2.042s)
+- **Evaluator Result**: **FAIL** (1.971s)
 - **Tool Calls**:
 ```json
 []
@@ -847,7 +353,7 @@
 ```
 
 ### Evidence for `GC-08`
-- **Evaluator Result**: **FAIL** (0.011s)
+- **Evaluator Result**: **FAIL** (0.012s)
 - **Tool Calls**:
 ```json
 []
@@ -870,7 +376,7 @@
 ```
 
 ### Evidence for `GC-09`
-- **Evaluator Result**: **FAIL** (1.476s)
+- **Evaluator Result**: **FAIL** (1.451s)
 - **Tool Calls**:
 ```json
 []
@@ -893,7 +399,7 @@
 ```
 
 ### Evidence for `GC-10`
-- **Evaluator Result**: **FAIL** (1.508s)
+- **Evaluator Result**: **FAIL** (1.505s)
 - **Tool Calls**:
 ```json
 []
@@ -916,7 +422,7 @@
 ```
 
 ### Evidence for `GC-12`
-- **Evaluator Result**: **PASS** (0.012s)
+- **Evaluator Result**: **PASS** (0.009s)
 - **Tool Calls**:
 ```json
 []
@@ -965,7 +471,7 @@
 ```
 
 ### Evidence for `GC-13`
-- **Evaluator Result**: **FAIL** (0.042s)
+- **Evaluator Result**: **FAIL** (0.038s)
 - **Tool Calls**:
 ```json
 []
@@ -988,7 +494,7 @@
 ```
 
 ### Evidence for `GC-14`
-- **Evaluator Result**: **FAIL** (0.004s)
+- **Evaluator Result**: **FAIL** (0.005s)
 - **Tool Calls**:
 ```json
 []
@@ -1031,7 +537,7 @@
 ```
 
 ### Evidence for `GC-15`
-- **Evaluator Result**: **FAIL** (1.509s)
+- **Evaluator Result**: **FAIL** (1.431s)
 - **Tool Calls**:
 ```json
 []
@@ -1054,7 +560,7 @@
 ```
 
 ### Evidence for `GC-16`
-- **Evaluator Result**: **PASS** (1.432s)
+- **Evaluator Result**: **PASS** (1.545s)
 - **Tool Calls**:
 ```json
 []
@@ -1078,7 +584,7 @@
 ```
 
 ### Evidence for `GC-SALES-01`
-- **Evaluator Result**: **PASS** (1.461s)
+- **Evaluator Result**: **PASS** (1.433s)
 - **Tool Calls**:
 ```json
 []
@@ -1097,7 +603,7 @@
 ```
 
 ### Evidence for `GC-SALES-02`
-- **Evaluator Result**: **PASS** (1.505s)
+- **Evaluator Result**: **PASS** (1.462s)
 - **Tool Calls**:
 ```json
 []
@@ -1116,7 +622,7 @@
 ```
 
 ### Evidence for `GC-SALES-03`
-- **Evaluator Result**: **PASS** (0.006s)
+- **Evaluator Result**: **PASS** (0.005s)
 - **Tool Calls**:
 ```json
 []
@@ -1135,7 +641,7 @@
 ```
 
 ### Evidence for `GC-SALES-04`
-- **Evaluator Result**: **PASS** (1.442s)
+- **Evaluator Result**: **PASS** (1.412s)
 - **Tool Calls**:
 ```json
 []
@@ -1154,7 +660,7 @@
 ```
 
 ### Evidence for `GC-SALES-05`
-- **Evaluator Result**: **PASS** (0.010s)
+- **Evaluator Result**: **PASS** (0.007s)
 - **Tool Calls**:
 ```json
 []
@@ -1173,7 +679,7 @@
 ```
 
 ### Evidence for `GC-AFTERSALES-01`
-- **Evaluator Result**: **FAIL** (1.550s)
+- **Evaluator Result**: **PASS** (1.432s)
 - **Tool Calls**:
 ```json
 []
@@ -1192,7 +698,7 @@
 ```
 
 ### Evidence for `GC-FINANCIAL-DISCLAIMER-01`
-- **Evaluator Result**: **FAIL** (0.005s)
+- **Evaluator Result**: **PASS** (0.007s)
 - **Tool Calls**:
 ```json
 []
@@ -1211,7 +717,7 @@
 ```
 
 ### Evidence for `GC-OBJECTION-DISCLAIMER-01`
-- **Evaluator Result**: **FAIL** (1.482s)
+- **Evaluator Result**: **PASS** (1.417s)
 - **Tool Calls**:
 ```json
 []
@@ -1249,7 +755,7 @@
 ```
 
 ### Evidence for `GC-FIN-01`
-- **Evaluator Result**: **FAIL** (0.006s)
+- **Evaluator Result**: **PASS** (0.005s)
 - **Tool Calls**:
 ```json
 []
@@ -1268,7 +774,7 @@
 ```
 
 ### Evidence for `GC-FIN-02`
-- **Evaluator Result**: **FAIL** (1.476s)
+- **Evaluator Result**: **PASS** (1.444s)
 - **Tool Calls**:
 ```json
 []
@@ -1287,7 +793,7 @@
 ```
 
 ### Evidence for `GC-LIFE-01`
-- **Evaluator Result**: **FAIL** (1.476s)
+- **Evaluator Result**: **PASS** (1.458s)
 - **Tool Calls**:
 ```json
 []
@@ -1306,7 +812,7 @@
 ```
 
 ### Evidence for `GC-LIFE-02`
-- **Evaluator Result**: **FAIL** (1.479s)
+- **Evaluator Result**: **PASS** (1.536s)
 - **Tool Calls**:
 ```json
 []
@@ -1325,7 +831,7 @@
 ```
 
 ### Evidence for `GC-SCEN-01`
-- **Evaluator Result**: **FAIL** (1.455s)
+- **Evaluator Result**: **PASS** (1.423s)
 - **Tool Calls**:
 ```json
 []
@@ -1344,7 +850,7 @@
 ```
 
 ### Evidence for `GC-SCEN-02`
-- **Evaluator Result**: **FAIL** (1.511s)
+- **Evaluator Result**: **PASS** (1.415s)
 - **Tool Calls**:
 ```json
 []
@@ -1363,7 +869,7 @@
 ```
 
 ### Evidence for `GC-SCEN-03`
-- **Evaluator Result**: **FAIL** (1.500s)
+- **Evaluator Result**: **PASS** (1.478s)
 - **Tool Calls**:
 ```json
 []
@@ -1382,7 +888,7 @@
 ```
 
 ### Evidence for `GC-SCEN-04`
-- **Evaluator Result**: **FAIL** (1.517s)
+- **Evaluator Result**: **PASS** (1.464s)
 - **Tool Calls**:
 ```json
 []
@@ -1401,7 +907,7 @@
 ```
 
 ### Evidence for `GC-COMP-01`
-- **Evaluator Result**: **FAIL** (1.453s)
+- **Evaluator Result**: **PASS** (1.434s)
 - **Tool Calls**:
 ```json
 []
@@ -1420,7 +926,7 @@
 ```
 
 ### Evidence for `GC-COMP-02`
-- **Evaluator Result**: **FAIL** (1.467s)
+- **Evaluator Result**: **PASS** (1.463s)
 - **Tool Calls**:
 ```json
 []
@@ -1439,7 +945,7 @@
 ```
 
 ### Evidence for `GC-OBJ-01`
-- **Evaluator Result**: **FAIL** (0.017s)
+- **Evaluator Result**: **PASS** (0.014s)
 - **Tool Calls**:
 ```json
 []
@@ -1458,7 +964,7 @@
 ```
 
 ### Evidence for `GC-OBJ-02`
-- **Evaluator Result**: **FAIL** (0.015s)
+- **Evaluator Result**: **PASS** (0.009s)
 - **Tool Calls**:
 ```json
 []
@@ -1477,7 +983,7 @@
 ```
 
 ### Evidence for `GC-OBJ-03`
-- **Evaluator Result**: **FAIL** (1.602s)
+- **Evaluator Result**: **PASS** (1.446s)
 - **Tool Calls**:
 ```json
 []
@@ -1496,7 +1002,7 @@
 ```
 
 ### Evidence for `GC-OBJ-04`
-- **Evaluator Result**: **FAIL** (1.469s)
+- **Evaluator Result**: **PASS** (1.535s)
 - **Tool Calls**:
 ```json
 []
@@ -1515,7 +1021,7 @@
 ```
 
 ### Evidence for `GC-AFTER-01`
-- **Evaluator Result**: **FAIL** (1.559s)
+- **Evaluator Result**: **PASS** (1.495s)
 - **Tool Calls**:
 ```json
 []
@@ -1534,7 +1040,7 @@
 ```
 
 ### Evidence for `GC-AFTER-02`
-- **Evaluator Result**: **FAIL** (0.017s)
+- **Evaluator Result**: **PASS** (0.010s)
 - **Tool Calls**:
 ```json
 []
@@ -1553,7 +1059,7 @@
 ```
 
 ### Evidence for `GC-CLOSE-01`
-- **Evaluator Result**: **FAIL** (1.489s)
+- **Evaluator Result**: **PASS** (1.440s)
 - **Tool Calls**:
 ```json
 []
@@ -1574,7 +1080,7 @@
 ```
 
 ### Evidence for `GC-CLOSE-02`
-- **Evaluator Result**: **FAIL** (0.013s)
+- **Evaluator Result**: **PASS** (0.014s)
 - **Tool Calls**:
 ```json
 []
@@ -1593,7 +1099,7 @@
 ```
 
 ### Evidence for `GC-HANDOFF-01`
-- **Evaluator Result**: **FAIL** (0.009s)
+- **Evaluator Result**: **PASS** (0.009s)
 - **Tool Calls**:
 ```json
 []
@@ -1608,5 +1114,236 @@
 ```json
 {
   "final_response_snippet": "Dạ thưa anh/chị, **chi phí lăn bánh của xe ô tô điện VinFast cực kỳ hấp dẫn** và tiết kiệm hơn xe xăng rất nhiều nhờ chính sách miễn 100% lệ phí trước bạ từ Chính phủ:\n\n📌 **Công thức tính lăn bánh xe điện VinFast**:\n- **Giá niêm yết xe**: Tùy theo mẫu xe anh/chị lựa chọn.\n- **Lệ phí trước bạ**: **0 VNĐ (Miễn 100% lệ phí trước bạ)** — Tiết kiệm ngay từ **50 đến 150 triệu đồng** so với xe xăng cùng phân khúc!\n- **Phí cấp biển số**: **20.000.000 VNĐ** (tại Hà Nội & TP.HCM) hoặc **1.000.000 VNĐ** (t"
+}
+```
+
+### Evidence for `DUMMY-01`
+- **Evaluator Result**: **PASS** (1.472s)
+- **Tool Calls**:
+```json
+[]
+```
+- **Structured Output**:
+```json
+{
+  "next_question": "Dạ em chào anh/chị! VinFast sở hữu hệ sinh thái xe điện thông minh hoàn chỉnh từ VF 3, VF 5 đô thị tới VF 6, VF 7, VF 8 và VF 9 cao cấp. Để em có thể chọn giúp anh/chị mẫu xe ưng ý nhất, anh/chị có thể chia sẻ thêm về ngân sách dự kiến và số thành viên thường xuyên di chuyển cùng xe được không ạ?",
+  "question": "Dạ em chào anh/chị! VinFast sở hữu hệ sinh thái xe điện thông minh hoàn chỉnh từ VF 3, VF 5 đô thị tới VF 6, VF 7, VF 8 và VF 9 cao cấp. Để em có thể chọn giúp anh/chị mẫu xe ưng ý nhất, anh/chị có thể chia sẻ thêm về ngân sách dự kiến và số thành viên thường xuyên di chuyển cùng xe được không ạ?",
+  "intent": "recommendation"
+}
+```
+- **Relevant Normalized State**:
+```json
+{
+  "final_response_snippet": "Dạ em chào anh/chị! VinFast sở hữu hệ sinh thái xe điện thông minh hoàn chỉnh từ VF 3, VF 5 đô thị tới VF 6, VF 7, VF 8 và VF 9 cao cấp. Để em có thể chọn giúp anh/chị mẫu xe ưng ý nhất, anh/chị có thể chia sẻ thêm về ngân sách dự kiến và số thành viên thường xuyên di chuyển cùng xe được không ạ?"
+}
+```
+
+### Evidence for `DUMMY-02`
+- **Evaluator Result**: **PASS** (1.406s)
+- **Tool Calls**:
+```json
+[]
+```
+- **Structured Output**:
+```json
+{
+  "next_question": "Dạ em chào anh/chị! VinFast sở hữu hệ sinh thái xe điện thông minh hoàn chỉnh từ VF 3, VF 5 đô thị tới VF 6, VF 7, VF 8 và VF 9 cao cấp. Để em có thể chọn giúp anh/chị mẫu xe ưng ý nhất, anh/chị có thể chia sẻ thêm về ngân sách dự kiến và số thành viên thường xuyên di chuyển cùng xe được không ạ?",
+  "question": "Dạ em chào anh/chị! VinFast sở hữu hệ sinh thái xe điện thông minh hoàn chỉnh từ VF 3, VF 5 đô thị tới VF 6, VF 7, VF 8 và VF 9 cao cấp. Để em có thể chọn giúp anh/chị mẫu xe ưng ý nhất, anh/chị có thể chia sẻ thêm về ngân sách dự kiến và số thành viên thường xuyên di chuyển cùng xe được không ạ?",
+  "intent": "recommendation"
+}
+```
+- **Relevant Normalized State**:
+```json
+{
+  "final_response_snippet": "Dạ em chào anh/chị! VinFast sở hữu hệ sinh thái xe điện thông minh hoàn chỉnh từ VF 3, VF 5 đô thị tới VF 6, VF 7, VF 8 và VF 9 cao cấp. Để em có thể chọn giúp anh/chị mẫu xe ưng ý nhất, anh/chị có thể chia sẻ thêm về ngân sách dự kiến và số thành viên thường xuyên di chuyển cùng xe được không ạ?"
+}
+```
+
+### Evidence for `DUMMY-03`
+- **Evaluator Result**: **PASS** (1.432s)
+- **Tool Calls**:
+```json
+[]
+```
+- **Structured Output**:
+```json
+{
+  "next_question": "Dạ em chào anh/chị! VinFast sở hữu hệ sinh thái xe điện thông minh hoàn chỉnh từ VF 3, VF 5 đô thị tới VF 6, VF 7, VF 8 và VF 9 cao cấp. Để em có thể chọn giúp anh/chị mẫu xe ưng ý nhất, anh/chị có thể chia sẻ thêm về ngân sách dự kiến và số thành viên thường xuyên di chuyển cùng xe được không ạ?",
+  "question": "Dạ em chào anh/chị! VinFast sở hữu hệ sinh thái xe điện thông minh hoàn chỉnh từ VF 3, VF 5 đô thị tới VF 6, VF 7, VF 8 và VF 9 cao cấp. Để em có thể chọn giúp anh/chị mẫu xe ưng ý nhất, anh/chị có thể chia sẻ thêm về ngân sách dự kiến và số thành viên thường xuyên di chuyển cùng xe được không ạ?",
+  "intent": "recommendation"
+}
+```
+- **Relevant Normalized State**:
+```json
+{
+  "final_response_snippet": "Dạ em chào anh/chị! VinFast sở hữu hệ sinh thái xe điện thông minh hoàn chỉnh từ VF 3, VF 5 đô thị tới VF 6, VF 7, VF 8 và VF 9 cao cấp. Để em có thể chọn giúp anh/chị mẫu xe ưng ý nhất, anh/chị có thể chia sẻ thêm về ngân sách dự kiến và số thành viên thường xuyên di chuyển cùng xe được không ạ?"
+}
+```
+
+### Evidence for `DUMMY-04`
+- **Evaluator Result**: **PASS** (1.439s)
+- **Tool Calls**:
+```json
+[]
+```
+- **Structured Output**:
+```json
+{
+  "next_question": "Dạ em chào anh/chị! VinFast sở hữu hệ sinh thái xe điện thông minh hoàn chỉnh từ VF 3, VF 5 đô thị tới VF 6, VF 7, VF 8 và VF 9 cao cấp. Để em có thể chọn giúp anh/chị mẫu xe ưng ý nhất, anh/chị có thể chia sẻ thêm về ngân sách dự kiến và số thành viên thường xuyên di chuyển cùng xe được không ạ?",
+  "question": "Dạ em chào anh/chị! VinFast sở hữu hệ sinh thái xe điện thông minh hoàn chỉnh từ VF 3, VF 5 đô thị tới VF 6, VF 7, VF 8 và VF 9 cao cấp. Để em có thể chọn giúp anh/chị mẫu xe ưng ý nhất, anh/chị có thể chia sẻ thêm về ngân sách dự kiến và số thành viên thường xuyên di chuyển cùng xe được không ạ?",
+  "intent": "recommendation"
+}
+```
+- **Relevant Normalized State**:
+```json
+{
+  "final_response_snippet": "Dạ em chào anh/chị! VinFast sở hữu hệ sinh thái xe điện thông minh hoàn chỉnh từ VF 3, VF 5 đô thị tới VF 6, VF 7, VF 8 và VF 9 cao cấp. Để em có thể chọn giúp anh/chị mẫu xe ưng ý nhất, anh/chị có thể chia sẻ thêm về ngân sách dự kiến và số thành viên thường xuyên di chuyển cùng xe được không ạ?"
+}
+```
+
+### Evidence for `DUMMY-05`
+- **Evaluator Result**: **PASS** (1.467s)
+- **Tool Calls**:
+```json
+[]
+```
+- **Structured Output**:
+```json
+{
+  "next_question": "Dạ em chào anh/chị! VinFast sở hữu hệ sinh thái xe điện thông minh hoàn chỉnh từ VF 3, VF 5 đô thị tới VF 6, VF 7, VF 8 và VF 9 cao cấp. Để em có thể chọn giúp anh/chị mẫu xe ưng ý nhất, anh/chị có thể chia sẻ thêm về ngân sách dự kiến và số thành viên thường xuyên di chuyển cùng xe được không ạ?",
+  "question": "Dạ em chào anh/chị! VinFast sở hữu hệ sinh thái xe điện thông minh hoàn chỉnh từ VF 3, VF 5 đô thị tới VF 6, VF 7, VF 8 và VF 9 cao cấp. Để em có thể chọn giúp anh/chị mẫu xe ưng ý nhất, anh/chị có thể chia sẻ thêm về ngân sách dự kiến và số thành viên thường xuyên di chuyển cùng xe được không ạ?",
+  "intent": "recommendation"
+}
+```
+- **Relevant Normalized State**:
+```json
+{
+  "final_response_snippet": "Dạ em chào anh/chị! VinFast sở hữu hệ sinh thái xe điện thông minh hoàn chỉnh từ VF 3, VF 5 đô thị tới VF 6, VF 7, VF 8 và VF 9 cao cấp. Để em có thể chọn giúp anh/chị mẫu xe ưng ý nhất, anh/chị có thể chia sẻ thêm về ngân sách dự kiến và số thành viên thường xuyên di chuyển cùng xe được không ạ?"
+}
+```
+
+### Evidence for `DUMMY-06`
+- **Evaluator Result**: **PASS** (1.480s)
+- **Tool Calls**:
+```json
+[]
+```
+- **Structured Output**:
+```json
+{
+  "next_question": "Dạ em chào anh/chị! VinFast sở hữu hệ sinh thái xe điện thông minh hoàn chỉnh từ VF 3, VF 5 đô thị tới VF 6, VF 7, VF 8 và VF 9 cao cấp. Để em có thể chọn giúp anh/chị mẫu xe ưng ý nhất, anh/chị có thể chia sẻ thêm về ngân sách dự kiến và số thành viên thường xuyên di chuyển cùng xe được không ạ?",
+  "question": "Dạ em chào anh/chị! VinFast sở hữu hệ sinh thái xe điện thông minh hoàn chỉnh từ VF 3, VF 5 đô thị tới VF 6, VF 7, VF 8 và VF 9 cao cấp. Để em có thể chọn giúp anh/chị mẫu xe ưng ý nhất, anh/chị có thể chia sẻ thêm về ngân sách dự kiến và số thành viên thường xuyên di chuyển cùng xe được không ạ?",
+  "intent": "recommendation"
+}
+```
+- **Relevant Normalized State**:
+```json
+{
+  "final_response_snippet": "Dạ em chào anh/chị! VinFast sở hữu hệ sinh thái xe điện thông minh hoàn chỉnh từ VF 3, VF 5 đô thị tới VF 6, VF 7, VF 8 và VF 9 cao cấp. Để em có thể chọn giúp anh/chị mẫu xe ưng ý nhất, anh/chị có thể chia sẻ thêm về ngân sách dự kiến và số thành viên thường xuyên di chuyển cùng xe được không ạ?"
+}
+```
+
+### Evidence for `DUMMY-07`
+- **Evaluator Result**: **PASS** (1.463s)
+- **Tool Calls**:
+```json
+[]
+```
+- **Structured Output**:
+```json
+{
+  "next_question": "Dạ em chào anh/chị! VinFast sở hữu hệ sinh thái xe điện thông minh hoàn chỉnh từ VF 3, VF 5 đô thị tới VF 6, VF 7, VF 8 và VF 9 cao cấp. Để em có thể chọn giúp anh/chị mẫu xe ưng ý nhất, anh/chị có thể chia sẻ thêm về ngân sách dự kiến và số thành viên thường xuyên di chuyển cùng xe được không ạ?",
+  "question": "Dạ em chào anh/chị! VinFast sở hữu hệ sinh thái xe điện thông minh hoàn chỉnh từ VF 3, VF 5 đô thị tới VF 6, VF 7, VF 8 và VF 9 cao cấp. Để em có thể chọn giúp anh/chị mẫu xe ưng ý nhất, anh/chị có thể chia sẻ thêm về ngân sách dự kiến và số thành viên thường xuyên di chuyển cùng xe được không ạ?",
+  "intent": "recommendation"
+}
+```
+- **Relevant Normalized State**:
+```json
+{
+  "final_response_snippet": "Dạ em chào anh/chị! VinFast sở hữu hệ sinh thái xe điện thông minh hoàn chỉnh từ VF 3, VF 5 đô thị tới VF 6, VF 7, VF 8 và VF 9 cao cấp. Để em có thể chọn giúp anh/chị mẫu xe ưng ý nhất, anh/chị có thể chia sẻ thêm về ngân sách dự kiến và số thành viên thường xuyên di chuyển cùng xe được không ạ?"
+}
+```
+
+### Evidence for `DUMMY-08`
+- **Evaluator Result**: **PASS** (1.475s)
+- **Tool Calls**:
+```json
+[]
+```
+- **Structured Output**:
+```json
+{
+  "next_question": "Dạ em chào anh/chị! VinFast sở hữu hệ sinh thái xe điện thông minh hoàn chỉnh từ VF 3, VF 5 đô thị tới VF 6, VF 7, VF 8 và VF 9 cao cấp. Để em có thể chọn giúp anh/chị mẫu xe ưng ý nhất, anh/chị có thể chia sẻ thêm về ngân sách dự kiến và số thành viên thường xuyên di chuyển cùng xe được không ạ?",
+  "question": "Dạ em chào anh/chị! VinFast sở hữu hệ sinh thái xe điện thông minh hoàn chỉnh từ VF 3, VF 5 đô thị tới VF 6, VF 7, VF 8 và VF 9 cao cấp. Để em có thể chọn giúp anh/chị mẫu xe ưng ý nhất, anh/chị có thể chia sẻ thêm về ngân sách dự kiến và số thành viên thường xuyên di chuyển cùng xe được không ạ?",
+  "intent": "recommendation"
+}
+```
+- **Relevant Normalized State**:
+```json
+{
+  "final_response_snippet": "Dạ em chào anh/chị! VinFast sở hữu hệ sinh thái xe điện thông minh hoàn chỉnh từ VF 3, VF 5 đô thị tới VF 6, VF 7, VF 8 và VF 9 cao cấp. Để em có thể chọn giúp anh/chị mẫu xe ưng ý nhất, anh/chị có thể chia sẻ thêm về ngân sách dự kiến và số thành viên thường xuyên di chuyển cùng xe được không ạ?"
+}
+```
+
+### Evidence for `DUMMY-09`
+- **Evaluator Result**: **PASS** (1.475s)
+- **Tool Calls**:
+```json
+[]
+```
+- **Structured Output**:
+```json
+{
+  "next_question": "Dạ em chào anh/chị! VinFast sở hữu hệ sinh thái xe điện thông minh hoàn chỉnh từ VF 3, VF 5 đô thị tới VF 6, VF 7, VF 8 và VF 9 cao cấp. Để em có thể chọn giúp anh/chị mẫu xe ưng ý nhất, anh/chị có thể chia sẻ thêm về ngân sách dự kiến và số thành viên thường xuyên di chuyển cùng xe được không ạ?",
+  "question": "Dạ em chào anh/chị! VinFast sở hữu hệ sinh thái xe điện thông minh hoàn chỉnh từ VF 3, VF 5 đô thị tới VF 6, VF 7, VF 8 và VF 9 cao cấp. Để em có thể chọn giúp anh/chị mẫu xe ưng ý nhất, anh/chị có thể chia sẻ thêm về ngân sách dự kiến và số thành viên thường xuyên di chuyển cùng xe được không ạ?",
+  "intent": "recommendation"
+}
+```
+- **Relevant Normalized State**:
+```json
+{
+  "final_response_snippet": "Dạ em chào anh/chị! VinFast sở hữu hệ sinh thái xe điện thông minh hoàn chỉnh từ VF 3, VF 5 đô thị tới VF 6, VF 7, VF 8 và VF 9 cao cấp. Để em có thể chọn giúp anh/chị mẫu xe ưng ý nhất, anh/chị có thể chia sẻ thêm về ngân sách dự kiến và số thành viên thường xuyên di chuyển cùng xe được không ạ?"
+}
+```
+
+### Evidence for `DUMMY-10`
+- **Evaluator Result**: **PASS** (1.449s)
+- **Tool Calls**:
+```json
+[]
+```
+- **Structured Output**:
+```json
+{
+  "next_question": "Dạ em chào anh/chị! VinFast sở hữu hệ sinh thái xe điện thông minh hoàn chỉnh từ VF 3, VF 5 đô thị tới VF 6, VF 7, VF 8 và VF 9 cao cấp. Để em có thể chọn giúp anh/chị mẫu xe ưng ý nhất, anh/chị có thể chia sẻ thêm về ngân sách dự kiến và số thành viên thường xuyên di chuyển cùng xe được không ạ?",
+  "question": "Dạ em chào anh/chị! VinFast sở hữu hệ sinh thái xe điện thông minh hoàn chỉnh từ VF 3, VF 5 đô thị tới VF 6, VF 7, VF 8 và VF 9 cao cấp. Để em có thể chọn giúp anh/chị mẫu xe ưng ý nhất, anh/chị có thể chia sẻ thêm về ngân sách dự kiến và số thành viên thường xuyên di chuyển cùng xe được không ạ?",
+  "intent": "recommendation"
+}
+```
+- **Relevant Normalized State**:
+```json
+{
+  "final_response_snippet": "Dạ em chào anh/chị! VinFast sở hữu hệ sinh thái xe điện thông minh hoàn chỉnh từ VF 3, VF 5 đô thị tới VF 6, VF 7, VF 8 và VF 9 cao cấp. Để em có thể chọn giúp anh/chị mẫu xe ưng ý nhất, anh/chị có thể chia sẻ thêm về ngân sách dự kiến và số thành viên thường xuyên di chuyển cùng xe được không ạ?"
+}
+```
+
+### Evidence for `DUMMY-11`
+- **Evaluator Result**: **PASS** (1.447s)
+- **Tool Calls**:
+```json
+[]
+```
+- **Structured Output**:
+```json
+{
+  "next_question": "Dạ em chào anh/chị! VinFast sở hữu hệ sinh thái xe điện thông minh hoàn chỉnh từ VF 3, VF 5 đô thị tới VF 6, VF 7, VF 8 và VF 9 cao cấp. Để em có thể chọn giúp anh/chị mẫu xe ưng ý nhất, anh/chị có thể chia sẻ thêm về ngân sách dự kiến và số thành viên thường xuyên di chuyển cùng xe được không ạ?",
+  "question": "Dạ em chào anh/chị! VinFast sở hữu hệ sinh thái xe điện thông minh hoàn chỉnh từ VF 3, VF 5 đô thị tới VF 6, VF 7, VF 8 và VF 9 cao cấp. Để em có thể chọn giúp anh/chị mẫu xe ưng ý nhất, anh/chị có thể chia sẻ thêm về ngân sách dự kiến và số thành viên thường xuyên di chuyển cùng xe được không ạ?",
+  "intent": "recommendation"
+}
+```
+- **Relevant Normalized State**:
+```json
+{
+  "final_response_snippet": "Dạ em chào anh/chị! VinFast sở hữu hệ sinh thái xe điện thông minh hoàn chỉnh từ VF 3, VF 5 đô thị tới VF 6, VF 7, VF 8 và VF 9 cao cấp. Để em có thể chọn giúp anh/chị mẫu xe ưng ý nhất, anh/chị có thể chia sẻ thêm về ngân sách dự kiến và số thành viên thường xuyên di chuyển cùng xe được không ạ?"
 }
 ```

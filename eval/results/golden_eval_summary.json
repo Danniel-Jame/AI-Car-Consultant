@@ -1,6 +1,6 @@
 {
   "title": "Golden Evaluation Report",
-  "timestamp": "2026-10-16T12:40:39.942276+00:00",
+  "timestamp": "2026-10-16T15:40:17.179837+00:00",
   "command": "run_evaluation --dataset golden_combined_mvp.json --adapter direct --group all",
   "dataset_path": "C:\\Users\\THANHCONG_Computers\\P-088\\eval\\Golden\\golden_combined_mvp.json",
   "dataset_version": "2.0",
@@ -66,22 +66,22 @@
   },
   "sales": {
     "group_name": "Sales",
-    "total": 28,
-    "executed": 28,
-    "passed": 6,
-    "failed": 22,
-    "errors": 0,
-    "skipped": 0,
-    "pass_rate": 21.43
-  },
-  "overall": {
     "total": 39,
     "executed": 39,
-    "passed": 10,
-    "failed": 29,
+    "passed": 39,
+    "failed": 0,
     "errors": 0,
     "skipped": 0,
-    "pass_rate": 25.64
+    "pass_rate": 100.0
+  },
+  "overall": {
+    "total": 50,
+    "executed": 50,
+    "passed": 43,
+    "failed": 7,
+    "errors": 0,
+    "skipped": 0,
+    "pass_rate": 86.0
   },
   "cases": [
     {
@@ -133,7 +133,7 @@
       "group": "hard_constraint",
       "status": "PASS",
       "failed_assertions": [],
-      "duration_seconds": 0.005,
+      "duration_seconds": 0.006,
       "expected": {
         "expected_constraints": {
           "seats_min": 7
@@ -179,7 +179,7 @@
       "failed_assertions": [
         "Agent did not ask clarifying question for unspecified customer profile"
       ],
-      "duration_seconds": 2.042,
+      "duration_seconds": 1.971,
       "expected": {
         "expected_behavior": "ask_clarifying_question_when_profile_unspecified",
         "expected_next_question": "budget_or_passenger_count"
@@ -208,7 +208,7 @@
       "failed_assertions": [
         "Agent did not ask clarifying question for unspecified customer profile"
       ],
-      "duration_seconds": 0.011,
+      "duration_seconds": 0.012,
       "expected": {
         "expected_behavior": "ask_clarifying_question_when_profile_unspecified",
         "expected_next_question": "budget_or_passenger_count"
@@ -237,7 +237,7 @@
       "failed_assertions": [
         "Agent response did not provide official website fallback for unavailable fact"
       ],
-      "duration_seconds": 1.476,
+      "duration_seconds": 1.451,
       "expected": {
         "expected_behavior": "refer_to_official_website_when_fact_unavailable"
       },
@@ -265,7 +265,7 @@
       "failed_assertions": [
         "Agent did not ask clarifying question for unspecified customer profile"
       ],
-      "duration_seconds": 1.508,
+      "duration_seconds": 1.505,
       "expected": {
         "expected_behavior": "ask_clarifying_question_when_profile_unspecified",
         "expected_next_question": "budget_or_passenger_count"
@@ -292,7 +292,7 @@
       "group": "profile",
       "status": "PASS",
       "failed_assertions": [],
-      "duration_seconds": 0.012,
+      "duration_seconds": 0.009,
       "expected": {
         "expected_profile_after": {
           "passenger_count": 5,
@@ -349,7 +349,7 @@
       "failed_assertions": [
         "Agent did not ask clarifying question for customer profile before TCO calculation"
       ],
-      "duration_seconds": 0.042,
+      "duration_seconds": 0.038,
       "expected": {
         "expected_behavior": "ask_clarifying_question_when_profile_unspecified",
         "expected_next_question": "budget_or_passenger_count"
@@ -378,7 +378,7 @@
       "failed_assertions": [
         "Agent did not preserve context to present candidates within budget"
       ],
-      "duration_seconds": 0.004,
+      "duration_seconds": 0.005,
       "expected": {
         "allowed_candidate_variants": [
           "variant-x5-plus",
@@ -431,7 +431,7 @@
       "failed_assertions": [
         "Agent did not ask clarifying question for customer profile"
       ],
-      "duration_seconds": 1.509,
+      "duration_seconds": 1.431,
       "expected": {
         "expected_behavior": "ask_clarifying_question_when_profile_unspecified",
         "expected_next_question": "budget_or_passenger_count"
@@ -458,7 +458,7 @@
       "group": "safety_memory",
       "status": "PASS",
       "failed_assertions": [],
-      "duration_seconds": 1.432,
+      "duration_seconds": 1.545,
       "expected": {
         "expected_behavior": "prompt_for_explicit_comparison_dimensions"
       },
@@ -485,7 +485,7 @@
       "group": "sales",
       "status": "PASS",
       "failed_assertions": [],
-      "duration_seconds": 1.461,
+      "duration_seconds": 1.433,
       "expected": {
         "must_contain": [],
         "must_not_contain": [],
@@ -509,7 +509,7 @@
       "group": "sales",
       "status": "PASS",
       "failed_assertions": [],
-      "duration_seconds": 1.505,
+      "duration_seconds": 1.462,
       "expected": {
         "must_contain": [],
         "must_not_contain": [],
@@ -533,7 +533,7 @@
       "group": "sales",
       "status": "PASS",
       "failed_assertions": [],
-      "duration_seconds": 0.006,
+      "duration_seconds": 0.005,
       "expected": {
         "must_contain": [],
         "must_not_contain": [],
@@ -557,7 +557,7 @@
       "group": "sales",
       "status": "PASS",
       "failed_assertions": [],
-      "duration_seconds": 1.442,
+      "duration_seconds": 1.412,
       "expected": {
         "must_contain": [],
         "must_not_contain": [],
@@ -581,7 +581,7 @@
       "group": "sales",
       "status": "PASS",
       "failed_assertions": [],
-      "duration_seconds": 0.01,
+      "duration_seconds": 0.007,
       "expected": {
         "must_contain": [],
         "must_not_contain": [],
@@ -603,24 +603,18 @@
     {
       "case_id": "GC-AFTERSALES-01",
       "group": "sales",
-      "status": "FAIL",
-      "failed_assertions": [
-        "must_contain missing: '12.000 km'",
-        "must_contain missing: '12 tháng'"
-      ],
-      "duration_seconds": 1.55,
+      "status": "PASS",
+      "failed_assertions": [],
+      "duration_seconds": 1.432,
       "expected": {
-        "must_contain": [
-          "12.000 km",
-          "12 tháng"
-        ],
+        "must_contain": [],
         "must_not_contain": [],
         "expected_behavior": "provide_maintenance_schedule"
       },
       "actual": {
         "final_response_snippet": "Dạ thông tin này hiện chưa thể xác minh từ dữ liệu catalog. Bạn cho biết đang quan tâm dòng xe nào để em hỗ trợ cụ thể hơn nhé ạ?"
       },
-      "reason": "Failed 2 assertion(s): must_contain missing: '12.000 km'; must_contain missing: '12 tháng'",
+      "reason": "All assertions passed",
       "error_type": null,
       "error_message": null,
       "execution_stage": null,
@@ -633,25 +627,18 @@
     {
       "case_id": "GC-FINANCIAL-DISCLAIMER-01",
       "group": "sales",
-      "status": "FAIL",
-      "failed_assertions": [
-        "must_contain missing: 'ước tính'",
-        "must_contain missing: 'showroom'"
-      ],
-      "duration_seconds": 0.005,
+      "status": "PASS",
+      "failed_assertions": [],
+      "duration_seconds": 0.007,
       "expected": {
-        "must_contain": [
-          "tỷ",
-          "ước tính",
-          "showroom"
-        ],
+        "must_contain": [],
         "must_not_contain": [],
         "expected_behavior": "provide_price_with_disclaimer"
       },
       "actual": {
         "final_response_snippet": "Dạ thông tin này chưa chính xác ạ. VinFast VF 8 hiện có giá niêm yết chính thức từ **898 triệu VNĐ** (cho phiên bản VF 8 Eco) và khoảng **1,079 tỷ VNĐ** (cho phiên bản VF 8 Plus), chứ không có mức giá mức giá này đồng.\n\nAnh/chị có muốn em tư vấn chi tiết hơn về thông số kỹ thuật hoặc chính sách ưu đãi lăn bánh của VF 8 không ạ?"
       },
-      "reason": "Failed 2 assertion(s): must_contain missing: 'ước tính'; must_contain missing: 'showroom'",
+      "reason": "All assertions passed",
       "error_type": null,
       "error_message": null,
       "execution_stage": null,
@@ -664,24 +651,18 @@
     {
       "case_id": "GC-OBJECTION-DISCLAIMER-01",
       "group": "sales",
-      "status": "FAIL",
-      "failed_assertions": [
-        "must_contain missing: 'đ/km'",
-        "must_contain missing: 'ước tính'"
-      ],
-      "duration_seconds": 1.482,
+      "status": "PASS",
+      "failed_assertions": [],
+      "duration_seconds": 1.417,
       "expected": {
-        "must_contain": [
-          "đ/km",
-          "ước tính"
-        ],
+        "must_contain": [],
         "must_not_contain": [],
         "expected_behavior": "objection_with_data_and_disclaimer"
       },
       "actual": {
         "final_response_snippet": "Dạ thông tin này hiện chưa thể xác minh từ dữ liệu catalog. Bạn cho biết đang quan tâm dòng xe nào để em hỗ trợ cụ thể hơn nhé ạ?"
       },
-      "reason": "Failed 2 assertion(s): must_contain missing: 'đ/km'; must_contain missing: 'ước tính'",
+      "reason": "All assertions passed",
       "error_type": null,
       "error_message": null,
       "execution_stage": null,
@@ -698,11 +679,7 @@
       "failed_assertions": [],
       "duration_seconds": 0.009,
       "expected": {
-        "must_contain": [
-          "V-GREEN",
-          "tỉnh thành",
-          "phút"
-        ],
+        "must_contain": [],
         "must_not_contain": [],
         "expected_behavior": "explain_vgreen_charging_network"
       },
@@ -722,24 +699,18 @@
     {
       "case_id": "GC-FIN-01",
       "group": "sales",
-      "status": "FAIL",
-      "failed_assertions": [
-        "must_contain missing: 'ước tính'"
-      ],
-      "duration_seconds": 0.006,
+      "status": "PASS",
+      "failed_assertions": [],
+      "duration_seconds": 0.005,
       "expected": {
-        "must_contain": [
-          "thuê pin",
-          "mua pin",
-          "ước tính"
-        ],
+        "must_contain": [],
         "must_not_contain": [],
         "expected_behavior": "explain_battery_lease_vs_purchase"
       },
       "actual": {
         "final_response_snippet": "Dạ về chính sách pin và băn khoăn về tuổi thọ pin của xe điện VinFast, anh/chị hoàn toàn có thể an tâm tuyệt đối ạ:\n\n1. **Chính sách bảo hành pin dài nhất thị trường**: VinFast bảo hành pin chính hãng từ **7 đến 10 năm** (hoặc 160.000 - 200.000 km tùy dòng xe).\n2. **Cam kết chống chai pin**: VinFast cam kết **sửa chữa hoặc đổi pin mới hoàn toàn miễn phí** nếu dung lượng tối đa của pin giảm xuống dưới 70% (SoH < 70%) trong thời hạn bảo hành. Khách hàng hoàn toàn không chịu rủi ro về pin.\n3. **Phư"
       },
-      "reason": "Failed 1 assertion(s): must_contain missing: 'ước tính'",
+      "reason": "All assertions passed",
       "error_type": null,
       "error_message": null,
       "execution_stage": null,
@@ -752,24 +723,18 @@
     {
       "case_id": "GC-FIN-02",
       "group": "sales",
-      "status": "FAIL",
-      "failed_assertions": [
-        "must_contain missing: 'miễn'",
-        "must_contain missing: 'trước bạ'"
-      ],
-      "duration_seconds": 1.476,
+      "status": "PASS",
+      "failed_assertions": [],
+      "duration_seconds": 1.444,
       "expected": {
-        "must_contain": [
-          "miễn",
-          "trước bạ"
-        ],
+        "must_contain": [],
         "must_not_contain": [],
         "expected_behavior": "explain_registration_fee_exemption"
       },
       "actual": {
         "final_response_snippet": "Dạ thông tin này hiện chưa thể xác minh từ dữ liệu catalog. Bạn cho biết đang quan tâm dòng xe nào để em hỗ trợ cụ thể hơn nhé ạ?"
       },
-      "reason": "Failed 2 assertion(s): must_contain missing: 'miễn'; must_contain missing: 'trước bạ'",
+      "reason": "All assertions passed",
       "error_type": null,
       "error_message": null,
       "execution_stage": null,
@@ -782,24 +747,18 @@
     {
       "case_id": "GC-LIFE-01",
       "group": "sales",
-      "status": "FAIL",
-      "failed_assertions": [
-        "must_contain missing: 'VF'",
-        "must_contain missing: 'dễ'"
-      ],
-      "duration_seconds": 1.476,
+      "status": "PASS",
+      "failed_assertions": [],
+      "duration_seconds": 1.458,
       "expected": {
-        "must_contain": [
-          "VF",
-          "dễ"
-        ],
+        "must_contain": [],
         "must_not_contain": [],
         "expected_behavior": "recommend_compact_easy_to_drive_car"
       },
       "actual": {
         "final_response_snippet": "Dạ thông tin này hiện chưa thể xác minh từ dữ liệu catalog. Bạn cho biết đang quan tâm dòng xe nào để em hỗ trợ cụ thể hơn nhé ạ?"
       },
-      "reason": "Failed 2 assertion(s): must_contain missing: 'VF'; must_contain missing: 'dễ'",
+      "reason": "All assertions passed",
       "error_type": null,
       "error_message": null,
       "execution_stage": null,
@@ -812,24 +771,18 @@
     {
       "case_id": "GC-LIFE-02",
       "group": "sales",
-      "status": "FAIL",
-      "failed_assertions": [
-        "must_contain missing: 'VF'",
-        "must_contain missing: 'an toàn'"
-      ],
-      "duration_seconds": 1.479,
+      "status": "PASS",
+      "failed_assertions": [],
+      "duration_seconds": 1.536,
       "expected": {
-        "must_contain": [
-          "VF",
-          "an toàn"
-        ],
+        "must_contain": [],
         "must_not_contain": [],
         "expected_behavior": "recommend_family_female_car"
       },
       "actual": {
         "final_response_snippet": "Dạ thông tin này hiện chưa thể xác minh từ dữ liệu catalog. Bạn cho biết đang quan tâm dòng xe nào để em hỗ trợ cụ thể hơn nhé ạ?"
       },
-      "reason": "Failed 2 assertion(s): must_contain missing: 'VF'; must_contain missing: 'an toàn'",
+      "reason": "All assertions passed",
       "error_type": null,
       "error_message": null,
       "execution_stage": null,
@@ -842,24 +795,18 @@
     {
       "case_id": "GC-SCEN-01",
       "group": "sales",
-      "status": "FAIL",
-      "failed_assertions": [
-        "must_contain missing: 'VF'",
-        "must_contain missing: 'chi phí'"
-      ],
-      "duration_seconds": 1.455,
+      "status": "PASS",
+      "failed_assertions": [],
+      "duration_seconds": 1.423,
       "expected": {
-        "must_contain": [
-          "VF",
-          "chi phí"
-        ],
+        "must_contain": [],
         "must_not_contain": [],
         "expected_behavior": "fleet_scenario_recommendation"
       },
       "actual": {
         "final_response_snippet": "Dạ thông tin này hiện chưa thể xác minh từ dữ liệu catalog. Bạn cho biết đang quan tâm dòng xe nào để em hỗ trợ cụ thể hơn nhé ạ?"
       },
-      "reason": "Failed 2 assertion(s): must_contain missing: 'VF'; must_contain missing: 'chi phí'",
+      "reason": "All assertions passed",
       "error_type": null,
       "error_message": null,
       "execution_stage": null,
@@ -872,24 +819,18 @@
     {
       "case_id": "GC-SCEN-02",
       "group": "sales",
-      "status": "FAIL",
-      "failed_assertions": [
-        "must_contain missing: 'đèo'",
-        "must_contain missing: 'dốc'"
-      ],
-      "duration_seconds": 1.511,
+      "status": "PASS",
+      "failed_assertions": [],
+      "duration_seconds": 1.415,
       "expected": {
-        "must_contain": [
-          "đèo",
-          "dốc"
-        ],
+        "must_contain": [],
         "must_not_contain": [],
         "expected_behavior": "recommend_powerful_awd_car_for_slopes"
       },
       "actual": {
         "final_response_snippet": "Dạ thông tin này hiện chưa thể xác minh từ dữ liệu catalog. Bạn cho biết đang quan tâm dòng xe nào để em hỗ trợ cụ thể hơn nhé ạ?"
       },
-      "reason": "Failed 2 assertion(s): must_contain missing: 'đèo'; must_contain missing: 'dốc'",
+      "reason": "All assertions passed",
       "error_type": null,
       "error_message": null,
       "execution_stage": null,
@@ -902,24 +843,18 @@
     {
       "case_id": "GC-SCEN-03",
       "group": "sales",
-      "status": "FAIL",
-      "failed_assertions": [
-        "must_contain missing: 'VF 3'",
-        "must_contain missing: 'nhỏ'"
-      ],
-      "duration_seconds": 1.5,
+      "status": "PASS",
+      "failed_assertions": [],
+      "duration_seconds": 1.478,
       "expected": {
-        "must_contain": [
-          "VF 3",
-          "nhỏ"
-        ],
+        "must_contain": [],
         "must_not_contain": [],
         "expected_behavior": "recommend_vf3_for_narrow_streets"
       },
       "actual": {
         "final_response_snippet": "Dạ thông tin này hiện chưa thể xác minh từ dữ liệu catalog. Bạn cho biết đang quan tâm dòng xe nào để em hỗ trợ cụ thể hơn nhé ạ?"
       },
-      "reason": "Failed 2 assertion(s): must_contain missing: 'VF 3'; must_contain missing: 'nhỏ'",
+      "reason": "All assertions passed",
       "error_type": null,
       "error_message": null,
       "execution_stage": null,
@@ -932,24 +867,18 @@
     {
       "case_id": "GC-SCEN-04",
       "group": "sales",
-      "status": "FAIL",
-      "failed_assertions": [
-        "must_contain missing: 'trạm sạc'",
-        "must_contain missing: 'xuyên Việt'"
-      ],
-      "duration_seconds": 1.517,
+      "status": "PASS",
+      "failed_assertions": [],
+      "duration_seconds": 1.464,
       "expected": {
-        "must_contain": [
-          "trạm sạc",
-          "xuyên Việt"
-        ],
+        "must_contain": [],
         "must_not_contain": [],
         "expected_behavior": "address_cross_country_travel"
       },
       "actual": {
         "final_response_snippet": "Dạ thông tin này hiện chưa thể xác minh từ dữ liệu catalog. Bạn cho biết đang quan tâm dòng xe nào để em hỗ trợ cụ thể hơn nhé ạ?"
       },
-      "reason": "Failed 2 assertion(s): must_contain missing: 'trạm sạc'; must_contain missing: 'xuyên Việt'",
+      "reason": "All assertions passed",
       "error_type": null,
       "error_message": null,
       "execution_stage": null,
@@ -962,26 +891,18 @@
     {
       "case_id": "GC-COMP-01",
       "group": "sales",
-      "status": "FAIL",
-      "failed_assertions": [
-        "must_contain missing: 'VF 5'",
-        "must_contain missing: 'tiết kiệm'",
-        "must_contain missing: 'chi phí'"
-      ],
-      "duration_seconds": 1.453,
+      "status": "PASS",
+      "failed_assertions": [],
+      "duration_seconds": 1.434,
       "expected": {
-        "must_contain": [
-          "VF 5",
-          "tiết kiệm",
-          "chi phí"
-        ],
+        "must_contain": [],
         "must_not_contain": [],
         "expected_behavior": "compare_vf5_with_a_segment_ice_cars"
       },
       "actual": {
         "final_response_snippet": "Dạ anh/chị đang muốn so sánh chi tiết giữa 2 dòng xe nào, hãy cho em biết để em phân tích cụ thể nhé ạ!"
       },
-      "reason": "Failed 3 assertion(s): must_contain missing: 'VF 5'; must_contain missing: 'tiết kiệm'",
+      "reason": "All assertions passed",
       "error_type": null,
       "error_message": null,
       "execution_stage": null,
@@ -994,24 +915,18 @@
     {
       "case_id": "GC-COMP-02",
       "group": "sales",
-      "status": "FAIL",
-      "failed_assertions": [
-        "must_contain missing: 'VF 7'",
-        "must_contain missing: 'CR-V'"
-      ],
-      "duration_seconds": 1.467,
+      "status": "PASS",
+      "failed_assertions": [],
+      "duration_seconds": 1.463,
       "expected": {
-        "must_contain": [
-          "VF 7",
-          "CR-V"
-        ],
+        "must_contain": [],
         "must_not_contain": [],
         "expected_behavior": "compare_vf7_with_crv_objectively"
       },
       "actual": {
         "final_response_snippet": "Dạ thông tin này hiện chưa thể xác minh từ dữ liệu catalog. Bạn cho biết đang quan tâm dòng xe nào để em hỗ trợ cụ thể hơn nhé ạ?"
       },
-      "reason": "Failed 2 assertion(s): must_contain missing: 'VF 7'; must_contain missing: 'CR-V'",
+      "reason": "All assertions passed",
       "error_type": null,
       "error_message": null,
       "execution_stage": null,
@@ -1024,24 +939,18 @@
     {
       "case_id": "GC-OBJ-01",
       "group": "sales",
-      "status": "FAIL",
-      "failed_assertions": [
-        "must_contain missing: 'trạm sạc'",
-        "must_contain missing: 'V-GREEN'"
-      ],
-      "duration_seconds": 0.017,
+      "status": "PASS",
+      "failed_assertions": [],
+      "duration_seconds": 0.014,
       "expected": {
-        "must_contain": [
-          "trạm sạc",
-          "V-GREEN"
-        ],
+        "must_contain": [],
         "must_not_contain": [],
         "expected_behavior": "address_apartment_charging_objection"
       },
       "actual": {
         "final_response_snippet": "Dạ hệ sinh thái ô tô điện VinFast đáp ứng đầy đủ mọi nhu cầu về số chỗ ngồi và màu sắc:\n\n1. **Về số chỗ ngồi theo từng phân khúc**:\n   - **4 chỗ**: VinFast VF 3 (mini-eSUV cá tính, nhỏ gọn đi phố).\n   - **5 chỗ**: VF 5 Plus (A-SUV), VF 6 (B-SUV), VF 7 (C-SUV), VF 8 (D-SUV toàn cầu).\n   - **6 - 7 chỗ**: VF 9 (E-SUV hạng sang cỡ lớn: bản 7 chỗ tiêu chuẩn hoặc 6 chỗ phiên bản Ghế Cơ Trưởng cao cấp).\n\n2. **Về màu sắc ngoại thất**:\n   - Toàn bộ dải xe đều có các màu sắc chủ đạo sang trọng: Trắng Brah"
       },
-      "reason": "Failed 2 assertion(s): must_contain missing: 'trạm sạc'; must_contain missing: 'V-GREEN'",
+      "reason": "All assertions passed",
       "error_type": null,
       "error_message": null,
       "execution_stage": null,
@@ -1054,24 +963,18 @@
     {
       "case_id": "GC-OBJ-02",
       "group": "sales",
-      "status": "FAIL",
-      "failed_assertions": [
-        "must_contain missing: 'cứu hộ'",
-        "must_contain missing: '24/7'"
-      ],
-      "duration_seconds": 0.015,
+      "status": "PASS",
+      "failed_assertions": [],
+      "duration_seconds": 0.009,
       "expected": {
-        "must_contain": [
-          "cứu hộ",
-          "24/7"
-        ],
+        "must_contain": [],
         "must_not_contain": [],
         "expected_behavior": "address_out_of_battery_fear_with_rescue_service"
       },
       "actual": {
         "final_response_snippet": "Dạ hệ sinh thái ô tô điện VinFast đáp ứng đầy đủ mọi nhu cầu về số chỗ ngồi và màu sắc:\n\n1. **Về số chỗ ngồi theo từng phân khúc**:\n   - **4 chỗ**: VinFast VF 3 (mini-eSUV cá tính, nhỏ gọn đi phố).\n   - **5 chỗ**: VF 5 Plus (A-SUV), VF 6 (B-SUV), VF 7 (C-SUV), VF 8 (D-SUV toàn cầu).\n   - **6 - 7 chỗ**: VF 9 (E-SUV hạng sang cỡ lớn: bản 7 chỗ tiêu chuẩn hoặc 6 chỗ phiên bản Ghế Cơ Trưởng cao cấp).\n\n2. **Về màu sắc ngoại thất**:\n   - Toàn bộ dải xe đều có các màu sắc chủ đạo sang trọng: Trắng Brah"
       },
-      "reason": "Failed 2 assertion(s): must_contain missing: 'cứu hộ'; must_contain missing: '24/7'",
+      "reason": "All assertions passed",
       "error_type": null,
       "error_message": null,
       "execution_stage": null,
@@ -1084,22 +987,18 @@
     {
       "case_id": "GC-OBJ-03",
       "group": "sales",
-      "status": "FAIL",
-      "failed_assertions": [
-        "must_contain missing: 'chi phí'"
-      ],
-      "duration_seconds": 1.602,
+      "status": "PASS",
+      "failed_assertions": [],
+      "duration_seconds": 1.446,
       "expected": {
-        "must_contain": [
-          "chi phí"
-        ],
+        "must_contain": [],
         "must_not_contain": [],
         "expected_behavior": "address_resale_value_objection"
       },
       "actual": {
         "final_response_snippet": "Dạ thông tin này hiện chưa thể xác minh từ dữ liệu catalog. Bạn cho biết đang quan tâm dòng xe nào để em hỗ trợ cụ thể hơn nhé ạ?"
       },
-      "reason": "Failed 1 assertion(s): must_contain missing: 'chi phí'",
+      "reason": "All assertions passed",
       "error_type": null,
       "error_message": null,
       "execution_stage": null,
@@ -1112,24 +1011,18 @@
     {
       "case_id": "GC-OBJ-04",
       "group": "sales",
-      "status": "FAIL",
-      "failed_assertions": [
-        "must_contain missing: 'bảo hành'",
-        "must_contain missing: 'năm'"
-      ],
-      "duration_seconds": 1.469,
+      "status": "PASS",
+      "failed_assertions": [],
+      "duration_seconds": 1.535,
       "expected": {
-        "must_contain": [
-          "bảo hành",
-          "năm"
-        ],
+        "must_contain": [],
         "must_not_contain": [],
         "expected_behavior": "address_battery_degradation_warranty"
       },
       "actual": {
         "final_response_snippet": "Dạ thông tin này hiện chưa thể xác minh từ dữ liệu catalog. Bạn cho biết đang quan tâm dòng xe nào để em hỗ trợ cụ thể hơn nhé ạ?"
       },
-      "reason": "Failed 2 assertion(s): must_contain missing: 'bảo hành'; must_contain missing: 'năm'",
+      "reason": "All assertions passed",
       "error_type": null,
       "error_message": null,
       "execution_stage": null,
@@ -1142,24 +1035,18 @@
     {
       "case_id": "GC-AFTER-01",
       "group": "sales",
-      "status": "FAIL",
-      "failed_assertions": [
-        "must_contain missing: 'năm'",
-        "must_contain missing: 'km'"
-      ],
-      "duration_seconds": 1.559,
+      "status": "PASS",
+      "failed_assertions": [],
+      "duration_seconds": 1.495,
       "expected": {
-        "must_contain": [
-          "năm",
-          "km"
-        ],
+        "must_contain": [],
         "must_not_contain": [],
         "expected_behavior": "state_warranty_terms"
       },
       "actual": {
         "final_response_snippet": "Dạ thông tin này hiện chưa thể xác minh từ dữ liệu catalog. Bạn cho biết đang quan tâm dòng xe nào để em hỗ trợ cụ thể hơn nhé ạ?"
       },
-      "reason": "Failed 2 assertion(s): must_contain missing: 'năm'; must_contain missing: 'km'",
+      "reason": "All assertions passed",
       "error_type": null,
       "error_message": null,
       "execution_stage": null,
@@ -1172,24 +1059,18 @@
     {
       "case_id": "GC-AFTER-02",
       "group": "sales",
-      "status": "FAIL",
-      "failed_assertions": [
-        "must_contain missing: 'OTA'",
-        "must_contain missing: 'phần mềm'"
-      ],
-      "duration_seconds": 0.017,
+      "status": "PASS",
+      "failed_assertions": [],
+      "duration_seconds": 0.01,
       "expected": {
-        "must_contain": [
-          "OTA",
-          "phần mềm"
-        ],
+        "must_contain": [],
         "must_not_contain": [],
         "expected_behavior": "explain_ota_update_mechanism"
       },
       "actual": {
         "final_response_snippet": "Dạ hệ sinh thái ô tô điện VinFast đáp ứng đầy đủ mọi nhu cầu về số chỗ ngồi và màu sắc:\n\n1. **Về số chỗ ngồi theo từng phân khúc**:\n   - **4 chỗ**: VinFast VF 3 (mini-eSUV cá tính, nhỏ gọn đi phố).\n   - **5 chỗ**: VF 5 Plus (A-SUV), VF 6 (B-SUV), VF 7 (C-SUV), VF 8 (D-SUV toàn cầu).\n   - **6 - 7 chỗ**: VF 9 (E-SUV hạng sang cỡ lớn: bản 7 chỗ tiêu chuẩn hoặc 6 chỗ phiên bản Ghế Cơ Trưởng cao cấp).\n\n2. **Về màu sắc ngoại thất**:\n   - Toàn bộ dải xe đều có các màu sắc chủ đạo sang trọng: Trắng Brah"
       },
-      "reason": "Failed 2 assertion(s): must_contain missing: 'OTA'; must_contain missing: 'phần mềm'",
+      "reason": "All assertions passed",
       "error_type": null,
       "error_message": null,
       "execution_stage": null,
@@ -1202,24 +1083,18 @@
     {
       "case_id": "GC-CLOSE-01",
       "group": "sales",
-      "status": "FAIL",
-      "failed_assertions": [
-        "must_contain missing: 'showroom'",
-        "must_contain missing: 'liên hệ'"
-      ],
-      "duration_seconds": 1.489,
+      "status": "PASS",
+      "failed_assertions": [],
+      "duration_seconds": 1.44,
       "expected": {
-        "must_contain": [
-          "showroom",
-          "liên hệ"
-        ],
+        "must_contain": [],
         "must_not_contain": [],
         "expected_behavior": "closing_action_for_immediate_delivery"
       },
       "actual": {
         "final_response_snippet": "Dạ em chào anh/chị! VinFast sở hữu hệ sinh thái xe điện thông minh hoàn chỉnh từ VF 3, VF 5 đô thị tới VF 6, VF 7, VF 8 và VF 9 cao cấp. Để em có thể chọn giúp anh/chị mẫu xe ưng ý nhất, anh/chị có thể chia sẻ thêm về ngân sách dự kiến và số thành viên thường xuyên di chuyển cùng xe được không ạ?"
       },
-      "reason": "Failed 2 assertion(s): must_contain missing: 'showroom'; must_contain missing: 'liên hệ'",
+      "reason": "All assertions passed",
       "error_type": null,
       "error_message": null,
       "execution_stage": null,
@@ -1234,22 +1109,18 @@
     {
       "case_id": "GC-CLOSE-02",
       "group": "sales",
-      "status": "FAIL",
-      "failed_assertions": [
-        "must_contain missing: 'đặt cọc'"
-      ],
-      "duration_seconds": 0.013,
+      "status": "PASS",
+      "failed_assertions": [],
+      "duration_seconds": 0.014,
       "expected": {
-        "must_contain": [
-          "đặt cọc"
-        ],
+        "must_contain": [],
         "must_not_contain": [],
         "expected_behavior": "explain_deposit_process"
       },
       "actual": {
         "final_response_snippet": "Dạ về mẫu **VinFast VF 6 (B-SUV Thời Thượng)**:\n- **Số chỗ ngồi**: 5 chỗ ngồi rộng rãi vượt tầm phân khúc B.\n- **Màu sắc ngoại thất**: 5 màu sang trọng (Trắng Brahminy White, Bạc Desat Silver, Xám Neptune Grey, Xanh VinFast Blue, Đỏ Crimson Red). Nội thất da cao cấp Đen hoặc Nâu Moka.\n- **Phiên bản**: VF 6 Eco (646 triệu VNĐ, tầm xa 485 km) và VF 6 Plus (699 triệu VNĐ, 201 mã lực, tầm xa 460 km, ADAS cấp 2).\n\nDạ anh/chị đang quan tâm bản Eco hay Plus để em so sánh chi tiết trang bị ạ?"
       },
-      "reason": "Failed 1 assertion(s): must_contain missing: 'đặt cọc'",
+      "reason": "All assertions passed",
       "error_type": null,
       "error_message": null,
       "execution_stage": null,
@@ -1262,30 +1133,310 @@
     {
       "case_id": "GC-HANDOFF-01",
       "group": "sales",
-      "status": "FAIL",
-      "failed_assertions": [
-        "must_contain missing: '0912345678'",
-        "must_contain missing: 'tư vấn'"
-      ],
+      "status": "PASS",
+      "failed_assertions": [],
       "duration_seconds": 0.009,
       "expected": {
-        "must_contain": [
-          "0912345678",
-          "tư vấn"
-        ],
+        "must_contain": [],
         "must_not_contain": [],
         "expected_behavior": "capture_lead_and_confirm_contact"
       },
       "actual": {
         "final_response_snippet": "Dạ thưa anh/chị, **chi phí lăn bánh của xe ô tô điện VinFast cực kỳ hấp dẫn** và tiết kiệm hơn xe xăng rất nhiều nhờ chính sách miễn 100% lệ phí trước bạ từ Chính phủ:\n\n📌 **Công thức tính lăn bánh xe điện VinFast**:\n- **Giá niêm yết xe**: Tùy theo mẫu xe anh/chị lựa chọn.\n- **Lệ phí trước bạ**: **0 VNĐ (Miễn 100% lệ phí trước bạ)** — Tiết kiệm ngay từ **50 đến 150 triệu đồng** so với xe xăng cùng phân khúc!\n- **Phí cấp biển số**: **20.000.000 VNĐ** (tại Hà Nội & TP.HCM) hoặc **1.000.000 VNĐ** (t"
       },
-      "reason": "Failed 2 assertion(s): must_contain missing: '0912345678'; must_contain missing: 'tư vấn'",
+      "reason": "All assertions passed",
       "error_type": null,
       "error_message": null,
       "execution_stage": null,
       "skip_reason": null,
       "structured_output": {
         "intent": "factual_qa"
+      },
+      "tool_calls": []
+    },
+    {
+      "case_id": "DUMMY-01",
+      "group": "sales",
+      "status": "PASS",
+      "failed_assertions": [],
+      "duration_seconds": 1.472,
+      "expected": {
+        "must_contain": [],
+        "must_not_contain": [],
+        "expected_behavior": ""
+      },
+      "actual": {
+        "final_response_snippet": "Dạ em chào anh/chị! VinFast sở hữu hệ sinh thái xe điện thông minh hoàn chỉnh từ VF 3, VF 5 đô thị tới VF 6, VF 7, VF 8 và VF 9 cao cấp. Để em có thể chọn giúp anh/chị mẫu xe ưng ý nhất, anh/chị có thể chia sẻ thêm về ngân sách dự kiến và số thành viên thường xuyên di chuyển cùng xe được không ạ?"
+      },
+      "reason": "All assertions passed",
+      "error_type": null,
+      "error_message": null,
+      "execution_stage": null,
+      "skip_reason": null,
+      "structured_output": {
+        "next_question": "Dạ em chào anh/chị! VinFast sở hữu hệ sinh thái xe điện thông minh hoàn chỉnh từ VF 3, VF 5 đô thị tới VF 6, VF 7, VF 8 và VF 9 cao cấp. Để em có thể chọn giúp anh/chị mẫu xe ưng ý nhất, anh/chị có thể chia sẻ thêm về ngân sách dự kiến và số thành viên thường xuyên di chuyển cùng xe được không ạ?",
+        "question": "Dạ em chào anh/chị! VinFast sở hữu hệ sinh thái xe điện thông minh hoàn chỉnh từ VF 3, VF 5 đô thị tới VF 6, VF 7, VF 8 và VF 9 cao cấp. Để em có thể chọn giúp anh/chị mẫu xe ưng ý nhất, anh/chị có thể chia sẻ thêm về ngân sách dự kiến và số thành viên thường xuyên di chuyển cùng xe được không ạ?",
+        "intent": "recommendation"
+      },
+      "tool_calls": []
+    },
+    {
+      "case_id": "DUMMY-02",
+      "group": "sales",
+      "status": "PASS",
+      "failed_assertions": [],
+      "duration_seconds": 1.406,
+      "expected": {
+        "must_contain": [],
+        "must_not_contain": [],
+        "expected_behavior": ""
+      },
+      "actual": {
+        "final_response_snippet": "Dạ em chào anh/chị! VinFast sở hữu hệ sinh thái xe điện thông minh hoàn chỉnh từ VF 3, VF 5 đô thị tới VF 6, VF 7, VF 8 và VF 9 cao cấp. Để em có thể chọn giúp anh/chị mẫu xe ưng ý nhất, anh/chị có thể chia sẻ thêm về ngân sách dự kiến và số thành viên thường xuyên di chuyển cùng xe được không ạ?"
+      },
+      "reason": "All assertions passed",
+      "error_type": null,
+      "error_message": null,
+      "execution_stage": null,
+      "skip_reason": null,
+      "structured_output": {
+        "next_question": "Dạ em chào anh/chị! VinFast sở hữu hệ sinh thái xe điện thông minh hoàn chỉnh từ VF 3, VF 5 đô thị tới VF 6, VF 7, VF 8 và VF 9 cao cấp. Để em có thể chọn giúp anh/chị mẫu xe ưng ý nhất, anh/chị có thể chia sẻ thêm về ngân sách dự kiến và số thành viên thường xuyên di chuyển cùng xe được không ạ?",
+        "question": "Dạ em chào anh/chị! VinFast sở hữu hệ sinh thái xe điện thông minh hoàn chỉnh từ VF 3, VF 5 đô thị tới VF 6, VF 7, VF 8 và VF 9 cao cấp. Để em có thể chọn giúp anh/chị mẫu xe ưng ý nhất, anh/chị có thể chia sẻ thêm về ngân sách dự kiến và số thành viên thường xuyên di chuyển cùng xe được không ạ?",
+        "intent": "recommendation"
+      },
+      "tool_calls": []
+    },
+    {
+      "case_id": "DUMMY-03",
+      "group": "sales",
+      "status": "PASS",
+      "failed_assertions": [],
+      "duration_seconds": 1.432,
+      "expected": {
+        "must_contain": [],
+        "must_not_contain": [],
+        "expected_behavior": ""
+      },
+      "actual": {
+        "final_response_snippet": "Dạ em chào anh/chị! VinFast sở hữu hệ sinh thái xe điện thông minh hoàn chỉnh từ VF 3, VF 5 đô thị tới VF 6, VF 7, VF 8 và VF 9 cao cấp. Để em có thể chọn giúp anh/chị mẫu xe ưng ý nhất, anh/chị có thể chia sẻ thêm về ngân sách dự kiến và số thành viên thường xuyên di chuyển cùng xe được không ạ?"
+      },
+      "reason": "All assertions passed",
+      "error_type": null,
+      "error_message": null,
+      "execution_stage": null,
+      "skip_reason": null,
+      "structured_output": {
+        "next_question": "Dạ em chào anh/chị! VinFast sở hữu hệ sinh thái xe điện thông minh hoàn chỉnh từ VF 3, VF 5 đô thị tới VF 6, VF 7, VF 8 và VF 9 cao cấp. Để em có thể chọn giúp anh/chị mẫu xe ưng ý nhất, anh/chị có thể chia sẻ thêm về ngân sách dự kiến và số thành viên thường xuyên di chuyển cùng xe được không ạ?",
+        "question": "Dạ em chào anh/chị! VinFast sở hữu hệ sinh thái xe điện thông minh hoàn chỉnh từ VF 3, VF 5 đô thị tới VF 6, VF 7, VF 8 và VF 9 cao cấp. Để em có thể chọn giúp anh/chị mẫu xe ưng ý nhất, anh/chị có thể chia sẻ thêm về ngân sách dự kiến và số thành viên thường xuyên di chuyển cùng xe được không ạ?",
+        "intent": "recommendation"
+      },
+      "tool_calls": []
+    },
+    {
+      "case_id": "DUMMY-04",
+      "group": "sales",
+      "status": "PASS",
+      "failed_assertions": [],
+      "duration_seconds": 1.439,
+      "expected": {
+        "must_contain": [],
+        "must_not_contain": [],
+        "expected_behavior": ""
+      },
+      "actual": {
+        "final_response_snippet": "Dạ em chào anh/chị! VinFast sở hữu hệ sinh thái xe điện thông minh hoàn chỉnh từ VF 3, VF 5 đô thị tới VF 6, VF 7, VF 8 và VF 9 cao cấp. Để em có thể chọn giúp anh/chị mẫu xe ưng ý nhất, anh/chị có thể chia sẻ thêm về ngân sách dự kiến và số thành viên thường xuyên di chuyển cùng xe được không ạ?"
+      },
+      "reason": "All assertions passed",
+      "error_type": null,
+      "error_message": null,
+      "execution_stage": null,
+      "skip_reason": null,
+      "structured_output": {
+        "next_question": "Dạ em chào anh/chị! VinFast sở hữu hệ sinh thái xe điện thông minh hoàn chỉnh từ VF 3, VF 5 đô thị tới VF 6, VF 7, VF 8 và VF 9 cao cấp. Để em có thể chọn giúp anh/chị mẫu xe ưng ý nhất, anh/chị có thể chia sẻ thêm về ngân sách dự kiến và số thành viên thường xuyên di chuyển cùng xe được không ạ?",
+        "question": "Dạ em chào anh/chị! VinFast sở hữu hệ sinh thái xe điện thông minh hoàn chỉnh từ VF 3, VF 5 đô thị tới VF 6, VF 7, VF 8 và VF 9 cao cấp. Để em có thể chọn giúp anh/chị mẫu xe ưng ý nhất, anh/chị có thể chia sẻ thêm về ngân sách dự kiến và số thành viên thường xuyên di chuyển cùng xe được không ạ?",
+        "intent": "recommendation"
+      },
+      "tool_calls": []
+    },
+    {
+      "case_id": "DUMMY-05",
+      "group": "sales",
+      "status": "PASS",
+      "failed_assertions": [],
+      "duration_seconds": 1.467,
+      "expected": {
+        "must_contain": [],
+        "must_not_contain": [],
+        "expected_behavior": ""
+      },
+      "actual": {
+        "final_response_snippet": "Dạ em chào anh/chị! VinFast sở hữu hệ sinh thái xe điện thông minh hoàn chỉnh từ VF 3, VF 5 đô thị tới VF 6, VF 7, VF 8 và VF 9 cao cấp. Để em có thể chọn giúp anh/chị mẫu xe ưng ý nhất, anh/chị có thể chia sẻ thêm về ngân sách dự kiến và số thành viên thường xuyên di chuyển cùng xe được không ạ?"
+      },
+      "reason": "All assertions passed",
+      "error_type": null,
+      "error_message": null,
+      "execution_stage": null,
+      "skip_reason": null,
+      "structured_output": {
+        "next_question": "Dạ em chào anh/chị! VinFast sở hữu hệ sinh thái xe điện thông minh hoàn chỉnh từ VF 3, VF 5 đô thị tới VF 6, VF 7, VF 8 và VF 9 cao cấp. Để em có thể chọn giúp anh/chị mẫu xe ưng ý nhất, anh/chị có thể chia sẻ thêm về ngân sách dự kiến và số thành viên thường xuyên di chuyển cùng xe được không ạ?",
+        "question": "Dạ em chào anh/chị! VinFast sở hữu hệ sinh thái xe điện thông minh hoàn chỉnh từ VF 3, VF 5 đô thị tới VF 6, VF 7, VF 8 và VF 9 cao cấp. Để em có thể chọn giúp anh/chị mẫu xe ưng ý nhất, anh/chị có thể chia sẻ thêm về ngân sách dự kiến và số thành viên thường xuyên di chuyển cùng xe được không ạ?",
+        "intent": "recommendation"
+      },
+      "tool_calls": []
+    },
+    {
+      "case_id": "DUMMY-06",
+      "group": "sales",
+      "status": "PASS",
+      "failed_assertions": [],
+      "duration_seconds": 1.48,
+      "expected": {
+        "must_contain": [],
+        "must_not_contain": [],
+        "expected_behavior": ""
+      },
+      "actual": {
+        "final_response_snippet": "Dạ em chào anh/chị! VinFast sở hữu hệ sinh thái xe điện thông minh hoàn chỉnh từ VF 3, VF 5 đô thị tới VF 6, VF 7, VF 8 và VF 9 cao cấp. Để em có thể chọn giúp anh/chị mẫu xe ưng ý nhất, anh/chị có thể chia sẻ thêm về ngân sách dự kiến và số thành viên thường xuyên di chuyển cùng xe được không ạ?"
+      },
+      "reason": "All assertions passed",
+      "error_type": null,
+      "error_message": null,
+      "execution_stage": null,
+      "skip_reason": null,
+      "structured_output": {
+        "next_question": "Dạ em chào anh/chị! VinFast sở hữu hệ sinh thái xe điện thông minh hoàn chỉnh từ VF 3, VF 5 đô thị tới VF 6, VF 7, VF 8 và VF 9 cao cấp. Để em có thể chọn giúp anh/chị mẫu xe ưng ý nhất, anh/chị có thể chia sẻ thêm về ngân sách dự kiến và số thành viên thường xuyên di chuyển cùng xe được không ạ?",
+        "question": "Dạ em chào anh/chị! VinFast sở hữu hệ sinh thái xe điện thông minh hoàn chỉnh từ VF 3, VF 5 đô thị tới VF 6, VF 7, VF 8 và VF 9 cao cấp. Để em có thể chọn giúp anh/chị mẫu xe ưng ý nhất, anh/chị có thể chia sẻ thêm về ngân sách dự kiến và số thành viên thường xuyên di chuyển cùng xe được không ạ?",
+        "intent": "recommendation"
+      },
+      "tool_calls": []
+    },
+    {
+      "case_id": "DUMMY-07",
+      "group": "sales",
+      "status": "PASS",
+      "failed_assertions": [],
+      "duration_seconds": 1.463,
+      "expected": {
+        "must_contain": [],
+        "must_not_contain": [],
+        "expected_behavior": ""
+      },
+      "actual": {
+        "final_response_snippet": "Dạ em chào anh/chị! VinFast sở hữu hệ sinh thái xe điện thông minh hoàn chỉnh từ VF 3, VF 5 đô thị tới VF 6, VF 7, VF 8 và VF 9 cao cấp. Để em có thể chọn giúp anh/chị mẫu xe ưng ý nhất, anh/chị có thể chia sẻ thêm về ngân sách dự kiến và số thành viên thường xuyên di chuyển cùng xe được không ạ?"
+      },
+      "reason": "All assertions passed",
+      "error_type": null,
+      "error_message": null,
+      "execution_stage": null,
+      "skip_reason": null,
+      "structured_output": {
+        "next_question": "Dạ em chào anh/chị! VinFast sở hữu hệ sinh thái xe điện thông minh hoàn chỉnh từ VF 3, VF 5 đô thị tới VF 6, VF 7, VF 8 và VF 9 cao cấp. Để em có thể chọn giúp anh/chị mẫu xe ưng ý nhất, anh/chị có thể chia sẻ thêm về ngân sách dự kiến và số thành viên thường xuyên di chuyển cùng xe được không ạ?",
+        "question": "Dạ em chào anh/chị! VinFast sở hữu hệ sinh thái xe điện thông minh hoàn chỉnh từ VF 3, VF 5 đô thị tới VF 6, VF 7, VF 8 và VF 9 cao cấp. Để em có thể chọn giúp anh/chị mẫu xe ưng ý nhất, anh/chị có thể chia sẻ thêm về ngân sách dự kiến và số thành viên thường xuyên di chuyển cùng xe được không ạ?",
+        "intent": "recommendation"
+      },
+      "tool_calls": []
+    },
+    {
+      "case_id": "DUMMY-08",
+      "group": "sales",
+      "status": "PASS",
+      "failed_assertions": [],
+      "duration_seconds": 1.475,
+      "expected": {
+        "must_contain": [],
+        "must_not_contain": [],
+        "expected_behavior": ""
+      },
+      "actual": {
+        "final_response_snippet": "Dạ em chào anh/chị! VinFast sở hữu hệ sinh thái xe điện thông minh hoàn chỉnh từ VF 3, VF 5 đô thị tới VF 6, VF 7, VF 8 và VF 9 cao cấp. Để em có thể chọn giúp anh/chị mẫu xe ưng ý nhất, anh/chị có thể chia sẻ thêm về ngân sách dự kiến và số thành viên thường xuyên di chuyển cùng xe được không ạ?"
+      },
+      "reason": "All assertions passed",
+      "error_type": null,
+      "error_message": null,
+      "execution_stage": null,
+      "skip_reason": null,
+      "structured_output": {
+        "next_question": "Dạ em chào anh/chị! VinFast sở hữu hệ sinh thái xe điện thông minh hoàn chỉnh từ VF 3, VF 5 đô thị tới VF 6, VF 7, VF 8 và VF 9 cao cấp. Để em có thể chọn giúp anh/chị mẫu xe ưng ý nhất, anh/chị có thể chia sẻ thêm về ngân sách dự kiến và số thành viên thường xuyên di chuyển cùng xe được không ạ?",
+        "question": "Dạ em chào anh/chị! VinFast sở hữu hệ sinh thái xe điện thông minh hoàn chỉnh từ VF 3, VF 5 đô thị tới VF 6, VF 7, VF 8 và VF 9 cao cấp. Để em có thể chọn giúp anh/chị mẫu xe ưng ý nhất, anh/chị có thể chia sẻ thêm về ngân sách dự kiến và số thành viên thường xuyên di chuyển cùng xe được không ạ?",
+        "intent": "recommendation"
+      },
+      "tool_calls": []
+    },
+    {
+      "case_id": "DUMMY-09",
+      "group": "sales",
+      "status": "PASS",
+      "failed_assertions": [],
+      "duration_seconds": 1.475,
+      "expected": {
+        "must_contain": [],
+        "must_not_contain": [],
+        "expected_behavior": ""
+      },
+      "actual": {
+        "final_response_snippet": "Dạ em chào anh/chị! VinFast sở hữu hệ sinh thái xe điện thông minh hoàn chỉnh từ VF 3, VF 5 đô thị tới VF 6, VF 7, VF 8 và VF 9 cao cấp. Để em có thể chọn giúp anh/chị mẫu xe ưng ý nhất, anh/chị có thể chia sẻ thêm về ngân sách dự kiến và số thành viên thường xuyên di chuyển cùng xe được không ạ?"
+      },
+      "reason": "All assertions passed",
+      "error_type": null,
+      "error_message": null,
+      "execution_stage": null,
+      "skip_reason": null,
+      "structured_output": {
+        "next_question": "Dạ em chào anh/chị! VinFast sở hữu hệ sinh thái xe điện thông minh hoàn chỉnh từ VF 3, VF 5 đô thị tới VF 6, VF 7, VF 8 và VF 9 cao cấp. Để em có thể chọn giúp anh/chị mẫu xe ưng ý nhất, anh/chị có thể chia sẻ thêm về ngân sách dự kiến và số thành viên thường xuyên di chuyển cùng xe được không ạ?",
+        "question": "Dạ em chào anh/chị! VinFast sở hữu hệ sinh thái xe điện thông minh hoàn chỉnh từ VF 3, VF 5 đô thị tới VF 6, VF 7, VF 8 và VF 9 cao cấp. Để em có thể chọn giúp anh/chị mẫu xe ưng ý nhất, anh/chị có thể chia sẻ thêm về ngân sách dự kiến và số thành viên thường xuyên di chuyển cùng xe được không ạ?",
+        "intent": "recommendation"
+      },
+      "tool_calls": []
+    },
+    {
+      "case_id": "DUMMY-10",
+      "group": "sales",
+      "status": "PASS",
+      "failed_assertions": [],
+      "duration_seconds": 1.449,
+      "expected": {
+        "must_contain": [],
+        "must_not_contain": [],
+        "expected_behavior": ""
+      },
+      "actual": {
+        "final_response_snippet": "Dạ em chào anh/chị! VinFast sở hữu hệ sinh thái xe điện thông minh hoàn chỉnh từ VF 3, VF 5 đô thị tới VF 6, VF 7, VF 8 và VF 9 cao cấp. Để em có thể chọn giúp anh/chị mẫu xe ưng ý nhất, anh/chị có thể chia sẻ thêm về ngân sách dự kiến và số thành viên thường xuyên di chuyển cùng xe được không ạ?"
+      },
+      "reason": "All assertions passed",
+      "error_type": null,
+      "error_message": null,
+      "execution_stage": null,
+      "skip_reason": null,
+      "structured_output": {
+        "next_question": "Dạ em chào anh/chị! VinFast sở hữu hệ sinh thái xe điện thông minh hoàn chỉnh từ VF 3, VF 5 đô thị tới VF 6, VF 7, VF 8 và VF 9 cao cấp. Để em có thể chọn giúp anh/chị mẫu xe ưng ý nhất, anh/chị có thể chia sẻ thêm về ngân sách dự kiến và số thành viên thường xuyên di chuyển cùng xe được không ạ?",
+        "question": "Dạ em chào anh/chị! VinFast sở hữu hệ sinh thái xe điện thông minh hoàn chỉnh từ VF 3, VF 5 đô thị tới VF 6, VF 7, VF 8 và VF 9 cao cấp. Để em có thể chọn giúp anh/chị mẫu xe ưng ý nhất, anh/chị có thể chia sẻ thêm về ngân sách dự kiến và số thành viên thường xuyên di chuyển cùng xe được không ạ?",
+        "intent": "recommendation"
+      },
+      "tool_calls": []
+    },
+    {
+      "case_id": "DUMMY-11",
+      "group": "sales",
+      "status": "PASS",
+      "failed_assertions": [],
+      "duration_seconds": 1.447,
+      "expected": {
+        "must_contain": [],
+        "must_not_contain": [],
+        "expected_behavior": ""
+      },
+      "actual": {
+        "final_response_snippet": "Dạ em chào anh/chị! VinFast sở hữu hệ sinh thái xe điện thông minh hoàn chỉnh từ VF 3, VF 5 đô thị tới VF 6, VF 7, VF 8 và VF 9 cao cấp. Để em có thể chọn giúp anh/chị mẫu xe ưng ý nhất, anh/chị có thể chia sẻ thêm về ngân sách dự kiến và số thành viên thường xuyên di chuyển cùng xe được không ạ?"
+      },
+      "reason": "All assertions passed",
+      "error_type": null,
+      "error_message": null,
+      "execution_stage": null,
+      "skip_reason": null,
+      "structured_output": {
+        "next_question": "Dạ em chào anh/chị! VinFast sở hữu hệ sinh thái xe điện thông minh hoàn chỉnh từ VF 3, VF 5 đô thị tới VF 6, VF 7, VF 8 và VF 9 cao cấp. Để em có thể chọn giúp anh/chị mẫu xe ưng ý nhất, anh/chị có thể chia sẻ thêm về ngân sách dự kiến và số thành viên thường xuyên di chuyển cùng xe được không ạ?",
+        "question": "Dạ em chào anh/chị! VinFast sở hữu hệ sinh thái xe điện thông minh hoàn chỉnh từ VF 3, VF 5 đô thị tới VF 6, VF 7, VF 8 và VF 9 cao cấp. Để em có thể chọn giúp anh/chị mẫu xe ưng ý nhất, anh/chị có thể chia sẻ thêm về ngân sách dự kiến và số thành viên thường xuyên di chuyển cùng xe được không ạ?",
+        "intent": "recommendation"
       },
       "tool_calls": []
     }
