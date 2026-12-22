@@ -1,0 +1,285 @@
+/* ============================================================
+   RecommendationCard — AI concierge suggestion, chat surface.
+   Monochrome like the chat: white card, light showroom plate,
+   blue only for the price. All text wraps inside the card.
+   ============================================================ */
+
+.vf-rec {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  overflow: hidden;
+  text-align: left;
+  font: inherit;
+  color: var(--c-ink, #0a0a0a);
+  background: var(--c-surface, #ffffff);
+  border: 1px solid var(--c-line, rgba(10, 10, 10, 0.1));
+  border-radius: 16px;
+  box-shadow: 0 1px 2px rgba(10, 10, 10, 0.04);
+  cursor: pointer;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.vf-rec:hover {
+  border-color: rgba(10, 10, 10, 0.22);
+  box-shadow: 0 10px 28px rgba(10, 10, 10, 0.08);
+  transform: translateY(-2px);
+}
+
+.vf-rec:focus-visible {
+  outline: 2px solid var(--vf-blue-500, #146cff);
+  outline-offset: 2px;
+}
+
+/* === Car plate === */
+.vf-rec__media {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 8;
+  min-height: 110px;
+  max-height: 150px;
+  width: 100%;
+  overflow: hidden;
+  background:
+    radial-gradient(70% 55% at 50% 78%, rgba(10, 10, 10, 0.07) 0%, transparent 70%),
+    linear-gradient(180deg, #f7f7f8 0%, #eceef1 100%);
+  border-bottom: 1px solid var(--c-line-soft, rgba(10, 10, 10, 0.06));
+}
+
+.vf-rec__img {
+  width: 84%;
+  height: 82%;
+  object-fit: contain;
+  filter: drop-shadow(0 10px 12px rgba(10, 10, 10, 0.16));
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.vf-rec:hover .vf-rec__img {
+  transform: scale(1.03);
+}
+
+.vf-rec__rank {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 1;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(10, 10, 10, 0.08);
+  color: var(--c-ink, #0a0a0a);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.vf-rec--top .vf-rec__rank {
+  background: #0a0a0a;
+  border-color: transparent;
+  color: #fff;
+}
+
+/* === Info === */
+.vf-rec__info {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  padding: 12px 14px 14px;
+}
+
+.vf-rec__title {
+  min-width: 0;
+}
+
+.vf-rec__name {
+  font-size: 16px;
+  font-weight: 750;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+
+.vf-rec__variant {
+  margin-top: 2px;
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--c-muted, #52525b);
+  overflow-wrap: anywhere;
+}
+
+.vf-rec__price-row {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.vf-rec__price-label {
+  font-size: 11.5px;
+  color: var(--c-muted, #52525b);
+}
+
+.vf-rec__price {
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--vf-blue-600, #0a55e6);
+  font-variant-numeric: tabular-nums;
+}
+
+.vf-rec__specs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.vf-rec__specs li {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--c-sunken, #f4f4f5);
+  color: var(--c-ink-soft, #27272a);
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.vf-rec__reasons {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.vf-rec__reasons li {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--c-ink-soft, #27272a);
+}
+
+.vf-rec__reasons li span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.vf-rec__tick {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  margin-top: 2px;
+  color: #16a34a;
+}
+
+.vf-rec__tradeoff {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  margin: 0;
+  padding: 7px 10px;
+  border-radius: 10px;
+  background: #fffaf0;
+  border: 1px solid #f5e3bf;
+  color: #7c4a03;
+  font-size: 12px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.vf-rec__tradeoff span {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 15px;
+  height: 15px;
+  margin-top: 1px;
+  border-radius: 50%;
+  background: #d97706;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.vf-rec__cta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid var(--c-line-soft, rgba(10, 10, 10, 0.06));
+  font-size: 12.5px;
+  font-weight: 650;
+  color: var(--c-ink, #0a0a0a);
+}
+
+.vf-rec__arrow {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.vf-rec:hover .vf-rec__arrow {
+  transform: translateX(4px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vf-rec,
+  .vf-rec__img,
+  .vf-rec__arrow { transition: none; }
+  .vf-rec:hover,
+  .vf-rec:hover .vf-rec__img { transform: none; }
+}
+
+/* === Dark theme === */
+[data-theme='dark'] .vf-rec {
+  background: #15171b;
+  border-color: rgba(255, 255, 255, 0.1);
+  color: #f5f6f8;
+}
+
+[data-theme='dark'] .vf-rec:hover {
+  border-color: rgba(255, 255, 255, 0.24);
+}
+
+[data-theme='dark'] .vf-rec__media {
+  background:
+    radial-gradient(70% 55% at 50% 78%, rgba(0, 0, 0, 0.35) 0%, transparent 70%),
+    linear-gradient(180deg, #23262c 0%, #1b1d22 100%);
+  border-bottom-color: rgba(255, 255, 255, 0.06);
+}
+
+[data-theme='dark'] .vf-rec__variant,
+[data-theme='dark'] .vf-rec__price-label { color: rgba(245, 246, 248, 0.62); }
+
+[data-theme='dark'] .vf-rec__price { color: #7cb0ff; }
+
+[data-theme='dark'] .vf-rec__specs li,
+[data-theme='dark'] .vf-rec__reasons li,
+[data-theme='dark'] .vf-rec__cta { color: #e4e6ea; }
+
+[data-theme='dark'] .vf-rec__specs li { background: rgba(255, 255, 255, 0.07); }
+
+[data-theme='dark'] .vf-rec__tradeoff {
+  background: rgba(245, 158, 11, 0.1);
+  border-color: rgba(245, 158, 11, 0.25);
+  color: #fde68a;
+}
+
+[data-theme='dark'] .vf-rec__cta { border-top-color: rgba(255, 255, 255, 0.08); }

@@ -1,0 +1,302 @@
+{
+  "artifact_status": "LEGACY_TEST_FIXTURE",
+  "catalog_version": "fe-seed-2026-09-23-v1",
+  "market": "VN",
+  "currency": "VND",
+  "schema_version": "1.0",
+  "verified_at": "2026-09-22",
+  "id_policy": {
+    "vehicle_id_format": "model-x<series>",
+    "variant_id_format": "variant-x<series>-<trim>",
+    "note": "Canonical IDs are independent from source/OEM vf... IDs."
+  },
+  "vehicles": [
+    {
+      "vehicle_id": "model-x5",
+      "make": "VinFast",
+      "model": "VF 5",
+      "vehicle_type": "A-SUV",
+      "seat_count": 5,
+      "fuel_type": "EV",
+      "variants": [
+        {
+          "variant_id": "variant-x5-plus",
+          "name": "VF 5 Plus",
+          "active": true,
+          "price": {
+            "current_vnd": 471200000,
+            "list_vnd": 496000000,
+            "price_kind": "promotional_reference",
+            "source_id": "src_vf5_product",
+            "last_verified_at": "2026-09-22"
+          },
+          "range": {
+            "value_km": 326.4,
+            "standard": "NEDC",
+            "source_id": "src_vf5_product"
+          },
+          "battery": {
+            "usable_kwh": 37.23,
+            "source_id": "src_vf5_product"
+          },
+          "features": [
+            "blind_spot_warning",
+            "rear_cross_traffic_warning",
+            "rear_parking_assist",
+            "emergency_braking_assist"
+          ],
+          "feature_source_id": "src_vf5_product"
+        }
+      ]
+    },
+    {
+      "vehicle_id": "model-x6",
+      "make": "VinFast",
+      "model": "VF 6",
+      "vehicle_type": "B-SUV",
+      "seat_count": 5,
+      "fuel_type": "EV",
+      "variants": [
+        {
+          "variant_id": "variant-x6-eco",
+          "name": "VF 6 Eco",
+          "active": true,
+          "price": {
+            "current_vnd": 613700000,
+            "list_vnd": 646000000,
+            "price_kind": "promotional_reference",
+            "source_id": "src_vf6_product",
+            "last_verified_at": "2026-09-22"
+          },
+          "range": {
+            "value_km": 485,
+            "standard": "NEDC",
+            "source_id": "src_vf6_faq"
+          },
+          "battery": {
+            "usable_kwh": 59.6,
+            "source_id": "src_vf6_faq"
+          },
+          "features": [
+            "regenerative_braking_3_levels"
+          ],
+          "feature_source_id": "src_vf6_faq"
+        },
+        {
+          "variant_id": "variant-x6-plus",
+          "name": "VF 6 Plus",
+          "active": true,
+          "price": {
+            "current_vnd": 664050000,
+            "list_vnd": 699000000,
+            "price_kind": "promotional_reference",
+            "source_id": "src_vf6_product",
+            "last_verified_at": "2026-09-22"
+          },
+          "range": {
+            "value_km": 460,
+            "standard": "NEDC",
+            "source_id": "src_vf6_faq"
+          },
+          "battery": {
+            "usable_kwh": 59.6,
+            "source_id": "src_vf6_faq"
+          },
+          "features": [
+            "regenerative_braking_3_levels"
+          ],
+          "feature_source_id": "src_vf6_faq"
+        }
+      ]
+    },
+    {
+      "vehicle_id": "model-x7",
+      "make": "VinFast",
+      "model": "VF 7",
+      "vehicle_type": "C-SUV",
+      "seat_count": 5,
+      "fuel_type": "EV",
+      "variants": [
+        {
+          "variant_id": "variant-x7-eco",
+          "name": "VF 7 Eco",
+          "active": true,
+          "price": {
+            "current_vnd": 703000000,
+            "list_vnd": 740000000,
+            "price_kind": "promotional_reference",
+            "source_id": "src_vf7_product",
+            "last_verified_at": "2026-09-22"
+          },
+          "range": {
+            "value_km": 440,
+            "standard": "NEDC",
+            "source_id": "src_vf7_product"
+          },
+          "battery": {
+            "usable_kwh": 59.6,
+            "source_id": "src_vf7_product"
+          },
+          "features": [
+            "adas_highway_assist"
+          ],
+          "feature_source_id": "src_vf7_product"
+        },
+        {
+          "variant_id": "variant-x7-plus",
+          "name": "VF 7 Plus",
+          "active": true,
+          "price": {
+            "current_vnd": 788500000,
+            "list_vnd": 830000000,
+            "price_kind": "promotional_reference",
+            "source_id": "src_vf7_product",
+            "last_verified_at": "2026-09-22"
+          },
+          "range": {
+            "value_km": 500.5,
+            "standard": "NEDC",
+            "source_id": "src_vf7_product"
+          },
+          "battery": {
+            "usable_kwh": 70.0,
+            "source_id": "src_vf7_product"
+          },
+          "features": [
+            "adas_highway_assist",
+            "7_airbags"
+          ],
+          "feature_source_id": "src_vf7_product"
+        }
+      ]
+    },
+    {
+      "vehicle_id": "model-x8",
+      "make": "VinFast",
+      "model": "VF 8",
+      "vehicle_type": "D-SUV",
+      "generation": "2025 brochure seed",
+      "seat_count": 5,
+      "fuel_type": "EV",
+      "variants": [
+        {
+          "variant_id": "variant-x8-eco",
+          "name": "VF 8 Eco",
+          "active": true,
+          "price": {
+            "current_vnd": 853100000,
+            "list_vnd": 898000000,
+            "price_kind": "promotional_reference",
+            "source_id": "src_vf8_product",
+            "last_verified_at": "2026-09-22"
+          },
+          "range": {
+            "value_km": 562,
+            "standard": "NEDC",
+            "source_id": "src_vf8_product"
+          },
+          "battery": {
+            "usable_kwh": 87.7,
+            "source_id": "src_vf8_brochure_2025",
+            "last_verified_at": "2026-09-22"
+          },
+          "features": [
+            "blind_spot_warning",
+            "camera_360",
+            "panoramic_glass_roof",
+            "regenerative_braking"
+          ],
+          "feature_source_id": "src_vf8_product"
+        }
+      ]
+    },
+    {
+      "vehicle_id": "model-x9",
+      "make": "VinFast",
+      "model": "VF 9",
+      "vehicle_type": "E-SUV",
+      "generation": "2025 CATL brochure seed",
+      "seat_count": 7,
+      "fuel_type": "EV",
+      "variants": [
+        {
+          "variant_id": "variant-x9-eco",
+          "name": "VF 9 Eco",
+          "active": true,
+          "price": {
+            "current_vnd": 1280600000,
+            "list_vnd": 1348000000,
+            "price_kind": "promotional_reference",
+            "source_id": "src_vf9_product",
+            "last_verified_at": "2026-09-22"
+          },
+          "range": {
+            "value_km": 626,
+            "standard": "WLTP",
+            "source_id": "src_vf9_product"
+          },
+          "battery": {
+            "usable_kwh": 123,
+            "source_id": "src_vf9_brochure_2025",
+            "last_verified_at": "2026-09-22"
+          },
+          "features": [
+            "captain_chair_option",
+            "panoramic_glass_roof_option",
+            "rear_8_in_display"
+          ],
+          "feature_source_id": "src_vf9_product"
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "source_id": "src_vf5_product",
+      "source_type": "official_product_page",
+      "verified_at": "2026-09-22"
+    },
+    {
+      "source_id": "src_vf6_product",
+      "source_type": "official_product_page",
+      "verified_at": "2026-09-22"
+    },
+    {
+      "source_id": "src_vf6_faq",
+      "source_type": "official_faq",
+      "verified_at": "2026-09-22"
+    },
+    {
+      "source_id": "src_vf7_product",
+      "source_type": "official_product_page",
+      "verified_at": "2026-09-22"
+    },
+    {
+      "source_id": "src_vf8_product",
+      "source_type": "official_product_page",
+      "verified_at": "2026-09-22"
+    },
+    {
+      "source_id": "src_vf8_brochure_2025",
+      "source_type": "official_brochure",
+      "verified_at": "2026-09-22"
+    },
+    {
+      "source_id": "src_vf9_product",
+      "source_type": "official_product_page",
+      "verified_at": "2026-09-22"
+    },
+    {
+      "source_id": "src_vf9_brochure_2025",
+      "source_type": "official_brochure",
+      "verified_at": "2026-09-22"
+    }
+  ],
+  "notes": [
+    "Seed intentionally contains 5 models and 8 variants.",
+    "Canonical IDs do not use the legacy vf... identifiers.",
+    "Range values retain their source measurement standard (NEDC/WLTP).",
+    "VF 8 Eco battery is kept at 87.7 kWh because that is the value present in the supplied catalog source.",
+    "This seed does not include VF 8 Thế Hệ Mới (All-New 2026) to avoid mixing generations."
+  ]
+}

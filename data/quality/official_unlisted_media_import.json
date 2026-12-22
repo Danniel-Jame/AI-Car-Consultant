@@ -1,0 +1,98 @@
+{
+  "captures": [
+    {
+      "vehicle_id": "vfe34",
+      "source_id": "src_vinfast_vfe34_gallery_2022",
+      "page": "https://vinfastauto.com/vn_vi/hinh-anh-vinfast-vf-e34-mau-trang-moi-nhat-va-gia-ban",
+      "image": "https://static-cms-prod.vinfastauto.com/thiet-ke-vf-%20e34-mau-trang-tre-trung-nang-dong_1651317215.jpg",
+      "alt": "VinFast VF e34 màu trắng trên phố",
+      "raw_capture": "raw/vinfast/showrooms/official/vfe34.jpg",
+      "sha256": "30350600e2417c088a7c45d149e28892ab9fe827287a75978b2622359abae867",
+      "bytes": 175930,
+      "source_format": "JPEG",
+      "output": "/vehicles/crawl/vfe34/vfe34_official_hero.webp",
+      "output_size": [
+        1000,
+        700
+      ]
+    },
+    {
+      "vehicle_id": "lac_hong_900lx",
+      "source_id": "src_vinfast_lachong_900lx_2025",
+      "page": "https://vinfastauto.com/vn_vi/vinfast-ban-giao-lo-xe-lac-hong-dua-don-nguyen-thu-quoc-te-tai-dai-le-ky-niem-80-nam-quoc-khanh",
+      "image": "https://static-cms-prod.vinfastauto.com/lac-hong-900-lx-6.jpeg",
+      "alt": "VinFast Lạc Hồng 900 LX nhìn chính diện",
+      "raw_capture": "raw/vinfast/showrooms/official/lac_hong_900lx.jpeg",
+      "sha256": "87b947f664cdda7517e4c358707e3ee6d5bcecea019c07a4857bb94ab330d1d4",
+      "bytes": 612028,
+      "source_format": "JPEG",
+      "output": "/vehicles/crawl/lac_hong_900lx/lac_hong_900lx_official_hero.webp",
+      "output_size": [
+        1920,
+        1280
+      ]
+    },
+    {
+      "vehicle_id": "lac_hong_800s",
+      "source_id": "src_vinfast_lachong_800s_2026",
+      "page": "https://vinfastauto.com/vn_vi/vinfast-gioi-thieu-dong-xe-sieu-sang-lac-hong-800s",
+      "image": "https://static-cms-prod.vinfastauto.com/lac-hong-800s.jpg",
+      "alt": "VinFast Lạc Hồng 800S",
+      "crop": [
+        180,
+        300,
+        1590,
+        950
+      ],
+      "raw_capture": "raw/vinfast/showrooms/official/lac_hong_800s.jpg",
+      "sha256": "a5826ffb9188f6b9329bd5c0d55dc2ab80f0a5967113ceda882fee59b4ea6cb4",
+      "bytes": 4698499,
+      "source_format": "JPEG",
+      "output": "/vehicles/crawl/lac_hong_800s/lac_hong_800s_official_hero.webp",
+      "output_size": [
+        1410,
+        650
+      ]
+    },
+    {
+      "vehicle_id": "lac_hong_900s",
+      "source_id": "src_vinfast_lachong_900s_2026",
+      "page": "https://vinfastauto.com/vn_vi/vinfast-gioi-thieu-dong-xe-sieu-sang-lac-hong-900s",
+      "image": "https://static-cms-prod.vinfastauto.com/lac-hong-900s.jpg",
+      "alt": "VinFast Lạc Hồng 900S",
+      "crop": [
+        180,
+        300,
+        1590,
+        950
+      ],
+      "raw_capture": "raw/vinfast/showrooms/official/lac_hong_900s.jpg",
+      "sha256": "5664923d9fb2c822bb95d64c15e0396b440f813b7d0ff5645a6c5acf8365d291",
+      "bytes": 4295335,
+      "source_format": "JPEG",
+      "output": "/vehicles/crawl/lac_hong_900s/lac_hong_900s_official_hero.webp",
+      "output_size": [
+        1410,
+        650
+      ]
+    },
+    {
+      "vehicle_id": "vinbus",
+      "source_id": "src_vinfast_vinbus_gallery_2021",
+      "page": "https://vinfastauto.com/vn_vi/kham-pha-vinbus-xe-buyt-dien-dau-tien-tai-viet-nam",
+      "image": "https://static-cms-prod.vinfastauto.com/xe-buyt-dien-vinfast-1_1641283467.jpg",
+      "alt": "Xe buýt điện VinFast VinBus màu xanh",
+      "raw_capture": "raw/vinfast/showrooms/official/vinbus.jpg",
+      "sha256": "23a25d997e51ce461effe510997749c11f75fd89628444977ed8b4ff5d7a1442",
+      "bytes": 284764,
+      "source_format": "JPEG",
+      "output": "/vehicles/crawl/vinbus/vinbus_official_hero.webp",
+      "output_size": [
+        800,
+        487
+      ]
+    }
+  ],
+  "failures": [],
+  "note": "Image only; all image sources are attributed. Copyright/license status remains review_required."
+}

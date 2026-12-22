@@ -1,0 +1,131 @@
+# Started with
+# docker compose --env-file /opt/p088/.env -f /opt/p088/monitoring/compose.yml up -d
+# (deploy.sh does not manage it)
+
+x-logging: &default-logging
+  logging:
+    driver: json-file
+    options:
+      max-size: 10m
+      max-file: '3'
+
+name: p088-mon
+
+services:
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    container_name: p088-prometheus
+    restart: unless-stopped
+    <<: *default-logging
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=15d
+      - --web.enable-lifecycle
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./rules.yml:/etc/prometheus/rules.yml:ro
+      - prom_data:/prometheus
+    mem_limit: 512m
+    networks:
+      - p088
+
+  grafana:
+    image: grafana/grafana-oss:11.3.0
+    container_name: p088-grafana
+    restart: unless-stopped
+    <<: *default-logging
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?set GRAFANA_ADMIN_PASSWORD}
+      GF_SERVER_ROOT_URL: https://${API_DOMAIN}/grafana/
+      GF_SERVER_SERVE_FROM_SUB_PATH: 'true'
+      GF_USERS_ALLOW_SIGN_UP: 'false'
+      GF_AUTH_ANONYMOUS_ENABLED: 'false'
+      GF_ANALYTICS_REPORTING_ENABLED: 'false'
+      GF_ANALYTICS_CHECK_FOR_UPDATES: 'false'
+      GF_NEWS_NEWS_FEED_ENABLED: 'false'
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+    mem_limit: 384m
+    networks:
+      - p088
+
+  node-exporter:
+    image: prom/node-exporter:v1.8.2
+    container_name: p088-node-exporter
+    restart: unless-stopped
+    <<: *default-logging
+    pid: host
+    command:
+      - --path.rootfs=/host
+      - --collector.textfile.directory=/host/var/lib/node_exporter/textfile
+    volumes:
+      - /:/host:ro,rslave
+    mem_limit: 64m
+    networks:
+      - p088
+
+  cadvisor:
+    image: ghcr.io/google/cadvisor:v0.60.6  # gcr.io stops at v0.55.1; older builds cannot read the Docker 29 containerd image store
+    container_name: p088-cadvisor
+    restart: unless-stopped
+    <<: *default-logging
+    privileged: true
+    devices:
+      - /dev/kmsg
+    volumes:
+      - /:/rootfs:ro
+      - /var/run:/var/run:ro
+      - /sys:/sys:ro
+      - /var/lib/docker/:/var/lib/docker:ro
+      - /dev/disk/:/dev/disk:ro
+    command:
+      - --docker_only=true
+      - --housekeeping_interval=15s
+      - --store_container_labels=false
+    mem_limit: 256m
+    networks:
+      - p088
+
+  postgres-exporter:
+    image: prometheuscommunity/postgres-exporter:v0.15.0
+    container_name: p088-postgres-exporter
+    restart: unless-stopped
+    <<: *default-logging
+    environment:
+      DATA_SOURCE_NAME: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}?sslmode=disable
+    mem_limit: 64m
+    networks:
+      - p088
+
+  alertmanager:
+    # v0.27.0's config validator rejects webhook_url_file (fixed in v0.28.0);
+    # pin to the first line that can load alertmanager.yml.
+    image: prom/alertmanager:v0.28.1
+    container_name: p088-alertmanager
+    restart: unless-stopped
+    <<: *default-logging
+    environment:
+      DISCORD_WEBHOOK_URL: ${DISCORD_WEBHOOK_URL:-}
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - 'printf "%s" "$$DISCORD_WEBHOOK_URL" > /tmp/discord_webhook_url && exec /bin/alertmanager --config.file=/etc/alertmanager/alertmanager.yml --storage.path=/alertmanager'
+    volumes:
+      - ./alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
+      - am_data:/alertmanager
+    mem_limit: 64m
+    networks:
+      - p088
+
+volumes:
+  prom_data:
+  grafana_data:
+  am_data:
+
+networks:
+  p088:
+    external: true
+    name: p088_default

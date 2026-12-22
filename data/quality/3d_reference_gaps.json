@@ -1,0 +1,327 @@
+{
+  "generated_at": "2026-10-07T00:00:00+07:00",
+  "vehicles": [
+    {
+      "vehicle_id": "vf5",
+      "missing_exterior_views": [
+        "front",
+        "rear",
+        "left",
+        "right",
+        "quarters",
+        "roof",
+        "details"
+      ],
+      "missing_dimensions": false,
+      "missing_interior_views": [
+        "dashboard",
+        "seats",
+        "console",
+        "cargo"
+      ],
+      "generation_uncertainty": false,
+      "license_blocker": false,
+      "geometry_blocker": true,
+      "recommended_next_collection": "PREMIUM_IMAGE_HOTSPOTS"
+    },
+    {
+      "vehicle_id": "vf6",
+      "missing_exterior_views": [
+        "front",
+        "rear",
+        "left",
+        "right",
+        "quarters",
+        "roof",
+        "details"
+      ],
+      "missing_dimensions": false,
+      "missing_interior_views": [
+        "dashboard",
+        "seats",
+        "console",
+        "cargo"
+      ],
+      "generation_uncertainty": false,
+      "license_blocker": true,
+      "geometry_blocker": true,
+      "recommended_next_collection": "PREMIUM_IMAGE_HOTSPOTS"
+    },
+    {
+      "vehicle_id": "vf2",
+      "missing_exterior_views": [
+        "front",
+        "rear",
+        "left",
+        "right",
+        "quarters",
+        "roof",
+        "details"
+      ],
+      "missing_dimensions": false,
+      "missing_interior_views": [
+        "dashboard",
+        "seats",
+        "console",
+        "cargo"
+      ],
+      "generation_uncertainty": false,
+      "license_blocker": true,
+      "geometry_blocker": true,
+      "recommended_next_collection": "PREMIUM_IMAGE_HOTSPOTS"
+    },
+    {
+      "vehicle_id": "vf_mpv7",
+      "missing_exterior_views": [
+        "front",
+        "rear",
+        "left",
+        "right",
+        "quarters",
+        "roof",
+        "details"
+      ],
+      "missing_dimensions": false,
+      "missing_interior_views": [
+        "dashboard",
+        "seats",
+        "console",
+        "cargo"
+      ],
+      "generation_uncertainty": false,
+      "license_blocker": true,
+      "geometry_blocker": true,
+      "recommended_next_collection": "PREMIUM_IMAGE_HOTSPOTS"
+    },
+    {
+      "vehicle_id": "minio_green",
+      "missing_exterior_views": [
+        "front",
+        "rear",
+        "left",
+        "right",
+        "quarters",
+        "roof",
+        "details"
+      ],
+      "missing_dimensions": false,
+      "missing_interior_views": [
+        "dashboard",
+        "seats",
+        "console",
+        "cargo"
+      ],
+      "generation_uncertainty": false,
+      "license_blocker": true,
+      "geometry_blocker": true,
+      "recommended_next_collection": "PREMIUM_IMAGE_HOTSPOTS"
+    },
+    {
+      "vehicle_id": "herio_green",
+      "missing_exterior_views": [
+        "front",
+        "rear",
+        "left",
+        "right",
+        "quarters",
+        "roof",
+        "details"
+      ],
+      "missing_dimensions": false,
+      "missing_interior_views": [
+        "dashboard",
+        "seats",
+        "console",
+        "cargo"
+      ],
+      "generation_uncertainty": false,
+      "license_blocker": true,
+      "geometry_blocker": true,
+      "recommended_next_collection": "PREMIUM_IMAGE_HOTSPOTS"
+    },
+    {
+      "vehicle_id": "nerio_green",
+      "missing_exterior_views": [
+        "front",
+        "rear",
+        "left",
+        "right",
+        "quarters",
+        "roof",
+        "details"
+      ],
+      "missing_dimensions": false,
+      "missing_interior_views": [
+        "dashboard",
+        "seats",
+        "console",
+        "cargo"
+      ],
+      "generation_uncertainty": false,
+      "license_blocker": true,
+      "geometry_blocker": true,
+      "recommended_next_collection": "PREMIUM_IMAGE_HOTSPOTS"
+    },
+    {
+      "vehicle_id": "limo_green",
+      "missing_exterior_views": [
+        "front",
+        "rear",
+        "left",
+        "right",
+        "quarters",
+        "roof",
+        "details"
+      ],
+      "missing_dimensions": false,
+      "missing_interior_views": [
+        "dashboard",
+        "seats",
+        "console",
+        "cargo"
+      ],
+      "generation_uncertainty": false,
+      "license_blocker": true,
+      "geometry_blocker": true,
+      "recommended_next_collection": "PREMIUM_IMAGE_HOTSPOTS"
+    },
+    {
+      "vehicle_id": "ecvan",
+      "missing_exterior_views": [
+        "front",
+        "rear",
+        "left",
+        "right",
+        "quarters",
+        "roof",
+        "details"
+      ],
+      "missing_dimensions": false,
+      "missing_interior_views": [
+        "dashboard",
+        "seats",
+        "console",
+        "cargo"
+      ],
+      "generation_uncertainty": false,
+      "license_blocker": true,
+      "geometry_blocker": true,
+      "recommended_next_collection": "PREMIUM_IMAGE_HOTSPOTS"
+    },
+    {
+      "vehicle_id": "lac_hong_900lx",
+      "missing_exterior_views": [
+        "front",
+        "rear",
+        "left",
+        "right",
+        "quarters",
+        "roof",
+        "details"
+      ],
+      "missing_dimensions": true,
+      "missing_interior_views": [
+        "dashboard",
+        "seats",
+        "console",
+        "cargo"
+      ],
+      "generation_uncertainty": true,
+      "license_blocker": true,
+      "geometry_blocker": true,
+      "recommended_next_collection": "PREMIUM_IMAGE_HOTSPOTS"
+    },
+    {
+      "vehicle_id": "lac_hong_800s",
+      "missing_exterior_views": [
+        "front",
+        "rear",
+        "left",
+        "right",
+        "quarters",
+        "roof",
+        "details"
+      ],
+      "missing_dimensions": true,
+      "missing_interior_views": [
+        "dashboard",
+        "seats",
+        "console",
+        "cargo"
+      ],
+      "generation_uncertainty": true,
+      "license_blocker": true,
+      "geometry_blocker": true,
+      "recommended_next_collection": "PREMIUM_IMAGE_HOTSPOTS"
+    },
+    {
+      "vehicle_id": "lac_hong_900s",
+      "missing_exterior_views": [
+        "front",
+        "rear",
+        "left",
+        "right",
+        "quarters",
+        "roof",
+        "details"
+      ],
+      "missing_dimensions": true,
+      "missing_interior_views": [
+        "dashboard",
+        "seats",
+        "console",
+        "cargo"
+      ],
+      "generation_uncertainty": true,
+      "license_blocker": true,
+      "geometry_blocker": true,
+      "recommended_next_collection": "PREMIUM_IMAGE_HOTSPOTS"
+    },
+    {
+      "vehicle_id": "vf_wild",
+      "missing_exterior_views": [
+        "front",
+        "rear",
+        "left",
+        "right",
+        "quarters",
+        "roof",
+        "details"
+      ],
+      "missing_dimensions": false,
+      "missing_interior_views": [
+        "dashboard",
+        "seats",
+        "console",
+        "cargo"
+      ],
+      "generation_uncertainty": true,
+      "license_blocker": true,
+      "geometry_blocker": true,
+      "recommended_next_collection": "PREMIUM_IMAGE_HOTSPOTS"
+    },
+    {
+      "vehicle_id": "vinbus",
+      "missing_exterior_views": [
+        "front",
+        "rear",
+        "left",
+        "right",
+        "quarters",
+        "roof",
+        "details"
+      ],
+      "missing_dimensions": true,
+      "missing_interior_views": [
+        "dashboard",
+        "seats",
+        "console",
+        "cargo"
+      ],
+      "generation_uncertainty": false,
+      "license_blocker": true,
+      "geometry_blocker": true,
+      "recommended_next_collection": "PREMIUM_IMAGE_HOTSPOTS"
+    }
+  ]
+}

@@ -1,0 +1,114 @@
+{
+  "vehicleId": "vf5",
+  "kind": "image-sequence",
+  "frameCount": 6,
+  "source": "https://www.vinfastthinhvuong.vn/vinfast-vf-5",
+  "rights": "Public dealer media; redistribution license unverified. Local evaluation only.",
+  "variantNote": "Reference imagery has steel wheels; not a verified depiction of every current VF5 trim.",
+  "colors": [
+    {
+      "id": "infinity_blanc",
+      "name": "Trắng Infinity Blanc",
+      "frames": [
+        "/vehicles/crawl/vf5/vf_5_trang_studio_goc_truoc.webp",
+        "/vehicles/crawl/vf5/vf5_mau_trang.webp",
+        "/vehicles/crawl/vf5/vf5_ngoai_that_mau_trang.webp",
+        "/vehicles/crawl/vf5/vf5_editorial_banner.webp",
+        "/vehicles/crawl/vf5/vf5_showroom_hero.webp",
+        "/vehicles/crawl/vf5/aac90732d0d95b76.webp"
+      ],
+      "labels": [
+        "Trắng Infinity Blanc studio góc trước",
+        "Trắng Infinity Blanc góc chéo trước thanh lịch",
+        "Trắng Infinity Blanc ngoại thất studio cao cấp",
+        "Trắng Infinity Blanc di chuyển đô thị hiện đại",
+        "Trắng Infinity Blanc trưng bày showroom",
+        "Trắng Infinity Blanc góc nhìn studio trưng bày"
+      ]
+    },
+    {
+      "id": "solar_ruby",
+      "name": "Đỏ Solar Ruby",
+      "frames": [
+        "/vehicles/crawl/vf5/vf_5_do_studio_goc_truoc_truc_dien.webp",
+        "/vehicles/crawl/vf5/vf_5_do_studio_goc_sau_truc_dien.webp",
+        "/vehicles/crawl/vf5/vf_5_do_noc_trang_ngoai_canh_goc_truoc.webp",
+        "/vehicles/crawl/vf5/vf_5_do_noc_trang_banner_chuyen_dong.webp",
+        "/vehicles/crawl/vf5/vf5_mau_do.webp",
+        "/vehicles/crawl/vf5/vf5_ngoai_that_mau_do.webp"
+      ],
+      "labels": [
+        "Đỏ Solar Ruby studio trực diện trước",
+        "Đỏ Solar Ruby studio trực diện sau",
+        "Đỏ Nóc Trắng ngoại cảnh góc trước",
+        "Đỏ Nóc Trắng banner chuyển động",
+        "Đỏ Solar Ruby góc chéo trước nổi bật",
+        "Đỏ Solar Ruby ngoại thất studio cao cấp"
+      ]
+    },
+    {
+      "id": "sky_blue_infinity_blanc_roof",
+      "name": "Xanh Sky Blue nóc trắng",
+      "frames": [
+        "/vehicles/crawl/vf5/vf5_mau_xanh_duong.webp",
+        "/vehicles/crawl/vf5/vf5_ngoai_that_mau_xanh_duong.webp",
+        "/vehicles/crawl/vf5/vf5_editorial_banner.webp",
+        "/vehicles/crawl/vf5/vf5_showroom_hero.webp"
+      ],
+      "labels": [
+        "Xanh Sky Blue góc chéo trước trẻ trung",
+        "Xanh Sky Blue studio ngoại thất sắc nét",
+        "Xanh Sky Blue di chuyển tự tin trong đô thị",
+        "Xanh Sky Blue trên sàn trưng bày showroom"
+      ]
+    },
+    {
+      "id": "summer_yellow_body_jet_black_roof",
+      "name": "Vàng Summer Yellow nóc đen",
+      "frames": [
+        "/vehicles/crawl/vf5/vf5_mau_vang.webp",
+        "/vehicles/crawl/vf5/vf5_yellow_rear.webp",
+        "/vehicles/crawl/vf5/vf5_yellow_side.webp",
+        "/vehicles/crawl/vf5/vf5_editorial_banner.webp"
+      ],
+      "labels": [
+        "Vàng Summer Yellow góc chéo trước thể thao",
+        "Vàng Summer Yellow nhìn từ phía sau trên phố",
+        "Vàng Summer Yellow góc nhìn bên hông trước showroom",
+        "Vàng Summer Yellow phong cách sống xanh"
+      ]
+    },
+    {
+      "id": "urban_mint",
+      "name": "Xanh Urban Mint",
+      "frames": [
+        "/vehicles/crawl/vf5/vf5_mau_xanh_mint.webp",
+        "/vehicles/crawl/vf5/vf5_ngoai_that_mau_xanh_urban.webp",
+        "/vehicles/crawl/vf5/vf5_editorial_banner.webp",
+        "/vehicles/crawl/vf5/vf5_showroom_hero.webp"
+      ],
+      "labels": [
+        "Xanh Urban Mint góc chéo trước cá tính",
+        "Xanh Urban Mint ngoại thất studio sắc nét",
+        "Xanh Urban Mint phong cách sống xanh",
+        "Xanh Urban Mint trưng bày showroom"
+      ]
+    },
+    {
+      "id": "zenith_grey",
+      "name": "Xám Zenith Grey",
+      "frames": [
+        "/vehicles/crawl/vf5/vf5_mau_xam.webp",
+        "/vehicles/crawl/vf5/vf5_ngoai_that_mau_xam.webp",
+        "/vehicles/crawl/vf5/vf5_dau_xe_xam.webp",
+        "/vehicles/crawl/vf5/vf5_duoi_xe_xam.webp"
+      ],
+      "labels": [
+        "Xám Zenith Grey góc chéo trước hiện đại",
+        "Xám Zenith Grey ngoại thất studio cao cấp",
+        "Xám Zenith Grey chi tiết mặt trước xe",
+        "Xám Zenith Grey chi tiết đuôi xe & đèn LED"
+      ]
+    }
+  ]
+}

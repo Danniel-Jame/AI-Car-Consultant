@@ -1,0 +1,23 @@
+.langsw {
+  display: inline-flex;
+  border: 1px solid var(--v-line);
+  border-radius: 999px;
+  padding: 2px;
+  background: var(--v-surface);
+}
+.langsw__btn {
+  border: 0;
+  background: transparent;
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: var(--v-text-muted);
+  cursor: pointer;
+  min-height: 32px;
+}
+.langsw__btn.is-active {
+  background: var(--v-text);
+  color: #fff;
+}

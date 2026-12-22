@@ -1,0 +1,42 @@
+{
+  "vehicleId": "vf_mpv7",
+  "kind": "image-sequence",
+  "frameCount": 5,
+  "source": "https://www.vinfastthinhvuong.vn/vinfast-vf-mpv7",
+  "rights": "Public dealer media; redistribution license unverified. Local evaluation only.",
+  "variantNote": "Interior reference imagery; not a verified depiction of every current VF MPV7 trim.",
+  "colors": [
+    {
+      "id": "default",
+      "name": "Nội thất chuẩn",
+      "frames": [
+        "/vehicles/crawl/vf_mpv7/vf_mpv_7_noi_that_khoang_lai_toan_canh.webp",
+        "/vehicles/crawl/vf_mpv7/interior-20261007-1.webp",
+        "/vehicles/crawl/vf_mpv7/interior-20261007-2.webp",
+        "/vehicles/crawl/vf_mpv7/interior-20261007-3.webp",
+        "/vehicles/crawl/vf_mpv7/interior-20261007-4.webp"
+      ],
+      "sourceFrames": [
+        "https://www.vinfastthinhvuong.vn/vinfast-vf-mpv7",
+        "https://www.vinfastthinhvuong.vn/vinfast-vf-mpv7",
+        "https://www.vinfastthinhvuong.vn/vinfast-vf-mpv7",
+        "https://www.vinfastthinhvuong.vn/vinfast-vf-mpv7",
+        "https://www.vinfastthinhvuong.vn/vinfast-vf-mpv7"
+      ],
+      "sha256": [
+        "placeholder",
+        "placeholder",
+        "placeholder",
+        "placeholder",
+        "placeholder"
+      ],
+      "labels": [
+        "Toàn cảnh khoang lái MPV 7 chỗ gia đình rộng rãi",
+        "Khoang lái xe MPV 7 chỗ gia đình rộng rãi",
+        "Màn hình giải trí trung tâm & cửa gió điều hòa",
+        "Hàng ghế thứ 2 trượt ngả linh hoạt",
+        "Hàng ghế thứ 3 gập phẳng tối đa khoang hành lý"
+      ]
+    }
+  ]
+}

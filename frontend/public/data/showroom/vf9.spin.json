@@ -1,0 +1,140 @@
+{
+  "vehicleId": "vf9",
+  "kind": "image-sequence",
+  "frameCount": 6,
+  "source": "https://www.vinfastthinhvuong.vn/vinfast-vf-9",
+  "rights": "Public dealer media; redistribution license unverified. Local evaluation only.",
+  "variantNote": "Reference imagery has steel wheels; not a verified depiction of every current VF9 trim.",
+  "colors": [
+    {
+      "id": "infinity_blanc",
+      "name": "Trắng Infinity Blanc",
+      "frames": [
+        "/vehicles/crawl/vf9/vf9_infinity_blanc.webp",
+        "/vehicles/crawl/vf9/exterior-reviewed-20261008-1.webp",
+        "/vehicles/crawl/vf9/vf9_ext_detail_1.webp",
+        "/vehicles/crawl/vf9/vf9_hero_banner.webp"
+      ],
+      "labels": [
+        "Trắng Infinity Blanc góc chéo trước trang nhã",
+        "Trắng Infinity Blanc góc chéo trước uy nghi",
+        "Trắng Infinity Blanc chi tiết nắp capo & hốc gió",
+        "Trắng Infinity Blanc đỉnh cao SUV điện hạng sang"
+      ]
+    },
+    {
+      "id": "solar_ruby",
+      "name": "Đỏ Solar Ruby",
+      "frames": [
+        "/vehicles/crawl/vf9/vf_9_do_studio_goc_truoc.webp",
+        "/vehicles/crawl/vf9/vf_9_do_studio_toan_canh_goc_truoc.webp",
+        "/vehicles/crawl/vf9/vf9_solar_ruby.webp",
+        "/vehicles/crawl/vf9/exterior-reviewed-20261008-4.webp",
+        "/vehicles/crawl/vf9/vf9_bottom_banner.webp",
+        "/vehicles/crawl/vf9/vf9_hero_banner.webp"
+      ],
+      "labels": [
+        "Đỏ Solar Ruby studio góc trước uy nghi",
+        "Đỏ Solar Ruby studio toàn cảnh trước",
+        "Đỏ Solar Ruby góc chéo trước bề thế",
+        "Đỏ Solar Ruby nhìn chéo trước trên đường ngoại ô",
+        "Đỏ Solar Ruby nhìn từ trên cao phía sau trên cao tốc",
+        "Đỏ Solar Ruby đỉnh cao SUV điện hạng E"
+      ]
+    },
+    {
+      "id": "jet_black",
+      "name": "Đen Jet Black",
+      "frames": [
+        "/vehicles/crawl/vf9/vf9_jet_black.webp",
+        "/vehicles/crawl/vf9/exterior-reviewed-20261008-2.webp",
+        "/vehicles/crawl/vf9/exterior-reviewed-20261008-3.webp",
+        "/vehicles/crawl/vf9/vf9_hero_banner.webp"
+      ],
+      "labels": [
+        "Đen Jet Black góc chéo trước uy nghi",
+        "Đen Jet Black nhìn từ trên xuống trong sân biệt thự",
+        "Đen Jet Black bên hồ nước biệt thự",
+        "Đen Jet Black đỉnh cao SUV điện hạng sang"
+      ]
+    },
+    {
+      "id": "desat_silver",
+      "name": "Bạc Desat Silver",
+      "frames": [
+        "/vehicles/crawl/vf9/vf_9_xanh_duong_mo_cua_goc_cao_truoc.webp",
+        "/vehicles/crawl/vf9/vf9_desat_silver.webp",
+        "/vehicles/crawl/vf9/vf9_ext_detail_2.webp",
+        "/vehicles/crawl/vf9/vf9_ext_detail_3.webp",
+        "/vehicles/crawl/vf9/vf9_hero_banner.webp"
+      ],
+      "labels": [
+        "Bạc Desat Silver góc cao mở cửa bề thế",
+        "Bạc Desat Silver góc chéo trước kim loại sang trọng",
+        "Bạc Desat Silver chi tiết tay nắm cửa ẩn & mâm 21 inch",
+        "Bạc Desat Silver chi tiết dải đèn hậu LED",
+        "Bạc Desat Silver đỉnh cao SUV điện hạng sang"
+      ]
+    },
+    {
+      "id": "zenith_grey",
+      "name": "Xám Zenith Grey",
+      "frames": [
+        "/vehicles/crawl/vf9/vf_9_xam_trung_bay_goc_truoc.webp",
+        "/vehicles/crawl/vf9/vf_9_xam_bien_goc_truoc_truc_dien.webp",
+        "/vehicles/crawl/vf9/vf_9_xam_kien_truc_goc_truoc.webp",
+        "/vehicles/crawl/vf9/vf_9_xam_ngoai_canh_goc_truoc.webp",
+        "/vehicles/crawl/vf9/vf_9_xam_banner_chuyen_dong.webp",
+        "/vehicles/crawl/vf9/vf9_zenith_grey.webp",
+        "/vehicles/crawl/vf9/exterior-reviewed-20261008-1.webp",
+        "/vehicles/crawl/vf9/vf9_bottom_banner.webp",
+        "/vehicles/crawl/vf9/vf9_hero_banner.webp"
+      ],
+      "labels": [
+        "Xám Zenith Grey trưng bày showroom góc trước",
+        "Xám Zenith Grey bên bờ biển trực diện trước",
+        "Xám Zenith Grey kiến trúc hiện đại góc trước",
+        "Xám Zenith Grey ngoại cảnh góc trước",
+        "Xám Zenith Grey banner chuyển động",
+        "Xám Zenith Grey góc chéo trước hiện đại",
+        "Xám Zenith Grey góc chéo trước uy nghi",
+        "Xám Zenith Grey góc nhìn từ phía sau trên cao tốc",
+        "Xám Zenith Grey đỉnh cao SUV điện hạng sang"
+      ]
+    },
+    {
+      "id": "ivy_green",
+      "name": "Xanh Ivy Green",
+      "frames": [
+        "/vehicles/crawl/vf9/vf_9_xanh_luc_ngoai_canh_goc_truoc.webp",
+        "/vehicles/crawl/vf9/vf9_ivy_green.webp",
+        "/vehicles/crawl/vf9/exterior-reviewed-20261008-1.webp",
+        "/vehicles/crawl/vf9/vf9_bottom_banner.webp",
+        "/vehicles/crawl/vf9/vf9_hero_banner.webp"
+      ],
+      "labels": [
+        "Xanh Ivy Green ngoại cảnh góc trước",
+        "Xanh Ivy Green góc chéo trước sâu lắng",
+        "Xanh Ivy Green góc chéo trước uy nghi",
+        "Xanh Ivy Green góc nhìn từ phía sau trên cao tốc",
+        "Xanh Ivy Green đỉnh cao SUV điện hạng sang"
+      ]
+    },
+    {
+      "id": "urban_mint",
+      "name": "Xanh Urban Mint",
+      "frames": [
+        "/vehicles/crawl/vf9/vf9_urban_mint.webp",
+        "/vehicles/crawl/vf9/exterior-reviewed-20261008-1.webp",
+        "/vehicles/crawl/vf9/vf9_bottom_banner.webp",
+        "/vehicles/crawl/vf9/vf9_hero_banner.webp"
+      ],
+      "labels": [
+        "Xanh Urban Mint góc chéo trước thanh thoát",
+        "Xanh Urban Mint góc chéo trước uy nghi",
+        "Xanh Urban Mint góc nhìn từ phía sau trên cao tốc",
+        "Xanh Urban Mint đỉnh cao SUV điện hạng sang"
+      ]
+    }
+  ]
+}

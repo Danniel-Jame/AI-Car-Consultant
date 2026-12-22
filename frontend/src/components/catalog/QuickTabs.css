@@ -1,0 +1,49 @@
+.qtabs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  grid-auto-rows: 1fr;
+  gap: 8px;
+}
+
+.qtabs__tab {
+  padding: 11px 8px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: var(--v-surface);
+  color: #3f3f46;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  min-height: 54px;
+  transition: background-color 200ms ease-out, color 200ms ease-out;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.qtabs__tab:hover {
+  background: #ececee;
+}
+
+.qtabs__tab.is-active {
+  background: var(--v-accent);
+  color: #fff;
+}
+
+@media (max-width: 768px) {
+  .qtabs {
+    display: flex;
+    overflow-x: auto;
+    padding-bottom: 4px;
+  }
+  .qtabs__tab {
+    flex: 1 0 120px;
+    padding: 12px 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .qtabs__tab {
+    transition: none;
+  }
+}

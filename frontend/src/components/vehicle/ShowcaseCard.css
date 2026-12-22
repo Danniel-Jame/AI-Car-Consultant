@@ -1,0 +1,101 @@
+.showcase {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: transparent;
+  text-decoration: none;
+  color: var(--v-text);
+}
+
+.showcase__media {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 10;
+  background: #e1e2e0;
+  border-radius: var(--v-radius-md);
+}
+
+.showcase__media .vehicle-image {
+  position: absolute;
+  inset: 3%;
+  width: 94%;
+  height: 94%;
+  object-fit: contain;
+  transition: transform 400ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.showcase:hover .showcase__media .vehicle-image {
+  transform: scale(1.04);
+}
+
+.showcase__arrow {
+  position: absolute;
+  right: -1px;
+  bottom: -1px;
+  width: 54px;
+  height: 54px;
+  border: 5px solid var(--v-bg);
+  border-radius: 16px;
+  background: var(--v-accent);
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  transition: transform 220ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.showcase:hover .showcase__arrow {
+  transform: translateX(4px);
+}
+
+.showcase__body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px 16px;
+  padding: 22px 12px 0;
+  flex: 1;
+}
+
+.showcase__name {
+  font-weight: 500;
+  font-size: clamp(17px, 1.35vw, 24px);
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.showcase__meta {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  font-size: 15px;
+  color: var(--v-text-muted);
+}
+
+.showcase__price {
+  grid-column: 2;
+  grid-row: 1;
+  align-self: start;
+  font-weight: 500;
+  font-size: clamp(16px, 1.25vw, 22px);
+}
+
+@media (min-width: 641px) and (max-width: 1024px) {
+  .showcase__body { grid-template-columns: 1fr; padding-inline: 2px; }
+  .showcase__price { grid-column: 1; grid-row: 2; }
+  .showcase__meta { grid-row: 3; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .showcase__media .vehicle-image,
+  .showcase__arrow {
+    transition: none;
+  }
+  .showcase:hover .showcase__media .vehicle-image,
+  .showcase:hover .showcase__arrow {
+    transform: none;
+  }
+}

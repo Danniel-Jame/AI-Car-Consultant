@@ -1,0 +1,112 @@
+{
+  "vehicleId": "vf8_all_new",
+  "kind": "image-sequence",
+  "frameCount": 6,
+  "source": "https://www.vinfastthinhvuong.vn/vinfast-vf-8-all-new",
+  "rights": "Public dealer media; redistribution license unverified. Local evaluation only.",
+  "variantNote": "Reference imagery has steel wheels; not a verified depiction of every current VF8 All New trim.",
+  "colors": [
+    {
+      "id": "infinity_blanc",
+      "name": "Trắng Infinity Blanc",
+      "frames": [
+        "/vehicles/crawl/vf8_all_new/vf8an_infinity_blanc.webp",
+        "/vehicles/crawl/vf8_all_new/vf8an_white_banner.webp",
+        "/vehicles/crawl/vf8_all_new/exterior-reviewed-20261008-1.webp",
+        "/vehicles/crawl/vf8_all_new/vf8_all_new_showroom_hero.webp"
+      ],
+      "labels": [
+        "Trắng Infinity Blanc góc chéo trước",
+        "Trắng Infinity Blanc nhìn từ phía sau trên hành trình",
+        "Trắng Infinity Blanc góc chéo trước hiện đại",
+        "Trắng Infinity Blanc trên sàn trưng bày showroom"
+      ]
+    },
+    {
+      "id": "starburst_blue",
+      "name": "Xanh Starburst Blue",
+      "frames": [
+        "/vehicles/crawl/vf8_all_new/vf_8_the_he_moi_xanh_phoi_vang_dong_showroom_goc_truoc.webp",
+        "/vehicles/crawl/vf8_all_new/vf_8_the_he_moi_xanh_phoi_vang_dong_showroom_goc_sau.webp",
+        "/vehicles/crawl/vf8_all_new/vf8an_starburst_blue.webp",
+        "/vehicles/crawl/vf8_all_new/vf8an_starburst_blue_white_roof.webp",
+        "/vehicles/crawl/vf8_all_new/exterior-reviewed-20261008-1.webp",
+        "/vehicles/crawl/vf8_all_new/vf8_all_new_showroom_hero.webp"
+      ],
+      "labels": [
+        "Xanh Starburst Blue phối vàng đồng showroom góc trước",
+        "Xanh Starburst Blue phối vàng đồng showroom góc sau",
+        "Xanh Starburst Blue sang trọng",
+        "Xanh Starburst Blue nóc trắng thời thượng",
+        "Xanh Starburst Blue góc chéo trước hiện đại",
+        "Xanh Starburst Blue trên sàn trưng bày showroom"
+      ]
+    },
+    {
+      "id": "vitality_orange",
+      "name": "Cam Vitality Orange",
+      "frames": [
+        "/vehicles/crawl/vf8_all_new/vf8an_vitality_orange.webp",
+        "/vehicles/crawl/vf8_all_new/vf8an_vitality_orange_black_roof.webp",
+        "/vehicles/crawl/vf8_all_new/vf8an_vitality_orange_white_roof.webp",
+        "/vehicles/crawl/vf8_all_new/exterior-reviewed-20261008-1.webp"
+      ],
+      "labels": [
+        "Cam Vitality Orange năng động",
+        "Cam Vitality Orange nóc đen thể thao",
+        "Cam Vitality Orange nóc trắng cá tính",
+        "Cam Vitality Orange góc chéo trước hiện đại"
+      ]
+    },
+    {
+      "id": "mysterioso_purple",
+      "name": "Tím Mysterioso Purple",
+      "frames": [
+        "/vehicles/crawl/vf8_all_new/vf8an_mysterioso_purple.webp",
+        "/vehicles/crawl/vf8_all_new/vf8an_mysterioso_purple_gray_roof.webp",
+        "/vehicles/crawl/vf8_all_new/exterior-reviewed-20261008-1.webp",
+        "/vehicles/crawl/vf8_all_new/vf8_all_new_showroom_hero.webp"
+      ],
+      "labels": [
+        "Tím Mysterioso Purple quý phái",
+        "Tím Mysterioso Purple nóc xám đẳng cấp",
+        "Tím Mysterioso Purple góc chéo trước hiện đại",
+        "Tím Mysterioso Purple trên sàn trưng bày showroom"
+      ]
+    },
+    {
+      "id": "solar_ruby",
+      "name": "Đỏ Solar Ruby",
+      "frames": [
+        "/vehicles/crawl/vf8_all_new/vf_8_the_he_moi_do_phoi_vang_studio_goc_ngang.webp",
+        "/vehicles/crawl/vf8_all_new/vf8an_solar_ruby.webp",
+        "/vehicles/crawl/vf8_all_new/vf8an_solar_ruby_black_roof.webp",
+        "/vehicles/crawl/vf8_all_new/exterior-reviewed-20261008-1.webp",
+        "/vehicles/crawl/vf8_all_new/vf8_all_new_showroom_hero.webp"
+      ],
+      "labels": [
+        "Đỏ Solar Ruby phối vàng studio góc ngang",
+        "Đỏ Solar Ruby quyền lực",
+        "Đỏ Solar Ruby nóc đen thể thao",
+        "Đỏ Solar Ruby góc chéo trước hiện đại",
+        "Đỏ Solar Ruby trên sàn trưng bày showroom"
+      ]
+    },
+    {
+      "id": "jet_black",
+      "name": "Đen Jet Black",
+      "frames": [
+        "/vehicles/crawl/vf8_all_new/vf8an_jet_black.webp",
+        "/vehicles/crawl/vf8_all_new/vf8an_jet_black_gray_roof.webp",
+        "/vehicles/crawl/vf8_all_new/exterior-reviewed-20261008-1.webp",
+        "/vehicles/crawl/vf8_all_new/vf8_all_new_showroom_hero.webp"
+      ],
+      "labels": [
+        "Đen Jet Black quyền uy",
+        "Đen Jet Black nóc xám tinh tế",
+        "Đen Jet Black góc chéo trước hiện đại",
+        "Đen Jet Black trên sàn trưng bày showroom"
+      ]
+    }
+  ]
+}

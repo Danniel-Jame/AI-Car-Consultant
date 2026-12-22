@@ -1,0 +1,74 @@
+groups:
+  - name: p088
+    rules:
+      - alert: HostHighMemory
+        expr: (1 - node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes) > 0.85
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Bộ nhớ host cao (>85%)"
+
+      - alert: HostDiskFull
+        expr: (1 - node_filesystem_avail_bytes{mountpoint="/",fstype!="rootfs"} / node_filesystem_size_bytes{mountpoint="/",fstype!="rootfs"}) > 0.80
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Ổ đĩa root gần đầy (>80%)"
+
+      - alert: HostHighCpu
+        expr: 1 - avg(rate(node_cpu_seconds_total{mode="idle"}[5m])) > 0.85
+        for: 15m
+        labels:
+          severity: warning
+        annotations:
+          summary: "CPU host cao (>85%)"
+
+      - alert: High5xxRate
+        expr: sum(rate(caddy_http_request_duration_seconds_count{code=~"5.."}[5m])) / clamp_min(sum(rate(caddy_http_request_duration_seconds_count[5m])), 0.001) > 0.05
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Tỷ lệ 5xx cao (>5%)"
+
+      - alert: SlowApiP95
+        expr: histogram_quantile(0.95, sum by (le) (rate(caddy_http_request_duration_seconds_bucket[5m]))) > 2
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "API chậm p95 > 2s"
+
+      - alert: BackendContainerDown
+        expr: time() - max(container_last_seen{name="p088-backend-1"}) > 60
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Container backend (p088-backend-1) không gửi metric"
+
+      - alert: PostgresDown
+        expr: pg_up == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Postgres-exporter báo pg_up=0"
+
+      - alert: BackupStale
+        expr: time() - p088_backup_last_success_timestamp_seconds > 26*3600
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Backup chưa chạy trong >26h"
+
+      - alert: TargetDown
+        expr: up == 0
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Target scrape down"

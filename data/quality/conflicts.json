@@ -1,0 +1,1986 @@
+{
+  "checked_at": "2026-10-02",
+  "details": {
+    "generated_at": "2026-10-02T00:00:00+07:00",
+    "conflicts": [
+      {
+        "variant_id": "nerio_green_gk1dv",
+        "field": "list_vnd",
+        "old_value": 628000000,
+        "old_source_id": "src_vinfast_prices_20261002",
+        "selected_value": 668000000,
+        "selected_source_id": "src_vinfast_compare_20261002",
+        "resolution": "DATED_PRICE_NOTICE_OVERRIDES_COMPARISON_OR_NEW_CAPTURE",
+        "selected_locator": {
+          "capture": "raw/vinfast/general/comparison_data_2026-10-02.json",
+          "json_path": "products.Products-Car-NerioGreen.GK1DV",
+          "field": "priceValue"
+        }
+      },
+      {
+        "variant_id": "vf3_plus",
+        "field": "list_vnd",
+        "old_value": 296000000,
+        "old_source_id": "src_vinfast_prices_20261002",
+        "selected_value": 304000000,
+        "selected_source_id": "src_vinfast_compare_20261002",
+        "resolution": "DATED_PRICE_NOTICE_OVERRIDES_COMPARISON_OR_NEW_CAPTURE",
+        "selected_locator": {
+          "capture": "raw/vinfast/general/comparison_data_2026-10-02.json",
+          "json_path": "products.Products-Car-VF3.TI1BV",
+          "field": "priceValue"
+        }
+      },
+      {
+        "vehicle_id": "vf6",
+        "variant_id": "vf6_eco",
+        "field": "range_km",
+        "old_value": 485,
+        "old_source_id": "src_vf6_20261002",
+        "selected_value": 480,
+        "selected_source_id": "src_vinfast_compare_20261002",
+        "resolution": "LATEST_ARCHIVED_MODEL_OR_EDITION_EVIDENCE",
+        "selected_locator": {
+          "capture": "raw/vinfast/general/comparison_data_2026-10-02.json",
+          "json_path": "products.Products-Car-VF6.JB10V",
+          "field": "specs.powertrain.distance"
+        }
+      },
+      {
+        "vehicle_id": "vf7",
+        "variant_id": "vf7_eco",
+        "field": "range_km",
+        "old_value": 440,
+        "old_source_id": "src_vf7_20261002",
+        "selected_value": 498,
+        "selected_source_id": "src_vinfast_compare_20261002",
+        "resolution": "LATEST_ARCHIVED_MODEL_OR_EDITION_EVIDENCE",
+        "selected_locator": {
+          "capture": "raw/vinfast/general/comparison_data_2026-10-02.json",
+          "json_path": "products.Products-Car-VF7.GC15V",
+          "field": "specs.powertrain.distance"
+        }
+      },
+      {
+        "vehicle_id": "vf7",
+        "variant_id": "vf7_plus",
+        "field": "battery_capacity_kwh",
+        "old_value": 1,
+        "old_source_id": "src_vinfast_compare_20261002",
+        "selected_value": 75.3,
+        "selected_source_id": "src_vinfast_compare_20261002",
+        "resolution": "LATEST_ARCHIVED_MODEL_OR_EDITION_EVIDENCE",
+        "selected_locator": {
+          "capture": "raw/vinfast/general/comparison_data_2026-10-02.json",
+          "json_path": "products.Products-Car-VF7.GC12V"
+        }
+      },
+      {
+        "vehicle_id": "vf7",
+        "variant_id": "vf7_plus",
+        "field": "range_km",
+        "old_value": 1,
+        "old_source_id": "src_vinfast_compare_20261002",
+        "selected_value": 504,
+        "selected_source_id": "src_vinfast_compare_20261002",
+        "resolution": "LATEST_ARCHIVED_MODEL_OR_EDITION_EVIDENCE",
+        "selected_locator": {
+          "capture": "raw/vinfast/general/comparison_data_2026-10-02.json",
+          "json_path": "products.Products-Car-VF7.GC12V",
+          "field": "specs.powertrain.distance"
+        }
+      },
+      {
+        "vehicle_id": "vf7",
+        "variant_id": "vf7_plus",
+        "field": "curb_weight_kg",
+        "old_value": 1,
+        "old_source_id": "src_vinfast_compare_20261002",
+        "selected_value": 2090,
+        "selected_source_id": "src_vinfast_compare_20261002",
+        "resolution": "LATEST_ARCHIVED_MODEL_OR_EDITION_EVIDENCE",
+        "selected_locator": {
+          "capture": "raw/vinfast/general/comparison_data_2026-10-02.json",
+          "json_path": "products.Products-Car-VF7.GC12V"
+        }
+      },
+      {
+        "vehicle_id": "vf7",
+        "variant_id": "vf7_plus",
+        "field": "payload_kg",
+        "old_value": 375,
+        "old_source_id": "src_vinfast_compare_20261002",
+        "selected_value": 2,
+        "selected_source_id": "src_vinfast_compare_20261002",
+        "resolution": "LATEST_ARCHIVED_MODEL_OR_EDITION_EVIDENCE",
+        "selected_locator": {
+          "capture": "raw/vinfast/general/comparison_data_2026-10-02.json",
+          "json_path": "products.Products-Car-VF7.GC12V"
+        }
+      },
+      {
+        "vehicle_id": "vf8",
+        "variant_id": "vf8_eco",
+        "field": "wheelbase_mm",
+        "old_value": 2950,
+        "old_source_id": "src_vf8_20261002",
+        "selected_value": 2.95,
+        "selected_source_id": "src_vinfast_compare_20261002",
+        "resolution": "LATEST_ARCHIVED_MODEL_OR_EDITION_EVIDENCE",
+        "selected_locator": {
+          "capture": "raw/vinfast/general/comparison_data_2026-10-02.json",
+          "json_path": "products.Products-Car-VF8.ND31V"
+        }
+      },
+      {
+        "vehicle_id": "vf8",
+        "variant_id": "vf8_eco",
+        "field": "range_km",
+        "old_value": 635,
+        "old_source_id": "src_vf8_20261002",
+        "selected_value": 562,
+        "selected_source_id": "src_vinfast_compare_20261002",
+        "resolution": "LATEST_ARCHIVED_MODEL_OR_EDITION_EVIDENCE",
+        "selected_locator": {
+          "capture": "raw/vinfast/general/comparison_data_2026-10-02.json",
+          "json_path": "products.Products-Car-VF8.ND31V",
+          "field": "specs.powertrain.distance"
+        }
+      },
+      {
+        "vehicle_id": "vf8",
+        "variant_id": "vf8_plus",
+        "field": "wheelbase_mm",
+        "old_value": 2950,
+        "old_source_id": "src_vf8_20261002",
+        "selected_value": 2.95,
+        "selected_source_id": "src_vinfast_compare_20261002",
+        "resolution": "LATEST_ARCHIVED_MODEL_OR_EDITION_EVIDENCE",
+        "selected_locator": {
+          "capture": "raw/vinfast/general/comparison_data_2026-10-02.json",
+          "json_path": "products.Products-Car-VF8.ND32V"
+        }
+      },
+      {
+        "vehicle_id": "vf6",
+        "variant_id": "vf6_eco",
+        "field": "range_km",
+        "old_value": 480,
+        "old_source_id": "src_vinfast_compare_20261002",
+        "selected_value": 485,
+        "selected_source_id": "src_vf6_20261002",
+        "resolution": "LATEST_ARCHIVED_MODEL_OR_EDITION_EVIDENCE",
+        "selected_locator": {
+          "capture": "raw/vinfast/vf6/vf6_thong_tin_xe_2026-10-02.json",
+          "element_id": "car-pdp-spec-version-9019",
+          "label": "Quãng đường di chuyển (NEDC)*",
+          "raw_value": "485 km/lần sạc"
+        }
+      },
+      {
+        "vehicle_id": "vf7",
+        "variant_id": "vf7_eco",
+        "field": "range_km",
+        "old_value": 498,
+        "old_source_id": "src_vinfast_compare_20261002",
+        "selected_value": 440,
+        "selected_source_id": "src_vf7_20261002",
+        "resolution": "LATEST_ARCHIVED_MODEL_OR_EDITION_EVIDENCE",
+        "selected_locator": {
+          "capture": "raw/vinfast/vf7/vf7_thong_tin_xe_2026-10-02.json",
+          "element_id": "car-pdp-spec-version-8375",
+          "label": "Quãng đường di chuyển (NEDC)*",
+          "raw_value": "440 km/1 lần sạc"
+        }
+      },
+      {
+        "vehicle_id": "vf8",
+        "variant_id": "vf8_eco",
+        "field": "wheelbase_mm",
+        "old_value": 2.95,
+        "old_source_id": "src_vinfast_compare_20261002",
+        "selected_value": 2950,
+        "selected_source_id": "src_vf8_20261002",
+        "resolution": "LATEST_ARCHIVED_MODEL_OR_EDITION_EVIDENCE",
+        "selected_locator": {
+          "capture": "raw/vinfast/vf8/vf8_thong_tin_xe_2026-10-02.json",
+          "element_id": "car-pdp-spec-version-9741",
+          "label": "Chiều dài cơ sở",
+          "raw_value": "2950"
+        }
+      },
+      {
+        "vehicle_id": "vf8",
+        "variant_id": "vf8_plus",
+        "field": "wheelbase_mm",
+        "old_value": 2.95,
+        "old_source_id": "src_vinfast_compare_20261002",
+        "selected_value": 2950,
+        "selected_source_id": "src_vf8_20261002",
+        "resolution": "LATEST_ARCHIVED_MODEL_OR_EDITION_EVIDENCE",
+        "selected_locator": {
+          "capture": "raw/vinfast/vf8/vf8_thong_tin_xe_2026-10-02.json",
+          "element_id": "car-pdp-spec-version-9747",
+          "label": "Chiều dài cơ sở",
+          "raw_value": "2950"
+        }
+      },
+      {
+        "vehicle_id": "vf8",
+        "variant_id": "vf8_eco",
+        "field": "range_km",
+        "old_value": 562,
+        "old_source_id": "src_vinfast_compare_20261002",
+        "selected_value": 635,
+        "selected_source_id": "src_vf8_20261002",
+        "resolution": "LATEST_ARCHIVED_MODEL_OR_EDITION_EVIDENCE",
+        "selected_locator": {
+          "capture": "raw/vinfast/vf8/vf8_thong_tin_xe_2026-10-02.json",
+          "element_id": "car-pdp-spec-version-9753",
+          "label": "Quãng đường di chuyển (NEDC)*",
+          "raw_value": "635km/1 lần sạc"
+        }
+      },
+      {
+        "variant_id": "vf3_plus",
+        "field": "list_vnd",
+        "old_value": 304000000,
+        "old_source_id": "src_vinfast_compare_20261002",
+        "selected_value": 296000000,
+        "selected_source_id": "src_vinfast_prices_20261002",
+        "resolution": "DATED_PRICE_NOTICE_OVERRIDES_COMPARISON_OR_NEW_CAPTURE",
+        "selected_locator": {
+          "capture": "raw/vinfast/source_documents/20260919_chinh_sach_gia_ban_cac_dong_xe_vinfast_thang_09_2026.json",
+          "page": 1,
+          "row": "VF 3 Plus"
+        }
+      },
+      {
+        "variant_id": "nerio_green_gk1dv",
+        "field": "list_vnd",
+        "old_value": 668000000,
+        "old_source_id": "src_vinfast_compare_20261002",
+        "selected_value": 628000000,
+        "selected_source_id": "src_vinfast_prices_20261002",
+        "resolution": "DATED_PRICE_NOTICE_OVERRIDES_COMPARISON_OR_NEW_CAPTURE",
+        "selected_locator": {
+          "capture": "raw/vinfast/source_documents/20260919_chinh_sach_gia_ban_cac_dong_xe_vinfast_thang_09_2026.json",
+          "page": 2,
+          "row": "Nerio Green"
+        }
+      },
+      {
+        "vehicle_id": "nerio_green",
+        "variant_id": "nerio_green_gk1dv",
+        "field": "battery_capacity_kwh",
+        "comparison_value": 41.1,
+        "product_usable_kwh": 41.9,
+        "status": "UNRESOLVED_TOTAL_LESS_THAN_USABLE",
+        "resolution": "KEEP_RAW_EVIDENCE_HIDE_INVALID_TOTAL"
+      },
+      {
+        "vehicle_id": "vf9",
+        "variant_id": "vf9_eco",
+        "field": "wheelbase_mm",
+        "old_value": 3.149,
+        "old_source_id": "src_vinfast_compare_20261002",
+        "selected_value": 3149,
+        "selected_source_id": "src_vinfast_compare_20261002",
+        "resolution": "LATEST_ARCHIVED_MODEL_OR_EDITION_EVIDENCE",
+        "selected_locator": {
+          "capture": "raw/vinfast/general/comparison_data_2026-10-02.json",
+          "json_path": "products.Products-Car-VF9.NE3LV"
+        }
+      },
+      {
+        "vehicle_id": "vf9",
+        "variant_id": "vf9_plus_7",
+        "field": "wheelbase_mm",
+        "old_value": 3.149,
+        "old_source_id": "src_vinfast_compare_20261002",
+        "selected_value": 3149,
+        "selected_source_id": "src_vinfast_compare_20261002",
+        "resolution": "LATEST_ARCHIVED_MODEL_OR_EDITION_EVIDENCE",
+        "selected_locator": {
+          "capture": "raw/vinfast/general/comparison_data_2026-10-02.json",
+          "json_path": "products.Products-Car-VF9.NE3MV"
+        }
+      },
+      {
+        "vehicle_id": "vf9",
+        "variant_id": "vf9_plus_6",
+        "field": "wheelbase_mm",
+        "old_value": 3.149,
+        "old_source_id": "src_vinfast_compare_20261002",
+        "selected_value": 3149,
+        "selected_source_id": "src_vinfast_compare_20261002",
+        "resolution": "LATEST_ARCHIVED_MODEL_OR_EDITION_EVIDENCE",
+        "selected_locator": {
+          "capture": "raw/vinfast/general/comparison_data_2026-10-02.json",
+          "json_path": "products.Products-Car-VF9.NE3NV"
+        }
+      },
+      {
+        "vehicle_id": "vf9",
+        "variant_id": "vf9_plus",
+        "field": "max_power_kw",
+        "old_value": 300,
+        "old_source_id": "src_vf9_brochure_current",
+        "selected_value": 402,
+        "selected_source_id": "src_vf9_20261002",
+        "resolution": "LATEST_ARCHIVED_MODEL_OR_EDITION_EVIDENCE",
+        "selected_locator": {
+          "capture": "raw/vinfast/vf9/vf9_thong_tin_xe_2026-10-02.json",
+          "element_id": "car-pdp-spec-version-8675",
+          "label": "Công suất tối đa",
+          "raw_value": "402 kW/hp"
+        }
+      },
+      {
+        "vehicle_id": "vf2",
+        "variant_id": "vf2_base",
+        "field": "ac_max_kw",
+        "old_value": 3.3,
+        "old_source_id": "src_vf2_20261002",
+        "selected_value": 3.0,
+        "selected_source_id": "src_pdf_4d5ae447b7d3",
+        "resolution": "LATEST_ARCHIVED_MODEL_OR_EDITION_EVIDENCE",
+        "selected_locator": {
+          "capture": "raw/vinfast/source_documents/brochure_vf_2.json",
+          "page": 2,
+          "section": "THÔNG SỐ KỸ THUẬT",
+          "field": "ac_max_kw"
+        }
+      },
+      {
+        "vehicle_id": "ecvan",
+        "variant_id": "ecvan_base",
+        "field": "curb_weight_kg",
+        "old_value": 910,
+        "old_source_id": "src_vinfast_compare_20261002",
+        "selected_value": 1050,
+        "selected_source_id": "src_pdf_dfff0e555c1f",
+        "resolution": "LATEST_ARCHIVED_MODEL_OR_EDITION_EVIDENCE",
+        "selected_locator": {
+          "capture": "raw/vinfast/source_documents/brochure_ec_van_040726_e.json",
+          "page": 9,
+          "section": "THÔNG SỐ KỸ THUẬT",
+          "field": "curb_weight_kg"
+        }
+      },
+      {
+        "vehicle_id": "ecvan",
+        "variant_id": "ecvan_base",
+        "field": "battery_usable_kwh",
+        "old_value": 18.23,
+        "old_source_id": "src_ecvan_20261002",
+        "selected_value": 18.3,
+        "selected_source_id": "src_pdf_dfff0e555c1f",
+        "resolution": "LATEST_ARCHIVED_MODEL_OR_EDITION_EVIDENCE",
+        "selected_locator": {
+          "capture": "raw/vinfast/source_documents/brochure_ec_van_040726_e.json",
+          "page": 9,
+          "section": "THÔNG SỐ KỸ THUẬT",
+          "field": "battery_usable_kwh"
+        }
+      },
+      {
+        "vehicle_id": "ecvan",
+        "variant_id": "ecvan_base",
+        "field": "drivetrain",
+        "old_value": "RWD/ Cầu sau",
+        "old_source_id": "src_vinfast_compare_20261002",
+        "selected_value": "RWD",
+        "selected_source_id": "src_pdf_dfff0e555c1f",
+        "resolution": "LATEST_ARCHIVED_MODEL_OR_EDITION_EVIDENCE",
+        "selected_locator": {
+          "capture": "raw/vinfast/source_documents/brochure_ec_van_040726_e.json",
+          "page": 9,
+          "section": "THÔNG SỐ KỸ THUẬT",
+          "field": "drivetrain"
+        }
+      },
+      {
+        "vehicle_id": "ecvan",
+        "variant_id": "ecvan_sliding_door",
+        "field": "curb_weight_kg",
+        "old_value": 940,
+        "old_source_id": "src_vinfast_compare_20261002",
+        "selected_value": 1050,
+        "selected_source_id": "src_pdf_dfff0e555c1f",
+        "resolution": "LATEST_ARCHIVED_MODEL_OR_EDITION_EVIDENCE",
+        "selected_locator": {
+          "capture": "raw/vinfast/source_documents/brochure_ec_van_040726_e.json",
+          "page": 9,
+          "section": "THÔNG SỐ KỸ THUẬT",
+          "field": "curb_weight_kg"
+        }
+      },
+      {
+        "vehicle_id": "ecvan",
+        "variant_id": "ecvan_sliding_door",
+        "field": "battery_usable_kwh",
+        "old_value": 18.23,
+        "old_source_id": "src_ecvan_20261002",
+        "selected_value": 18.3,
+        "selected_source_id": "src_pdf_dfff0e555c1f",
+        "resolution": "LATEST_ARCHIVED_MODEL_OR_EDITION_EVIDENCE",
+        "selected_locator": {
+          "capture": "raw/vinfast/source_documents/brochure_ec_van_040726_e.json",
+          "page": 9,
+          "section": "THÔNG SỐ KỸ THUẬT",
+          "field": "battery_usable_kwh"
+        }
+      },
+      {
+        "vehicle_id": "ecvan",
+        "variant_id": "ecvan_sliding_door",
+        "field": "drivetrain",
+        "old_value": "RWD/ Cầu sau",
+        "old_source_id": "src_vinfast_compare_20261002",
+        "selected_value": "RWD",
+        "selected_source_id": "src_pdf_dfff0e555c1f",
+        "resolution": "LATEST_ARCHIVED_MODEL_OR_EDITION_EVIDENCE",
+        "selected_locator": {
+          "capture": "raw/vinfast/source_documents/brochure_ec_van_040726_e.json",
+          "page": 9,
+          "section": "THÔNG SỐ KỸ THUẬT",
+          "field": "drivetrain"
+        }
+      },
+      {
+        "vehicle_id": "ecvan",
+        "variant_id": "ecvan_no_sliding_door",
+        "field": "curb_weight_kg",
+        "old_value": 934,
+        "old_source_id": "src_vinfast_compare_20261002",
+        "selected_value": 1050,
+        "selected_source_id": "src_pdf_dfff0e555c1f",
+        "resolution": "LATEST_ARCHIVED_MODEL_OR_EDITION_EVIDENCE",
+        "selected_locator": {
+          "capture": "raw/vinfast/source_documents/brochure_ec_van_040726_e.json",
+          "page": 9,
+          "section": "THÔNG SỐ KỸ THUẬT",
+          "field": "curb_weight_kg"
+        }
+      },
+      {
+        "vehicle_id": "ecvan",
+        "variant_id": "ecvan_no_sliding_door",
+        "field": "battery_usable_kwh",
+        "old_value": 18.23,
+        "old_source_id": "src_ecvan_20261002",
+        "selected_value": 18.3,
+        "selected_source_id": "src_pdf_dfff0e555c1f",
+        "resolution": "LATEST_ARCHIVED_MODEL_OR_EDITION_EVIDENCE",
+        "selected_locator": {
+          "capture": "raw/vinfast/source_documents/brochure_ec_van_040726_e.json",
+          "page": 9,
+          "section": "THÔNG SỐ KỸ THUẬT",
+          "field": "battery_usable_kwh"
+        }
+      },
+      {
+        "vehicle_id": "ecvan",
+        "variant_id": "ecvan_no_sliding_door",
+        "field": "drivetrain",
+        "old_value": "RWD/ Cầu sau",
+        "old_source_id": "src_vinfast_compare_20261002",
+        "selected_value": "RWD",
+        "selected_source_id": "src_pdf_dfff0e555c1f",
+        "resolution": "LATEST_ARCHIVED_MODEL_OR_EDITION_EVIDENCE",
+        "selected_locator": {
+          "capture": "raw/vinfast/source_documents/brochure_ec_van_040726_e.json",
+          "page": 9,
+          "section": "THÔNG SỐ KỸ THUẬT",
+          "field": "drivetrain"
+        }
+      },
+      {
+        "vehicle_id": "nerio_green",
+        "variant_id": "nerio_green_gk1dv",
+        "field": "height_mm",
+        "old_value": 1615,
+        "old_source_id": "src_vinfast_compare_20261002",
+        "selected_value": 1613,
+        "selected_source_id": "src_pdf_fa8f8c93c3b2",
+        "resolution": "LATEST_ARCHIVED_MODEL_OR_EDITION_EVIDENCE",
+        "selected_locator": {
+          "capture": "raw/vinfast/source_documents/brochure_nerio_green_vn.json",
+          "page": 5,
+          "section": "THÔNG SỐ KỸ THUẬT",
+          "field": "height_mm"
+        }
+      },
+      {
+        "vehicle_id": "nerio_green",
+        "variant_id": "nerio_green_gk1dv",
+        "field": "wheelbase_mm",
+        "old_value": 2611,
+        "old_source_id": "src_vinfast_compare_20261002",
+        "selected_value": 2610.8,
+        "selected_source_id": "src_pdf_fa8f8c93c3b2",
+        "resolution": "LATEST_ARCHIVED_MODEL_OR_EDITION_EVIDENCE",
+        "selected_locator": {
+          "capture": "raw/vinfast/source_documents/brochure_nerio_green_vn.json",
+          "page": 5,
+          "section": "THÔNG SỐ KỸ THUẬT",
+          "field": "wheelbase_mm"
+        }
+      },
+      {
+        "vehicle_id": "nerio_green",
+        "variant_id": "nerio_green_gk1dv",
+        "field": "ground_clearance_mm",
+        "old_value": 165,
+        "old_source_id": "src_vinfast_compare_20261002",
+        "selected_value": 180,
+        "selected_source_id": "src_pdf_fa8f8c93c3b2",
+        "resolution": "LATEST_ARCHIVED_MODEL_OR_EDITION_EVIDENCE",
+        "selected_locator": {
+          "capture": "raw/vinfast/source_documents/brochure_nerio_green_vn.json",
+          "page": 5,
+          "section": "THÔNG SỐ KỸ THUẬT",
+          "field": "ground_clearance_mm"
+        }
+      },
+      {
+        "vehicle_id": "nerio_green",
+        "variant_id": "nerio_green_gk1dv",
+        "field": "ac_max_kw",
+        "old_value": 6.6,
+        "old_source_id": "src_vinfast_compare_20261002",
+        "selected_value": 11,
+        "selected_source_id": "src_pdf_fa8f8c93c3b2",
+        "resolution": "LATEST_ARCHIVED_MODEL_OR_EDITION_EVIDENCE",
+        "selected_locator": {
+          "capture": "raw/vinfast/source_documents/brochure_nerio_green_vn.json",
+          "page": 5,
+          "section": "THÔNG SỐ KỸ THUẬT",
+          "field": "ac_max_kw"
+        }
+      },
+      {
+        "vehicle_id": "nerio_green",
+        "variant_id": "nerio_green_gk1dv",
+        "field": "drivetrain",
+        "old_value": "FWD/Cầu trước",
+        "old_source_id": "src_vinfast_compare_20261002",
+        "selected_value": "FWD",
+        "selected_source_id": "src_pdf_fa8f8c93c3b2",
+        "resolution": "LATEST_ARCHIVED_MODEL_OR_EDITION_EVIDENCE",
+        "selected_locator": {
+          "capture": "raw/vinfast/source_documents/brochure_nerio_green_vn.json",
+          "page": 5,
+          "section": "THÔNG SỐ KỸ THUẬT",
+          "field": "drivetrain"
+        }
+      },
+      {
+        "vehicle_id": "nerio_green",
+        "variant_id": "nerio_green_gk1dv",
+        "field": "safety.ebd",
+        "old_value": "Không",
+        "old_source_id": "src_vinfast_compare_20261002",
+        "selected_value": "Có",
+        "selected_source_id": "src_pdf_fa8f8c93c3b2",
+        "resolution": "LATEST_ARCHIVED_MODEL_OR_EDITION_EVIDENCE",
+        "selected_locator": {
+          "capture": "raw/vinfast/source_documents/brochure_nerio_green_vn.json",
+          "page": 5,
+          "section": "THÔNG SỐ KỸ THUẬT",
+          "field": "safety.ebd"
+        }
+      },
+      {
+        "vehicle_id": "nerio_green",
+        "variant_id": "nerio_green_gk1dv",
+        "field": "safety.ba",
+        "old_value": "Không",
+        "old_source_id": "src_vinfast_compare_20261002",
+        "selected_value": "Có",
+        "selected_source_id": "src_pdf_fa8f8c93c3b2",
+        "resolution": "LATEST_ARCHIVED_MODEL_OR_EDITION_EVIDENCE",
+        "selected_locator": {
+          "capture": "raw/vinfast/source_documents/brochure_nerio_green_vn.json",
+          "page": 5,
+          "section": "THÔNG SỐ KỸ THUẬT",
+          "field": "safety.ba"
+        }
+      },
+      {
+        "vehicle_id": "nerio_green",
+        "variant_id": "nerio_green_gk1dv",
+        "field": "adas.blindSpotWarning",
+        "old_value": "Không",
+        "old_source_id": "src_vinfast_compare_20261002",
+        "selected_value": "Có",
+        "selected_source_id": "src_pdf_fa8f8c93c3b2",
+        "resolution": "LATEST_ARCHIVED_MODEL_OR_EDITION_EVIDENCE",
+        "selected_locator": {
+          "capture": "raw/vinfast/source_documents/brochure_nerio_green_vn.json",
+          "page": 5,
+          "section": "THÔNG SỐ KỸ THUẬT",
+          "field": "adas.blindSpotWarning"
+        }
+      },
+      {
+        "vehicle_id": "nerio_green",
+        "variant_id": "nerio_green_gk1dv",
+        "field": "adas.rearCrossTrafficWarning",
+        "old_value": "Không",
+        "old_source_id": "src_vinfast_compare_20261002",
+        "selected_value": "Có",
+        "selected_source_id": "src_pdf_fa8f8c93c3b2",
+        "resolution": "LATEST_ARCHIVED_MODEL_OR_EDITION_EVIDENCE",
+        "selected_locator": {
+          "capture": "raw/vinfast/source_documents/brochure_nerio_green_vn.json",
+          "page": 5,
+          "section": "THÔNG SỐ KỸ THUẬT",
+          "field": "adas.rearCrossTrafficWarning"
+        }
+      },
+      {
+        "vehicle_id": "vf7",
+        "variant_id": "vf7_plus_awd",
+        "field": "battery_usable_kwh",
+        "old_value": 70,
+        "old_source_id": "src_vf7_20261002",
+        "selected_value": 75.3,
+        "selected_source_id": "src_vf7_20261002",
+        "resolution": "LATEST_ARCHIVED_MODEL_OR_EDITION_EVIDENCE",
+        "selected_locator": {
+          "capture": "raw/vinfast/vf7/vf7_thong_tin_xe_2026-10-02.json",
+          "section": "Pin"
+        }
+      },
+      {
+        "vehicle_id": "vf7",
+        "variant_id": "vf7_plus_awd",
+        "field": "range_km",
+        "old_value": 469,
+        "old_source_id": "src_vf7_20261002",
+        "selected_value": 431,
+        "selected_source_id": "src_vf7_20261002",
+        "resolution": "LATEST_ARCHIVED_MODEL_OR_EDITION_EVIDENCE",
+        "selected_locator": {
+          "capture": "raw/vinfast/vf7/vf7_thong_tin_xe_2026-10-02.json",
+          "section": "Quãng đường"
+        }
+      },
+      {
+        "vehicle_id": "vf7",
+        "variant_id": "vf7_plus_awd",
+        "field": "ac_max_kw",
+        "old_value": 7.2,
+        "old_source_id": "src_vf7_20261002",
+        "selected_value": 11,
+        "selected_source_id": "src_vinfast_prices_20261002",
+        "resolution": "LATEST_ARCHIVED_MODEL_OR_EDITION_EVIDENCE",
+        "selected_locator": {
+          "capture": "raw/vinfast/source_documents/20260919_chinh_sach_gia_ban_cac_dong_xe_vinfast_thang_09_2026.json",
+          "page": 3
+        }
+      },
+      {
+        "vehicle_id": "vf7",
+        "variant_id": "vf7_plus_awd",
+        "field": "dc_max_kw",
+        "old_value": 110,
+        "old_source_id": "src_vf7_20261002",
+        "selected_value": 150,
+        "selected_source_id": "src_vf7_20261002",
+        "resolution": "LATEST_ARCHIVED_MODEL_OR_EDITION_EVIDENCE",
+        "selected_locator": {
+          "capture": "raw/vinfast/vf7/vf7_thong_tin_xe_2026-10-02.json",
+          "section": "Sạc"
+        }
+      },
+      {
+        "vehicle_id": "vf8_all_new",
+        "variant_id": "vf8_all_new_base",
+        "field": "ac_max_kw",
+        "old_value": 7.2,
+        "old_source_id": "src_vf8_all_new_20261002",
+        "selected_value": 11,
+        "selected_source_id": "src_vf8_all_new_20261002",
+        "resolution": "LATEST_ARCHIVED_MODEL_OR_EDITION_EVIDENCE",
+        "selected_locator": {
+          "capture": "raw/vinfast/vf8_all_new/vf8_all_new_thong_tin_xe_2026-10-02.json",
+          "section": "Sạc"
+        }
+      },
+      {
+        "vehicle_id": "vf9",
+        "variant_id": "vf9_eco",
+        "field": "ac_max_kw",
+        "old_value": 6.6,
+        "old_source_id": "src_vf9_20261002",
+        "selected_value": 11,
+        "selected_source_id": "src_vf9_20261002",
+        "resolution": "LATEST_ARCHIVED_MODEL_OR_EDITION_EVIDENCE",
+        "selected_locator": {
+          "capture": "raw/vinfast/vf9/vf9_thong_tin_xe_2026-10-02.json",
+          "section": "Sạc chậm AC"
+        }
+      },
+      {
+        "vehicle_id": "vf9",
+        "variant_id": "vf9_plus_7",
+        "field": "ac_max_kw",
+        "old_value": 6.6,
+        "old_source_id": "src_vf9_20261002",
+        "selected_value": 11,
+        "selected_source_id": "src_vf9_20261002",
+        "resolution": "LATEST_ARCHIVED_MODEL_OR_EDITION_EVIDENCE",
+        "selected_locator": {
+          "capture": "raw/vinfast/vf9/vf9_thong_tin_xe_2026-10-02.json",
+          "section": "Sạc chậm AC"
+        }
+      },
+      {
+        "vehicle_id": "vf9",
+        "variant_id": "vf9_plus_6",
+        "field": "ac_max_kw",
+        "old_value": 6.6,
+        "old_source_id": "src_vf9_20261002",
+        "selected_value": 11,
+        "selected_source_id": "src_vf9_20261002",
+        "resolution": "LATEST_ARCHIVED_MODEL_OR_EDITION_EVIDENCE",
+        "selected_locator": {
+          "capture": "raw/vinfast/vf9/vf9_thong_tin_xe_2026-10-02.json",
+          "section": "Sạc chậm AC"
+        }
+      },
+      {
+        "vehicle_id": "herio_green",
+        "variant_id": "herio_green_ga1qv",
+        "field": "ac_max_kw",
+        "old_value": 6.6,
+        "old_source_id": "src_herio_green_20261002",
+        "selected_value": 7.4,
+        "selected_source_id": "src_herio_green_20261002",
+        "resolution": "LATEST_ARCHIVED_MODEL_OR_EDITION_EVIDENCE",
+        "selected_locator": {
+          "capture": "raw/vinfast/herio_green/herio_green_thong_tin_xe_2026-10-02.json",
+          "section": "Sạc AC"
+        }
+      },
+      {
+        "vehicle_id": "herio_green",
+        "variant_id": "herio_green_ga1xv",
+        "field": "ac_max_kw",
+        "old_value": 6.6,
+        "old_source_id": "src_herio_green_20261002",
+        "selected_value": 7.4,
+        "selected_source_id": "src_herio_green_20261002",
+        "resolution": "LATEST_ARCHIVED_MODEL_OR_EDITION_EVIDENCE",
+        "selected_locator": {
+          "capture": "raw/vinfast/herio_green/herio_green_thong_tin_xe_2026-10-02.json",
+          "section": "Sạc AC"
+        }
+      },
+      {
+        "vehicle_id": "herio_green",
+        "variant_id": "herio_green_ga1qv",
+        "field": "dc_max_kw",
+        "old_value": 50,
+        "old_source_id": "src_herio_green_20261002",
+        "selected_value": 60,
+        "selected_source_id": "src_herio_green_20261002",
+        "resolution": "LATEST_ARCHIVED_MODEL_OR_EDITION_EVIDENCE",
+        "selected_locator": {
+          "capture": "raw/vinfast/herio_green/herio_green_thong_tin_xe_2026-10-02.json",
+          "section": "Sạc DC"
+        }
+      },
+      {
+        "vehicle_id": "herio_green",
+        "variant_id": "herio_green_ga1xv",
+        "field": "dc_max_kw",
+        "old_value": 50,
+        "old_source_id": "src_herio_green_20261002",
+        "selected_value": 60,
+        "selected_source_id": "src_herio_green_20261002",
+        "resolution": "LATEST_ARCHIVED_MODEL_OR_EDITION_EVIDENCE",
+        "selected_locator": {
+          "capture": "raw/vinfast/herio_green/herio_green_thong_tin_xe_2026-10-02.json",
+          "section": "Sạc DC"
+        }
+      },
+      {
+        "vehicle_id": "vf5",
+        "variant_id": "vf5_plus",
+        "field": "ac_max_kw",
+        "old_value": 6.6,
+        "old_source_id": "src_vf5_20261002",
+        "selected_value": 7.4,
+        "selected_source_id": "src_vinfast_prices_20261002",
+        "resolution": "LATEST_ARCHIVED_MODEL_OR_EDITION_EVIDENCE",
+        "selected_locator": {
+          "capture": "raw/vinfast/source_documents/20260919_chinh_sach_gia_ban_cac_dong_xe_vinfast_thang_09_2026.json",
+          "page": 3
+        }
+      },
+      {
+        "vehicle_id": "vf6",
+        "variant_id": "vf6_eco",
+        "field": "ac_max_kw",
+        "old_value": 7.2,
+        "old_source_id": "src_vf6_20261002",
+        "selected_value": 7.4,
+        "selected_source_id": "src_vinfast_prices_20261002",
+        "resolution": "LATEST_ARCHIVED_MODEL_OR_EDITION_EVIDENCE",
+        "selected_locator": {
+          "capture": "raw/vinfast/source_documents/20260919_chinh_sach_gia_ban_cac_dong_xe_vinfast_thang_09_2026.json",
+          "page": 3
+        }
+      },
+      {
+        "vehicle_id": "vf6",
+        "variant_id": "vf6_plus",
+        "field": "ac_max_kw",
+        "old_value": 7.2,
+        "old_source_id": "src_vf6_20261002",
+        "selected_value": 7.4,
+        "selected_source_id": "src_vinfast_prices_20261002",
+        "resolution": "LATEST_ARCHIVED_MODEL_OR_EDITION_EVIDENCE",
+        "selected_locator": {
+          "capture": "raw/vinfast/source_documents/20260919_chinh_sach_gia_ban_cac_dong_xe_vinfast_thang_09_2026.json",
+          "page": 3
+        }
+      },
+      {
+        "vehicle_id": "vf7",
+        "variant_id": "vf7_eco",
+        "field": "ac_max_kw",
+        "old_value": 7.2,
+        "old_source_id": "src_vf7_20261002",
+        "selected_value": 7.4,
+        "selected_source_id": "src_vinfast_prices_20261002",
+        "resolution": "LATEST_ARCHIVED_MODEL_OR_EDITION_EVIDENCE",
+        "selected_locator": {
+          "capture": "raw/vinfast/source_documents/20260919_chinh_sach_gia_ban_cac_dong_xe_vinfast_thang_09_2026.json",
+          "page": 3
+        }
+      },
+      {
+        "vehicle_id": "vf7",
+        "variant_id": "vf7_plus",
+        "field": "ac_max_kw",
+        "old_value": 7.2,
+        "old_source_id": "src_vf7_20261002",
+        "selected_value": 11,
+        "selected_source_id": "src_vinfast_prices_20261002",
+        "resolution": "LATEST_ARCHIVED_MODEL_OR_EDITION_EVIDENCE",
+        "selected_locator": {
+          "capture": "raw/vinfast/source_documents/20260919_chinh_sach_gia_ban_cac_dong_xe_vinfast_thang_09_2026.json",
+          "page": 3
+        }
+      },
+      {
+        "vehicle_id": "vf8",
+        "variant_id": "vf8_eco",
+        "field": "ac_max_kw",
+        "old_value": 6.6,
+        "old_source_id": "src_vf8_20261002",
+        "selected_value": 11,
+        "selected_source_id": "src_vinfast_prices_20261002",
+        "resolution": "LATEST_ARCHIVED_MODEL_OR_EDITION_EVIDENCE",
+        "selected_locator": {
+          "capture": "raw/vinfast/source_documents/20260919_chinh_sach_gia_ban_cac_dong_xe_vinfast_thang_09_2026.json",
+          "page": 3
+        }
+      },
+      {
+        "vehicle_id": "vf8",
+        "variant_id": "vf8_plus",
+        "field": "ac_max_kw",
+        "old_value": 6.6,
+        "old_source_id": "src_vf8_20261002",
+        "selected_value": 11,
+        "selected_source_id": "src_vinfast_prices_20261002",
+        "resolution": "LATEST_ARCHIVED_MODEL_OR_EDITION_EVIDENCE",
+        "selected_locator": {
+          "capture": "raw/vinfast/source_documents/20260919_chinh_sach_gia_ban_cac_dong_xe_vinfast_thang_09_2026.json",
+          "page": 3
+        }
+      },
+      {
+        "vehicle_id": "ecvan",
+        "variant_id": "ecvan_base",
+        "field": "drivetrain",
+        "old_value": "RWD",
+        "old_source_id": "src_pdf_dfff0e555c1f",
+        "selected_value": "RWD/ Cầu sau",
+        "selected_source_id": "src_vinfast_compare_20261002",
+        "resolution": "LATEST_ARCHIVED_MODEL_OR_EDITION_EVIDENCE",
+        "selected_locator": {
+          "capture": "raw/vinfast/general/comparison_data_2026-10-02.json",
+          "json_path": "products.Products-Car-ECVAN.TG10V"
+        }
+      },
+      {
+        "vehicle_id": "ecvan",
+        "variant_id": "ecvan_base",
+        "field": "curb_weight_kg",
+        "old_value": 1050,
+        "old_source_id": "src_pdf_dfff0e555c1f",
+        "selected_value": 910,
+        "selected_source_id": "src_vinfast_compare_20261002",
+        "resolution": "LATEST_ARCHIVED_MODEL_OR_EDITION_EVIDENCE",
+        "selected_locator": {
+          "capture": "raw/vinfast/general/comparison_data_2026-10-02.json",
+          "json_path": "products.Products-Car-ECVAN.TG10V"
+        }
+      },
+      {
+        "vehicle_id": "ecvan",
+        "variant_id": "ecvan_sliding_door",
+        "field": "drivetrain",
+        "old_value": "RWD",
+        "old_source_id": "src_pdf_dfff0e555c1f",
+        "selected_value": "RWD/ Cầu sau",
+        "selected_source_id": "src_vinfast_compare_20261002",
+        "resolution": "LATEST_ARCHIVED_MODEL_OR_EDITION_EVIDENCE",
+        "selected_locator": {
+          "capture": "raw/vinfast/general/comparison_data_2026-10-02.json",
+          "json_path": "products.Products-Car-ECVAN.TG12V"
+        }
+      },
+      {
+        "vehicle_id": "ecvan",
+        "variant_id": "ecvan_sliding_door",
+        "field": "curb_weight_kg",
+        "old_value": 1050,
+        "old_source_id": "src_pdf_dfff0e555c1f",
+        "selected_value": 940,
+        "selected_source_id": "src_vinfast_compare_20261002",
+        "resolution": "LATEST_ARCHIVED_MODEL_OR_EDITION_EVIDENCE",
+        "selected_locator": {
+          "capture": "raw/vinfast/general/comparison_data_2026-10-02.json",
+          "json_path": "products.Products-Car-ECVAN.TG12V"
+        }
+      },
+      {
+        "vehicle_id": "ecvan",
+        "variant_id": "ecvan_no_sliding_door",
+        "field": "drivetrain",
+        "old_value": "RWD",
+        "old_source_id": "src_pdf_dfff0e555c1f",
+        "selected_value": "RWD/ Cầu sau",
+        "selected_source_id": "src_vinfast_compare_20261002",
+        "resolution": "LATEST_ARCHIVED_MODEL_OR_EDITION_EVIDENCE",
+        "selected_locator": {
+          "capture": "raw/vinfast/general/comparison_data_2026-10-02.json",
+          "json_path": "products.Products-Car-ECVAN.TG11V"
+        }
+      },
+      {
+        "vehicle_id": "ecvan",
+        "variant_id": "ecvan_no_sliding_door",
+        "field": "curb_weight_kg",
+        "old_value": 1050,
+        "old_source_id": "src_pdf_dfff0e555c1f",
+        "selected_value": 934,
+        "selected_source_id": "src_vinfast_compare_20261002",
+        "resolution": "LATEST_ARCHIVED_MODEL_OR_EDITION_EVIDENCE",
+        "selected_locator": {
+          "capture": "raw/vinfast/general/comparison_data_2026-10-02.json",
+          "json_path": "products.Products-Car-ECVAN.TG11V"
+        }
+      },
+      {
+        "vehicle_id": "herio_green",
+        "variant_id": "herio_green_ga1qv",
+        "field": "dc_max_kw",
+        "old_value": 60,
+        "old_source_id": "src_herio_green_20261002",
+        "selected_value": 50,
+        "selected_source_id": "src_vinfast_compare_20261002",
+        "resolution": "LATEST_ARCHIVED_MODEL_OR_EDITION_EVIDENCE",
+        "selected_locator": {
+          "capture": "raw/vinfast/general/comparison_data_2026-10-02.json",
+          "json_path": "products.Products-Car-HerioGreen.GA1QV"
+        }
+      },
+      {
+        "vehicle_id": "herio_green",
+        "variant_id": "herio_green_ga1qv",
+        "field": "ac_max_kw",
+        "old_value": 7.4,
+        "old_source_id": "src_herio_green_20261002",
+        "selected_value": 6.6,
+        "selected_source_id": "src_vinfast_compare_20261002",
+        "resolution": "LATEST_ARCHIVED_MODEL_OR_EDITION_EVIDENCE",
+        "selected_locator": {
+          "capture": "raw/vinfast/general/comparison_data_2026-10-02.json",
+          "json_path": "products.Products-Car-HerioGreen.GA1QV"
+        }
+      },
+      {
+        "vehicle_id": "herio_green",
+        "variant_id": "herio_green_ga1xv",
+        "field": "dc_max_kw",
+        "old_value": 60,
+        "old_source_id": "src_herio_green_20261002",
+        "selected_value": 50,
+        "selected_source_id": "src_vinfast_compare_20261002",
+        "resolution": "LATEST_ARCHIVED_MODEL_OR_EDITION_EVIDENCE",
+        "selected_locator": {
+          "capture": "raw/vinfast/general/comparison_data_2026-10-02.json",
+          "json_path": "products.Products-Car-HerioGreen.GA1XV"
+        }
+      },
+      {
+        "vehicle_id": "herio_green",
+        "variant_id": "herio_green_ga1xv",
+        "field": "ac_max_kw",
+        "old_value": 7.4,
+        "old_source_id": "src_herio_green_20261002",
+        "selected_value": 6.6,
+        "selected_source_id": "src_vinfast_compare_20261002",
+        "resolution": "LATEST_ARCHIVED_MODEL_OR_EDITION_EVIDENCE",
+        "selected_locator": {
+          "capture": "raw/vinfast/general/comparison_data_2026-10-02.json",
+          "json_path": "products.Products-Car-HerioGreen.GA1XV"
+        }
+      },
+      {
+        "vehicle_id": "nerio_green",
+        "variant_id": "nerio_green_gk1dv",
+        "field": "safety.ebd",
+        "old_value": "Có",
+        "old_source_id": "src_pdf_fa8f8c93c3b2",
+        "selected_value": "Không",
+        "selected_source_id": "src_vinfast_compare_20261002",
+        "resolution": "LATEST_ARCHIVED_MODEL_OR_EDITION_EVIDENCE",
+        "selected_locator": {
+          "capture": "raw/vinfast/general/comparison_data_2026-10-02.json",
+          "json_path": "products.Products-Car-NerioGreen.GK1DV",
+          "field": "specs.safety.ebd"
+        }
+      },
+      {
+        "vehicle_id": "nerio_green",
+        "variant_id": "nerio_green_gk1dv",
+        "field": "safety.ba",
+        "old_value": "Có",
+        "old_source_id": "src_pdf_fa8f8c93c3b2",
+        "selected_value": "Không",
+        "selected_source_id": "src_vinfast_compare_20261002",
+        "resolution": "LATEST_ARCHIVED_MODEL_OR_EDITION_EVIDENCE",
+        "selected_locator": {
+          "capture": "raw/vinfast/general/comparison_data_2026-10-02.json",
+          "json_path": "products.Products-Car-NerioGreen.GK1DV",
+          "field": "specs.safety.ba"
+        }
+      },
+      {
+        "vehicle_id": "nerio_green",
+        "variant_id": "nerio_green_gk1dv",
+        "field": "adas.rearCrossTrafficWarning",
+        "old_value": "Có",
+        "old_source_id": "src_pdf_fa8f8c93c3b2",
+        "selected_value": "Không",
+        "selected_source_id": "src_vinfast_compare_20261002",
+        "resolution": "LATEST_ARCHIVED_MODEL_OR_EDITION_EVIDENCE",
+        "selected_locator": {
+          "capture": "raw/vinfast/general/comparison_data_2026-10-02.json",
+          "json_path": "products.Products-Car-NerioGreen.GK1DV",
+          "field": "specs.adas.rearCrossTrafficWarning"
+        }
+      },
+      {
+        "vehicle_id": "nerio_green",
+        "variant_id": "nerio_green_gk1dv",
+        "field": "adas.blindSpotWarning",
+        "old_value": "Có",
+        "old_source_id": "src_pdf_fa8f8c93c3b2",
+        "selected_value": "Không",
+        "selected_source_id": "src_vinfast_compare_20261002",
+        "resolution": "LATEST_ARCHIVED_MODEL_OR_EDITION_EVIDENCE",
+        "selected_locator": {
+          "capture": "raw/vinfast/general/comparison_data_2026-10-02.json",
+          "json_path": "products.Products-Car-NerioGreen.GK1DV",
+          "field": "specs.adas.blindSpotWarning"
+        }
+      },
+      {
+        "vehicle_id": "nerio_green",
+        "variant_id": "nerio_green_gk1dv",
+        "field": "height_mm",
+        "old_value": 1613,
+        "old_source_id": "src_pdf_fa8f8c93c3b2",
+        "selected_value": 1615,
+        "selected_source_id": "src_vinfast_compare_20261002",
+        "resolution": "LATEST_ARCHIVED_MODEL_OR_EDITION_EVIDENCE",
+        "selected_locator": {
+          "capture": "raw/vinfast/general/comparison_data_2026-10-02.json",
+          "json_path": "products.Products-Car-NerioGreen.GK1DV",
+          "field": "specs.dimension.length"
+        }
+      },
+      {
+        "vehicle_id": "nerio_green",
+        "variant_id": "nerio_green_gk1dv",
+        "field": "wheelbase_mm",
+        "old_value": 2610.8,
+        "old_source_id": "src_pdf_fa8f8c93c3b2",
+        "selected_value": 2611,
+        "selected_source_id": "src_vinfast_compare_20261002",
+        "resolution": "LATEST_ARCHIVED_MODEL_OR_EDITION_EVIDENCE",
+        "selected_locator": {
+          "capture": "raw/vinfast/general/comparison_data_2026-10-02.json",
+          "json_path": "products.Products-Car-NerioGreen.GK1DV"
+        }
+      },
+      {
+        "vehicle_id": "nerio_green",
+        "variant_id": "nerio_green_gk1dv",
+        "field": "ground_clearance_mm",
+        "old_value": 180,
+        "old_source_id": "src_pdf_fa8f8c93c3b2",
+        "selected_value": 165,
+        "selected_source_id": "src_vinfast_compare_20261002",
+        "resolution": "LATEST_ARCHIVED_MODEL_OR_EDITION_EVIDENCE",
+        "selected_locator": {
+          "capture": "raw/vinfast/general/comparison_data_2026-10-02.json",
+          "json_path": "products.Products-Car-NerioGreen.GK1DV"
+        }
+      },
+      {
+        "vehicle_id": "nerio_green",
+        "variant_id": "nerio_green_gk1dv",
+        "field": "ac_max_kw",
+        "old_value": 11,
+        "old_source_id": "src_pdf_fa8f8c93c3b2",
+        "selected_value": 6.6,
+        "selected_source_id": "src_vinfast_compare_20261002",
+        "resolution": "LATEST_ARCHIVED_MODEL_OR_EDITION_EVIDENCE",
+        "selected_locator": {
+          "capture": "raw/vinfast/general/comparison_data_2026-10-02.json",
+          "json_path": "products.Products-Car-NerioGreen.GK1DV"
+        }
+      },
+      {
+        "vehicle_id": "nerio_green",
+        "variant_id": "nerio_green_gk1dv",
+        "field": "drivetrain",
+        "old_value": "FWD",
+        "old_source_id": "src_pdf_fa8f8c93c3b2",
+        "selected_value": "FWD/Cầu trước",
+        "selected_source_id": "src_vinfast_compare_20261002",
+        "resolution": "LATEST_ARCHIVED_MODEL_OR_EDITION_EVIDENCE",
+        "selected_locator": {
+          "capture": "raw/vinfast/general/comparison_data_2026-10-02.json",
+          "json_path": "products.Products-Car-NerioGreen.GK1DV"
+        }
+      },
+      {
+        "vehicle_id": "vf5",
+        "variant_id": "vf5_plus",
+        "field": "ac_max_kw",
+        "old_value": 7.4,
+        "old_source_id": "src_vinfast_prices_20261002",
+        "selected_value": 6.6,
+        "selected_source_id": "src_vinfast_compare_20261002",
+        "resolution": "LATEST_ARCHIVED_MODEL_OR_EDITION_EVIDENCE",
+        "selected_locator": {
+          "capture": "raw/vinfast/general/comparison_data_2026-10-02.json",
+          "json_path": "products.Products-Car-VF5.GA12V"
+        }
+      },
+      {
+        "vehicle_id": "vf6",
+        "variant_id": "vf6_eco",
+        "field": "ac_max_kw",
+        "old_value": 7.4,
+        "old_source_id": "src_vinfast_prices_20261002",
+        "selected_value": 7.2,
+        "selected_source_id": "src_vinfast_compare_20261002",
+        "resolution": "LATEST_ARCHIVED_MODEL_OR_EDITION_EVIDENCE",
+        "selected_locator": {
+          "capture": "raw/vinfast/general/comparison_data_2026-10-02.json",
+          "json_path": "products.Products-Car-VF6.JB10V"
+        }
+      },
+      {
+        "vehicle_id": "vf6",
+        "variant_id": "vf6_plus",
+        "field": "ac_max_kw",
+        "old_value": 7.4,
+        "old_source_id": "src_vinfast_prices_20261002",
+        "selected_value": 7.2,
+        "selected_source_id": "src_vinfast_compare_20261002",
+        "resolution": "LATEST_ARCHIVED_MODEL_OR_EDITION_EVIDENCE",
+        "selected_locator": {
+          "capture": "raw/vinfast/general/comparison_data_2026-10-02.json",
+          "json_path": "products.Products-Car-VF6.JB12V"
+        }
+      },
+      {
+        "vehicle_id": "vf7",
+        "variant_id": "vf7_eco",
+        "field": "ac_max_kw",
+        "old_value": 7.4,
+        "old_source_id": "src_vinfast_prices_20261002",
+        "selected_value": 7.2,
+        "selected_source_id": "src_vinfast_compare_20261002",
+        "resolution": "LATEST_ARCHIVED_MODEL_OR_EDITION_EVIDENCE",
+        "selected_locator": {
+          "capture": "raw/vinfast/general/comparison_data_2026-10-02.json",
+          "json_path": "products.Products-Car-VF7.GC15V"
+        }
+      },
+      {
+        "vehicle_id": "vf7",
+        "variant_id": "vf7_plus",
+        "field": "ac_max_kw",
+        "old_value": 11,
+        "old_source_id": "src_vinfast_prices_20261002",
+        "selected_value": 7.2,
+        "selected_source_id": "src_vinfast_compare_20261002",
+        "resolution": "LATEST_ARCHIVED_MODEL_OR_EDITION_EVIDENCE",
+        "selected_locator": {
+          "capture": "raw/vinfast/general/comparison_data_2026-10-02.json",
+          "json_path": "products.Products-Car-VF7.GC12V"
+        }
+      },
+      {
+        "vehicle_id": "vf8",
+        "variant_id": "vf8_eco",
+        "field": "ac_max_kw",
+        "old_value": 11,
+        "old_source_id": "src_vinfast_prices_20261002",
+        "selected_value": 6.6,
+        "selected_source_id": "src_vinfast_compare_20261002",
+        "resolution": "LATEST_ARCHIVED_MODEL_OR_EDITION_EVIDENCE",
+        "selected_locator": {
+          "capture": "raw/vinfast/general/comparison_data_2026-10-02.json",
+          "json_path": "products.Products-Car-VF8.ND31V"
+        }
+      },
+      {
+        "vehicle_id": "vf8",
+        "variant_id": "vf8_plus",
+        "field": "ac_max_kw",
+        "old_value": 11,
+        "old_source_id": "src_vinfast_prices_20261002",
+        "selected_value": 6.6,
+        "selected_source_id": "src_vinfast_compare_20261002",
+        "resolution": "LATEST_ARCHIVED_MODEL_OR_EDITION_EVIDENCE",
+        "selected_locator": {
+          "capture": "raw/vinfast/general/comparison_data_2026-10-02.json",
+          "json_path": "products.Products-Car-VF8.ND32V"
+        }
+      },
+      {
+        "vehicle_id": "vf9",
+        "variant_id": "vf9_eco",
+        "field": "ac_max_kw",
+        "old_value": 11,
+        "old_source_id": "src_vf9_20261002",
+        "selected_value": 6.6,
+        "selected_source_id": "src_vinfast_compare_20261002",
+        "resolution": "LATEST_ARCHIVED_MODEL_OR_EDITION_EVIDENCE",
+        "selected_locator": {
+          "capture": "raw/vinfast/general/comparison_data_2026-10-02.json",
+          "json_path": "products.Products-Car-VF9.NE3LV"
+        }
+      },
+      {
+        "vehicle_id": "vf9",
+        "variant_id": "vf9_plus_7",
+        "field": "ac_max_kw",
+        "old_value": 11,
+        "old_source_id": "src_vf9_20261002",
+        "selected_value": 6.6,
+        "selected_source_id": "src_vinfast_compare_20261002",
+        "resolution": "LATEST_ARCHIVED_MODEL_OR_EDITION_EVIDENCE",
+        "selected_locator": {
+          "capture": "raw/vinfast/general/comparison_data_2026-10-02.json",
+          "json_path": "products.Products-Car-VF9.NE3MV"
+        }
+      },
+      {
+        "vehicle_id": "vf9",
+        "variant_id": "vf9_plus_6",
+        "field": "ac_max_kw",
+        "old_value": 11,
+        "old_source_id": "src_vf9_20261002",
+        "selected_value": 6.6,
+        "selected_source_id": "src_vinfast_compare_20261002",
+        "resolution": "LATEST_ARCHIVED_MODEL_OR_EDITION_EVIDENCE",
+        "selected_locator": {
+          "capture": "raw/vinfast/general/comparison_data_2026-10-02.json",
+          "json_path": "products.Products-Car-VF9.NE3NV"
+        }
+      },
+      {
+        "vehicle_id": "ecvan",
+        "variant_id": "ecvan_base",
+        "field": "battery_usable_kwh",
+        "old_value": 18.3,
+        "old_source_id": "src_pdf_dfff0e555c1f",
+        "selected_value": 18.23,
+        "selected_source_id": "src_ecvan_20261002",
+        "resolution": "LATEST_ARCHIVED_MODEL_OR_EDITION_EVIDENCE",
+        "selected_locator": {
+          "capture": "raw/vinfast/ecvan/ecvan_thong_tin_xe_2026-10-02.json",
+          "element_id": "car-pdp-spec-version-9613",
+          "label": "Dung lượng pin khả dụng",
+          "raw_value": "18.23 kwh"
+        }
+      },
+      {
+        "vehicle_id": "ecvan",
+        "variant_id": "ecvan_sliding_door",
+        "field": "battery_usable_kwh",
+        "old_value": 18.3,
+        "old_source_id": "src_pdf_dfff0e555c1f",
+        "selected_value": 18.23,
+        "selected_source_id": "src_ecvan_20261002",
+        "resolution": "LATEST_ARCHIVED_MODEL_OR_EDITION_EVIDENCE",
+        "selected_locator": {
+          "capture": "raw/vinfast/ecvan/ecvan_thong_tin_xe_2026-10-02.json",
+          "element_id": "car-pdp-spec-version-9613",
+          "label": "Dung lượng pin khả dụng",
+          "raw_value": "18.23 kwh"
+        }
+      },
+      {
+        "vehicle_id": "ecvan",
+        "variant_id": "ecvan_no_sliding_door",
+        "field": "battery_usable_kwh",
+        "old_value": 18.3,
+        "old_source_id": "src_pdf_dfff0e555c1f",
+        "selected_value": 18.23,
+        "selected_source_id": "src_ecvan_20261002",
+        "resolution": "LATEST_ARCHIVED_MODEL_OR_EDITION_EVIDENCE",
+        "selected_locator": {
+          "capture": "raw/vinfast/ecvan/ecvan_thong_tin_xe_2026-10-02.json",
+          "element_id": "car-pdp-spec-version-9613",
+          "label": "Dung lượng pin khả dụng",
+          "raw_value": "18.23 kwh"
+        }
+      },
+      {
+        "vehicle_id": "vf6",
+        "variant_id": "vf6_eco",
+        "field": "range_km",
+        "old_value": 480,
+        "old_source_id": "src_vinfast_compare_20261002",
+        "selected_value": 485,
+        "selected_source_id": "src_vf6_20261002",
+        "resolution": "LATEST_ARCHIVED_MODEL_OR_EDITION_EVIDENCE",
+        "selected_locator": {
+          "capture": "raw/vinfast/vf6/vf6_thong_tin_xe_2026-10-02.json",
+          "element_id": "car-pdp-spec-version-9019",
+          "label": "Quãng đường di chuyển (NEDC)*",
+          "raw_value": "485 km/lần sạc"
+        }
+      },
+      {
+        "vehicle_id": "vf7",
+        "variant_id": "vf7_eco",
+        "field": "range_km",
+        "old_value": 498,
+        "old_source_id": "src_vinfast_compare_20261002",
+        "selected_value": 440,
+        "selected_source_id": "src_vf7_20261002",
+        "resolution": "LATEST_ARCHIVED_MODEL_OR_EDITION_EVIDENCE",
+        "selected_locator": {
+          "capture": "raw/vinfast/vf7/vf7_thong_tin_xe_2026-10-02.json",
+          "element_id": "car-pdp-spec-version-8375",
+          "label": "Quãng đường di chuyển (NEDC)*",
+          "raw_value": "440 km/1 lần sạc"
+        }
+      },
+      {
+        "vehicle_id": "vf7",
+        "variant_id": "vf7_plus_awd",
+        "field": "range_km",
+        "old_value": 431,
+        "old_source_id": "src_vf7_20261002",
+        "selected_value": 469,
+        "selected_source_id": "src_vf7_20261002",
+        "resolution": "LATEST_ARCHIVED_MODEL_OR_EDITION_EVIDENCE",
+        "selected_locator": {
+          "capture": "raw/vinfast/vf7/vf7_thong_tin_xe_2026-10-02.json",
+          "element_id": "car-pdp-spec-version-8385",
+          "label": "Quãng đường di chuyển (NEDC)*",
+          "raw_value": "469 km/1 lần sạc"
+        }
+      },
+      {
+        "vehicle_id": "vf7",
+        "variant_id": "vf7_plus_awd",
+        "field": "battery_usable_kwh",
+        "old_value": 75.3,
+        "old_source_id": "src_vf7_20261002",
+        "selected_value": 70,
+        "selected_source_id": "src_vf7_20261002",
+        "resolution": "LATEST_ARCHIVED_MODEL_OR_EDITION_EVIDENCE",
+        "selected_locator": {
+          "capture": "raw/vinfast/vf7/vf7_thong_tin_xe_2026-10-02.json",
+          "element_id": "car-pdp-spec-version-8385",
+          "label": "Dung lượng pin khả dụng",
+          "raw_value": "70 kWh"
+        }
+      },
+      {
+        "vehicle_id": "vf7",
+        "variant_id": "vf7_plus_awd",
+        "field": "ac_max_kw",
+        "old_value": 11,
+        "old_source_id": "src_vinfast_prices_20261002",
+        "selected_value": 7.2,
+        "selected_source_id": "src_vf7_20261002",
+        "resolution": "LATEST_ARCHIVED_MODEL_OR_EDITION_EVIDENCE",
+        "selected_locator": {
+          "capture": "raw/vinfast/vf7/vf7_thong_tin_xe_2026-10-02.json",
+          "element_id": "car-pdp-spec-version-8385",
+          "label": "Công suất sạc chậm AC tối đa",
+          "raw_value": "7,2 kW"
+        }
+      },
+      {
+        "vehicle_id": "vf7",
+        "variant_id": "vf7_plus_awd",
+        "field": "dc_max_kw",
+        "old_value": 150,
+        "old_source_id": "src_vf7_20261002",
+        "selected_value": 110,
+        "selected_source_id": "src_vf7_20261002",
+        "resolution": "LATEST_ARCHIVED_MODEL_OR_EDITION_EVIDENCE",
+        "selected_locator": {
+          "capture": "raw/vinfast/vf7/vf7_thong_tin_xe_2026-10-02.json",
+          "element_id": "car-pdp-spec-version-8385",
+          "label": "Công suất sạc nhanh DC tối đa",
+          "raw_value": "110 kW"
+        }
+      },
+      {
+        "vehicle_id": "vf8",
+        "variant_id": "vf8_eco",
+        "field": "range_km",
+        "old_value": 562,
+        "old_source_id": "src_vinfast_compare_20261002",
+        "selected_value": 635,
+        "selected_source_id": "src_vf8_20261002",
+        "resolution": "LATEST_ARCHIVED_MODEL_OR_EDITION_EVIDENCE",
+        "selected_locator": {
+          "capture": "raw/vinfast/vf8/vf8_thong_tin_xe_2026-10-02.json",
+          "element_id": "car-pdp-spec-version-9753",
+          "label": "Quãng đường di chuyển (NEDC)*",
+          "raw_value": "635km/1 lần sạc"
+        }
+      },
+      {
+        "vehicle_id": "vf2",
+        "variant_id": "vf2_base",
+        "field": "ac_max_kw",
+        "old_value": 3.0,
+        "old_source_id": "src_pdf_4d5ae447b7d3",
+        "selected_value": 3.3,
+        "selected_source_id": "src_vf2_20261002",
+        "resolution": "LATEST_ARCHIVED_MODEL_OR_EDITION_EVIDENCE",
+        "selected_locator": {
+          "capture": "raw/vinfast/vf2/vf2_thong_tin_xe_2026-10-02.json",
+          "element_id": "car-pdp-spec-version-9369",
+          "label": "Công suất sạc chậm AC tối đa",
+          "raw_value": "3.3 kW"
+        }
+      },
+      {
+        "vehicle_id": "vf8_all_new",
+        "variant_id": "vf8_all_new_base",
+        "field": "ac_max_kw",
+        "old_value": 11,
+        "old_source_id": "src_vf8_all_new_20261002",
+        "selected_value": 7.2,
+        "selected_source_id": "src_vf8_all_new_20261002",
+        "resolution": "LATEST_ARCHIVED_MODEL_OR_EDITION_EVIDENCE",
+        "selected_locator": {
+          "capture": "raw/vinfast/vf8_all_new/vf8_all_new_thong_tin_xe_2026-10-02.json",
+          "element_id": "car-pdp-spec-version-9103",
+          "label": "Công suất sạc chậm AC tối đa",
+          "raw_value": "7,2 kW"
+        }
+      },
+      {
+        "vehicle_id": "vf2",
+        "variant_id": "vf2_base",
+        "field": "ac_max_kw",
+        "old_value": 3.3,
+        "old_source_id": "src_vf2_20261002",
+        "selected_value": 3.0,
+        "selected_source_id": "src_pdf_4d5ae447b7d3",
+        "resolution": "LATEST_ARCHIVED_MODEL_OR_EDITION_EVIDENCE",
+        "selected_locator": {
+          "capture": "raw/vinfast/source_documents/brochure_vf_2.json",
+          "page": 2,
+          "section": "THÔNG SỐ KỸ THUẬT",
+          "field": "ac_max_kw"
+        }
+      },
+      {
+        "vehicle_id": "ecvan",
+        "variant_id": "ecvan_base",
+        "field": "curb_weight_kg",
+        "old_value": 910,
+        "old_source_id": "src_vinfast_compare_20261002",
+        "selected_value": 1050,
+        "selected_source_id": "src_pdf_dfff0e555c1f",
+        "resolution": "LATEST_ARCHIVED_MODEL_OR_EDITION_EVIDENCE",
+        "selected_locator": {
+          "capture": "raw/vinfast/source_documents/brochure_ec_van_040726_e.json",
+          "page": 9,
+          "section": "THÔNG SỐ KỸ THUẬT",
+          "field": "curb_weight_kg"
+        }
+      },
+      {
+        "vehicle_id": "ecvan",
+        "variant_id": "ecvan_base",
+        "field": "battery_usable_kwh",
+        "old_value": 18.23,
+        "old_source_id": "src_ecvan_20261002",
+        "selected_value": 18.3,
+        "selected_source_id": "src_pdf_dfff0e555c1f",
+        "resolution": "LATEST_ARCHIVED_MODEL_OR_EDITION_EVIDENCE",
+        "selected_locator": {
+          "capture": "raw/vinfast/source_documents/brochure_ec_van_040726_e.json",
+          "page": 9,
+          "section": "THÔNG SỐ KỸ THUẬT",
+          "field": "battery_usable_kwh"
+        }
+      },
+      {
+        "vehicle_id": "ecvan",
+        "variant_id": "ecvan_base",
+        "field": "drivetrain",
+        "old_value": "RWD/ Cầu sau",
+        "old_source_id": "src_vinfast_compare_20261002",
+        "selected_value": "RWD",
+        "selected_source_id": "src_pdf_dfff0e555c1f",
+        "resolution": "LATEST_ARCHIVED_MODEL_OR_EDITION_EVIDENCE",
+        "selected_locator": {
+          "capture": "raw/vinfast/source_documents/brochure_ec_van_040726_e.json",
+          "page": 9,
+          "section": "THÔNG SỐ KỸ THUẬT",
+          "field": "drivetrain"
+        }
+      },
+      {
+        "vehicle_id": "ecvan",
+        "variant_id": "ecvan_sliding_door",
+        "field": "curb_weight_kg",
+        "old_value": 940,
+        "old_source_id": "src_vinfast_compare_20261002",
+        "selected_value": 1050,
+        "selected_source_id": "src_pdf_dfff0e555c1f",
+        "resolution": "LATEST_ARCHIVED_MODEL_OR_EDITION_EVIDENCE",
+        "selected_locator": {
+          "capture": "raw/vinfast/source_documents/brochure_ec_van_040726_e.json",
+          "page": 9,
+          "section": "THÔNG SỐ KỸ THUẬT",
+          "field": "curb_weight_kg"
+        }
+      },
+      {
+        "vehicle_id": "ecvan",
+        "variant_id": "ecvan_sliding_door",
+        "field": "battery_usable_kwh",
+        "old_value": 18.23,
+        "old_source_id": "src_ecvan_20261002",
+        "selected_value": 18.3,
+        "selected_source_id": "src_pdf_dfff0e555c1f",
+        "resolution": "LATEST_ARCHIVED_MODEL_OR_EDITION_EVIDENCE",
+        "selected_locator": {
+          "capture": "raw/vinfast/source_documents/brochure_ec_van_040726_e.json",
+          "page": 9,
+          "section": "THÔNG SỐ KỸ THUẬT",
+          "field": "battery_usable_kwh"
+        }
+      },
+      {
+        "vehicle_id": "ecvan",
+        "variant_id": "ecvan_sliding_door",
+        "field": "drivetrain",
+        "old_value": "RWD/ Cầu sau",
+        "old_source_id": "src_vinfast_compare_20261002",
+        "selected_value": "RWD",
+        "selected_source_id": "src_pdf_dfff0e555c1f",
+        "resolution": "LATEST_ARCHIVED_MODEL_OR_EDITION_EVIDENCE",
+        "selected_locator": {
+          "capture": "raw/vinfast/source_documents/brochure_ec_van_040726_e.json",
+          "page": 9,
+          "section": "THÔNG SỐ KỸ THUẬT",
+          "field": "drivetrain"
+        }
+      },
+      {
+        "vehicle_id": "ecvan",
+        "variant_id": "ecvan_no_sliding_door",
+        "field": "curb_weight_kg",
+        "old_value": 934,
+        "old_source_id": "src_vinfast_compare_20261002",
+        "selected_value": 1050,
+        "selected_source_id": "src_pdf_dfff0e555c1f",
+        "resolution": "LATEST_ARCHIVED_MODEL_OR_EDITION_EVIDENCE",
+        "selected_locator": {
+          "capture": "raw/vinfast/source_documents/brochure_ec_van_040726_e.json",
+          "page": 9,
+          "section": "THÔNG SỐ KỸ THUẬT",
+          "field": "curb_weight_kg"
+        }
+      },
+      {
+        "vehicle_id": "ecvan",
+        "variant_id": "ecvan_no_sliding_door",
+        "field": "battery_usable_kwh",
+        "old_value": 18.23,
+        "old_source_id": "src_ecvan_20261002",
+        "selected_value": 18.3,
+        "selected_source_id": "src_pdf_dfff0e555c1f",
+        "resolution": "LATEST_ARCHIVED_MODEL_OR_EDITION_EVIDENCE",
+        "selected_locator": {
+          "capture": "raw/vinfast/source_documents/brochure_ec_van_040726_e.json",
+          "page": 9,
+          "section": "THÔNG SỐ KỸ THUẬT",
+          "field": "battery_usable_kwh"
+        }
+      },
+      {
+        "vehicle_id": "ecvan",
+        "variant_id": "ecvan_no_sliding_door",
+        "field": "drivetrain",
+        "old_value": "RWD/ Cầu sau",
+        "old_source_id": "src_vinfast_compare_20261002",
+        "selected_value": "RWD",
+        "selected_source_id": "src_pdf_dfff0e555c1f",
+        "resolution": "LATEST_ARCHIVED_MODEL_OR_EDITION_EVIDENCE",
+        "selected_locator": {
+          "capture": "raw/vinfast/source_documents/brochure_ec_van_040726_e.json",
+          "page": 9,
+          "section": "THÔNG SỐ KỸ THUẬT",
+          "field": "drivetrain"
+        }
+      },
+      {
+        "vehicle_id": "nerio_green",
+        "variant_id": "nerio_green_gk1dv",
+        "field": "height_mm",
+        "old_value": 1615,
+        "old_source_id": "src_vinfast_compare_20261002",
+        "selected_value": 1613,
+        "selected_source_id": "src_pdf_fa8f8c93c3b2",
+        "resolution": "LATEST_ARCHIVED_MODEL_OR_EDITION_EVIDENCE",
+        "selected_locator": {
+          "capture": "raw/vinfast/source_documents/brochure_nerio_green_vn.json",
+          "page": 5,
+          "section": "THÔNG SỐ KỸ THUẬT",
+          "field": "height_mm"
+        }
+      },
+      {
+        "vehicle_id": "nerio_green",
+        "variant_id": "nerio_green_gk1dv",
+        "field": "wheelbase_mm",
+        "old_value": 2611,
+        "old_source_id": "src_vinfast_compare_20261002",
+        "selected_value": 2610.8,
+        "selected_source_id": "src_pdf_fa8f8c93c3b2",
+        "resolution": "LATEST_ARCHIVED_MODEL_OR_EDITION_EVIDENCE",
+        "selected_locator": {
+          "capture": "raw/vinfast/source_documents/brochure_nerio_green_vn.json",
+          "page": 5,
+          "section": "THÔNG SỐ KỸ THUẬT",
+          "field": "wheelbase_mm"
+        }
+      },
+      {
+        "vehicle_id": "nerio_green",
+        "variant_id": "nerio_green_gk1dv",
+        "field": "ground_clearance_mm",
+        "old_value": 165,
+        "old_source_id": "src_vinfast_compare_20261002",
+        "selected_value": 180,
+        "selected_source_id": "src_pdf_fa8f8c93c3b2",
+        "resolution": "LATEST_ARCHIVED_MODEL_OR_EDITION_EVIDENCE",
+        "selected_locator": {
+          "capture": "raw/vinfast/source_documents/brochure_nerio_green_vn.json",
+          "page": 5,
+          "section": "THÔNG SỐ KỸ THUẬT",
+          "field": "ground_clearance_mm"
+        }
+      },
+      {
+        "vehicle_id": "nerio_green",
+        "variant_id": "nerio_green_gk1dv",
+        "field": "ac_max_kw",
+        "old_value": 6.6,
+        "old_source_id": "src_vinfast_compare_20261002",
+        "selected_value": 11,
+        "selected_source_id": "src_pdf_fa8f8c93c3b2",
+        "resolution": "LATEST_ARCHIVED_MODEL_OR_EDITION_EVIDENCE",
+        "selected_locator": {
+          "capture": "raw/vinfast/source_documents/brochure_nerio_green_vn.json",
+          "page": 5,
+          "section": "THÔNG SỐ KỸ THUẬT",
+          "field": "ac_max_kw"
+        }
+      },
+      {
+        "vehicle_id": "nerio_green",
+        "variant_id": "nerio_green_gk1dv",
+        "field": "drivetrain",
+        "old_value": "FWD/Cầu trước",
+        "old_source_id": "src_vinfast_compare_20261002",
+        "selected_value": "FWD",
+        "selected_source_id": "src_pdf_fa8f8c93c3b2",
+        "resolution": "LATEST_ARCHIVED_MODEL_OR_EDITION_EVIDENCE",
+        "selected_locator": {
+          "capture": "raw/vinfast/source_documents/brochure_nerio_green_vn.json",
+          "page": 5,
+          "section": "THÔNG SỐ KỸ THUẬT",
+          "field": "drivetrain"
+        }
+      },
+      {
+        "vehicle_id": "nerio_green",
+        "variant_id": "nerio_green_gk1dv",
+        "field": "safety.ebd",
+        "old_value": "Không",
+        "old_source_id": "src_vinfast_compare_20261002",
+        "selected_value": "Có",
+        "selected_source_id": "src_pdf_fa8f8c93c3b2",
+        "resolution": "LATEST_ARCHIVED_MODEL_OR_EDITION_EVIDENCE",
+        "selected_locator": {
+          "capture": "raw/vinfast/source_documents/brochure_nerio_green_vn.json",
+          "page": 5,
+          "section": "THÔNG SỐ KỸ THUẬT",
+          "field": "safety.ebd"
+        }
+      },
+      {
+        "vehicle_id": "nerio_green",
+        "variant_id": "nerio_green_gk1dv",
+        "field": "safety.ba",
+        "old_value": "Không",
+        "old_source_id": "src_vinfast_compare_20261002",
+        "selected_value": "Có",
+        "selected_source_id": "src_pdf_fa8f8c93c3b2",
+        "resolution": "LATEST_ARCHIVED_MODEL_OR_EDITION_EVIDENCE",
+        "selected_locator": {
+          "capture": "raw/vinfast/source_documents/brochure_nerio_green_vn.json",
+          "page": 5,
+          "section": "THÔNG SỐ KỸ THUẬT",
+          "field": "safety.ba"
+        }
+      },
+      {
+        "vehicle_id": "nerio_green",
+        "variant_id": "nerio_green_gk1dv",
+        "field": "adas.blindSpotWarning",
+        "old_value": "Không",
+        "old_source_id": "src_vinfast_compare_20261002",
+        "selected_value": "Có",
+        "selected_source_id": "src_pdf_fa8f8c93c3b2",
+        "resolution": "LATEST_ARCHIVED_MODEL_OR_EDITION_EVIDENCE",
+        "selected_locator": {
+          "capture": "raw/vinfast/source_documents/brochure_nerio_green_vn.json",
+          "page": 5,
+          "section": "THÔNG SỐ KỸ THUẬT",
+          "field": "adas.blindSpotWarning"
+        }
+      },
+      {
+        "vehicle_id": "nerio_green",
+        "variant_id": "nerio_green_gk1dv",
+        "field": "adas.rearCrossTrafficWarning",
+        "old_value": "Không",
+        "old_source_id": "src_vinfast_compare_20261002",
+        "selected_value": "Có",
+        "selected_source_id": "src_pdf_fa8f8c93c3b2",
+        "resolution": "LATEST_ARCHIVED_MODEL_OR_EDITION_EVIDENCE",
+        "selected_locator": {
+          "capture": "raw/vinfast/source_documents/brochure_nerio_green_vn.json",
+          "page": 5,
+          "section": "THÔNG SỐ KỸ THUẬT",
+          "field": "adas.rearCrossTrafficWarning"
+        }
+      },
+      {
+        "vehicle_id": "vf7",
+        "variant_id": "vf7_plus_awd",
+        "field": "battery_usable_kwh",
+        "old_value": 70,
+        "old_source_id": "src_vf7_20261002",
+        "selected_value": 75.3,
+        "selected_source_id": "src_vf7_20261002",
+        "resolution": "LATEST_ARCHIVED_MODEL_OR_EDITION_EVIDENCE",
+        "selected_locator": {
+          "capture": "raw/vinfast/vf7/vf7_thong_tin_xe_2026-10-02.json",
+          "section": "Pin"
+        }
+      },
+      {
+        "vehicle_id": "vf7",
+        "variant_id": "vf7_plus_awd",
+        "field": "range_km",
+        "old_value": 469,
+        "old_source_id": "src_vf7_20261002",
+        "selected_value": 431,
+        "selected_source_id": "src_vf7_20261002",
+        "resolution": "LATEST_ARCHIVED_MODEL_OR_EDITION_EVIDENCE",
+        "selected_locator": {
+          "capture": "raw/vinfast/vf7/vf7_thong_tin_xe_2026-10-02.json",
+          "section": "Quãng đường"
+        }
+      },
+      {
+        "vehicle_id": "vf7",
+        "variant_id": "vf7_plus_awd",
+        "field": "dc_max_kw",
+        "old_value": 110,
+        "old_source_id": "src_vf7_20261002",
+        "selected_value": 150,
+        "selected_source_id": "src_vf7_20261002",
+        "resolution": "LATEST_ARCHIVED_MODEL_OR_EDITION_EVIDENCE",
+        "selected_locator": {
+          "capture": "raw/vinfast/vf7/vf7_thong_tin_xe_2026-10-02.json",
+          "section": "Sạc"
+        }
+      },
+      {
+        "vehicle_id": "vf8_all_new",
+        "variant_id": "vf8_all_new_base",
+        "field": "ac_max_kw",
+        "old_value": 7.2,
+        "old_source_id": "src_vf8_all_new_20261002",
+        "selected_value": 11,
+        "selected_source_id": "src_vf8_all_new_20261002",
+        "resolution": "LATEST_ARCHIVED_MODEL_OR_EDITION_EVIDENCE",
+        "selected_locator": {
+          "capture": "raw/vinfast/vf8_all_new/vf8_all_new_thong_tin_xe_2026-10-02.json",
+          "section": "Sạc"
+        }
+      },
+      {
+        "vehicle_id": "vf9",
+        "variant_id": "vf9_eco",
+        "field": "ac_max_kw",
+        "old_value": 6.6,
+        "old_source_id": "src_vf9_20261002",
+        "selected_value": 11,
+        "selected_source_id": "src_vf9_20261002",
+        "resolution": "LATEST_ARCHIVED_MODEL_OR_EDITION_EVIDENCE",
+        "selected_locator": {
+          "capture": "raw/vinfast/vf9/vf9_thong_tin_xe_2026-10-02.json",
+          "section": "Sạc chậm AC"
+        }
+      },
+      {
+        "vehicle_id": "vf9",
+        "variant_id": "vf9_plus_7",
+        "field": "ac_max_kw",
+        "old_value": 6.6,
+        "old_source_id": "src_vf9_20261002",
+        "selected_value": 11,
+        "selected_source_id": "src_vf9_20261002",
+        "resolution": "LATEST_ARCHIVED_MODEL_OR_EDITION_EVIDENCE",
+        "selected_locator": {
+          "capture": "raw/vinfast/vf9/vf9_thong_tin_xe_2026-10-02.json",
+          "section": "Sạc chậm AC"
+        }
+      },
+      {
+        "vehicle_id": "vf9",
+        "variant_id": "vf9_plus_6",
+        "field": "ac_max_kw",
+        "old_value": 6.6,
+        "old_source_id": "src_vf9_20261002",
+        "selected_value": 11,
+        "selected_source_id": "src_vf9_20261002",
+        "resolution": "LATEST_ARCHIVED_MODEL_OR_EDITION_EVIDENCE",
+        "selected_locator": {
+          "capture": "raw/vinfast/vf9/vf9_thong_tin_xe_2026-10-02.json",
+          "section": "Sạc chậm AC"
+        }
+      },
+      {
+        "vehicle_id": "herio_green",
+        "variant_id": "herio_green_ga1qv",
+        "field": "ac_max_kw",
+        "old_value": 6.6,
+        "old_source_id": "src_herio_green_20261002",
+        "selected_value": 7.4,
+        "selected_source_id": "src_herio_green_20261002",
+        "resolution": "LATEST_ARCHIVED_MODEL_OR_EDITION_EVIDENCE",
+        "selected_locator": {
+          "capture": "raw/vinfast/herio_green/herio_green_thong_tin_xe_2026-10-02.json",
+          "section": "Sạc AC"
+        }
+      },
+      {
+        "vehicle_id": "herio_green",
+        "variant_id": "herio_green_ga1xv",
+        "field": "ac_max_kw",
+        "old_value": 6.6,
+        "old_source_id": "src_herio_green_20261002",
+        "selected_value": 7.4,
+        "selected_source_id": "src_herio_green_20261002",
+        "resolution": "LATEST_ARCHIVED_MODEL_OR_EDITION_EVIDENCE",
+        "selected_locator": {
+          "capture": "raw/vinfast/herio_green/herio_green_thong_tin_xe_2026-10-02.json",
+          "section": "Sạc AC"
+        }
+      },
+      {
+        "vehicle_id": "herio_green",
+        "variant_id": "herio_green_ga1qv",
+        "field": "dc_max_kw",
+        "old_value": 50,
+        "old_source_id": "src_herio_green_20261002",
+        "selected_value": 60,
+        "selected_source_id": "src_herio_green_20261002",
+        "resolution": "LATEST_ARCHIVED_MODEL_OR_EDITION_EVIDENCE",
+        "selected_locator": {
+          "capture": "raw/vinfast/herio_green/herio_green_thong_tin_xe_2026-10-02.json",
+          "section": "Sạc DC"
+        }
+      },
+      {
+        "vehicle_id": "herio_green",
+        "variant_id": "herio_green_ga1xv",
+        "field": "dc_max_kw",
+        "old_value": 50,
+        "old_source_id": "src_herio_green_20261002",
+        "selected_value": 60,
+        "selected_source_id": "src_herio_green_20261002",
+        "resolution": "LATEST_ARCHIVED_MODEL_OR_EDITION_EVIDENCE",
+        "selected_locator": {
+          "capture": "raw/vinfast/herio_green/herio_green_thong_tin_xe_2026-10-02.json",
+          "section": "Sạc DC"
+        }
+      },
+      {
+        "vehicle_id": "vf7",
+        "variant_id": "vf7_plus",
+        "field": "range_km",
+        "old_value": 500.5,
+        "old_source_id": "src_vf7_20261002",
+        "selected_value": 431,
+        "selected_source_id": "src_vf7_20261002",
+        "resolution": "LATEST_ARCHIVED_MODEL_OR_EDITION_EVIDENCE",
+        "selected_locator": {
+          "capture": "raw/vinfast/vf7/vf7_thong_tin_xe_2026-10-02.json",
+          "section": "Quãng đường"
+        }
+      }
+    ]
+  }
+}

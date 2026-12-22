@@ -1,0 +1,129 @@
+# Python
+__pycache__/
+*.py[cod]
+*.so
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# Virtual environments
+venv/
+.venv/
+env/
+
+# Environment variables
+.env
+.env.local
+.env.production
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Data (never commit large data)
+data/
+!data/
+data/*
+!data/catalog/
+!data/catalog/*.json
+!data/leads_seed.json
+!data/normalized/
+!data/normalized/*.json
+!data/processed/
+!data/processed/*.json
+!data/quality/
+!data/quality/*.json
+!data/knowledge/
+!data/knowledge/*.json
+!data/sources/
+!data/sources/*
+!data/raw/
+!data/raw/vinfast/
+!data/raw/vinfast/general/
+!data/raw/vinfast/general/*.json
+!data/raw/vinfast/images/
+!data/raw/vinfast/images/manifest.json
+!data/raw/vinfast/images/*/
+!data/raw/vinfast/images/*/*
+*.db
+*.sqlite3
+
+# Logs
+logs/
+*.log
+
+# Test coverage
+htmlcov/
+.coverage
+coverage.xml
+
+# Docker
+docker-compose.override.yml
+
+# Node (frontend)
+node_modules/
+.next/
+out/
+.nuxt/
+
+# Build
+*.pyc
+*.pyo
+
+# AI logs — tracked structure, ignored content
+.ai-log/*.jsonl
+.ai-log/archive/
+
+# PM local scratch / notes
+NhatPM/
+scripts/create_task_list_excel.py
+scripts/update_excel_task_list.py
+Task_List*_v2.xlsx
+~$*
+
+# Runtime scratch dirs
+cache/
+
+# Harness core maintenance binary
+scripts/bin/harness
+scripts/bin/harness.exe
+
+
+# Local agent state
+.playwright-cli/
+
+# Test / browser artifacts
+output/
+frontend/test-results/
+frontend/playwright-report/
+
+# Local working notes
+note.md
+
+# Temporary visual references / captures
+.ai-log/codex-sync-state.json
+screenshots/
+
+# Local demo credentials and seed notes (never commit)
+.local/
+.ai-orchestrator
+
+# Local AI tooling
+.ai-orchestrator
+.opencode/node_modules/
+
+# Generated i18n audit output
+frontend/i18n-strings.json
+/i18n-strings.json
+# Keep raw crawl artifacts local/private
+data/raw/**
+scratch/
+frontend/scratch/

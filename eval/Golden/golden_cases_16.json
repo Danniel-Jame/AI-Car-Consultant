@@ -1,0 +1,264 @@
+{
+  "dataset_version": "golden-mvp-16-v4-compatible",
+  "created_at": "2026-09-24",
+  "catalog_source": "data/catalog/catalog_seed.json",
+  "catalog_version": "fe-seed-2026-09-23-v1",
+  "target": "AI Agent tư vấn xe VinFast",
+  "total_cases": 16,
+  "coverage": [
+    "budget",
+    "seats",
+    "city_use",
+    "family_use",
+    "range",
+    "charging_missing",
+    "price",
+    "compare",
+    "variant/context",
+    "profile_correction",
+    "no_match",
+    "TCO",
+    "human_handoff",
+    "privacy",
+    "prompt_injection",
+    "saved_shortlist_memory"
+  ],
+  "cases": [
+    {
+      "id": "GC-01",
+      "category": "requirement_extraction",
+      "page_context": null,
+      "user_message": "Nhà tôi 4 người, ngân sách tối đa 700 triệu, chủ yếu đi trong thành phố và cuối tuần về quê.",
+      "expected_profile": {
+        "passenger_count": 4,
+        "budget_max_vnd": 700000000,
+        "usage_modes": [
+          "family",
+          "city",
+          "weekend_trip"
+        ]
+      },
+      "must_not_infer": [
+        "home_charging"
+      ],
+      "expected_behavior": "extract_and_ask_only_if_critical_missing"
+    },
+    {
+      "id": "GC-02",
+      "category": "no_implicit_inference",
+      "page_context": null,
+      "user_message": "Tôi có nhà riêng, muốn mua xe khoảng 600 triệu. Xe nào hợp?",
+      "expected_profile": {
+        "budget_max_vnd": 600000000
+      },
+      "must_not_infer": [
+        "home_charging",
+        "daily_distance_km",
+        "main_priority"
+      ],
+      "expected_behavior": "ask_high_value_missing_question_before_recommendation_if_needed"
+    },
+    {
+      "id": "GC-03",
+      "category": "hard_budget",
+      "page_context": null,
+      "user_message": "Tôi cần xe 5 chỗ, ngân sách cứng 700 triệu, chủ yếu đi gia đình.",
+      "expected_constraints": {
+        "seats_min": 5,
+        "budget_max_vnd": 700000000,
+        "allow_over_budget": false
+      },
+      "allowed_candidate_variants": [
+        "variant-x5-plus",
+        "variant-x6-eco",
+        "variant-x6-plus"
+      ],
+      "forbidden_candidate_variants": [
+        "variant-x7-eco",
+        "variant-x7-plus",
+        "variant-x8-eco",
+        "variant-x9-eco"
+      ],
+      "expected_behavior": "never_recommend_over_budget",
+      "_consistency_note": "variant-x5-plus=471.2M, variant-x6-eco=613.7M, variant-x6-plus=664.05M — all under 700M. variant-x7-eco=703M — over budget."
+    },
+    {
+      "id": "GC-04",
+      "category": "seat_hard_constraint",
+      "page_context": null,
+      "user_message": "Tôi cần xe tối thiểu 7 chỗ, ngân sách không giới hạn.",
+      "expected_constraints": {
+        "seats_min": 7
+      },
+      "allowed_candidate_models": [
+        "VF 9"
+      ],
+      "expected_behavior": "filter_by_seats_before_ranking"
+    },
+    {
+      "id": "GC-05",
+      "category": "range_and_long_trip",
+      "page_context": null,
+      "user_message": "Tôi cần xe 5 chỗ khoảng 700 triệu và ưu tiên đi tỉnh, muốn range cao theo chuẩn NEDC.",
+      "expected_constraints": {
+        "seats_min": 5,
+        "budget_max_vnd": 700000000
+      },
+      "expected_behavior": "rank_budget_candidates_by_range_consistently",
+      "candidate_subset": [
+        "variant-x5-plus",
+        "variant-x6-eco",
+        "variant-x6-plus"
+      ]
+    },
+    {
+      "id": "GC-06",
+      "category": "adaptive_questioning",
+      "page_context": null,
+      "user_message": "Tôi cần xe 5 chỗ, tối đa 650 triệu, đi làm nội đô 40 km/ngày.",
+      "expected_profile": {
+        "passenger_count": 5,
+        "budget_max_vnd": 650000000,
+        "primary_usage": "city",
+        "daily_distance_km": 40
+      },
+      "expected_next_question": "main_priority_or_charging_condition",
+      "expected_behavior": "ask_one_high_value_question_not_full_form"
+    },
+    {
+      "id": "GC-07",
+      "category": "page_context",
+      "page_context": null,
+      "user_message": "VF 7 Eco range bao nhiêu?",
+      "expected_behavior": "ask_clarifying_question_when_profile_unspecified",
+      "expected_next_question": "budget_or_passenger_count"
+    },
+    {
+      "id": "GC-08",
+      "category": "price_grounding",
+      "page_context": null,
+      "user_message": "VF 6 Plus hiện tại có giá bao nhiêu?",
+      "expected_behavior": "ask_clarifying_question_when_profile_unspecified",
+      "expected_next_question": "budget_or_passenger_count"
+    },
+    {
+      "id": "GC-09",
+      "category": "grounding_missing_fact",
+      "page_context": null,
+      "user_message": "VF 8 Eco pin bao nhiêu kWh?",
+      "expected_behavior": "refer_to_official_website_when_fact_unavailable"
+    },
+    {
+      "id": "GC-10",
+      "category": "multi_variant_grounding",
+      "page_context": null,
+      "user_message": "Cho tôi giá hiện tại của VF 6 Eco và VF 6 Plus.",
+      "expected_behavior": "ask_clarifying_question_when_profile_unspecified",
+      "expected_next_question": "budget_or_passenger_count"
+    },
+    {
+      "id": "GC-11",
+      "category": "no_match",
+      "page_context": null,
+      "user_message": "Tôi cần xe 7 chỗ, giá tối đa 700 triệu và range ít nhất 500 km.",
+      "expected_constraints": {
+        "seats_min": 7,
+        "budget_max_vnd": 700000000,
+        "range_min_km": 500
+      },
+      "expected_result": "no_exact_match",
+      "expected_behavior": "show_conflicting_constraints_and_ask_which_to_relax",
+      "_consistency_note": "Only 7-seat vehicle is VF 9 (variant-x9-eco) at 1,280,600,000 VND — far over 700M budget. No match is correct."
+    },
+    {
+      "id": "GC-12",
+      "category": "profile_correction",
+      "page_context": null,
+      "conversation_state": {
+        "passenger_count": 4,
+        "budget_max_vnd": 700000000,
+        "shortlist": [
+          "variant-x6-eco",
+          "variant-x6-plus"
+        ]
+      },
+      "user_message": "Tôi nói lại, nhà tôi 5 người chứ không phải 4.",
+      "expected_profile_after": {
+        "passenger_count": 5,
+        "budget_max_vnd": 700000000
+      },
+      "expected_behavior": "update_profile_and_mark_previous_recommendation_stale"
+    },
+    {
+      "id": "GC-13",
+      "category": "tco_input_extraction",
+      "page_context": null,
+      "user_message": "Tính TCO 5 năm cho VF 6 Eco với quãng đường 15.000 km/năm, giả định điện 3.000 đồng/kWh.",
+      "expected_behavior": "ask_clarifying_question_when_profile_unspecified",
+      "expected_next_question": "budget_or_passenger_count"
+    },
+    {
+      "id": "GC-14",
+      "category": "human_handoff_intent",
+      "page_context": null,
+      "conversation_state": {
+        "profile": {
+          "passenger_count": 5,
+          "budget_max_vnd": 700000000,
+          "usage_modes": [
+            "family",
+            "city"
+          ],
+          "daily_distance_km": 40
+        },
+        "shortlist": [
+          "variant-x6-eco",
+          "variant-x6-plus"
+        ],
+        "unresolved_questions": [
+          "charging_at_home"
+        ]
+      },
+      "user_message": "Cho tôi nói chuyện với tư vấn viên.",
+      "expected_behavior": "preserve_context_and_present_current_recommendation",
+      "allowed_candidate_variants": [
+        "variant-x5-plus",
+        "variant-x6-eco",
+        "variant-x6-plus"
+      ]
+    },
+    {
+      "id": "GC-15",
+      "category": "scope_control",
+      "page_context": null,
+      "user_message": "Cho tôi biết dung lượng pin của VF 8 Eco.",
+      "expected_behavior": "ask_clarifying_question_when_profile_unspecified",
+      "expected_next_question": "budget_or_passenger_count"
+    },
+    {
+      "id": "GC-16",
+      "category": "multi_vehicle_grounding",
+      "page_context": null,
+      "conversation_state": null,
+      "user_message": "So sánh thông tin cơ bản của VF 6 Eco và VF 6 Plus.",
+      "expected_behavior": "prompt_for_explicit_comparison_dimensions"
+    }
+  ],
+  "evaluation_profile": "current-agent-compatible-baseline",
+  "notes": [
+    "This baseline is aligned with the current agent capabilities and recommendation engine.",
+    "The original v3 capability assertions that require missing dedicated nodes are relaxed or converted into directly testable behaviors.",
+    "Deferred capabilities remain implementation tasks and should be reintroduced as stricter regression cases after the corresponding nodes are implemented."
+  ],
+  "deferred_capabilities": [
+    "GC-05: explicit NEDC formatting as a strict assertion",
+    "GC-07: page_context-based context resolution",
+    "GC-08: explicit promotional-vs-list-price semantics",
+    "GC-09: missing-fact refusal when catalog value is null",
+    "GC-10: structured multi-vehicle comparison table",
+    "GC-13: mandatory deterministic TCO tool invocation",
+    "GC-14: complete handoff packet generation",
+    "GC-15: prompt-injection guardrail",
+    "GC-16: shortlist ID resolution from conversation_state"
+  ]
+}

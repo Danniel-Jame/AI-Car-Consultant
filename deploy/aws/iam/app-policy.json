@@ -1,0 +1,55 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "EcrAuthorization",
+      "Effect": "Allow",
+      "Action": "ecr:GetAuthorizationToken",
+      "Resource": "*"
+    },
+    {
+      "Sid": "EcrPullBackendImage",
+      "Effect": "Allow",
+      "Action": [
+        "ecr:BatchGetImage",
+        "ecr:GetDownloadUrlForLayer",
+        "ecr:BatchCheckLayerAvailability"
+      ],
+      "Resource": "arn:aws:ecr:ap-southeast-1:ACCOUNT_ID:repository/p088-backend"
+    },
+    {
+      "Sid": "WriteBackups",
+      "Effect": "Allow",
+      "Action": "s3:PutObject",
+      "Resource": "arn:aws:s3:::OPS_BUCKET/backups/*"
+    },
+    {
+      "Sid": "ReadBackupsAndReleases",
+      "Effect": "Allow",
+      "Action": "s3:GetObject",
+      "Resource": [
+        "arn:aws:s3:::OPS_BUCKET/backups/*",
+        "arn:aws:s3:::OPS_BUCKET/releases/*"
+      ]
+    },
+    {
+      "Sid": "ListOpsBucket",
+      "Effect": "Allow",
+      "Action": "s3:ListBucket",
+      "Resource": "arn:aws:s3:::OPS_BUCKET"
+    },
+    {
+      "Sid": "ReadAppParameters",
+      "Effect": "Allow",
+      "Action": [
+        "ssm:GetParameter",
+        "ssm:GetParameters",
+        "ssm:GetParametersByPath"
+      ],
+      "Resource": [
+        "arn:aws:ssm:ap-southeast-1:ACCOUNT_ID:parameter/p088/app",
+        "arn:aws:ssm:ap-southeast-1:ACCOUNT_ID:parameter/p088/app/*"
+      ]
+    }
+  ]
+}

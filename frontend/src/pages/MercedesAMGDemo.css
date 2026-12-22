@@ -1,0 +1,270 @@
+/* Mercedes-AMG Demo Page Styles */
+
+.mercedes-demo {
+  --bg: #050506;
+  --fg: #f5f5f5;
+  --muted: #888;
+  --accent: #e8b429;
+  --accent-hover: #f0c030;
+  --card: #0f0f11;
+  --border: #222;
+  --focus: #e8b429;
+  background: var(--bg);
+  color: var(--fg);
+  min-height: 100vh;
+  padding: 0;
+}
+
+.mercedes-demo__header {
+  padding: 60px 24px 40px;
+  text-align: center;
+  background: linear-gradient(180deg, #0a0a0c 0%, #050506 100%);
+  border-bottom: 1px solid var(--border);
+}
+
+.mercedes-demo__badges {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.mercedes-demo__badge {
+  font-size: 0.625rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  padding: 4px 10px;
+  border-radius: 20px;
+  background: rgba(232, 180, 41, 0.15);
+  color: var(--accent);
+  border: 1px solid rgba(232, 180, 41, 0.3);
+}
+
+.mercedes-demo__badge--amg {
+  background: rgba(255, 51, 51, 0.15);
+  border-color: rgba(255, 51, 51, 0.3);
+  color: #ff6b6b;
+}
+
+.mercedes-demo__title {
+  margin: 0 0 8px;
+  font-size: clamp(2rem, 5vw, 3.5rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.mercedes-demo__subtitle {
+  margin: 0;
+  font-size: 1rem;
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.mercedes-demo__main {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 32px 24px;
+}
+
+.mercedes-demo__features {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 48px 24px;
+  border-top: 1px solid var(--border);
+}
+
+.mercedes-demo__section-title {
+  font-size: 1.5rem;
+  font-weight: 600;
+  margin: 0 0 32px;
+  text-align: center;
+}
+
+.mercedes-demo__features-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 24px;
+}
+
+.mercedes-demo__feature {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 24px;
+  transition: all 0.2s ease;
+}
+
+.mercedes-demo__feature:hover {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+  box-shadow: 0 12px 32px rgba(0,0,0,0.3);
+}
+
+.mercedes-demo__feature-icon {
+  font-size: 2rem;
+  display: block;
+  margin-bottom: 12px;
+}
+
+.mercedes-demo__feature h3 {
+  margin: 0 0 8px;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.mercedes-demo__feature p {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.mercedes-demo__colors {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 48px 24px;
+  border-top: 1px solid var(--border);
+}
+
+.mercedes-demo__color-groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 32px;
+}
+
+.mercedes-demo__color-group {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 24px;
+}
+
+.mercedes-demo__color-group h3 {
+  margin: 0 0 16px;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.mercedes-demo__color-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.mercedes-demo__color-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  background: rgba(255,255,255,0.02);
+  border-radius: 8px;
+  transition: background 0.15s ease;
+}
+
+.mercedes-demo__color-item:hover {
+  background: rgba(255,255,255,0.05);
+}
+
+.mercedes-demo__color-swatch {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  box-shadow: inset 0 -2px 4px rgba(0,0,0,0.3), 0 2px 4px rgba(0,0,0,0.2);
+  flex-shrink: 0;
+}
+
+.mercedes-demo__color-item span:last-child {
+  font-size: 0.875rem;
+}
+
+.mercedes-demo__upholsteries {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 48px 24px;
+  border-top: 1px solid var(--border);
+}
+
+.mercedes-demo__upholstery-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 12px;
+}
+
+.mercedes-demo__upholstery-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 16px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  transition: all 0.15s ease;
+}
+
+.mercedes-demo__upholstery-item:hover {
+  border-color: var(--accent);
+}
+
+.mercedes-demo__upholstery-name {
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+
+.mercedes-demo__upholstery-price {
+  font-size: 0.8125rem;
+  color: var(--accent);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.mercedes-demo__footer {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 32px 24px 48px;
+  border-top: 1px solid var(--border);
+  text-align: center;
+}
+
+.mercedes-demo__footer p {
+  margin: 0 0 12px;
+  font-size: 0.875rem;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.mercedes-demo__footer a {
+  color: var(--accent);
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.mercedes-demo__footer a:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 640px) {
+  .mercedes-demo__header {
+    padding: 40px 16px 32px;
+  }
+
+  .mercedes-demo__main {
+    padding: 24px 16px;
+  }
+
+  .mercedes-demo__features,
+  .mercedes-demo__colors,
+  .mercedes-demo__upholsteries {
+    padding: 32px 16px;
+  }
+
+  .mercedes-demo__feature {
+    padding: 20px;
+  }
+}

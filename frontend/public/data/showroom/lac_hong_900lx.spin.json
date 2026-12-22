@@ -1,0 +1,38 @@
+{
+  "vehicleId": "lac_hong_900lx",
+  "kind": "image-sequence",
+  "frameCount": 5,
+  "source": "https://www.vinfastthinhvuong.vn/lac-hong-900lx",
+  "rights": "Public dealer media; redistribution license unverified. Local evaluation only.",
+  "variantNote": "Reference imagery has steel wheels; not a verified depiction of every current Lạc Hồng 900LX trim.",
+  "colors": [
+    {
+      "id": "armor_silver",
+      "name": "Bạc Armor Silver",
+      "frames": [
+        "/vehicles/crawl/lac_hong_900lx/lac_hong_900lx_official_hero.webp",
+        "/vehicles/crawl/lac_hong_900lx/lac_hong_900lx_exterior_01.webp",
+        "/vehicles/crawl/lac_hong_900lx/lac_hong_900lx_exterior_02.webp",
+        "/vehicles/crawl/lac_hong_900lx/lac_hong_900lx_exterior_03.webp",
+        "/vehicles/crawl/lac_hong_900lx/lac_hong_900lx_editorial_banner.webp"
+      ],
+      "labels": [
+        "Bạc Armor Silver Tổng Thống — Phiên bản đặc biệt giới hạn",
+        "Bạc Armor Silver góc chéo trước bọc giáp an ninh",
+        "Bạc Armor Silver thân xe kéo dài chống đạn",
+        "Bạc Armor Silver góc nhìn chéo sau",
+        "Bạc Armor Silver đỉnh cao bảo an yếu nhân"
+      ]
+    },
+    {
+      "id": "presidential_black",
+      "name": "Đen Presidential Black",
+      "frames": [
+        "/vehicles/crawl/lac_hong_900lx/lac_hong_900_lx_den_goc_truoc_cheo.webp"
+      ],
+      "labels": [
+        "Đen Presidential Black góc trước chéo"
+      ]
+    }
+  ]
+}

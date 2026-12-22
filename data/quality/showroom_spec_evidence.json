@@ -1,0 +1,2011 @@
+{
+  "scope": "Dealer product page spec tables captured but not promoted into canonical facts",
+  "records": [
+    {
+      "vehicle_id": "vf2",
+      "variant_ids": [
+        "vf2_base"
+      ],
+      "source_id": "src_showroom_danang_2026",
+      "source_url": "https://vinfast.danang.vn/product/vinfast-vf-2/",
+      "capture": "raw/vinfast/showrooms/vf2/danang/page.html",
+      "table_index": 2,
+      "row_index": 1,
+      "label": "Dài X Rộng X Cao (mm)",
+      "field_candidate": "dimensions_mm",
+      "raw_value": "3090 x 1496 x 1659",
+      "numeric_tokens": [
+        "3090",
+        "1496",
+        "1659"
+      ],
+      "scalar_candidate": null,
+      "existing_verified_values": [],
+      "existing_spec_group_values": [],
+      "review_status": "COMPOUND_REVIEW",
+      "promotion_note": "Dealer page evidence only; confirm exact trim and canonical official source before updating facts."
+    },
+    {
+      "vehicle_id": "vf2",
+      "variant_ids": [
+        "vf2_base"
+      ],
+      "source_id": "src_showroom_danang_2026",
+      "source_url": "https://vinfast.danang.vn/product/vinfast-vf-2/",
+      "capture": "raw/vinfast/showrooms/vf2/danang/page.html",
+      "table_index": 2,
+      "row_index": 2,
+      "label": "Chiều Dài Cơ Sở (mm)",
+      "field_candidate": "wheelbase_mm",
+      "raw_value": "2065",
+      "numeric_tokens": [
+        "2065"
+      ],
+      "scalar_candidate": 2065.0,
+      "existing_verified_values": [
+        2065
+      ],
+      "existing_spec_group_values": [],
+      "review_status": "EXISTING_MATCH",
+      "promotion_note": "Dealer page evidence only; confirm exact trim and canonical official source before updating facts."
+    },
+    {
+      "vehicle_id": "vf2",
+      "variant_ids": [
+        "vf2_base"
+      ],
+      "source_id": "src_showroom_danang_2026",
+      "source_url": "https://vinfast.danang.vn/product/vinfast-vf-2/",
+      "capture": "raw/vinfast/showrooms/vf2/danang/page.html",
+      "table_index": 2,
+      "row_index": 3,
+      "label": "Khoảng Sáng Gầm Xe (mm)",
+      "field_candidate": "ground_clearance_mm",
+      "raw_value": "165",
+      "numeric_tokens": [
+        "165"
+      ],
+      "scalar_candidate": 165.0,
+      "existing_verified_values": [
+        166.3
+      ],
+      "existing_spec_group_values": [],
+      "review_status": "CONFLICT_REVIEW",
+      "promotion_note": "Dealer page evidence only; confirm exact trim and canonical official source before updating facts."
+    },
+    {
+      "vehicle_id": "vf2",
+      "variant_ids": [
+        "vf2_base"
+      ],
+      "source_id": "src_showroom_danang_2026",
+      "source_url": "https://vinfast.danang.vn/product/vinfast-vf-2/",
+      "capture": "raw/vinfast/showrooms/vf2/danang/page.html",
+      "table_index": 2,
+      "row_index": 4,
+      "label": "Công Suất Tối Đa (kW)",
+      "field_candidate": "max_power_kw",
+      "raw_value": "20",
+      "numeric_tokens": [
+        "20"
+      ],
+      "scalar_candidate": 20.0,
+      "existing_verified_values": [
+        30
+      ],
+      "existing_spec_group_values": [],
+      "review_status": "CONFLICT_REVIEW",
+      "promotion_note": "Dealer page evidence only; confirm exact trim and canonical official source before updating facts."
+    },
+    {
+      "vehicle_id": "vf2",
+      "variant_ids": [
+        "vf2_base"
+      ],
+      "source_id": "src_showroom_danang_2026",
+      "source_url": "https://vinfast.danang.vn/product/vinfast-vf-2/",
+      "capture": "raw/vinfast/showrooms/vf2/danang/page.html",
+      "table_index": 2,
+      "row_index": 5,
+      "label": "Mômen Xoắn Cực Đại (Nm)",
+      "field_candidate": "max_torque_nm",
+      "raw_value": "65",
+      "numeric_tokens": [
+        "65"
+      ],
+      "scalar_candidate": 65.0,
+      "existing_verified_values": [
+        65
+      ],
+      "existing_spec_group_values": [],
+      "review_status": "EXISTING_MATCH",
+      "promotion_note": "Dealer page evidence only; confirm exact trim and canonical official source before updating facts."
+    },
+    {
+      "vehicle_id": "vf3",
+      "variant_ids": [
+        "vf3_eco",
+        "vf3_plus",
+        "vf3_base"
+      ],
+      "source_id": "src_showroom_danang_2026",
+      "source_url": "https://vinfast.danang.vn/product/vinfast-vf-3/",
+      "capture": "raw/vinfast/showrooms/vf3/danang/page.html",
+      "table_index": 2,
+      "row_index": 1,
+      "label": "Dài x Rộng x Cao (mm)",
+      "field_candidate": "dimensions_mm",
+      "raw_value": "3190 x 1679 x 1652",
+      "numeric_tokens": [
+        "3190",
+        "1679",
+        "1652"
+      ],
+      "scalar_candidate": null,
+      "existing_verified_values": [],
+      "existing_spec_group_values": [
+        "3.190 x 1.679 x 1.652",
+        "3.190 x 1.679 x 1.652",
+        "3.190 x 1.679 x 1.652"
+      ],
+      "review_status": "COMPOUND_REVIEW",
+      "promotion_note": "Dealer page evidence only; confirm exact trim and canonical official source before updating facts."
+    },
+    {
+      "vehicle_id": "vf3",
+      "variant_ids": [
+        "vf3_eco",
+        "vf3_plus",
+        "vf3_base"
+      ],
+      "source_id": "src_showroom_danang_2026",
+      "source_url": "https://vinfast.danang.vn/product/vinfast-vf-3/",
+      "capture": "raw/vinfast/showrooms/vf3/danang/page.html",
+      "table_index": 2,
+      "row_index": 2,
+      "label": "Chiều dài cơ sở (mm)",
+      "field_candidate": "wheelbase_mm",
+      "raw_value": "2075",
+      "numeric_tokens": [
+        "2075"
+      ],
+      "scalar_candidate": 2075.0,
+      "existing_verified_values": [
+        2075.0,
+        2075.0,
+        2075.0
+      ],
+      "existing_spec_group_values": [
+        "2075",
+        "2075",
+        "2075"
+      ],
+      "review_status": "EXISTING_MATCH",
+      "promotion_note": "Dealer page evidence only; confirm exact trim and canonical official source before updating facts."
+    },
+    {
+      "vehicle_id": "vf3",
+      "variant_ids": [
+        "vf3_eco",
+        "vf3_plus",
+        "vf3_base"
+      ],
+      "source_id": "src_showroom_danang_2026",
+      "source_url": "https://vinfast.danang.vn/product/vinfast-vf-3/",
+      "capture": "raw/vinfast/showrooms/vf3/danang/page.html",
+      "table_index": 2,
+      "row_index": 3,
+      "label": "Khoảng sáng gầm xe không tải (mm)",
+      "field_candidate": "ground_clearance_mm",
+      "raw_value": "191",
+      "numeric_tokens": [
+        "191"
+      ],
+      "scalar_candidate": 191.0,
+      "existing_verified_values": [
+        175.0,
+        175.0,
+        175.0
+      ],
+      "existing_spec_group_values": [
+        "175",
+        "175",
+        "175"
+      ],
+      "review_status": "CONFLICT_REVIEW",
+      "promotion_note": "Dealer page evidence only; confirm exact trim and canonical official source before updating facts."
+    },
+    {
+      "vehicle_id": "vf3",
+      "variant_ids": [
+        "vf3_eco",
+        "vf3_plus",
+        "vf3_base"
+      ],
+      "source_id": "src_showroom_danang_2026",
+      "source_url": "https://vinfast.danang.vn/product/vinfast-vf-3/",
+      "capture": "raw/vinfast/showrooms/vf3/danang/page.html",
+      "table_index": 2,
+      "row_index": 4,
+      "label": "Công suất tối đa (kW)",
+      "field_candidate": "max_power_kw",
+      "raw_value": "30",
+      "numeric_tokens": [
+        "30"
+      ],
+      "scalar_candidate": 30.0,
+      "existing_verified_values": [
+        30.0,
+        30.0,
+        30.0
+      ],
+      "existing_spec_group_values": [],
+      "review_status": "EXISTING_MATCH",
+      "promotion_note": "Dealer page evidence only; confirm exact trim and canonical official source before updating facts."
+    },
+    {
+      "vehicle_id": "vf3",
+      "variant_ids": [
+        "vf3_eco",
+        "vf3_plus",
+        "vf3_base"
+      ],
+      "source_id": "src_showroom_danang_2026",
+      "source_url": "https://vinfast.danang.vn/product/vinfast-vf-3/",
+      "capture": "raw/vinfast/showrooms/vf3/danang/page.html",
+      "table_index": 2,
+      "row_index": 5,
+      "label": "Mô men xoắn cực đại (Nm)",
+      "field_candidate": "max_torque_nm",
+      "raw_value": "110",
+      "numeric_tokens": [
+        "110"
+      ],
+      "scalar_candidate": 110.0,
+      "existing_verified_values": [
+        110.0,
+        110.0,
+        110.0
+      ],
+      "existing_spec_group_values": [
+        "110",
+        "110",
+        "110"
+      ],
+      "review_status": "EXISTING_MATCH",
+      "promotion_note": "Dealer page evidence only; confirm exact trim and canonical official source before updating facts."
+    },
+    {
+      "vehicle_id": "vf5",
+      "variant_ids": [
+        "vf5_plus"
+      ],
+      "source_id": "src_showroom_danang_2026",
+      "source_url": "https://vinfast.danang.vn/product/vinfast-vf-5/",
+      "capture": "raw/vinfast/showrooms/vf5/danang/page.html",
+      "table_index": 2,
+      "row_index": 1,
+      "label": "Dài x Rộng x Cao (mm)",
+      "field_candidate": "dimensions_mm",
+      "raw_value": "3967 x 1723 x 1579",
+      "numeric_tokens": [
+        "3967",
+        "1723",
+        "1579"
+      ],
+      "scalar_candidate": null,
+      "existing_verified_values": [],
+      "existing_spec_group_values": [
+        "3.967 x 1.723 x 1.579"
+      ],
+      "review_status": "COMPOUND_REVIEW",
+      "promotion_note": "Dealer page evidence only; confirm exact trim and canonical official source before updating facts."
+    },
+    {
+      "vehicle_id": "vf5",
+      "variant_ids": [
+        "vf5_plus"
+      ],
+      "source_id": "src_showroom_danang_2026",
+      "source_url": "https://vinfast.danang.vn/product/vinfast-vf-5/",
+      "capture": "raw/vinfast/showrooms/vf5/danang/page.html",
+      "table_index": 2,
+      "row_index": 2,
+      "label": "Chiều dài cơ sở (mm)",
+      "field_candidate": "wheelbase_mm",
+      "raw_value": "2514",
+      "numeric_tokens": [
+        "2514"
+      ],
+      "scalar_candidate": 2514.0,
+      "existing_verified_values": [],
+      "existing_spec_group_values": [
+        "2514"
+      ],
+      "review_status": "EXISTING_MATCH",
+      "promotion_note": "Dealer page evidence only; confirm exact trim and canonical official source before updating facts."
+    },
+    {
+      "vehicle_id": "vf5",
+      "variant_ids": [
+        "vf5_plus"
+      ],
+      "source_id": "src_showroom_danang_2026",
+      "source_url": "https://vinfast.danang.vn/product/vinfast-vf-5/",
+      "capture": "raw/vinfast/showrooms/vf5/danang/page.html",
+      "table_index": 2,
+      "row_index": 3,
+      "label": "Công suất tối đa (kW)",
+      "field_candidate": "max_power_kw",
+      "raw_value": "100",
+      "numeric_tokens": [
+        "100"
+      ],
+      "scalar_candidate": 100.0,
+      "existing_verified_values": [
+        100.0
+      ],
+      "existing_spec_group_values": [],
+      "review_status": "EXISTING_MATCH",
+      "promotion_note": "Dealer page evidence only; confirm exact trim and canonical official source before updating facts."
+    },
+    {
+      "vehicle_id": "vf5",
+      "variant_ids": [
+        "vf5_plus"
+      ],
+      "source_id": "src_showroom_danang_2026",
+      "source_url": "https://vinfast.danang.vn/product/vinfast-vf-5/",
+      "capture": "raw/vinfast/showrooms/vf5/danang/page.html",
+      "table_index": 2,
+      "row_index": 4,
+      "label": "Mô men xoắn cực đại (Nm)",
+      "field_candidate": "max_torque_nm",
+      "raw_value": "135",
+      "numeric_tokens": [
+        "135"
+      ],
+      "scalar_candidate": 135.0,
+      "existing_verified_values": [
+        135.0
+      ],
+      "existing_spec_group_values": [
+        "135"
+      ],
+      "review_status": "EXISTING_MATCH",
+      "promotion_note": "Dealer page evidence only; confirm exact trim and canonical official source before updating facts."
+    },
+    {
+      "vehicle_id": "vf6",
+      "variant_ids": [
+        "vf6_eco",
+        "vf6_plus"
+      ],
+      "source_id": "src_showroom_danang_2026",
+      "source_url": "https://vinfast.danang.vn/product/vinfast-vf-6/",
+      "capture": "raw/vinfast/showrooms/vf6/danang/page.html",
+      "table_index": 2,
+      "row_index": 1,
+      "label": "Dài x Rộng x Cao (mm)",
+      "field_candidate": "dimensions_mm",
+      "raw_value": "4241 x 1834 x 1580",
+      "numeric_tokens": [
+        "4241",
+        "1834",
+        "1580"
+      ],
+      "scalar_candidate": null,
+      "existing_verified_values": [],
+      "existing_spec_group_values": [
+        "4.241 x 1.834 x 1.580",
+        "4.241 x 1.834 x 1.580"
+      ],
+      "review_status": "COMPOUND_REVIEW",
+      "promotion_note": "Dealer page evidence only; confirm exact trim and canonical official source before updating facts."
+    },
+    {
+      "vehicle_id": "vf6",
+      "variant_ids": [
+        "vf6_eco",
+        "vf6_plus"
+      ],
+      "source_id": "src_showroom_danang_2026",
+      "source_url": "https://vinfast.danang.vn/product/vinfast-vf-6/",
+      "capture": "raw/vinfast/showrooms/vf6/danang/page.html",
+      "table_index": 2,
+      "row_index": 2,
+      "label": "Chiều dài cơ sở (mm)",
+      "field_candidate": "wheelbase_mm",
+      "raw_value": "2730",
+      "numeric_tokens": [
+        "2730"
+      ],
+      "scalar_candidate": 2730.0,
+      "existing_verified_values": [
+        2730.0,
+        2730.0
+      ],
+      "existing_spec_group_values": [
+        "2730",
+        "2730"
+      ],
+      "review_status": "EXISTING_MATCH",
+      "promotion_note": "Dealer page evidence only; confirm exact trim and canonical official source before updating facts."
+    },
+    {
+      "vehicle_id": "vf6",
+      "variant_ids": [
+        "vf6_eco",
+        "vf6_plus"
+      ],
+      "source_id": "src_showroom_danang_2026",
+      "source_url": "https://vinfast.danang.vn/product/vinfast-vf-6/",
+      "capture": "raw/vinfast/showrooms/vf6/danang/page.html",
+      "table_index": 2,
+      "row_index": 4,
+      "label": "Công suất tối đa",
+      "field_candidate": "max_power_kw",
+      "raw_value": "130 kW/174 Hp",
+      "numeric_tokens": [
+        "130",
+        "174"
+      ],
+      "scalar_candidate": null,
+      "existing_verified_values": [
+        130.0,
+        150.0
+      ],
+      "existing_spec_group_values": [],
+      "review_status": "COMPOUND_REVIEW",
+      "promotion_note": "Dealer page evidence only; confirm exact trim and canonical official source before updating facts."
+    },
+    {
+      "vehicle_id": "vf6",
+      "variant_ids": [
+        "vf6_eco",
+        "vf6_plus"
+      ],
+      "source_id": "src_showroom_auto_danang_2026",
+      "source_url": "https://vinfastauto-danang.vn/san-pham/vinfast-vf-6/",
+      "capture": "raw/vinfast/showrooms/vf6/auto_danang/page.html",
+      "table_index": 3,
+      "row_index": 1,
+      "label": "Chiều dài cơ sở",
+      "field_candidate": "wheelbase_mm",
+      "raw_value": "2.730 mm",
+      "numeric_tokens": [
+        "2.730"
+      ],
+      "scalar_candidate": 2.73,
+      "existing_verified_values": [
+        2730.0,
+        2730.0
+      ],
+      "existing_spec_group_values": [
+        "2730",
+        "2730"
+      ],
+      "review_status": "CONFLICT_REVIEW",
+      "promotion_note": "Dealer page evidence only; confirm exact trim and canonical official source before updating facts."
+    },
+    {
+      "vehicle_id": "vf6",
+      "variant_ids": [
+        "vf6_eco",
+        "vf6_plus"
+      ],
+      "source_id": "src_showroom_auto_danang_2026",
+      "source_url": "https://vinfastauto-danang.vn/san-pham/vinfast-vf-6/",
+      "capture": "raw/vinfast/showrooms/vf6/auto_danang/page.html",
+      "table_index": 3,
+      "row_index": 5,
+      "label": "Công suất tối đa",
+      "field_candidate": "max_power_kw",
+      "raw_value": "174 HP (130 kW)",
+      "numeric_tokens": [
+        "174",
+        "130"
+      ],
+      "scalar_candidate": null,
+      "existing_verified_values": [
+        130.0,
+        150.0
+      ],
+      "existing_spec_group_values": [],
+      "review_status": "COMPOUND_REVIEW",
+      "promotion_note": "Dealer page evidence only; confirm exact trim and canonical official source before updating facts."
+    },
+    {
+      "vehicle_id": "vf6",
+      "variant_ids": [
+        "vf6_eco",
+        "vf6_plus"
+      ],
+      "source_id": "src_showroom_auto_danang_2026",
+      "source_url": "https://vinfastauto-danang.vn/san-pham/vinfast-vf-6/",
+      "capture": "raw/vinfast/showrooms/vf6/auto_danang/page.html",
+      "table_index": 3,
+      "row_index": 6,
+      "label": "Mô men xoắn cực đại",
+      "field_candidate": "max_torque_nm",
+      "raw_value": "250 Nm",
+      "numeric_tokens": [
+        "250"
+      ],
+      "scalar_candidate": 250.0,
+      "existing_verified_values": [
+        250.0,
+        310.0
+      ],
+      "existing_spec_group_values": [
+        "250",
+        "310"
+      ],
+      "review_status": "EXISTING_MATCH",
+      "promotion_note": "Dealer page evidence only; confirm exact trim and canonical official source before updating facts."
+    },
+    {
+      "vehicle_id": "vf6",
+      "variant_ids": [
+        "vf6_eco",
+        "vf6_plus"
+      ],
+      "source_id": "src_showroom_auto_danang_2026",
+      "source_url": "https://vinfastauto-danang.vn/san-pham/vinfast-vf-6/",
+      "capture": "raw/vinfast/showrooms/vf6/auto_danang/page.html",
+      "table_index": 3,
+      "row_index": 8,
+      "label": "Dung lượng pin",
+      "field_candidate": "battery_capacity_kwh",
+      "raw_value": "59,6 kWh",
+      "numeric_tokens": [
+        "59,6"
+      ],
+      "scalar_candidate": 59.6,
+      "existing_verified_values": [
+        59.6,
+        59.6
+      ],
+      "existing_spec_group_values": [
+        "59.6",
+        "59.6"
+      ],
+      "review_status": "EXISTING_MATCH",
+      "promotion_note": "Dealer page evidence only; confirm exact trim and canonical official source before updating facts."
+    },
+    {
+      "vehicle_id": "vf7",
+      "variant_ids": [
+        "vf7_eco",
+        "vf7_plus",
+        "vf7_plus_awd"
+      ],
+      "source_id": "src_showroom_danang_2026",
+      "source_url": "https://vinfast.danang.vn/product/vinfast-vf-7/",
+      "capture": "raw/vinfast/showrooms/vf7/danang/page.html",
+      "table_index": 2,
+      "row_index": 1,
+      "label": "Chiều dài cơ sở (mm)",
+      "field_candidate": "wheelbase_mm",
+      "raw_value": "2840",
+      "numeric_tokens": [
+        "2840"
+      ],
+      "scalar_candidate": 2840.0,
+      "existing_verified_values": [
+        2840.0,
+        2840.0,
+        2840
+      ],
+      "existing_spec_group_values": [
+        "2840",
+        "2840"
+      ],
+      "review_status": "EXISTING_MATCH",
+      "promotion_note": "Dealer page evidence only; confirm exact trim and canonical official source before updating facts."
+    },
+    {
+      "vehicle_id": "vf7",
+      "variant_ids": [
+        "vf7_eco",
+        "vf7_plus",
+        "vf7_plus_awd"
+      ],
+      "source_id": "src_showroom_danang_2026",
+      "source_url": "https://vinfast.danang.vn/product/vinfast-vf-7/",
+      "capture": "raw/vinfast/showrooms/vf7/danang/page.html",
+      "table_index": 2,
+      "row_index": 2,
+      "label": "Dài x Rộng x Cao (mm)",
+      "field_candidate": "dimensions_mm",
+      "raw_value": "4545 x 1890 x 1635",
+      "numeric_tokens": [
+        "4545",
+        "1890",
+        "1635"
+      ],
+      "scalar_candidate": null,
+      "existing_verified_values": [],
+      "existing_spec_group_values": [
+        "4.545 x 1.890 x 1.635.75",
+        "4.545 x 1.890 x 1.635.75"
+      ],
+      "review_status": "COMPOUND_REVIEW",
+      "promotion_note": "Dealer page evidence only; confirm exact trim and canonical official source before updating facts."
+    },
+    {
+      "vehicle_id": "vf7",
+      "variant_ids": [
+        "vf7_eco",
+        "vf7_plus",
+        "vf7_plus_awd"
+      ],
+      "source_id": "src_showroom_danang_2026",
+      "source_url": "https://vinfast.danang.vn/product/vinfast-vf-7/",
+      "capture": "raw/vinfast/showrooms/vf7/danang/page.html",
+      "table_index": 2,
+      "row_index": 4,
+      "label": "Công suất tối đa (kW)",
+      "field_candidate": "max_power_kw",
+      "raw_value": "130",
+      "numeric_tokens": [
+        "130"
+      ],
+      "scalar_candidate": 130.0,
+      "existing_verified_values": [
+        130.0,
+        150.0
+      ],
+      "existing_spec_group_values": [],
+      "review_status": "EXISTING_MATCH",
+      "promotion_note": "Dealer page evidence only; confirm exact trim and canonical official source before updating facts."
+    },
+    {
+      "vehicle_id": "vf7",
+      "variant_ids": [
+        "vf7_eco",
+        "vf7_plus",
+        "vf7_plus_awd"
+      ],
+      "source_id": "src_showroom_danang_2026",
+      "source_url": "https://vinfast.danang.vn/product/vinfast-vf-7/",
+      "capture": "raw/vinfast/showrooms/vf7/danang/page.html",
+      "table_index": 2,
+      "row_index": 5,
+      "label": "Mô men xoắn cực đại (Nm)",
+      "field_candidate": "max_torque_nm",
+      "raw_value": "250",
+      "numeric_tokens": [
+        "250"
+      ],
+      "scalar_candidate": 250.0,
+      "existing_verified_values": [
+        250.0,
+        310
+      ],
+      "existing_spec_group_values": [
+        "250",
+        "1 Motor: 310 · Tùy chọn: 2 Motor:500"
+      ],
+      "review_status": "EXISTING_MATCH",
+      "promotion_note": "Dealer page evidence only; confirm exact trim and canonical official source before updating facts."
+    },
+    {
+      "vehicle_id": "vf7",
+      "variant_ids": [
+        "vf7_eco",
+        "vf7_plus",
+        "vf7_plus_awd"
+      ],
+      "source_id": "src_showroom_danang_2026",
+      "source_url": "https://vinfast.danang.vn/product/vinfast-vf-7/",
+      "capture": "raw/vinfast/showrooms/vf7/danang/page.html",
+      "table_index": 2,
+      "row_index": 6,
+      "label": "Dung lượng pin khả dụng (kWh)",
+      "field_candidate": "battery_capacity_kwh",
+      "raw_value": "59,6",
+      "numeric_tokens": [
+        "59,6"
+      ],
+      "scalar_candidate": 59.6,
+      "existing_verified_values": [
+        59.6,
+        75.3
+      ],
+      "existing_spec_group_values": [
+        "59.6",
+        "1 Motor: 75,3 · Tùy chọn: 2 Motor: 70"
+      ],
+      "review_status": "EXISTING_MATCH",
+      "promotion_note": "Dealer page evidence only; confirm exact trim and canonical official source before updating facts."
+    },
+    {
+      "vehicle_id": "vf8",
+      "variant_ids": [
+        "vf8_eco",
+        "vf8_plus"
+      ],
+      "source_id": "src_showroom_danang_2026",
+      "source_url": "https://vinfast.danang.vn/product/vinfast-vf-8/",
+      "capture": "raw/vinfast/showrooms/vf8/danang/page.html",
+      "table_index": 2,
+      "row_index": 1,
+      "label": "Dài x Rộng x Cao (mm)",
+      "field_candidate": "dimensions_mm",
+      "raw_value": "4750 x 1934 x 1667",
+      "numeric_tokens": [
+        "4750",
+        "1934",
+        "1667"
+      ],
+      "scalar_candidate": null,
+      "existing_verified_values": [],
+      "existing_spec_group_values": [
+        "4.750 x 1.934 x 1.667",
+        "4.750 x 1.934 x 1.667"
+      ],
+      "review_status": "COMPOUND_REVIEW",
+      "promotion_note": "Dealer page evidence only; confirm exact trim and canonical official source before updating facts."
+    },
+    {
+      "vehicle_id": "vf8",
+      "variant_ids": [
+        "vf8_eco",
+        "vf8_plus"
+      ],
+      "source_id": "src_showroom_danang_2026",
+      "source_url": "https://vinfast.danang.vn/product/vinfast-vf-8/",
+      "capture": "raw/vinfast/showrooms/vf8/danang/page.html",
+      "table_index": 2,
+      "row_index": 2,
+      "label": "Chiều dài cơ sở (mm",
+      "field_candidate": "wheelbase_mm",
+      "raw_value": "2950",
+      "numeric_tokens": [
+        "2950"
+      ],
+      "scalar_candidate": 2950.0,
+      "existing_verified_values": [
+        2950.0,
+        2950.0
+      ],
+      "existing_spec_group_values": [
+        "2.950",
+        "2.950"
+      ],
+      "review_status": "EXISTING_MATCH",
+      "promotion_note": "Dealer page evidence only; confirm exact trim and canonical official source before updating facts."
+    },
+    {
+      "vehicle_id": "vf8",
+      "variant_ids": [
+        "vf8_eco",
+        "vf8_plus"
+      ],
+      "source_id": "src_showroom_danang_2026",
+      "source_url": "https://vinfast.danang.vn/product/vinfast-vf-8/",
+      "capture": "raw/vinfast/showrooms/vf8/danang/page.html",
+      "table_index": 2,
+      "row_index": 3,
+      "label": "Công suất tối đa kW/Hp",
+      "field_candidate": "max_power_kw",
+      "raw_value": "260/349",
+      "numeric_tokens": [
+        "260",
+        "349"
+      ],
+      "scalar_candidate": null,
+      "existing_verified_values": [
+        150.0,
+        300.0
+      ],
+      "existing_spec_group_values": [],
+      "review_status": "COMPOUND_REVIEW",
+      "promotion_note": "Dealer page evidence only; confirm exact trim and canonical official source before updating facts."
+    },
+    {
+      "vehicle_id": "vf8",
+      "variant_ids": [
+        "vf8_eco",
+        "vf8_plus"
+      ],
+      "source_id": "src_showroom_danang_2026",
+      "source_url": "https://vinfast.danang.vn/product/vinfast-vf-8/",
+      "capture": "raw/vinfast/showrooms/vf8/danang/page.html",
+      "table_index": 2,
+      "row_index": 4,
+      "label": "Mô men xoắn cực đại (Nm)",
+      "field_candidate": "max_torque_nm",
+      "raw_value": "500",
+      "numeric_tokens": [
+        "500"
+      ],
+      "scalar_candidate": 500.0,
+      "existing_verified_values": [
+        310.0,
+        620.0
+      ],
+      "existing_spec_group_values": [
+        "310",
+        "620"
+      ],
+      "review_status": "CONFLICT_REVIEW",
+      "promotion_note": "Dealer page evidence only; confirm exact trim and canonical official source before updating facts."
+    },
+    {
+      "vehicle_id": "vf8",
+      "variant_ids": [
+        "vf8_eco",
+        "vf8_plus"
+      ],
+      "source_id": "src_showroom_danang_2026",
+      "source_url": "https://vinfast.danang.vn/product/vinfast-vf-8/",
+      "capture": "raw/vinfast/showrooms/vf8/danang/page.html",
+      "table_index": 2,
+      "row_index": 5,
+      "label": "Quãng đường di chuyển",
+      "field_candidate": "range_km",
+      "raw_value": "562 km (theo NEDC)",
+      "numeric_tokens": [
+        "562"
+      ],
+      "scalar_candidate": 562.0,
+      "existing_verified_values": [],
+      "existing_spec_group_values": [
+        "562 (NEDC)",
+        "457 (WLTP)"
+      ],
+      "review_status": "EXISTING_MATCH",
+      "promotion_note": "Dealer page evidence only; confirm exact trim and canonical official source before updating facts."
+    },
+    {
+      "vehicle_id": "vf8_all_new",
+      "variant_ids": [
+        "vf8_all_new_base"
+      ],
+      "source_id": "src_showroom_danang_2026",
+      "source_url": "https://vinfast.danang.vn/product/vinfast-vf-8-the-all-new/",
+      "capture": "raw/vinfast/showrooms/vf8_all_new/danang/page.html",
+      "table_index": 2,
+      "row_index": 1,
+      "label": "Dài x Rộng x Cao (mm)",
+      "field_candidate": "dimensions_mm",
+      "raw_value": "4701 x 1872 x 1670",
+      "numeric_tokens": [
+        "4701",
+        "1872",
+        "1670"
+      ],
+      "scalar_candidate": null,
+      "existing_verified_values": [],
+      "existing_spec_group_values": [],
+      "review_status": "COMPOUND_REVIEW",
+      "promotion_note": "Dealer page evidence only; confirm exact trim and canonical official source before updating facts."
+    },
+    {
+      "vehicle_id": "vf8_all_new",
+      "variant_ids": [
+        "vf8_all_new_base"
+      ],
+      "source_id": "src_showroom_danang_2026",
+      "source_url": "https://vinfast.danang.vn/product/vinfast-vf-8-the-all-new/",
+      "capture": "raw/vinfast/showrooms/vf8_all_new/danang/page.html",
+      "table_index": 2,
+      "row_index": 2,
+      "label": "Chiều dài cơ sở (mm)",
+      "field_candidate": "wheelbase_mm",
+      "raw_value": "2840",
+      "numeric_tokens": [
+        "2840"
+      ],
+      "scalar_candidate": 2840.0,
+      "existing_verified_values": [
+        2840
+      ],
+      "existing_spec_group_values": [],
+      "review_status": "EXISTING_MATCH",
+      "promotion_note": "Dealer page evidence only; confirm exact trim and canonical official source before updating facts."
+    },
+    {
+      "vehicle_id": "vf8_all_new",
+      "variant_ids": [
+        "vf8_all_new_base"
+      ],
+      "source_id": "src_showroom_danang_2026",
+      "source_url": "https://vinfast.danang.vn/product/vinfast-vf-8-the-all-new/",
+      "capture": "raw/vinfast/showrooms/vf8_all_new/danang/page.html",
+      "table_index": 2,
+      "row_index": 3,
+      "label": "Công suất tối đa kW",
+      "field_candidate": "max_power_kw",
+      "raw_value": "170",
+      "numeric_tokens": [
+        "170"
+      ],
+      "scalar_candidate": 170.0,
+      "existing_verified_values": [
+        170
+      ],
+      "existing_spec_group_values": [],
+      "review_status": "EXISTING_MATCH",
+      "promotion_note": "Dealer page evidence only; confirm exact trim and canonical official source before updating facts."
+    },
+    {
+      "vehicle_id": "vf8_all_new",
+      "variant_ids": [
+        "vf8_all_new_base"
+      ],
+      "source_id": "src_showroom_danang_2026",
+      "source_url": "https://vinfast.danang.vn/product/vinfast-vf-8-the-all-new/",
+      "capture": "raw/vinfast/showrooms/vf8_all_new/danang/page.html",
+      "table_index": 2,
+      "row_index": 4,
+      "label": "Mô men xoắn cực đại (Nm)",
+      "field_candidate": "max_torque_nm",
+      "raw_value": "330",
+      "numeric_tokens": [
+        "330"
+      ],
+      "scalar_candidate": 330.0,
+      "existing_verified_values": [
+        330
+      ],
+      "existing_spec_group_values": [],
+      "review_status": "EXISTING_MATCH",
+      "promotion_note": "Dealer page evidence only; confirm exact trim and canonical official source before updating facts."
+    },
+    {
+      "vehicle_id": "vf8_all_new",
+      "variant_ids": [
+        "vf8_all_new_base"
+      ],
+      "source_id": "src_showroom_danang_2026",
+      "source_url": "https://vinfast.danang.vn/product/vinfast-vf-8-the-all-new/",
+      "capture": "raw/vinfast/showrooms/vf8_all_new/danang/page.html",
+      "table_index": 2,
+      "row_index": 5,
+      "label": "Quãng đường di chuyển",
+      "field_candidate": "range_km",
+      "raw_value": "500 km (theo NEDC)",
+      "numeric_tokens": [
+        "500"
+      ],
+      "scalar_candidate": 500.0,
+      "existing_verified_values": [
+        480
+      ],
+      "existing_spec_group_values": [],
+      "review_status": "CONFLICT_REVIEW",
+      "promotion_note": "Dealer page evidence only; confirm exact trim and canonical official source before updating facts."
+    },
+    {
+      "vehicle_id": "vf8_all_new",
+      "variant_ids": [
+        "vf8_all_new_base"
+      ],
+      "source_id": "src_showroom_danang_2026",
+      "source_url": "https://vinfast.danang.vn/product/vinfast-vf-8-the-all-new/",
+      "capture": "raw/vinfast/showrooms/vf8_all_new/danang/page.html",
+      "table_index": 2,
+      "row_index": 6,
+      "label": "Dung lượng Pin (kWh)",
+      "field_candidate": "battery_capacity_kwh",
+      "raw_value": "60",
+      "numeric_tokens": [
+        "60"
+      ],
+      "scalar_candidate": 60.0,
+      "existing_verified_values": [
+        60.13
+      ],
+      "existing_spec_group_values": [],
+      "review_status": "CONFLICT_REVIEW",
+      "promotion_note": "Dealer page evidence only; confirm exact trim and canonical official source before updating facts."
+    },
+    {
+      "vehicle_id": "vf9",
+      "variant_ids": [
+        "vf9_eco",
+        "vf9_plus_7",
+        "vf9_plus_6"
+      ],
+      "source_id": "src_showroom_danang_2026",
+      "source_url": "https://vinfast.danang.vn/product/vinfast-vf-9/",
+      "capture": "raw/vinfast/showrooms/vf9/danang/page.html",
+      "table_index": 2,
+      "row_index": 1,
+      "label": "Dài x Rộng x Cao (mm)",
+      "field_candidate": "dimensions_mm",
+      "raw_value": "5118 x 2254 x 1696",
+      "numeric_tokens": [
+        "5118",
+        "2254",
+        "1696"
+      ],
+      "scalar_candidate": null,
+      "existing_verified_values": [],
+      "existing_spec_group_values": [
+        "5.119 x 2.004 x 1.691",
+        "5.119 x 2.065 x 1.697",
+        "5.119 x 2.065 x 1.697"
+      ],
+      "review_status": "COMPOUND_REVIEW",
+      "promotion_note": "Dealer page evidence only; confirm exact trim and canonical official source before updating facts."
+    },
+    {
+      "vehicle_id": "vf9",
+      "variant_ids": [
+        "vf9_eco",
+        "vf9_plus_7",
+        "vf9_plus_6"
+      ],
+      "source_id": "src_showroom_danang_2026",
+      "source_url": "https://vinfast.danang.vn/product/vinfast-vf-9/",
+      "capture": "raw/vinfast/showrooms/vf9/danang/page.html",
+      "table_index": 2,
+      "row_index": 2,
+      "label": "Chiều dài cơ sở (mm)",
+      "field_candidate": "wheelbase_mm",
+      "raw_value": "3150",
+      "numeric_tokens": [
+        "3150"
+      ],
+      "scalar_candidate": 3150.0,
+      "existing_verified_values": [
+        3149.0,
+        3149,
+        3149.0,
+        3149.0
+      ],
+      "existing_spec_group_values": [
+        "3.149",
+        "3.149",
+        "3.149"
+      ],
+      "review_status": "CONFLICT_REVIEW",
+      "promotion_note": "Dealer page evidence only; confirm exact trim and canonical official source before updating facts."
+    },
+    {
+      "vehicle_id": "vf9",
+      "variant_ids": [
+        "vf9_eco",
+        "vf9_plus_7",
+        "vf9_plus_6"
+      ],
+      "source_id": "src_showroom_danang_2026",
+      "source_url": "https://vinfast.danang.vn/product/vinfast-vf-9/",
+      "capture": "raw/vinfast/showrooms/vf9/danang/page.html",
+      "table_index": 2,
+      "row_index": 3,
+      "label": "Công suất tối đa (kW)",
+      "field_candidate": "max_power_kw",
+      "raw_value": "300",
+      "numeric_tokens": [
+        "300"
+      ],
+      "scalar_candidate": 300.0,
+      "existing_verified_values": [
+        300.0,
+        300,
+        300.0,
+        300.0
+      ],
+      "existing_spec_group_values": [],
+      "review_status": "EXISTING_MATCH",
+      "promotion_note": "Dealer page evidence only; confirm exact trim and canonical official source before updating facts."
+    },
+    {
+      "vehicle_id": "vf9",
+      "variant_ids": [
+        "vf9_eco",
+        "vf9_plus_7",
+        "vf9_plus_6"
+      ],
+      "source_id": "src_showroom_danang_2026",
+      "source_url": "https://vinfast.danang.vn/product/vinfast-vf-9/",
+      "capture": "raw/vinfast/showrooms/vf9/danang/page.html",
+      "table_index": 2,
+      "row_index": 4,
+      "label": "Mô men xoắn cực đại (Nm)",
+      "field_candidate": "max_torque_nm",
+      "raw_value": "640",
+      "numeric_tokens": [
+        "640"
+      ],
+      "scalar_candidate": 640.0,
+      "existing_verified_values": [
+        620.0,
+        620,
+        620.0,
+        620.0
+      ],
+      "existing_spec_group_values": [
+        "620",
+        "620",
+        "620"
+      ],
+      "review_status": "CONFLICT_REVIEW",
+      "promotion_note": "Dealer page evidence only; confirm exact trim and canonical official source before updating facts."
+    },
+    {
+      "vehicle_id": "vf_mpv7",
+      "variant_ids": [
+        "vf_mpv7_base"
+      ],
+      "source_id": "src_showroom_danang_2026",
+      "source_url": "https://vinfast.danang.vn/product/vf-mpv-7/",
+      "capture": "raw/vinfast/showrooms/vf_mpv7/danang/page.html",
+      "table_index": 2,
+      "row_index": 1,
+      "label": "Dài X Rộng X Cao (mm)",
+      "field_candidate": "dimensions_mm",
+      "raw_value": "4740 x 1872 x 1734",
+      "numeric_tokens": [
+        "4740",
+        "1872",
+        "1734"
+      ],
+      "scalar_candidate": null,
+      "existing_verified_values": [],
+      "existing_spec_group_values": [],
+      "review_status": "COMPOUND_REVIEW",
+      "promotion_note": "Dealer page evidence only; confirm exact trim and canonical official source before updating facts."
+    },
+    {
+      "vehicle_id": "vf_mpv7",
+      "variant_ids": [
+        "vf_mpv7_base"
+      ],
+      "source_id": "src_showroom_danang_2026",
+      "source_url": "https://vinfast.danang.vn/product/vf-mpv-7/",
+      "capture": "raw/vinfast/showrooms/vf_mpv7/danang/page.html",
+      "table_index": 2,
+      "row_index": 2,
+      "label": "Chiều Dài Cơ Sở (mm)",
+      "field_candidate": "wheelbase_mm",
+      "raw_value": "2840",
+      "numeric_tokens": [
+        "2840"
+      ],
+      "scalar_candidate": 2840.0,
+      "existing_verified_values": [
+        2840
+      ],
+      "existing_spec_group_values": [],
+      "review_status": "EXISTING_MATCH",
+      "promotion_note": "Dealer page evidence only; confirm exact trim and canonical official source before updating facts."
+    },
+    {
+      "vehicle_id": "vf_mpv7",
+      "variant_ids": [
+        "vf_mpv7_base"
+      ],
+      "source_id": "src_showroom_danang_2026",
+      "source_url": "https://vinfast.danang.vn/product/vf-mpv-7/",
+      "capture": "raw/vinfast/showrooms/vf_mpv7/danang/page.html",
+      "table_index": 2,
+      "row_index": 3,
+      "label": "Khoảng Sáng Gầm Xe (mm)",
+      "field_candidate": "ground_clearance_mm",
+      "raw_value": "185",
+      "numeric_tokens": [
+        "185"
+      ],
+      "scalar_candidate": 185.0,
+      "existing_verified_values": [
+        185
+      ],
+      "existing_spec_group_values": [],
+      "review_status": "EXISTING_MATCH",
+      "promotion_note": "Dealer page evidence only; confirm exact trim and canonical official source before updating facts."
+    },
+    {
+      "vehicle_id": "vf_mpv7",
+      "variant_ids": [
+        "vf_mpv7_base"
+      ],
+      "source_id": "src_showroom_danang_2026",
+      "source_url": "https://vinfast.danang.vn/product/vf-mpv-7/",
+      "capture": "raw/vinfast/showrooms/vf_mpv7/danang/page.html",
+      "table_index": 2,
+      "row_index": 4,
+      "label": "Công Suất Tối Đa (kW)",
+      "field_candidate": "max_power_kw",
+      "raw_value": "150",
+      "numeric_tokens": [
+        "150"
+      ],
+      "scalar_candidate": 150.0,
+      "existing_verified_values": [
+        150
+      ],
+      "existing_spec_group_values": [],
+      "review_status": "EXISTING_MATCH",
+      "promotion_note": "Dealer page evidence only; confirm exact trim and canonical official source before updating facts."
+    },
+    {
+      "vehicle_id": "vf_mpv7",
+      "variant_ids": [
+        "vf_mpv7_base"
+      ],
+      "source_id": "src_showroom_danang_2026",
+      "source_url": "https://vinfast.danang.vn/product/vf-mpv-7/",
+      "capture": "raw/vinfast/showrooms/vf_mpv7/danang/page.html",
+      "table_index": 2,
+      "row_index": 5,
+      "label": "Mômen Xoắn Cực Đại (Nm)",
+      "field_candidate": "max_torque_nm",
+      "raw_value": "280",
+      "numeric_tokens": [
+        "280"
+      ],
+      "scalar_candidate": 280.0,
+      "existing_verified_values": [
+        280
+      ],
+      "existing_spec_group_values": [],
+      "review_status": "EXISTING_MATCH",
+      "promotion_note": "Dealer page evidence only; confirm exact trim and canonical official source before updating facts."
+    },
+    {
+      "vehicle_id": "vf_wild",
+      "variant_ids": [],
+      "source_id": "src_showroom_danang_2026",
+      "source_url": "https://vinfast.danang.vn/product/vinfast-vf-wild/",
+      "capture": "raw/vinfast/showrooms/vf_wild/danang/page.html",
+      "table_index": 2,
+      "row_index": 1,
+      "label": "Dài X Rộng X Cao (mm)",
+      "field_candidate": "dimensions_mm",
+      "raw_value": "5.376 x 2.069 x 1.873",
+      "numeric_tokens": [
+        "5.376",
+        "2.069",
+        "1.873"
+      ],
+      "scalar_candidate": null,
+      "existing_verified_values": [],
+      "existing_spec_group_values": [],
+      "review_status": "COMPOUND_REVIEW",
+      "promotion_note": "Dealer page evidence only; confirm exact trim and canonical official source before updating facts."
+    },
+    {
+      "vehicle_id": "vf_wild",
+      "variant_ids": [],
+      "source_id": "src_showroom_danang_2026",
+      "source_url": "https://vinfast.danang.vn/product/vinfast-vf-wild/",
+      "capture": "raw/vinfast/showrooms/vf_wild/danang/page.html",
+      "table_index": 2,
+      "row_index": 2,
+      "label": "Chiều Dài Cơ Sở (mm)",
+      "field_candidate": "wheelbase_mm",
+      "raw_value": "3258",
+      "numeric_tokens": [
+        "3258"
+      ],
+      "scalar_candidate": 3258.0,
+      "existing_verified_values": [],
+      "existing_spec_group_values": [],
+      "review_status": "MISSING_FACT_CANDIDATE",
+      "promotion_note": "Dealer page evidence only; confirm exact trim and canonical official source before updating facts."
+    },
+    {
+      "vehicle_id": "vf_wild",
+      "variant_ids": [],
+      "source_id": "src_showroom_danang_2026",
+      "source_url": "https://vinfast.danang.vn/product/vinfast-vf-wild/",
+      "capture": "raw/vinfast/showrooms/vf_wild/danang/page.html",
+      "table_index": 2,
+      "row_index": 4,
+      "label": "Công Suất Tối Đa (kW)",
+      "field_candidate": "max_power_kw",
+      "raw_value": "160",
+      "numeric_tokens": [
+        "160"
+      ],
+      "scalar_candidate": 160.0,
+      "existing_verified_values": [],
+      "existing_spec_group_values": [],
+      "review_status": "MISSING_FACT_CANDIDATE",
+      "promotion_note": "Dealer page evidence only; confirm exact trim and canonical official source before updating facts."
+    },
+    {
+      "vehicle_id": "vf_wild",
+      "variant_ids": [],
+      "source_id": "src_showroom_danang_2026",
+      "source_url": "https://vinfast.danang.vn/product/vinfast-vf-wild/",
+      "capture": "raw/vinfast/showrooms/vf_wild/danang/page.html",
+      "table_index": 2,
+      "row_index": 5,
+      "label": "Mômen Xoắn Cực Đại (Nm)",
+      "field_candidate": "max_torque_nm",
+      "raw_value": "280",
+      "numeric_tokens": [
+        "280"
+      ],
+      "scalar_candidate": 280.0,
+      "existing_verified_values": [],
+      "existing_spec_group_values": [],
+      "review_status": "MISSING_FACT_CANDIDATE",
+      "promotion_note": "Dealer page evidence only; confirm exact trim and canonical official source before updating facts."
+    },
+    {
+      "vehicle_id": "minio_green",
+      "variant_ids": [
+        "minio_green_th12v"
+      ],
+      "source_id": "src_showroom_danang_2026",
+      "source_url": "https://vinfast.danang.vn/product/minio-green/",
+      "capture": "raw/vinfast/showrooms/minio_green/danang/page.html",
+      "table_index": 2,
+      "row_index": 1,
+      "label": "Dài X Rộng X Cao (mm)",
+      "field_candidate": "dimensions_mm",
+      "raw_value": "3090 x 1496 x 1659",
+      "numeric_tokens": [
+        "3090",
+        "1496",
+        "1659"
+      ],
+      "scalar_candidate": null,
+      "existing_verified_values": [],
+      "existing_spec_group_values": [
+        "3.090 x 1.496 x 1.663.2"
+      ],
+      "review_status": "COMPOUND_REVIEW",
+      "promotion_note": "Dealer page evidence only; confirm exact trim and canonical official source before updating facts."
+    },
+    {
+      "vehicle_id": "minio_green",
+      "variant_ids": [
+        "minio_green_th12v"
+      ],
+      "source_id": "src_showroom_danang_2026",
+      "source_url": "https://vinfast.danang.vn/product/minio-green/",
+      "capture": "raw/vinfast/showrooms/minio_green/danang/page.html",
+      "table_index": 2,
+      "row_index": 2,
+      "label": "Chiều Dài Cơ Sở (mm)",
+      "field_candidate": "wheelbase_mm",
+      "raw_value": "2065",
+      "numeric_tokens": [
+        "2065"
+      ],
+      "scalar_candidate": 2065.0,
+      "existing_verified_values": [
+        2065.0
+      ],
+      "existing_spec_group_values": [
+        "2065"
+      ],
+      "review_status": "EXISTING_MATCH",
+      "promotion_note": "Dealer page evidence only; confirm exact trim and canonical official source before updating facts."
+    },
+    {
+      "vehicle_id": "minio_green",
+      "variant_ids": [
+        "minio_green_th12v"
+      ],
+      "source_id": "src_showroom_danang_2026",
+      "source_url": "https://vinfast.danang.vn/product/minio-green/",
+      "capture": "raw/vinfast/showrooms/minio_green/danang/page.html",
+      "table_index": 2,
+      "row_index": 3,
+      "label": "Khoảng Sáng Gầm Xe (mm)",
+      "field_candidate": "ground_clearance_mm",
+      "raw_value": "165",
+      "numeric_tokens": [
+        "165"
+      ],
+      "scalar_candidate": 165.0,
+      "existing_verified_values": [],
+      "existing_spec_group_values": [
+        "166.3"
+      ],
+      "review_status": "CONFLICT_REVIEW",
+      "promotion_note": "Dealer page evidence only; confirm exact trim and canonical official source before updating facts."
+    },
+    {
+      "vehicle_id": "minio_green",
+      "variant_ids": [
+        "minio_green_th12v"
+      ],
+      "source_id": "src_showroom_danang_2026",
+      "source_url": "https://vinfast.danang.vn/product/minio-green/",
+      "capture": "raw/vinfast/showrooms/minio_green/danang/page.html",
+      "table_index": 2,
+      "row_index": 4,
+      "label": "Công Suất Tối Đa (kW)",
+      "field_candidate": "max_power_kw",
+      "raw_value": "20",
+      "numeric_tokens": [
+        "20"
+      ],
+      "scalar_candidate": 20.0,
+      "existing_verified_values": [
+        30.0
+      ],
+      "existing_spec_group_values": [],
+      "review_status": "CONFLICT_REVIEW",
+      "promotion_note": "Dealer page evidence only; confirm exact trim and canonical official source before updating facts."
+    },
+    {
+      "vehicle_id": "minio_green",
+      "variant_ids": [
+        "minio_green_th12v"
+      ],
+      "source_id": "src_showroom_danang_2026",
+      "source_url": "https://vinfast.danang.vn/product/minio-green/",
+      "capture": "raw/vinfast/showrooms/minio_green/danang/page.html",
+      "table_index": 2,
+      "row_index": 5,
+      "label": "Mômen Xoắn Cực Đại (Nm)",
+      "field_candidate": "max_torque_nm",
+      "raw_value": "65",
+      "numeric_tokens": [
+        "65"
+      ],
+      "scalar_candidate": 65.0,
+      "existing_verified_values": [
+        65.0
+      ],
+      "existing_spec_group_values": [
+        "65"
+      ],
+      "review_status": "EXISTING_MATCH",
+      "promotion_note": "Dealer page evidence only; confirm exact trim and canonical official source before updating facts."
+    },
+    {
+      "vehicle_id": "herio_green",
+      "variant_ids": [
+        "herio_green_ga1qv",
+        "herio_green_ga1xv"
+      ],
+      "source_id": "src_showroom_danang_2026",
+      "source_url": "https://vinfast.danang.vn/product/herio-green/",
+      "capture": "raw/vinfast/showrooms/herio_green/danang/page.html",
+      "table_index": 2,
+      "row_index": 1,
+      "label": "Dài X Rộng X Cao (mm)",
+      "field_candidate": "dimensions_mm",
+      "raw_value": "3967 x 1723 x 1579",
+      "numeric_tokens": [
+        "3967",
+        "1723",
+        "1579"
+      ],
+      "scalar_candidate": null,
+      "existing_verified_values": [],
+      "existing_spec_group_values": [
+        "3.967 x 1.723 x 1.579",
+        "3.967 x 1.723 x 1.579"
+      ],
+      "review_status": "COMPOUND_REVIEW",
+      "promotion_note": "Dealer page evidence only; confirm exact trim and canonical official source before updating facts."
+    },
+    {
+      "vehicle_id": "herio_green",
+      "variant_ids": [
+        "herio_green_ga1qv",
+        "herio_green_ga1xv"
+      ],
+      "source_id": "src_showroom_danang_2026",
+      "source_url": "https://vinfast.danang.vn/product/herio-green/",
+      "capture": "raw/vinfast/showrooms/herio_green/danang/page.html",
+      "table_index": 2,
+      "row_index": 2,
+      "label": "Chiều Dài Cơ Sở (mm)",
+      "field_candidate": "wheelbase_mm",
+      "raw_value": "2514",
+      "numeric_tokens": [
+        "2514"
+      ],
+      "scalar_candidate": 2514.0,
+      "existing_verified_values": [
+        2514.0,
+        2514.0
+      ],
+      "existing_spec_group_values": [
+        "2514",
+        "2514"
+      ],
+      "review_status": "EXISTING_MATCH",
+      "promotion_note": "Dealer page evidence only; confirm exact trim and canonical official source before updating facts."
+    },
+    {
+      "vehicle_id": "herio_green",
+      "variant_ids": [
+        "herio_green_ga1qv",
+        "herio_green_ga1xv"
+      ],
+      "source_id": "src_showroom_danang_2026",
+      "source_url": "https://vinfast.danang.vn/product/herio-green/",
+      "capture": "raw/vinfast/showrooms/herio_green/danang/page.html",
+      "table_index": 2,
+      "row_index": 3,
+      "label": "Khoảng Sáng Gầm Xe (mm)",
+      "field_candidate": "ground_clearance_mm",
+      "raw_value": "160",
+      "numeric_tokens": [
+        "160"
+      ],
+      "scalar_candidate": 160.0,
+      "existing_verified_values": [
+        160.0,
+        160.0
+      ],
+      "existing_spec_group_values": [
+        "160",
+        "160"
+      ],
+      "review_status": "EXISTING_MATCH",
+      "promotion_note": "Dealer page evidence only; confirm exact trim and canonical official source before updating facts."
+    },
+    {
+      "vehicle_id": "herio_green",
+      "variant_ids": [
+        "herio_green_ga1qv",
+        "herio_green_ga1xv"
+      ],
+      "source_id": "src_showroom_danang_2026",
+      "source_url": "https://vinfast.danang.vn/product/herio-green/",
+      "capture": "raw/vinfast/showrooms/herio_green/danang/page.html",
+      "table_index": 2,
+      "row_index": 4,
+      "label": "Công Suất Tối Đa (kW)",
+      "field_candidate": "max_power_kw",
+      "raw_value": "100",
+      "numeric_tokens": [
+        "100"
+      ],
+      "scalar_candidate": 100.0,
+      "existing_verified_values": [
+        100.0,
+        100.0
+      ],
+      "existing_spec_group_values": [],
+      "review_status": "EXISTING_MATCH",
+      "promotion_note": "Dealer page evidence only; confirm exact trim and canonical official source before updating facts."
+    },
+    {
+      "vehicle_id": "herio_green",
+      "variant_ids": [
+        "herio_green_ga1qv",
+        "herio_green_ga1xv"
+      ],
+      "source_id": "src_showroom_danang_2026",
+      "source_url": "https://vinfast.danang.vn/product/herio-green/",
+      "capture": "raw/vinfast/showrooms/herio_green/danang/page.html",
+      "table_index": 2,
+      "row_index": 5,
+      "label": "Mômen Xoắn Cực Đại (Nm)",
+      "field_candidate": "max_torque_nm",
+      "raw_value": "135",
+      "numeric_tokens": [
+        "135"
+      ],
+      "scalar_candidate": 135.0,
+      "existing_verified_values": [
+        135.0,
+        135.0
+      ],
+      "existing_spec_group_values": [
+        "135",
+        "135"
+      ],
+      "review_status": "EXISTING_MATCH",
+      "promotion_note": "Dealer page evidence only; confirm exact trim and canonical official source before updating facts."
+    },
+    {
+      "vehicle_id": "nerio_green",
+      "variant_ids": [
+        "nerio_green_gk1dv"
+      ],
+      "source_id": "src_showroom_danang_2026",
+      "source_url": "https://vinfast.danang.vn/product/nerio-green/",
+      "capture": "raw/vinfast/showrooms/nerio_green/danang/page.html",
+      "table_index": 2,
+      "row_index": 1,
+      "label": "Dài X Rộng X Cao (mm)",
+      "field_candidate": "dimensions_mm",
+      "raw_value": "4300 x 1768 x 1615",
+      "numeric_tokens": [
+        "4300",
+        "1768",
+        "1615"
+      ],
+      "scalar_candidate": null,
+      "existing_verified_values": [],
+      "existing_spec_group_values": [
+        "4.300 x 1.768 x 1.615"
+      ],
+      "review_status": "COMPOUND_REVIEW",
+      "promotion_note": "Dealer page evidence only; confirm exact trim and canonical official source before updating facts."
+    },
+    {
+      "vehicle_id": "nerio_green",
+      "variant_ids": [
+        "nerio_green_gk1dv"
+      ],
+      "source_id": "src_showroom_danang_2026",
+      "source_url": "https://vinfast.danang.vn/product/nerio-green/",
+      "capture": "raw/vinfast/showrooms/nerio_green/danang/page.html",
+      "table_index": 2,
+      "row_index": 2,
+      "label": "Chiều Dài Cơ Sở (mm)",
+      "field_candidate": "wheelbase_mm",
+      "raw_value": "2611",
+      "numeric_tokens": [
+        "2611"
+      ],
+      "scalar_candidate": 2611.0,
+      "existing_verified_values": [
+        2611.0
+      ],
+      "existing_spec_group_values": [
+        "2611"
+      ],
+      "review_status": "EXISTING_MATCH",
+      "promotion_note": "Dealer page evidence only; confirm exact trim and canonical official source before updating facts."
+    },
+    {
+      "vehicle_id": "nerio_green",
+      "variant_ids": [
+        "nerio_green_gk1dv"
+      ],
+      "source_id": "src_showroom_danang_2026",
+      "source_url": "https://vinfast.danang.vn/product/nerio-green/",
+      "capture": "raw/vinfast/showrooms/nerio_green/danang/page.html",
+      "table_index": 2,
+      "row_index": 3,
+      "label": "Khoảng Sáng Gầm Xe (mm)",
+      "field_candidate": "ground_clearance_mm",
+      "raw_value": "170",
+      "numeric_tokens": [
+        "170"
+      ],
+      "scalar_candidate": 170.0,
+      "existing_verified_values": [
+        165.0
+      ],
+      "existing_spec_group_values": [
+        "165"
+      ],
+      "review_status": "CONFLICT_REVIEW",
+      "promotion_note": "Dealer page evidence only; confirm exact trim and canonical official source before updating facts."
+    },
+    {
+      "vehicle_id": "nerio_green",
+      "variant_ids": [
+        "nerio_green_gk1dv"
+      ],
+      "source_id": "src_showroom_danang_2026",
+      "source_url": "https://vinfast.danang.vn/product/nerio-green/",
+      "capture": "raw/vinfast/showrooms/nerio_green/danang/page.html",
+      "table_index": 2,
+      "row_index": 4,
+      "label": "Công Suất Tối Đa (kW)",
+      "field_candidate": "max_power_kw",
+      "raw_value": "110",
+      "numeric_tokens": [
+        "110"
+      ],
+      "scalar_candidate": 110.0,
+      "existing_verified_values": [
+        110.0
+      ],
+      "existing_spec_group_values": [],
+      "review_status": "EXISTING_MATCH",
+      "promotion_note": "Dealer page evidence only; confirm exact trim and canonical official source before updating facts."
+    },
+    {
+      "vehicle_id": "nerio_green",
+      "variant_ids": [
+        "nerio_green_gk1dv"
+      ],
+      "source_id": "src_showroom_danang_2026",
+      "source_url": "https://vinfast.danang.vn/product/nerio-green/",
+      "capture": "raw/vinfast/showrooms/nerio_green/danang/page.html",
+      "table_index": 2,
+      "row_index": 5,
+      "label": "Mômen Xoắn Cực Đại (Nm)",
+      "field_candidate": "max_torque_nm",
+      "raw_value": "242",
+      "numeric_tokens": [
+        "242"
+      ],
+      "scalar_candidate": 242.0,
+      "existing_verified_values": [
+        242.0
+      ],
+      "existing_spec_group_values": [
+        "242"
+      ],
+      "review_status": "EXISTING_MATCH",
+      "promotion_note": "Dealer page evidence only; confirm exact trim and canonical official source before updating facts."
+    },
+    {
+      "vehicle_id": "limo_green",
+      "variant_ids": [
+        "limo_green_sl1vv"
+      ],
+      "source_id": "src_showroom_danang_2026",
+      "source_url": "https://vinfast.danang.vn/product/limo-green/",
+      "capture": "raw/vinfast/showrooms/limo_green/danang/page.html",
+      "table_index": 2,
+      "row_index": 1,
+      "label": "Dài X Rộng X Cao (mm)",
+      "field_candidate": "dimensions_mm",
+      "raw_value": "4740 x 1872 x 1728",
+      "numeric_tokens": [
+        "4740",
+        "1872",
+        "1728"
+      ],
+      "scalar_candidate": null,
+      "existing_verified_values": [],
+      "existing_spec_group_values": [
+        "4.740 x 1.872 x 1.729"
+      ],
+      "review_status": "COMPOUND_REVIEW",
+      "promotion_note": "Dealer page evidence only; confirm exact trim and canonical official source before updating facts."
+    },
+    {
+      "vehicle_id": "limo_green",
+      "variant_ids": [
+        "limo_green_sl1vv"
+      ],
+      "source_id": "src_showroom_danang_2026",
+      "source_url": "https://vinfast.danang.vn/product/limo-green/",
+      "capture": "raw/vinfast/showrooms/limo_green/danang/page.html",
+      "table_index": 2,
+      "row_index": 2,
+      "label": "Chiều Dài Cơ Sở (mm)",
+      "field_candidate": "wheelbase_mm",
+      "raw_value": "2840",
+      "numeric_tokens": [
+        "2840"
+      ],
+      "scalar_candidate": 2840.0,
+      "existing_verified_values": [
+        2840.0
+      ],
+      "existing_spec_group_values": [
+        "2840"
+      ],
+      "review_status": "EXISTING_MATCH",
+      "promotion_note": "Dealer page evidence only; confirm exact trim and canonical official source before updating facts."
+    },
+    {
+      "vehicle_id": "limo_green",
+      "variant_ids": [
+        "limo_green_sl1vv"
+      ],
+      "source_id": "src_showroom_danang_2026",
+      "source_url": "https://vinfast.danang.vn/product/limo-green/",
+      "capture": "raw/vinfast/showrooms/limo_green/danang/page.html",
+      "table_index": 2,
+      "row_index": 3,
+      "label": "Khoảng Sáng Gầm Xe (mm)",
+      "field_candidate": "ground_clearance_mm",
+      "raw_value": "170",
+      "numeric_tokens": [
+        "170"
+      ],
+      "scalar_candidate": 170.0,
+      "existing_verified_values": [
+        180.0
+      ],
+      "existing_spec_group_values": [
+        "180"
+      ],
+      "review_status": "CONFLICT_REVIEW",
+      "promotion_note": "Dealer page evidence only; confirm exact trim and canonical official source before updating facts."
+    },
+    {
+      "vehicle_id": "limo_green",
+      "variant_ids": [
+        "limo_green_sl1vv"
+      ],
+      "source_id": "src_showroom_danang_2026",
+      "source_url": "https://vinfast.danang.vn/product/limo-green/",
+      "capture": "raw/vinfast/showrooms/limo_green/danang/page.html",
+      "table_index": 2,
+      "row_index": 4,
+      "label": "Công Suất Tối Đa (kW)",
+      "field_candidate": "max_power_kw",
+      "raw_value": "150",
+      "numeric_tokens": [
+        "150"
+      ],
+      "scalar_candidate": 150.0,
+      "existing_verified_values": [
+        150.0
+      ],
+      "existing_spec_group_values": [],
+      "review_status": "EXISTING_MATCH",
+      "promotion_note": "Dealer page evidence only; confirm exact trim and canonical official source before updating facts."
+    },
+    {
+      "vehicle_id": "limo_green",
+      "variant_ids": [
+        "limo_green_sl1vv"
+      ],
+      "source_id": "src_showroom_danang_2026",
+      "source_url": "https://vinfast.danang.vn/product/limo-green/",
+      "capture": "raw/vinfast/showrooms/limo_green/danang/page.html",
+      "table_index": 2,
+      "row_index": 5,
+      "label": "Mômen Xoắn Cực Đại (Nm)",
+      "field_candidate": "max_torque_nm",
+      "raw_value": "280",
+      "numeric_tokens": [
+        "280"
+      ],
+      "scalar_candidate": 280.0,
+      "existing_verified_values": [
+        280.0
+      ],
+      "existing_spec_group_values": [
+        "280"
+      ],
+      "review_status": "EXISTING_MATCH",
+      "promotion_note": "Dealer page evidence only; confirm exact trim and canonical official source before updating facts."
+    },
+    {
+      "vehicle_id": "ecvan",
+      "variant_ids": [
+        "ecvan_base",
+        "ecvan_sliding_door",
+        "ecvan_no_sliding_door"
+      ],
+      "source_id": "src_showroom_danang_2026",
+      "source_url": "https://vinfast.danang.vn/product/vinfast-ec-van/",
+      "capture": "raw/vinfast/showrooms/ecvan/danang/page.html",
+      "table_index": 2,
+      "row_index": 1,
+      "label": "Dài x Rộng x Cao (mm)",
+      "field_candidate": "dimensions_mm",
+      "raw_value": "3767 X 1680 X 1790",
+      "numeric_tokens": [
+        "3767",
+        "1680",
+        "1790"
+      ],
+      "scalar_candidate": null,
+      "existing_verified_values": [],
+      "existing_spec_group_values": [
+        "3.767 x 1.680 x 1.790",
+        "3.767 x 1.680 x 1.790",
+        "3.767 x 1.680 x 1.790"
+      ],
+      "review_status": "COMPOUND_REVIEW",
+      "promotion_note": "Dealer page evidence only; confirm exact trim and canonical official source before updating facts."
+    },
+    {
+      "vehicle_id": "ecvan",
+      "variant_ids": [
+        "ecvan_base",
+        "ecvan_sliding_door",
+        "ecvan_no_sliding_door"
+      ],
+      "source_id": "src_showroom_danang_2026",
+      "source_url": "https://vinfast.danang.vn/product/vinfast-ec-van/",
+      "capture": "raw/vinfast/showrooms/ecvan/danang/page.html",
+      "table_index": 2,
+      "row_index": 2,
+      "label": "Chiều dài cơ sở (mm)",
+      "field_candidate": "wheelbase_mm",
+      "raw_value": "2520",
+      "numeric_tokens": [
+        "2520"
+      ],
+      "scalar_candidate": 2520.0,
+      "existing_verified_values": [
+        2520.0,
+        2520.0,
+        2520.0
+      ],
+      "existing_spec_group_values": [
+        "2520",
+        "2520",
+        "2520"
+      ],
+      "review_status": "EXISTING_MATCH",
+      "promotion_note": "Dealer page evidence only; confirm exact trim and canonical official source before updating facts."
+    },
+    {
+      "vehicle_id": "ecvan",
+      "variant_ids": [
+        "ecvan_base",
+        "ecvan_sliding_door",
+        "ecvan_no_sliding_door"
+      ],
+      "source_id": "src_showroom_danang_2026",
+      "source_url": "https://vinfast.danang.vn/product/vinfast-ec-van/",
+      "capture": "raw/vinfast/showrooms/ecvan/danang/page.html",
+      "table_index": 2,
+      "row_index": 3,
+      "label": "Khoảng sáng gầm xe không tải (mm)",
+      "field_candidate": "ground_clearance_mm",
+      "raw_value": "165",
+      "numeric_tokens": [
+        "165"
+      ],
+      "scalar_candidate": 165.0,
+      "existing_verified_values": [
+        165.0,
+        165.0,
+        165.0
+      ],
+      "existing_spec_group_values": [
+        "165",
+        "165",
+        "165"
+      ],
+      "review_status": "EXISTING_MATCH",
+      "promotion_note": "Dealer page evidence only; confirm exact trim and canonical official source before updating facts."
+    },
+    {
+      "vehicle_id": "ecvan",
+      "variant_ids": [
+        "ecvan_base",
+        "ecvan_sliding_door",
+        "ecvan_no_sliding_door"
+      ],
+      "source_id": "src_showroom_danang_2026",
+      "source_url": "https://vinfast.danang.vn/product/vinfast-ec-van/",
+      "capture": "raw/vinfast/showrooms/ecvan/danang/page.html",
+      "table_index": 2,
+      "row_index": 4,
+      "label": "Công suất tối đa (kW)",
+      "field_candidate": "max_power_kw",
+      "raw_value": "30",
+      "numeric_tokens": [
+        "30"
+      ],
+      "scalar_candidate": 30.0,
+      "existing_verified_values": [
+        30.0,
+        30.0,
+        30.0
+      ],
+      "existing_spec_group_values": [],
+      "review_status": "EXISTING_MATCH",
+      "promotion_note": "Dealer page evidence only; confirm exact trim and canonical official source before updating facts."
+    },
+    {
+      "vehicle_id": "ecvan",
+      "variant_ids": [
+        "ecvan_base",
+        "ecvan_sliding_door",
+        "ecvan_no_sliding_door"
+      ],
+      "source_id": "src_showroom_danang_2026",
+      "source_url": "https://vinfast.danang.vn/product/vinfast-ec-van/",
+      "capture": "raw/vinfast/showrooms/ecvan/danang/page.html",
+      "table_index": 2,
+      "row_index": 5,
+      "label": "Mô men xoắn cực đại (Nm)",
+      "field_candidate": "max_torque_nm",
+      "raw_value": "110",
+      "numeric_tokens": [
+        "110"
+      ],
+      "scalar_candidate": 110.0,
+      "existing_verified_values": [
+        110.0,
+        110.0,
+        110.0
+      ],
+      "existing_spec_group_values": [
+        "110",
+        "110",
+        "110"
+      ],
+      "review_status": "EXISTING_MATCH",
+      "promotion_note": "Dealer page evidence only; confirm exact trim and canonical official source before updating facts."
+    }
+  ]
+}

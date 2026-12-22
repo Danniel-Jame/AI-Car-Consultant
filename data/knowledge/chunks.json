@@ -1,0 +1,85 @@
+{
+  "schema_version": "1.1",
+  "chunks": [
+    {
+      "chunk_id": "warranty-standard-car-2026-09-27",
+      "document_id": "vinfast-warranty-car-2026-09-27",
+      "topic": "warranty",
+      "section": "Thời hạn bảo hành Ô tô",
+      "vehicle_ids": [
+        "ecvan",
+        "herio_green",
+        "lac_hong_900lx",
+        "limo_green",
+        "minio_green",
+        "nerio_green",
+        "vf3",
+        "vf5",
+        "vf6",
+        "vf7",
+        "vf8",
+        "vf8_all_new",
+        "vf9",
+        "vf_mpv7",
+        "vfe34"
+      ],
+      "content": "Xe dùng tiêu chuẩn: VF 8, VF 9, Lạc Hồng 900LX bảo hành 10 năm hoặc 200.000 km; VF 3, VF 5, VF 6, VF 7, VF e34, Minio Green, Nerio Green, Herio Green, VF MPV 7, Limo Green, VF 8 The All New bảo hành 7 năm hoặc 160.000 km; EC Van bảo hành 5 năm hoặc 130.000 km. Xe từng dùng cho dịch vụ thương mại (VF 3, VF 7, VF 8, VF 9, VF 8 The All New): 3 năm hoặc 100.000 km. Áp dụng mốc đến trước.",
+      "source_id": "src_review_20261011_warranty_page",
+      "source_url": "https://vinfastauto.com/vn_vi/chinh-sach-bao-hanh-oto",
+      "status": "ACTIVE"
+    },
+    {
+      "chunk_id": "warranty-standard-battery-2026-09-27",
+      "document_id": "vinfast-warranty-car-2026-09-27",
+      "topic": "warranty_battery",
+      "section": "Phụ tùng xe mới bảo hành giới hạn > Pin cao áp",
+      "vehicle_ids": [
+        "ecvan",
+        "herio_green",
+        "lac_hong_900lx",
+        "limo_green",
+        "minio_green",
+        "nerio_green",
+        "vf3",
+        "vf5",
+        "vf6",
+        "vf7",
+        "vf8",
+        "vf8_all_new",
+        "vf9",
+        "vf_mpv7",
+        "vfe34"
+      ],
+      "content": "Pin cao áp mua theo xe mới, sử dụng tiêu chuẩn: VF 8, VF 9, Lạc Hồng 900 LX bảo hành 10 năm hoặc 200.000 km; VF 3, VF 5, VF 6, VF 7, Minio Green, Herio Green, VF MPV 7, VF e34, Nerio Green, Limo Green, VF 8 The All New bảo hành 8 năm hoặc 160.000 km; EC Van 7 năm hoặc 160.000 km. Xe dịch vụ thương mại (VF 3, VF 7, VF 8, VF 9, VF 8 The All New): 3 năm hoặc 100.000 km. Áp dụng mốc đến trước.",
+      "source_id": "src_review_20261011_warranty_page",
+      "source_url": "https://vinfastauto.com/vn_vi/chinh-sach-bao-hanh-oto",
+      "status": "ACTIVE"
+    },
+    {
+      "chunk_id": "maintenance-schedule-car-2026-10-11",
+      "document_id": "vinfast-maintenance-car-2026-10-11",
+      "topic": "maintenance",
+      "section": "Lịch trình & Hạng mục bảo dưỡng",
+      "vehicle_ids": [
+        "ecvan",
+        "herio_green",
+        "lac_hong_900lx",
+        "limo_green",
+        "minio_green",
+        "nerio_green",
+        "vf3",
+        "vf5",
+        "vf6",
+        "vf7",
+        "vf8",
+        "vf9",
+        "vf_mpv7",
+        "vfe34"
+      ],
+      "content": "Lịch bảo dưỡng định kỳ ô tô điện VinFast (VF 3, VF e34, VF 5, VF 6, VF 7, VF 8, VF 9, VF MPV 7, Lạc Hồng 900 LX, Minio Green, Herio Green, Nerio Green, EC Van, Limo Green): mỗi 15.000 km hoặc 1 năm, tùy điều kiện nào đến trước; lọc gió điều hòa thay mỗi kỳ, dầu phanh thay sau mỗi 2 năm; lặp lại chu kỳ sau 10 năm hoặc 150.000 km. Hạng mục chi tiết khác nhau theo từng dòng xe; đặt lịch tại xưởng dịch vụ VinFast.",
+      "source_id": "src_review_20261011_maintenance_page",
+      "source_url": "https://vinfastauto.com/vn_vi/dich-vu-bao-duong-oto",
+      "status": "ACTIVE"
+    }
+  ]
+}

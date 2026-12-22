@@ -1,0 +1,42 @@
+{
+  "vehicleId": "lac_hong_900lx",
+  "kind": "image-sequence",
+  "frameCount": 5,
+  "source": "https://www.vinfastthinhvuong.vn/lac-hong-900lx",
+  "rights": "Public dealer media; redistribution license unverified. Local evaluation only.",
+  "variantNote": "Interior reference imagery; not a verified depiction of every current Lạc Hồng 900LX trim.",
+  "colors": [
+    {
+      "id": "default",
+      "name": "Nội thất chuẩn",
+      "frames": [
+        "/vehicles/crawl/lac_hong_900lx/lac_hong_900_lx_noi_that_khoang_lai_toan_canh.webp",
+        "/vehicles/crawl/lac_hong_900lx/lac_hong_900_lx_noi_that_khoang_vip_nguyen_thu.webp",
+        "/vehicles/crawl/lac_hong_900lx/lac_hong_900lx_interior_01.webp",
+        "/vehicles/crawl/lac_hong_900lx/lac_hong_900lx_interior_02.webp",
+        "/vehicles/crawl/lac_hong_900lx/lac_hong_900lx_interior_03.webp"
+      ],
+      "sourceFrames": [
+        "https://www.vinfastthinhvuong.vn/lac-hong-900lx",
+        "https://www.vinfastthinhvuong.vn/lac-hong-900lx",
+        "https://www.vinfastthinhvuong.vn/lac-hong-900lx",
+        "https://www.vinfastthinhvuong.vn/lac-hong-900lx",
+        "https://www.vinfastthinhvuong.vn/lac-hong-900lx"
+      ],
+      "sha256": [
+        "placeholder",
+        "placeholder",
+        "placeholder",
+        "placeholder",
+        "placeholder"
+      ],
+      "labels": [
+        "Toàn cảnh khoang lái nguyên thủ Lạc Hồng 900 LX",
+        "Khoang VIP nguyên thủ quốc gia chống đạn an ninh",
+        "Khoang lái chủ tịch Lạc Hồng 900 LX",
+        "Táp-lô cao cấp bọc da thủ công Lạc Hồng 900 LX",
+        "Hàng ghế thứ 2 hạng thương gia Lạc Hồng 900 LX"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "systems": [
+    {
+      "name": "vinfast_normalized",
+      "examples": [
+        "vf7",
+        "vf8_plus",
+        "vf8",
+        "vf9_plus",
+        "vf7_eco",
+        "vf7_plus_panoramic",
+        "vf8_all_new_base",
+        "vf8_all_new",
+        "vf8_eco",
+        "vf9_eco"
+      ]
+    },
+    {
+      "name": "legacy_catalog",
+      "examples": [
+        "model-x7",
+        "model-x8",
+        "model-x6",
+        "model-x9",
+        "model-x5"
+      ]
+    },
+    {
+      "name": "demo_catalog",
+      "examples": [
+        "vehicle-x3",
+        "vehicle-x5",
+        "vehicle-x9",
+        "vehicle-x8"
+      ]
+    },
+    {
+      "name": "other",
+      "examples": [
+        "center_display",
+        "integrated_thermal_management",
+        "automatic_parking",
+        "battery",
+        "rear_cross_traffic_warning",
+        "rear_camera",
+        "rear_seat",
+        "climate_control",
+        "traffic_sign_recognition",
+        "audio_system"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.1",
+  "documents": [
+    {
+      "document_id": "vinfast-warranty-car-2026-09-26",
+      "title": "Chính sách bảo hành ô tô VinFast — trích phần liên quan đến danh mục",
+      "source_id": "src_vinfast_warranty",
+      "source_url": "https://vinfastauto.com/vn_vi/chinh-sach-bao-hanh-oto",
+      "captured_at": "2026-09-26",
+      "raw_capture": "data/raw/vinfast/general/warranty.json",
+      "status": "SUPERSEDED_BY_2026_10_02_CAPTURE"
+    },
+    {
+      "document_id": "vinfast-warranty-car-2026-09-27",
+      "title": "Chính sách bảo hành ô tô VinFast — các nhóm dòng xe",
+      "source_id": "src_review_20261011_warranty_page",
+      "source_url": "https://vinfastauto.com/vn_vi/chinh-sach-bao-hanh-oto",
+      "captured_at": "2026-09-27",
+      "raw_capture": "data/raw/vinfast/general/warranty.html",
+      "status": "ACTIVE"
+    },
+    {
+      "document_id": "vinfast-maintenance-car-2026-10-11",
+      "title": "Dịch vụ bảo dưỡng ô tô VinFast — lịch trình bảo dưỡng",
+      "source_id": "src_review_20261011_maintenance_page",
+      "source_url": "https://vinfastauto.com/vn_vi/dich-vu-bao-duong-oto",
+      "captured_at": "2026-10-11",
+      "raw_capture": "data/raw/vinfast/review_20261011/maintenance/dich-vu-bao-duong-oto.html",
+      "status": "ACTIVE"
+    }
+  ]
+}

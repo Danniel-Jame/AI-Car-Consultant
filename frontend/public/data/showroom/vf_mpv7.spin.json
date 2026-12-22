@@ -1,0 +1,96 @@
+{
+  "vehicleId": "vf_mpv7",
+  "kind": "image-sequence",
+  "frameCount": 6,
+  "source": "https://www.vinfastthinhvuong.vn/vinfast-vf-mpv7",
+  "rights": "Public dealer media; redistribution license unverified. Local evaluation only.",
+  "variantNote": "Reference imagery has steel wheels; not a verified depiction of every current VF MPV7 trim.",
+  "colors": [
+    {
+      "id": "infinity_blanc",
+      "name": "Trắng Infinity Blanc",
+      "frames": [
+        "/vehicles/crawl/vf_mpv7/vfmpv7_mau_trang.webp",
+        "/vehicles/crawl/vf_mpv7/exterior-reviewed-20261008-1.webp",
+        "/vehicles/crawl/vf_mpv7/exterior-reviewed-20261008-2.webp",
+        "/vehicles/crawl/vf_mpv7/exterior-reviewed-20261008-4.webp",
+        "/vehicles/crawl/vf_mpv7/vf_mpv7_editorial_banner.webp"
+      ],
+      "labels": [
+        "Trắng Infinity Blanc góc chéo trước",
+        "Trắng Infinity Blanc góc chéo trước",
+        "Trắng Infinity Blanc góc chéo từ sau",
+        "Trắng Infinity Blanc dáng xe trường dài đa dụng",
+        "Trắng Infinity Blanc đồng hành cùng gia đình"
+      ]
+    },
+    {
+      "id": "solar_ruby",
+      "name": "Đỏ Solar Ruby",
+      "frames": [
+        "/vehicles/crawl/vf_mpv7/vfmpv7_mau_do.webp",
+        "/vehicles/crawl/vf_mpv7/vf_mpv_7_trang_banner_gia_dinh.webp",
+        "/vehicles/crawl/vf_mpv7/exterior-reviewed-20261008-3.webp"
+      ],
+      "labels": [
+        "Đỏ Solar Ruby góc chéo trước",
+        "Đỏ Solar Ruby banner gia đình",
+        "Đỏ Solar Ruby góc chéo từ sau"
+      ]
+    },
+    {
+      "id": "zenith_grey",
+      "name": "Xám Zenith Grey",
+      "frames": [
+        "/vehicles/crawl/vf_mpv7/vfmpv7_mau_xam.webp",
+        "/vehicles/crawl/vf_mpv7/vf_mpv_7_xam_ngoai_canh_goc_truoc.webp"
+      ],
+      "labels": [
+        "Xám Zenith Grey góc chéo trước",
+        "Xám Zenith Grey ngoại cảnh góc trước"
+      ]
+    },
+    {
+      "id": "jet_black",
+      "name": "Đen Jet Black",
+      "frames": [
+        "/vehicles/crawl/vf_mpv7/vfmpv7_mau_den.webp",
+        "/vehicles/crawl/vf_mpv7/vf_mpv_7_den_studio_goc_truoc.webp",
+        "/vehicles/crawl/vf_mpv7/vf_mpv_7_den_studio_goc_sau.webp",
+        "/vehicles/crawl/vf_mpv7/vf_mpv_7_den_banner_chuyen_dong_goc_sau.webp",
+        "/vehicles/crawl/vf_mpv7/exterior-reviewed-20261008-5.webp"
+      ],
+      "labels": [
+        "Đen Jet Black góc chéo trước",
+        "Đen Jet Black studio góc trước",
+        "Đen Jet Black studio góc sau",
+        "Đen Jet Black banner chuyển động góc sau",
+        "Đen Jet Black góc chéo từ sau"
+      ]
+    },
+    {
+      "id": "moonlit_ocean",
+      "name": "Xanh Moonlit Ocean",
+      "frames": [
+        "/vehicles/crawl/vf_mpv7/vfmpv7_mau_xanh_duong.webp",
+        "/vehicles/crawl/vf_mpv7/vf_mpv_7_xanh_duong_studio_goc_truoc.webp"
+      ],
+      "labels": [
+        "Xanh Moonlit Ocean góc chéo trước",
+        "Xanh Moonlit Ocean studio góc trước"
+      ]
+    },
+    {
+      "id": "introspective_brown",
+      "name": "Nâu Introspective Brown",
+      "frames": [
+        "/vehicles/crawl/vf_mpv7/vfmpv7_mau_nau.webp",
+        "/vehicles/crawl/vf_mpv7/vf_mpv_7_nau_dong_ngoai_canh_goc_truoc.webp"
+      ],
+      "labels": [
+        "Nâu Introspective Brown góc chéo trước",
+        "Nâu Introspective Brown ngoại cảnh góc trước"
+      ]
+    }
+  ]
+}

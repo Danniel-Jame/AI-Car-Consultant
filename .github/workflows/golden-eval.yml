@@ -1,0 +1,189 @@
+name: Golden Eval Gate
+
+on:
+  push:
+    branches: [main, develop]
+    paths:
+      - "src/**"
+      - "eval/**"
+      - "ml/**"
+      - "scripts/run_golden_eval.py"
+  pull_request:
+    branches: [main]
+    paths:
+      - "src/**"
+      - "eval/**"
+      - "ml/**"
+
+# Cancel in-progress runs when new commits land on the same branch/PR
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  golden-eval:
+    name: Run Golden Evaluation
+    runs-on: [self-hosted, p088]
+    timeout-minutes: 30
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: p088_test
+          POSTGRES_USER: p088
+          POSTGRES_PASSWORD: p088_test_password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U p088"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+
+    env:
+      APP_ENV: test
+      DATABASE_URL: postgresql+psycopg2://p088:p088_test_password@localhost:5432/p088_test
+      # Use hashing embedder + BM25 in CI (no model download)
+      EMBEDDER: hashing
+      VECTOR_BACKEND: bm25
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Load OpenAI key (GitHub secret, else SSM /p088/runner/OPENAI_API_KEY)
+        env:
+          SECRET_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: |
+          K="$SECRET_KEY"
+          if [ -z "$K" ]; then
+            K=$(aws ssm get-parameter --name /p088/runner/OPENAI_API_KEY --with-decryption --query Parameter.Value --output text --region ap-southeast-1 2>/dev/null || true)
+          fi
+          if [ -n "$K" ]; then
+            echo "::add-mask::$K"
+            echo "OPENAI_API_KEY=$K" >> "$GITHUB_ENV"
+          else
+            echo "::warning::No OpenAI key (GitHub secret or SSM /p088/runner/OPENAI_API_KEY); LLM-dependent cases will fail"
+          fi
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run migrations
+        run: |
+          python -m alembic upgrade head
+        env:
+          DATABASE_URL: postgresql+psycopg2://p088:p088_test_password@localhost:5432/p088_test
+
+      - name: Seed catalog
+        run: |
+          python -m scripts.load_catalog
+
+      - name: Download LTR model artifact (if available)
+        # If the repo stores the trained model in git LFS or artifacts, fetch it.
+        # For PRs from forks without access to secrets, skip if not present.
+        run: |
+          if [ -f ml/data/models/ltr/ltr_model.txt ]; then
+            echo "LTR model found, will use two-stage recommender"
+          else
+            echo "LTR model not found; eval will use heuristic fallback only"
+            echo "LTR_MODEL_AVAILABLE=false" >> $GITHUB_ENV
+          fi
+
+      - name: Run golden eval
+        id: run_eval
+        run: |
+          mkdir -p eval/baselines eval/reports
+          # First run: establish baseline if not present
+          if [ ! -f eval/baselines/main.json ]; then
+            echo "No baseline found, creating initial baseline..."
+            python scripts/run_golden_eval.py \
+              --dataset eval/Golden/golden_cases_16.json \
+              --save-baseline \
+              --baseline eval/baselines/main.json \
+              --json-output > eval/reports/baseline_run.json
+            echo "Baseline created. Skipping regression check on this run."
+          else
+            # Run with regression detection
+            python scripts/run_golden_eval.py \
+              --dataset eval/Golden/golden_cases_16.json \
+              --baseline eval/baselines/main.json \
+              --fail-on-regression \
+              --json-output > eval/reports/current_run.json
+          fi
+
+      - name: Upload eval report
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: golden-eval-report-${{ github.sha }}
+          path: |
+            eval/reports/golden_eval_report.md
+            eval/reports/golden_eval_report.json
+            eval/reports/current_run.json
+            eval/reports/baseline_run.json
+          retention-days: 30
+
+      - name: Comment PR with eval summary
+        if: github.event_name == 'pull_request' && always()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const path = 'eval/reports/golden_eval_report.json';
+            if (!fs.existsSync(path)) {
+              console.log('No eval report found');
+              return;
+            }
+            const report = JSON.parse(fs.readFileSync(path, 'utf8'));
+            const overall = report.overall || {};
+            const groups = ['profile', 'hard_constraint', 'grounding', 'comparison', 'tco', 'safety_memory']
+              .map(k => report[k]).filter(g => g && g.total > 0);
+            const groupLines = groups.map(g =>
+              `| ${g.group_name} | ${g.total} | ${g.passed} | ${g.pass_rate.toFixed(1)}% |`
+            ).join('\n');
+            const regression = report.regression;
+            const regressionLine = regression && regression.is_regression
+              ? `> ⚠️ **Regression detected** — ${regression.regressions.length} case(s) regressed, pass rate ${regression.pass_rate_delta.toFixed(1)}pp`
+              : `> ✓ No regression`;
+
+            const body = `## 🤖 Golden Eval Results
+            ${regressionLine}
+
+            **Overall:** ${overall.passed}/${overall.executed} passed (${overall.pass_rate?.toFixed(1) || 0}%)
+
+            | Group | Total | Passed | Pass Rate |
+            |---|---|---|---|
+            ${groupLines}
+
+            <details><summary>Failed cases</summary>
+
+            ${report.cases.filter(c => c.status === 'FAIL' || c.status === 'ERROR').map(c =>
+              `- **${c.case_id}** (${c.group}): ${c.reason || c.error_message || '—'}`
+            ).join('\n') || '_None_'}
+
+            </details>
+
+            See full report: \`eval/reports/golden_eval_report.md\``;
+
+            github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: body,
+            });
+
+      - name: Fail if regression
+        if: steps.run_eval.outcome == 'failure'
+        run: |
+          echo "::error::Golden eval failed. See report: eval/reports/golden_eval_report.md"
+          exit 1

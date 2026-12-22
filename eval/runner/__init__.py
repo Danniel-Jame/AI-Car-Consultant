@@ -1,0 +1,1 @@
+"""Auto Golden Runner package."""

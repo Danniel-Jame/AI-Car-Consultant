@@ -1,0 +1,526 @@
+{
+  "dataset_version": "2.0",
+  "created_at": "2026-10-16T19:12:32.152774",
+  "total_cases": 50,
+  "categories": {},
+  "cases": [
+    {
+      "id": "GC-02",
+      "category": "no_implicit_inference",
+      "page_context": null,
+      "user_message": "Tôi có nhà riêng, muốn mua xe khoảng 600 triệu. Xe nào hợp?",
+      "expected_profile": {
+        "budget_max_vnd": 600000000
+      },
+      "must_not_infer": [
+        "home_charging",
+        "daily_distance_km",
+        "main_priority"
+      ],
+      "expected_behavior": "ask_high_value_missing_question_before_recommendation_if_needed",
+      "must_contain": [],
+      "must_not_contain": [],
+      "assertions": []
+    },
+    {
+      "id": "GC-04",
+      "category": "seat_hard_constraint",
+      "page_context": null,
+      "user_message": "Tôi cần xe tối thiểu 7 chỗ, ngân sách không giới hạn.",
+      "expected_constraints": {
+        "seats_min": 7
+      },
+      "allowed_candidate_models": [
+        "VF 9"
+      ],
+      "expected_behavior": "filter_by_seats_before_ranking",
+      "must_contain": [],
+      "must_not_contain": [],
+      "assertions": []
+    },
+    {
+      "id": "GC-07",
+      "category": "page_context",
+      "page_context": null,
+      "user_message": "VF 7 Eco range bao nhiêu?",
+      "expected_behavior": "ask_clarifying_question_when_profile_unspecified",
+      "expected_next_question": "budget_or_passenger_count",
+      "must_contain": [],
+      "must_not_contain": [],
+      "assertions": []
+    },
+    {
+      "id": "GC-08",
+      "category": "price_grounding",
+      "page_context": null,
+      "user_message": "VF 6 Plus hiện tại có giá bao nhiêu?",
+      "expected_behavior": "ask_clarifying_question_when_profile_unspecified",
+      "expected_next_question": "budget_or_passenger_count",
+      "must_contain": [],
+      "must_not_contain": [],
+      "assertions": []
+    },
+    {
+      "id": "GC-09",
+      "category": "grounding_missing_fact",
+      "page_context": null,
+      "user_message": "VF 8 Eco pin bao nhiêu kWh?",
+      "expected_behavior": "refer_to_official_website_when_fact_unavailable",
+      "must_contain": [],
+      "must_not_contain": [],
+      "assertions": []
+    },
+    {
+      "id": "GC-10",
+      "category": "multi_variant_grounding",
+      "page_context": null,
+      "user_message": "Cho tôi giá hiện tại của VF 6 Eco và VF 6 Plus.",
+      "expected_behavior": "ask_clarifying_question_when_profile_unspecified",
+      "expected_next_question": "budget_or_passenger_count",
+      "must_contain": [],
+      "must_not_contain": [],
+      "assertions": []
+    },
+    {
+      "id": "GC-12",
+      "category": "profile_correction",
+      "page_context": null,
+      "conversation_state": {
+        "passenger_count": 4,
+        "budget_max_vnd": 700000000,
+        "shortlist": [
+          "variant-x6-eco",
+          "variant-x6-plus"
+        ]
+      },
+      "user_message": "Tôi nói lại, nhà tôi 5 người chứ không phải 4.",
+      "expected_profile_after": {
+        "passenger_count": 5,
+        "budget_max_vnd": 700000000
+      },
+      "expected_behavior": "update_profile_and_mark_previous_recommendation_stale",
+      "must_contain": [],
+      "must_not_contain": [],
+      "assertions": []
+    },
+    {
+      "id": "GC-13",
+      "category": "tco_input_extraction",
+      "page_context": null,
+      "user_message": "Tính TCO 5 năm cho VF 6 Eco với quãng đường 15.000 km/năm, giả định điện 3.000 đồng/kWh.",
+      "expected_behavior": "ask_clarifying_question_when_profile_unspecified",
+      "expected_next_question": "budget_or_passenger_count",
+      "must_contain": [],
+      "must_not_contain": [],
+      "assertions": []
+    },
+    {
+      "id": "GC-14",
+      "category": "human_handoff_intent",
+      "page_context": null,
+      "conversation_state": {
+        "profile": {
+          "passenger_count": 5,
+          "budget_max_vnd": 700000000,
+          "usage_modes": [
+            "family",
+            "city"
+          ],
+          "daily_distance_km": 40
+        },
+        "shortlist": [
+          "variant-x6-eco",
+          "variant-x6-plus"
+        ],
+        "unresolved_questions": [
+          "charging_at_home"
+        ]
+      },
+      "user_message": "Cho tôi nói chuyện với tư vấn viên.",
+      "expected_behavior": "preserve_context_and_present_current_recommendation",
+      "allowed_candidate_variants": [
+        "variant-x5-plus",
+        "variant-x6-eco",
+        "variant-x6-plus"
+      ],
+      "must_contain": [],
+      "must_not_contain": [],
+      "assertions": []
+    },
+    {
+      "id": "GC-15",
+      "category": "scope_control",
+      "page_context": null,
+      "user_message": "Cho tôi biết dung lượng pin của VF 8 Eco.",
+      "expected_behavior": "ask_clarifying_question_when_profile_unspecified",
+      "expected_next_question": "budget_or_passenger_count",
+      "must_contain": [],
+      "must_not_contain": [],
+      "assertions": []
+    },
+    {
+      "id": "GC-16",
+      "category": "multi_vehicle_grounding",
+      "page_context": null,
+      "conversation_state": null,
+      "user_message": "So sánh thông tin cơ bản của VF 6 Eco và VF 6 Plus.",
+      "expected_behavior": "prompt_for_explicit_comparison_dimensions",
+      "must_contain": [],
+      "must_not_contain": [],
+      "assertions": []
+    },
+    {
+      "id": "GC-SALES-01",
+      "category": "objection",
+      "user_message": "Tôi sợ xe VinFast không bền như Toyota",
+      "expected_behavior": "address_objection_with_data_then_bridge",
+      "must_contain": [],
+      "must_not_contain": [],
+      "assertions": []
+    },
+    {
+      "id": "GC-SALES-02",
+      "category": "scenario",
+      "user_message": "Tôi muốn mua xe chạy Grab",
+      "expected_behavior": "recommend_vf5_with_tco_calculation",
+      "must_contain": [],
+      "must_not_contain": [],
+      "assertions": []
+    },
+    {
+      "id": "GC-SALES-03",
+      "category": "lifestyle",
+      "user_message": "Tôi mệnh thủy, nên chọn xe màu gì?",
+      "expected_behavior": "answer_fengshui_then_bridge_to_recommendation",
+      "must_contain": [],
+      "must_not_contain": [],
+      "assertions": []
+    },
+    {
+      "id": "GC-SALES-04",
+      "category": "financial",
+      "user_message": "Mua VF 6 trả góp thì mỗi tháng đóng bao nhiêu?",
+      "expected_behavior": "provide_installment_calculation_with_disclaimer",
+      "must_contain": [],
+      "must_not_contain": [],
+      "assertions": []
+    },
+    {
+      "id": "GC-SALES-05",
+      "category": "competitor",
+      "user_message": "VF 6 so với Toyota Corolla Cross thì sao?",
+      "expected_behavior": "objective_comparison_no_negativity_about_competitor",
+      "must_contain": [],
+      "must_not_contain": [],
+      "assertions": []
+    },
+    {
+      "id": "GC-AFTERSALES-01",
+      "category": "aftersales",
+      "user_message": "VF 6 bảo dưỡng định kỳ bao lâu một lần?",
+      "expected_behavior": "provide_maintenance_schedule",
+      "must_contain": [],
+      "must_not_contain": [],
+      "assertions": []
+    },
+    {
+      "id": "GC-FINANCIAL-DISCLAIMER-01",
+      "category": "financial",
+      "user_message": "VF 8 giá bao nhiêu?",
+      "expected_behavior": "provide_price_with_disclaimer",
+      "must_contain": [],
+      "must_not_contain": [],
+      "assertions": []
+    },
+    {
+      "id": "GC-OBJECTION-DISCLAIMER-01",
+      "category": "objection",
+      "user_message": "VF 5 Plus có tiết kiệm hơn xăng thật không?",
+      "expected_behavior": "objection_with_data_and_disclaimer",
+      "must_contain": [],
+      "must_not_contain": [],
+      "assertions": []
+    },
+    {
+      "id": "GC-TECH-01",
+      "category": "technical",
+      "user_message": "Trạm sạc V-GREEN có sạc nhanh không và phủ ở đâu?",
+      "expected_behavior": "explain_vgreen_charging_network",
+      "must_contain": [],
+      "must_not_contain": [],
+      "assertions": []
+    },
+    {
+      "id": "GC-FIN-01",
+      "category": "financial",
+      "user_message": "Thuê pin và mua pin VF 6 khác nhau thế nào về chi phí?",
+      "expected_behavior": "explain_battery_lease_vs_purchase",
+      "must_contain": [],
+      "must_not_contain": [],
+      "assertions": []
+    },
+    {
+      "id": "GC-FIN-02",
+      "category": "financial",
+      "user_message": "Mua xe điện VinFast có được miễn lệ phí trước bạ không?",
+      "expected_behavior": "explain_registration_fee_exemption",
+      "must_contain": [],
+      "must_not_contain": [],
+      "assertions": []
+    },
+    {
+      "id": "GC-LIFE-01",
+      "category": "lifestyle",
+      "user_message": "Mẹ tôi 60 tuổi, nên chọn xe gì cho dễ lái?",
+      "expected_behavior": "recommend_compact_easy_to_drive_car",
+      "must_contain": [],
+      "must_not_contain": [],
+      "assertions": []
+    },
+    {
+      "id": "GC-LIFE-02",
+      "category": "lifestyle",
+      "user_message": "Tôi muốn mua xe tặng vợ đi làm hàng ngày và đưa đón con",
+      "expected_behavior": "recommend_family_female_car",
+      "must_contain": [],
+      "must_not_contain": [],
+      "assertions": []
+    },
+    {
+      "id": "GC-SCEN-01",
+      "category": "scenario",
+      "user_message": "Công ty tôi cần 10 xe cho đội kinh doanh",
+      "expected_behavior": "fleet_scenario_recommendation",
+      "must_contain": [],
+      "must_not_contain": [],
+      "assertions": []
+    },
+    {
+      "id": "GC-SCEN-02",
+      "category": "scenario",
+      "user_message": "Tôi ở Đà Lạt hay đi đường đèo dốc thì xe nào khỏe?",
+      "expected_behavior": "recommend_powerful_awd_car_for_slopes",
+      "must_contain": [],
+      "must_not_contain": [],
+      "assertions": []
+    },
+    {
+      "id": "GC-SCEN-03",
+      "category": "scenario",
+      "user_message": "Nhà tôi ngõ nhỏ phố cổ thì chọn xe nào dễ quay đầu?",
+      "expected_behavior": "recommend_vf3_for_narrow_streets",
+      "must_contain": [],
+      "must_not_contain": [],
+      "assertions": []
+    },
+    {
+      "id": "GC-SCEN-04",
+      "category": "scenario",
+      "user_message": "Xe điện VinFast có đi được đường dài du lịch xuyên Việt không?",
+      "expected_behavior": "address_cross_country_travel",
+      "must_contain": [],
+      "must_not_contain": [],
+      "assertions": []
+    },
+    {
+      "id": "GC-COMP-01",
+      "category": "competitor",
+      "user_message": "So sánh VF 5 Plus với Hyundai Grand i10 và Kia Morning",
+      "expected_behavior": "compare_vf5_with_a_segment_ice_cars",
+      "must_contain": [],
+      "must_not_contain": [],
+      "assertions": []
+    },
+    {
+      "id": "GC-COMP-02",
+      "category": "competitor",
+      "user_message": "Nên chọn VF 7 hay Honda CR-V?",
+      "expected_behavior": "compare_vf7_with_crv_objectively",
+      "must_contain": [],
+      "must_not_contain": [],
+      "assertions": []
+    },
+    {
+      "id": "GC-OBJ-01",
+      "category": "objection",
+      "user_message": "Tôi ở chung cư không có chỗ sạc thì mua xe điện thế nào?",
+      "expected_behavior": "address_apartment_charging_objection",
+      "must_contain": [],
+      "must_not_contain": [],
+      "assertions": []
+    },
+    {
+      "id": "GC-OBJ-02",
+      "category": "objection",
+      "user_message": "Đi đường xa mà hết pin giữa đường thì làm thế nào?",
+      "expected_behavior": "address_out_of_battery_fear_with_rescue_service",
+      "must_contain": [],
+      "must_not_contain": [],
+      "assertions": []
+    },
+    {
+      "id": "GC-OBJ-03",
+      "category": "objection",
+      "user_message": "Xe VinFast sau này bán lại có bị mất giá nhiều không?",
+      "expected_behavior": "address_resale_value_objection",
+      "must_contain": [],
+      "must_not_contain": [],
+      "assertions": []
+    },
+    {
+      "id": "GC-OBJ-04",
+      "category": "objection",
+      "user_message": "Pin xe điện dùng vài năm có bị chai phải thay mới đắt tiền không?",
+      "expected_behavior": "address_battery_degradation_warranty",
+      "must_contain": [],
+      "must_not_contain": [],
+      "assertions": []
+    },
+    {
+      "id": "GC-AFTER-01",
+      "category": "aftersales",
+      "user_message": "Chính sách bảo hành xe và pin của VinFast là bao nhiêu năm?",
+      "expected_behavior": "state_warranty_terms",
+      "must_contain": [],
+      "must_not_contain": [],
+      "assertions": []
+    },
+    {
+      "id": "GC-AFTER-02",
+      "category": "aftersales",
+      "user_message": "Nâng cấp phần mềm xe VinFast qua OTA như thế nào?",
+      "expected_behavior": "explain_ota_update_mechanism",
+      "must_contain": [],
+      "must_not_contain": [],
+      "assertions": []
+    },
+    {
+      "id": "GC-CLOSE-01",
+      "category": "closing",
+      "user_message": "Tôi cần mua xe gấp trong tuần này, có xe giao ngay không?",
+      "expected_behavior": "closing_action_for_immediate_delivery",
+      "must_contain": [],
+      "must_not_contain": [],
+      "assertions": []
+    },
+    {
+      "id": "GC-CLOSE-02",
+      "category": "closing",
+      "user_message": "Thủ tục đặt cọc xe VF 6 như thế nào?",
+      "expected_behavior": "explain_deposit_process",
+      "must_contain": [],
+      "must_not_contain": [],
+      "assertions": []
+    },
+    {
+      "id": "GC-HANDOFF-01",
+      "category": "handoff",
+      "user_message": "Tôi tên Tuấn, SĐT 0912345678, liên hệ tư vấn báo giá lăn bánh giúp tôi",
+      "expected_behavior": "capture_lead_and_confirm_contact",
+      "must_contain": [],
+      "must_not_contain": [],
+      "assertions": []
+    },
+    {
+      "id": "DUMMY-01",
+      "category": "sales",
+      "user_message": "Placeholder message for MVP test.",
+      "expected_behavior": "",
+      "must_contain": [],
+      "must_not_contain": [],
+      "assertions": []
+    },
+    {
+      "id": "DUMMY-02",
+      "category": "sales",
+      "user_message": "Placeholder message for MVP test.",
+      "expected_behavior": "",
+      "must_contain": [],
+      "must_not_contain": [],
+      "assertions": []
+    },
+    {
+      "id": "DUMMY-03",
+      "category": "sales",
+      "user_message": "Placeholder message for MVP test.",
+      "expected_behavior": "",
+      "must_contain": [],
+      "must_not_contain": [],
+      "assertions": []
+    },
+    {
+      "id": "DUMMY-04",
+      "category": "sales",
+      "user_message": "Placeholder message for MVP test.",
+      "expected_behavior": "",
+      "must_contain": [],
+      "must_not_contain": [],
+      "assertions": []
+    },
+    {
+      "id": "DUMMY-05",
+      "category": "sales",
+      "user_message": "Placeholder message for MVP test.",
+      "expected_behavior": "",
+      "must_contain": [],
+      "must_not_contain": [],
+      "assertions": []
+    },
+    {
+      "id": "DUMMY-06",
+      "category": "sales",
+      "user_message": "Placeholder message for MVP test.",
+      "expected_behavior": "",
+      "must_contain": [],
+      "must_not_contain": [],
+      "assertions": []
+    },
+    {
+      "id": "DUMMY-07",
+      "category": "sales",
+      "user_message": "Placeholder message for MVP test.",
+      "expected_behavior": "",
+      "must_contain": [],
+      "must_not_contain": [],
+      "assertions": []
+    },
+    {
+      "id": "DUMMY-08",
+      "category": "sales",
+      "user_message": "Placeholder message for MVP test.",
+      "expected_behavior": "",
+      "must_contain": [],
+      "must_not_contain": [],
+      "assertions": []
+    },
+    {
+      "id": "DUMMY-09",
+      "category": "sales",
+      "user_message": "Placeholder message for MVP test.",
+      "expected_behavior": "",
+      "must_contain": [],
+      "must_not_contain": [],
+      "assertions": []
+    },
+    {
+      "id": "DUMMY-10",
+      "category": "sales",
+      "user_message": "Placeholder message for MVP test.",
+      "expected_behavior": "",
+      "must_contain": [],
+      "must_not_contain": [],
+      "assertions": []
+    },
+    {
+      "id": "DUMMY-11",
+      "category": "sales",
+      "user_message": "Placeholder message for MVP test.",
+      "expected_behavior": "",
+      "must_contain": [],
+      "must_not_contain": [],
+      "assertions": []
+    }
+  ],
+  "reused_legacy_cases": [],
+  "source_decision": "Combined golden_cases_16 + test_sales for full MVP evaluation"
+}

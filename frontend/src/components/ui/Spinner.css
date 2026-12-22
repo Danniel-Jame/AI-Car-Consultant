@@ -1,0 +1,16 @@
+.vf-spinner {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--vf-blue-500);
+}
+
+.vf-spinner svg {
+  animation: vf-spin 0.8s linear infinite;
+}
+
+@keyframes vf-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

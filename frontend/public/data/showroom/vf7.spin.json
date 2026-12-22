@@ -1,0 +1,102 @@
+{
+  "vehicleId": "vf7",
+  "kind": "image-sequence",
+  "frameCount": 6,
+  "source": "https://www.vinfastthinhvuong.vn/vinfast-vf-7",
+  "rights": "Public dealer media; redistribution license unverified. Local evaluation only.",
+  "variantNote": "Reference imagery has steel wheels; not a verified depiction of every current VF7 trim.",
+  "colors": [
+    {
+      "id": "infinity_blanc",
+      "name": "Trắng Infinity Blanc",
+      "frames": [
+        "/vehicles/crawl/vf7/vf7_mau_trang.webp",
+        "/vehicles/crawl/vf7/exterior-reviewed-20261008-2.webp",
+        "/vehicles/crawl/vf7/exterior-reviewed-20261008-3.webp",
+        "/vehicles/crawl/vf7/vf7_hero_banner.webp"
+      ],
+      "labels": [
+        "Trắng Infinity Blanc góc chéo trước thanh lịch",
+        "Trắng Infinity Blanc góc chéo sau hiện đại",
+        "Trắng Infinity Blanc góc nhìn ngang thân xe",
+        "Trắng Infinity Blanc kiệt tác thiết kế"
+      ]
+    },
+    {
+      "id": "solar_ruby",
+      "name": "Đỏ Solar Ruby",
+      "frames": [
+        "/vehicles/crawl/vf7/vf_7_do_trien_lam_goc_truoc_truc_dien.webp",
+        "/vehicles/crawl/vf7/vf_7_do_trien_lam_goc_sau.webp",
+        "/vehicles/crawl/vf7/vf7_mau_do.webp",
+        "/vehicles/crawl/vf7/exterior-reviewed-20261008-5.webp",
+        "/vehicles/crawl/vf7/vf7_hero_banner.webp",
+        "/vehicles/crawl/vf7/exterior-reviewed-20261008-6.webp"
+      ],
+      "labels": [
+        "Đỏ Solar Ruby triển lãm trực diện trước",
+        "Đỏ Solar Ruby triển lãm góc sau",
+        "Đỏ Solar Ruby góc chéo trước kiêu hãnh",
+        "Đỏ Solar Ruby chạy đêm trong đô thị",
+        "Đỏ Solar Ruby nhìn từ trên cao trên đường uốn lượn",
+        "Đỏ Solar Ruby dải đèn hậu LED ấn tượng"
+      ]
+    },
+    {
+      "id": "zenith_grey",
+      "name": "Xám Zenith Grey",
+      "frames": [
+        "/vehicles/crawl/vf7/vf_7_xam_studio_goc_truoc_truc_dien.webp",
+        "/vehicles/crawl/vf7/vf_7_xam_trien_lam_goc_truoc_truc_dien.webp",
+        "/vehicles/crawl/vf7/vf_7_bac_studio_goc_sau.webp",
+        "/vehicles/crawl/vf7/vf7_mau_xam.webp",
+        "/vehicles/crawl/vf7/exterior-reviewed-20261008-1.webp",
+        "/vehicles/crawl/vf7/exterior-reviewed-20261008-4.webp",
+        "/vehicles/crawl/vf7/vf7_bottom_banner.webp"
+      ],
+      "labels": [
+        "Xám Zenith Grey studio trực diện trước",
+        "Xám Zenith Grey triển lãm trực diện trước",
+        "Xám Desat Silver studio góc sau",
+        "Xám Zenith Grey góc chéo trước Torino Design",
+        "Xám Zenith Grey trong khuôn viên biệt thự",
+        "Xám Zenith Grey nhìn chéo sau trên cao tốc",
+        "Xám Zenith Grey phong thái phi thuyền tương lai"
+      ]
+    },
+    {
+      "id": "jet_black",
+      "name": "Đen Jet Black",
+      "frames": [
+        "/vehicles/crawl/vf7/vf7_mau_den.webp",
+        "/vehicles/crawl/vf7/exterior-reviewed-20261008-2.webp",
+        "/vehicles/crawl/vf7/exterior-reviewed-20261008-3.webp",
+        "/vehicles/crawl/vf7/vf7_bottom_banner.webp"
+      ],
+      "labels": [
+        "Đen Jet Black góc chéo trước quyền lực",
+        "Đen Jet Black góc chéo sau",
+        "Đen Jet Black góc nhìn ngang thân xe",
+        "Đen Jet Black thiết kế Torino Design"
+      ]
+    },
+    {
+      "id": "urban_mint",
+      "name": "Xanh Urban Mint",
+      "frames": [
+        "/vehicles/crawl/vf7/vf_7_xanh_luc_studio_goc_truoc.webp",
+        "/vehicles/crawl/vf7/vf7_mau_xanh_mint.webp",
+        "/vehicles/crawl/vf7/exterior-reviewed-20261008-2.webp",
+        "/vehicles/crawl/vf7/exterior-reviewed-20261008-3.webp",
+        "/vehicles/crawl/vf7/vf7_hero_banner.webp"
+      ],
+      "labels": [
+        "Xanh Urban Mint studio góc trước",
+        "Xanh Urban Mint góc chéo trước độc đáo",
+        "Xanh Urban Mint góc chéo sau",
+        "Xanh Urban Mint góc nhìn ngang thân xe",
+        "Xanh Urban Mint phong cách thể thao"
+      ]
+    }
+  ]
+}

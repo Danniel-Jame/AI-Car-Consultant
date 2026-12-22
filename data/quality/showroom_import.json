@@ -1,0 +1,926 @@
+{
+  "snapshot": "raw/vinfast/general/comparison_data.json",
+  "changes": [
+    {
+      "variant_id": "ecvan_base",
+      "field": "list_vnd",
+      "previous": null,
+      "value": 248000000,
+      "source_locator": {
+        "capture": "raw/vinfast/general/comparison_data.json",
+        "json_path": "products.Products-Car-ECVAN.TG10V"
+      }
+    },
+    {
+      "variant_id": "ecvan_base",
+      "field": "max_power_kw",
+      "previous": null,
+      "value": 30.0,
+      "source_locator": {
+        "capture": "raw/vinfast/general/comparison_data.json",
+        "json_path": "products.Products-Car-ECVAN.TG10V"
+      }
+    },
+    {
+      "variant_id": "ecvan_base",
+      "field": "max_torque_nm",
+      "previous": null,
+      "value": 110.0,
+      "source_locator": {
+        "capture": "raw/vinfast/general/comparison_data.json",
+        "json_path": "products.Products-Car-ECVAN.TG10V"
+      }
+    },
+    {
+      "variant_id": "ecvan_base",
+      "field": "battery_capacity_kwh",
+      "previous": null,
+      "value": 18.28,
+      "source_locator": {
+        "capture": "raw/vinfast/general/comparison_data.json",
+        "json_path": "products.Products-Car-ECVAN.TG10V"
+      }
+    },
+    {
+      "variant_id": "ecvan_base",
+      "field": "dc_max_kw",
+      "previous": null,
+      "value": 24.2,
+      "source_locator": {
+        "capture": "raw/vinfast/general/comparison_data.json",
+        "json_path": "products.Products-Car-ECVAN.TG10V"
+      }
+    },
+    {
+      "variant_id": "ecvan_base",
+      "field": "range_km",
+      "previous": null,
+      "value": 175.0,
+      "source_locator": {
+        "capture": "raw/vinfast/general/comparison_data.json",
+        "json_path": "products.Products-Car-ECVAN.TG10V"
+      }
+    },
+    {
+      "variant_id": "ecvan_sliding_door",
+      "field": "list_vnd",
+      "previous": null,
+      "value": 306000000,
+      "source_locator": {
+        "capture": "raw/vinfast/general/comparison_data.json",
+        "json_path": "products.Products-Car-ECVAN.TG12V"
+      }
+    },
+    {
+      "variant_id": "ecvan_sliding_door",
+      "field": "max_power_kw",
+      "previous": null,
+      "value": 30.0,
+      "source_locator": {
+        "capture": "raw/vinfast/general/comparison_data.json",
+        "json_path": "products.Products-Car-ECVAN.TG12V"
+      }
+    },
+    {
+      "variant_id": "ecvan_sliding_door",
+      "field": "max_torque_nm",
+      "previous": null,
+      "value": 110.0,
+      "source_locator": {
+        "capture": "raw/vinfast/general/comparison_data.json",
+        "json_path": "products.Products-Car-ECVAN.TG12V"
+      }
+    },
+    {
+      "variant_id": "ecvan_sliding_door",
+      "field": "battery_capacity_kwh",
+      "previous": null,
+      "value": 18.28,
+      "source_locator": {
+        "capture": "raw/vinfast/general/comparison_data.json",
+        "json_path": "products.Products-Car-ECVAN.TG12V"
+      }
+    },
+    {
+      "variant_id": "ecvan_sliding_door",
+      "field": "dc_max_kw",
+      "previous": null,
+      "value": 24.2,
+      "source_locator": {
+        "capture": "raw/vinfast/general/comparison_data.json",
+        "json_path": "products.Products-Car-ECVAN.TG12V"
+      }
+    },
+    {
+      "variant_id": "ecvan_sliding_door",
+      "field": "range_km",
+      "previous": null,
+      "value": 175.0,
+      "source_locator": {
+        "capture": "raw/vinfast/general/comparison_data.json",
+        "json_path": "products.Products-Car-ECVAN.TG12V"
+      }
+    },
+    {
+      "variant_id": "ecvan_no_sliding_door",
+      "field": "list_vnd",
+      "previous": null,
+      "value": 286000000,
+      "source_locator": {
+        "capture": "raw/vinfast/general/comparison_data.json",
+        "json_path": "products.Products-Car-ECVAN.TG11V"
+      }
+    },
+    {
+      "variant_id": "ecvan_no_sliding_door",
+      "field": "max_power_kw",
+      "previous": null,
+      "value": 30.0,
+      "source_locator": {
+        "capture": "raw/vinfast/general/comparison_data.json",
+        "json_path": "products.Products-Car-ECVAN.TG11V"
+      }
+    },
+    {
+      "variant_id": "ecvan_no_sliding_door",
+      "field": "max_torque_nm",
+      "previous": null,
+      "value": 110.0,
+      "source_locator": {
+        "capture": "raw/vinfast/general/comparison_data.json",
+        "json_path": "products.Products-Car-ECVAN.TG11V"
+      }
+    },
+    {
+      "variant_id": "ecvan_no_sliding_door",
+      "field": "battery_capacity_kwh",
+      "previous": null,
+      "value": 18.28,
+      "source_locator": {
+        "capture": "raw/vinfast/general/comparison_data.json",
+        "json_path": "products.Products-Car-ECVAN.TG11V"
+      }
+    },
+    {
+      "variant_id": "ecvan_no_sliding_door",
+      "field": "dc_max_kw",
+      "previous": null,
+      "value": 24.2,
+      "source_locator": {
+        "capture": "raw/vinfast/general/comparison_data.json",
+        "json_path": "products.Products-Car-ECVAN.TG11V"
+      }
+    },
+    {
+      "variant_id": "ecvan_no_sliding_door",
+      "field": "range_km",
+      "previous": null,
+      "value": 175.0,
+      "source_locator": {
+        "capture": "raw/vinfast/general/comparison_data.json",
+        "json_path": "products.Products-Car-ECVAN.TG11V"
+      }
+    },
+    {
+      "variant_id": "herio_green_ga1qv",
+      "field": "list_vnd",
+      "previous": null,
+      "value": 469000000,
+      "source_locator": {
+        "capture": "raw/vinfast/general/comparison_data.json",
+        "json_path": "products.Products-Car-HerioGreen.GA1QV"
+      }
+    },
+    {
+      "variant_id": "herio_green_ga1qv",
+      "field": "max_power_kw",
+      "previous": null,
+      "value": 100.0,
+      "source_locator": {
+        "capture": "raw/vinfast/general/comparison_data.json",
+        "json_path": "products.Products-Car-HerioGreen.GA1QV"
+      }
+    },
+    {
+      "variant_id": "herio_green_ga1qv",
+      "field": "max_torque_nm",
+      "previous": null,
+      "value": 135.0,
+      "source_locator": {
+        "capture": "raw/vinfast/general/comparison_data.json",
+        "json_path": "products.Products-Car-HerioGreen.GA1QV"
+      }
+    },
+    {
+      "variant_id": "herio_green_ga1qv",
+      "field": "battery_capacity_kwh",
+      "previous": null,
+      "value": 37.23,
+      "source_locator": {
+        "capture": "raw/vinfast/general/comparison_data.json",
+        "json_path": "products.Products-Car-HerioGreen.GA1QV"
+      }
+    },
+    {
+      "variant_id": "herio_green_ga1qv",
+      "field": "ac_max_kw",
+      "previous": null,
+      "value": 6.6,
+      "source_locator": {
+        "capture": "raw/vinfast/general/comparison_data.json",
+        "json_path": "products.Products-Car-HerioGreen.GA1QV"
+      }
+    },
+    {
+      "variant_id": "herio_green_ga1qv",
+      "field": "range_km",
+      "previous": null,
+      "value": 326.0,
+      "source_locator": {
+        "capture": "raw/vinfast/general/comparison_data.json",
+        "json_path": "products.Products-Car-HerioGreen.GA1QV"
+      }
+    },
+    {
+      "variant_id": "herio_green_ga1xv",
+      "field": "list_vnd",
+      "previous": null,
+      "value": 450000000,
+      "source_locator": {
+        "capture": "raw/vinfast/general/comparison_data.json",
+        "json_path": "products.Products-Car-HerioGreen.GA1XV"
+      }
+    },
+    {
+      "variant_id": "herio_green_ga1xv",
+      "field": "max_power_kw",
+      "previous": null,
+      "value": 100.0,
+      "source_locator": {
+        "capture": "raw/vinfast/general/comparison_data.json",
+        "json_path": "products.Products-Car-HerioGreen.GA1XV"
+      }
+    },
+    {
+      "variant_id": "herio_green_ga1xv",
+      "field": "max_torque_nm",
+      "previous": null,
+      "value": 135.0,
+      "source_locator": {
+        "capture": "raw/vinfast/general/comparison_data.json",
+        "json_path": "products.Products-Car-HerioGreen.GA1XV"
+      }
+    },
+    {
+      "variant_id": "herio_green_ga1xv",
+      "field": "battery_capacity_kwh",
+      "previous": null,
+      "value": 37.23,
+      "source_locator": {
+        "capture": "raw/vinfast/general/comparison_data.json",
+        "json_path": "products.Products-Car-HerioGreen.GA1XV"
+      }
+    },
+    {
+      "variant_id": "herio_green_ga1xv",
+      "field": "ac_max_kw",
+      "previous": null,
+      "value": 6.6,
+      "source_locator": {
+        "capture": "raw/vinfast/general/comparison_data.json",
+        "json_path": "products.Products-Car-HerioGreen.GA1XV"
+      }
+    },
+    {
+      "variant_id": "herio_green_ga1xv",
+      "field": "range_km",
+      "previous": null,
+      "value": 326.0,
+      "source_locator": {
+        "capture": "raw/vinfast/general/comparison_data.json",
+        "json_path": "products.Products-Car-HerioGreen.GA1XV"
+      }
+    },
+    {
+      "variant_id": "limo_green_sl1vv",
+      "field": "list_vnd",
+      "previous": null,
+      "value": 699000000,
+      "source_locator": {
+        "capture": "raw/vinfast/general/comparison_data.json",
+        "json_path": "products.Products-Car-LimoGreen.SL1VV"
+      }
+    },
+    {
+      "variant_id": "limo_green_sl1vv",
+      "field": "max_power_kw",
+      "previous": null,
+      "value": 150.0,
+      "source_locator": {
+        "capture": "raw/vinfast/general/comparison_data.json",
+        "json_path": "products.Products-Car-LimoGreen.SL1VV"
+      }
+    },
+    {
+      "variant_id": "limo_green_sl1vv",
+      "field": "max_torque_nm",
+      "previous": null,
+      "value": 280.0,
+      "source_locator": {
+        "capture": "raw/vinfast/general/comparison_data.json",
+        "json_path": "products.Products-Car-LimoGreen.SL1VV"
+      }
+    },
+    {
+      "variant_id": "limo_green_sl1vv",
+      "field": "battery_capacity_kwh",
+      "previous": null,
+      "value": 60.13,
+      "source_locator": {
+        "capture": "raw/vinfast/general/comparison_data.json",
+        "json_path": "products.Products-Car-LimoGreen.SL1VV"
+      }
+    },
+    {
+      "variant_id": "limo_green_sl1vv",
+      "field": "ac_max_kw",
+      "previous": null,
+      "value": 6.9,
+      "source_locator": {
+        "capture": "raw/vinfast/general/comparison_data.json",
+        "json_path": "products.Products-Car-LimoGreen.SL1VV"
+      }
+    },
+    {
+      "variant_id": "limo_green_sl1vv",
+      "field": "dc_max_kw",
+      "previous": null,
+      "value": 80.0,
+      "source_locator": {
+        "capture": "raw/vinfast/general/comparison_data.json",
+        "json_path": "products.Products-Car-LimoGreen.SL1VV"
+      }
+    },
+    {
+      "variant_id": "limo_green_sl1vv",
+      "field": "range_km",
+      "previous": null,
+      "value": 450.0,
+      "source_locator": {
+        "capture": "raw/vinfast/general/comparison_data.json",
+        "json_path": "products.Products-Car-LimoGreen.SL1VV"
+      }
+    },
+    {
+      "variant_id": "minio_green_th12v",
+      "field": "list_vnd",
+      "previous": null,
+      "value": 188000000,
+      "source_locator": {
+        "capture": "raw/vinfast/general/comparison_data.json",
+        "json_path": "products.Products-Car-MinioGreen.TH12V"
+      }
+    },
+    {
+      "variant_id": "minio_green_th12v",
+      "field": "max_power_kw",
+      "previous": null,
+      "value": 30.0,
+      "source_locator": {
+        "capture": "raw/vinfast/general/comparison_data.json",
+        "json_path": "products.Products-Car-MinioGreen.TH12V"
+      }
+    },
+    {
+      "variant_id": "minio_green_th12v",
+      "field": "max_torque_nm",
+      "previous": null,
+      "value": 65.0,
+      "source_locator": {
+        "capture": "raw/vinfast/general/comparison_data.json",
+        "json_path": "products.Products-Car-MinioGreen.TH12V"
+      }
+    },
+    {
+      "variant_id": "minio_green_th12v",
+      "field": "battery_capacity_kwh",
+      "previous": null,
+      "value": 18.3,
+      "source_locator": {
+        "capture": "raw/vinfast/general/comparison_data.json",
+        "json_path": "products.Products-Car-MinioGreen.TH12V"
+      }
+    },
+    {
+      "variant_id": "minio_green_th12v",
+      "field": "ac_max_kw",
+      "previous": null,
+      "value": 3.3,
+      "source_locator": {
+        "capture": "raw/vinfast/general/comparison_data.json",
+        "json_path": "products.Products-Car-MinioGreen.TH12V"
+      }
+    },
+    {
+      "variant_id": "minio_green_th12v",
+      "field": "range_km",
+      "previous": null,
+      "value": 210.0,
+      "source_locator": {
+        "capture": "raw/vinfast/general/comparison_data.json",
+        "json_path": "products.Products-Car-MinioGreen.TH12V"
+      }
+    },
+    {
+      "variant_id": "nerio_green_gk1dv",
+      "field": "list_vnd",
+      "previous": null,
+      "value": 668000000,
+      "source_locator": {
+        "capture": "raw/vinfast/general/comparison_data.json",
+        "json_path": "products.Products-Car-NerioGreen.GK1DV"
+      }
+    },
+    {
+      "variant_id": "nerio_green_gk1dv",
+      "field": "max_power_kw",
+      "previous": null,
+      "value": 110.0,
+      "source_locator": {
+        "capture": "raw/vinfast/general/comparison_data.json",
+        "json_path": "products.Products-Car-NerioGreen.GK1DV"
+      }
+    },
+    {
+      "variant_id": "nerio_green_gk1dv",
+      "field": "max_torque_nm",
+      "previous": null,
+      "value": 242.0,
+      "source_locator": {
+        "capture": "raw/vinfast/general/comparison_data.json",
+        "json_path": "products.Products-Car-NerioGreen.GK1DV"
+      }
+    },
+    {
+      "variant_id": "nerio_green_gk1dv",
+      "field": "battery_capacity_kwh",
+      "previous": null,
+      "value": 41.1,
+      "source_locator": {
+        "capture": "raw/vinfast/general/comparison_data.json",
+        "json_path": "products.Products-Car-NerioGreen.GK1DV"
+      }
+    },
+    {
+      "variant_id": "nerio_green_gk1dv",
+      "field": "ac_max_kw",
+      "previous": null,
+      "value": 6.6,
+      "source_locator": {
+        "capture": "raw/vinfast/general/comparison_data.json",
+        "json_path": "products.Products-Car-NerioGreen.GK1DV"
+      }
+    },
+    {
+      "variant_id": "nerio_green_gk1dv",
+      "field": "dc_max_kw",
+      "previous": null,
+      "value": 60.0,
+      "source_locator": {
+        "capture": "raw/vinfast/general/comparison_data.json",
+        "json_path": "products.Products-Car-NerioGreen.GK1DV"
+      }
+    },
+    {
+      "variant_id": "nerio_green_gk1dv",
+      "field": "range_km",
+      "previous": null,
+      "value": 318.6,
+      "source_locator": {
+        "capture": "raw/vinfast/general/comparison_data.json",
+        "json_path": "products.Products-Car-NerioGreen.GK1DV"
+      }
+    },
+    {
+      "variant_id": "vf3_base",
+      "field": "list_vnd",
+      "previous": null,
+      "value": 285000000,
+      "source_locator": {
+        "capture": "raw/vinfast/general/comparison_data.json",
+        "json_path": "products.Products-Car-VF3.GI10V"
+      }
+    },
+    {
+      "variant_id": "vf3_base",
+      "field": "max_power_kw",
+      "previous": null,
+      "value": 30.0,
+      "source_locator": {
+        "capture": "raw/vinfast/general/comparison_data.json",
+        "json_path": "products.Products-Car-VF3.GI10V"
+      }
+    },
+    {
+      "variant_id": "vf3_base",
+      "field": "max_torque_nm",
+      "previous": null,
+      "value": 110.0,
+      "source_locator": {
+        "capture": "raw/vinfast/general/comparison_data.json",
+        "json_path": "products.Products-Car-VF3.GI10V"
+      }
+    },
+    {
+      "variant_id": "vf3_base",
+      "field": "battery_capacity_kwh",
+      "previous": null,
+      "value": 18.64,
+      "source_locator": {
+        "capture": "raw/vinfast/general/comparison_data.json",
+        "json_path": "products.Products-Car-VF3.GI10V"
+      }
+    },
+    {
+      "variant_id": "vf3_base",
+      "field": "dc_max_kw",
+      "previous": null,
+      "value": 24.0,
+      "source_locator": {
+        "capture": "raw/vinfast/general/comparison_data.json",
+        "json_path": "products.Products-Car-VF3.GI10V"
+      }
+    },
+    {
+      "variant_id": "vf3_base",
+      "field": "range_km",
+      "previous": null,
+      "value": 215.0,
+      "source_locator": {
+        "capture": "raw/vinfast/general/comparison_data.json",
+        "json_path": "products.Products-Car-VF3.GI10V"
+      }
+    },
+    {
+      "variant_id": "vf3_plus",
+      "field": "list_vnd",
+      "previous": 296000000,
+      "value": 304000000,
+      "source_locator": {
+        "capture": "raw/vinfast/general/comparison_data.json",
+        "json_path": "products.Products-Car-VF3.TI1BV"
+      }
+    },
+    {
+      "variant_id": "vf6_eco",
+      "field": "range_km",
+      "previous": 485,
+      "value": 480.0,
+      "source_locator": {
+        "capture": "raw/vinfast/general/comparison_data.json",
+        "json_path": "products.Products-Car-VF6.JB10V"
+      }
+    },
+    {
+      "variant_id": "vf7_eco",
+      "field": "dc_max_kw",
+      "previous": 110,
+      "value": 100.0,
+      "source_locator": {
+        "capture": "raw/vinfast/general/comparison_data.json",
+        "json_path": "products.Products-Car-VF7.GC15V"
+      }
+    },
+    {
+      "variant_id": "vf7_plus",
+      "field": "max_power_kw",
+      "previous": null,
+      "value": 150.0,
+      "source_locator": {
+        "capture": "raw/vinfast/general/comparison_data.json",
+        "json_path": "products.Products-Car-VF7.GC12V"
+      }
+    },
+    {
+      "variant_id": "vf8_eco",
+      "field": "range_km",
+      "previous": 635,
+      "value": 562.0,
+      "source_locator": {
+        "capture": "raw/vinfast/general/comparison_data.json",
+        "json_path": "products.Products-Car-VF8.ND31V"
+      }
+    },
+    {
+      "variant_id": "vf8_plus",
+      "field": "range_km",
+      "previous": 475,
+      "value": 457.0,
+      "source_locator": {
+        "capture": "raw/vinfast/general/comparison_data.json",
+        "json_path": "products.Products-Car-VF8.ND32V"
+      }
+    },
+    {
+      "variant_id": "vf9_plus_7",
+      "field": "list_vnd",
+      "previous": null,
+      "value": 1529000000,
+      "source_locator": {
+        "capture": "raw/vinfast/general/comparison_data.json",
+        "json_path": "products.Products-Car-VF9.NE3MV"
+      }
+    },
+    {
+      "variant_id": "vf9_plus_7",
+      "field": "max_power_kw",
+      "previous": null,
+      "value": 300.0,
+      "source_locator": {
+        "capture": "raw/vinfast/general/comparison_data.json",
+        "json_path": "products.Products-Car-VF9.NE3MV"
+      }
+    },
+    {
+      "variant_id": "vf9_plus_7",
+      "field": "max_torque_nm",
+      "previous": null,
+      "value": 620.0,
+      "source_locator": {
+        "capture": "raw/vinfast/general/comparison_data.json",
+        "json_path": "products.Products-Car-VF9.NE3MV"
+      }
+    },
+    {
+      "variant_id": "vf9_plus_7",
+      "field": "battery_capacity_kwh",
+      "previous": null,
+      "value": 123.0,
+      "source_locator": {
+        "capture": "raw/vinfast/general/comparison_data.json",
+        "json_path": "products.Products-Car-VF9.NE3MV"
+      }
+    },
+    {
+      "variant_id": "vf9_plus_7",
+      "field": "range_km",
+      "previous": null,
+      "value": 602.0,
+      "source_locator": {
+        "capture": "raw/vinfast/general/comparison_data.json",
+        "json_path": "products.Products-Car-VF9.NE3MV"
+      }
+    },
+    {
+      "variant_id": "vf9_plus_6",
+      "field": "list_vnd",
+      "previous": null,
+      "value": 1561000000,
+      "source_locator": {
+        "capture": "raw/vinfast/general/comparison_data.json",
+        "json_path": "products.Products-Car-VF9.NE3NV"
+      }
+    },
+    {
+      "variant_id": "vf9_plus_6",
+      "field": "max_power_kw",
+      "previous": null,
+      "value": 300.0,
+      "source_locator": {
+        "capture": "raw/vinfast/general/comparison_data.json",
+        "json_path": "products.Products-Car-VF9.NE3NV"
+      }
+    },
+    {
+      "variant_id": "vf9_plus_6",
+      "field": "max_torque_nm",
+      "previous": null,
+      "value": 620.0,
+      "source_locator": {
+        "capture": "raw/vinfast/general/comparison_data.json",
+        "json_path": "products.Products-Car-VF9.NE3NV"
+      }
+    },
+    {
+      "variant_id": "vf9_plus_6",
+      "field": "battery_capacity_kwh",
+      "previous": null,
+      "value": 123.0,
+      "source_locator": {
+        "capture": "raw/vinfast/general/comparison_data.json",
+        "json_path": "products.Products-Car-VF9.NE3NV"
+      }
+    },
+    {
+      "variant_id": "vf9_plus_6",
+      "field": "range_km",
+      "previous": null,
+      "value": 602.0,
+      "source_locator": {
+        "capture": "raw/vinfast/general/comparison_data.json",
+        "json_path": "products.Products-Car-VF9.NE3NV"
+      }
+    }
+  ],
+  "unresolved": [
+    {
+      "variant_id": "vf7_plus",
+      "field": "max_torque_nm",
+      "reason": "compound_or_unsupported_scalar",
+      "source_locator": {
+        "capture": "raw/vinfast/general/comparison_data.json",
+        "json_path": "products.Products-Car-VF7.GC12V"
+      }
+    },
+    {
+      "variant_id": "vf7_plus",
+      "field": "battery_capacity_kwh",
+      "reason": "compound_or_unsupported_scalar",
+      "source_locator": {
+        "capture": "raw/vinfast/general/comparison_data.json",
+        "json_path": "products.Products-Car-VF7.GC12V"
+      }
+    },
+    {
+      "variant_id": "vf7_plus",
+      "field": "range_km",
+      "reason": "compound_or_unsupported_scalar",
+      "source_locator": {
+        "capture": "raw/vinfast/general/comparison_data.json",
+        "json_path": "products.Products-Car-VF7.GC12V"
+      }
+    }
+  ],
+  "excluded_assets": [
+    {
+      "path": "raw\\vinfast\\images\\banners\\banner_vi_tuong_lai_xanh_hero.webp",
+      "reason": "auxiliary_swatch_or_unreviewed_marketing_or_outside_priced_catalog"
+    },
+    {
+      "path": "raw\\vinfast\\images\\banners\\banner_vf_wild_hero.webp",
+      "reason": "auxiliary_swatch_or_unreviewed_marketing_or_outside_priced_catalog"
+    },
+    {
+      "path": "raw\\vinfast\\images\\banners\\banner_evo_premia.webp",
+      "reason": "auxiliary_swatch_or_unreviewed_marketing_or_outside_priced_catalog"
+    },
+    {
+      "path": "raw\\vinfast\\images\\banners\\banner_vinfast_sota.webp",
+      "reason": "auxiliary_swatch_or_unreviewed_marketing_or_outside_priced_catalog"
+    },
+    {
+      "path": "raw\\vinfast\\images\\banners\\banner_xe_may_dien.webp",
+      "reason": "auxiliary_swatch_or_unreviewed_marketing_or_outside_priced_catalog"
+    },
+    {
+      "path": "raw\\vinfast\\images\\vf3\\vf3_eco_text_banner.webp",
+      "reason": "auxiliary_swatch_or_unreviewed_marketing_or_outside_priced_catalog"
+    },
+    {
+      "path": "raw\\vinfast\\images\\wild\\wild_hero_banner.webp",
+      "reason": "auxiliary_swatch_or_unreviewed_marketing_or_outside_priced_catalog"
+    },
+    {
+      "path": "raw\\vinfast\\images\\legacy\\vf_fadil_compare.png",
+      "reason": "auxiliary_swatch_or_unreviewed_marketing_or_outside_priced_catalog"
+    },
+    {
+      "path": "raw\\vinfast\\images\\legacy\\lux_a_compare.png",
+      "reason": "auxiliary_swatch_or_unreviewed_marketing_or_outside_priced_catalog"
+    },
+    {
+      "path": "raw\\vinfast\\images\\legacy\\lux_sa_compare.png",
+      "reason": "auxiliary_swatch_or_unreviewed_marketing_or_outside_priced_catalog"
+    },
+    {
+      "path": "raw\\vinfast\\images\\bus\\vinbus_megamenu.webp",
+      "reason": "auxiliary_swatch_or_unreviewed_marketing_or_outside_priced_catalog"
+    },
+    {
+      "path": "raw\\vinfast\\images\\bus\\vinbus_fleet_running.jpg",
+      "reason": "auxiliary_swatch_or_unreviewed_marketing_or_outside_priced_catalog"
+    },
+    {
+      "path": "raw\\vinfast\\images\\vf3\\vf3_dot_do.webp",
+      "reason": "auxiliary_swatch_or_unreviewed_marketing_or_outside_priced_catalog"
+    },
+    {
+      "path": "raw\\vinfast\\images\\vf3\\vf3_dot_trang.webp",
+      "reason": "auxiliary_swatch_or_unreviewed_marketing_or_outside_priced_catalog"
+    },
+    {
+      "path": "raw\\vinfast\\images\\vf3\\vf3_dot_vang.webp",
+      "reason": "auxiliary_swatch_or_unreviewed_marketing_or_outside_priced_catalog"
+    },
+    {
+      "path": "raw\\vinfast\\images\\vf3\\vf3_dot_xam.webp",
+      "reason": "auxiliary_swatch_or_unreviewed_marketing_or_outside_priced_catalog"
+    },
+    {
+      "path": "raw\\vinfast\\images\\vf3\\vf3_dot_hong.webp",
+      "reason": "auxiliary_swatch_or_unreviewed_marketing_or_outside_priced_catalog"
+    },
+    {
+      "path": "raw\\vinfast\\images\\vf3\\vf3_dot_xanh_duong.webp",
+      "reason": "auxiliary_swatch_or_unreviewed_marketing_or_outside_priced_catalog"
+    },
+    {
+      "path": "raw\\vinfast\\images\\vf3\\vf3_dot_xanh_mint.webp",
+      "reason": "auxiliary_swatch_or_unreviewed_marketing_or_outside_priced_catalog"
+    },
+    {
+      "path": "raw\\vinfast\\images\\vf5\\vf5_dot_do.webp",
+      "reason": "auxiliary_swatch_or_unreviewed_marketing_or_outside_priced_catalog"
+    },
+    {
+      "path": "raw\\vinfast\\images\\vf5\\vf5_dot_trang.webp",
+      "reason": "auxiliary_swatch_or_unreviewed_marketing_or_outside_priced_catalog"
+    },
+    {
+      "path": "raw\\vinfast\\images\\vf5\\vf5_dot_vang.webp",
+      "reason": "auxiliary_swatch_or_unreviewed_marketing_or_outside_priced_catalog"
+    },
+    {
+      "path": "raw\\vinfast\\images\\vf5\\vf5_dot_xam.webp",
+      "reason": "auxiliary_swatch_or_unreviewed_marketing_or_outside_priced_catalog"
+    },
+    {
+      "path": "raw\\vinfast\\images\\vf5\\vf5_dot_xanh_duong.webp",
+      "reason": "auxiliary_swatch_or_unreviewed_marketing_or_outside_priced_catalog"
+    },
+    {
+      "path": "raw\\vinfast\\images\\vf5\\vf5_dot_xanh_mint.webp",
+      "reason": "auxiliary_swatch_or_unreviewed_marketing_or_outside_priced_catalog"
+    },
+    {
+      "path": "raw\\vinfast\\images\\vf6\\vf6_swatch_bac.webp",
+      "reason": "auxiliary_swatch_or_unreviewed_marketing_or_outside_priced_catalog"
+    },
+    {
+      "path": "raw\\vinfast\\images\\vf6\\vf6_swatch_den.webp",
+      "reason": "auxiliary_swatch_or_unreviewed_marketing_or_outside_priced_catalog"
+    },
+    {
+      "path": "raw\\vinfast\\images\\vf6\\vf6_swatch_do.webp",
+      "reason": "auxiliary_swatch_or_unreviewed_marketing_or_outside_priced_catalog"
+    },
+    {
+      "path": "raw\\vinfast\\images\\vf6\\vf6_swatch_trang.webp",
+      "reason": "auxiliary_swatch_or_unreviewed_marketing_or_outside_priced_catalog"
+    },
+    {
+      "path": "raw\\vinfast\\images\\vf6\\vf6_swatch_xanh_reu.webp",
+      "reason": "auxiliary_swatch_or_unreviewed_marketing_or_outside_priced_catalog"
+    },
+    {
+      "path": "raw\\vinfast\\images\\vf7\\vf7_dot_den.webp",
+      "reason": "auxiliary_swatch_or_unreviewed_marketing_or_outside_priced_catalog"
+    },
+    {
+      "path": "raw\\vinfast\\images\\vf7\\vf7_dot_do.webp",
+      "reason": "auxiliary_swatch_or_unreviewed_marketing_or_outside_priced_catalog"
+    },
+    {
+      "path": "raw\\vinfast\\images\\vf7\\vf7_dot_trang.webp",
+      "reason": "auxiliary_swatch_or_unreviewed_marketing_or_outside_priced_catalog"
+    },
+    {
+      "path": "raw\\vinfast\\images\\vf7\\vf7_dot_xam.webp",
+      "reason": "auxiliary_swatch_or_unreviewed_marketing_or_outside_priced_catalog"
+    },
+    {
+      "path": "raw\\vinfast\\images\\vf7\\vf7_dot_xanh_mint.webp",
+      "reason": "auxiliary_swatch_or_unreviewed_marketing_or_outside_priced_catalog"
+    },
+    {
+      "path": "raw\\vinfast\\images\\vf9\\vf9_dot_desat_silver.webp",
+      "reason": "auxiliary_swatch_or_unreviewed_marketing_or_outside_priced_catalog"
+    },
+    {
+      "path": "raw\\vinfast\\images\\vf9\\vf9_dot_infinity_blanc.webp",
+      "reason": "auxiliary_swatch_or_unreviewed_marketing_or_outside_priced_catalog"
+    },
+    {
+      "path": "raw\\vinfast\\images\\vf9\\vf9_dot_ivy_green.webp",
+      "reason": "auxiliary_swatch_or_unreviewed_marketing_or_outside_priced_catalog"
+    },
+    {
+      "path": "raw\\vinfast\\images\\vf9\\vf9_dot_jet_black.webp",
+      "reason": "auxiliary_swatch_or_unreviewed_marketing_or_outside_priced_catalog"
+    },
+    {
+      "path": "raw\\vinfast\\images\\vf9\\vf9_dot_solar_ruby.webp",
+      "reason": "auxiliary_swatch_or_unreviewed_marketing_or_outside_priced_catalog"
+    },
+    {
+      "path": "raw\\vinfast\\images\\vf9\\vf9_dot_urban_mint.webp",
+      "reason": "auxiliary_swatch_or_unreviewed_marketing_or_outside_priced_catalog"
+    },
+    {
+      "path": "raw\\vinfast\\images\\vf9\\vf9_dot_zenith_grey.webp",
+      "reason": "auxiliary_swatch_or_unreviewed_marketing_or_outside_priced_catalog"
+    }
+  ],
+  "assets": 64,
+  "colors": 46
+}

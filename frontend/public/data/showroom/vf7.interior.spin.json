@@ -1,0 +1,46 @@
+{
+  "vehicleId": "vf7",
+  "kind": "image-sequence",
+  "frameCount": 6,
+  "source": "https://www.vinfastthinhvuong.vn/vinfast-vf-7",
+  "rights": "Public dealer media; redistribution license unverified. Local evaluation only.",
+  "variantNote": "Interior reference imagery; not a verified depiction of every current VF7 trim.",
+  "colors": [
+    {
+      "id": "default",
+      "name": "Nội thất chuẩn",
+      "frames": [
+        "/vehicles/crawl/vf7/vf_7_noi_that_khoang_lai_toan_canh_studio.webp",
+        "/vehicles/crawl/vf7/vf_7_noi_that_vo_lang_tap_lo.webp",
+        "/vehicles/crawl/vf7/interior-20261007-2.webp",
+        "/vehicles/crawl/vf7/interior-20261007-3.webp",
+        "/vehicles/crawl/vf7/interior-20261007-5.webp",
+        "/vehicles/crawl/vf7/vf7_interior_banner.webp"
+      ],
+      "sourceFrames": [
+        "https://www.vinfastthinhvuong.vn/vinfast-vf-7",
+        "https://www.vinfastthinhvuong.vn/vinfast-vf-7",
+        "https://www.vinfastthinhvuong.vn/vinfast-vf-7",
+        "https://www.vinfastthinhvuong.vn/vinfast-vf-7",
+        "https://www.vinfastthinhvuong.vn/vinfast-vf-7",
+        "https://www.vinfastthinhvuong.vn/vinfast-vf-7"
+      ],
+      "sha256": [
+        "placeholder",
+        "placeholder",
+        "placeholder",
+        "placeholder",
+        "placeholder",
+        "placeholder"
+      ],
+      "labels": [
+        "Toàn cảnh khoang lái phi thuyền studio VF 7",
+        "Vô-lăng D-cut thể thao & phím bấm piano sang trọng",
+        "Khoang lái phi thuyền tương lai VF 7",
+        "Màn hình cảm ứng 12.9 inch nghiêng công thái học",
+        "Ghế thể thao bọc da cao cấp & phím piano",
+        "Toàn cảnh cabin tinh tế VF 7"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "vehicleId": "vf_wild",
+  "kind": "image-sequence",
+  "frameCount": 6,
+  "source": "https://www.vinfastthinhvuong.vn/vinfast-vf-wild",
+  "rights": "Public dealer media; redistribution license unverified. Local evaluation only.",
+  "variantNote": "Reference imagery has steel wheels; not a verified depiction of every current VF Wild trim.",
+  "colors": [
+    {
+      "id": "infinity_blanc",
+      "name": "Trắng Infinity Blanc",
+      "frames": [
+        "/vehicles/crawl/vf_wild/vf_wild_infinity_blanc.webp",
+        "/vehicles/crawl/vf_wild/vf_wild_exterior_01.webp",
+        "/vehicles/crawl/vf_wild/vf_wild_exterior_02.webp",
+        "/vehicles/crawl/vf_wild/vf_wild_exterior_03.webp",
+        "/vehicles/crawl/vf_wild/vf_wild_hero_banner.webp"
+      ],
+      "labels": [
+        "Trắng Infinity Blanc góc chéo trước",
+        "Trắng Infinity Blanc góc chéo trước",
+        "Trắng Infinity Blanc góc chéo sau",
+        "Trắng Infinity Blanc góc chéo sau",
+        "Trắng Infinity Blanc hero banner"
+      ]
+    },
+    {
+      "id": "solar_ruby",
+      "name": "Đỏ Solar Ruby",
+      "frames": [
+        "/vehicles/crawl/vf_wild/vf_wild_solar_ruby.webp",
+        "/vehicles/crawl/vf_wild/exterior-desert-side.webp",
+        "/vehicles/crawl/vf_wild/exterior-dust-rear.webp",
+        "/vehicles/crawl/vf_wild/exterior-canyon-rear.webp",
+        "/vehicles/crawl/vf_wild/vf_wild_editorial_banner.webp"
+      ],
+      "labels": [
+        "Đỏ Solar Ruby góc chéo trước",
+        "Đỏ Solar Ruby lướt trên cồn cát sa mạc",
+        "Đỏ Solar Ruby vượt qua cồn cát góc sau",
+        "Đỏ Solar Ruby trên đường hẻm núi hùng vĩ",
+        "Đỏ Solar Ruby phong cách bán tải điện tự do"
+      ]
+    },
+    {
+      "id": "jet_black",
+      "name": "Đen Jet Black",
+      "frames": [
+        "/vehicles/crawl/vf_wild/vf_wild_jet_black.webp",
+        "/vehicles/crawl/vf_wild/exterior-night-front.webp"
+      ],
+      "labels": [
+        "Đen Jet Black góc chéo trước",
+        "Đen Jet Black góc trước ban đêm"
+      ]
+    },
+    {
+      "id": "stealth_gray",
+      "name": "Xám Stealth Gray",
+      "frames": [
+        "/vehicles/crawl/vf_wild/vf_wild_bac_ngoai_canh_bien_mo_cua_goc_ngang.webp",
+        "/vehicles/crawl/vf_wild/vf_wild_bac_ngoai_canh_bien_goc_cao_sau.webp",
+        "/vehicles/crawl/vf_wild/vf_wild_bac_banner_chuyen_dong_sa_mac.webp"
+      ],
+      "labels": [
+        "Xám Stealth Gray ngoại cảnh biển mở cửa góc ngang",
+        "Xám Stealth Gray ngoại cảnh biển góc cao sau",
+        "Xám Stealth Gray banner chuyển động sa mạc"
+      ]
+    }
+  ]
+}

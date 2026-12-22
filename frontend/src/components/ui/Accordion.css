@@ -1,0 +1,49 @@
+.v-acc {
+  border-bottom: 1px solid var(--v-line);
+}
+
+.v-acc:first-child {
+  border-top: 1px solid var(--v-line);
+}
+
+.v-acc__trigger {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 4px;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--v-text);
+  min-height: 52px;
+  text-align: left;
+}
+
+.v-acc__arrow {
+  display: inline-flex;
+  flex-shrink: 0;
+  color: var(--v-text-muted);
+  transition: transform 250ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.v-acc__arrow.is-open {
+  transform: rotate(180deg);
+}
+
+.v-acc__panel {
+  overflow: hidden;
+}
+
+.v-acc__body {
+  padding: 4px 4px 20px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v-acc__arrow {
+    transition: none;
+  }
+}

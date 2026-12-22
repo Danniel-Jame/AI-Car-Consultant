@@ -1,0 +1,15 @@
+# Force LF line endings for LightGBM model files.
+# LightGBM's text model format parser requires LF-only; CRLF causes
+# "Model format error, expect a tree here" and aborts the process (SIGABRT).
+ml/data/models/**/*.txt -text
+ml/**/*.txt -text
+
+# Keep normal text files with native endings
+*.py text eol=lf
+*.md text eol=lf
+*.json text eol=lf
+*.jsonl text eol=lf
+*.ts text eol=lf
+*.tsx text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf

@@ -1,0 +1,9 @@
+node_modules
+.git
+.gitignore
+dist
+dist-ssr
+test-results
+playwright-report
+e2e
+*.log

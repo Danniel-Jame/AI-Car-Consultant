@@ -1,0 +1,60 @@
+.srpick { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+
+.srpick__area {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: var(--v-surface-muted, #f5f6f8);
+  font-size: 14px;
+}
+.srpick__area-label { font-weight: 600; color: var(--v-text-muted, #667386); }
+.srpick__area strong { font-size: 15px; }
+.srpick__area-note { font-size: 12.5px; color: var(--v-text-muted, #667386); }
+.srpick__change {
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--v-text, #0a0a0a);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.srpick__clear { margin-left: 0; align-self: flex-start; color: var(--v-text-muted, #667386); font-weight: 600; }
+
+.srpick__field { display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: 14px; }
+.srpick__field select { padding: 12px 14px; border-radius: 10px; border: 1px solid var(--vf-line, #e5e7eb); font: inherit; background: #fff; min-height: 52px; color: inherit; }
+.srpick__field select[aria-invalid="true"] { border-color: #d92d20; }
+
+.srpick__list { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+.srpick__list[aria-invalid="true"] .srpick__card { border-color: #f1a7a1; }
+.srpick__empty { margin: 0; font-size: 13px; color: var(--v-text-muted, #667386); }
+
+.srpick__card {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  min-width: 0;
+  padding: 14px 16px;
+  border-radius: 14px;
+  border: 1px solid var(--vf-line, #e5e7eb);
+  background: #fff;
+  cursor: pointer;
+  transition: border-color 160ms, background-color 160ms, box-shadow 160ms;
+}
+.srpick__card:hover { border-color: var(--v-text, #0a0a0a); }
+.srpick__card.is-active { border-color: var(--v-text, #0a0a0a); background: #f6f6f4; box-shadow: inset 0 0 0 1px var(--v-text, #0a0a0a); }
+.srpick__card input { margin-top: 3px; accent-color: var(--v-text, #0a0a0a); flex: none; }
+.srpick__text { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.srpick__text strong { font-size: 14.5px; line-height: 1.3; }
+.srpick__text small { font-size: 12.5px; line-height: 1.45; color: var(--v-text-muted, #667386); text-wrap: pretty; }
+.srpick__hours { opacity: 0.85; }
+
+.srpick__hint { font-size: 12.5px; color: var(--v-text-muted, #667386); }
+.srpick__error { color: #b42318; font-style: normal; font-size: 12.5px; font-weight: 600; }

@@ -1,0 +1,88 @@
+/* ============================================================
+   ChatInput — Vera composer: porcelain field, ink send button
+   ============================================================ */
+
+.vf-chat-input-dock {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 6px 6px 16px;
+  background: #f4f4f5;
+  border: 1px solid rgba(10, 10, 10, 0.08);
+  border-radius: 999px;
+  transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.vf-chat-input-dock:focus-within,
+.vf-chat-input-dock.is-focused {
+  border-color: rgba(10, 10, 10, 0.4);
+  background: #ffffff;
+  box-shadow: 0 0 0 4px rgba(10, 10, 10, 0.05);
+}
+
+.vf-chat-input-dock.is-disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.vf-chat-input-dock__field,
+.vf-chat-input-dock__field:focus,
+.vf-chat-input-dock__field:focus-visible {
+  flex: 1;
+  min-width: 0;
+  border: 0 !important;
+  outline: none !important;
+  outline-offset: 0 !important;
+  box-shadow: none !important;
+  background: transparent;
+  font-size: 13.5px;
+  color: #0a0a0a;
+  height: 38px;
+  letter-spacing: -0.01em;
+  font-family: inherit;
+  font-weight: 500;
+}
+
+.vf-chat-input-dock__field::placeholder {
+  color: #a1a1aa;
+  font-size: 13px;
+  font-weight: 400;
+}
+
+/* Glowing send button */
+.vf-chat-input-dock__send {
+  width: 37px;
+  height: 37px;
+  border-radius: 50%;
+  border: 0;
+  background: rgba(10, 10, 10, 0.08);
+  color: rgba(10, 10, 10, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.vf-chat-input-dock__send.has-content {
+  background: #0b0b0c;
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(10, 10, 10, 0.2);
+}
+
+.vf-chat-input-dock__send.has-content:hover {
+  transform: scale(1.06);
+}
+
+.vf-chat-input-dock__send-icon {
+  width: 17px;
+  height: 17px;
+  transform: translate(1px, -1px);
+}
+
+.vf-chat-input-dock__send:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}

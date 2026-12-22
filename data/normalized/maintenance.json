@@ -1,0 +1,305 @@
+{
+  "schema_version": "1.0",
+  "schedules": [
+    {
+      "schedule_id": "maintenance_vf3_20261011",
+      "vehicle_ids": [
+        "vf3"
+      ],
+      "interval_km": 15000,
+      "interval_months": 12,
+      "cycle_repeat_km": 150000,
+      "cycle_repeat_years": 10,
+      "source_id": "src_review_20261011_maintenance_page",
+      "source_locator": {
+        "original": "raw/vinfast/review_20261011/maintenance/dich-vu-bao-duong-oto.html",
+        "tab": "VF 3",
+        "image": "raw/vinfast/review_20261011/maintenance/lich-bao-duong-vf3-ec-van.PNG",
+        "image_sha256": "ab49002516a51d87c0413240d62526e0858daa6b2cb9bb8786714df36bcaf136",
+        "visual_transcription": "Header row: Km 15,000 / 30,000 / ... / 150,000 and Năm 1 ... 10; footer: Lặp lại chu kỳ bảo dưỡng mỗi 10 năm hoặc 150.000 km tùy điều kiện nào đến trước."
+      },
+      "origin": "REVIEWED_OFFICIAL_IMAGE",
+      "verification_status": "VERIFIED",
+      "captured_at": "2026-10-11T10:00:00+00:00",
+      "source_context": "Official maintenance schedule tab on vinfastauto.com"
+    },
+    {
+      "schedule_id": "maintenance_vfe34_20261011",
+      "vehicle_ids": [
+        "vfe34"
+      ],
+      "interval_km": 15000,
+      "interval_months": 12,
+      "cycle_repeat_km": 150000,
+      "cycle_repeat_years": 10,
+      "source_id": "src_review_20261011_maintenance_page",
+      "source_locator": {
+        "original": "raw/vinfast/review_20261011/maintenance/dich-vu-bao-duong-oto.html",
+        "tab": "VF e34",
+        "excerpt": "Km 15,000 30,000 45,000 60,000 75,000 90,000 105,000 120,000 135,000 150,000 Năm 1 2 3 4 5 6 7 8 9 10"
+      },
+      "origin": "CRAWLED_OFFICIAL",
+      "verification_status": "VERIFIED",
+      "captured_at": "2026-10-11T10:00:00+00:00",
+      "source_context": "Official maintenance schedule tab on vinfastauto.com"
+    },
+    {
+      "schedule_id": "maintenance_vf5_20261011",
+      "vehicle_ids": [
+        "vf5"
+      ],
+      "interval_km": 15000,
+      "interval_months": 12,
+      "cycle_repeat_km": 150000,
+      "cycle_repeat_years": 10,
+      "source_id": "src_review_20261011_maintenance_page",
+      "source_locator": {
+        "original": "raw/vinfast/review_20261011/maintenance/dich-vu-bao-duong-oto.html",
+        "tab": "VF 5",
+        "image": "raw/vinfast/review_20261011/maintenance/lich-bao-duong-vf5_2.PNG",
+        "image_sha256": "0b1e6a9f5d1f63f407d33218de2cf8fa444b030cb3dc829937071d5880b68822",
+        "visual_transcription": "Header row: Km 15,000 / 30,000 / ... / 150,000 and Năm 1 ... 10; footer: Lặp lại chu kỳ bảo dưỡng mỗi 10 năm hoặc 150.000 km tùy điều kiện nào đến trước."
+      },
+      "origin": "REVIEWED_OFFICIAL_IMAGE",
+      "verification_status": "VERIFIED",
+      "captured_at": "2026-10-11T10:00:00+00:00",
+      "source_context": "Official maintenance schedule tab on vinfastauto.com"
+    },
+    {
+      "schedule_id": "maintenance_vf6_20261011",
+      "vehicle_ids": [
+        "vf6"
+      ],
+      "interval_km": 15000,
+      "interval_months": 12,
+      "cycle_repeat_km": 150000,
+      "cycle_repeat_years": 10,
+      "source_id": "src_review_20261011_maintenance_page",
+      "source_locator": {
+        "original": "raw/vinfast/review_20261011/maintenance/dich-vu-bao-duong-oto.html",
+        "tab": "VF 6",
+        "image": "raw/vinfast/review_20261011/maintenance/lich-bao-duong-vf6-7-8-e34.PNG",
+        "image_sha256": "bac53d20d21c50b198de2cf901cbfdbff9d114fabc2454f1fa09e6e218b09c2e",
+        "visual_transcription": "Header row: Km 15,000 / 30,000 / ... / 150,000 and Năm 1 ... 10; footer: Lặp lại chu kỳ bảo dưỡng mỗi 10 năm hoặc 150.000 km tùy điều kiện nào đến trước."
+      },
+      "origin": "REVIEWED_OFFICIAL_IMAGE",
+      "verification_status": "VERIFIED",
+      "captured_at": "2026-10-11T10:00:00+00:00",
+      "source_context": "Official maintenance schedule tab on vinfastauto.com"
+    },
+    {
+      "schedule_id": "maintenance_vf7_20261011",
+      "vehicle_ids": [
+        "vf7"
+      ],
+      "interval_km": 15000,
+      "interval_months": 12,
+      "cycle_repeat_km": 150000,
+      "cycle_repeat_years": 10,
+      "source_id": "src_review_20261011_maintenance_page",
+      "source_locator": {
+        "original": "raw/vinfast/review_20261011/maintenance/dich-vu-bao-duong-oto.html",
+        "tab": "VF 7",
+        "image": "raw/vinfast/review_20261011/maintenance/lich-bao-duong-vf6-7-8-e34_1.PNG",
+        "image_sha256": "bac53d20d21c50b198de2cf901cbfdbff9d114fabc2454f1fa09e6e218b09c2e",
+        "visual_transcription": "Header row: Km 15,000 / 30,000 / ... / 150,000 and Năm 1 ... 10; footer: Lặp lại chu kỳ bảo dưỡng mỗi 10 năm hoặc 150.000 km tùy điều kiện nào đến trước."
+      },
+      "origin": "REVIEWED_OFFICIAL_IMAGE",
+      "verification_status": "VERIFIED",
+      "captured_at": "2026-10-11T10:00:00+00:00",
+      "source_context": "Official maintenance schedule tab on vinfastauto.com"
+    },
+    {
+      "schedule_id": "maintenance_vf8_20261011",
+      "vehicle_ids": [
+        "vf8"
+      ],
+      "interval_km": 15000,
+      "interval_months": 12,
+      "cycle_repeat_km": 150000,
+      "cycle_repeat_years": 10,
+      "source_id": "src_review_20261011_maintenance_page",
+      "source_locator": {
+        "original": "raw/vinfast/review_20261011/maintenance/dich-vu-bao-duong-oto.html",
+        "tab": "VF 8",
+        "image": "raw/vinfast/review_20261011/maintenance/lich-bao-duong-vf6-7-8-e34_2.PNG",
+        "image_sha256": "bac53d20d21c50b198de2cf901cbfdbff9d114fabc2454f1fa09e6e218b09c2e",
+        "visual_transcription": "Header row: Km 15,000 / 30,000 / ... / 150,000 and Năm 1 ... 10; footer: Lặp lại chu kỳ bảo dưỡng mỗi 10 năm hoặc 150.000 km tùy điều kiện nào đến trước."
+      },
+      "origin": "REVIEWED_OFFICIAL_IMAGE",
+      "verification_status": "VERIFIED",
+      "captured_at": "2026-10-11T10:00:00+00:00",
+      "source_context": "Official maintenance schedule tab on vinfastauto.com"
+    },
+    {
+      "schedule_id": "maintenance_vf9_20261011",
+      "vehicle_ids": [
+        "vf9"
+      ],
+      "interval_km": 15000,
+      "interval_months": 12,
+      "cycle_repeat_km": 150000,
+      "cycle_repeat_years": 10,
+      "source_id": "src_review_20261011_maintenance_page",
+      "source_locator": {
+        "original": "raw/vinfast/review_20261011/maintenance/dich-vu-bao-duong-oto.html",
+        "tab": "VF 9",
+        "image": "raw/vinfast/review_20261011/maintenance/lich-bao-duong-vf9.PNG",
+        "image_sha256": "77d5bca5019143b6ca2da16a3199b72b51e6f63914cf7e31f475168e0f6d1726",
+        "visual_transcription": "Header row: Km 15,000 / 30,000 / ... / 150,000 and Năm 1 ... 10; footer: Lặp lại chu kỳ bảo dưỡng mỗi 10 năm hoặc 150.000 km tùy điều kiện nào đến trước."
+      },
+      "origin": "REVIEWED_OFFICIAL_IMAGE",
+      "verification_status": "VERIFIED",
+      "captured_at": "2026-10-11T10:00:00+00:00",
+      "source_context": "Official maintenance schedule tab on vinfastauto.com"
+    },
+    {
+      "schedule_id": "maintenance_vf_mpv7_20261011",
+      "vehicle_ids": [
+        "vf_mpv7"
+      ],
+      "interval_km": 15000,
+      "interval_months": 12,
+      "cycle_repeat_km": 150000,
+      "cycle_repeat_years": 10,
+      "source_id": "src_review_20261011_maintenance_page",
+      "source_locator": {
+        "original": "raw/vinfast/review_20261011/maintenance/dich-vu-bao-duong-oto.html",
+        "tab": "VF MPV 7",
+        "excerpt": "Km 15,000 30,000 45,000 60,000 75,000 90,000 105,000 120,000 135,000 150,000 Năm 1 2 3 4 5 6 7 8 9 10"
+      },
+      "origin": "CRAWLED_OFFICIAL",
+      "verification_status": "VERIFIED",
+      "captured_at": "2026-10-11T10:00:00+00:00",
+      "source_context": "Official maintenance schedule tab on vinfastauto.com; the tab is titled 'Lịch bảo dưỡng xe Limo Green/ VF Limo' (shared platform)"
+    },
+    {
+      "schedule_id": "maintenance_lac_hong_900lx_20261011",
+      "vehicle_ids": [
+        "lac_hong_900lx"
+      ],
+      "interval_km": 15000,
+      "interval_months": 12,
+      "cycle_repeat_km": 150000,
+      "cycle_repeat_years": 10,
+      "source_id": "src_review_20261011_maintenance_page",
+      "source_locator": {
+        "original": "raw/vinfast/review_20261011/maintenance/dich-vu-bao-duong-oto.html",
+        "tab": "Lạc Hồng 900 LX",
+        "excerpt": "Km 15,000 30,000 45,000 60,000 75,000 90,000 105,000 120,000 135,000 150,000 Năm 1 2 3 4 5 6 7 8 9 10"
+      },
+      "origin": "CRAWLED_OFFICIAL",
+      "verification_status": "VERIFIED",
+      "captured_at": "2026-10-11T10:00:00+00:00",
+      "source_context": "Official maintenance schedule tab on vinfastauto.com"
+    },
+    {
+      "schedule_id": "maintenance_minio_green_20261011",
+      "vehicle_ids": [
+        "minio_green"
+      ],
+      "interval_km": 15000,
+      "interval_months": 12,
+      "cycle_repeat_km": 150000,
+      "cycle_repeat_years": 10,
+      "source_id": "src_review_20261011_maintenance_page",
+      "source_locator": {
+        "original": "raw/vinfast/review_20261011/maintenance/dich-vu-bao-duong-oto.html",
+        "tab": "Minio Green",
+        "image": "raw/vinfast/review_20261011/maintenance/lich-bao-duong-minio-green.PNG",
+        "image_sha256": "1fd8b389cfe90f3767f70d8ca969b6254126c93e04e9c060094b8a10f7aecad2",
+        "visual_transcription": "Header row: Km 15,000 / 30,000 / ... / 150,000 and Năm 1 ... 10; footer: Lặp lại chu kỳ bảo dưỡng mỗi 10 năm hoặc 150.000 km tùy điều kiện nào đến trước."
+      },
+      "origin": "REVIEWED_OFFICIAL_IMAGE",
+      "verification_status": "VERIFIED",
+      "captured_at": "2026-10-11T10:00:00+00:00",
+      "source_context": "Official maintenance schedule tab on vinfastauto.com"
+    },
+    {
+      "schedule_id": "maintenance_herio_green_20261011",
+      "vehicle_ids": [
+        "herio_green"
+      ],
+      "interval_km": 15000,
+      "interval_months": 12,
+      "cycle_repeat_km": 150000,
+      "cycle_repeat_years": 10,
+      "source_id": "src_review_20261011_maintenance_page",
+      "source_locator": {
+        "original": "raw/vinfast/review_20261011/maintenance/dich-vu-bao-duong-oto.html",
+        "tab": "Herio Green",
+        "excerpt": "Km 15,000 30,000 45,000 60,000 75,000 90,000 105,000 120,000 135,000 150,000 Năm 1 2 3 4 5 6 7 8 9 10"
+      },
+      "origin": "CRAWLED_OFFICIAL",
+      "verification_status": "VERIFIED",
+      "captured_at": "2026-10-11T10:00:00+00:00",
+      "source_context": "Official maintenance schedule tab on vinfastauto.com"
+    },
+    {
+      "schedule_id": "maintenance_nerio_green_20261011",
+      "vehicle_ids": [
+        "nerio_green"
+      ],
+      "interval_km": 15000,
+      "interval_months": 12,
+      "cycle_repeat_km": 150000,
+      "cycle_repeat_years": 10,
+      "source_id": "src_review_20261011_maintenance_page",
+      "source_locator": {
+        "original": "raw/vinfast/review_20261011/maintenance/dich-vu-bao-duong-oto.html",
+        "tab": "Nerio Green",
+        "image": "raw/vinfast/review_20261011/maintenance/lich-bao-duong-vf6-7-8-e34_0.PNG",
+        "image_sha256": "bac53d20d21c50b198de2cf901cbfdbff9d114fabc2454f1fa09e6e218b09c2e",
+        "visual_transcription": "Header row: Km 15,000 / 30,000 / ... / 150,000 and Năm 1 ... 10; footer: Lặp lại chu kỳ bảo dưỡng mỗi 10 năm hoặc 150.000 km tùy điều kiện nào đến trước."
+      },
+      "origin": "REVIEWED_OFFICIAL_IMAGE",
+      "verification_status": "VERIFIED",
+      "captured_at": "2026-10-11T10:00:00+00:00",
+      "source_context": "Official maintenance schedule tab on vinfastauto.com"
+    },
+    {
+      "schedule_id": "maintenance_ecvan_20261011",
+      "vehicle_ids": [
+        "ecvan"
+      ],
+      "interval_km": 15000,
+      "interval_months": 12,
+      "cycle_repeat_km": 150000,
+      "cycle_repeat_years": 10,
+      "source_id": "src_review_20261011_maintenance_page",
+      "source_locator": {
+        "original": "raw/vinfast/review_20261011/maintenance/dich-vu-bao-duong-oto.html",
+        "tab": "EC VAN",
+        "image": "raw/vinfast/review_20261011/maintenance/lich-bao-duong-vf3-ec-van_0.PNG",
+        "image_sha256": "ab49002516a51d87c0413240d62526e0858daa6b2cb9bb8786714df36bcaf136",
+        "visual_transcription": "Header row: Km 15,000 / 30,000 / ... / 150,000 and Năm 1 ... 10; footer: Lặp lại chu kỳ bảo dưỡng mỗi 10 năm hoặc 150.000 km tùy điều kiện nào đến trước."
+      },
+      "origin": "REVIEWED_OFFICIAL_IMAGE",
+      "verification_status": "VERIFIED",
+      "captured_at": "2026-10-11T10:00:00+00:00",
+      "source_context": "Official maintenance schedule tab on vinfastauto.com"
+    },
+    {
+      "schedule_id": "maintenance_limo_green_20261011",
+      "vehicle_ids": [
+        "limo_green"
+      ],
+      "interval_km": 15000,
+      "interval_months": 12,
+      "cycle_repeat_km": 150000,
+      "cycle_repeat_years": 10,
+      "source_id": "src_review_20261011_maintenance_page",
+      "source_locator": {
+        "original": "raw/vinfast/review_20261011/maintenance/dich-vu-bao-duong-oto.html",
+        "tab": "Limo Green",
+        "image": "raw/vinfast/review_20261011/maintenance/lich-bao-duong-limo-green.PNG",
+        "image_sha256": "0c432d79b5a681439d8ae5a331c106094ceba6d0b690752f5bfab2d13669d0ef",
+        "visual_transcription": "Header row: Km 15,000 / 30,000 / ... / 150,000 and Năm 1 ... 10; footer: Lặp lại chu kỳ bảo dưỡng mỗi 10 năm hoặc 150.000 km tùy điều kiện nào đến trước."
+      },
+      "origin": "REVIEWED_OFFICIAL_IMAGE",
+      "verification_status": "VERIFIED",
+      "captured_at": "2026-10-11T10:00:00+00:00",
+      "source_context": "Official maintenance schedule tab on vinfastauto.com"
+    }
+  ]
+}

@@ -1,0 +1,118 @@
+/* Full-page Vera concierge: a VF 9 at dusk behind the whole page (slow drift), a
+   smoked-glass sidebar and a bright reading panel for the conversation. */
+.shell:has(> .chatpage) { max-width: none; padding: 0; }
+.chatpage {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr);
+  gap: 16px;
+  height: calc(100dvh / 0.9 - var(--v-header-height, 76px));
+  min-height: 560px;
+  padding: 16px clamp(12px, 2vw, 28px) 20px;
+  color: var(--c-ink);
+  overflow: hidden;
+  background: #070b10;
+}
+.chatpage__backdrop { position: absolute; inset: 0; z-index: -1; overflow: hidden; background: #0b0d12; }
+.chatpage__backdrop img { width: 100%; height: 100%; object-fit: cover; object-position: 72% 62%; filter: blur(6px) brightness(0.8); transform-origin: 70% 60%; animation: chatpage-drift 38s ease-in-out infinite alternate; }
+/* Dusk grade: deepen the edges so the glass panels read, keep the lit car and sky warm. */
+.chatpage__backdrop::after { content: ""; position: absolute; inset: 0; background:
+  radial-gradient(120% 90% at 78% 40%, transparent 0%, rgba(6, 8, 12, 0.35) 62%, rgba(6, 8, 12, 0.72) 100%),
+  linear-gradient(180deg, rgba(6, 8, 12, 0.25) 0%, transparent 30%, rgba(6, 8, 12, 0.55) 100%); }
+@keyframes chatpage-drift {
+  from { transform: scale(1.04) translate3d(0, 0, 0); }
+  to { transform: scale(1.12) translate3d(-1.5%, -1%, 0); }
+}
+@media (prefers-reduced-motion: reduce) { .chatpage__backdrop img { animation: none; transform: scale(1.04); } }
+
+/* Sidebar — smoked glass over the backdrop */
+.chatpage__side {
+  --side-ink: #f5f6f8;
+  --side-muted: rgba(245, 246, 248, 0.62);
+  --side-line: rgba(255, 255, 255, 0.1);
+  display: flex; flex-direction: column; gap: 18px; min-height: 0; padding: 22px 14px 16px;
+  border-radius: 22px; color: var(--side-ink); overflow-y: auto; overflow-x: hidden;
+  background: linear-gradient(170deg, rgba(20, 24, 30, 0.5) 0%, rgba(8, 10, 14, 0.42) 100%);
+  border: 1px solid var(--side-line);
+  -webkit-backdrop-filter: blur(28px) saturate(130%);
+  backdrop-filter: blur(28px) saturate(130%);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.35);
+}
+.chatpage__side-hero { position: relative; flex: none; height: clamp(150px, 26vh, 230px); margin: -8px -2px 0; border-radius: 16px; overflow: hidden; isolation: isolate; display: flex; align-items: flex-end; padding: 16px 18px; }
+.chatpage__side-hero img { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; object-position: 76% 58%; transform-origin: 76% 58%; animation: chatpage-drift 26s ease-in-out infinite alternate; }
+.chatpage__side-hero::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(6, 8, 12, 0) 35%, rgba(6, 8, 12, 0.78) 100%); }
+.chatpage__side-head { display: flex; flex-direction: column; align-items: flex-start; padding: 0 8px; }
+.chatpage__brand { margin: 0; font-size: 42px; font-weight: 750; line-height: 1; letter-spacing: -0.045em; color: #fff; text-shadow: 0 2px 18px rgba(0, 0, 0, 0.45); }
+.chatpage__brand span { font-weight: 300; color: rgba(255, 255, 255, 0.78); }
+.chatpage__eyebrow { margin: 0 0 8px; font-size: 10.5px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--side-muted); }
+.chatpage__side-head p { margin: 0; font-size: 13px; line-height: 1.6; color: var(--side-muted); text-wrap: pretty; }
+
+.chatpage__new { margin-inline: 6px; min-height: 44px; border-radius: 999px; border: 0; background: #f5f6f8; color: #0a0a0a; font: inherit; font-size: 13.5px; font-weight: 650; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: background 0.15s ease, transform 0.15s ease; }
+.chatpage__new:hover { background: #fff; transform: translateY(-1px); }
+.chatpage__new:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+
+.chatpage__label { display: block; margin-bottom: 8px; font-size: 10.5px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--side-muted); }
+.chatpage__muted { margin: 0; font-size: 13px; color: var(--side-muted); }
+.chatpage__history { flex: 1; min-height: 120px; padding-inline: 6px; }
+.chatpage__history ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; }
+.chatpage__history li { position: relative; }
+.chatpage__history li > button:first-child { box-sizing: border-box; width: 100%; text-align: left; padding: 9px 34px 9px 12px; border-radius: 12px; border: 1px solid transparent; background: transparent; color: inherit; font: inherit; cursor: pointer; display: flex; flex-direction: column; gap: 2px; }
+.chatpage__history li > button:first-child:hover { background: rgba(255, 255, 255, 0.06); }
+.chatpage__history li > button.is-active { background: rgba(255, 255, 255, 0.1); border-color: var(--side-line); }
+.chatpage__history strong { font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chatpage__history small { font-size: 11.5px; color: var(--side-muted); }
+.chatpage__del { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 26px; height: 26px; border-radius: 8px; border: 0; background: transparent; color: var(--side-muted); font-size: 18px; cursor: pointer; }
+.chatpage__del:hover { background: rgba(239, 68, 68, 0.16); color: #fca5a5; }
+
+.chatpage__profile { margin-inline: 6px; padding: 14px; border-radius: 16px; background: rgba(255, 255, 255, 0.05); border: 1px solid var(--side-line); display: flex; flex-direction: column; gap: 10px; }
+.chatpage__profile-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.chatpage__profile-head .chatpage__label { margin: 0; }
+.chatpage__contact-block { display: flex; flex-direction: column; gap: 4px; padding: 8px 10px; border-radius: 10px; background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08); font-size: 12px; }
+.chatpage__contact-item { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+.chatpage__contact-item span { color: var(--side-muted); }
+.chatpage__contact-item strong { color: var(--side-ink); font-weight: 600; }
+.chatpage__contact-item strong.is-phone-set { color: #86efac; }
+.chatpage__sublabel { font-size: 11px; color: var(--side-muted); text-transform: uppercase; letter-spacing: 0.05em; display: block; margin-bottom: 6px; }
+.chatpage__chips-wrap { display: flex; flex-direction: column; }
+.chatpage__chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chatpage__chips span { padding: 4px 10px; border-radius: 999px; background: rgba(255, 255, 255, 0.1); color: var(--side-ink); font-size: 12px; font-weight: 600; }
+.chatpage__link { border: 0; background: none; padding: 0; color: var(--side-ink); font: inherit; font-size: 12px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.chatpage__link--reset { color: var(--side-muted); font-size: 11.5px; align-self: flex-start; }
+.chatpage__link--reset:hover { color: var(--side-ink); }
+
+/* Conversation — bright reading panel */
+.chatpage__main { display: flex; flex-direction: column; min-height: 0; border-radius: 22px; overflow: hidden; background: #ffffff; border: 1px solid rgba(255, 255, 255, 0.5); box-shadow: 0 30px 80px rgba(0, 0, 0, 0.35); }
+.chatpage__bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 18px; border-bottom: 1px solid var(--c-line); background: rgba(255, 255, 255, 0.85); }
+.chatpage__status { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.chatpage__status-mark { position: relative; display: inline-flex; }
+.chatpage__status-text { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.chatpage__status strong { font-size: 15px; font-weight: 700; letter-spacing: -0.02em; }
+.chatpage__status small { font-size: 12px; color: var(--c-online, #16a34a); font-weight: 600; }
+.chatpage__mini { width: 40px; height: 40px; display: grid; place-items: center; padding: 0; border-radius: 12px; border: 1px solid var(--c-line); background: var(--c-surface); color: var(--c-ink); cursor: pointer; transition: border-color 0.15s ease, background 0.15s ease; }
+.chatpage__mini:hover { border-color: var(--c-ink); background: var(--c-sunken); }
+.chatpage__mini:focus-visible { outline: 2px solid var(--c-ink); outline-offset: 2px; }
+
+/* The shared thread: a wide reading column; Vera on the left, the customer on the right. */
+.chatpage .fchat__body.chatpage__thread { padding: 28px max(28px, calc((100% - 1080px) / 2)); background: transparent; }
+.chatpage__thread .vf-msg--ai { max-width: min(82%, 860px); }
+.chatpage__thread .vf-msg--user { max-width: min(66%, 640px); }
+.chatpage__thread .vf-msg__bubble { font-size: 14.5px; }
+.chatpage__thread .vf-msg--ai .vf-msg__bubble { padding: 14px 18px; }
+.chatpage__thread .vf-msg--user .vf-msg__bubble { padding: 12px 18px; }
+.chatpage .fchat__welcome-hero { padding-top: 4vh; }
+.chatpage .fchat__hero-headline { font-size: clamp(26px, 3vw, 34px); }
+.chatpage .fchat__hero-subhead { max-width: 52ch; margin-inline: auto; font-size: 15px; }
+.chatpage .fchat__starters-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.chatpage .fchat__recs-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 14px; align-items: stretch; }
+.chatpage__composer { border-top: 1px solid var(--c-line); background: rgba(255, 255, 255, 0.85); }
+.chatpage__composer .fchat__quick-suggestions { padding-inline: max(28px, calc((100% - 1080px) / 2)); border-top: 0; }
+.chatpage__composer .fchat__compose { width: 100%; max-width: 1136px; margin-inline: auto; padding: 12px 28px 16px; border-top: 0; background: transparent; }
+
+@media (max-width: 980px) {
+  .chatpage { grid-template-columns: minmax(0, 1fr); padding: 10px; }
+  .chatpage__side { display: none; }
+  .chatpage .fchat__starters-grid { grid-template-columns: 1fr; }
+  .chatpage__thread .vf-msg--ai { max-width: 92%; }
+  .chatpage__thread .vf-msg--user { max-width: 82%; }
+}

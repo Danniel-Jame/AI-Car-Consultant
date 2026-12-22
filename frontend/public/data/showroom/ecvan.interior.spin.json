@@ -1,0 +1,38 @@
+{
+  "vehicleId": "ecvan",
+  "kind": "image-sequence",
+  "frameCount": 4,
+  "source": "https://www.vinfastthinhvuong.vn/ecvan",
+  "rights": "Public dealer media; redistribution license unverified. Local evaluation only.",
+  "variantNote": "Interior reference imagery; not a verified depiction of every current EC VAN trim.",
+  "colors": [
+    {
+      "id": "default",
+      "name": "Nội thất chuẩn",
+      "frames": [
+        "/vehicles/crawl/ecvan/ecvan_interior_01.webp",
+        "/vehicles/crawl/ecvan/ecvan_interior_02.webp",
+        "/vehicles/crawl/ecvan/ecvan_interior_03.webp",
+        "/vehicles/crawl/ecvan/interior-concept-ai.png"
+      ],
+      "sourceFrames": [
+        "https://www.vinfastthinhvuong.vn/ecvan",
+        "https://www.vinfastthinhvuong.vn/ecvan",
+        "https://www.vinfastthinhvuong.vn/ecvan",
+        "https://www.vinfastthinhvuong.vn/ecvan"
+      ],
+      "sha256": [
+        "placeholder",
+        "placeholder",
+        "placeholder",
+        "placeholder"
+      ],
+      "labels": [
+        "Khoang lái đa dụng EC VAN",
+        "Bảng điều khiển tối ưu vận tải",
+        "Khoang chứa hàng thể tích lớn",
+        "Khái niệm nội thất AI"
+      ]
+    }
+  ]
+}

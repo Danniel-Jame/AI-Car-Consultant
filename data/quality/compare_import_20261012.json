@@ -1,0 +1,327 @@
+{
+  "capture": "raw/vinfast/specs_20261012/products.json",
+  "changes": [
+    {
+      "variant_id": "ecvan_sliding_door",
+      "field": "curb_weight_kg",
+      "previous": null,
+      "value": 940.0
+    },
+    {
+      "variant_id": "ecvan_no_sliding_door",
+      "field": "curb_weight_kg",
+      "previous": null,
+      "value": 934.0
+    },
+    {
+      "variant_id": "ecvan_base",
+      "field": "curb_weight_kg",
+      "previous": null,
+      "value": 910.0
+    },
+    {
+      "variant_id": "herio_green_ga1qv",
+      "field": "curb_weight_kg",
+      "previous": null,
+      "value": 1340.0
+    },
+    {
+      "variant_id": "herio_green_ga1xv",
+      "field": "curb_weight_kg",
+      "previous": null,
+      "value": 1340.0
+    },
+    {
+      "variant_id": "limo_green_sl1vv",
+      "field": "range_km",
+      "previous": 450.0,
+      "value": 457.0
+    },
+    {
+      "variant_id": "limo_green_sl1vv",
+      "field": "curb_weight_kg",
+      "previous": null,
+      "value": 1875.0
+    },
+    {
+      "variant_id": "minio_green_th12v",
+      "field": "curb_weight_kg",
+      "previous": null,
+      "value": 820.0
+    },
+    {
+      "variant_id": "nerio_green_gk1dv",
+      "field": "battery_capacity_kwh",
+      "previous": 41.1,
+      "value": 41.0
+    },
+    {
+      "variant_id": "nerio_green_gk1dv",
+      "field": "range_km",
+      "previous": 318.6,
+      "value": 277.0
+    },
+    {
+      "variant_id": "nerio_green_gk1dv",
+      "field": "curb_weight_kg",
+      "previous": null,
+      "value": 1536.0
+    },
+    {
+      "variant_id": "vf2_base",
+      "field": "battery_capacity_kwh",
+      "previous": null,
+      "value": 18.3
+    },
+    {
+      "variant_id": "vf2_base",
+      "field": "curb_weight_kg",
+      "previous": null,
+      "value": 820.0
+    },
+    {
+      "variant_id": "vf3_base",
+      "field": "curb_weight_kg",
+      "previous": null,
+      "value": 857.0
+    },
+    {
+      "variant_id": "vf3_eco",
+      "field": "battery_capacity_kwh",
+      "previous": 18.64,
+      "value": 18.3
+    },
+    {
+      "variant_id": "vf3_plus",
+      "field": "battery_capacity_kwh",
+      "previous": 18.64,
+      "value": 18.3
+    },
+    {
+      "variant_id": "vf5_plus",
+      "field": "curb_weight_kg",
+      "previous": null,
+      "value": 1340.0
+    },
+    {
+      "variant_id": "vf6_eco",
+      "field": "range_km",
+      "previous": null,
+      "value": 485.0
+    },
+    {
+      "variant_id": "vf6_eco",
+      "field": "curb_weight_kg",
+      "previous": null,
+      "value": 1962.0
+    },
+    {
+      "variant_id": "vf6_plus",
+      "field": "curb_weight_kg",
+      "previous": null,
+      "value": 2020.0
+    },
+    {
+      "variant_id": "vf7_eco",
+      "field": "dc_max_kw",
+      "previous": null,
+      "value": 100.0
+    },
+    {
+      "variant_id": "vf7_eco",
+      "field": "range_km",
+      "previous": 498.0,
+      "value": 440.0
+    },
+    {
+      "variant_id": "vf7_eco",
+      "field": "curb_weight_kg",
+      "previous": null,
+      "value": 2085.0
+    },
+    {
+      "variant_id": "vf7_plus",
+      "field": "battery_capacity_kwh",
+      "previous": null,
+      "value": 70.0
+    },
+    {
+      "variant_id": "vf8_eco",
+      "field": "range_km",
+      "previous": null,
+      "value": 635.0
+    },
+    {
+      "variant_id": "vf8_plus",
+      "field": "range_km",
+      "previous": null,
+      "value": 475.0
+    },
+    {
+      "variant_id": "vf_wild_base",
+      "field": "battery_capacity_kwh",
+      "previous": null,
+      "value": 46.4
+    },
+    {
+      "variant_id": "vf_wild_base",
+      "field": "ac_max_kw",
+      "previous": null,
+      "value": 6.6
+    },
+    {
+      "variant_id": "vf_wild_base",
+      "field": "dc_max_kw",
+      "previous": null,
+      "value": 90.0
+    },
+    {
+      "variant_id": "vf_wild_base",
+      "field": "curb_weight_kg",
+      "previous": null,
+      "value": 2390.0
+    }
+  ],
+  "not_scalar": [
+    {
+      "variant_id": "ecvan_sliding_door",
+      "field": "ac_max_kw",
+      "raw": "specs.powertrain.maxACCharging"
+    },
+    {
+      "variant_id": "ecvan_no_sliding_door",
+      "field": "ac_max_kw",
+      "raw": "specs.powertrain.maxACCharging"
+    },
+    {
+      "variant_id": "ecvan_base",
+      "field": "ac_max_kw",
+      "raw": "specs.powertrain.maxACCharging"
+    },
+    {
+      "variant_id": "herio_green_ga1qv",
+      "field": "dc_max_kw",
+      "raw": "specs.powertrain.maxDCCharging"
+    },
+    {
+      "variant_id": "herio_green_ga1xv",
+      "field": "dc_max_kw",
+      "raw": "specs.powertrain.maxDCCharging"
+    },
+    {
+      "variant_id": "minio_green_th12v",
+      "field": "dc_max_kw",
+      "raw": "specs.powertrain.maxDCCharging"
+    },
+    {
+      "variant_id": "vf2_base",
+      "field": "max_power_kw",
+      "raw": "specs.appView.maxPower"
+    },
+    {
+      "variant_id": "vf2_base",
+      "field": "ac_max_kw",
+      "raw": "specs.powertrain.maxACCharging"
+    },
+    {
+      "variant_id": "vf2_base",
+      "field": "dc_max_kw",
+      "raw": "specs.powertrain.maxDCCharging"
+    },
+    {
+      "variant_id": "vf3_base",
+      "field": "ac_max_kw",
+      "raw": "specs.powertrain.maxACCharging"
+    },
+    {
+      "variant_id": "vf3_eco",
+      "field": "ac_max_kw",
+      "raw": "specs.powertrain.maxACCharging"
+    },
+    {
+      "variant_id": "vf3_plus",
+      "field": "ac_max_kw",
+      "raw": "specs.powertrain.maxACCharging"
+    },
+    {
+      "variant_id": "vf5_plus",
+      "field": "dc_max_kw",
+      "raw": "specs.powertrain.maxDCCharging"
+    },
+    {
+      "variant_id": "vf7_plus",
+      "field": "max_torque_nm",
+      "raw": "specs.powertrain.maxTorque"
+    },
+    {
+      "variant_id": "vf7_plus",
+      "field": "range_km",
+      "raw": "specs.powertrain.distance"
+    },
+    {
+      "variant_id": "vf7_plus",
+      "field": "curb_weight_kg",
+      "raw": "specs.dimension.kurbWeightPayload"
+    },
+    {
+      "variant_id": "vf8_eco",
+      "field": "ac_max_kw",
+      "raw": "specs.powertrain.maxACCharging"
+    },
+    {
+      "variant_id": "vf8_plus",
+      "field": "ac_max_kw",
+      "raw": "specs.powertrain.maxACCharging"
+    },
+    {
+      "variant_id": "vf8_all_new_base",
+      "field": "max_power_kw",
+      "raw": "specs.appView.maxPower"
+    },
+    {
+      "variant_id": "vf9_eco",
+      "field": "ac_max_kw",
+      "raw": "specs.powertrain.maxACCharging"
+    },
+    {
+      "variant_id": "vf9_eco",
+      "field": "dc_max_kw",
+      "raw": "specs.powertrain.maxDCCharging"
+    },
+    {
+      "variant_id": "vf9_plus_7",
+      "field": "ac_max_kw",
+      "raw": "specs.powertrain.maxACCharging"
+    },
+    {
+      "variant_id": "vf9_plus_7",
+      "field": "dc_max_kw",
+      "raw": "specs.powertrain.maxDCCharging"
+    },
+    {
+      "variant_id": "vf9_plus_6",
+      "field": "ac_max_kw",
+      "raw": "specs.powertrain.maxACCharging"
+    },
+    {
+      "variant_id": "vf9_plus_6",
+      "field": "dc_max_kw",
+      "raw": "specs.powertrain.maxDCCharging"
+    },
+    {
+      "variant_id": "vf_mpv7_base",
+      "field": "max_power_kw",
+      "raw": "specs.appView.maxPower"
+    },
+    {
+      "variant_id": "vf_wild_base",
+      "field": "max_power_kw",
+      "raw": "specs.appView.maxPower"
+    },
+    {
+      "variant_id": "vf_wild_base",
+      "field": "range_km",
+      "raw": "specs.powertrain.distance"
+    }
+  ]
+}

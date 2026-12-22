@@ -1,0 +1,34 @@
+{
+  "vehicleId": "limo_green",
+  "kind": "image-sequence",
+  "frameCount": 3,
+  "source": "https://www.vinfastthinhvuong.vn/limo-green",
+  "rights": "Public dealer media; redistribution license unverified. Local evaluation only.",
+  "variantNote": "Interior reference imagery; not a verified depiction of every current Limo Green trim.",
+  "colors": [
+    {
+      "id": "default",
+      "name": "Nội thất chuẩn",
+      "frames": [
+        "/vehicles/crawl/limo_green/interior-20261007-1.webp",
+        "/vehicles/crawl/limo_green/interior-20261007-2.webp",
+        "/vehicles/crawl/limo_green/interior-20261007-3.webp"
+      ],
+      "sourceFrames": [
+        "https://www.vinfastthinhvuong.vn/limo-green",
+        "https://www.vinfastthinhvuong.vn/limo-green",
+        "https://www.vinfastthinhvuong.vn/limo-green"
+      ],
+      "sha256": [
+        "placeholder",
+        "placeholder",
+        "placeholder"
+      ],
+      "labels": [
+        "Khoang lái tài xế rộng rãi Limo Green",
+        "Bảng điều khiển trung tâm tối ưu hóa cho dịch vụ",
+        "Cấu hình 7 chỗ ngồi tiện nghi & khoang hành khách"
+      ]
+    }
+  ]
+}

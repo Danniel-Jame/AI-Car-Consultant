@@ -1,0 +1,88 @@
+{
+  "vehicleId": "ecvan",
+  "kind": "image-sequence",
+  "frameCount": 6,
+  "source": "https://www.vinfastthinhvuong.vn/ecvan",
+  "rights": "Public dealer media; redistribution license unverified. Local evaluation only.",
+  "variantNote": "Reference imagery has steel wheels; not a verified depiction of every current EC VAN trim.",
+  "colors": [
+    {
+      "id": "infinity_blanc",
+      "name": "Trắng Infinity Blanc",
+      "frames": [
+        "/vehicles/crawl/ecvan/ecvan_infinity_blanc.webp",
+        "/vehicles/crawl/ecvan/ec_van_trang_ngoai_that_do_thi.webp",
+        "/vehicles/crawl/ecvan/ecvan_exterior_01.webp",
+        "/vehicles/crawl/ecvan/ecvan_exterior_02.webp",
+        "/vehicles/crawl/ecvan/ecvan_exterior_03.webp",
+        "/vehicles/crawl/ecvan/ecvan_editorial_banner.webp"
+      ],
+      "labels": [
+        "Trắng Infinity Blanc góc chéo trước",
+        "Trắng Infinity Blanc ngoại cảnh đô thị",
+        "Trắng Infinity Blanc góc chéo trước",
+        "Trắng Infinity Blanc góc chéo sau & cửa mở",
+        "Trắng Infinity Blanc góc nhìn bên hông chở hàng",
+        "Trắng Infinity Blanc poster vận chuyển đô thị chuyên nghiệp"
+      ]
+    },
+    {
+      "id": "solar_ruby",
+      "name": "Đỏ Solar Ruby",
+      "frames": [
+        "/vehicles/crawl/ecvan/ecvan_solar_ruby.webp",
+        "/vehicles/crawl/ecvan/ecvan_exterior_01.webp",
+        "/vehicles/crawl/ecvan/ecvan_exterior_02.webp",
+        "/vehicles/crawl/ecvan/ecvan_exterior_03.webp",
+        "/vehicles/crawl/ecvan/ecvan_editorial_banner.webp"
+      ],
+      "labels": [
+        "Đỏ Solar Ruby góc chéo trước nổi bật",
+        "Đỏ Solar Ruby góc chéo trước",
+        "Đỏ Solar Ruby góc chéo sau & cửa mở",
+        "Đỏ Solar Ruby góc nhìn bên hông chở hàng",
+        "Đỏ Solar Ruby poster vận chuyển đô thị chuyên nghiệp"
+      ]
+    },
+    {
+      "id": "urban_mint",
+      "name": "Xanh Urban Mint",
+      "frames": [
+        "/vehicles/crawl/ecvan/ec_van_xanh_jade_studio_goc_truoc.webp",
+        "/vehicles/crawl/ecvan/ecvan_urban_mint.webp",
+        "/vehicles/crawl/ecvan/ecvan_exterior_01.webp",
+        "/vehicles/crawl/ecvan/ecvan_exterior_02.webp",
+        "/vehicles/crawl/ecvan/ecvan_exterior_03.webp",
+        "/vehicles/crawl/ecvan/ecvan_editorial_banner.webp"
+      ],
+      "labels": [
+        "Xanh Urban Mint studio góc trước",
+        "Xanh Urban Mint góc chéo trước hiện đại",
+        "Xanh Urban Mint góc chéo trước",
+        "Xanh Urban Mint góc chéo sau & cửa mở",
+        "Xanh Urban Mint góc nhìn bên hông chở hàng",
+        "Xanh Urban Mint poster vận chuyển đô thị chuyên nghiệp"
+      ]
+    },
+    {
+      "id": "yellow",
+      "name": "Vàng Yellow",
+      "frames": [
+        "/vehicles/crawl/ecvan/ec_van_vang_studio_goc_truoc.webp",
+        "/vehicles/crawl/ecvan/ec_van_cam_ngoai_that_do_thi.webp",
+        "/vehicles/crawl/ecvan/ecvan_yellow.webp",
+        "/vehicles/crawl/ecvan/ecvan_exterior_01.webp",
+        "/vehicles/crawl/ecvan/ecvan_exterior_02.webp",
+        "/vehicles/crawl/ecvan/ecvan_editorial_banner.webp"
+      ],
+      "labels": [
+        "Vàng Yellow studio góc trước",
+        "Vàng Yellow màu cam/vàng ngoại cảnh đô thị",
+        "Vàng Yellow góc chéo trước năng động",
+        "Vàng Yellow góc chéo trước",
+        "Vàng Yellow góc chéo sau & cửa mở",
+        "Vàng Yellow poster vận chuyển đô thị chuyên nghiệp"
+      ]
+    }
+  ]
+}

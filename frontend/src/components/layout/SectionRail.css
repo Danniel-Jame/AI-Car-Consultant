@@ -1,0 +1,74 @@
+/* Section rail — right edge, portaled to <body>. Dot buttons on a frosted spine;
+   a solid label chip appears only for the hovered or focused button. */
+.vrail {
+  position: fixed;
+  right: clamp(10px, 1.4vw, 24px);
+  top: 50%;
+  z-index: 55; /* above page content, below the header (60) and chat (85) */
+  transform: translate(12px, -50%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s var(--v-ease-out), transform 0.35s var(--v-ease-out);
+}
+.vrail[data-visible="true"] { opacity: 1; transform: translate(0, -50%); pointer-events: auto; }
+.vrail ol {
+  list-style: none;
+  margin: 0;
+  padding: 10px 4px;
+  display: grid;
+  gap: 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(12px) saturate(1.4);
+  -webkit-backdrop-filter: blur(12px) saturate(1.4);
+  box-shadow: 0 0 0 1px rgba(10, 10, 10, 0.08), 0 6px 20px rgba(10, 10, 10, 0.08);
+}
+/* Buttons only; a label appears solely for the button under the pointer or keyboard focus. */
+.vrail__item {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--v-text, #0a0a0a);
+  font: 500 13px/1 var(--vf-font-sans);
+  cursor: pointer;
+}
+.vrail__tick {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.25;
+  transition: transform 0.25s var(--v-ease-out), opacity 0.25s var(--v-ease-out);
+}
+.vrail__item:hover .vrail__tick { opacity: 0.7; transform: scale(1.2); }
+.vrail__item.is-active .vrail__tick { opacity: 1; transform: scale(1.45); }
+.vrail__label {
+  position: absolute;
+  right: calc(100% + 10px);
+  top: 50%;
+  padding: 7px 11px;
+  border-radius: 999px;
+  white-space: nowrap;
+  background: var(--v-text, #0a0a0a);
+  color: #fff;
+  box-shadow: 0 4px 14px rgba(10, 10, 10, 0.18);
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(6px, -50%);
+  transition: opacity 0.18s var(--v-ease-out), transform 0.18s var(--v-ease-out);
+}
+.vrail__item:hover .vrail__label,
+.vrail__item:focus-visible .vrail__label { opacity: 1; transform: translate(0, -50%); }
+.vrail__item:focus-visible { outline: 2px solid var(--vf-blue-600, #1a5cff); outline-offset: 2px; border-radius: 6px; }
+@media (prefers-reduced-motion: reduce) {
+  .vrail, .vrail__tick, .vrail__label { transition: none; }
+}
+@media (max-width: 900px) {
+  .vrail { display: none; }
+}
